@@ -9,7 +9,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Clients\Commerce\HttpCreditActivity;
+use AiCore\Infrastructure\Clients\Commerce\HttpBillingClient;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
 use Composer\Autoload\ClassLoader;
@@ -44,7 +44,7 @@ beforeEach(function (): void {
     $this->requests = [];
     $stack = HandlerStack::create();
     $stack->push(Middleware::history($this->requests));
-    $this->client = new HttpCreditActivity(new WireClient($catalog, $this->double->endpoint(), http: new Client(['handler' => $stack])), $this->tenant);
+    $this->client = new HttpBillingClient(new WireClient($catalog, $this->double->endpoint(), http: new Client(['handler' => $stack])), $this->tenant);
     $this->commerceEnv = ['AI_COMMERCE_URL' => getenv('AI_COMMERCE_URL'), 'AI_COMMERCE_CREDENTIAL' => getenv('AI_COMMERCE_CREDENTIAL')];
 });
 
@@ -80,12 +80,13 @@ function auditEntry(int $seq, string $taskId, string $referenceType = 'ai_task')
 
 function auditPage(array $entries, ?int $next = null): array
 {
-    return ['commerce.credit_ledger_query.entries_for' => ['scenario' => 'success', 'data' => ['result' => [
+    return ['commerce.ledger.read' => ['scenario' => 'success', 'data' => ['result' => [
         'entries' => $entries, 'through_seq' => 10, 'next_after_seq' => $next,
+        'consume_entry_id' => null, 'school_holder_id' => test()->school,
     ]]]];
 }
 
-function creditAudit(?HttpCreditActivity $client = null): array
+function creditAudit(?HttpBillingClient $client = null): array
 {
     return test()->tenant->runFor(new TenantKey('school', test()->school),
         fn (): array => (new ReconcileCreditBijection(query: $client ?? test()->client))->execute(accountId: test()->account));
@@ -108,7 +109,7 @@ it('reports a missing legacy consume repeatedly without backfill money events or
     });
     expect($this->requests)->toHaveCount(2);
     foreach ($this->requests as $request) {
-        expect($request['request']->getUri()->getPath())->toBe('/internal/v1/credit-ledger-query/entries-for');
+        expect($request['request']->getUri()->getPath())->toBe('/internal/v1/ledger/read');
     }
 });
 
@@ -171,12 +172,12 @@ it('consumes all owner pages and refuses a later outage without returning a part
     $this->double->plan(auditPage([auditEntry(1, $task->id)], 1));
     $stack = HandlerStack::create();
     $stack->push(Middleware::mapResponse(function (ResponseInterface $reply): ResponseInterface {
-        $this->double->plan(['commerce.credit_ledger_query.entries_for' => ['scenario' => 'unavailable']]);
+        $this->double->plan(['commerce.ledger.read' => ['scenario' => 'unavailable']]);
 
         return $reply;
     }));
     $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
-    $client = new HttpCreditActivity(new WireClient($catalog, $this->double->endpoint(), http: new Client(['handler' => $stack])), $this->tenant);
+    $client = new HttpBillingClient(new WireClient($catalog, $this->double->endpoint(), http: new Client(['handler' => $stack])), $this->tenant);
     expect(fn () => creditAudit($client))->toThrow(CapabilityUnavailable::class);
     $this->double->plan(auditPage([auditEntry(1, $task->id)], 1));
     $stack = HandlerStack::create();
@@ -185,7 +186,7 @@ it('consumes all owner pages and refuses a later outage without returning a part
 
         return $reply;
     }));
-    $client = new HttpCreditActivity(new WireClient($catalog, $this->double->endpoint(), http: new Client(['handler' => $stack])), $this->tenant);
+    $client = new HttpBillingClient(new WireClient($catalog, $this->double->endpoint(), http: new Client(['handler' => $stack])), $this->tenant);
     expect(creditAudit($client)['counts'])->toBe(['missing_consume' => 0, 'unmatched_consume' => 1, 'durable_consumes' => 0]);
 });
 

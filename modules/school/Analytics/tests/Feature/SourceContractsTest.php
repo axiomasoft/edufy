@@ -22,7 +22,7 @@ uses(RefreshDatabase::class)->group('Analytics');
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-18 02:00:00 UTC'));
-    SchoolPolicy::forEverySchool(['analytics.school_daily_max_window_minutes' => 120]);
+    SchoolPolicy::forEverySchool(['analytics.school_daily_max_window_minutes' => 120, 'gov.aggregate_suppression_k' => 5]);
 });
 
 it('derives ai_credits_burn_rate_pct via CreditLedgerQuery without direct bil access in Analytics', function (): void {
@@ -76,9 +76,18 @@ it('routes billing burn rate only through BillingSource adapter', function (): v
     ))->toBeNull();
 });
 
-it('fails closed on the billing burn rate while the commerce owner serves no credit account', function (): void {
-    expect(fn () => app(BillingSource::class)->burnRatePercent(
-        schoolId: (string) School::factory()->create()->id,
-        date: new DateTimeImmutable('2026-09-17'),
-    ))->toThrow(CapabilityUnavailable::class, 'school.commerce.credit_account_resolver.resolve');
+it('fails closed on the billing burn rate while commerce is not configured', function (): void {
+    $saved = ['SCHOOL_COMMERCE_URL' => getenv('SCHOOL_COMMERCE_URL'), 'SCHOOL_COMMERCE_CREDENTIAL' => getenv('SCHOOL_COMMERCE_CREDENTIAL')];
+    putenv('SCHOOL_COMMERCE_URL');
+    putenv('SCHOOL_COMMERCE_CREDENTIAL');
+    try {
+        expect(fn () => app(BillingSource::class)->burnRatePercent(
+            schoolId: (string) School::factory()->create()->id,
+            date: new DateTimeImmutable('2026-09-17'),
+        ))->toThrow(CapabilityUnavailable::class, 'school.commerce.credit_account_resolver.resolve');
+    } finally {
+        foreach ($saved as $name => $value) {
+            putenv($value === false ? $name : $name.'='.$value);
+        }
+    }
 });

@@ -22,7 +22,7 @@ const SCHOOL_CREDIT_READ_BEARER = 'commerce-school-credit-read-secret-01';
 beforeEach(function (): void {
     BillingPolicy::forPlatform();
     config()->set('commerce.wire.credentials', [['caller' => 'school', 'sha256' => hash('sha256', SCHOOL_CREDIT_READ_BEARER), 'testing' => true,
-        'operations' => ['commerce.credit_account_resolver.resolve', 'commerce.credit_ledger_query.entries_for']]]);
+        'operations' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read']]]);
     app()->forgetInstance(WireKernel::class);
     $this->school = (string) Str::uuid7();
     $this->account = app(TenantContext::class)->runFor(TenantKey::platform(), function (): CreditAccount {
@@ -40,15 +40,16 @@ function schoolCreditWire(string $path, array $payload, ?string $school, string 
 {
     return test()->withToken(SCHOOL_CREDIT_READ_BEARER)->postJson('/internal/v1/'.$path, [
         'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
-        'scope' => ['type' => $school === null ? 'platform' : 'school', 'owner' => $owner, 'id' => $school, 'purpose' => 'school_credit_activity.read'],
+        'scope' => ['type' => $school === null ? 'platform' : 'school', 'owner' => $owner, 'id' => $school,
+            'purpose' => str_replace('/', '.', str_replace('-', '_', $path))],
         'reason' => null, 'payload' => $payload,
     ]);
 }
 
 function schoolCreditPage(string $account, ?string $school, array $overrides = []): TestResponse
 {
-    return schoolCreditWire('credit-ledger-query/entries-for', array_replace([
-        'account_id' => $account, 'from' => null, 'to' => null, 'after_seq' => 0, 'through_seq' => null, 'limit' => 100,
+    return schoolCreditWire('ledger/read', array_replace([
+        'account_id' => $account, 'from' => null, 'to' => null, 'after_seq' => 0, 'through_seq' => null, 'limit' => 100, 'reference' => null,
     ], $overrides), $school);
 }
 
@@ -57,7 +58,7 @@ it('serves the existing account selector and immutable typed ledger entries', fu
         $this->school, $this->account->id, null, null, 0, null, 100,
     ));
     expect(array_column($native['entries'], 'delta'))->toBe(['100.0000', '-25.0000', '20.0000']);
-    $resolved = schoolCreditWire('credit-account-resolver/resolve', ['subject' => ['school_id' => $this->school, 'user_id' => null]], $this->school);
+    $resolved = schoolCreditWire('credit-accounts/resolve', ['subject' => ['school_id' => $this->school, 'user_id' => null]], $this->school);
     expect($resolved->status())->toBe(200, (string) $resolved->getContent())->and($resolved->json('data.result'))->toBe($this->account->id);
     $page = schoolCreditPage($this->account->id, $this->school);
     expect($page->status())->toBe(200, (string) $page->getContent())
@@ -86,13 +87,13 @@ it('never reads a different school account and refuses a global scope', function
     $account = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create(['holder_type' => 'org_schools', 'holder_id' => $other]));
     expect(schoolCreditPage($account->id, $this->school)->status())->toBe(403)
         ->and(schoolCreditPage($this->account->id, null)->status())->toBe(403)
-        ->and(schoolCreditWire('credit-account-resolver/resolve', ['subject' => ['school_id' => $other]], $this->school)->status())->toBe(403)
-        ->and(schoolCreditWire('credit-account-resolver/resolve', ['subject' => ['school_id' => $this->school]], $this->school, 'school')->status())->toBe(403);
+        ->and(schoolCreditWire('credit-accounts/resolve', ['subject' => ['school_id' => $other]], $this->school)->status())->toBe(403)
+        ->and(schoolCreditWire('credit-accounts/resolve', ['subject' => ['school_id' => $this->school]], $this->school, 'school')->status())->toBe(403);
 });
 
 it('distinguishes a missing account from an answered empty date window', function (): void {
     $unknown = (string) Str::uuid7();
-    $response = schoolCreditWire('credit-account-resolver/resolve', ['subject' => ['school_id' => $unknown]], $unknown);
+    $response = schoolCreditWire('credit-accounts/resolve', ['subject' => ['school_id' => $unknown]], $unknown);
     expect($response->status())->toBe(200)->and($response->json('data.result'))->toBeNull();
     $empty = schoolCreditPage($this->account->id, $this->school, ['from' => now()->addDays(2)->toAtomString(), 'to' => now()->addDays(3)->toAtomString()]);
     expect($empty->status())->toBe(200)->and($empty->json('data.result.entries'))->toBe([])
@@ -108,7 +109,8 @@ it('rejects invalid references and unbounded or inconsistent windows', function 
 });
 
 it('enforces caller allowlists and registers every active Commerce route', function (): void {
-    config()->set('commerce.wire.credentials.0.operations', ['commerce.credit_account_resolver.resolve']);
+    config()->set('commerce.wire.credentials.0.operations', ['commerce.credit_accounts.resolve']);
+    app()->forgetInstance(WireKernel::class);
     expect(schoolCreditPage($this->account->id, $this->school)->status())->toBe(403);
     $manifest = json_decode(file_get_contents(dirname(base_path(), 2).'/contracts/commerce/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
     $ops = array_filter($manifest['operations'], fn (array $op): bool => $op['status'] === 'active');

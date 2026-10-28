@@ -19,10 +19,11 @@ final class CommerceIntegrationPreparationTest extends ServiceTestCase
         $provided = $this->document('apps/commerce/service.json')['provides']['http'];
         self::assertEqualsCanonicalizing(array_column($operations, 'id'), $provided);
         self::assertCount(count(array_unique($provided)), $provided);
-        foreach (['commerce.credit_accounts.resolve', 'commerce.ledger.read',
-            'commerce.credit_account_resolver.resolve', 'commerce.credit_ledger_query.entries_for',
-            'commerce.credit_reservations.reserve', 'commerce.billing_metrics.record_bijection_repair'] as $id) {
+        foreach (['commerce.credit_accounts.resolve', 'commerce.ledger.read', 'commerce.reservations.reserve'] as $id) {
             self::assertContains($id, $provided);
+        }
+        foreach (['commerce.credit_account_resolver.resolve', 'commerce.credit_ledger_query.entries_for'] as $id) {
+            self::assertNotContains($id, $provided);
         }
         $paths = $this->document('contracts/commerce/http/v1/openapi.generated.json')['paths'];
         foreach (['commerce.credit_accounts.resolve', 'commerce.ledger.read', 'commerce.reservations.reserve'] as $id) {
@@ -39,10 +40,9 @@ final class CommerceIntegrationPreparationTest extends ServiceTestCase
     public function test_prepared_callers_declare_exact_operations_without_retiring_legacy_reads(): void
     {
         $operations = array_column($this->document('contracts/commerce/http/v1/operations.json')['operations'], null, 'id');
-        foreach (['ai' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read', 'commerce.credit_ledger_query.entries_for'],
-            'content' => ['commerce.reservations.reserve', 'commerce.credit_reservations.reserve'],
-            'school' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read',
-                'commerce.credit_account_resolver.resolve', 'commerce.credit_ledger_query.entries_for']] as $service => $ids) {
+        foreach (['ai' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read'],
+            'content' => ['commerce.reservations.reserve'],
+            'school' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read']] as $service => $ids) {
             $consumed = $this->document('apps/'.$service.'/service.json')['consumes']['http'];
             self::assertCount(count(array_unique($consumed)), $consumed);
             foreach ($ids as $id) {

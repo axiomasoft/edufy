@@ -8,7 +8,6 @@ use Analytics\Application\Ports\Commerce\CreditEntryType;
 use Analytics\Application\Ports\Commerce\CreditGateSubject;
 use Analytics\Application\Sources\BillingSource;
 use Analytics\Infrastructure\Clients\Commerce\HttpCreditLedger;
-use Analytics\Infrastructure\Clients\Commerce\HttpSchoolCreditActivity;
 use Closure;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
@@ -238,16 +237,6 @@ final class HttpCreditLedgerTest extends TestCase
         } catch (CapabilityUnavailable) {
             self::assertSame([], $this->requests);
         }
-    }
-
-    public function test_keeps_the_existing_adapter_on_its_current_operations(): void
-    {
-        $legacy = new HttpSchoolCreditActivity($this->wire, $this->tenant);
-        $this->answer = fn (array $body): mixed => isset($body['payload']['subject']) ? self::ACCOUNT
-            : ['entries' => [], 'through_seq' => 0, 'next_after_seq' => null];
-        self::assertSame(self::ACCOUNT, $this->school(fn () => $legacy->resolve(new CreditGateSubject(self::SCHOOL))));
-        self::assertSame([], $this->school(fn () => iterator_to_array($legacy->entriesFor(self::ACCOUNT))));
-        self::assertSame(['/internal/v1/credit-account-resolver/resolve', '/internal/v1/credit-ledger-query/entries-for'], array_column($this->requests, 'path'));
     }
 
     private function school(Closure $operation): mixed

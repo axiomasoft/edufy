@@ -8,7 +8,7 @@ use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Clients\Commerce\HttpCreditActivity;
+use AiCore\Infrastructure\Clients\Commerce\HttpBillingClient;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
@@ -39,7 +39,7 @@ beforeEach(function (): void {
     $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
     $this->double = (new DoubleServer($this->catalog->contractsDir, 'commerce', 'ai',
         sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/ai-spend-'.bin2hex(random_bytes(4)), $autoload))->start();
-    $this->client = new HttpCreditActivity(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant);
+    $this->client = new HttpBillingClient(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant);
     $this->commerceEnv = ['AI_COMMERCE_URL' => getenv('AI_COMMERCE_URL'), 'AI_COMMERCE_CREDENTIAL' => getenv('AI_COMMERCE_CREDENTIAL')];
 });
 
@@ -61,8 +61,9 @@ function spendEntry(int $seq, string $delta, string $type = 'consume', ?string $
 
 function spendPage(array $entries, ?int $next = null, int $through = 3): array
 {
-    return ['commerce.credit_ledger_query.entries_for' => ['scenario' => 'success', 'data' => ['result' => [
+    return ['commerce.ledger.read' => ['scenario' => 'success', 'data' => ['result' => [
         'entries' => $entries, 'through_seq' => $through, 'next_after_seq' => $next,
+        'consume_entry_id' => null, 'school_holder_id' => test()->school,
     ]]]];
 }
 
@@ -79,14 +80,14 @@ function spendTask(string $code, string $cost, ?string $reservation = null, AiTa
     });
 }
 
-function aiSpendReport(?HttpCreditActivity $client = null): array
+function aiSpendReport(?HttpBillingClient $client = null): array
 {
     return test()->tenant->runFor(new TenantKey('school', test()->school), fn (): array => (new CreditSpendReport($client ?? test()->client))->execute(
         test()->account, new DateTimeImmutable('2026-10-16T00:00:00Z'), new DateTimeImmutable('2026-10-16T23:59:59Z'),
     ));
 }
 
-function spendClientAfter(array $second, int $budget = 1000): HttpCreditActivity
+function spendClientAfter(array $second, int $budget = 1000): HttpBillingClient
 {
     $stack = HandlerStack::create();
     $changed = false;
@@ -100,7 +101,7 @@ function spendClientAfter(array $second, int $budget = 1000): HttpCreditActivity
         return $response;
     }));
 
-    return new HttpCreditActivity(new WireClient(test()->catalog, $double->endpoint(), http: new Client(['handler' => $stack])), test()->tenant, $budget);
+    return new HttpBillingClient(new WireClient(test()->catalog, $double->endpoint(), http: new Client(['handler' => $stack])), test()->tenant, $budget);
 }
 
 it('aggregates native task spend by agent and matches the Commerce consume total', function (): void {
@@ -163,7 +164,7 @@ it('finishes every owner page before returning a report', function (): void {
 
 it('refuses a later unavailable page instead of returning a partial report', function (): void {
     $this->double->plan(spendPage([spendEntry(1, '-2.0000')], 1));
-    $client = spendClientAfter(['commerce.credit_ledger_query.entries_for' => ['scenario' => 'unavailable']]);
+    $client = spendClientAfter(['commerce.ledger.read' => ['scenario' => 'unavailable']]);
     expect(fn () => aiSpendReport($client))->toThrow(CapabilityUnavailable::class);
 });
 
@@ -174,7 +175,7 @@ it('refuses cursor repetition snapshot changes and an exhausted bounded read', f
     $this->double->plan($first);
     expect(fn () => aiSpendReport(spendClientAfter(spendPage([spendEntry(2, '-3.0000')], through: 4))))->toThrow(CapabilityUnavailable::class, 'snapshot_changed');
     $this->double->plan($first);
-    $bounded = new HttpCreditActivity(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant, 1);
+    $bounded = new HttpBillingClient(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant, 1);
     expect(fn () => aiSpendReport($bounded))->toThrow(CapabilityUnavailable::class, 'page_budget_exhausted');
 });
 
@@ -211,7 +212,7 @@ it('selects the actual configured adapter and names missing wire configuration',
     $endpoint = $this->double->endpoint();
     putenv('AI_COMMERCE_URL='.$endpoint->baseUrl);
     putenv('AI_COMMERCE_CREDENTIAL='.substr($endpoint->authorization(), 7));
-    expect(app(CreditLedgerQuery::class))->toBeInstanceOf(HttpCreditActivity::class);
+    expect(app(CreditLedgerQuery::class))->toBeInstanceOf(HttpBillingClient::class);
     putenv('AI_COMMERCE_URL');
     putenv('AI_COMMERCE_CREDENTIAL');
     expect(app(CreditLedgerQuery::class))->toBeInstanceOf(CommerceCreditLedgerQuery::class)

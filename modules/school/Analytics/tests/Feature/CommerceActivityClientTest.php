@@ -6,7 +6,7 @@ use Analytics\Application\Ports\Commerce\CreditAccountResolver;
 use Analytics\Application\Ports\Commerce\CreditGateSubject;
 use Analytics\Application\Ports\Commerce\CreditLedgerQuery;
 use Analytics\Application\Sources\BillingSource;
-use Analytics\Infrastructure\Clients\Commerce\HttpSchoolCreditActivity;
+use Analytics\Infrastructure\Clients\Commerce\HttpCreditLedger;
 use Analytics\Infrastructure\Unavailable\CommerceCreditAccountResolver;
 use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use Composer\Autoload\ClassLoader;
@@ -32,7 +32,7 @@ beforeEach(function (): void {
     $this->school = '01920000-0000-7000-8000-000000000001';
     $this->account = '01920000-0000-7000-8000-000000000011';
     $this->tenant = app(TenantContext::class);
-    $this->client = new HttpSchoolCreditActivity(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant);
+    $this->client = new HttpCreditLedger(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant);
     $this->rows = [];
     foreach ([['100.0000', '100.0000', 'plan_grant'], ['-25.0000', '75.0000', 'consume'], ['20.0000', '95.0000', 'purchase']] as $i => [$delta, $balance, $type]) {
         $this->rows[] = ['id' => '01920000-0000-7000-8000-00000000010'.($i + 1), 'account_id' => $this->account,
@@ -49,20 +49,21 @@ afterEach(function (): void {
 
 function creditOwnerPlan(?string $account, array $rows, ?int $next = null, int $through = 3): array
 {
-    return ['commerce.credit_account_resolver.resolve' => ['scenario' => 'success', 'data' => ['result' => $account]],
-        'commerce.credit_ledger_query.entries_for' => ['scenario' => 'success', 'data' => ['result' => [
+    return ['commerce.credit_accounts.resolve' => ['scenario' => 'success', 'data' => ['result' => $account]],
+        'commerce.ledger.read' => ['scenario' => 'success', 'data' => ['result' => [
             'entries' => $rows, 'through_seq' => $through, 'next_after_seq' => $next,
+            'consume_entry_id' => null, 'school_holder_id' => test()->school,
         ]]]];
 }
 
-function schoolBurnRate(HttpSchoolCreditActivity $client): ?string
+function schoolBurnRate(HttpCreditLedger $client): ?string
 {
     return test()->tenant->runFor(new TenantKey('school', test()->school), fn () => (new BillingSource($client, $client))
         ->burnRatePercent(test()->school, new DateTimeImmutable('2026-10-16T00:00:00Z')));
 }
 
 /** The owner double still serves/validates every real HTTP reply; middleware only scripts its next answer. */
-function pagedCreditClient(array $secondPlan, int $budget = 1000): HttpSchoolCreditActivity
+function pagedCreditClient(array $secondPlan, int $budget = 1000): HttpCreditLedger
 {
     $stack = HandlerStack::create();
     $changed = false;
@@ -77,7 +78,7 @@ function pagedCreditClient(array $secondPlan, int $budget = 1000): HttpSchoolCre
         return $response;
     }));
 
-    return new HttpSchoolCreditActivity(new WireClient(test()->catalog, $double->endpoint(), http: new Client(['handler' => $stack])), test()->tenant, $budget);
+    return new HttpCreditLedger(new WireClient(test()->catalog, $double->endpoint(), http: new Client(['handler' => $stack])), test()->tenant, $budget);
 }
 
 it('keeps the native burn-rate calculation using typed owner entries', function (): void {
@@ -93,14 +94,14 @@ it('streams complete bounded pages under one frontier before returning the perce
 
 it('cannot return a partial percentage when a later owner page is unavailable', function (): void {
     $this->double->plan(creditOwnerPlan($this->account, [$this->rows[0]], 1));
-    $client = pagedCreditClient(['commerce.credit_ledger_query.entries_for' => ['scenario' => 'unavailable']]);
+    $client = pagedCreditClient(['commerce.ledger.read' => ['scenario' => 'unavailable']]);
     expect(fn () => schoolBurnRate($client))->toThrow(CapabilityUnavailable::class);
 });
 
 it('rejects a repeated cursor and an exhausted page budget', function (): void {
     $this->double->plan(creditOwnerPlan($this->account, [$this->rows[0]], 1));
     expect(fn () => schoolBurnRate($this->client))->toThrow(CapabilityUnavailable::class);
-    $limited = new HttpSchoolCreditActivity(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant, 1);
+    $limited = new HttpCreditLedger(new WireClient($this->catalog, $this->double->endpoint()), $this->tenant, 1);
     expect(fn () => schoolBurnRate($limited))->toThrow(CapabilityUnavailable::class, 'page_budget_exhausted');
 });
 
@@ -146,8 +147,8 @@ it('selects both configured reader bindings and names absent Commerce configurat
     $endpoint = $this->double->endpoint();
     putenv('SCHOOL_COMMERCE_URL='.$endpoint->baseUrl);
     putenv('SCHOOL_COMMERCE_CREDENTIAL='.substr($endpoint->authorization(), 7));
-    expect(app(CreditAccountResolver::class))->toBeInstanceOf(HttpSchoolCreditActivity::class)
-        ->and(app(CreditLedgerQuery::class))->toBeInstanceOf(HttpSchoolCreditActivity::class);
+    expect(app(CreditAccountResolver::class))->toBeInstanceOf(HttpCreditLedger::class)
+        ->and(app(CreditLedgerQuery::class))->toBeInstanceOf(HttpCreditLedger::class);
     putenv('SCHOOL_COMMERCE_URL');
     putenv('SCHOOL_COMMERCE_CREDENTIAL');
     expect(app(CreditAccountResolver::class))->toBeInstanceOf(CommerceCreditAccountResolver::class)

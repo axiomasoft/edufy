@@ -20,8 +20,7 @@ const BILLING_READ_BEARER = 'commerce-u1-read-credential-000000001';
 beforeEach(function (): void {
     BillingPolicy::forPlatform();
     config()->set('commerce.wire.credentials', [['caller' => 'ai', 'sha256' => hash('sha256', BILLING_READ_BEARER), 'testing' => true,
-        'operations' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read',
-            'commerce.credit_account_resolver.resolve', 'commerce.credit_ledger_query.entries_for']]]);
+        'operations' => ['commerce.credit_accounts.resolve', 'commerce.ledger.read']]]);
     app()->forgetInstance(WireKernel::class);
     $this->school = (string) Str::uuid7();
     $this->reference = ['type' => 'ai_tasks', 'id' => (string) Str::uuid7()];
@@ -54,11 +53,10 @@ function billingU1Page(array $overrides = [], ?string $school = null): TestRespo
     ], $overrides), $school ?? test()->school);
 }
 
-it('serves the canonical account alias with identical legacy behavior and no new account writes', function (): void {
+it('serves the school account selector without writing an account', function (): void {
     $payload = ['subject' => ['school_id' => $this->school, 'user_id' => null]];
-    $new = billingU1Read('credit-accounts/resolve', $payload, $this->school)->assertOk();
-    $old = billingU1Read('credit-account-resolver/resolve', $payload, $this->school)->assertOk();
-    expect($new->json('data'))->toBe($old->json('data'))->and($new->json('data.result'))->toBe($this->account->id);
+    $resolved = billingU1Read('credit-accounts/resolve', $payload, $this->school)->assertOk();
+    expect($resolved->json('data.result'))->toBe($this->account->id);
     $unknown = (string) Str::uuid7();
     billingU1Read('credit-accounts/resolve', ['subject' => ['school_id' => $unknown]], $unknown)
         ->assertOk()->assertJsonPath('data.result', null);
@@ -113,10 +111,7 @@ it('rejects invalid dates bounds and references before returning ledger facts', 
     [['reference' => ['type' => 'ai_tasks', 'id' => 'invalid']]], [['reference' => ['type' => 'ai_tasks']]],
 ]);
 
-it('enforces the operation allowlist and keeps legacy routes available', function (): void {
-    $legacy = billingU1Read('credit-ledger-query/entries-for', ['account_id' => $this->account->id,
-        'from' => null, 'to' => null, 'after_seq' => 0, 'through_seq' => null, 'limit' => 100], $this->school)->assertOk();
-    expect(billingU1Page()->assertOk()->json('data.result.entries'))->toBe($legacy->json('data.result.entries'));
+it('enforces the operation allowlist on the live ledger read', function (): void {
     config()->set('commerce.wire.credentials.0.operations', ['commerce.credit_accounts.resolve']);
     app()->forgetInstance(WireKernel::class);
     foreach (app('router')->getRoutes() as $route) {
