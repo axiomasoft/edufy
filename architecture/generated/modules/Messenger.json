@@ -56,7 +56,7 @@
     },
     {
       "method": "schoolIds",
-      "operation": "platform.lifecycle_school_directory.school_ids",
+      "operation": "platform.lifecycle_school_directory.read",
       "owner": "platform",
       "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
     },
@@ -124,6 +124,6 @@
   "tests": {
     "Feature": 12,
     "Integration": 0,
-    "Unit": 5
+    "Unit": 6
   }
 }

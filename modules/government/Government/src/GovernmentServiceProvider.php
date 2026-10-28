@@ -65,7 +65,6 @@ use Government\Infrastructure\Clients\Files\HttpFilesStoreGeneratedFile;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Government\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use Government\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Clients\School\HttpSchoolAttestationCounts;
 use Government\Infrastructure\Composition\GovernmentAdmission;
@@ -211,14 +210,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(SchoolAttestationCountsReader::class, fn (): SchoolAttestationCountsReader => new HttpSchoolAttestationCounts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
-        $this->app->bind(LifecycleSchoolDirectory::class, function (): LifecycleSchoolDirectory {
-            if (config('government.lifecycle_school_directory.enabled', false) !== false) {
-                return $this->acknowledgedSchoolDirectory();
-            }
-
-            return new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
-                fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose]));
-        });
+        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory());
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
         $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => new HttpGovernmentSchoolFacts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
@@ -242,13 +234,10 @@ final class GovernmentServiceProvider extends ServiceProvider
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
     }
 
-    /** Explicit consumer approval is separate from Platform's machine grant; neither enables production. */
+    /** Dedicated ACK read credential; no inventory or deletion authority. */
     private function acknowledgedSchoolDirectory(): HttpAcknowledgedLifecycleSchoolDirectory
     {
         $capability = 'government.platform.lifecycle_school_directory.read';
-        if (! $this->app->environment('local', 'testing')) {
-            throw new CapabilityUnavailable($capability, 'government', 'p46_acceptance_required');
-        }
         $url = config('government.lifecycle_school_directory.url');
         $parts = is_string($url) ? parse_url($url) : false;
         $credential = config('government.lifecycle_school_directory.credential');
@@ -271,7 +260,7 @@ final class GovernmentServiceProvider extends ServiceProvider
 
         return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
             'catalog' => new ContractCatalog($this->contractsDir()),
-            'endpoint' => new OwnerEndpoint('government', 'platform', $url, $secret, testing: true),
+            'endpoint' => new OwnerEndpoint('government', 'platform', $url, $secret, testing: $this->app->environment('local', 'testing')),
         ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
         ]));

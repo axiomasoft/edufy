@@ -31,7 +31,7 @@
       "to": "platform"
     },
     {
-      "count": 7,
+      "count": 6,
       "from": "ai",
       "kind": "http",
       "to": "platform"
@@ -211,7 +211,7 @@
       "to": "platform"
     },
     {
-      "count": 3,
+      "count": 2,
       "from": "government",
       "kind": "http",
       "to": "platform"
@@ -325,7 +325,7 @@
       "to": "platform"
     },
     {
-      "count": 7,
+      "count": 6,
       "from": "notifications",
       "kind": "http",
       "to": "platform"
@@ -439,7 +439,7 @@
       "to": "platform"
     },
     {
-      "count": 3,
+      "count": 2,
       "from": "school",
       "kind": "http",
       "to": "platform"
@@ -542,12 +542,6 @@
         {
           "method": "schoolIds",
           "operation": "platform.lifecycle_school_directory.read",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "schoolIds",
-          "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
@@ -730,12 +724,6 @@
         {
           "method": "schoolIds",
           "operation": "platform.lifecycle_school_directory.read",
-          "owner": "platform",
-          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "schoolIds",
-          "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
@@ -1122,12 +1110,6 @@
         {
           "method": "schoolIds",
           "operation": "platform.lifecycle_school_directory.read",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "schoolIds",
-          "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
@@ -1540,7 +1522,7 @@
         },
         {
           "method": "schoolIds",
-          "operation": "platform.lifecycle_school_directory.school_ids",
+          "operation": "platform.lifecycle_school_directory.read",
           "owner": "platform",
           "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
@@ -1773,12 +1755,6 @@
           "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
         {
-          "method": "schoolIds",
-          "operation": "platform.lifecycle_school_directory.school_ids",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
           "method": "accountGroups",
           "operation": "platform.partition_retention_port.account_groups",
           "owner": "platform",
@@ -1968,7 +1944,7 @@
         },
         {
           "method": "schoolIds",
-          "operation": "platform.lifecycle_school_directory.school_ids",
+          "operation": "platform.lifecycle_school_directory.read",
           "owner": "platform",
           "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
@@ -2096,7 +2072,6 @@
           "platform": [
             "platform.erasure_review_source.requests",
             "platform.lifecycle_school_directory.read",
-            "platform.lifecycle_school_directory.school_ids",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
             "platform.retention_hold_facts.skip_reason",
@@ -2244,7 +2219,7 @@
             "moderation.prescreen_gate.resolve_held"
           ],
           "platform": [
-            "platform.lifecycle_school_directory.school_ids",
+            "platform.lifecycle_school_directory.read",
             "platform.settings.snapshot_v2"
           ],
           "school": [
@@ -2403,7 +2378,6 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.read",
-            "platform.lifecycle_school_directory.school_ids",
             "platform.settings.snapshot_v2"
           ],
           "school": [
@@ -2630,7 +2604,6 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.read",
-            "platform.lifecycle_school_directory.school_ids",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
             "platform.policy_intents.acquire",
@@ -2684,7 +2657,6 @@
           "platform.lifecycle.status",
           "platform.lifecycle.submit",
           "platform.lifecycle_school_directory.read",
-          "platform.lifecycle_school_directory.school_ids",
           "platform.partition_retention_port.account_groups",
           "platform.partition_retention_port.groups",
           "platform.policy_intents.acquire",
@@ -2797,7 +2769,6 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.read",
-            "platform.lifecycle_school_directory.school_ids",
             "platform.settings.snapshot_v2"
           ],
           "public": [

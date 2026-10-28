@@ -77,7 +77,6 @@
       "identity.principals.validate",
       "platform.erasure_review_source.requests",
       "platform.lifecycle_school_directory.read",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups",
       "platform.retention_hold_facts.skip_reason",

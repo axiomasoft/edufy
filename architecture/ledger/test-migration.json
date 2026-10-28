@@ -32837,6 +32837,22 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 Government ACK directory consumer and default-off local/testing binding: complete bounded buffering, pinned ACK/version/total, invalid or unknown pages fail closed before consumer actions, exact government-owned capability approval, separate validated government-to-platform read credential, production/staging refusal and chassis transaction guard. Registered before first focused unit run. Legacy school_ids remains the default; no grants, cutover or retirement. Existing owner semantic ACK parity proof is unchanged and is not rerun."
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/Clients/Platform/LifecycleSchoolDirectoryBindingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 runtime ACK migration: module-local default binding, exact dedicated credential/approval, bounded complete buffering and fail-closed owner denials/transaction guard. Registered before first focused run."
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Clients/Platform/LifecycleSchoolDirectoryBindingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 runtime ACK migration: module-local default binding, exact dedicated credential/approval, bounded complete buffering and fail-closed owner denials/transaction guard. Registered before first focused run."
       }
     ],
     "dependency_scan_exempt_files": [

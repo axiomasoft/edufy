@@ -132,52 +132,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "notifications/Notifications",
-                    "school/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/lifecycle-school-directory/school-ids": {
-            "post": {
-                "operationId": "platform.lifecycle_school_directory.school_ids",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "lifecycle-school-directory.school-ids.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "lifecycle-school-directory.school-ids.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
                     "ai/AiCore",
                     "community/Messenger",
                     "community/Social",

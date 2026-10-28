@@ -10,6 +10,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -42,6 +43,7 @@ use Messenger\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
+use Messenger\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use Messenger\Infrastructure\Clients\School\HttpClubReaders;
 use Messenger\Infrastructure\Clients\School\HttpSchoolCoreReaders;
 use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
@@ -53,7 +55,6 @@ use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
 use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
-use Messenger\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
 
@@ -63,6 +64,7 @@ final class MessengerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'messenger.lifecycle_school_directory');
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/messenger.php', key: 'messenger');
@@ -102,7 +104,38 @@ final class MessengerServiceProvider extends ServiceProvider
         );
     }
 
-    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
+    /** Dedicated ACK read credential; no inventory or deletion authority. */
+    private function acknowledgedSchoolDirectory(): HttpAcknowledgedLifecycleSchoolDirectory
+    {
+        $capability = 'community.platform.lifecycle_school_directory.read';
+        $url = config('messenger.lifecycle_school_directory.url');
+        $parts = is_string($url) ? parse_url($url) : false;
+        $credential = config('messenger.lifecycle_school_directory.credential');
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        if (config('messenger.lifecycle_school_directory.enabled') !== true
+            || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
+            || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || preg_match('/[\x00-\x20\x7f]/', $url) !== 0
+            || ! is_string($secret) || preg_match('/\A[A-Za-z0-9._~+\/-]{32,}={0,2}\z/', $secret) !== 1
+            || $secret === getenv('COMMUNITY_PLATFORM_CREDENTIAL')
+            || ($credential['caller'] ?? null) !== 'community' || ($credential['owner'] ?? null) !== 'platform'
+            || ($credential['operations'] ?? null) !== ['platform.lifecycle_school_directory.read']) {
+            throw new CapabilityUnavailable($capability, 'community', 'ack_directory_configuration_incomplete');
+        }
+        ServiceCatalog::requireCapability($capability, 'community');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'community') {
+            throw new CapabilityUnavailable($capability, 'community', 'ack_directory_approval_owner_mismatch');
+        }
+
+        return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->moderationContractsDir()),
+            'endpoint' => new OwnerEndpoint('community', 'platform', $url, $secret, testing: $this->app->environment('local', 'testing')),
+        ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
+        ]));
+    }
+
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->schoolClubReaders());
@@ -116,7 +149,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(SchoolClassReader::class, fn (): SchoolClassReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(PrescreenGate::class, fn (): PrescreenGate => new HttpPrescreenGate($this->moderationClient(), $this->moderationContext()));
-        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory());
         $this->app->bind(ActiveComplaintReader::class, fn (): ActiveComplaintReader => new HttpActiveComplaintReader($this->moderationClient(), $this->moderationContext(), $this->app->make(TenantContext::class)));
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
         $this->app->bind(AccountFacts::class, HttpAccountFacts::class);

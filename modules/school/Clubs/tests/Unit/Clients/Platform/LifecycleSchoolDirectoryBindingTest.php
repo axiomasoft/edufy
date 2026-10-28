@@ -7,10 +7,10 @@ namespace Clubs\Tests\Unit\Clients\Platform;
 use Closure;
 use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Clubs\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\WireConfigurationError;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -26,33 +26,21 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
 
     private array $requests = [];
 
-    public function test_defaults_off_and_preserves_existing_runtime_paths(): void
+    public function test_ack_read_is_the_default_and_does_not_require_cleanup_admission(): void
     {
         $this->configureBinding();
         $defaults = require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php';
-        $this->assertFalse($defaults['enabled']);
-        $this->assertNull($defaults['url']);
-        $this->assertNull($defaults['credential']['secret']);
+        $this->assertTrue($defaults['enabled']);
+        $this->assertSame(['platform.lifecycle_school_directory.read'], $defaults['credential']['operations']);
         $root = dirname(__DIR__, 7);
         foreach (['architecture/manifests/capabilities.json', 'apps/school/bootstrap/catalog/capabilities.json'] as $path) {
             $catalog = json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
-            $this->assertSame(false, $catalog['capabilities']['school.platform.lifecycle_school_directory.read']['available']);
-            $this->assertSame('school', $catalog['capabilities']['school.platform.lifecycle_school_directory.read']['owner']);
+            $this->assertTrue($catalog['capabilities']['school.platform.lifecycle_school_directory.read']['available']);
         }
+        $this->approval(['available' => true, 'owner' => 'school']);
+        $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         config(['clubs.lifecycle_school_directory.enabled' => false]);
-        foreach (['local', 'testing', 'production', 'staging'] as $environment) {
-            $this->app->instance('env', $environment);
-            $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
-        }
-        putenv('SCHOOL_PLATFORM_URL');
-        putenv('SCHOOL_PLATFORM_CREDENTIAL');
-        foreach (['local', 'testing', 'staging'] as $environment) {
-            $this->app->instance('env', $environment);
-            $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
-        }
-        $this->app->instance('env', 'production');
-        $this->expectException(CapabilityUnavailable::class);
-        $this->app->make(LifecycleSchoolDirectory::class);
+        $this->bindingRefuses('ack_directory_configuration_incomplete');
     }
 
     public function test_requires_exact_available_school_owned_operation_approval(): void
@@ -75,7 +63,7 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
         $this->approval(['available' => true, 'owner' => 'school']);
         $configuration = config('clubs.lifecycle_school_directory');
         foreach ([
-            'enabled' => [null, 'true', 1, 'false'],
+            'enabled' => [false, null, 'true', 1, 'false'],
             'url' => [null, '', 'invalid', 'ftp://platform.invalid', 'https://user:pass@platform.invalid',
                 'https://platform.invalid?credential=hidden', 'https://platform.invalid#fragment', "https://platform.invalid\n"],
             'credential' => [null, [], 'invalid'],
@@ -97,13 +85,13 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
         }
     }
 
-    public function test_cannot_activate_outside_local_or_testing_even_when_approved(): void
+    public function test_ack_read_runs_in_production_and_staging_with_dedicated_configuration(): void
     {
         $this->configureBinding();
         $this->approval(['available' => true, 'owner' => 'school']);
-        foreach (['production', 'staging', 'preview', 'Local'] as $environment) {
+        foreach (['production', 'staging', 'local', 'testing'] as $environment) {
             $this->app->instance('env', $environment);
-            $this->bindingRefuses('p46_acceptance_required');
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         }
     }
 
@@ -177,6 +165,16 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
             $this->assertUnavailableBeforeAction();
             $this->assertCount($alreadyOpen ? 0 : 1, $this->requests);
         }
+    }
+
+    public function test_ack_read_requires_https_outside_explicit_test_transport(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'school']);
+        $this->app->instance('env', 'production');
+        config(['clubs.lifecycle_school_directory.url' => 'http://platform.invalid']);
+        $this->expectException(WireConfigurationError::class);
+        $this->app->make(LifecycleSchoolDirectory::class);
     }
 
     private function configureBinding(): void

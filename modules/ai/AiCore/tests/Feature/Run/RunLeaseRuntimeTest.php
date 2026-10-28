@@ -16,7 +16,7 @@ use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
-use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
+use AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\CommerceEntitlements;
 use AiCore\Tests\Support\LocalAuditRow;
@@ -28,6 +28,7 @@ use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\OwnerApplications;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -347,9 +348,10 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         $this->startProvider();
         $secret = bin2hex(random_bytes(24));
         $url = $this->owners->serve('platform', [['caller' => 'ai', 'sha256' => hash('sha256', $secret), 'testing' => true,
-            'operations' => ['platform.lifecycle_school_directory.school_ids']]]);
-        $directory = new HttpLifecycleSchoolDirectory(new WireClient(new ContractCatalog(dirname(__DIR__, 6).'/contracts'),
-            new OwnerEndpoint('ai', 'platform', $url, $secret, testing: true)));
+            'operations' => ['platform.lifecycle_school_directory.read']]], ['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => hash('sha256', $secret)]);
+        $directory = new HttpAcknowledgedLifecycleSchoolDirectory(new WireClient(new ContractCatalog(dirname(__DIR__, 6).'/contracts'),
+            new OwnerEndpoint('ai', 'platform', $url, $secret, testing: true)),
+            static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose]));
         try {
             $directory->schoolIds();
             self::fail('Missing current acknowledgement was accepted as an empty successful sweep.');
@@ -489,7 +491,7 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
             'EDUFY_TEST_DB_OWNER' => $runtime['database_owner'], 'EDUFY_TEST_DATABASE' => 'guarded']);
         if (isset($input['platform_url'])) {
             $env['AI_PLATFORM_URL'] = $input['platform_url'];
-            $env['AI_PLATFORM_CREDENTIAL'] = $input['platform_secret'];
+            $env['AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL'] = $input['platform_secret'];
         }
         $script = $service === 'ai' ? '/modules/ai/AiCore/tests/Fixtures/run-lease.php' : '/modules/commerce/Billing/tests/Fixtures/ai-lease.php';
         $input += ['school' => $this->school, 'execution' => $this->execution, 'url' => $this->url, 'secret' => $this->secret,

@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-// Local/testing protocol opt-in only. No owner grants or production/staging approval are implied.
-// All three values are separate from the legacy SCHOOL_PLATFORM_URL / SCHOOL_PLATFORM_CREDENTIAL binding.
+// ACK reads are the default protocol. The dedicated credential grants only the ACK read.
 return [
-    'enabled' => env('SCHOOL_PLATFORM_ACK_DIRECTORY_ENABLED', false),
-    'url' => env('SCHOOL_PLATFORM_ACK_DIRECTORY_URL'),
+    'enabled' => env('SCHOOL_PLATFORM_ACK_DIRECTORY_ENABLED', true),
+    'url' => env('SCHOOL_PLATFORM_ACK_DIRECTORY_URL', env('SCHOOL_PLATFORM_URL')),
     'credential' => [
         'caller' => 'school',
         'owner' => 'platform',

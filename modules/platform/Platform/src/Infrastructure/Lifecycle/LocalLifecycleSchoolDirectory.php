@@ -13,12 +13,12 @@ final class LocalLifecycleSchoolDirectory implements LifecycleSchoolDirectory
 {
     public function schoolIds(): iterable
     {
-        $row = DB::table('lifecycle_directory_entries')->where('current', true)->orderByDesc('version')->first();
-        if ($row === null) {
-            throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'no current acknowledgement');
+        $rows = DB::table('lifecycle_directory_entries')->where('current', true)->limit(2)->get();
+        if ($rows->count() !== 1) {
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'no current acknowledgement');
         }
         // Validate the whole acknowledgement before a caller can act on its first school.
-        yield from $this->validatedIds($row->entry_ids);
+        yield from $this->validatedIds($rows->first()->entry_ids);
     }
 
     /**
@@ -61,12 +61,12 @@ final class LocalLifecycleSchoolDirectory implements LifecycleSchoolDirectory
     private function validatedIds(mixed $entryIds): array
     {
         $ids = is_array($entryIds) ? $entryIds : json_decode((string) $entryIds, true);
-        if (! is_array($ids) || ! array_is_list($ids) || $ids === []) {
-            throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'empty list is not success');
+        if (! is_array($ids) || ! array_is_list($ids) || $ids === [] || count($ids) > 100000) {
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'empty list is not success');
         }
         foreach ($ids as $id) {
             if (! is_string($id) || $id === '') {
-                throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'empty list is not success');
+                throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'empty list is not success');
             }
         }
 

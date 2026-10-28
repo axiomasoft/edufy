@@ -6,12 +6,10 @@ use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
@@ -176,30 +174,26 @@ it('rejects an incomplete lifecycle release before changing any setting', functi
     expect(SetDefinition::query()->orderBy('key')->get()->toArray())->toBe($before);
 })->with(['owner', 'duplicate policy', 'duplicate erasure model', 'incomplete erasure', 'missing']);
 
-it('boots the remaining wire boundary and preserves school directory authentication and refusal', function (): void {
+it('boots the acknowledged directory boundary and removes the retired unbounded route', function (): void {
+    // Rebuild with trigger functions left by the first migration; plain CREATE FUNCTION fails here.
+    $this->artisan('migrate:fresh')->assertSuccessful();
     $token = 'platform-catalog-boundary-bearer-0000000001';
-    $operation = 'platform.lifecycle_school_directory.school_ids';
+    $operation = 'platform.lifecycle_school_directory.read';
     config(['platform.wire.credentials' => [['caller' => 'school', 'sha256' => hash('sha256', $token),
-        'testing' => true, 'operations' => [$operation]]]]);
-    $schools = Mockery::mock(LifecycleSchoolDirectory::class);
-    $schools->shouldReceive('schoolIds')->once()->andReturn(['01920000-0000-7000-8000-000000000001']);
-    $schools->shouldReceive('schoolIds')->once()->andThrow(new CapabilityUnavailable($operation, 'platform', 'no current acknowledgement'));
-    app()->instance(LifecycleSchoolDirectory::class, $schools);
+        'testing' => true, 'operations' => [$operation]]],
+        'platform.wire.lifecycle_school_directory_machine_grants' => ['school' => ['school']]]);
     $wire = app(WireKernel::class);
     $operations = json_decode(file_get_contents(app(ContractCatalog::class)->contractsDir.'/platform/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
     $source = array_values(array_filter($operations['operations'], fn (array $entry): bool => $entry['id'] === $operation))[0];
     $request = $source['examples']['request'];
-    $request['payload'] = (object) $request['payload'];
     $body = json_encode($request, JSON_THROW_ON_ERROR);
     expect($wire->handle('POST', $source['path'], [], $body)->status)->toBe(401);
     $headers = ['authorization' => 'Bearer '.$token];
     $response = $wire->handle('POST', $source['path'], $headers, $body);
-    expect($response->status)->toBe(200)->and($response->body['data']->result)->toBe(['01920000-0000-7000-8000-000000000001']);
-    $response = $wire->handle('POST', $source['path'], $headers, $body);
     expect($response->status)->toBe(503)->and($response->body['code'])->toBe('unavailable');
     foreach (['data-lifecycle-registry/register', 'data-lifecycle-registry/register-erasure',
         'data-lifecycle-registry/policies', 'data-lifecycle-registry/erasure-handlers',
-        'settings-catalog-sync/synchronize', 'retention-days/days'] as $retired) {
+        'settings-catalog-sync/synchronize', 'retention-days/days', 'lifecycle-school-directory/school-ids'] as $retired) {
         expect($wire->handle('POST', '/internal/v1/'.$retired, $headers, '{}')->status)->toBe(404);
     }
 });

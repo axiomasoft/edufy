@@ -6,8 +6,6 @@ namespace AiCore\Tests\Unit\Clients\Platform;
 
 use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
 use AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
-use AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
@@ -15,6 +13,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\WireConfigurationError;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
@@ -156,27 +155,18 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         }
     }
 
-    public function test_preparation_preserves_unavailable_and_configured_legacy_runtime_bindings(): void
+    public function test_general_platform_credentials_cannot_replace_the_dedicated_ack_credential(): void
     {
-        foreach (['AI_PLATFORM_URL', 'AI_PLATFORM_CREDENTIAL', 'EDUFY_WIRE_CONTRACTS'] as $name) {
-            $saved = getenv($name);
-            $this->beforeApplicationDestroyed(static fn () => putenv($saved === false ? $name : $name.'='.$saved));
-        }
-        putenv('AI_PLATFORM_URL');
-        putenv('AI_PLATFORM_CREDENTIAL');
-        $this->assertInstanceOf(PlatformLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
-
-        putenv('AI_PLATFORM_URL=https://platform.invalid');
-        putenv('AI_PLATFORM_CREDENTIAL='.str_repeat('a', 32));
-        putenv('EDUFY_WIRE_CONTRACTS='.dirname(base_path(), 2).'/contracts');
-        $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
+        $this->configureAckBinding();
+        config(['aicore.lifecycle_school_directory.credential.secret' => null]);
+        $this->ackBindingRefuses('ack_directory_configuration_incomplete');
     }
 
     public function test_ack_contract_is_declared_additively_for_the_prepared_ai_consumer(): void
     {
         $service = json_decode(file_get_contents(base_path('service.json')), true, flags: JSON_THROW_ON_ERROR);
         $this->assertContains('platform.lifecycle_school_directory.read', $service['consumes']['http']);
-        $this->assertContains('platform.lifecycle_school_directory.school_ids', $service['consumes']['http']);
+        $this->assertNotContains('platform.lifecycle_school_directory.school_ids', $service['consumes']['http']);
         $this->assertCount(count(array_unique($service['consumes']['http'])), $service['consumes']['http']);
         $catalog = json_decode(file_get_contents(dirname(base_path(), 2).'/contracts/platform/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
         $operations = array_column($catalog['operations'], null, 'id');
@@ -188,27 +178,21 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         $this->assertSame('draft', $operations['platform.lifecycle_school_directory.read']['status']);
     }
 
-    public function test_ack_binding_defaults_off_and_preserves_both_existing_runtime_paths(): void
+    public function test_ack_read_is_the_default_and_does_not_require_cleanup_admission(): void
     {
         $this->configureAckBinding();
         $defaults = require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php';
-        $this->assertFalse($defaults['enabled']);
-        $this->assertNull($defaults['url']);
-        $this->assertNull($defaults['credential']['secret']);
+        $this->assertTrue($defaults['enabled']);
+        $this->assertSame(['platform.lifecycle_school_directory.read'], $defaults['credential']['operations']);
         $root = dirname(__DIR__, 7);
         foreach (['architecture/manifests/capabilities.json', 'apps/ai/bootstrap/catalog/capabilities.json'] as $path) {
             $catalog = json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
-            $this->assertSame(false, $catalog['capabilities']['ai.platform.lifecycle_school_directory.read']['available']);
-            $this->assertSame('ai', $catalog['capabilities']['ai.platform.lifecycle_school_directory.read']['owner']);
+            $this->assertTrue($catalog['capabilities']['ai.platform.lifecycle_school_directory.read']['available']);
         }
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         config(['aicore.lifecycle_school_directory.enabled' => false]);
-        foreach (['testing', 'production', 'staging'] as $environment) {
-            $this->app->instance('env', $environment);
-            $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
-            putenv('AI_PLATFORM_CREDENTIAL');
-            $this->assertInstanceOf(PlatformLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
-            putenv('AI_PLATFORM_CREDENTIAL='.str_repeat('l', 40));
-        }
+        $this->ackBindingRefuses('ack_directory_configuration_incomplete');
     }
 
     public function test_ack_binding_requires_exact_available_ai_owned_operation_approval(): void
@@ -231,7 +215,7 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         $this->ackApproval(['available' => true, 'owner' => 'ai']);
         $configuration = config('aicore.lifecycle_school_directory');
         foreach ([
-            'enabled' => [null, 'true', 1, 'false'],
+            'enabled' => [false, null, 'true', 1, 'false'],
             'url' => [null, '', 'invalid', 'ftp://platform.invalid', 'https://user:pass@platform.invalid',
                 'https://platform.invalid?credential=hidden', 'https://platform.invalid#fragment', "https://platform.invalid\n"],
             'credential' => [null, [], 'invalid'],
@@ -254,15 +238,14 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         $this->assertSame([], $this->requests);
     }
 
-    public function test_ack_binding_cannot_activate_outside_local_or_testing_even_when_approved(): void
+    public function test_ack_read_runs_in_production_and_staging_with_dedicated_configuration(): void
     {
         $this->configureAckBinding();
         $this->ackApproval(['available' => true, 'owner' => 'ai']);
-        foreach (['production', 'staging', 'preview', 'Local'] as $environment) {
+        foreach (['production', 'staging', 'local', 'testing'] as $environment) {
             $this->app->instance('env', $environment);
-            $this->ackBindingRefuses('p46_acceptance_required');
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         }
-        $this->assertSame([], $this->requests);
     }
 
     public function test_ack_binding_uses_only_the_dedicated_machine_transport_and_buffers_before_first_action(): void
@@ -338,6 +321,16 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
             $this->assertUnavailableBeforeAction($this->app->make(LifecycleSchoolDirectory::class));
             $this->assertCount($alreadyOpen ? 0 : 1, $this->requests);
         }
+    }
+
+    public function test_ack_read_requires_https_outside_explicit_test_transport(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        $this->app->instance('env', 'production');
+        config(['aicore.lifecycle_school_directory.url' => 'http://platform.invalid']);
+        $this->expectException(WireConfigurationError::class);
+        $this->app->make(LifecycleSchoolDirectory::class);
     }
 
     private function configureAckBinding(): void

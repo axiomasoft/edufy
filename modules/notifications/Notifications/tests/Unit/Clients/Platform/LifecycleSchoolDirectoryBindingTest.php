@@ -8,6 +8,7 @@ use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\WireConfigurationError;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -21,7 +22,6 @@ use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 use Notifications\Application\Ports\Platform\RetentionDays;
 use Notifications\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
-use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Psr\Http\Message\RequestInterface;
 
 final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
@@ -30,37 +30,21 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
 
     private array $requests = [];
 
-    public function test_defaults_off_and_preserves_unavailable_adapter_and_context_admission(): void
+    public function test_ack_read_is_the_default_and_does_not_require_cleanup_admission(): void
     {
         $this->configureBinding();
         $defaults = require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php';
-        $this->assertFalse($defaults['enabled']);
-        $this->assertNull($defaults['url']);
-        $this->assertNull($defaults['credential']['secret']);
+        $this->assertTrue($defaults['enabled']);
+        $this->assertSame(['platform.lifecycle_school_directory.read'], $defaults['credential']['operations']);
         $root = dirname(__DIR__, 7);
         foreach (['architecture/manifests/capabilities.json', 'apps/notifications/bootstrap/catalog/capabilities.json'] as $path) {
             $catalog = json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
-            $this->assertFalse($catalog['capabilities']['notifications.platform.lifecycle_school_directory.read']['available']);
-            $this->assertSame('notifications', $catalog['capabilities']['notifications.platform.lifecycle_school_directory.read']['owner']);
+            $this->assertTrue($catalog['capabilities']['notifications.platform.lifecycle_school_directory.read']['available']);
         }
-        $manifest = json_decode(file_get_contents($root.'/architecture/manifests/capabilities.json'), true, flags: JSON_THROW_ON_ERROR);
-        foreach (['contexts', 'purge', 'erase', 'retention'] as $operation) {
-            $this->assertFalse($manifest['capabilities']['notifications.lifecycle.'.$operation]['available']);
-        }
+        $this->approval(['available' => true, 'owner' => 'notifications']);
+        $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         config(['notifications.lifecycle_school_directory.enabled' => false]);
-        $this->app->bind(WireClient::class, function (): never {
-            $this->fail('The disabled binding must not construct a transport.');
-        });
-        foreach (['local', 'testing', 'production', 'staging'] as $environment) {
-            $this->app->instance('env', $environment);
-            $this->approval(['available' => true, 'owner' => 'notifications']);
-            $this->assertRefuses(fn () => $this->app->make(LifecycleSchoolDirectory::class), 'notifications.lifecycle.contexts');
-            // An existing context approval still resolves the unavailable adapter, even with legacy credentials set.
-            $this->approval(null, ['notifications.lifecycle.contexts' => ['available' => true, 'owner' => 'platform']]);
-            $directory = $this->app->make(LifecycleSchoolDirectory::class);
-            $this->assertInstanceOf(PlatformLifecycleSchoolDirectory::class, $directory);
-            $this->assertRefuses(fn () => $directory->schoolIds(), 'notifications.platform.lifecycle_school_directory.schoolIds');
-        }
+        $this->bindingRefuses('ack_directory_configuration_incomplete');
     }
 
     public function test_requires_exact_available_notifications_owned_operation_approval(): void
@@ -85,7 +69,7 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
         $this->approval(['available' => true, 'owner' => 'notifications']);
         $configuration = config('notifications.lifecycle_school_directory');
         foreach ([
-            'enabled' => [null, 'true', 1, 'false'],
+            'enabled' => [false, null, 'true', 1, 'false'],
             'url' => [null, '', 'invalid', 'ftp://platform.invalid', 'https://user:pass@platform.invalid',
                 'https://platform.invalid?credential=hidden', 'https://platform.invalid#fragment', "https://platform.invalid\n"],
             'credential' => [null, [], 'invalid'],
@@ -107,13 +91,13 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
         }
     }
 
-    public function test_cannot_activate_outside_local_or_testing_even_when_approved(): void
+    public function test_ack_read_runs_in_production_and_staging_with_dedicated_configuration(): void
     {
         $this->configureBinding();
         $this->approval(['available' => true, 'owner' => 'notifications']);
-        foreach (['production', 'staging', 'preview', 'Local'] as $environment) {
+        foreach (['production', 'staging', 'local', 'testing'] as $environment) {
             $this->app->instance('env', $environment);
-            $this->bindingRefuses('p46_acceptance_required');
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         }
     }
 
@@ -200,6 +184,16 @@ final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
             $this->assertRefuses(fn () => NotificationsAdmission::require('notifications.lifecycle.'.$operation), 'notifications.lifecycle.'.$operation);
         }
         $this->assertSame([], $this->requests);
+    }
+
+    public function test_ack_read_requires_https_outside_explicit_test_transport(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'notifications']);
+        $this->app->instance('env', 'production');
+        config(['notifications.lifecycle_school_directory.url' => 'http://platform.invalid']);
+        $this->expectException(WireConfigurationError::class);
+        $this->app->make(LifecycleSchoolDirectory::class);
     }
 
     private function configureBinding(): void

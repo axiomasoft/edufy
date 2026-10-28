@@ -372,6 +372,11 @@
       "owner": "community",
       "reason": "Package source absent; owning business slice remains unavailable."
     },
+    "community.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "community",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
     "community.queue.delivery": {
       "available": false,
       "owner": "community",

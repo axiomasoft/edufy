@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Clubs\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Clubs\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use Clubs\Infrastructure\Clients\Identity\IdentityPrincipals;
-use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
+use Clubs\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use Composer\Autoload\ClassLoader;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
@@ -61,20 +61,20 @@ it('reads parent links, student age and the lifecycle school list; owner outages
     $ages = new HttpStudentAgeReader(new IdentityPrincipals($identityClient)); // a new request: no memoized answer
     expect(fn () => $ages->isMinor(OWNERS_B))->toThrow(CapabilityUnavailable::class);
 
-    $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => [OWNERS_SCHOOL]]]]);
-    $directory = new HttpLifecycleSchoolDirectory($platformClient, $platformCtx('platform'));
+    $platform->plan(['platform.lifecycle_school_directory.read' => ['scenario' => 'success', 'data' => ['result' => ['acknowledgement_id' => OWNERS_A, 'version' => 1, 'total' => 1, 'school_ids' => [OWNERS_SCHOOL], 'next_offset' => null]]]]);
+    $directory = new HttpAcknowledgedLifecycleSchoolDirectory($platformClient, $platformCtx('platform'));
     expect([...$directory->schoolIds()])->toBe([OWNERS_SCHOOL]);
-    $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'unavailable']]);
+    $platform->plan(['platform.lifecycle_school_directory.read' => ['scenario' => 'unavailable']]);
     expect(fn () => $directory->schoolIds())->toThrow(CapabilityUnavailable::class);
 });
 
-it('preserves acknowledged school ordering and duplicates without consulting tenant inventory', function (): void {
+it('preserves acknowledged school ordering without consulting tenant inventory', function (): void {
     [$platform, $client] = ownersDouble('platform');
     $this->doubles = [$platform];
-    $ids = [OWNERS_B, OWNERS_SCHOOL, OWNERS_B];
-    $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => $ids]]]);
+    $ids = [OWNERS_B, OWNERS_SCHOOL];
+    $platform->plan(['platform.lifecycle_school_directory.read' => ['scenario' => 'success', 'data' => ['result' => ['acknowledgement_id' => '01920000-0000-7000-8000-000000000099', 'version' => 1, 'total' => count($ids), 'school_ids' => $ids, 'next_offset' => null]]]]);
     $scopes = [];
-    $directory = new HttpLifecycleSchoolDirectory($client, function (string $purpose) use (&$scopes): CallContext {
+    $directory = new HttpAcknowledgedLifecycleSchoolDirectory($client, function (string $purpose) use (&$scopes): CallContext {
         $scope = ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose];
         $scopes[] = $scope;
 
@@ -82,14 +82,14 @@ it('preserves acknowledged school ordering and duplicates without consulting ten
     });
 
     expect([...$directory->schoolIds()])->toBe($ids)
-        ->and($scopes)->toBe([['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => 'lifecycle_school_directory.school_ids']]);
+        ->and($scopes)->toBe([['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => 'lifecycle_school_directory.read']]);
 });
 
 it('refuses an empty or malformed acknowledgement before yielding a school', function (array $ids): void {
     [$platform, $client] = ownersDouble('platform');
     $this->doubles = [$platform];
-    $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => $ids]]]);
-    $directory = new HttpLifecycleSchoolDirectory($client, fn (string $purpose): CallContext => new CallContext(
+    $platform->plan(['platform.lifecycle_school_directory.read' => ['scenario' => 'success', 'data' => ['result' => ['acknowledgement_id' => '01920000-0000-7000-8000-000000000099', 'version' => 1, 'total' => count($ids), 'school_ids' => $ids, 'next_offset' => null]]]]);
+    $directory = new HttpAcknowledgedLifecycleSchoolDirectory($client, fn (string $purpose): CallContext => new CallContext(
         CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose],
     ));
     $seen = [];
@@ -107,12 +107,12 @@ it('keeps directory failure unavailable even when tenant inventory would succeed
     [$platform, $client] = ownersDouble('platform');
     $this->doubles = [$platform];
     $platform->plan([
-        'platform.lifecycle_school_directory.school_ids' => ['scenario' => $scenario, 'delay_ms' => 900],
+        'platform.lifecycle_school_directory.read' => ['scenario' => $scenario, 'delay_ms' => 900],
         'platform.tenants.read' => ['scenario' => 'success', 'data' => ['result' => [
             'tenants' => [['id' => OWNERS_SCHOOL, 'state' => true]], 'next_after_id' => null,
         ]]],
     ]);
-    $directory = new HttpLifecycleSchoolDirectory($client, fn (string $purpose): CallContext => new CallContext(
+    $directory = new HttpAcknowledgedLifecycleSchoolDirectory($client, fn (string $purpose): CallContext => new CallContext(
         CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose],
     ));
 

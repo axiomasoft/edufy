@@ -91,12 +91,6 @@
       "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
     },
     {
-      "method": "schoolIds",
-      "operation": "platform.lifecycle_school_directory.school_ids",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-    },
-    {
       "method": "accountGroups",
       "operation": "platform.partition_retention_port.account_groups",
       "owner": "platform",

@@ -62,7 +62,6 @@
       "moderation.prescreen.request",
       "moderation.prescreen.status",
       "platform.lifecycle_school_directory.read",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings.snapshot_v2",
       "school.facts.read",
       "school.government_school_facts.academic_year_on",

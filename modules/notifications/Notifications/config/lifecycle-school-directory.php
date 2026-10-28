@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-// Local/testing protocol opt-in only. No owner grants or production/staging approval are implied.
-// All three values are separate from NOTIFICATIONS_PLATFORM_URL / NOTIFICATIONS_PLATFORM_CREDENTIAL.
+// ACK reads are the default protocol. The dedicated credential grants only the ACK read.
 return [
-    'enabled' => env('NOTIFICATIONS_PLATFORM_ACK_DIRECTORY_ENABLED', false),
-    'url' => env('NOTIFICATIONS_PLATFORM_ACK_DIRECTORY_URL'),
+    'enabled' => env('NOTIFICATIONS_PLATFORM_ACK_DIRECTORY_ENABLED', true),
+    'url' => env('NOTIFICATIONS_PLATFORM_ACK_DIRECTORY_URL', env('NOTIFICATIONS_PLATFORM_URL')),
     'credential' => [
         'caller' => 'notifications',
         'owner' => 'platform',

@@ -49,7 +49,7 @@ final class LifecycleCoordinationTest extends TestCase
         config()->set('platform.wire.credentials', [[
             'caller' => 'school',
             'sha256' => hash('sha256', self::BEARER),
-            'operations' => ['platform.lifecycle.submit', 'platform.lifecycle.status', 'platform.lifecycle.ack', 'platform.lifecycle_school_directory.school_ids'],
+            'operations' => ['platform.lifecycle.submit', 'platform.lifecycle.status', 'platform.lifecycle.ack'],
             'testing' => true,
         ]]);
         app()->forgetInstance(WireKernel::class);

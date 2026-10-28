@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Government\Tests\Unit\Clients\Platform;
 
-use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
-use Government\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use Government\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
@@ -14,6 +11,9 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\WireConfigurationError;
+use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Government\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
@@ -159,7 +159,7 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
     {
         $service = json_decode(file_get_contents(base_path('service.json')), true, flags: JSON_THROW_ON_ERROR);
         $this->assertContains('platform.lifecycle_school_directory.read', $service['consumes']['http']);
-        $this->assertContains('platform.lifecycle_school_directory.school_ids', $service['consumes']['http']);
+        $this->assertNotContains('platform.lifecycle_school_directory.school_ids', $service['consumes']['http']);
         $this->assertCount(count(array_unique($service['consumes']['http'])), $service['consumes']['http']);
         $catalog = json_decode(file_get_contents(dirname(base_path(), 2).'/contracts/platform/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
         $operations = array_column($catalog['operations'], null, 'id');
@@ -171,24 +171,21 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         $this->assertSame('draft', $operations['platform.lifecycle_school_directory.read']['status']);
     }
 
-    public function test_ack_binding_defaults_off_and_preserves_the_existing_legacy_runtime_path(): void
+    public function test_ack_read_is_the_default_and_does_not_require_cleanup_admission(): void
     {
         $this->configureAckBinding();
         $defaults = require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php';
-        $this->assertFalse($defaults['enabled']);
-        $this->assertNull($defaults['url']);
-        $this->assertNull($defaults['credential']['secret']);
+        $this->assertTrue($defaults['enabled']);
+        $this->assertSame(['platform.lifecycle_school_directory.read'], $defaults['credential']['operations']);
         $root = dirname(__DIR__, 7);
         foreach (['architecture/manifests/capabilities.json', 'apps/government/bootstrap/catalog/capabilities.json'] as $path) {
             $catalog = json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
-            $this->assertSame(false, $catalog['capabilities']['government.platform.lifecycle_school_directory.read']['available']);
-            $this->assertSame('government', $catalog['capabilities']['government.platform.lifecycle_school_directory.read']['owner']);
+            $this->assertTrue($catalog['capabilities']['government.platform.lifecycle_school_directory.read']['available']);
         }
+        $this->ackApproval(['available' => true, 'owner' => 'government']);
+        $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         config(['government.lifecycle_school_directory.enabled' => false]);
-        foreach (['testing', 'production', 'staging'] as $environment) {
-            $this->app->instance('env', $environment);
-            $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
-        }
+        $this->ackBindingRefuses('ack_directory_configuration_incomplete');
     }
 
     public function test_ack_binding_requires_exact_available_government_owned_operation_approval(): void
@@ -211,7 +208,7 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         $this->ackApproval(['available' => true, 'owner' => 'government']);
         $configuration = config('government.lifecycle_school_directory');
         foreach ([
-            'enabled' => [null, 'true', 1, 'false'],
+            'enabled' => [false, null, 'true', 1, 'false'],
             'url' => [null, '', 'invalid', 'ftp://platform.invalid', 'https://user:pass@platform.invalid',
                 'https://platform.invalid?credential=hidden', 'https://platform.invalid#fragment', "https://platform.invalid\n"],
             'credential' => [null, [], 'invalid'],
@@ -234,15 +231,14 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         $this->assertSame([], $this->requests);
     }
 
-    public function test_ack_binding_cannot_activate_outside_local_or_testing_even_when_approved(): void
+    public function test_ack_read_runs_in_production_and_staging_with_dedicated_configuration(): void
     {
         $this->configureAckBinding();
         $this->ackApproval(['available' => true, 'owner' => 'government']);
-        foreach (['production', 'staging', 'preview', 'Local'] as $environment) {
+        foreach (['production', 'staging', 'local', 'testing'] as $environment) {
             $this->app->instance('env', $environment);
-            $this->ackBindingRefuses('p46_acceptance_required');
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
         }
-        $this->assertSame([], $this->requests);
     }
 
     public function test_ack_binding_uses_only_the_dedicated_machine_transport_and_buffers_before_first_action(): void
@@ -318,6 +314,16 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
             $this->assertUnavailableBeforeAction($this->app->make(LifecycleSchoolDirectory::class));
             $this->assertCount($alreadyOpen ? 0 : 1, $this->requests);
         }
+    }
+
+    public function test_ack_read_requires_https_outside_explicit_test_transport(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'government']);
+        $this->app->instance('env', 'production');
+        config(['government.lifecycle_school_directory.url' => 'http://platform.invalid']);
+        $this->expectException(WireConfigurationError::class);
+        $this->app->make(LifecycleSchoolDirectory::class);
     }
 
     private function configureAckBinding(): void

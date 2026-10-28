@@ -894,7 +894,7 @@ final class DailyGenerationTest extends ServiceTestCase
         $directory->method('schoolIds')->willReturnCallback(function () use ($a): iterable {
             $this->assertSame(0, DB::transactionLevel());
             yield $a;
-            throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'directory outage');
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'directory outage');
         });
         $this->app->instance(LifecycleSchoolDirectory::class, $directory);
         try {

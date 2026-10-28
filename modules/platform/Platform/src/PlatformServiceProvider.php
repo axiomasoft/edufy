@@ -104,7 +104,6 @@ final class PlatformServiceProvider extends ServiceProvider
             $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler->submit($request), static fn ($r): string => 'service:'.$r->caller->service);
             $handlers->bind('platform.lifecycle.status', fn ($request) => $handler->status($request));
             $handlers->bind('platform.lifecycle.ack', fn ($request) => $handler->ack($request), static fn ($r): string => 'service:'.$r->caller->service);
-            $handlers->bind('platform.lifecycle_school_directory.school_ids', fn ($request) => $handler->schoolIds($request));
 
             return new WireKernel(
                 catalog: $catalog,

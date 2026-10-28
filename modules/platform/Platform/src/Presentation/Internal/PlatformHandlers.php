@@ -6,7 +6,6 @@ namespace Platform\Presentation\Internal;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
@@ -15,7 +14,6 @@ use Platform\Application\Lifecycle\LifecycleCoordinator;
 use Platform\Application\Lifecycle\LifecycleIdempotency;
 use Platform\Application\Settings\SettingsResolver;
 use Platform\Contracts\AuditReadFeed;
-use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\ScopeLevelRegistry;
 
 /** Owner handlers for the platform v1 contract. */
@@ -28,7 +26,6 @@ final readonly class PlatformHandlers
         private AuditReadFeed $audit,
         private LifecycleCoordinator $lifecycle,
         private LifecycleIdempotency $idempotency,
-        private LifecycleSchoolDirectory $schools,
     ) {}
 
     public function snapshot(OperationRequest $request, bool $withStrictKeys = false): HandlerResult
@@ -176,20 +173,6 @@ final readonly class PlatformHandlers
         $this->remember(request: $request, result: $result);
 
         return new HandlerResult(['result' => $result]);
-    }
-
-    public function schoolIds(OperationRequest $request): HandlerResult
-    {
-        try {
-            $ids = [];
-            foreach ($this->schools->schoolIds() as $id) {
-                $ids[] = $id;
-            }
-        } catch (CapabilityUnavailable) {
-            throw new WireException(ErrorCode::Unavailable);
-        }
-
-        return new HandlerResult(['result' => $ids]);
     }
 
     /** @param array{type: string, owner: string, id: ?string, purpose: string} $scope */

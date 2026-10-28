@@ -22,7 +22,6 @@
     "platform.lifecycle.status",
     "platform.lifecycle.submit",
     "platform.lifecycle_school_directory.read",
-    "platform.lifecycle_school_directory.school_ids",
     "platform.policy_intents.acquire",
     "platform.policy_intents.read",
     "platform.scope_level_registry.active_levels_for",

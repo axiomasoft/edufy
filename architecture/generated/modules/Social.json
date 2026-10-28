@@ -38,7 +38,7 @@
     },
     {
       "method": "schoolIds",
-      "operation": "platform.lifecycle_school_directory.school_ids",
+      "operation": "platform.lifecycle_school_directory.read",
       "owner": "platform",
       "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
     },
@@ -115,6 +115,6 @@
   "tests": {
     "Feature": 9,
     "Integration": 0,
-    "Unit": 3
+    "Unit": 4
   }
 }

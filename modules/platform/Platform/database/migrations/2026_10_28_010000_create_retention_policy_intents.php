@@ -50,7 +50,7 @@ CREATE TRIGGER retention_policy_ancestry_lock BEFORE INSERT OR UPDATE OR DELETE 
 CREATE TRIGGER retention_policy_levels_lock BEFORE INSERT OR UPDATE OR DELETE ON set_scope_levels
     FOR EACH STATEMENT EXECUTE FUNCTION set_change_seq_lock();
 
-CREATE FUNCTION retention_policy_intent_custody() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION retention_policy_intent_custody() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
         RAISE EXCEPTION 'Retention intent identity must be retained' USING ERRCODE = '55000';
@@ -70,7 +70,7 @@ END $$;
 CREATE TRIGGER retention_policy_intent_custody BEFORE INSERT OR UPDATE OR DELETE ON retention_policy_intents
     FOR EACH ROW EXECUTE FUNCTION retention_policy_intent_custody();
 
-CREATE FUNCTION retention_policy_intent_guard() RETURNS trigger LANGUAGE plpgsql VOLATILE AS $$
+CREATE OR REPLACE FUNCTION retention_policy_intent_guard() RETURNS trigger LANGUAGE plpgsql VOLATILE AS $$
 DECLARE
     affected text[] := ARRAY[]::text[];
     previous jsonb;
@@ -113,7 +113,7 @@ CREATE TRIGGER retention_policy_intent_guard BEFORE INSERT OR UPDATE OR DELETE O
 CREATE TRIGGER retention_policy_intent_guard BEFORE INSERT OR UPDATE OR DELETE ON set_scope_ancestry
     FOR EACH ROW EXECUTE FUNCTION retention_policy_intent_guard();
 
-CREATE FUNCTION retention_policy_intent_truncate_guard() RETURNS trigger LANGUAGE plpgsql VOLATILE AS $$
+CREATE OR REPLACE FUNCTION retention_policy_intent_truncate_guard() RETURNS trigger LANGUAGE plpgsql VOLATILE AS $$
 BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended('settings-catalog', 0));
     IF current_setting('transaction_isolation') <> 'read committed' THEN

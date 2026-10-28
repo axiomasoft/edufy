@@ -30,6 +30,7 @@ services:
     labels: *labels
     environment: &tools-env
       APP_ENV: testing
+      TEST_RUN_ID: ${TEST_RUN_ID:-}
       AUTORUN_ENABLED: 'false'
       COMPOSER_HOME: /app/storage/hybrid/tools/composer-home
       COMPOSER_CACHE_DIR: /app/storage/hybrid/tools/composer-cache

@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Platform\Application\Erasure\SubmitErasureRequest;
 use Platform\Application\Lifecycle\LifecycleCoordinator;
+use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Domain\Models\LifecycleCommand;
 use Psr\Http\Message\RequestInterface;
 
@@ -46,9 +47,10 @@ final class AcknowledgedSchoolDirectoryIntegrationTest extends ServiceTestCase
             'platform.wire.credentials' => array_map(static fn (string $caller): array => [
                 'caller' => $caller, 'sha256' => hash('sha256', self::bearer($caller)),
                 'operations' => [self::OPERATION], 'testing' => true,
-            ], ['notifications', 'school']),
+            ], ['notifications', 'school', 'ai', 'government', 'community']),
             'platform.wire.lifecycle_school_directory_machine_grants' => [
-                'notifications' => ['school'], 'school' => ['school'],
+                'notifications' => ['school'], 'school' => ['school'], 'ai' => ['school'],
+                'government' => ['school'], 'community' => ['school'],
             ],
             'platform.wire.tenant_directory_machine_grants' => [],
             'platform.wire.tenant_owners' => [],
@@ -59,6 +61,10 @@ final class AcknowledgedSchoolDirectoryIntegrationTest extends ServiceTestCase
     {
         yield 'Notifications' => ['notifications', 'Notifications'];
         yield 'Clubs' => ['school', 'Clubs'];
+        yield 'AiCore' => ['ai', 'AiCore'];
+        yield 'Government' => ['government', 'Government'];
+        yield 'Social' => ['community', 'Social'];
+        yield 'Messenger' => ['community', 'Messenger'];
     }
 
     #[DataProvider('consumers')]
@@ -211,48 +217,21 @@ final class AcknowledgedSchoolDirectoryIntegrationTest extends ServiceTestCase
         $this->assertArrayNotHasKey('data', $this->responses[0]['body']);
     }
 
-    public function test_ai_legacy_and_ack_readers_share_the_same_current_owner_data_and_unavailability(): void
+    public function test_ai_ack_pages_match_the_local_current_owner_directory_and_refuse_revocation(): void
     {
-        // Fixture-only approvals exercise both actual owner routes; no shipped credentials or grants change.
-        config([
-            'platform.wire.credentials' => [[
-                'caller' => 'ai', 'sha256' => hash('sha256', self::bearer('ai')), 'testing' => true,
-                'operations' => [self::OPERATION, 'platform.lifecycle_school_directory.school_ids'],
-            ]],
-            'platform.wire.lifecycle_school_directory_machine_grants' => ['ai' => ['school']],
-        ]);
+        config(['platform.wire.credentials' => [[
+            'caller' => 'ai', 'sha256' => hash('sha256', self::bearer('ai')), 'testing' => true,
+            'operations' => [self::OPERATION],
+        ]], 'platform.wire.lifecycle_school_directory_machine_grants' => ['ai' => ['school']]]);
         $ids = self::schoolIds();
         $ack = $this->acknowledge($ids);
-        foreach ([true, false] as $legacy) {
-            $this->requests = $this->responses = [];
-            $directory = $this->directory('ai', 'AiCore', legacy: $legacy);
-            $schools = $directory->schoolIds();
-            $this->assertCount($legacy ? 1 : 2, $this->requests, 'All owner pages precede the first consumer action.');
-            $this->assertSame($ids, [...$schools], 'Both protocols preserve the same unsorted ACK school IDs.');
-            if (! $legacy) {
-                $this->assertPinnedTraversal('ai', $ack);
-            } else {
-                $this->assertSame('/internal/v1/lifecycle-school-directory/school-ids', $this->requests[0]['path']);
-            }
-        }
+        $directory = $this->directory('ai', 'AiCore');
+        $this->assertSame($ids, [...app(LifecycleSchoolDirectory::class)->schoolIds()]);
+        $this->assertSame($ids, $directory->schoolIds());
+        $this->assertPinnedTraversal('ai', $ack);
         DB::table('lifecycle_directory_entries')->where('id', $ack)->update(['current' => false]);
-        foreach ([true, false] as $legacy) {
-            $this->requests = $this->responses = [];
-            $actedOn = [];
-            try {
-                foreach ($this->directory('ai', 'AiCore', legacy: $legacy)->schoolIds() as $id) {
-                    $actedOn[] = $id;
-                }
-                $this->fail('An unavailable owner ACK must refuse both protocols.');
-            } catch (CapabilityUnavailable $error) {
-                $this->assertSame('platform', $error->owner);
-                $this->assertSame([], $actedOn);
-                $this->assertCount(1, $this->requests);
-                $this->assertSame(503, $this->responses[0]['status']);
-            }
-        }
-        $this->assertSame([], config('platform.wire.tenant_directory_machine_grants'));
-        $this->assertSame([], config('platform.wire.tenant_owners'));
+        $this->requests = $this->responses = [];
+        $this->assertUnavailableBeforePurge($directory, 'ai');
     }
 
     private function assertUnavailableBeforePurge(object $directory, string $caller): void
@@ -292,14 +271,13 @@ final class AcknowledgedSchoolDirectoryIntegrationTest extends ServiceTestCase
     }
 
     private function directory(string $caller, string $module, ?Closure $beforeRequest = null,
-        bool $malformedSecondResponse = false, array $scope = [], ?string $actor = null, ?string $authorization = null,
-        bool $legacy = false): object
+        bool $malformedSecondResponse = false, array $scope = [], ?string $actor = null, ?string $authorization = null): object
     {
         $root = dirname(base_path(), 2);
         // Load only the two prepared types, never another service's vendor, provider, ORM or composition root.
         // These are test-only source dependencies: production service dependencies and bindings stay untouched.
         require_once $root.'/modules/'.$caller.'/'.$module.'/src/Application/Ports/Platform/LifecycleSchoolDirectory.php';
-        $reader = $legacy ? 'HttpLifecycleSchoolDirectory' : 'HttpAcknowledgedLifecycleSchoolDirectory';
+        $reader = 'HttpAcknowledgedLifecycleSchoolDirectory';
         require_once $root.'/modules/'.$caller.'/'.$module.'/src/Infrastructure/Clients/Platform/'.$reader.'.php';
         $adapter = $module.'\\Infrastructure\\Clients\\Platform\\'.$reader;
         app()->forgetInstance(WireKernel::class);
@@ -328,9 +306,6 @@ final class AcknowledgedSchoolDirectoryIntegrationTest extends ServiceTestCase
 
         $client = new WireClient(new ContractCatalog($root.'/contracts'),
             new OwnerEndpoint($caller, 'platform', 'http://platform.invalid', self::bearer($caller), testing: true), http: $http);
-        if ($legacy) {
-            return new $adapter($client);
-        }
 
         return new $adapter($client,
             static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(),

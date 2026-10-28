@@ -397,91 +397,6 @@
       }
     },
     {
-      "id": "platform.lifecycle_school_directory.school_ids",
-      "method": "POST",
-      "path": "/internal/v1/lifecycle-school-directory/school-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "lifecycle-school-directory.school-ids.request.schema.json",
-      "responses": {
-        "200": "lifecycle-school-directory.school-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:platform.lifecycle_school_directory.school_ids",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "adapter": "Clubs\\Infrastructure\\Clients\\Platform\\HttpLifecycleSchoolDirectory"
-        },
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
-        },
-        {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "adapter": "Government\\Infrastructure\\Clients\\Platform\\HttpLifecycleSchoolDirectory"
-        },
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "platform",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "lifecycle_school_directory.school_ids"
-          },
-          "reason": null,
-          "payload": {}
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
       "id": "platform.partition_retention_port.account_groups",
       "method": "POST",
       "path": "/internal/v1/partition-retention-port/account-groups",
@@ -955,6 +870,20 @@
           "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
           "method": "schoolIds",
           "adapter": "Government\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Social\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
         }
       ],
       "examples": {

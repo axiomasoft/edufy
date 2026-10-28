@@ -6,10 +6,12 @@ namespace Platform\Tests\Feature\Lifecycle;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -119,6 +121,8 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
         $this->acknowledge([(string) Str::uuid()]);
         DB::table('lifecycle_directory_entries')->update(['current' => true]);
         $this->wire()->assertStatus(503)->assertJsonPath('code', 'unavailable');
+        $this->expectException(CapabilityUnavailable::class);
+        iterator_to_array(app(LifecycleSchoolDirectory::class)->schoolIds());
     }
 
     public function test_prepared_consumers_need_only_their_explicit_ack_grant(): void
@@ -202,6 +206,50 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
         }
         $this->wire(['acknowledgement_id' => (string) Str::uuid(), 'offset' => 0, 'limit' => 1])
             ->assertStatus(503)->assertJsonPath('code', 'unavailable');
+    }
+
+    public function test_environment_hashes_wire_all_consumers_with_only_ack_read_authority(): void
+    {
+        $repository = Env::getRepository();
+        $callers = ['ai', 'school', 'government', 'notifications', 'community'];
+        foreach ($callers as $caller) {
+            $name = 'PLATFORM_'.strtoupper($caller).'_ACK_DIRECTORY_CREDENTIAL_SHA256';
+            $saved = $repository->get($name);
+            $this->beforeApplicationDestroyed(static function () use ($repository, $name, $saved): void {
+                $saved === null ? $repository->clear($name) : $repository->set($name, $saved);
+            });
+            $repository->clear($name);
+        }
+        $configuration = require dirname(__DIR__, 3).'/config/wire.php';
+        $this->assertSame([], $configuration['credentials']);
+        $this->assertSame([], $configuration['lifecycle_school_directory_machine_grants']);
+        foreach ($callers as $caller) {
+            $repository->set('PLATFORM_'.strtoupper($caller).'_ACK_DIRECTORY_CREDENTIAL_SHA256', hash('sha256', str_repeat($caller, 16)));
+        }
+        $configuration = require dirname(__DIR__, 3).'/config/wire.php';
+        config(['platform.wire.credentials' => $configuration['credentials'],
+            'platform.wire.lifecycle_school_directory_machine_grants' => $configuration['lifecycle_school_directory_machine_grants']]);
+        $id = (string) Str::uuid();
+        $this->acknowledge([$id]);
+        foreach ($callers as $caller) {
+            $this->wire(bearer: str_repeat($caller, 16))->assertOk()->assertJsonPath('data.result.school_ids', [$id]);
+            $this->wire(['scope_type' => 'school', 'after_id' => null, 'limit' => 1],
+                scope: ['purpose' => 'tenants.read'], bearer: str_repeat($caller, 16), path: '/internal/v1/tenants/read')->assertForbidden();
+        }
+        $repository->set('PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256', 'invalid');
+        $configuration = require dirname(__DIR__, 3).'/config/wire.php';
+        $this->assertArrayNotHasKey('ai', $configuration['lifecycle_school_directory_machine_grants']);
+        $this->assertCount(4, $configuration['credentials']);
+        $this->wire(path: '/internal/v1/lifecycle-school-directory/school-ids')->assertNotFound();
+    }
+
+    public function test_oversized_owner_ack_is_unavailable_before_exposing_any_school(): void
+    {
+        $ack = $this->acknowledge([(string) Str::uuid()]);
+        DB::table('lifecycle_directory_entries')->where('id', $ack)->update([
+            'entry_ids' => json_encode(array_fill(0, 100001, (string) Str::uuid()), JSON_THROW_ON_ERROR),
+        ]);
+        $this->wire()->assertStatus(503)->assertJsonMissingPath('data.result');
     }
 
     private function acknowledge(array $ids): string

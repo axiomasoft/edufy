@@ -68,7 +68,6 @@ use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Notifications\Infrastructure\Settings\PolicySnapshotSettings;
 use Notifications\Infrastructure\Settings\SnapshotRetentionDays;
 use Notifications\Infrastructure\Tenancy\NotificationsTenantSqlExemption;
-use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use Notifications\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use Notifications\Presentation\Console\CatalogSyncCommand;
@@ -93,9 +92,8 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->singleton(ExternalIntentMachine::class);
         $this->registerUnavailableAdapters();
         $this->app->beforeResolving(function ($abstract): void {
-            // The opt-in read has its own approval; it grants no lifecycle context or purge admission.
-            if (ltrim($abstract, '\\') === LifecycleSchoolDirectory::class
-                && config('notifications.lifecycle_school_directory.enabled', false) !== false) {
+            // ACK read admission is independent of lifecycle context and purge admission.
+            if (ltrim($abstract, '\\') === LifecycleSchoolDirectory::class) {
                 return;
             }
             $capability = NotificationsOperations::pending()[ltrim($abstract, '\\')] ?? null;
@@ -171,13 +169,7 @@ final class NotificationsServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(AccountReader::class, fn (): AccountReader => new HttpAccountReader($this->identityParentClient(), $this->identityParentContext()));
-        $this->app->bind(LifecycleSchoolDirectory::class, function (): LifecycleSchoolDirectory {
-            if (config('notifications.lifecycle_school_directory.enabled', false) !== false) {
-                return $this->acknowledgedSchoolDirectory();
-            }
-
-            return new PlatformLifecycleSchoolDirectory;
-        });
+        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory());
         $this->app->bind(ParentVisibility::class, fn (): ParentVisibility => new HttpParentVisibility($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(SchoolMembershipReader::class, fn () => new HttpSchoolMembershipReader($this->schoolClient()));
@@ -197,13 +189,10 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
     }
 
-    /** Local protocol integration only; owner grants and production activation require separate authority. */
+    /** Dedicated ACK read credential; no inventory or deletion authority. */
     private function acknowledgedSchoolDirectory(): HttpAcknowledgedLifecycleSchoolDirectory
     {
         $capability = 'notifications.platform.lifecycle_school_directory.read';
-        if (! $this->app->environment('local', 'testing')) {
-            throw new CapabilityUnavailable($capability, 'notifications', 'p46_acceptance_required');
-        }
         $url = config('notifications.lifecycle_school_directory.url');
         $parts = is_string($url) ? parse_url($url) : false;
         $credential = config('notifications.lifecycle_school_directory.credential');
@@ -226,7 +215,7 @@ final class NotificationsServiceProvider extends ServiceProvider
 
         return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
             'catalog' => new ContractCatalog($this->contractsDir()),
-            'endpoint' => new OwnerEndpoint('notifications', 'platform', $url, $secret, testing: true),
+            'endpoint' => new OwnerEndpoint('notifications', 'platform', $url, $secret, testing: $this->app->environment('local', 'testing')),
         ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
         ]));

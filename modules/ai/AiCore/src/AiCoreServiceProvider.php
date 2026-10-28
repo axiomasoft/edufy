@@ -102,7 +102,6 @@ use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Clients\Identity\IdentityConsents;
 use AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Clients\School\HttpCrisisStakeholderReader;
 use AiCore\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
@@ -154,7 +153,6 @@ use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
 use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource;
-use AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
 use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
@@ -491,19 +489,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 $app->make(TenantContext::class),
             );
         });
-        $this->app->bind(LifecycleSchoolDirectory::class, function (Application $app): LifecycleSchoolDirectory {
-            if (config('aicore.lifecycle_school_directory.enabled', false) !== false) {
-                return $this->acknowledgedSchoolDirectory($app);
-            }
-            $url = getenv('AI_PLATFORM_URL');
-            $secret = getenv('AI_PLATFORM_CREDENTIAL');
-            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
-                return new PlatformLifecycleSchoolDirectory;
-            }
-
-            return new HttpLifecycleSchoolDirectory(new WireClient(new ContractCatalog($this->wireContractsDir()),
-                new OwnerEndpoint('ai', 'platform', $url, $secret, ! $app->environment('production'))));
-        });
+        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory($this->app));
         $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
             if (config('aicore.billing.enabled', false) !== false) {
                 return $this->billingClient($app);
@@ -544,13 +530,10 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
     }
 
-    /** Local protocol integration only; owner grants and production activation require separate authority. */
+    /** Dedicated ACK read credential; no inventory or deletion authority. */
     private function acknowledgedSchoolDirectory(Application $app): HttpAcknowledgedLifecycleSchoolDirectory
     {
         $capability = 'ai.platform.lifecycle_school_directory.read';
-        if (! $app->environment('local', 'testing')) {
-            throw new CapabilityUnavailable($capability, 'ai', 'p46_acceptance_required');
-        }
         $url = config('aicore.lifecycle_school_directory.url');
         $parts = is_string($url) ? parse_url($url) : false;
         $credential = config('aicore.lifecycle_school_directory.credential');
@@ -573,7 +556,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
         return new HttpAcknowledgedLifecycleSchoolDirectory($app->makeWith(WireClient::class, [
             'catalog' => new ContractCatalog($this->wireContractsDir()),
-            'endpoint' => new OwnerEndpoint('ai', 'platform', $url, $secret, testing: true),
+            'endpoint' => new OwnerEndpoint('ai', 'platform', $url, $secret, testing: $app->environment('local', 'testing')),
         ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
         ]));

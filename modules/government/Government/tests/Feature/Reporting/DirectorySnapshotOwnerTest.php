@@ -14,7 +14,7 @@ use Edufy\Tools\Testing\OwnerApplications;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Domain\Models\GovProjectionGeneration;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
-use Government\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
+use Government\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -45,12 +45,13 @@ final class DirectorySnapshotOwnerTest extends ServiceTestCase
         $this->owners = new OwnerApplications;
         $secret = bin2hex(random_bytes(24));
         $url = $this->owners->serve('platform', [['caller' => 'government', 'sha256' => hash('sha256', $secret), 'testing' => true,
-            'operations' => ['platform.lifecycle_school_directory.school_ids']]]);
-        foreach (['GOVERNMENT_PLATFORM_URL' => $url, 'GOVERNMENT_PLATFORM_CREDENTIAL' => $secret] as $key => $value) {
+            'operations' => ['platform.lifecycle_school_directory.read']]], ['PLATFORM_GOVERNMENT_ACK_DIRECTORY_CREDENTIAL_SHA256' => hash('sha256', $secret)]);
+        config(['government.lifecycle_school_directory.url' => $url, 'government.lifecycle_school_directory.credential.secret' => $secret]);
+        foreach (['GOVERNMENT_PLATFORM_URL' => $url, 'GOVERNMENT_PLATFORM_ACK_DIRECTORY_CREDENTIAL' => $secret] as $key => $value) {
             $this->oldEnvironment[$key] = getenv($key);
             putenv($key.'='.$value);
         }
-        $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, app(LifecycleSchoolDirectory::class));
+        $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, app(LifecycleSchoolDirectory::class));
         $this->assertFalse(class_exists('Platform\\Domain\\Models\\LifecycleCommand'), 'Platform code stays in its own process');
         $this->unavailable();
         $first = $this->generation();
@@ -74,7 +75,7 @@ final class DirectorySnapshotOwnerTest extends ServiceTestCase
         $this->assertSame(['complete', [$c]], [$second->status, $second->school_ids_snapshot]);
         $this->assertSame([$a, $b], $first->refresh()->school_ids_snapshot);
 
-        putenv('GOVERNMENT_PLATFORM_CREDENTIAL='.bin2hex(random_bytes(24)));
+        config(['government.lifecycle_school_directory.credential.secret' => bin2hex(random_bytes(24))]);
         $this->expectException(CapabilityUnavailable::class);
         app(LifecycleSchoolDirectory::class)->schoolIds();
     }

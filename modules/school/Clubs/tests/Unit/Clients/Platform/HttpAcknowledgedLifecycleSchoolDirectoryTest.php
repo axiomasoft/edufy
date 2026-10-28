@@ -7,7 +7,6 @@ namespace Clubs\Tests\Unit\Clients\Platform;
 use Closure;
 use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Clubs\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
@@ -151,17 +150,18 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
         }
     }
 
-    public function test_runtime_binding_awaits_grants_and_integration_approval(): void
+    public function test_missing_dedicated_configuration_fails_closed(): void
     {
-        $directory = $this->app->make(LifecycleSchoolDirectory::class);
-        $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $directory);
+        config(['clubs.lifecycle_school_directory.credential.secret' => null]);
+        $this->expectException(CapabilityUnavailable::class);
+        $this->app->make(LifecycleSchoolDirectory::class);
     }
 
     public function test_ack_contract_is_declared_additively_for_the_prepared_consumer(): void
     {
         $service = json_decode(file_get_contents(base_path('service.json')), true, flags: JSON_THROW_ON_ERROR);
         $this->assertContains('platform.lifecycle_school_directory.read', $service['consumes']['http']);
-        $this->assertContains('platform.lifecycle_school_directory.school_ids', $service['consumes']['http']);
+        $this->assertNotContains('platform.lifecycle_school_directory.school_ids', $service['consumes']['http']);
         $catalog = json_decode(file_get_contents(dirname(base_path(), 2).'/contracts/platform/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
         $operations = array_column($catalog['operations'], null, 'id');
         $this->assertContains([
