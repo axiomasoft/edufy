@@ -140,6 +140,7 @@
   ],
   "handlers": [
     "ai.agents.read",
+    "ai.crisis_detection_parser.parse",
     "ai.runs.decide",
     "ai.runs.read",
     "ai.runs.request"
@@ -172,7 +173,7 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 92,
+    "Feature": 93,
     "Integration": 0,
     "Unit": 7
   }

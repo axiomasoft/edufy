@@ -1,0 +1,131 @@
+{
+  "task": "adhoc@61a1dfd07544 executor.1",
+  "base": "3716f956d",
+  "source_commits": [
+    "0600faeee340b219fbc8d4f04d4b4a3cc44cccf6",
+    "e4839bdc5aceb3ebab6abb714e254ecfcd7f2054"
+  ],
+  "integration": "Both commits applied with cherry-pick --no-commit on feat/target-architecture in /home/vostrikov/projects/edufy; no commit, reset, stash, worktree, grant or production activation.",
+  "resolutions": [
+    "Retained both P4.6 Social/Messenger ledger entries and P4.9 CrisisParserWireTest entry.",
+    "Regenerated affected module catalogs and boundary hashes from merged service manifests; canonical data ownership and capability records remain byte-identical to HEAD.",
+    "AiCoreServiceProvider combines the parser handler and obsolete local commerce binding removal while preserving current ACK directory, run authorization and billing activation guards.",
+    "Adjusted existing contracts-negative count from source's 133 to 132 because main already retired platform.lifecycle_school_directory.school_ids."
+  ],
+  "checks": [
+    {
+      "cmd": "php tools/bin/workspace manifest --write",
+      "exit": 0
+    },
+    {
+      "cmd": "DOCKER_HOST=unix:///run/user/1000/docker.sock EDUFY_TOOLS_UID=0 EDUFY_TOOLS_GID=0 TEST_RUN_ID=p49p410int61a1 docker compose -f docker/compose.tools.yaml -p edufy-p49p410int61a1 run --rm --no-deps -T tools tools/bin/contracts check",
+      "exit": 1,
+      "output": {
+        "command": "check",
+        "operations": 132,
+        "owners": 12,
+        "events": 57,
+        "consumer_ports": 215,
+        "unreferenced_unavailable_adapters": 0,
+        "unavailable_no_protocol": 8,
+        "client_calls": 127,
+        "errors": 14
+      },
+      "findings": [
+        "principals.exchange.request.schema.json: PHP class names / backslashes are not allowed in wire schemas",
+        "moderation: orphan schema sanctions.projection-record.schema.json",
+        "policy-intents.acquire.request.schema.json: PHP class names / backslashes are not allowed in wire schemas",
+        "policy-intents.acquire.response.schema.json: PHP class names / backslashes are not allowed in wire schemas",
+        "policy-intents.read.request.schema.json: PHP class names / backslashes are not allowed in wire schemas",
+        "policy-intents.read.response.schema.json: PHP class names / backslashes are not allowed in wire schemas",
+        "school.tenants.census: implemented_in must equal contract:school.tenants.census",
+        "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php: calls ai.runs.request from the Clients/Identity directory of another owner",
+        "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php: calls ai.runs.request which apps/ai does not declare in consumes",
+        "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php: calls ai.runs.read from the Clients/Identity directory of another owner",
+        "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php: calls ai.runs.read which apps/ai does not declare in consumes",
+        "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php: calls ai.runs.decide from the Clients/Identity directory of another owner",
+        "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php: calls ai.runs.decide which apps/ai does not declare in consumes",
+        "modules/platform/Platform/src/Infrastructure/Clients/Owners/HttpSchoolTenantCensus.php: calls school.tenants.census from the Clients/Owners directory of another owner"
+      ]
+    },
+    {
+      "cmd": "DOCKER_HOST=unix:///run/user/1000/docker.sock EDUFY_TOOLS_UID=0 EDUFY_TOOLS_GID=0 TEST_RUN_ID=p49p410int61a1 docker compose -f docker/compose.tools.yaml -p edufy-p49p410int61a1 run --rm --no-deps -T tools tools/bin/contracts export --write",
+      "exit": 0,
+      "output": {
+        "command": "export",
+        "openapi": 12,
+        "asyncapi": 10,
+        "errors": 0
+      }
+    },
+    {
+      "cmd": "php tools/bin/workspace manifest --check",
+      "exit": 0,
+      "output": "manifest check: OK; no changes"
+    },
+    {
+      "cmd": "bash -n tools/tests/contracts-negatives.sh",
+      "exit": 0
+    },
+    {
+      "cmd": "DOCKER_HOST=unix:///run/user/1000/docker.sock EDUFY_TOOLS_UID=0 EDUFY_TOOLS_GID=0 TEST_RUN_ID=p49p410int61a1 docker compose -f docker/compose.tools.yaml -p edufy-p49p410int61a1 run --rm --no-deps -T tools -l modules/ai/AiCore/src/AiCoreServiceProvider.php",
+      "exit": 0,
+      "output": "No syntax errors detected"
+    },
+    {
+      "cmd": "python3 inline integration assertions",
+      "exit": 0,
+      "output": {
+        "verdict": "pass",
+        "ported_test_files_byte_identical": [
+          "modules/ai/AiCore/tests/Feature/Boundary/CrisisParserWireTest.php",
+          "modules/content/ContentStudio/tests/Feature/HttpAiAgentTaskReaderTest.php",
+          "modules/content/ContentStudio/tests/Unit/Clients/Ai/HttpAgentRunsTest.php",
+          "modules/moderation/Moderation/tests/Unit/Clients/Ai/ConfiguredAgentRunsTest.php",
+          "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php"
+        ],
+        "unchanged_baseline_paths": [
+          "tools/bin/contracts",
+          "contracts/identity/http/v1/principals.exchange.request.schema.json",
+          "contracts/moderation/http/v1/sanctions.projection-record.schema.json",
+          "contracts/moderation/http/v1/operations.json",
+          "contracts/platform/http/v1/policy-intents.acquire.request.schema.json",
+          "contracts/platform/http/v1/policy-intents.acquire.response.schema.json",
+          "contracts/platform/http/v1/policy-intents.read.request.schema.json",
+          "contracts/platform/http/v1/policy-intents.read.response.schema.json",
+          "contracts/school/http/v1/operations.json",
+          "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpActorPrincipal.php",
+          "modules/platform/Platform/src/Infrastructure/Clients/Owners/HttpSchoolTenantCensus.php",
+          "architecture/manifests/data-ownership.json",
+          "architecture/manifests/capabilities.json"
+        ],
+        "added_imports_checked": 16,
+        "provider_changes": "only six obsolete billing import/binding deletions and one parser handler addition; current auth, ACK directory and billing activation guards preserved",
+        "ledger": "valid JSON; both P4.6 entries and new P4.9 entry retained",
+        "operation_count": 132
+      }
+    }
+  ],
+  "verification_limits": [
+    "No module behavior test was rerun: the five ported test files are byte-identical to their designated already-tested source commits. No runtime conflict required a behavioral rewrite.",
+    "The 14 contracts findings originate in checker/schema/client files byte-identical to pre-integration HEAD; this is file-identity evidence, not a rerun of the baseline check.",
+    "V1 is withheld for the conductor. Journal credential blocker, U6 independent review and P4.9/P4.10 acceptance remain pending.",
+    "Unstaged CLAUDE.md and both pre-existing untracked audit directories must remain untouched and unstaged."
+  ],
+  "protected_file_sha256": {
+    "CLAUDE.md": "91b875564c21e2b41c767e8ca93b861cdf8605959ac6d1434608554a636d7eed",
+    "audits/target-architecture/p46-tenants-20261027/contracts-government.json": "f8f239e4f23d25e77b32efe75de6f4989dc33674f48b272ee6426c32fc3f4ee7",
+    "audits/target-architecture/p46-tenants-20261027/contracts-platform.json": "f8f239e4f23d25e77b32efe75de6f4989dc33674f48b272ee6426c32fc3f4ee7",
+    "audits/target-architecture/p46-tenants-20261027/contracts-school.json": "f8f239e4f23d25e77b32efe75de6f4989dc33674f48b272ee6426c32fc3f4ee7",
+    "audits/target-architecture/p46-tenants-20261027/export-check.json": "099d6ec00c9ab7747c0886a3d520380d5ba49911e073ca04dc4e1bd5a161a8d7",
+    "audits/target-architecture/p46-tenants-20261027/government-1.log": "e8a14fe46607a93a069608115de6725f97fbe813b45ee62ee84f463735815d27",
+    "audits/target-architecture/p46-tenants-20261027/lint.log": "df0cc0c02729979efa322c3df2720dc76fb173f5aa3122a0a8ab7cb2b5a82187",
+    "audits/target-architecture/p46-tenants-20261027/platform-1.log": "d39cb1074d797dd1ed89e118605c465abea4a56b6040ec80c631718b017282d8",
+    "audits/target-architecture/p46-tenants-20261027/school-1.log": "08e7b2c790b2c3a7e91cbb8c006e8746ccc3a4f291f842ca1a989400884ecde0",
+    "audits/target-architecture/p46-tenants-20261027/school-2.log": "92f398ada4f7b88a43a6f523938e33532c3fabb59680cf8b11144fc7e34878c7",
+    "audits/target-architecture/p48-u6-contingent-20261027/consumer-first.log": "7ffb7a3385be08307a11a8f66f0756d0457da768ba8abd33181678492e154aba",
+    "audits/target-architecture/p48-u6-contingent-20261027/pint.log": "cd1a94fc2cf6a965b86e1a4809d6c7fb9148b1ee374e1010ed2ac96ff4876ec2",
+    "audits/target-architecture/p48-u6-contingent-20261027/summary.json": "c730056203b886f31d82acee55c90a253a1b6b85bbdf0481d31945f969110c67",
+    "audits/target-architecture/p48-u6-contingent-20261027/syntax.log": "421cff0fe095e423ce6c55d50ba2255ce79f74d53691c4f17fb7a0c870d07bfe"
+  }
+}

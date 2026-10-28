@@ -32853,6 +32853,13 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 runtime ACK migration: module-local default binding, exact dedicated credential/approval, bounded complete buffering and fail-closed owner denials/transaction guard. Registered before first focused run."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/CrisisParserWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [

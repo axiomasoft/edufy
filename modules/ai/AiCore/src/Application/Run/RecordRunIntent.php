@@ -7,6 +7,7 @@ namespace AiCore\Application\Run;
 use AiCore\Domain\Models\AiRunIntent;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
@@ -21,6 +22,7 @@ final readonly class RecordRunIntent
 
     public function execute(string $schoolId, string $agentCode, string $accountRef, int $amountMinor, ?string $consentRef = null, ?string $dataRef = null, ?string $operationId = null): AiRunIntent
     {
+        DB::transactionLevel() === 0 || throw new LogicException('Run intent must commit outside a caller transaction before Commerce IO.');
         $amountMinor > 0 || throw new InvalidArgumentException('Run intent amount must be positive.');
         TenantKey::assertColumn($this->tenant, $schoolId);
 

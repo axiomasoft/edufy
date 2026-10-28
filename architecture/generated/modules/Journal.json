@@ -2,36 +2,6 @@
   "consumes_http": [
     {
       "method": "cancel",
-      "operation": "ai.agent_run_cancellation.cancel",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
-    },
-    {
-      "method": "isAttested",
-      "operation": "ai.agent_task_reader.is_attested",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "isAwaitingConfirmation",
-      "operation": "ai.agent_task_reader.is_awaiting_confirmation",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "isCancellable",
-      "operation": "ai.agent_task_reader.is_cancellable",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "output",
-      "operation": "ai.agent_task_reader.output",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "cancel",
       "operation": "ai.runs.decide",
       "owner": "ai",
       "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
@@ -83,24 +53,6 @@
       "operation": "ai.runs.request",
       "owner": "ai",
       "port": "Journal\\Application\\Ports\\Ai\\AgentRunner"
-    },
-    {
-      "method": "status",
-      "operation": "ai.runs.status",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "confirm",
-      "operation": "ai.task_confirmation.confirm",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
-    },
-    {
-      "method": "reject",
-      "operation": "ai.task_confirmation.reject",
-      "owner": "ai",
-      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
     },
     {
       "method": "archive",

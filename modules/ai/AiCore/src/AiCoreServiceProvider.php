@@ -21,11 +21,9 @@ use AiCore\Application\Jobs\SweepStaleRunsJob;
 use AiCore\Application\Lifecycle\ComplianceRetentionHandler;
 use AiCore\Application\Lifecycle\InteractiveErasureHandler;
 use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
-use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
-use AiCore\Application\Ports\Commerce\SlotReservationRepository;
 use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Application\Ports\Identity\ConsentService;
@@ -91,8 +89,6 @@ use AiCore\Domain\Sessions\StateMachines\AiSessionMachine;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
-use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
-use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpAgentEntitlements;
 use AiCore\Infrastructure\Clients\Commerce\HttpBillingClient;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
@@ -232,8 +228,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: MeteringPort::class, concrete: TaskFieldsMetering::class);
         $this->app->scoped(abstract: AgentRunner::class, concrete: StartAgentRun::class);
         $this->app->scoped(abstract: AgentTaskReader::class, concrete: AgentTaskReaderImpl::class);
-        $this->app->scoped(abstract: SlotReservationRepository::class, concrete: EloquentSlotReservationRepository::class);
-        $this->app->scoped(abstract: AgentDefaultStateReader::class, concrete: EloquentAgentDefaultStateReader::class);
         $this->app->bind(abstract: AtRiskStudentsReader::class, concrete: Infrastructure\Persistence\AtRiskStudentsReaderImpl::class);
         $this->app->bind(abstract: ParentDigestArtifactReader::class, concrete: Infrastructure\Persistence\ParentDigestArtifactReaderImpl::class);
         $this->app->scoped(abstract: AgentRunCancellation::class, concrete: AgentRunCancellationImpl::class);
@@ -429,6 +423,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             );
             $handlers->bind('ai.runs.read', fn ($request) => $runs->read($request));
             $handlers->bind('ai.agents.read', fn ($request) => $this->app->make(Presentation\Internal\AgentsHandlers::class)->read($request));
+            $handlers->bind('ai.crisis_detection_parser.parse', fn ($request) => $this->app->make(Presentation\Internal\CrisisParserHandlers::class)->parse($request));
             $handlers->bind('ai.runs.decide',
                 fn ($request) => DB::transaction(fn () => $runs->decide($request)),
                 fn ($request) => $runs->authorizeDecide($request),

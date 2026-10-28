@@ -45,17 +45,9 @@
   },
   "consumes": {
     "http": [
-      "ai.agent_task_reader.is_attested",
-      "ai.agent_task_reader.is_awaiting_confirmation",
-      "ai.agent_task_reader.is_cancellable",
-      "ai.agent_task_reader.output",
       "ai.agents.read",
-      "ai.production_provenance.agent_credit_price",
-      "ai.production_provenance.prompt_hashes",
-      "ai.production_provenance.task_summaries",
       "ai.runs.read",
       "ai.runs.request",
-      "ai.runs.status",
       "commerce.credit_reservations.reserve",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",

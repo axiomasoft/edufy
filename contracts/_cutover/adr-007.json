@@ -609,6 +609,61 @@
       "operation": "platform.module_catalog.modules",
       "replacement": null,
       "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "ai.agent_run_cancellation.cancel",
+      "replacement": "ai.runs.decide",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.is_attested",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.is_awaiting_confirmation",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.is_cancellable",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.output",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.production_provenance.agent_credit_price",
+      "replacement": "ai.agents.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.production_provenance.prompt_hashes",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.production_provenance.task_summaries",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.runs.status",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.task_confirmation.confirm",
+      "replacement": "ai.runs.decide",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.task_confirmation.reject",
+      "replacement": "ai.runs.decide",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
     }
   ],
   "events": [

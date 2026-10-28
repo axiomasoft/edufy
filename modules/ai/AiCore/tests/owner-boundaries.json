@@ -1,5 +1,6 @@
 {
   "tests": [
+    {"class": "CrisisParserWireTest", "owners": ["identity", "ai"]},
     {"class": "JournalActorCredentialBoundaryTest", "owners": ["identity", "ai"], "runtime_apps": ["identity"]},
     {"class": "RunRequestWireTest", "owners": ["identity", "ai"]},
     {"class": "RunsWireTest", "owners": ["identity", "ai"]},

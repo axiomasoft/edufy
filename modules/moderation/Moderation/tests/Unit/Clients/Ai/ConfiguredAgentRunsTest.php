@@ -10,13 +10,23 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Edufy\Wire\WireConfigurationError;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentRunRequest;
 use Moderation\Application\Ports\Ai\AgentTaskReader;
+use Moderation\Application\Ports\Ai\CrisisDetectionParser;
 use Moderation\Infrastructure\Clients\Ai\HttpAgentRuns;
+use Moderation\Infrastructure\Clients\Ai\HttpCrisisDetectionParser;
 use Moderation\Infrastructure\Unavailable\AiAgentRunner;
+use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
 
 /** Provider composition over authenticated contract HTTP; the producer and delivery remain separate evidence. */
 final class ConfiguredAgentRunsTest extends ServiceTestCase
@@ -161,6 +171,62 @@ final class ConfiguredAgentRunsTest extends ServiceTestCase
     {
         putenv('MODERATION_AI_URL='.$this->server->endpoint()->baseUrl);
         putenv('MODERATION_AI_CREDENTIAL='.substr($this->server->endpoint()->authorization(), 7));
+    }
+
+    public function test_configured_crisis_parser_is_the_actual_default_consumer_and_preserves_owner_results(): void
+    {
+        self::assertInstanceOf(AiCrisisDetectionParser::class, app(CrisisDetectionParser::class));
+        $this->configure();
+        $this->inSchool(function (): void {
+            $parser = app(CrisisDetectionParser::class);
+            self::assertInstanceOf(HttpCrisisDetectionParser::class, $parser);
+            foreach ([true, false] as $detected) {
+                $this->server->plan(['ai.crisis_detection_parser.parse' => ['scenario' => 'success', 'data' => ['result' => [
+                    'detected' => $detected, 'category' => 'safety', 'confidence' => 0.75, 'excerpt' => null,
+                ]]]]);
+                $result = $parser->parse(['detected' => $detected, 'category' => 'safety', 'confidence' => 0.75]);
+                self::assertSame($detected, $result->detected);
+                self::assertSame('safety', $result->category);
+                self::assertSame(0.75, $result->confidence);
+                self::assertNull($result->excerpt);
+            }
+            $this->server->plan(['ai.crisis_detection_parser.parse' => ['scenario' => 'unavailable']]);
+            $this->unavailable(fn () => $parser->parse([]), 'wire:unavailable:not_applied');
+        });
+    }
+
+    public function test_crisis_parser_requires_school_and_correct_service_bearer(): void
+    {
+        $this->configure();
+        $parser = app(CrisisDetectionParser::class);
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->unavailable(
+            fn () => $parser->parse([]), 'wire:forbidden:not_applied'));
+        putenv('MODERATION_AI_CREDENTIAL='.str_repeat('wrong', 8));
+        $this->inSchool(fn () => $this->unavailable(fn () => app(CrisisDetectionParser::class)->parse([]), 'wire:unauthenticated:not_applied'));
+    }
+
+    public function test_crisis_parser_sends_only_caller_output_and_current_scope_and_does_not_retry_timeout(): void
+    {
+        $calls = 0;
+        $http = new MockHandler([function ($request) use (&$calls) {
+            $calls++;
+            $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('/internal/v1/crisis-detection-parser/parse', $request->getUri()->getPath());
+            self::assertNull($body['actor_credential']);
+            self::assertSame(['output' => ['detected' => true, 'category' => 'safety', 'confidence' => 0.75]], $body['payload']);
+            self::assertSame(['type' => 'school', 'owner' => 'ai', 'id' => self::SCHOOL, 'purpose' => 'crisis_detection_parser.parse'], $body['scope']);
+            throw new RequestException('lost response', $request);
+        }]);
+        $parser = new HttpCrisisDetectionParser(new WireClient(new ContractCatalog($this->root().'/contracts'),
+            $this->server->endpoint(), http: new Client(['handler' => HandlerStack::create($http)])), app(TenantContext::class));
+        $this->inSchool(fn () => $this->unavailable(fn () => $parser->parse([
+            'detected' => true, 'category' => 'safety', 'confidence' => 0.75,
+        ]), 'wire:timeout:unknown'));
+        self::assertSame(1, $calls);
+        self::assertSame(0, $http->count());
+        DB::partialMock()->shouldReceive('transactionLevel')->andReturn(1);
+        $this->inSchool(fn () => $this->unavailable(fn () => $parser->parse([]), 'wire:unavailable:not_applied'));
+        self::assertSame(1, $calls);
     }
 
     private function context(string $purpose, array $scope = [], ?string $credential = 'actor-credential'): CallContext

@@ -87,7 +87,6 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Clients\Ai\HttpAgentRuns;
-use ContentStudio\Infrastructure\Clients\Ai\HttpAgentTaskReader;
 use ContentStudio\Infrastructure\Clients\Commerce\HttpCreditReservations;
 use ContentStudio\Infrastructure\Clients\Commerce\HttpEntitlementPort;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
@@ -339,17 +338,10 @@ final class ContentStudioServiceProvider extends ServiceProvider
             if (array_key_exists('context', $parameters)) {
                 return $this->aiRuns($parameters['context']);
             }
-            $url = getenv('CONTENT_AI_URL');
-            $secret = getenv('CONTENT_AI_CREDENTIAL');
-            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
-                return new AiAgentTaskReader;
-            }
 
-            return new HttpAgentTaskReader(
-                new WireClient(new ContractCatalog($this->wireContractsDir()),
-                    new OwnerEndpoint('content', 'ai', $url, $secret, ! $app->environment('production'))),
-                $app->make(TenantContext::class),
-            );
+            // Endpoint configuration authenticates the service only. Task disclosure also needs the
+            // caller's current AI-audience actor credential; never infer one from an ambient header.
+            return new AiAgentTaskReader;
         });
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {

@@ -24,6 +24,9 @@ final readonly class ReserveRunIntent
 
     public const MAX_ATTEMPTS = 5;
 
+    // Stop before Commerce's 30-day command-receipt retention boundary, as Content does.
+    public const REPLAY_DAYS = 29;
+
     public function __construct(private CommerceReservations $reservations) {}
 
     public function execute(string $schoolId, string $intentId): AiRunIntent
@@ -36,7 +39,8 @@ final readonly class ReserveRunIntent
             if (! in_array($row->state, [AiRunIntent::PENDING, AiRunIntent::UNKNOWN], true)) {
                 return [$row, false];
             }
-            if ($row->attempts >= self::MAX_ATTEMPTS || $row->reason === 'operator_needed') {
+            if ($row->attempts >= self::MAX_ATTEMPTS || $row->reason === 'operator_needed'
+                || $row->created_at->lte(now()->subDays(self::REPLAY_DAYS))) {
                 $scoped()->update(['reason' => 'operator_needed', 'updated_at' => now()]);
 
                 return [$scoped()->firstOrFail(), false];

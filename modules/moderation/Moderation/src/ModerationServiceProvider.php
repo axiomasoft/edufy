@@ -61,6 +61,7 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Domain\Models\WireCommand;
 use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
 use Moderation\Infrastructure\Clients\Ai\HttpAgentRuns;
+use Moderation\Infrastructure\Clients\Ai\HttpCrisisDetectionParser;
 use Moderation\Infrastructure\Clients\Identity\HttpActorPrincipals;
 use Moderation\Infrastructure\Clients\Identity\HttpPlatformModerationReader;
 use Moderation\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
@@ -83,8 +84,8 @@ use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
-use Moderation\Presentation\Internal\SanctionsHandlers;
 use Moderation\Presentation\Internal\SanctionProjectionHandlers;
+use Moderation\Presentation\Internal\SanctionsHandlers;
 
 final class ModerationServiceProvider extends ServiceProvider
 {
@@ -189,7 +190,17 @@ final class ModerationServiceProvider extends ServiceProvider
             $this->app->bind($port, fn ($app, array $parameters) => array_key_exists('context', $parameters)
                 ? $this->aiRuns($parameters['context']) : new $unavailable);
         }
-        $this->app->bind(CrisisDetectionParser::class, AiCrisisDetectionParser::class);
+        $this->app->bind(CrisisDetectionParser::class, function ($app): CrisisDetectionParser {
+            $url = getenv('MODERATION_AI_URL');
+            $secret = getenv('MODERATION_AI_CREDENTIAL');
+            if (! is_string($url) || trim($url) === '' || ! is_string($secret) || strlen(trim($secret)) < 32) {
+                return new AiCrisisDetectionParser;
+            }
+
+            return new HttpCrisisDetectionParser(new WireClient(new ContractCatalog($this->contractsDir()),
+                new OwnerEndpoint('moderation', 'ai', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class));
+        });
         $this->app->bind(CrisisReporter::class, AiCrisisReporter::class);
         $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
         $this->app->bind(PrivacyReviewAuthority::class, HttpPrivacyReviewAuthority::class);

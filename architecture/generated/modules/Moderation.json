@@ -1,30 +1,6 @@
 {
   "consumes_http": [
     {
-      "method": "isAttested",
-      "operation": "ai.agent_task_reader.is_attested",
-      "owner": "ai",
-      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "isAwaitingConfirmation",
-      "operation": "ai.agent_task_reader.is_awaiting_confirmation",
-      "owner": "ai",
-      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "isCancellable",
-      "operation": "ai.agent_task_reader.is_cancellable",
-      "owner": "ai",
-      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
-      "method": "output",
-      "operation": "ai.agent_task_reader.output",
-      "owner": "ai",
-      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-    },
-    {
       "method": "parse",
       "operation": "ai.crisis_detection_parser.parse",
       "owner": "ai",
@@ -71,12 +47,6 @@
       "operation": "ai.runs.request",
       "owner": "ai",
       "port": "Moderation\\Application\\Ports\\Ai\\AgentRunner"
-    },
-    {
-      "method": "status",
-      "operation": "ai.runs.status",
-      "owner": "ai",
-      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
     },
     {
       "method": "creditGrant",

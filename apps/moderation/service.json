@@ -65,15 +65,10 @@
   },
   "consumes": {
     "http": [
-      "ai.agent_task_reader.is_attested",
-      "ai.agent_task_reader.is_awaiting_confirmation",
-      "ai.agent_task_reader.is_cancellable",
-      "ai.agent_task_reader.output",
       "ai.crisis_detection_parser.parse",
       "ai.crisis_reporter.report",
       "ai.runs.read",
       "ai.runs.request",
-      "ai.runs.status",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
       "identity.global_grants.evaluate",

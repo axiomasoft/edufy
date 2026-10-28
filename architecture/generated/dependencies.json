@@ -109,7 +109,7 @@
       "to": "school"
     },
     {
-      "count": 11,
+      "count": 3,
       "from": "content",
       "kind": "http",
       "to": "ai"
@@ -253,7 +253,7 @@
       "to": "school"
     },
     {
-      "count": 9,
+      "count": 4,
       "from": "moderation",
       "kind": "http",
       "to": "ai"
@@ -379,7 +379,7 @@
       "to": "school"
     },
     {
-      "count": 13,
+      "count": 5,
       "from": "school",
       "kind": "http",
       "to": "ai"
@@ -740,50 +740,8 @@
       "local": [],
       "remote": [
         {
-          "method": "isAttested",
-          "operation": "ai.agent_task_reader.is_attested",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "isAwaitingConfirmation",
-          "operation": "ai.agent_task_reader.is_awaiting_confirmation",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "isCancellable",
-          "operation": "ai.agent_task_reader.is_cancellable",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "output",
-          "operation": "ai.agent_task_reader.output",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
           "method": "agentCreditPrice",
           "operation": "ai.agents.read",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
-        },
-        {
-          "method": "agentCreditPrice",
-          "operation": "ai.production_provenance.agent_credit_price",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
-        },
-        {
-          "method": "promptHashes",
-          "operation": "ai.production_provenance.prompt_hashes",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
-        },
-        {
-          "method": "taskSummaries",
-          "operation": "ai.production_provenance.task_summaries",
           "owner": "ai",
           "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
         },
@@ -834,12 +792,6 @@
           "operation": "ai.runs.request",
           "owner": "ai",
           "port": "ContentStudio\\Application\\Ports\\Ai\\AgentRunner"
-        },
-        {
-          "method": "status",
-          "operation": "ai.runs.status",
-          "owner": "ai",
-          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
         },
         {
           "method": "reserve",
@@ -1173,36 +1125,6 @@
       "remote": [
         {
           "method": "cancel",
-          "operation": "ai.agent_run_cancellation.cancel",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
-        },
-        {
-          "method": "isAttested",
-          "operation": "ai.agent_task_reader.is_attested",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "isAwaitingConfirmation",
-          "operation": "ai.agent_task_reader.is_awaiting_confirmation",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "isCancellable",
-          "operation": "ai.agent_task_reader.is_cancellable",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "output",
-          "operation": "ai.agent_task_reader.output",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "cancel",
           "operation": "ai.runs.decide",
           "owner": "ai",
           "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
@@ -1254,24 +1176,6 @@
           "operation": "ai.runs.request",
           "owner": "ai",
           "port": "Journal\\Application\\Ports\\Ai\\AgentRunner"
-        },
-        {
-          "method": "status",
-          "operation": "ai.runs.status",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "confirm",
-          "operation": "ai.task_confirmation.confirm",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
-        },
-        {
-          "method": "reject",
-          "operation": "ai.task_confirmation.reject",
-          "owner": "ai",
-          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
         },
         {
           "method": "archive",
@@ -1569,30 +1473,6 @@
       "local": [],
       "remote": [
         {
-          "method": "isAttested",
-          "operation": "ai.agent_task_reader.is_attested",
-          "owner": "ai",
-          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "isAwaitingConfirmation",
-          "operation": "ai.agent_task_reader.is_awaiting_confirmation",
-          "owner": "ai",
-          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "isCancellable",
-          "operation": "ai.agent_task_reader.is_cancellable",
-          "owner": "ai",
-          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
-          "method": "output",
-          "operation": "ai.agent_task_reader.output",
-          "owner": "ai",
-          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
-        },
-        {
           "method": "parse",
           "operation": "ai.crisis_detection_parser.parse",
           "owner": "ai",
@@ -1639,12 +1519,6 @@
           "operation": "ai.runs.request",
           "owner": "ai",
           "port": "Moderation\\Application\\Ports\\Ai\\AgentRunner"
-        },
-        {
-          "method": "status",
-          "operation": "ai.runs.status",
-          "owner": "ai",
-          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
         },
         {
           "method": "creditGrant",
@@ -2081,25 +1955,14 @@
           "aicore.run.completed"
         ],
         "http": [
-          "ai.agent_run_cancellation.cancel",
-          "ai.agent_task_reader.is_attested",
-          "ai.agent_task_reader.is_awaiting_confirmation",
-          "ai.agent_task_reader.is_cancellable",
-          "ai.agent_task_reader.output",
           "ai.agents.read",
           "ai.at_risk_students_reader.count_below_threshold",
           "ai.crisis_detection_parser.parse",
           "ai.crisis_reporter.report",
           "ai.parent_digest_artifact_reader.for_task",
-          "ai.production_provenance.agent_credit_price",
-          "ai.production_provenance.prompt_hashes",
-          "ai.production_provenance.task_summaries",
           "ai.runs.decide",
           "ai.runs.read",
-          "ai.runs.request",
-          "ai.runs.status",
-          "ai.task_confirmation.confirm",
-          "ai.task_confirmation.reject"
+          "ai.runs.request"
         ]
       }
     },
@@ -2242,17 +2105,9 @@
         },
         "http": {
           "ai": [
-            "ai.agent_task_reader.is_attested",
-            "ai.agent_task_reader.is_awaiting_confirmation",
-            "ai.agent_task_reader.is_cancellable",
-            "ai.agent_task_reader.output",
             "ai.agents.read",
-            "ai.production_provenance.agent_credit_price",
-            "ai.production_provenance.prompt_hashes",
-            "ai.production_provenance.task_summaries",
             "ai.runs.read",
-            "ai.runs.request",
-            "ai.runs.status"
+            "ai.runs.request"
           ],
           "commerce": [
             "commerce.credit_reservations.reserve",
@@ -2453,15 +2308,10 @@
         },
         "http": {
           "ai": [
-            "ai.agent_task_reader.is_attested",
-            "ai.agent_task_reader.is_awaiting_confirmation",
-            "ai.agent_task_reader.is_cancellable",
-            "ai.agent_task_reader.output",
             "ai.crisis_detection_parser.parse",
             "ai.crisis_reporter.report",
             "ai.runs.read",
-            "ai.runs.request",
-            "ai.runs.status"
+            "ai.runs.request"
           ],
           "commerce": [
             "commerce.entitlement_port.credit_grant",
@@ -2705,19 +2555,11 @@
         },
         "http": {
           "ai": [
-            "ai.agent_run_cancellation.cancel",
-            "ai.agent_task_reader.is_attested",
-            "ai.agent_task_reader.is_awaiting_confirmation",
-            "ai.agent_task_reader.is_cancellable",
-            "ai.agent_task_reader.output",
             "ai.at_risk_students_reader.count_below_threshold",
             "ai.parent_digest_artifact_reader.for_task",
             "ai.runs.decide",
             "ai.runs.read",
-            "ai.runs.request",
-            "ai.runs.status",
-            "ai.task_confirmation.confirm",
-            "ai.task_confirmation.reject"
+            "ai.runs.request"
           ],
           "commerce": [
             "commerce.credit_account_resolver.resolve",

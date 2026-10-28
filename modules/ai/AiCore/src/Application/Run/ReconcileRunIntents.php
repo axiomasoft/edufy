@@ -40,8 +40,12 @@ final readonly class ReconcileRunIntents
 
                 continue;
             }
-            $this->reserve->execute($schoolId, (string) $id);
-            $retried++;
+            $result = $this->reserve->execute($schoolId, (string) $id);
+            if ($result->attempts === $intent->attempts && $result->reason === 'operator_needed') {
+                $operator++;
+            } else {
+                $retried++;
+            }
         }
 
         return ['retried' => $retried, 'operator_needed' => $operator];

@@ -9,7 +9,6 @@ use ContentStudio\Application\Ports\Ai\AgentRunRequest;
 use ContentStudio\Application\Ports\Ai\AgentTaskReader;
 use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Infrastructure\Clients\Ai\HttpAgentRuns;
-use ContentStudio\Infrastructure\Clients\Ai\HttpAgentTaskReader;
 use ContentStudio\Infrastructure\Unavailable\AiAgentRunner;
 use ContentStudio\Infrastructure\Unavailable\AiAgentTaskReader;
 use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
@@ -320,7 +319,7 @@ final class HttpAgentRunsTest extends ServiceTestCase
             putenv('CONTENT_AI_URL=https://ai.invalid');
             putenv('CONTENT_AI_CREDENTIAL='.str_repeat('x', 40));
             self::assertInstanceOf(AiAgentRunner::class, app(AgentRunner::class));
-            self::assertInstanceOf(HttpAgentTaskReader::class, app(AgentTaskReader::class));
+            self::assertInstanceOf(AiAgentTaskReader::class, app(AgentTaskReader::class));
             self::assertInstanceOf(AiProductionProvenance::class, app(ProductionProvenance::class));
             $this->app->instance('env', 'production');
             foreach (['content.application.content.pipeline.firecontentmoduleedge.execute',

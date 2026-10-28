@@ -25,7 +25,17 @@ final readonly class RunIntentGate
         // RecordRunIntent still verifies the immutable request, account, agent and consent below.
         $existing = $operationId === null ? null : AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)
             ->where('operation_id', $operationId)->first();
-        $amountMinor = $existing?->amount_minor ?? (int) bcmul($estimate, self::MINOR_PER_CREDIT, 0);
+        $amountMinor = $existing?->amount_minor;
+        if ($amountMinor === null) {
+            if (preg_match('/^[0-9]+(?:\.[0-9]{1,4})?$/D', $estimate) !== 1) {
+                throw ValidationException::withMessages(['credits' => ['Run estimate must be an exact non-negative credit amount with at most four decimals.']]);
+            }
+            $minor = bcmul($estimate, self::MINOR_PER_CREDIT, 0);
+            if (bccomp($minor, (string) PHP_INT_MAX, 0) > 0) {
+                throw ValidationException::withMessages(['credits' => ['Run estimate exceeds the supported minor-unit amount.']]);
+            }
+            $amountMinor = (int) $minor;
+        }
         if ($amountMinor <= 0) {
             return null;
         }

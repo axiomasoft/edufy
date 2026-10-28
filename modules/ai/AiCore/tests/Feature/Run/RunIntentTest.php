@@ -278,6 +278,93 @@ it('refuses provider IO for a queued paid execution without a matching reserved 
     });
 })->with(['legacy account' => true, 'dangling reservation' => false]);
 
+it('rejects subminor negative scientific and overflowing admission quotes before recording or reserving', function (): void {
+    $school = SchoolRef::create();
+    $commerce = runIntentCommerce();
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $gate = app(RunIntentGate::class);
+        foreach (['0.00001', '1.00001', '-0.0001', '-1.0000', '1e3', '+1.0000', ' 1.0000', '922337203685477.5808'] as $estimate) {
+            expect(fn () => $gate->admit($school->id, 'lesson_summary', $estimate))->toThrow(ValidationException::class);
+        }
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->count())->toBe(0)->and($commerce->calls)->toBe([]);
+    });
+});
+
+it('admits exact minor unit boundaries and keeps the original quote on operation retries', function (): void {
+    $school = SchoolRef::create();
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentCommerce(
+        ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()),
+        ReservationAnswer::reserved((string) Str::uuid7(), now()->addMinutes(15)->toIso8601String()),
+    );
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $gate = app(RunIntentGate::class);
+        expect($gate->admit($school->id, 'lesson_summary', '0.0000'))->toBeNull();
+        $operation = (string) Str::uuid7();
+        $minor = $gate->admit($school->id, 'lesson_summary', '0.0001', operationId: $operation, requestHash: 'same-request');
+        $retry = $gate->admit($school->id, 'lesson_summary', '0.0000', operationId: $operation, requestHash: 'same-request');
+        $maximum = $gate->admit($school->id, 'lesson_summary', '922337203685477.5807');
+        expect($minor->amount_minor)->toBe(1)->and($retry->id)->toBe($minor->id)
+            ->and($retry->amount_minor)->toBe(1)->and($maximum->amount_minor)->toBe(PHP_INT_MAX)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->count())->toBe(2)->and($commerce->calls)->toHaveCount(2);
+    });
+});
+
+it('refuses unkeyed admission and intent recording under caller SQL before owner IO', function (): void {
+    $commerce = runIntentStart();
+    $school = aiLifecycleSchool();
+    $entitlements = Mockery::mock(EntitlementPort::class);
+    $entitlements->shouldNotReceive('isAgentEnabled');
+    app()->instance(EntitlementPort::class, $entitlements);
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        expect(fn () => DB::transaction(fn () => app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, []))))
+            ->toThrow(LogicException::class, 'outside a local transaction')
+            ->and(fn () => DB::transaction(fn () => app(RecordRunIntent::class)->execute($school->id, 'lesson_summary', 'school:'.$school->id, 1)))
+            ->toThrow(LogicException::class, 'outside a caller transaction');
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->count())->toBe(0)
+            ->and(AiTask::query()->where('ai_tasks.school_id', $school->id)->count())->toBe(0)->and($commerce->calls)->toBe([]);
+    });
+});
+
+it('stops pending and unknown reserves at the replay cutoff without replacing their identities', function (): void {
+    $school = SchoolRef::create();
+    $commerce = runIntentCommerce();
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $pending = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'school:'.$school->id, 10000);
+        $unknown = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'school:'.$school->id, 20000);
+        $unknown = app(ReserveRunIntent::class)->execute($school->id, $unknown->id);
+        expect($unknown->state)->toBe(AiRunIntent::UNKNOWN)->and($commerce->calls)->toBe([$unknown->operation_id]);
+        $this->travel(ReserveRunIntent::REPLAY_DAYS)->days();
+        $pendingResult = app(ReserveRunIntent::class)->execute($school->id, $pending->id);
+        $report = app(ReconcileRunIntents::class)->execute($school->id);
+        $unknownResult = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->findOrFail($unknown->id);
+        app(ReserveRunIntent::class)->execute($school->id, $unknown->id);
+        expect($pendingResult->state)->toBe(AiRunIntent::PENDING)->and($pendingResult->reason)->toBe('operator_needed')
+            ->and($pendingResult->attempts)->toBe(0)->and($pendingResult->operation_id)->toBe($pending->operation_id)
+            ->and($unknownResult->state)->toBe(AiRunIntent::UNKNOWN)->and($unknownResult->reason)->toBe('operator_needed')
+            ->and($unknownResult->attempts)->toBe(1)->and($unknownResult->operation_id)->toBe($unknown->operation_id)
+            ->and($report)->toBe(['retried' => 0, 'operator_needed' => 1])
+            ->and($commerce->calls)->toBe([$unknown->operation_id]);
+    });
+});
+
+it('still retries a recent unknown reserve with its committed exact quote', function (): void {
+    $school = SchoolRef::create();
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentCommerce(ReservationAnswer::unknown('lost reply'),
+        ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    runIntentIn($school->id, function () use ($school, $commerce, $reservation): void {
+        $operation = (string) Str::uuid7();
+        $gate = app(RunIntentGate::class);
+        expect(fn () => $gate->admit($school->id, 'lesson_summary', '900719925474.0993', operationId: $operation, requestHash: 'unchanged'))
+            ->toThrow(ValidationException::class);
+        $this->travel(ReserveRunIntent::REPLAY_DAYS - 1)->days();
+        $intent = $gate->admit($school->id, 'lesson_summary', '0.0000', operationId: $operation, requestHash: 'unchanged');
+        expect($intent->reservation_id)->toBe($reservation)->and($intent->amount_minor)->toBe(9007199254740993)
+            ->and($commerce->calls)->toBe([$operation, $operation]);
+    });
+});
+
 it('commits the intent before commerce is asked, with a fresh operation id and pending state', function (): void {
     $school = SchoolRef::create();
     $commerce = runIntentCommerce();

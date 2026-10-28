@@ -50,9 +50,9 @@ final readonly class StartAgentRun implements AgentRunner
     {
         OwnerAdmission::require('ai.application.run.startagentrun.run');
         TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $request->schoolId);
+        DB::transactionLevel() === 0 || throw new LogicException('Durable run admission must run outside a local transaction.');
         if ($request->operationId !== null) {
             Str::isUuid($request->operationId) || throw ValidationException::withMessages(['operation_id' => ['Run operation must be a UUID.']]);
-            DB::transactionLevel() === 0 || throw new LogicException('Durable run admission must run outside a local transaction.');
         }
         $requestHash = $request->operationId === null ? null : $request->requestHash();
         $definition = OwnerAdmission::resolve($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
@@ -83,7 +83,7 @@ final readonly class StartAgentRun implements AgentRunner
         }
 
         $agent = AiAgent::query()->where('code', $request->agentCode)->firstOrFail();
-        $rawEstimate = $request->estimate ?? number_format((float) $agent->credit_price, 4, '.', '');
+        $rawEstimate = $request->estimate ?? (string) $agent->credit_price;
         if (! is_numeric($rawEstimate)) {
             throw new LogicException('Оценка прогона должна быть числом.');
         }

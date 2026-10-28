@@ -34,25 +34,14 @@
   },
   "provides": {
     "http": [
-      "ai.agent_run_cancellation.cancel",
-      "ai.agent_task_reader.is_attested",
-      "ai.agent_task_reader.is_awaiting_confirmation",
-      "ai.agent_task_reader.is_cancellable",
-      "ai.agent_task_reader.output",
       "ai.agents.read",
       "ai.at_risk_students_reader.count_below_threshold",
       "ai.crisis_detection_parser.parse",
       "ai.crisis_reporter.report",
       "ai.parent_digest_artifact_reader.for_task",
-      "ai.production_provenance.agent_credit_price",
-      "ai.production_provenance.prompt_hashes",
-      "ai.production_provenance.task_summaries",
       "ai.runs.decide",
       "ai.runs.read",
-      "ai.runs.request",
-      "ai.runs.status",
-      "ai.task_confirmation.confirm",
-      "ai.task_confirmation.reject"
+      "ai.runs.request"
     ],
     "events": [
       "aicore.credit.bijection_repair",

@@ -15,7 +15,10 @@
       ],
       "properties": {
         "output": {
-          "type": "array",
+          "type": [
+            "object",
+            "array"
+          ],
           "items": {}
         }
       },
