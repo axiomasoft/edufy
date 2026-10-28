@@ -38,6 +38,7 @@ for path in apps/school/{composer.json,composer.lock,service.json,bootstrap/cata
   modules/school/Journal/composer.json modules/school/Journal/database/migrations/one.php \
   modules/school/Journal/src/Example.php modules/school/Journal/tests/Example.php \
   modules/school/Journal/routes/web.php modules/school/Journal/CONTEXT.md \
+  modules/platform/Platform/config/settings.php \
   packages/{kernel,runtime,testing}/src/Example.php packages/kernel/composer.json \
   architecture/manifests/{private-packages,profiles,modules,capabilities,data-ownership,unavailable-capabilities}.json \
   architecture/schemas/{service,unavailable-capabilities}.schema.json architecture/generated/modules/Journal.json \
