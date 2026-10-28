@@ -637,7 +637,7 @@ const PASSPORT_NO_DATA = "—\n\nнет данных на 2026-10-28";
  * Consumed contracts, rendered only from the module card (architecture/generated/modules/<Module>.json) and the
  * operation kind (command|query) of its handlers in contracts/<owner>/http/v1/operations.json.
  *
- * @param array<string, array{owner: string, catalog: string, operation: array}> $operations
+ * @param  array<string, array{owner: string, catalog: string, operation: array}>  $operations
  */
 function passportContractsBlock(array $card, array $operations): string
 {

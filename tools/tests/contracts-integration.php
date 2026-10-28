@@ -8,6 +8,7 @@ require __DIR__.'/../bin/lib/contract-source.php';
 require __DIR__.'/../bin/lib/wire-autoload.php';
 
 use Edufy\Wire\Contracts\ContractCatalog;
+
 use function EdufyTools\contractClientOperations;
 use function EdufyTools\contractOwnerSchemaFiles;
 use function EdufyTools\contractSchemaHasBackslashes;
@@ -52,7 +53,9 @@ foreach ([
 }
 
 $errors = [];
-$err = static function (string $message) use (&$errors): void { $errors[] = $message; };
+$err = static function (string $message) use (&$errors): void {
+    $errors[] = $message;
+};
 $used = contractOwnerSchemaFiles($contracts, 'moderation', ['sanctions.snapshot.response.schema.json', 'sanctions.changes.response.schema.json'], $err);
 $expect($errors === [] && isset($used['sanctions.projection-record.schema.json']) && count($used) === 3, 'moderation projection record is a checked reachable schema');
 $record = [

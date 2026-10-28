@@ -132,6 +132,7 @@ final class GenerationIntentTest extends ServiceTestCase
             self::assertSame('module.generate', $edge);
             self::assertGreaterThan(0, DB::transactionLevel());
             $this->edges++;
+
             return $realMachine->fire($edge, $subjectType, $subjectId, $actor, $payload);
         });
         $this->app->instance(StateMachinePort::class, $machine);

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Composer\Autoload\ClassLoader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
@@ -138,7 +139,7 @@ function journalAssessmentPlan(string $task, string $read): void
 /** @return array{0: AgentTaskReader, 1: TaskConfirmation} */
 function journalAssessmentPorts(string $schoolId, string $task): array
 {
-    $tenant = app(Edufy\Kernel\Tenancy\TenantContext::class);
+    $tenant = app(TenantContext::class);
     $reader = new HttpAgentRuns(test()->client, journalAssessmentContext($schoolId, 'runs.read'), $tenant);
     $confirmation = new HttpAgentRuns(test()->client, journalAssessmentContext($schoolId, 'runs.decide'), $tenant);
     app()->instance(AgentTaskReader::class, $reader);

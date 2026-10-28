@@ -109,7 +109,7 @@ it('keeps an uncertain reserve and hides the proposal when commerce does not ans
     aiAssessmentPlan($reservation, 'success', $scenario);
     [$school, $actor, $request] = aiAssessmentRequest();
 
-    aiInSchool($school->id, function () use ($school, $request, $scenario): void {
+    aiInSchool($school->id, function () use ($school, $request): void {
         expect(fn () => app(AgentRunner::class)->run($request))->toThrow(ValidationException::class);
         expect(AiTask::query()->where('ai_tasks.school_id', $school->id)->count())->toBe(0)
             ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->state)->toBe(AiRunIntent::UNKNOWN)

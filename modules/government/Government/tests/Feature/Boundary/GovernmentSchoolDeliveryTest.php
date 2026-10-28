@@ -6,9 +6,9 @@ namespace Government\Tests\Feature\Boundary;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Outbox\PolicySnapshot;
 use Edufy\Outbox\Relay;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\OwnerApplications;

@@ -288,7 +288,9 @@ it('previews annual replay forms and rejects missing report arguments without SQ
     $school = (string) Str::uuid7();
     $year = (string) Str::uuid7();
     $queries = [];
-    DB::listen(function ($query) use (&$queries): void { $queries[] = $query->sql; });
+    DB::listen(function ($query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
     $options = historicalReplayOptions($school) + ['--limit' => 1, '--dry-run' => true];
     $this->artisan('analytics:school-facts-replay', $options + ['--form' => 'academic_year'])
         ->expectsOutput(json_encode(['school_id' => $school, 'form' => 'academic_year', 'date' => '2024-10-09']))->assertSuccessful();

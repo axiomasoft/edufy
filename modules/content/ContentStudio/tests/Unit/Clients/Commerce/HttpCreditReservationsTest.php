@@ -178,7 +178,7 @@ final class HttpCreditReservationsTest extends ServiceTestCase
             $this->unavailable(fn () => $this->tenant->runFor($key,
                 fn () => $client->reserve(new CreditGateSubject(schoolId: self::SCHOOL), 'content_video_gen', '1')), 'wire:forbidden:not_applied');
         }
-        foreach ([new CreditGateSubject(), new CreditGateSubject(userId: self::OTHER),
+        foreach ([new CreditGateSubject, new CreditGateSubject(userId: self::OTHER),
             new CreditGateSubject(schoolId: self::OTHER), new CreditGateSubject(schoolId: self::SCHOOL, userId: self::OTHER)] as $subject) {
             $this->unavailable(fn () => $this->tenant->runFor(new TenantKey('school', self::SCHOOL),
                 fn () => $client->reserve($subject, 'content_video_gen', '1')), 'wire:forbidden:not_applied');

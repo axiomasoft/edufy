@@ -14,9 +14,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Mockery;
-use Monolog\Handler\TestHandler;
-use Monolog\Logger as MonologLogger;
-use Monolog\LogRecord;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Application\Ports\Ai\AgentRunHandle;
 use Moderation\Application\Ports\Ai\AgentRunner;
@@ -25,9 +22,13 @@ use Moderation\Application\Ports\Ai\CrisisDetectionParser;
 use Moderation\Application\Ports\Ai\CrisisDetectionResult;
 use Moderation\Application\Ports\Ai\CrisisReportData;
 use Moderation\Application\Ports\Ai\CrisisReporter;
+use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Prescreen\PrescreenAdapter;
 use Moderation\Application\Prescreen\PrescreenVerdictExtractor;
 use Moderation\Domain\Models\Report;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger as MonologLogger;
+use Monolog\LogRecord;
 use Throwable;
 
 /**
@@ -145,9 +146,9 @@ final class CrisisSignalContourTest extends ServiceTestCase
     /** The AI runner/reader/parser report a crisis with an excerpt; the real closed reporter then refuses the hand-off. */
     private function bindDetection(): void
     {
-        $entitlement = Mockery::mock(\Moderation\Application\Ports\Commerce\EntitlementPort::class);
+        $entitlement = Mockery::mock(EntitlementPort::class);
         $entitlement->shouldReceive('isAgentEnabled')->andReturn(true);
-        $this->app->instance(\Moderation\Application\Ports\Commerce\EntitlementPort::class, $entitlement);
+        $this->app->instance(EntitlementPort::class, $entitlement);
         $runner = Mockery::mock(AgentRunner::class);
         $runner->shouldReceive('run')->andReturnUsing(function (object $request): AgentRunHandle {
             $id = (string) Str::uuid7();
