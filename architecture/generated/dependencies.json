@@ -31,7 +31,7 @@
       "to": "platform"
     },
     {
-      "count": 6,
+      "count": 7,
       "from": "ai",
       "kind": "http",
       "to": "platform"
@@ -538,6 +538,12 @@
           "operation": "platform.erasure_review_source.requests",
           "owner": "platform",
           "port": "AiCore\\Application\\Ports\\Platform\\ErasureReviewSource"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
         {
           "method": "schoolIds",
@@ -2083,6 +2089,7 @@
           ],
           "platform": [
             "platform.erasure_review_source.requests",
+            "platform.lifecycle_school_directory.read",
             "platform.lifecycle_school_directory.school_ids",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
