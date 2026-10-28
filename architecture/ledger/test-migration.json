@@ -32944,6 +32944,34 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P5.3 social moderation contour: closed actorresolver.resolve and promotepost.confirm write no social.post.published or social.post.promoted; an unconfigured driver publishes nothing."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Contours/AiAssessmentContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 7, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "AiAssessmentContourTest",
+            "note": "php tools/bin/test module AiCore --suite application --filter=AiAssessmentContourTest exit 0. 7 cases, 34 assertions. Container user 0 because host uid 1000 is uid 0 in the tools userns; tools/bin/suite as uid 1000 cannot write apps/ai/vendor. Other AiCore application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.4 AI assessment contour: paid homework_check through AICORE_LLM_DRIVER=fake and commerce.reservations.* double. Consent or entitlement refusal, timeout and unavailable reserve create no task; one operation is one unattested proposal; a lost capture publishes nothing."
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "AiAssessmentConfirmContour",
+            "note": "php tools/bin/test module Journal --suite application --filter=AiAssessmentConfirmContour exit 0. 4 cases, 22 assertions. Same userns workaround as the AiCore contour file. Other Journal application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.4 AI assessment contour: configured ai.runs.read shows the proposal; ai.runs.decide and ConfirmAiCheck inside the journal transaction write no mark, including a repeated decide, a read timeout and an unavailable owner."
       }
     ],
     "dependency_scan_exempt_files": [
