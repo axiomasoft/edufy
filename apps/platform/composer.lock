@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1978dc2286278c9e7a2728f148851fe2",
+    "content-hash": "6e7b8231e87dcbffcd5f290b79c931cd",
     "packages": [
         {
             "name": "brick/math",
@@ -523,7 +523,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/platform/Platform",
-                "reference": "273c0a77960fd6a96b7b429258eddfdc4af740d8"
+                "reference": "95a81464d7eade999917af476de55078fc3f1872"
             },
             "require": {
                 "brick/math": "^0.18",
@@ -533,6 +533,7 @@
                 "edufy/wire": "dev-main",
                 "ext-ctype": "*",
                 "ext-filter": "*",
+                "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "opis/json-schema": "^2.4.1",
