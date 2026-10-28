@@ -92,6 +92,12 @@ final class HttpBillingClientTest extends TestCase
         self::assertCount(1, $this->requests);
     }
 
+    public function test_reserve_sends_exact_minor_units_past_the_float_mantissa(): void
+    {
+        $this->school(fn () => $this->client->reserve(self::OPERATION, 'school:'.self::SCHOOL, 9007199254740993, 'ai.run:lesson_summary', 900));
+        self::assertSame(['minor_units' => 9007199254740993, 'unit' => 'XCR'], $this->requests[0]['body']['payload']['amount']);
+    }
+
     public function test_reserve_timeout_retains_custody_and_retries_the_same_intent_without_release(): void
     {
         $holds = [];
