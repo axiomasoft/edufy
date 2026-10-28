@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Ports\Commerce\CreditUnits;
 use AiCore\Domain\Models\AiRunIntent;
-use AiCore\Infrastructure\Clients\Commerce\CreditUnits;
 use Illuminate\Validation\ValidationException;
 
 /** Paid runs always use the durable Commerce protocol; missing configuration fails closed. */

@@ -35,22 +35,6 @@ final readonly class SchoolCreditReadHandlers
         });
     }
 
-    public function entriesFor(OperationRequest $request): HandlerResult
-    {
-        return $this->within($request, function (string $school) use ($request): HandlerResult {
-            $p = $request->payload;
-            $from = $p['from'] === null ? null : new DateTimeImmutable($p['from']);
-            $to = $p['to'] === null ? null : new DateTimeImmutable($p['to']);
-            if ($from !== null && $to !== null && $from > $to) {
-                throw new WireException(ErrorCode::Invalid);
-            }
-            $page = $this->activity->entries($school, $p['account_id'], $from, $to, $p['after_seq'], $p['through_seq'], $p['limit']);
-            $page['entries'] = array_map(self::entry(...), $page['entries']);
-
-            return new HandlerResult(['result' => $page]);
-        });
-    }
-
     public function read(OperationRequest $request): HandlerResult
     {
         return $this->within($request, function (string $school) use ($request): HandlerResult {

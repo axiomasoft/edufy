@@ -75,7 +75,6 @@ use ContentStudio\Application\Ports\Platform\RetentionDays;
 use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
 use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Application\Ports\School\ClassDirectory;
-use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Contracts\PretrainingGate;
@@ -120,7 +119,6 @@ use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
 use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
-use ContentStudio\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
@@ -360,7 +358,6 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(ScopeLevelRegistry::class, PlatformScopeLevelRegistry::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
-        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         // A persisted caller context explicitly selects the consolidated contracts; defaults await cutover evidence.
         foreach ([AgentRunner::class => AiAgentRunner::class, ProductionProvenance::class => AiProductionProvenance::class] as $port => $unavailable) {
             $this->app->bind($port, fn ($app, array $parameters) => array_key_exists('context', $parameters)

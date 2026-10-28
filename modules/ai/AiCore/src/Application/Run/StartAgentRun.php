@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Ports\Commerce\CreditUnits;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunHandle;
@@ -15,7 +16,6 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
-use AiCore\Infrastructure\Clients\Commerce\CreditUnits;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;

@@ -6,7 +6,6 @@ use Carbon\CarbonImmutable;
 use ContentStudio\Application\Lifecycle\ErasureHandler;
 use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
 use ContentStudio\Application\Ports\Platform\SettingsPort;
-use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
@@ -22,9 +21,6 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 uses(RefreshDatabase::class)->group('KbLifecycle');
 
 beforeEach(function (): void {
-    $prescreen = Mockery::mock(PrescreenPort::class);
-    $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
-    app()->instance(PrescreenPort::class, $prescreen);
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
     $this->tenant = app(TenantContext::class);

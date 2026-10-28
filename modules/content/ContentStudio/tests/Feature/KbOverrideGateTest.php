@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use ContentStudio\Application\Knowledge\Publication\PublishEntry;
 use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
-use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
@@ -26,9 +25,6 @@ beforeEach(function (): void {
     $this->tenant = app(TenantContext::class);
     $this->actor = User::factory()->create();
     $this->moderator = User::factory()->create();
-    $this->mock(PrescreenPort::class, function ($mock): void {
-        $mock->shouldReceive('start')->andReturn(['verdict' => 'allow']);
-    });
 });
 
 it('rejects class override publication when the linked source lacks approved legal status', function (): void {

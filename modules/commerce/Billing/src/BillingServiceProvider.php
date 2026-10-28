@@ -252,8 +252,6 @@ final class BillingServiceProvider extends ServiceProvider
             $handlers->bind('commerce.reservations.renew', fn ($r) => $this->app->make(ReservationHandlers::class)->renew($r), fn ($r): string => $this->app->make(ReservationHandlers::class)->authorizeCommand($r));
             $handlers->bind('commerce.reservations.status', fn ($r) => $this->app->make(ReservationHandlers::class)->status($r));
             $handlers->bind('commerce.entitlements.check', fn ($r) => $this->app->make(EntitlementHandlers::class)->check($r));
-            $handlers->bind('commerce.credit_account_resolver.resolve', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->resolve($r));
-            $handlers->bind('commerce.credit_ledger_query.entries_for', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->entriesFor($r));
             $handlers->bind('commerce.credit_accounts.resolve', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->resolve($r));
             $handlers->bind('commerce.ledger.read', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->read($r));
             $entries = config('commerce.wire.credentials');

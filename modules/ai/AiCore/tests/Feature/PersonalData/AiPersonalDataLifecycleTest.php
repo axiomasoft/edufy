@@ -37,7 +37,7 @@ use Identity\Domain\Models\ParentLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Platform\Application\Erasure\SubmitErasureRequest;
-use Platform\Infrastructure\Settings\SettingsCatalog;
+use Platform\Application\Settings\SettingsCatalog;
 use SchoolOrg\Domain\Models\Discipline;
 use Tests\TestCase;
 

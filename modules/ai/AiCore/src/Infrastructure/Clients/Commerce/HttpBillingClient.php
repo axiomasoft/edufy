@@ -31,7 +31,7 @@ final readonly class HttpBillingClient implements CommerceReservations, CreditLe
     public function __construct(private WireClient $wire, private TenantContext $tenant, int $maxPages = 1000)
     {
         $this->reservations = new HttpCommerceReservations($wire);
-        $this->activity = new HttpCreditActivity($wire, $tenant, $maxPages, consolidated: true);
+        $this->activity = new HttpCreditActivity($wire, $tenant, $maxPages);
         $this->entitlements = new HttpAgentEntitlements($wire, $tenant);
     }
 
