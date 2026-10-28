@@ -948,6 +948,13 @@
           "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
           "method": "schoolIds",
           "adapter": "AiCore\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Government\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
         }
       ],
       "examples": {

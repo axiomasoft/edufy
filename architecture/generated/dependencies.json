@@ -211,7 +211,7 @@
       "to": "platform"
     },
     {
-      "count": 2,
+      "count": 3,
       "from": "government",
       "kind": "http",
       "to": "platform"
@@ -1118,6 +1118,12 @@
           "operation": "moderation.prescreen.status",
           "owner": "moderation",
           "port": "Government\\Application\\Ports\\Moderation\\CurrentPrescreen"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
         {
           "method": "schoolIds",
@@ -2396,6 +2402,7 @@
             "moderation.prescreen.status"
           ],
           "platform": [
+            "platform.lifecycle_school_directory.read",
             "platform.lifecycle_school_directory.school_ids",
             "platform.settings.snapshot_v2"
           ],

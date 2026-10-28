@@ -56,6 +56,12 @@
     },
     {
       "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.read",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "schoolIds",
       "operation": "platform.lifecycle_school_directory.school_ids",
       "owner": "platform",
       "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
@@ -131,6 +137,6 @@
   "tests": {
     "Feature": 40,
     "Integration": 0,
-    "Unit": 5
+    "Unit": 6
   }
 }

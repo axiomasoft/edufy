@@ -32813,6 +32813,14 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.10 concrete opt-in DispatchGenerationJobs intent: committed owner SQL, prepared Billing/AI consumer bindings and scripted HTTP; no network in transactions, frozen amount/identity, lost replies and crash replay, tenant/material/consent fencing. Registered before first scoped run; no production ACCEPT."
+      },
+      {
+        "file": "modules/government/Government/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 Government ACK directory consumer and default-off local/testing binding: complete bounded buffering, pinned ACK/version/total, invalid or unknown pages fail closed before consumer actions, exact government-owned capability approval, separate validated government-to-platform read credential, production/staging refusal and chassis transaction guard. Registered before first focused unit run. Legacy school_ids remains the default; no grants, cutover or retirement. Existing owner semantic ACK parity proof is unchanged and is not rerun."
       }
     ],
     "dependency_scan_exempt_files": [

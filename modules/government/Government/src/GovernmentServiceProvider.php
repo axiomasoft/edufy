@@ -13,6 +13,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Outbox\InboxDeduplicator;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -63,6 +64,7 @@ use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
 use Government\Infrastructure\Clients\Files\HttpFilesStoreGeneratedFile;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Government\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use Government\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Clients\School\HttpSchoolAttestationCounts;
@@ -87,6 +89,7 @@ final class GovernmentServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/school-facts.php', 'government.school_facts');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'government.lifecycle_school_directory');
         $this->schoolFactsOfflineOnly();
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new Infrastructure\Tenancy\AnnualJurisdictionSqlExemption);
         $this->registerWire();
@@ -208,8 +211,14 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(SchoolAttestationCountsReader::class, fn (): SchoolAttestationCountsReader => new HttpSchoolAttestationCounts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
-        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
-            fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose])));
+        $this->app->bind(LifecycleSchoolDirectory::class, function (): LifecycleSchoolDirectory {
+            if (config('government.lifecycle_school_directory.enabled', false) !== false) {
+                return $this->acknowledgedSchoolDirectory();
+            }
+
+            return new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
+                fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose]));
+        });
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
         $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => new HttpGovernmentSchoolFacts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
@@ -231,6 +240,41 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(Application\Reporting\SchoolFactsBackfill::class, fn () => new Application\Reporting\SchoolFactsBackfill(
             $this->schoolClient(), $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
+    }
+
+    /** Explicit consumer approval is separate from Platform's machine grant; neither enables production. */
+    private function acknowledgedSchoolDirectory(): HttpAcknowledgedLifecycleSchoolDirectory
+    {
+        $capability = 'government.platform.lifecycle_school_directory.read';
+        if (! $this->app->environment('local', 'testing')) {
+            throw new CapabilityUnavailable($capability, 'government', 'p46_acceptance_required');
+        }
+        $url = config('government.lifecycle_school_directory.url');
+        $parts = is_string($url) ? parse_url($url) : false;
+        $credential = config('government.lifecycle_school_directory.credential');
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        if (config('government.lifecycle_school_directory.enabled') !== true
+            || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
+            || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || preg_match('/[\x00-\x20\x7f]/', $url) !== 0
+            || ! is_string($secret) || preg_match('/\A[A-Za-z0-9._~+\/-]{32,}={0,2}\z/', $secret) !== 1
+            || $secret === getenv('GOVERNMENT_PLATFORM_CREDENTIAL')
+            || ($credential['caller'] ?? null) !== 'government' || ($credential['owner'] ?? null) !== 'platform'
+            || ($credential['operations'] ?? null) !== ['platform.lifecycle_school_directory.read']) {
+            throw new CapabilityUnavailable($capability, 'government', 'ack_directory_configuration_incomplete');
+        }
+        ServiceCatalog::requireCapability($capability, 'government');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'government') {
+            throw new CapabilityUnavailable($capability, 'government', 'ack_directory_approval_owner_mismatch');
+        }
+
+        return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->contractsDir()),
+            'endpoint' => new OwnerEndpoint('government', 'platform', $url, $secret, testing: true),
+        ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
+        ]));
     }
 
     private function schoolFactsOfflineOnly(): bool

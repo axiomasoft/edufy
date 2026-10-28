@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Application\Ports\Platform;
 
-/** Current acknowledged ids via platform.lifecycle_school_directory.school_ids; no historical membership metadata. */
+/** Current acknowledged ids; legacy school_ids by default, complete paged read with explicit local/testing approval. */
 interface LifecycleSchoolDirectory
 {
     /** @return iterable<string> */
