@@ -32718,7 +32718,7 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "P4.6 prepared AiCore ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/unknown/expired/stale/empty fail-closed behavior. Registered before first focused unit run. Existing unavailable and configured school_ids runtime bindings remain; no grants, lifecycle activation or legacy retirement."
+        "note": "P4.6 AiCore ACK directory consumer and default-off local/testing binding: pinned identity/version/total, bounded complete buffering, exact per-operation ai-owned approval, separate strictly validated ai-to-platform credential, no legacy credential fallback, production/staging refusal and chassis transaction guard. Registered before first focused unit run. Existing unavailable and configured school_ids default runtime bindings remain; no grants, lifecycle activation or legacy retirement."
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionDeliveryReadinessTest.php",

@@ -11,7 +11,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
 /**
- * Prepared ACK reader; runtime binding awaits explicit machine grants and integration approval.
+ * ACK reader behind the explicit local/testing binding; owner machine grants remain independent.
  * Only a complete current ACK may escape. Empty, replaced or unavailable ACKs never mean no schools.
  */
 final readonly class HttpAcknowledgedLifecycleSchoolDirectory implements LifecycleSchoolDirectory

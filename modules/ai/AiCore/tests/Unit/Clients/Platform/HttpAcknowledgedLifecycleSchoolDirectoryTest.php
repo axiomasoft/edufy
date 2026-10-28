@@ -22,6 +22,9 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Database\Connection;
+use Illuminate\Database\DatabaseManager;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
 use Throwable;
@@ -183,6 +186,223 @@ final class HttpAcknowledgedLifecycleSchoolDirectoryTest extends ServiceTestCase
             'adapter' => HttpAcknowledgedLifecycleSchoolDirectory::class,
         ], $operations['platform.lifecycle_school_directory.read']['ports']);
         $this->assertSame('draft', $operations['platform.lifecycle_school_directory.read']['status']);
+    }
+
+    public function test_ack_binding_defaults_off_and_preserves_both_existing_runtime_paths(): void
+    {
+        $this->configureAckBinding();
+        $defaults = require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php';
+        $this->assertFalse($defaults['enabled']);
+        $this->assertNull($defaults['url']);
+        $this->assertNull($defaults['credential']['secret']);
+        $root = dirname(__DIR__, 7);
+        foreach (['architecture/manifests/capabilities.json', 'apps/ai/bootstrap/catalog/capabilities.json'] as $path) {
+            $catalog = json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame(false, $catalog['capabilities']['ai.platform.lifecycle_school_directory.read']['available']);
+            $this->assertSame('ai', $catalog['capabilities']['ai.platform.lifecycle_school_directory.read']['owner']);
+        }
+        config(['aicore.lifecycle_school_directory.enabled' => false]);
+        foreach (['testing', 'production', 'staging'] as $environment) {
+            $this->app->instance('env', $environment);
+            $this->assertInstanceOf(HttpLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
+            putenv('AI_PLATFORM_CREDENTIAL');
+            $this->assertInstanceOf(PlatformLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
+            putenv('AI_PLATFORM_CREDENTIAL='.str_repeat('l', 40));
+        }
+    }
+
+    public function test_ack_binding_requires_exact_available_ai_owned_operation_approval(): void
+    {
+        $this->configureAckBinding();
+        $this->ackBindingRefuses('not_in_service_catalog');
+        foreach ([false, null, 1, 'true'] as $available) {
+            $this->ackApproval(['available' => $available, 'owner' => 'ai', 'reason' => 'fixture_not_approved']);
+            $this->ackBindingRefuses('fixture_not_approved');
+        }
+        foreach (['platform', 'school', null] as $owner) {
+            $this->ackApproval(['available' => true, 'owner' => $owner]);
+            $this->ackBindingRefuses('ack_directory_approval_owner_mismatch');
+        }
+    }
+
+    public function test_ack_binding_rejects_incomplete_or_reused_credentials_without_legacy_fallback(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        $configuration = config('aicore.lifecycle_school_directory');
+        foreach ([
+            'enabled' => [null, 'true', 1, 'false'],
+            'url' => [null, '', 'invalid', 'ftp://platform.invalid', 'https://user:pass@platform.invalid',
+                'https://platform.invalid?credential=hidden', 'https://platform.invalid#fragment', "https://platform.invalid\n"],
+            'credential' => [null, [], 'invalid'],
+            'credential.secret' => [null, '', 'short', str_repeat(' ', 40), str_repeat('a', 31),
+                ' '.str_repeat('a', 40), str_repeat('a', 40).' ', str_repeat('a', 40)."\n",
+                str_repeat('a', 40)."\r\nX-Test: injected", str_repeat('a', 40)."\0", str_repeat('l', 40)],
+            'credential.caller' => [null, 'school', 'AI'],
+            'credential.owner' => [null, 'commerce'],
+            'credential.operations' => [null, [], ['*'], ['platform.lifecycle_school_directory.school_ids'],
+                ['platform.lifecycle_school_directory.read', 'platform.tenants.read'],
+                ['platform.lifecycle_school_directory.read', 'platform.lifecycle_school_directory.read'],
+                ['operation' => 'platform.lifecycle_school_directory.read']],
+        ] as $field => $values) {
+            foreach ($values as $value) {
+                config(['aicore.lifecycle_school_directory' => $configuration]);
+                config(['aicore.lifecycle_school_directory.'.$field => $value]);
+                $this->ackBindingRefuses('ack_directory_configuration_incomplete');
+            }
+        }
+        $this->assertSame([], $this->requests);
+    }
+
+    public function test_ack_binding_cannot_activate_outside_local_or_testing_even_when_approved(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        foreach (['production', 'staging', 'preview', 'Local'] as $environment) {
+            $this->app->instance('env', $environment);
+            $this->ackBindingRefuses('p46_acceptance_required');
+        }
+        $this->assertSame([], $this->requests);
+    }
+
+    public function test_ack_binding_uses_only_the_dedicated_machine_transport_and_buffers_before_first_action(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        $ids = array_map(self::school(...), array_reverse(range(1, 1001)));
+        foreach (['local', 'testing'] as $environment) {
+            $this->app->instance('env', $environment);
+            $this->requests = [];
+            $this->ackBindingTransport([self::page(array_slice($ids, 0, 1000), 1000, 1001), self::page([$ids[1000]], null, 1001)]);
+            $directory = $this->app->make(LifecycleSchoolDirectory::class);
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $directory);
+            $schools = $directory->schoolIds();
+            $this->assertIsArray($schools);
+            $this->assertCount(2, $this->requests);
+            $this->assertSame($ids, $schools);
+            foreach ($this->requests as $index => $request) {
+                $this->assertSame('ack-platform.invalid', $request['host']);
+                $this->assertSame('Bearer '.str_repeat('a', 40), $request['authorization']);
+                $this->assertSame('/internal/v1/lifecycle-school-directory/read', $request['path']);
+                $this->assertSame(['acknowledgement_id' => $index === 0 ? null : self::ACK,
+                    'offset' => $index * 1000, 'limit' => 1000], $request['body']['payload']);
+                $this->assertSame(['type' => 'platform', 'owner' => 'platform', 'id' => null,
+                    'purpose' => 'lifecycle_school_directory.read'], $request['body']['scope']);
+                $this->assertNull($request['body']['actor_credential']);
+            }
+        }
+    }
+
+    public function test_ack_binding_refuses_owner_denials_incomplete_pages_and_buffer_overflow_without_yielding(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        $first = self::page([self::school(1)], 1, 2);
+        foreach ([
+            [self::page([self::school(1)], null, 100001)],
+            [$first, array_replace(self::page([self::school(2)], null, 2), ['acknowledgement_id' => self::OTHER_ACK])],
+            [$first, new Response(401)], [$first, new Response(403)], [$first, new Response(503)],
+            [$first, self::page([], null, 2)],
+        ] as $pages) {
+            $this->requests = [];
+            $this->ackBindingTransport($pages);
+            $this->assertUnavailableBeforeAction($this->app->make(LifecycleSchoolDirectory::class));
+            $this->assertCount(count($pages), $this->requests);
+            foreach ($this->requests as $request) {
+                $this->assertSame('/internal/v1/lifecycle-school-directory/read', $request['path']);
+            }
+        }
+    }
+
+    public function test_ack_binding_uses_the_chassis_transaction_guard_on_every_page(): void
+    {
+        $this->configureAckBinding();
+        $this->ackApproval(['available' => true, 'owner' => 'ai']);
+        $level = 0;
+        $connection = Mockery::mock(Connection::class);
+        $connection->shouldReceive('transactionLevel')->andReturnUsing(static function () use (&$level): int {
+            return $level;
+        });
+        $connection->shouldReceive('disconnect')->andReturnNull();
+        $manager = Mockery::mock(DatabaseManager::class);
+        $manager->shouldReceive('getConnections')->andReturn(['ack_fixture' => $connection]);
+        $this->app->instance('db', $manager);
+        foreach ([true, false] as $alreadyOpen) {
+            $this->requests = [];
+            $level = $alreadyOpen ? 1 : 0;
+            $this->ackBindingTransport([static function (array $request) use (&$level): Response {
+                $level = 1;
+
+                return self::response($request, self::page([self::school(1)], 1, 2));
+            }]);
+            $this->assertUnavailableBeforeAction($this->app->make(LifecycleSchoolDirectory::class));
+            $this->assertCount($alreadyOpen ? 0 : 1, $this->requests);
+        }
+    }
+
+    private function configureAckBinding(): void
+    {
+        $basePath = $this->app->basePath();
+        $this->beforeApplicationDestroyed(fn () => $this->app->setBasePath($basePath));
+        foreach (['AI_PLATFORM_URL', 'AI_PLATFORM_CREDENTIAL', 'EDUFY_WIRE_CONTRACTS',
+            'AI_PLATFORM_ACK_DIRECTORY_ENABLED', 'AI_PLATFORM_ACK_DIRECTORY_URL', 'AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL'] as $name) {
+            $saved = getenv($name);
+            $this->beforeApplicationDestroyed(static fn () => putenv($saved === false ? $name : $name.'='.$saved));
+            putenv($name);
+        }
+        putenv('AI_PLATFORM_URL=https://legacy-platform.invalid');
+        putenv('AI_PLATFORM_CREDENTIAL='.str_repeat('l', 40));
+        putenv('EDUFY_WIRE_CONTRACTS='.dirname($basePath, 2).'/contracts');
+        config(['aicore.lifecycle_school_directory' => require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php']);
+        config(['aicore.lifecycle_school_directory.enabled' => true,
+            'aicore.lifecycle_school_directory.url' => 'https://ack-platform.invalid',
+            'aicore.lifecycle_school_directory.credential.secret' => str_repeat('a', 40)]);
+        $this->ackApproval(null);
+    }
+
+    private function ackApproval(?array $entry): void
+    {
+        $fixture = storage_path('ack-directory-fixture');
+        $directory = $fixture.'/bootstrap/catalog';
+        if (! is_dir($directory)) {
+            mkdir($directory, 0o700, true);
+        }
+        file_put_contents($directory.'/capabilities.json', json_encode(['capabilities' => $entry === null ? [] : [
+            'ai.platform.lifecycle_school_directory.read' => $entry,
+        ]], JSON_THROW_ON_ERROR));
+        $this->app->setBasePath($fixture);
+    }
+
+    private function ackBindingRefuses(string $reason): void
+    {
+        try {
+            $this->app->make(LifecycleSchoolDirectory::class);
+            $this->fail('The ACK opt-in must refuse before transport creation.');
+        } catch (CapabilityUnavailable $error) {
+            $this->assertSame('ai.platform.lifecycle_school_directory.read', $error->operation);
+            $this->assertSame($reason, $error->reason);
+        }
+    }
+
+    private function ackBindingTransport(array $pages): void
+    {
+        $this->app->bind(WireClient::class, function ($app, array $parameters) use ($pages): WireClient {
+            return new WireClient($parameters['catalog'], $parameters['endpoint'], http: new Client([
+                'handler' => function (RequestInterface $request) use ($pages): PromiseInterface {
+                    $index = count($this->requests);
+                    $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+                    $this->requests[] = ['path' => $request->getUri()->getPath(), 'body' => $body,
+                        'host' => $request->getUri()->getHost(), 'authorization' => $request->getHeaderLine('Authorization')];
+                    $this->assertArrayHasKey($index, $pages, 'Unexpected retry or fallback request.');
+                    $reply = $pages[$index];
+                    if ($reply instanceof Closure) {
+                        $reply = $reply($body);
+                    }
+
+                    return Create::promiseFor($reply instanceof Response ? $reply : self::response($body, $reply));
+                },
+            ]));
+        });
     }
 
     private function assertUnavailableBeforeAction(HttpAcknowledgedLifecycleSchoolDirectory $directory): void

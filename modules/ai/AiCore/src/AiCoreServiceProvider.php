@@ -101,6 +101,7 @@ use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
 use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Clients\Identity\IdentityConsents;
+use AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Clients\School\HttpCrisisStakeholderReader;
 use AiCore\Infrastructure\Clients\School\HttpSchoolMembershipReader;
@@ -184,6 +185,7 @@ use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -217,6 +219,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');
         $this->mergeConfigFrom($modulePath.'/config/billing.php', 'aicore.billing');
+        $this->mergeConfigFrom($modulePath.'/config/lifecycle-school-directory.php', 'aicore.lifecycle_school_directory');
         $this->registerWire();
 
         $this->app->singleton(abstract: AgentRegistry::class, concrete: AgentRegistryImpl::class);
@@ -489,6 +492,9 @@ final class AiCoreServiceProvider extends ServiceProvider
             );
         });
         $this->app->bind(LifecycleSchoolDirectory::class, function (Application $app): LifecycleSchoolDirectory {
+            if (config('aicore.lifecycle_school_directory.enabled', false) !== false) {
+                return $this->acknowledgedSchoolDirectory($app);
+            }
             $url = getenv('AI_PLATFORM_URL');
             $secret = getenv('AI_PLATFORM_CREDENTIAL');
             if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
@@ -536,6 +542,41 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
+    }
+
+    /** Local protocol integration only; owner grants and production activation require separate authority. */
+    private function acknowledgedSchoolDirectory(Application $app): HttpAcknowledgedLifecycleSchoolDirectory
+    {
+        $capability = 'ai.platform.lifecycle_school_directory.read';
+        if (! $app->environment('local', 'testing')) {
+            throw new CapabilityUnavailable($capability, 'ai', 'p46_acceptance_required');
+        }
+        $url = config('aicore.lifecycle_school_directory.url');
+        $parts = is_string($url) ? parse_url($url) : false;
+        $credential = config('aicore.lifecycle_school_directory.credential');
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        if (config('aicore.lifecycle_school_directory.enabled') !== true
+            || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
+            || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || preg_match('/[\x00-\x20\x7f]/', $url) !== 0
+            || ! is_string($secret) || preg_match('/\A[A-Za-z0-9._~+\/-]{32,}={0,2}\z/', $secret) !== 1
+            || $secret === getenv('AI_PLATFORM_CREDENTIAL')
+            || ($credential['caller'] ?? null) !== 'ai' || ($credential['owner'] ?? null) !== 'platform'
+            || ($credential['operations'] ?? null) !== ['platform.lifecycle_school_directory.read']) {
+            throw new CapabilityUnavailable($capability, 'ai', 'ack_directory_configuration_incomplete');
+        }
+        ServiceCatalog::requireCapability($capability, 'ai');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'ai') {
+            throw new CapabilityUnavailable($capability, 'ai', 'ack_directory_approval_owner_mismatch');
+        }
+
+        return new HttpAcknowledgedLifecycleSchoolDirectory($app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->wireContractsDir()),
+            'endpoint' => new OwnerEndpoint('ai', 'platform', $url, $secret, testing: true),
+        ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
+        ]));
     }
 
     /** Executable preparation only; neither a flag nor catalog availability authorizes production before ACCEPT. */
