@@ -18898,7 +18898,18 @@
       {
         "file": "modules/content/ContentStudio/tests/Feature/AiCatalogOwnerWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1952032885134",
+            "filter": "AiCatalogOwnerWireTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -30489,7 +30500,18 @@
       {
         "file": "modules/ai/AiCore/tests/Feature/Boundary/JournalActorCredentialBoundaryTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1951282876471",
+            "filter": "JournalActorCredentialBoundaryTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -32717,7 +32739,18 @@
       {
         "file": "modules/government/Government/tests/Feature/Boundary/GovernmentReportContourTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 32,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1955272936024",
+            "filter": "GovernmentReportContourTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U2-U4: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable backfill and safe rollback; U4 selects complete local inputs with legacy HTTP fallback and keeps incomplete backfill pending. P4.11 offline-only: test_offline_only_provider_* and test_default_provider_keeps_school_http_fallback_and_unavailable_errors are registered for the Government application suite; explicit local/testing opt-in, no HTTP for complete/absent/partial inputs, source proofs/generation/suppression/tenant checks, production/staging refusal and default HTTP compatibility."
@@ -32725,7 +32758,18 @@
       {
         "file": "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1955592943900",
+            "filter": "GovernmentSchoolDeliveryTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U4: real School and Government runtime LOGINs, outbox transport in both directions, dedupe/retry rollback, authenticated producer/consumer and tenant scope, local read and legacy HTTP fallback; incomplete real backfill remains pending."
@@ -32733,7 +32777,18 @@
       {
         "file": "modules/government/Government/tests/Feature/Boundary/GovernmentIntegrationReadinessTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 16,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1955152932798",
+            "filter": "GovernmentIntegrationReadinessTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U4: producer/consumer manifest parity, active authenticated transport subscriptions, complete delivered-input reader with legacy HTTP fallback, non-publishing imports; prior dry-run checks remain unchanged."
@@ -32749,7 +32804,18 @@
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/AcknowledgedSchoolDirectoryIntegrationTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 121,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1953002899569",
+            "filter": "AcknowledgedSchoolDirectoryIntegrationTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 in-process contract integration: real Platform HTTP handlers and persisted ACKs with both prepared consumer adapters, caller-specific test credentials and explicit ACK-only grants. Stable multi-page buffering, unavailable/replaced/malformed continuations, metadata/duplicate refusal, authorization and empty ACK semantics prevent partial yield or purge callbacks. Test-only source loading; no production bindings, grants, purge activation or legacy retirement."
@@ -32757,7 +32823,18 @@
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/AcknowledgedSchoolDirectoryWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 17,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1954122917119",
+            "filter": "AcknowledgedSchoolDirectoryWireTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 additive acknowledged school directory: complete validation before paging, identity-pinned currentness, ordered duplicates, bounded offsets, explicit unavailable and machine authorization. Existing lifecycle binding and live tenant inventory remain independent."
@@ -32902,7 +32979,18 @@
         "status": "moved",
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "runner_results": []
+        "runner_results": [
+          {
+            "application": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1952432895191",
+            "filter": "SanctionProjectionWireTest"
+          }
+        ]
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/StaffSanctionAuditTest.php",
@@ -32914,7 +33002,18 @@
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/PolicyDestructiveIntentsTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 14,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1954262920875",
+            "filter": "PolicyDestructiveIntentsTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 disconnected Platform policy intent: durable scoped retry identity, explicit terminal custody, atomic direct SQL and owner policy/ancestry/catalog exclusion, in-flight crash/ambiguity recovery, stale-isolation refusal, bounded outstanding work. No census or provider-fence claim and no consumer cutover."
@@ -32922,7 +33021,18 @@
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/PolicyIntentWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1954542927653",
+            "filter": "PolicyIntentWireTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 additive machine intent custody: authenticated exact school/caller/policy and separate operation grants, durable preparation and retry/read recovery, immutable caller identity, denied unsafe completion. No consumer binding, production grant, provider receipt verification or deletion activation."
@@ -32968,7 +33078,18 @@
       {
         "file": "modules/content/ContentStudio/tests/Feature/GenerationIntentTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 13,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1952182888965",
+            "filter": "GenerationIntentTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.10 concrete opt-in DispatchGenerationJobs intent: committed owner SQL, prepared Billing/AI consumer bindings and scripted HTTP; no network in transactions, frozen amount/identity, lost replies and crash replay, tenant/material/consent fencing. Registered before first scoped run; no production ACCEPT."
@@ -33033,7 +33154,18 @@
       {
         "file": "modules/ai/AiCore/tests/Feature/Boundary/CrisisParserWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s1951142872318",
+            "filter": "CrisisParserWireTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
