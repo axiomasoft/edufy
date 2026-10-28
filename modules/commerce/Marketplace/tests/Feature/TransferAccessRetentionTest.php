@@ -30,8 +30,8 @@ afterEach(function (): void {
 
 /*
  * SC-MARKET-002 (commerce side). A school transfer is executed by school/Contingent in another service; paid
- * marketplace access survives it because (1) commerce's only school operation is listing prescreening and it
- * consumes no school events, so no transfer fact reaches mkt_* rows, (2) purchases carry no school scope,
+ * marketplace access survives it because (1) commerce consumes no school HTTP and no school events, so no
+ * transfer fact reaches mkt_* rows, (2) purchases carry no school scope,
  * (3) the paid row and its single sale_income stay intact.
  * The cross-service end-to-end walk (real TransferProcess + commerce) belongs to the D-wave scenario suite.
  */
@@ -39,7 +39,7 @@ it('SC-MARKET-002 keeps paid marketplace access independent of school transfers'
     $consumes = json_decode((string) file_get_contents(dirname(__DIR__, 5).'/apps/commerce/service.json'), true, flags: JSON_THROW_ON_ERROR)['consumes'];
     $schoolHttp = array_values(array_filter($consumes['http'], fn (string $contract): bool => str_starts_with($contract, 'school.')));
     $schoolEvents = array_values(array_filter($consumes['events'], fn (string $contract): bool => str_starts_with($contract, 'school.')));
-    expect($schoolHttp)->toBe(['school.prescreen_port.start'])
+    expect($schoolHttp)->toBe([])
         ->and($schoolEvents)->toBe([])
         ->and(Schema::hasColumn('mkt_purchases', 'school_id'))->toBeFalse();
 

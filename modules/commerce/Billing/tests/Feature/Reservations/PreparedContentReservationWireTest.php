@@ -54,7 +54,7 @@ final class PreparedContentReservationWireTest extends ServiceTestCase
         parent::setUp();
         $root = dirname(base_path(), 2);
         // Load only the prepared consumer's port types and adapter, never foreign ORM, app or providers.
-        foreach (['CreditGateSubject', 'GateDecision', 'CreditReservations'] as $type) {
+        foreach (['CreditGateSubject', 'CreditReservationRelease', 'GateDecision', 'CreditReservations'] as $type) {
             require_once $root.'/modules/content/ContentStudio/src/Application/Ports/Commerce/'.$type.'.php';
         }
         require_once $root.'/modules/content/ContentStudio/src/Infrastructure/Clients/Commerce/HttpCreditReservations.php';
