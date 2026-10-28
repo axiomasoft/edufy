@@ -215,7 +215,7 @@ check "B8 container sweep refuses a non-empty known list (closed baseline, owner
 # ---- B9 ci-gate (review F4): the single required check must not pass on a failed, cancelled or wrongly skipped job ----
 gate() { # name, want-exit, regex, impact-any, php-expression mutating $needs (all jobs start as success)
   local json
-  json=$(php -r '$n=[]; foreach (["impact","workspace","isolation","db-clean-install","test-contours","contracts","service-suites","quality","ci-negatives"] as $j) { $n[$j]=["result"=>"success","outputs"=>[]]; } eval($argv[1]); echo json_encode($n);' "$5")
+  json=$(php -r '$n=[]; foreach (["impact","workspace","isolation","db-clean-install","test-contours","contracts","service-suites","quality","ci-negatives","composer-audit","secret-scan","dependency-review"] as $j) { $n[$j]=["result"=>"success","outputs"=>[]]; } eval($argv[1]); echo json_encode($n);' "$5")
   out=$(NEEDS="$json" IMPACT_ANY="$4" php tools/tests/ci-gate.php 2>&1); rc=$?
   check "$1" "$2" $rc "$3" "$out"
 }

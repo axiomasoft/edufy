@@ -10,7 +10,7 @@ declare(strict_types=1);
 // service-suites) when the impact selection found nothing to test (IMPACT_ANY=false and impact itself succeeded).
 // failure, cancelled, skipped anywhere else, or a job missing from `needs` = FAIL (exit 1); unreadable input = exit 2.
 
-const REQUIRED = ['impact', 'workspace', 'isolation', 'db-clean-install', 'test-contours', 'contracts', 'service-suites', 'quality', 'ci-negatives'];
+const REQUIRED = ['impact', 'workspace', 'isolation', 'db-clean-install', 'test-contours', 'contracts', 'service-suites', 'quality', 'ci-negatives', 'composer-audit', 'secret-scan', 'dependency-review'];
 const SKIPPABLE = ['isolation', 'service-suites'];
 
 $needs = json_decode((string) getenv('NEEDS'), true);

@@ -1,0 +1,15 @@
+# Allowlist is only fixture secrets, not credentials.
+# *-test-bearer-secret-* — bearer strings in Identity and Notifications tests.
+# disposable-baseline-only — password of the disposable baseline/tools database in compose files.
+title = "edufy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake fixture secrets only: test bearers matching *-test-bearer-secret-* and the disposable compose baseline password disposable-baseline-only. These are not credentials."
+regexTarget = "secret"
+regexes = [
+  '''-test-bearer-secret-''',
+  '''disposable-baseline-only''',
+]

@@ -1,0 +1,76 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/admin
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/ai
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/commerce
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/community
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/content
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/files
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/government
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/identity
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/moderation
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/notifications
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/platform
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/public
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /apps/school
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /tools
+    schedule:
+      interval: weekly
