@@ -32972,6 +32972,34 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P5.4 AI assessment contour: configured ai.runs.read shows the proposal; ai.runs.decide and ConfirmAiCheck inside the journal transaction write no mark, including a repeated decide, a read timeout and an unavailable owner."
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Contours/CrisisSignalContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "CrisisSignalContourTest",
+            "note": "tools/bin/suite moderation Moderation application --filter=CrisisSignalContourTest exit 0. 5 cases, 40 assertions. EDUFY_TOOLS_UID=0 because host uid 1000 is uid 0 in the tools userns. Other Moderation application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.5 crisis signal contour: with the AI owner closed, the prescreen fork, the closed reporter and the manual danger signal keep message body, AI excerpt and report comment out of the testing-channel log, the fork_failed alert, outbox payloads and exception texts."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Contours/CrisisDeliveryContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "CrisisDeliveryContourTest",
+            "note": "tools/bin/suite notifications Notifications integration --filter=CrisisDeliveryContourTest exit 0. 4 cases, 27 assertions. Registered in tests/owner-boundaries.json. EDUFY_TOOLS_UID=0 because host uid 1000 is uid 0 in the tools userns. Other Notifications files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.5 crisis signal contour: unavailable or unconfigured School keeps the crisis inbox intent uncertain with no fake parent and no receipt, recovery delivers once; a crisis signal carrying content is refused and its content never reaches logs, exception text or stored rows."
       }
     ],
     "dependency_scan_exempt_files": [
