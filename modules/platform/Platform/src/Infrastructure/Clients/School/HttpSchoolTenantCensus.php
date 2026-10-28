@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Platform\Infrastructure\Clients\Owners;
+namespace Platform\Infrastructure\Clients\School;
 
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;

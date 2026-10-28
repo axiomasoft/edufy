@@ -12059,6 +12059,10 @@
         {
           "path": "Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
           "sha256": "1fc738be39d75aff41f782328005cbbaaef9c23b45b7da9f3ad718159c311505"
+        },
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_10_28_040000_widen_ai_task_credit_amounts.php",
+          "sha256": "4c3f4b0c390aaa77d8bd5831ddcb0849cbe85a78a34e3db036d0e3b702de2f5d"
         }
       ],
       "models": [
@@ -36745,6 +36749,24 @@
       "references": [
         "table:cnt_modules"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_28_040000_widen_ai_task_credit_amounts.php",
+      "sha256": "4c3f4b0c390aaa77d8bd5831ddcb0849cbe85a78a34e3db036d0e3b702de2f5d",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_tasks"
+      ],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

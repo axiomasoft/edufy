@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SchoolTenantCensus;
-use Platform\Infrastructure\Clients\Owners\HttpSchoolTenantCensus;
+use Platform\Infrastructure\Clients\School\HttpSchoolTenantCensus;
 use Platform\Infrastructure\Lifecycle\LocalLifecycleSchoolDirectory;
 use Psr\Http\Message\RequestInterface;
 use ReflectionClass;
@@ -297,6 +297,7 @@ final class SchoolTenantCensusClientTest extends ServiceTestCase
         $json = static fn (string $path): array => json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
         self::assertContains('school.tenants.census', $json('apps/platform/service.json')['consumes']['http']);
         $operations = array_column($json('contracts/school/http/v1/operations.json')['operations'], null, 'id');
+        self::assertSame('contract:school.tenants.census', $operations['school.tenants.census']['implemented_in']);
         foreach (['collect', 'revalidate'] as $method) {
             self::assertContains([
                 'consumer_service' => 'platform', 'consumer_module' => 'Platform',

@@ -78,7 +78,7 @@ $cleanup = static function (string $path) use (&$cleanup): void {
 };
 
 try {
-    foreach (['tools/bin/contracts', 'tools/bin/lib/workspace.php', 'tools/bin/lib/unavailable-capabilities.php',
+    foreach (['tools/bin/contracts', 'tools/bin/lib/workspace.php', 'tools/bin/lib/unavailable-capabilities.php', 'tools/bin/lib/contract-source.php',
         ...glob(root().'/apps/*/service.json'),
         ...glob(root().'/contracts/*/http/v1/operations.json'),
         ...glob(root().'/contracts/*/events/*/v*.schema.json')] as $file) {

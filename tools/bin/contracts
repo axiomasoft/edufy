@@ -34,6 +34,7 @@ use Opis\JsonSchema\Validator;
 
 require __DIR__.'/lib/workspace.php';
 require __DIR__.'/lib/unavailable-capabilities.php';
+require __DIR__.'/lib/contract-source.php';
 
 [$args, $opts] = parseArgs($argv);
 $cmd = $args[0] ?? '';
@@ -126,10 +127,6 @@ if ($cmd === 'check') {
                     continue;
                 }
                 $files[$f] = true;
-                $schema = readJson($path);
-                ($schema['$id'] ?? null) === SchemaValidator::BASE."{$owner}/http/v1/{$f}" || $err("{$f}: \$id mismatch");
-                ($schema['$schema'] ?? null) === 'https://json-schema.org/draft/2020-12/schema' || $err("{$f}: not draft 2020-12");
-                str_contains((string) json_encode($schema), '\\\\') && $err("{$f}: PHP class names / backslashes are not allowed in wire schemas");
             }
             ($o['responses']['error'] ?? null) === '../../../_shared/error.schema.json' || $err("{$id}: error response must be _shared/error.schema.json");
             try {
@@ -139,6 +136,7 @@ if ($cmd === 'check') {
                 $err("{$id}: schema does not compile: ".$e->getMessage());
             }
         }
+        $files = contractOwnerSchemaFiles($contracts, $owner, array_keys($files), $err);
         foreach (glob("{$contracts}/{$owner}/http/v1/*.schema.json") ?: [] as $f) {
             isset($files[basename($f)]) || $err("{$owner}: orphan schema ".basename($f));
         }
@@ -276,8 +274,7 @@ if ($cmd === 'check') {
         $rel = substr($file, strlen($root) + 1);
         $svc = explode('/', $rel)[1];
         $ownerDir = strtolower(basename(dirname($file)));
-        preg_match_all("/'((?:".implode('|', array_keys($services)).")\\.[a-z0-9_]+\\.[a-z0-9_]+)'/", (string) file_get_contents($file), $m);
-        foreach (array_unique($m[1]) as $op) {
+        foreach (contractClientOperations((string) file_get_contents($file), array_keys($services)) as $op) {
             $clientCalls++;
             explode('.', $op)[0] === $ownerDir || $err("{$rel}: calls {$op} from the Clients/".basename(dirname($file)).' directory of another owner');
             in_array($op, $services[$svc]['consumes']['http'] ?? [], true) || $err("{$rel}: calls {$op} which apps/{$svc} does not declare in consumes");

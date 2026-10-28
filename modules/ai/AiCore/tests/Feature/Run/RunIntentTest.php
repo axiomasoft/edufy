@@ -326,6 +326,69 @@ it('refuses unkeyed admission and intent recording under caller SQL before owner
     });
 });
 
+it('persists exact bigint credit boundaries through native task admission and replay', function (): void {
+    $commerce = runIntentStart(...array_map(
+        fn (): ReservationAnswer => ReservationAnswer::reserved((string) Str::uuid7(), now()->addMinutes(15)->toIso8601String()),
+        range(1, 3),
+    ));
+    $school = aiLifecycleSchool();
+    $llm = Mockery::mock(LlmPort::class);
+    $llm->shouldNotReceive('complete');
+    app()->instance(LlmPort::class, $llm);
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        foreach (['0.0001' => 1, '900719925474.0993' => 9007199254740993, '922337203685477.5807' => PHP_INT_MAX] as $estimate => $amountMinor) {
+            $operation = (string) Str::uuid7();
+            $request = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'exact credit admission'], estimate: $estimate, operationId: $operation);
+            $handle = app(AgentRunner::class)->run($request);
+            $task = AiTask::query()->findOrFail($handle->taskId);
+            $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->where('operation_id', $operation)->sole();
+            $replay = app(AgentRunner::class)->run($request);
+            expect($task->estimate)->toBe($estimate)->and($task->credits_cost)->toBe($estimate)
+                ->and($intent->amount_minor)->toBe($amountMinor)->and($intent->task_id)->toBe($task->id)
+                ->and($task->reservation_id)->toBe($intent->reservation_id)
+                ->and($replay->taskId)->toBe($handle->taskId)->and($replay->reused)->toBeTrue()
+                ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->where('task_id', $task->id)->sole()->state)->toBe(AiRunExecution::QUEUED);
+        }
+        expect($commerce->calls)->toHaveCount(3)->and(AiTask::query()->count())->toBe(3);
+    });
+});
+
+it('widens existing task quotes losslessly and refuses narrowing either oversized credit column', function (): void {
+    runIntentStart(ReservationAnswer::reserved((string) Str::uuid7(), now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    runIntentIn($school->id, function () use ($school): void {
+        $handle = app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'migration custody'], estimate: '99999999.9999'));
+        $migration = require dirname((new ReflectionClass(AiTask::class))->getFileName(), 4).'/database/migrations/2026_10_28_040000_widen_ai_task_credit_amounts.php';
+        $migration->down();
+        $migration->up();
+        $task = AiTask::query()->findOrFail($handle->taskId);
+        expect($task->estimate)->toBe('99999999.9999')->and($task->credits_cost)->toBe('99999999.9999');
+        foreach (['estimate', 'credits_cost'] as $column) {
+            // Exercise physical migration safety through the run PDO, as in RunOperationBindingMigrationTest.
+            // Application guards deliberately refuse arbitrary quote updates; their configuration stays intact.
+            $statement = DB::connection()->getPdo()->prepare('UPDATE ai_tasks SET estimate = ?, credits_cost = ? WHERE id = ? AND school_id = ?');
+            $statement->execute([
+                $column === 'estimate' ? '922337203685477.5807' : '99999999.9999',
+                $column === 'credits_cost' ? '922337203685477.5807' : '99999999.9999',
+                $task->id, $school->id,
+            ]);
+            try {
+                $migration->down();
+                test()->fail('Rollback discarded a quote outside the old precision.');
+            } catch (QueryException $error) {
+                expect($error->errorInfo[0])->toBe('22003');
+            }
+            $stored = AiTask::query()->findOrFail($task->id);
+            expect($stored->{$column})->toBe('922337203685477.5807');
+            // Prove the other column was not narrowed before PostgreSQL refused the rollback.
+            $other = $column === 'estimate' ? 'credits_cost' : 'estimate';
+            $statement = DB::connection()->getPdo()->prepare('UPDATE ai_tasks SET '.$other.' = ? WHERE id = ? AND school_id = ?');
+            $statement->execute(['922337203685477.5807', $task->id, $school->id]);
+            expect(AiTask::query()->findOrFail($task->id)->{$other})->toBe('922337203685477.5807');
+        }
+    });
+});
+
 it('stops pending and unknown reserves at the replay cutoff without replacing their identities', function (): void {
     $school = SchoolRef::create();
     $commerce = runIntentCommerce();

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace AiCore\Application\Run;
 
 use AiCore\Domain\Models\AiRunIntent;
+use AiCore\Infrastructure\Clients\Commerce\CreditUnits;
 use Illuminate\Validation\ValidationException;
 
 /** Paid runs always use the durable Commerce protocol; missing configuration fails closed. */
 final readonly class RunIntentGate
 {
-    /** Credits carry 4 decimals; commerce amounts are XCR minor units. */
-    private const MINOR_PER_CREDIT = '10000';
-
     public function __construct(
         private RecordRunIntent $record,
         private ReserveRunIntent $reserve,
@@ -30,7 +28,7 @@ final readonly class RunIntentGate
             if (preg_match('/^[0-9]+(?:\.[0-9]{1,4})?$/D', $estimate) !== 1) {
                 throw ValidationException::withMessages(['credits' => ['Run estimate must be an exact non-negative credit amount with at most four decimals.']]);
             }
-            $minor = bcmul($estimate, self::MINOR_PER_CREDIT, 0);
+            $minor = bcmul($estimate, (string) CreditUnits::SCALE, 0);
             if (bccomp($minor, (string) PHP_INT_MAX, 0) > 0) {
                 throw ValidationException::withMessages(['credits' => ['Run estimate exceeds the supported minor-unit amount.']]);
             }
