@@ -517,15 +517,19 @@ final class AiCoreServiceProvider extends ServiceProvider
 
     private function billingClient(Application $app): ?HttpBillingClient
     {
+        $client = $this->commerceClient($app);
+
+        return $client === null ? null : new HttpBillingClient($client, $app->make(TenantContext::class));
+    }
+
+    private function commerceClient(Application $app): ?WireClient
+    {
         [$url, $secret] = $this->commerceWire();
         if ($url === null || $secret === null) {
             return null;
         }
 
-        return new HttpBillingClient(
-            new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))),
-            $app->make(TenantContext::class),
-        );
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production')));
     }
 
     /** @return array{0: ?string, 1: ?string} commerce wire URL and credential, or [null, null] when not configured */

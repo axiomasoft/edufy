@@ -51,7 +51,7 @@ final readonly class StartAgentRun implements AgentRunner
     {
         OwnerAdmission::require('ai.application.run.startagentrun.run');
         TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $request->schoolId);
-        DB::transactionLevel() === 0 || throw new LogicException('Durable run admission must run outside a local transaction.');
+        $this->outsideLocalTransaction() || throw new LogicException('Durable run admission must run outside a local transaction.');
         if ($request->operationId !== null) {
             Str::isUuid($request->operationId) || throw ValidationException::withMessages(['operation_id' => ['Run operation must be a UUID.']]);
         }
@@ -147,6 +147,21 @@ final readonly class StartAgentRun implements AgentRunner
         $task = AiTask::query()->whereKey($taskId)->firstOrFail();
 
         return new AgentRunHandle(taskId: $taskId, status: $task->status->value);
+    }
+
+    /** Harness wrapper level lives in edufy.wire.transaction_baseline; without that binding the threshold stays 0. */
+    private function outsideLocalTransaction(): bool
+    {
+        $threshold = 0;
+        if (app()->bound('edufy.wire.transaction_baseline')) {
+            $baseline = app('edufy.wire.transaction_baseline');
+            $connection = DB::getDefaultConnection();
+            if (is_array($baseline) && is_int($baseline[$connection] ?? null)) {
+                $threshold = $baseline[$connection];
+            }
+        }
+
+        return DB::transactionLevel() === $threshold;
     }
 
     /** @param array<string, mixed> $input */

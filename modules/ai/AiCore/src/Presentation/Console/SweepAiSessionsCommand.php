@@ -16,11 +16,10 @@ final class SweepAiSessionsCommand extends Command
 
     protected $description = 'Закрывает зависшие интерактивные AI-сессии через session.expire.';
 
-    public function handle(SweepIdleSessionsJob|false|null $job = null, LifecycleSchoolDirectory|false|null $schools = null, TenantContext|false|null $tenant = null): int
+    public function handle(SweepIdleSessionsJob|false|null $job = null, TenantContext|false|null $tenant = null): int
     {
         OwnerAdmission::require('ai.console.sweepaisessionscommand');
         $job = OwnerAdmission::resolve($job, SweepIdleSessionsJob::class);
-        $schools = OwnerAdmission::resolve($schools, LifecycleSchoolDirectory::class);
         $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         $schoolId = $this->argument('schoolId');
         $total = 0;
@@ -29,7 +28,7 @@ final class SweepAiSessionsCommand extends Command
             if (is_string($schoolId)) {
                 $total = $job->sweep(schoolId: $schoolId);
             } else {
-                foreach ($schools->schoolIds() as $id) {
+                foreach ($this->laravel->make(LifecycleSchoolDirectory::class)->schoolIds() as $id) {
                     $total += $job->sweep(schoolId: $id);
                 }
             }

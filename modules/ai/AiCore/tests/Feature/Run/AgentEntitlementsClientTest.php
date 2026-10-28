@@ -8,6 +8,7 @@ use AiCore\Contracts\AgentRunRequest;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Clients\Commerce\HttpAgentEntitlements;
+use AiCore\Infrastructure\Clients\Commerce\HttpBillingClient;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
 use Composer\Autoload\ClassLoader;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -65,7 +66,7 @@ it('uses the configured binding and names missing configuration', function (): v
     $endpoint = $this->double->endpoint();
     putenv('AI_COMMERCE_URL='.$endpoint->baseUrl);
     putenv('AI_COMMERCE_CREDENTIAL='.substr($endpoint->authorization(), 7));
-    expect(app(EntitlementPort::class))->toBeInstanceOf(HttpAgentEntitlements::class);
+    expect(app(EntitlementPort::class))->toBeInstanceOf(HttpBillingClient::class);
     putenv('AI_COMMERCE_URL');
     putenv('AI_COMMERCE_CREDENTIAL');
     expect(app(EntitlementPort::class))->toBeInstanceOf(CommerceEntitlementPort::class)

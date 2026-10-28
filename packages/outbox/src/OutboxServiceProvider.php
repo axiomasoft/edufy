@@ -82,6 +82,10 @@ final class OutboxServiceProvider extends ServiceProvider
         // A test harness may bind 'edufy.wire.transaction_baseline' (connection => level of its own wrapper transaction).
         $app = $this->app;
         WireClient::refuseInsideTransaction(static function () use ($app): bool {
+            // A bare container has no open transaction; constructing DatabaseManager needs a bound db.
+            if (! $app->bound('db')) {
+                return false;
+            }
             $baseline = $app->bound('edufy.wire.transaction_baseline') ? $app->make('edufy.wire.transaction_baseline') : [];
             foreach ($app->make(DatabaseManager::class)->getConnections() as $name => $connection) {
                 if ($connection->transactionLevel() > (is_array($baseline) && is_int($baseline[$name] ?? null) ? $baseline[$name] : 0)) {

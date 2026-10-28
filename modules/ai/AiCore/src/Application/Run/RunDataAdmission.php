@@ -25,7 +25,7 @@ final readonly class RunDataAdmission
         if ($studentId === null) {
             return null;
         }
-        DB::transactionLevel() === 0 || throw new LogicException('Provider data admission must observe owners outside a transaction.');
+        $this->outsideLocalTransaction() || throw new LogicException('Provider data admission must observe owners outside a transaction.');
         TenantKey::assertColumn($this->tenant, $schoolId);
         $consent = $this->consents->current($studentId, 'personal_data', ConsentScope::School, $schoolId);
         if ($consent === null || ! $consent->granted || $consent->studentId !== $studentId || $consent->schoolId !== $schoolId || $consent->type !== 'personal_data'
@@ -40,5 +40,20 @@ final readonly class RunDataAdmission
         return 'personal_data:'.$consent->id.':'.hash('sha256', json_encode([
             $consent->studentId, $consent->schoolId, $consent->policyVersion, $consent->grantedAt,
         ], JSON_THROW_ON_ERROR));
+    }
+
+    /** Harness wrapper level lives in edufy.wire.transaction_baseline; without that binding the threshold stays 0. */
+    private function outsideLocalTransaction(): bool
+    {
+        $threshold = 0;
+        if (app()->bound('edufy.wire.transaction_baseline')) {
+            $baseline = app('edufy.wire.transaction_baseline');
+            $connection = DB::getDefaultConnection();
+            if (is_array($baseline) && is_int($baseline[$connection] ?? null)) {
+                $threshold = $baseline[$connection];
+            }
+        }
+
+        return DB::transactionLevel() === $threshold;
     }
 }

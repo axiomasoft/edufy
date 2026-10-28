@@ -16,7 +16,7 @@ final class SweepAiTasksCommand extends Command
 
     protected $description = 'Удерживает зависшие AI executions как uncertain; деньги и task/slot не освобождает.';
 
-    public function handle(SweepStaleRunsJob|false|null $job = null, TenantContext|false|null $tenant = null, LifecycleSchoolDirectory|false|null $schools = null): int
+    public function handle(SweepStaleRunsJob|false|null $job = null, TenantContext|false|null $tenant = null): int
     {
         OwnerAdmission::require('ai.console.sweepaitaskscommand');
         $job = OwnerAdmission::resolve($job, SweepStaleRunsJob::class);
@@ -28,8 +28,7 @@ final class SweepAiTasksCommand extends Command
             if (is_string($schoolId)) {
                 $total = $job->sweep(schoolId: $schoolId);
             } else {
-                $schools = OwnerAdmission::resolve($schools, LifecycleSchoolDirectory::class);
-                foreach ($schools->schoolIds() as $id) {
+                foreach ($this->laravel->make(LifecycleSchoolDirectory::class)->schoolIds() as $id) {
                     $total += $job->sweep(schoolId: $id);
                 }
             }

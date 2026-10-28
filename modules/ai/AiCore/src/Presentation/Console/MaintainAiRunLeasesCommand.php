@@ -16,11 +16,11 @@ final class MaintainAiRunLeasesCommand extends Command
 
     protected $description = 'Maintains bounded in-flight reservation leases independently of blocking provider workers; never dispatches LLM work.';
 
-    public function handle(MaintainRunLeases $leases, TenantContext $tenant, LifecycleSchoolDirectory $schools): int
+    public function handle(MaintainRunLeases $leases, TenantContext $tenant): int
     {
         $school = $this->argument('schoolId');
         $report = [];
-        foreach (is_string($school) ? [$school] : $schools->schoolIds() as $id) {
+        foreach (is_string($school) ? [$school] : $this->laravel->make(LifecycleSchoolDirectory::class)->schoolIds() as $id) {
             $report[$id] = $tenant->runFor(new TenantKey('school', $id), fn (): array => $leases->execute($id));
         }
         $this->line(json_encode($report, JSON_THROW_ON_ERROR));

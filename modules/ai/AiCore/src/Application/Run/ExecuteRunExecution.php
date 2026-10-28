@@ -28,7 +28,7 @@ final readonly class ExecuteRunExecution
     public function execute(string $schoolId, string $executionId): void
     {
         app()->runningInConsole() || throw new LogicException('LLM execution is worker-only.');
-        DB::transactionLevel() === 0 || throw new LogicException('LLM execution must start outside a transaction.');
+        $this->outsideLocalTransaction() || throw new LogicException('LLM execution must start outside a transaction.');
         TenantKey::assertColumn(app(TenantContext::class), $schoolId);
         $scoped = static fn () => AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId);
         $candidate = $scoped()->firstOrFail();
@@ -143,5 +143,20 @@ final readonly class ExecuteRunExecution
             return;
         }
         $this->settlement->execute($schoolId, $executionId);
+    }
+
+    /** Harness wrapper level lives in edufy.wire.transaction_baseline; without that binding the threshold stays 0. */
+    private function outsideLocalTransaction(): bool
+    {
+        $threshold = 0;
+        if (app()->bound('edufy.wire.transaction_baseline')) {
+            $baseline = app('edufy.wire.transaction_baseline');
+            $connection = DB::getDefaultConnection();
+            if (is_array($baseline) && is_int($baseline[$connection] ?? null)) {
+                $threshold = $baseline[$connection];
+            }
+        }
+
+        return DB::transactionLevel() === $threshold;
     }
 }
