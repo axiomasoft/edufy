@@ -32713,6 +32713,14 @@
         "note": "P4.6 prepared ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/expired/stale/empty fail-closed behavior. Existing school_ids runtime binding remains pending explicit grants and integration approval; no legacy retirement or purge activation."
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 prepared AiCore ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/unknown/expired/stale/empty fail-closed behavior. Registered before first focused unit run. Existing unavailable and configured school_ids runtime bindings remain; no grants, lifecycle activation or legacy retirement."
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionDeliveryReadinessTest.php",
         "status": "moved",
         "runner_results": [],

@@ -1,10 +1,11 @@
 # ACK directory integration preparation (P4.6)
 
 `platform.lifecycle_school_directory.read` is an existing Platform query over the
-stored current school ACK. The Notifications and Clubs adapters are prepared;
+stored current school ACK. The Notifications, Clubs and AiCore adapters are prepared;
 their declarations do not install a runtime binding or complete integration.
-Notifications retains its unavailable lifecycle binding/admission, and Clubs
-retains `HttpLifecycleSchoolDirectory` and the legacy `school_ids` declaration.
+Notifications retains its unavailable lifecycle binding/admission. Clubs and
+configured AiCore retain `HttpLifecycleSchoolDirectory` and the legacy
+`school_ids` declaration; unconfigured AiCore retains its unavailable adapter.
 Purge, lifecycle activation and legacy retirement require separate work.
 
 ## Least privilege owner configuration
@@ -62,18 +63,21 @@ The operation grants neither user authority nor permission to read school data.
 
 Use the consumer's own row; these variables alone do not activate an adapter.
 Notifications has no active ACK client bootstrap in its service provider.
-Clubs already uses the School-to-Platform endpoint variables for its legacy
-client; do not replace that client's credential or allowlist during preparation.
+Clubs and AiCore already use their caller-to-Platform endpoint variables for
+legacy clients; do not replace those credentials or allowlists during preparation.
 Provision or extend actual runtime credentials only during an approved cutover.
 
 | Caller / module | Endpoint | Secret | Prepared adapter |
 | --- | --- | --- | --- |
 | `notifications` / `Notifications` | `NOTIFICATIONS_PLATFORM_URL` | `NOTIFICATIONS_PLATFORM_CREDENTIAL` | `Notifications\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory` |
 | `school` / `Clubs` | `SCHOOL_PLATFORM_URL` | `SCHOOL_PLATFORM_CREDENTIAL` | `Clubs\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory` |
+| `ai` / `AiCore` | `AI_PLATFORM_URL` | `AI_PLATFORM_CREDENTIAL` | `AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory` |
 
 The construction recipe below is deliberately unbound. Choose `$caller` and
-`$adapter` from one row, and set `$prefix` to `NOTIFICATIONS_PLATFORM` or
-`SCHOOL_PLATFORM`. `EDUFY_WIRE_CONTRACTS` must point at a directory containing
+`$adapter` from one row, and set `$prefix` to `NOTIFICATIONS_PLATFORM`,
+`SCHOOL_PLATFORM` or `AI_PLATFORM`. AiCore will require its own explicit bearer
+permission and ACK grant at approved cutover; no AiCore grant is installed here.
+`EDUFY_WIRE_CONTRACTS` must point at a directory containing
 `_shared/` and `platform/` (normally `/app/contracts` in the image).
 
 ```php
@@ -99,12 +103,12 @@ $directory = new $adapter($client, static fn (string $purpose): CallContext => n
 
 Tests may explicitly construct an `OwnerEndpoint` with `testing: true` and a
 scripted transport. No production fallback URL, secret or implicit grant is
-available. Do not bind either prepared adapter to its consumer port here.
+available. Do not bind any prepared adapter to its consumer port here.
 
 ## Contracts and failure behavior
 
 The operation and prepared ports are declared in
-[`http/v1/operations.json`](http/v1/operations.json); both consumers add `read`
+[`http/v1/operations.json`](http/v1/operations.json); all three consumers add `read`
 to `service.json` while retaining `school_ids`. The Platform provides list
 already declares both operations and needs no change. The wire shapes remain
 [`read.request`](http/v1/lifecycle-school-directory.read.request.schema.json)

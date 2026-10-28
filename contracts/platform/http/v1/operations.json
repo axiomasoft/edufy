@@ -941,6 +941,13 @@
           "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
           "method": "schoolIds",
           "adapter": "Clubs\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
         }
       ],
       "examples": {
