@@ -1,6 +1,11 @@
 {
   "schema_version": 1,
   "capabilities": {
+    "school.platform.lifecycle_school_directory.read": {
+      "available": false,
+      "owner": "school",
+      "reason": "P4.6 ACK directory binding requires explicit local/testing opt-in, a separate school-to-platform read credential and per-operation approval. Owner grants and production/staging activation remain disabled."
+    },
     "ai.platform.lifecycle_school_directory.read": {
       "available": false,
       "owner": "ai",

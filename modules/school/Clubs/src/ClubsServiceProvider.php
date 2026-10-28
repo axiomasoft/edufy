@@ -39,6 +39,7 @@ use Clubs\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Clubs\Infrastructure\Clients\Identity\HttpPlatformModerationReader;
 use Clubs\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use Clubs\Infrastructure\Clients\Identity\IdentityPrincipals;
+use Clubs\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Clubs\Infrastructure\Composition\SchoolOperations;
@@ -67,6 +68,7 @@ use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -91,6 +93,7 @@ final class ClubsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'clubs.lifecycle_school_directory');
         $this->registerWire();
         // the policy snapshot pull identifies this service as the platform caller.
         if (config('wire.platform.caller') === null) {
@@ -199,7 +202,46 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
         $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->ownerClient('identity')));
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
-        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'), $this->platformContext('platform')));
+        $this->app->bind(LifecycleSchoolDirectory::class, function (): LifecycleSchoolDirectory {
+            if (config('clubs.lifecycle_school_directory.enabled', false) !== false) {
+                return $this->acknowledgedSchoolDirectory();
+            }
+
+            return new HttpLifecycleSchoolDirectory($this->ownerClient('platform'), $this->platformContext('platform'));
+        });
+    }
+
+    /** Local protocol integration only; owner grants and production activation require separate authority. */
+    private function acknowledgedSchoolDirectory(): HttpAcknowledgedLifecycleSchoolDirectory
+    {
+        $capability = 'school.platform.lifecycle_school_directory.read';
+        if (! $this->app->environment('local', 'testing')) {
+            throw new CapabilityUnavailable($capability, 'school', 'p46_acceptance_required');
+        }
+        $url = config('clubs.lifecycle_school_directory.url');
+        $parts = is_string($url) ? parse_url($url) : false;
+        $credential = config('clubs.lifecycle_school_directory.credential');
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        if (config('clubs.lifecycle_school_directory.enabled') !== true
+            || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
+            || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || preg_match('/[\x00-\x20\x7f]/', $url) !== 0
+            || ! is_string($secret) || preg_match('/\A[A-Za-z0-9._~+\/-]{32,}={0,2}\z/', $secret) !== 1
+            || $secret === getenv('SCHOOL_PLATFORM_CREDENTIAL')
+            || ($credential['caller'] ?? null) !== 'school' || ($credential['owner'] ?? null) !== 'platform'
+            || ($credential['operations'] ?? null) !== ['platform.lifecycle_school_directory.read']) {
+            throw new CapabilityUnavailable($capability, 'school', 'ack_directory_configuration_incomplete');
+        }
+        ServiceCatalog::requireCapability($capability, 'school');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'school') {
+            throw new CapabilityUnavailable($capability, 'school', 'ack_directory_approval_owner_mismatch');
+        }
+
+        return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->contractsDir()),
+            'endpoint' => new OwnerEndpoint('school', 'platform', $url, $secret, testing: true),
+        ]), $this->platformContext('platform'));
     }
 
     private function filesClient(): WireClient

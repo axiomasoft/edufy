@@ -32705,12 +32705,20 @@
         "note": "P4.6 prepared ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/expired/stale/empty fail-closed behavior. Runtime unavailable binding remains pending explicit grants and integration approval; no purge activation."
       },
       {
+        "file": "modules/school/Clubs/tests/Unit/Clients/Platform/LifecycleSchoolDirectoryBindingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 Clubs default-off local/testing ACK binding: school-owned operation approval, dedicated exact-operation credential, unchanged legacy default, invalid opt-in and production/staging refusal, bounded complete buffering and chassis transaction guard on every page. Registered before first focused unit run; existing client and owner parity cases are reused without rerunning."
+      },
+      {
         "file": "modules/school/Clubs/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
         "status": "moved",
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "P4.6 prepared ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/expired/stale/empty fail-closed behavior. Existing school_ids runtime binding remains pending explicit grants and integration approval; no legacy retirement or purge activation."
+        "note": "P4.6 Clubs ACK directory consumer and default-off local/testing binding: complete bounded buffering, exact school-owned operation approval, separate validated school-to-platform read credential, no legacy credential fallback, production/staging refusal and chassis transaction guard on every page. Binding tests registered before first focused run; prior 45 green client cases and Platform ACK parity remain unchanged and are not rerun. Existing school_ids remains the default; no grants, cleanup, cutover or legacy retirement."
       },
       {
         "file": "modules/ai/AiCore/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
