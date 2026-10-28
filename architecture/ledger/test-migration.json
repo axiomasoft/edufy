@@ -33014,6 +33014,20 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P5.6 payment reservation contour: reserve, status, renew, capture and release stay inside Billing with no HTTP and no payment provider call; the idempotency key stays stored with its input, a retry replays without a second ledger effect, a refused settlement and an expired lease change neither the hold nor the ledger."
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Contours/SchoolUnavailableLocalReadContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "SchoolUnavailableLocalReadContourTest",
+            "note": "tools/bin/suite government Government application --filter=SchoolUnavailableLocalReadContourTest exit 0. 1 case, 17 assertions. storage/hybrid/suite/s160305472681.json. EDUFY_TOOLS_UID=0 because host uid 1000 is uid 0 in the tools userns. Other Government application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.8 government report contour: when school.facts.read is unavailable, the report still reads the delivered local envelope and its as_of; a newer local envelope with as_of null stays local_facts_incomplete and does not fetch freshness from School."
       }
     ],
     "dependency_scan_exempt_files": [
