@@ -18,12 +18,15 @@ use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\LifecycleCatalog;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
 
+use function Platform\Tests\Support\bindMovedSettingsRepository;
 use function Platform\Tests\Support\catalogDefinitions;
 use function Platform\Tests\Support\clearCatalogFiles;
 
 require_once __DIR__.'/../../Support/CatalogFiles.php';
+require_once __DIR__.'/../../Support/SettingsBindings.php';
 
 beforeEach(function (): void {
+    bindMovedSettingsRepository();
     $this->seed(SetScopeLevelsSeeder::class);
 });
 

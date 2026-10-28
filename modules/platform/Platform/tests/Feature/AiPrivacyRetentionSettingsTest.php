@@ -10,8 +10,13 @@ use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
+use function Platform\Tests\Support\bindMovedSettingsRepository;
+
+require_once __DIR__.'/../Support/SettingsBindings.php';
+
 // Owning successor of AiPersonalDataLifecycleTest's original settings predicate; no AI import or policy change.
 it('rejects zero AI task and prescreen retention days through the canonical Platform catalog and writer', function (): void {
+    bindMovedSettingsRepository();
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {

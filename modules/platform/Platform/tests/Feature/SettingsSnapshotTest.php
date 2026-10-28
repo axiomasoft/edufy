@@ -30,15 +30,19 @@ use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditProjector;
 use Platform\Infrastructure\Outbox\OutboxWriter;
 
+use function Platform\Tests\Support\bindMovedSettingsRepository;
+
+require_once __DIR__.'/../Support/SettingsBindings.php';
+
 const SNAPSHOT_BEARER = 'platform-school-bearer-secret-32b';
 
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
-    // The ServiceTestCase SQL hook has already used the RefreshDatabase wrapper; reopen only this file's
-    // wrapper at RR before seeding, restoring the canonical-reference fixture that rollback discards.
+    // RefreshDatabase leaves a READ COMMITTED wrapper. Snapshot reads open their own REPEATABLE READ
+    // transaction only when none is active, and retention guards reject settings writes in any other
+    // isolation. Drop the wrapper, then clear rows a previous example committed.
     DB::rollBack(0);
-    DB::beginTransaction();
-    DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    bindMovedSettingsRepository();
     CanonicalReferenceDouble::accept();
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);

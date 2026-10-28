@@ -24,6 +24,10 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
+use function Platform\Tests\Support\bindMovedSettingsRepository;
+
+require_once __DIR__.'/../../Support/SettingsBindings.php';
+
 final class PolicyDestructiveIntentsTest extends ServiceTestCase
 {
     use DatabaseMigrations;
@@ -37,6 +41,7 @@ final class PolicyDestructiveIntentsTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        bindMovedSettingsRepository();
         $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]);
         $this->school = (string) Str::uuid();
         $this->operation = (string) Str::uuid();
