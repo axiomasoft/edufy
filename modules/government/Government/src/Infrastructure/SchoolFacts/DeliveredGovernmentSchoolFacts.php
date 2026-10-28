@@ -4,37 +4,34 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\SchoolFacts;
 
-use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Application\SchoolFacts\SchoolFactInputs;
+use Government\Application\SchoolFacts\SchoolSourceCoverage;
 
-/** Prefer complete delivered inputs; offline-only reads fail closed instead of using the legacy owner. */
+/** Reads only complete delivered inputs (analytics.school_facts.published, school.facts.read backfill); incomplete inputs fail closed. */
 final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolFacts
 {
-    /** @param Closure(): GovernmentSchoolFacts $fallback @param Closure(): int $minCell */
+    /** @param \Closure(): int $minCell */
     public function __construct(
         private SchoolFactInputs $inputs,
         private LocalGovernmentSchoolFacts $local,
-        private Closure $fallback,
-        private Closure $minCell,
-        private bool $offlineOnly = false,
+        private \Closure $minCell,
     ) {}
 
     public function dailyFacts(string $schoolId, string $day): array
     {
         $result = $this->complete($schoolId, 'daily_dashboard', $day, $day);
-        if ($result !== null && $result['meta']['suppression']['min_cell'] >= max(1, min(100, ($this->minCell)()))) {
-            return [...$result['facts'], 'source_provenance' => $result['meta']];
+        if ($result === null || $result['meta']['suppression']['min_cell'] < max(1, min(100, ($this->minCell)()))) {
+            throw $this->incomplete('daily_dashboard');
         }
 
-        return $this->fallback('daily_dashboard')->dailyFacts($schoolId, $day);
+        return [...$result['facts'], 'source_provenance' => $result['meta']];
     }
 
     public function academicYearOn(string $schoolId, string $date): ?array
     {
-        $result = $this->complete($schoolId, 'academic_year', $date, $date);
-
-        return $result !== null ? $result['facts'] : $this->fallback('academic_year')->academicYearOn($schoolId, $date);
+        return ($this->complete($schoolId, 'academic_year', $date, $date) ?? throw $this->incomplete('academic_year'))['facts'];
     }
 
     public function contingentCounts(string $schoolId, string $snapshotDate, string $yearStart): array
@@ -49,8 +46,7 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
 
     public function contingentCountsWithMeta(string $schoolId, string $snapshotDate, string $yearStart): array
     {
-        return $this->complete($schoolId, 'contingent_counts', $yearStart, $snapshotDate)
-            ?? $this->fallback('contingent_counts')->contingentCountsWithMeta($schoolId, $snapshotDate, $yearStart);
+        return $this->complete($schoolId, 'contingent_counts', $yearStart, $snapshotDate) ?? throw $this->incomplete('contingent_counts');
     }
 
     public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
@@ -61,29 +57,17 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
             return $this->local->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart);
         }
 
-        return $this->fallback('report_counts')->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart);
+        throw $this->incomplete('report_counts');
     }
 
-    private function fallback(string $form): GovernmentSchoolFacts
+    private function incomplete(string $form): CapabilityUnavailable
     {
-        if ($this->offlineOnly) {
-            throw new CapabilityUnavailable('government.school.fact_inputs.'.$form, 'school', 'local_facts_incomplete');
-        }
-
-        return ($this->fallback)();
+        return new CapabilityUnavailable('government.school.fact_inputs.'.$form, 'school', 'local_facts_incomplete');
     }
 
     private function complete(string $schoolId, string $form, string $from, string $to): ?array
     {
-        try {
-            $result = $this->inputs->read($schoolId, $form, $from, $to);
-        } catch (CapabilityUnavailable $error) {
-            if ($this->offlineOnly || $error->operation !== 'government.school.fact_inputs.'.$form) {
-                throw $error;
-            }
-
-            return null;
-        }
+        $result = $this->inputs->read($schoolId, $form, $from, $to);
 
         return SchoolSourceCoverage::proves($result['meta'], $schoolId, $form, $from, $to) ? $result : null;
     }

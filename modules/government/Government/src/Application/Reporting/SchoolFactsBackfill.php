@@ -11,9 +11,9 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Contracts\SchemaValidator;
+use Government\Application\SchoolFacts\SchoolFactInputs;
+use Government\Application\SchoolFacts\SchoolSourceCoverage;
 use Government\Domain\Models\GovSchoolFactBackfill;
-use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
-use Government\Infrastructure\SchoolFacts\SchoolSourceCoverage;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 

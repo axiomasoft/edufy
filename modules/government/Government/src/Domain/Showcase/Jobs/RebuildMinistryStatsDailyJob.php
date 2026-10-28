@@ -306,7 +306,7 @@ final readonly class RebuildMinistryStatsDailyJob
                 $payload = $this->builder()->buildRow(ministryId: $pair['ministry_id'], schoolId: $schoolId, date: $cursor->toDateTimeImmutable());
                 if ($payload === null || ($payload['date'] ?? null) !== $day
                     || ($payload['source_provenance']['completeness'] ?? null) !== 'complete') {
-                    throw new CapabilityUnavailable('government.school.government_school_facts.daily_facts', 'school', 'Daily publication requires complete source facts for every intended school/day.');
+                    throw new CapabilityUnavailable('government.school.fact_inputs.daily_dashboard', 'school', 'Daily publication requires complete source facts for every intended school/day.');
                 }
                 $rows[] = ['ministry_id' => $pair['ministry_id'], 'date' => $payload['date'], 'values' => [
                     'attendance_rate' => $payload['attendance_rate'],

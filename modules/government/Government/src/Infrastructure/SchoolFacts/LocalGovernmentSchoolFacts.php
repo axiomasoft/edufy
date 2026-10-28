@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Infrastructure\SchoolFacts;
 
 use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Application\SchoolFacts\SchoolFactInputs;
 use LogicException;
 
 /** Prepared report input adapter. Missing local inputs fail closed, without owner IO. */

@@ -35,7 +35,6 @@ use Government\Application\Ports\Platform\RetentionDays;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Ports\School\PrescreenPort;
-use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Application\Ports\School\SchoolReader;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Authorization\MinistryGrantSource;
@@ -65,8 +64,6 @@ use Government\Infrastructure\Clients\Files\HttpFilesStoreGeneratedFile;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Government\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
-use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
-use Government\Infrastructure\Clients\School\HttpSchoolAttestationCounts;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
@@ -87,7 +84,6 @@ final class GovernmentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(dirname(__DIR__).'/config/school-facts.php', 'government.school_facts');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'government.lifecycle_school_directory');
         $this->schoolFactsOfflineOnly();
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new Infrastructure\Tenancy\AnnualJurisdictionSqlExemption);
@@ -208,29 +204,18 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(PlatformAdministratorDirectory::class, fn (): PlatformAdministratorDirectory => $this->identityReader());
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
-        $this->app->bind(SchoolAttestationCountsReader::class, fn (): SchoolAttestationCountsReader => new HttpSchoolAttestationCounts($this->schoolClient(),
-            fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory());
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
-        $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => new HttpGovernmentSchoolFacts($this->schoolClient(),
-            fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
+        $this->app->bind(GovernmentSchoolFacts::class, fn (): GovernmentSchoolFacts => new Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts(
+            $this->app->make(Application\SchoolFacts\SchoolFactInputs::class),
+            $this->app->make(Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts::class),
             fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
-        $this->app->bind(GovernmentSchoolFacts::class, function (): GovernmentSchoolFacts {
-            $offlineOnly = $this->schoolFactsOfflineOnly();
-
-            return new Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts(
-                $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
-                $this->app->make(Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts::class),
-                fn (): GovernmentSchoolFacts => $this->app->make(HttpGovernmentSchoolFacts::class),
-                fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold(),
-                offlineOnly: $offlineOnly);
-        });
-        $this->app->bind(Infrastructure\SchoolFacts\SchoolFactInputs::class, fn () => new Infrastructure\SchoolFacts\SchoolFactInputs(
+        $this->app->bind(Application\SchoolFacts\SchoolFactInputs::class, fn () => new Application\SchoolFacts\SchoolFactInputs(
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
         $this->app->bind(Infrastructure\Messaging\SchoolFactsConsumer::class, fn () => new Infrastructure\Messaging\SchoolFactsConsumer(
-            new InboxDeduplicator, $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class), $this->app->make(TenantContext::class)));
+            new InboxDeduplicator, $this->app->make(Application\SchoolFacts\SchoolFactInputs::class), $this->app->make(TenantContext::class)));
         $this->app->bind(Application\Reporting\SchoolFactsBackfill::class, fn () => new Application\Reporting\SchoolFactsBackfill(
-            $this->schoolClient(), $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
+            $this->schoolClient(), $this->app->make(Application\SchoolFacts\SchoolFactInputs::class),
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
     }
 
@@ -264,16 +249,6 @@ final class GovernmentServiceProvider extends ServiceProvider
         ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
         ]));
-    }
-
-    private function schoolFactsOfflineOnly(): bool
-    {
-        $enabled = $this->app['config']->get('government.school_facts.offline_only') === true;
-        if ($enabled && ! $this->app->environment('local', 'testing')) {
-            throw new \LogicException('Government offline-only school facts require local or testing; production/staging need acceptance and complete backfill.');
-        }
-
-        return $enabled;
     }
 
     private function filesClient(): WireClient

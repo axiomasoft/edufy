@@ -17,6 +17,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Reporting\SchoolFactsBackfill;
+use Government\Application\SchoolFacts\SchoolFactInputs;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovSchoolFactBackfill;
 use Government\Domain\Models\GovSchoolFactInput;
@@ -24,7 +25,6 @@ use Government\Domain\Models\Ministry;
 use Government\Infrastructure\Messaging\SchoolFactsConsumer;
 use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts;
-use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -79,7 +79,7 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
         $this->denied(fn () => DB::select('SELECT integration.regconsumer(?)', ['school.jurisdiction_projection']));
         $this->denied(fn () => DB::select(Relay::APPEND_SQL, ['analytics', (string) Str::uuid7(), SchoolFactsConsumer::NAME, 1,
             '{}', json_encode($publication['envelope'], JSON_THROW_ON_ERROR), null, null, now()->toRfc3339String(), 'system', null, $school, false]));
-        $this->denied(fn () => DB::select('SELECT id FROM school.org_schools LIMIT 1'));
+        $this->denied(fn () => OwnerRuntimeFixture::foreignRead('school.org_schools'));
         try {
             $this->tenant((string) Str::uuid7(), fn () => app(LocalGovernmentSchoolFacts::class)->dailyFacts($school, $day));
             self::fail('A local read crossed the active school scope.');

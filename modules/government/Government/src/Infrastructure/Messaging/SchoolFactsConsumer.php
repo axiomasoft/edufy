@@ -8,7 +8,7 @@ use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\InboxDeduplicator;
-use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
+use Government\Application\SchoolFacts\SchoolFactInputs;
 use Illuminate\Support\Str;
 use LogicException;
 

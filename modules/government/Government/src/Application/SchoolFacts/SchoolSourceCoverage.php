@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Government\Infrastructure\SchoolFacts;
+namespace Government\Application\SchoolFacts;
 
 /** School authenticates the source attestations; Government checks their exact binding before selection. */
 final class SchoolSourceCoverage

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Government\Infrastructure\SchoolFacts;
+namespace Government\Application\SchoolFacts;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;

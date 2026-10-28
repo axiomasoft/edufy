@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Government\Application\Ports\School;
 
 /**
- * Consumer port of school.government_school_facts.* served by the School owner: daily dashboard facts and annual
- * contingent counts (Government no longer queries school tables). Daily facts arrive suppressed by the school:
+ * Consumer port over the school facts Government keeps locally (analytics.school_facts.published inputs, school.facts.read backfill):
+ * daily dashboard facts and annual contingent counts (Government never queries school tables or the school wire on report open). Daily facts arrive suppressed by the school:
  * students_active_count and students_active_by_class cells may be null, rates are null over a suppressed/empty cohort.
  */
 interface GovernmentSchoolFacts

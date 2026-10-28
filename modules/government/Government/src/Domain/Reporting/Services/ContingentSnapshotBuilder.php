@@ -9,7 +9,6 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
-use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Reporting\ContingentFormRevision;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
@@ -24,7 +23,6 @@ final readonly class ContingentSnapshotBuilder
         private JurisdictionFilter|\Closure|null $jurisdiction = null,
         private SettingsPort|\Closure|null $settings = null,
         private TenantContext|\Closure|null $tenant = null,
-        private SchoolAttestationCountsReader|\Closure|null $attestation = null,
         private GovernmentSchoolFacts|\Closure|null $schoolFacts = null,
     ) {
         GovernmentAdmission::require('government.school.contingent_projection');
@@ -86,11 +84,6 @@ final readonly class ContingentSnapshotBuilder
             $report = $this->facts()->reportCountsWithMeta(schoolId: $schoolId, academicYearId: $academicYear['id'], snapshotDate: $snapshotDate, yearStart: $yearStart);
             $counts = $contingent['facts'];
             $reportCounts = $report['facts'];
-            // Older owner responses predate delivered GIA counts. Keep their legacy path until retirement.
-            if (! isset($reportCounts['gia_participants_count'], $reportCounts['gia_passed_count'])) {
-                $reportCounts = [...$this->attestation()->counts(schoolId: $schoolId, academicYearId: $academicYear['id'], yearStart: $yearStart, snapshotDate: $snapshotDate),
-                    ...$reportCounts];
-            }
             // The snapshot is only as complete as its weakest school source; nothing is reconstructed by assumption.
             $rank = ['complete' => 2, 'partial' => 1, 'missing' => 0];
             foreach ([$contingent, $report] as $source) {
@@ -157,11 +150,6 @@ final readonly class ContingentSnapshotBuilder
         }
 
         return $value;
-    }
-
-    private function attestation(): SchoolAttestationCountsReader
-    {
-        return GovernmentAdmission::resolve($this->attestation, SchoolAttestationCountsReader::class);
     }
 
     private function tenant(): TenantContext

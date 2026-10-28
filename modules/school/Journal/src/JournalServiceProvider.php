@@ -106,7 +106,6 @@ use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
-use Journal\Presentation\Internal\AttestationCountsWireHandlers;
 use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
 use Journal\Presentation\Internal\VisibilityWireHandlers;
 use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
@@ -122,7 +121,6 @@ final class JournalServiceProvider extends ServiceProvider
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
             $visibility = fn (): ParentVisibilityWireHandlers => $this->app->make(ParentVisibilityWireHandlers::class);
             $handlers->bind('school.parent_visibility.check', fn (OperationRequest $r): HandlerResult => $visibility()->check($r));
-            $handlers->bind('school.school_attestation_counts_reader.counts', fn (OperationRequest $r): HandlerResult => $this->app->make(AttestationCountsWireHandlers::class)->counts($r));
         });
         // school.visibility.check is one operation owned by SchoolOrg; Journal resolves the submission object type.
         $this->callAfterResolving(VisibilityDispatcher::class, function (VisibilityDispatcher $dispatcher): void {
