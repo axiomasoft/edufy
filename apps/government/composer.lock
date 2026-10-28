@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b618a489156d3cfb19ec313db76bf7a8",
+    "content-hash": "362b5c43b5bbb8232160f1bd176a81a2",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -518,7 +518,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/government/Government",
-                "reference": "659deced1bda07a8de44c42bc5dd9f64bd17d124"
+                "reference": "8656dbc20a7784cd3f99b1dd2aa3a5736c9ef68b"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -526,6 +526,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-filter": "*",
                 "ext-mbstring": "*",
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",
@@ -9976,6 +9977,7 @@
     "prefer-lowest": false,
     "platform": {
         "php": "~8.5.0",
+        "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*"
     },

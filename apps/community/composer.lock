@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e1c2174e3e17f8734f8a141ae6e3f97",
+    "content-hash": "54bc8e652e3db4564a92bbce4d0899d5",
     "packages": [
         {
             "name": "axiomasoft/chatom",
@@ -667,7 +667,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "b576cb58ac4a0df4b45104cb233ed4ad603b0ea6"
+                "reference": "b0c5aa6ab1be1d652bd2d4a5af6661376a24f99d"
             },
             "require": {
                 "axiomasoft/chatom": "dev-main",
@@ -675,6 +675,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-filter": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4",
@@ -805,13 +806,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Social",
-                "reference": "7c07a12e0a2317c30e499ec1e3cd60b59c23f7d3"
+                "reference": "b7f4b51e1c7db207f93c9708d13b3e767a003317"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-filter": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -10146,7 +10148,8 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.5.0"
+        "php": "~8.5.0",
+        "ext-filter": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

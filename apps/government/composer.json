@@ -5,6 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "~8.5.0",
+        "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",
         "axiomasoft/azguard": "dev-main",

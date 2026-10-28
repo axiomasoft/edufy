@@ -5,6 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "~8.5.0",
+        "ext-filter": "*",
         "axiomasoft/chatom": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/messenger": "dev-main",

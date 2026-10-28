@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "06a4d5059307ff24315d958afde96b87",
+    "content-hash": "9342a353bfe3454207c94f21f199f260",
     "packages": [
         {
             "name": "brick/math",
@@ -450,7 +450,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/content/ContentStudio",
-                "reference": "021f8cfb6efed85d3e1333078232ee20e3a758bb"
+                "reference": "7f9f1545b3d534075380607894e0a0c900677d14"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -459,6 +459,7 @@
                 "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
                 "ext-ctype": "*",
+                "ext-filter": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -10015,7 +10016,8 @@
     "platform": {
         "php": "~8.5.0",
         "ext-bcmath": "*",
-        "ext-ctype": "*"
+        "ext-ctype": "*",
+        "ext-filter": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

@@ -7,6 +7,7 @@
         "php": "~8.5.0",
         "ext-bcmath": "*",
         "ext-ctype": "*",
+        "ext-filter": "*",
         "edufy/content-studio": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/library": "dev-main",
