@@ -32902,6 +32902,34 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P5.1 enrollment contour: contingent.enrollment.activated stays on category enrollment; closed notifications.events.route writes no notification, including a repeat."
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Contours/MarkPublicationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "MarkPublicationContour",
+            "note": "tools/bin/suite school Journal application --filter=MarkPublicationContour exit 0. 3 cases, 5 assertions. Other Journal application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.2 mark publication contour: one journal.mark.published per MarkWriter::record; denial and correction add none."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Contours/MarkNotificationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "MarkNotificationContour",
+            "note": "tools/bin/suite notifications Notifications application --filter=MarkNotificationContour exit 0. 2 cases, 9 assertions. Other Notifications application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.2 mark publication contour: journal.mark.published stays on category grades; closed notifications.events.route writes no notification, including a repeat."
       }
     ],
     "dependency_scan_exempt_files": [
