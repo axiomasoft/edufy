@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ca29eec1d1a6a71a5f1e8b00e8cf4cd8",
+    "content-hash": "8b9ddf23cd2d090e6a7d843872c039c5",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -518,7 +518,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Analytics",
-                "reference": "49350d84989780449fd258a2dcb75ad628aebd6b"
+                "reference": "63a8a8f1d9cee3507b79ad90701b238b6ab659f9"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -529,6 +529,7 @@
                 "edufy/school-org": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
+                "ext-filter": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -588,7 +589,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Clubs",
-                "reference": "119d48484272c36d9e5cb0b555d2e3f47d231dbc"
+                "reference": "a6b80390a3105718cab5c0298643f0b38544a96d"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -598,6 +599,7 @@
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-filter": "*",
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
@@ -901,12 +903,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "e64ff6583ecdbf974a589565f534af524559bdd9"
+                "reference": "b216a157e913df7eaff8a306c22cbc29fbec8aa2"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
                 "edufy/contingent": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "laravel/framework": "^13.8",
@@ -10306,6 +10309,7 @@
         "php": "~8.5.0",
         "ext-bcmath": "*",
         "ext-ctype": "*",
+        "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*"
     },

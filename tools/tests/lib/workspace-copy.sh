@@ -18,6 +18,7 @@ workspace_snapshot() (
     && find modules -path '*/vendor' -prune -o -type f \( -path 'modules/*/*/src/*' \
          -o -path 'modules/*/*/tests/*' -o -path 'modules/*/*/routes/*' -o -name CONTEXT.md \) -print0 \
       | xargs -0 -r cp --parents -t "$d"/ \
+    && cp --parents modules/platform/Platform/config/settings.php "$d"/ \
     && { if [ -f architecture/manifests/version-exceptions.json ]; then cp --parents architecture/manifests/version-exceptions.json "$d"/; fi; } \
     && find .private -path '*/packages/core/composer.json' -print0 | xargs -0 -r cp --parents -t "$d"/ \
     && find apps -type d -name vendor -prune -o -type f \( -name .gitignore -o \( -not -path '*/node_modules/*' \
