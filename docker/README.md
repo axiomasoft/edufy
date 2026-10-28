@@ -65,8 +65,15 @@ ADR-006: каждый сервис собирается отдельно из `a
 (`scripts/hybrid`, `docker/build-application.py`) удалён.
 
 Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout
-(переход на per-service образы остаётся невыполненным). Инструменты (QA, isolation)
-запускаются через `docker/compose.tools.yaml`.
+(переход на per-service образы остаётся невыполненным). Роли образа `EDUFY_IMAGE`
+(`app`, `queue`, `scheduler`): `read_only`, tmpfs `/tmp` и `storage/framework`,
+`cap_drop: [ALL]`, `no-new-privileges`, `stop_grace_period` 90s, лимиты 1 CPU и
+512M — в `architecture/manifests/resource-budgets.json` нет контейнерных
+cpus/memory. Очередь — `queue:work` со списком `processes.worker.queues` из
+`apps/*/service.json` и `--max-jobs=1000 --max-time=3600 --memory=256`.
+Данные PostgreSQL и Redis остаются на томах, не на tmpfs.
+`bash tools/tests/compose-prod-hardening.sh` печатает только имена нарушенных
+свойств. Инструменты (QA, isolation) запускаются через `docker/compose.tools.yaml`.
 
 ## Офлайн-оговорка
 
