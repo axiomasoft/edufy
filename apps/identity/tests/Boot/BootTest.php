@@ -54,6 +54,19 @@ final class BootTest extends TestCase
         self::assertSame(['status' => 'up', 'service' => self::SERVICE], json_decode((string) $response->getContent(), true));
     }
 
+    public function test_http_ready_answers_for_this_service(): void
+    {
+        $app = $this->app();
+        $response = $app->make(\Illuminate\Contracts\Http\Kernel::class)->handle(Request::create('/ready'));
+        $body = json_decode((string) $response->getContent(), true);
+
+        // The boot test has no database: a service with a schema may answer 503, but always with its own JSON verdict.
+        self::assertContains($response->getStatusCode(), [200, 503], (string) $response->getContent());
+        self::assertSame(self::SERVICE, $body['service']);
+        self::assertSame(['status' => 'ok'], $body['checks']['process']);
+        self::assertSame($response->getStatusCode() === 200 ? 'ready' : 'not_ready', $body['status']);
+    }
+
     public function test_console_kernel_lists_commands(): void
     {
         $app = $this->app();
