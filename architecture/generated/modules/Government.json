@@ -65,36 +65,6 @@
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
       "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "academicYearOn",
-      "operation": "school.government_school_facts.academic_year_on",
-      "owner": "school",
-      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-    },
-    {
-      "method": "contingentCounts",
-      "operation": "school.government_school_facts.contingent_counts",
-      "owner": "school",
-      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-    },
-    {
-      "method": "dailyFacts",
-      "operation": "school.government_school_facts.daily_facts",
-      "owner": "school",
-      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-    },
-    {
-      "method": "reportCounts",
-      "operation": "school.government_school_facts.report_counts",
-      "owner": "school",
-      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-    },
-    {
-      "method": "counts",
-      "operation": "school.school_attestation_counts_reader.counts",
-      "owner": "school",
-      "port": "Government\\Application\\Ports\\School\\SchoolAttestationCountsReader"
     }
   ],
   "events_produced": [
@@ -131,6 +101,6 @@
   "tests": {
     "Feature": 40,
     "Integration": 0,
-    "Unit": 6
+    "Unit": 4
   }
 }

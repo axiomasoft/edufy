@@ -4,58 +4,6 @@
   "version": "v1",
   "operations": [
     {
-      "id": "moderation.active_complaint_reader.is_active",
-      "method": "POST",
-      "path": "/internal/v1/active-complaint-reader/is-active",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "active-complaint-reader.is-active.request.schema.json",
-      "responses": {
-        "200": "active-complaint-reader.is-active.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:moderation.active_complaint_reader.is_active",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader",
-          "method": "isActive",
-          "adapter": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpActiveComplaintReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "moderation",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "active_complaint_reader.is_active"
-          },
-          "reason": null,
-          "payload": {
-            "report_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": true
-          }
-        }
-      }
-    },
-    {
       "id": "moderation.held_message_reports.open",
       "method": "POST",
       "path": "/internal/v1/held-message-reports/open",
@@ -170,110 +118,6 @@
               "held_id": "01920000-0000-7000-8000-00000000d001",
               "unconfigured": true
             }
-          }
-        }
-      }
-    },
-    {
-      "id": "moderation.listing_report_status.has_confirmed_violation",
-      "method": "POST",
-      "path": "/internal/v1/listing-report-status/has-confirmed-violation",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "listing-report-status.has-confirmed-violation.request.schema.json",
-      "responses": {
-        "200": "listing-report-status.has-confirmed-violation.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:moderation.listing_report_status.has_confirmed_violation",
-      "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
-          "method": "hasConfirmedViolation",
-          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpListingReportStatus"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "platform",
-            "owner": "moderation",
-            "id": null,
-            "purpose": "listing_report_status.has_confirmed_violation"
-          },
-          "reason": null,
-          "payload": {
-            "listing_id": "01920000-0000-7000-8000-00000000b003"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": false
-          }
-        }
-      }
-    },
-    {
-      "id": "moderation.listing_report_status.has_open_report",
-      "method": "POST",
-      "path": "/internal/v1/listing-report-status/has-open-report",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "listing-report-status.has-open-report.request.schema.json",
-      "responses": {
-        "200": "listing-report-status.has-open-report.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:moderation.listing_report_status.has_open_report",
-      "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
-          "method": "hasOpenReport",
-          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpListingReportStatus"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "platform",
-            "owner": "moderation",
-            "id": null,
-            "purpose": "listing_report_status.has_open_report"
-          },
-          "reason": null,
-          "payload": {
-            "listing_id": "01920000-0000-7000-8000-00000000b003"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": false
           }
         }
       }
@@ -545,111 +389,6 @@
             "result": {
               "report_id": "01920000-0000-7000-8000-00000000e003"
             }
-          }
-        }
-      }
-    },
-    {
-      "id": "moderation.school_moderation_analytics_reader.open_report_count",
-      "method": "POST",
-      "path": "/internal/v1/school-moderation-analytics-reader/open-report-count",
-      "kind": "command",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-moderation-analytics-reader.open-report-count.request.schema.json",
-      "responses": {
-        "200": "school-moderation-analytics-reader.open-report-count.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:moderation.school_moderation_analytics_reader.open_report_count",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader",
-          "method": "openReportCount",
-          "adapter": "Analytics\\Infrastructure\\Clients\\Moderation\\HttpSchoolModerationAnalyticsReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "moderation",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_moderation_analytics_reader.open_report_count"
-          },
-          "reason": null,
-          "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          },
-          "expected_revision": null
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": 2
-          }
-        }
-      }
-    },
-    {
-      "id": "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "method": "POST",
-      "path": "/internal/v1/teaching-sanction-lookup/has-blocking-sanction",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "teaching-sanction-lookup.has-blocking-sanction.request.schema.json",
-      "responses": {
-        "200": "teaching-sanction-lookup.has-blocking-sanction.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup",
-          "method": "hasBlockingSanction",
-          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "platform",
-            "owner": "moderation",
-            "id": null,
-            "purpose": "teaching_sanction_lookup.has_blocking_sanction"
-          },
-          "reason": null,
-          "payload": {
-            "user_id": "01920000-0000-7000-8000-0000000000b1"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": false
           }
         }
       }
@@ -1119,11 +858,6 @@
   ],
   "breaking_changes": [
     {
-      "operation": "moderation.active_complaint_reader.is_active",
-      "change_id": "draft-compatibility:moderation.active_complaint_reader.is_active",
-      "reason": "C5.1 requires uuid report ids (moderation ids are uuid). The Messenger adapter is bound in C5.1."
-    },
-    {
       "operation": "moderation.held_message_reports.open",
       "change_id": "draft-compatibility:moderation.held_message_reports.open",
       "reason": "C5.1 adds the required held_message_key (durable idempotency of the report cascade) and uuid formats. The Messenger adapter is bound in C5.1."
@@ -1132,16 +866,6 @@
       "operation": "moderation.held_prescreen_queue.enqueue",
       "change_id": "draft-compatibility:moderation.held_prescreen_queue.enqueue",
       "reason": "Draft request/result were untyped arrays. C5.1 types the ContentStudio held request and the held result. The ContentStudio adapter is bound in C5.1."
-    },
-    {
-      "operation": "moderation.listing_report_status.has_confirmed_violation",
-      "change_id": "draft-compatibility:moderation.listing_report_status.has_confirmed_violation",
-      "reason": "C5.1 requires uuid listing ids (mod_reports.reportable_id is uuid). The Marketplace adapter is bound in C5.1."
-    },
-    {
-      "operation": "moderation.listing_report_status.has_open_report",
-      "change_id": "draft-compatibility:moderation.listing_report_status.has_open_report",
-      "reason": "C5.1 requires uuid listing ids (mod_reports.reportable_id is uuid). The Marketplace adapter is bound in C5.1."
     },
     {
       "operation": "moderation.prescreen.request",
@@ -1162,16 +886,6 @@
       "operation": "moderation.reports.submit",
       "change_id": "draft-compatibility:moderation.reports.submit",
       "reason": "C5.1 restricts reason_code to the moderation reasons, subject_type to a type name, and adds an optional comment. The operation had no consumer."
-    },
-    {
-      "operation": "moderation.school_moderation_analytics_reader.open_report_count",
-      "change_id": "draft-compatibility:moderation.school_moderation_analytics_reader.open_report_count",
-      "reason": "C5.1 requires a uuid school id equal to the school scope and a non-negative count. The Analytics adapter is bound in C5.1."
-    },
-    {
-      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "change_id": "draft-compatibility:moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "reason": "C5.1 requires uuid user ids (canonical account ids). The Marketplace adapter is bound in C5.1."
     },
     {
       "operation": "moderation.verdicts.revoke",

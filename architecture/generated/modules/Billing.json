@@ -14,9 +14,7 @@
     "billing.reservation.expired"
   ],
   "handlers": [
-    "commerce.credit_account_resolver.resolve",
     "commerce.credit_accounts.resolve",
-    "commerce.credit_ledger_query.entries_for",
     "commerce.entitlements.check",
     "commerce.ledger.read",
     "commerce.reservations.capture",

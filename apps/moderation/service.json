@@ -32,12 +32,9 @@
   },
   "provides": {
     "http": [
-      "moderation.active_complaint_reader.is_active",
       "moderation.case_status.read",
       "moderation.held_message_reports.open",
       "moderation.held_prescreen_queue.enqueue",
-      "moderation.listing_report_status.has_confirmed_violation",
-      "moderation.listing_report_status.has_open_report",
       "moderation.prescreen.request",
       "moderation.prescreen.status",
       "moderation.prescreen_gate.resolve_held",
@@ -47,8 +44,6 @@
       "moderation.sanctions.platform_changes",
       "moderation.sanctions.platform_snapshot",
       "moderation.sanctions.snapshot",
-      "moderation.school_moderation_analytics_reader.open_report_count",
-      "moderation.teaching_sanction_lookup.has_blocking_sanction",
       "moderation.verdicts.revoke"
     ],
     "events": [
@@ -76,11 +71,7 @@
       "platform.audit_read_feed.for_action",
       "platform.settings.snapshot_v2",
       "school.actor_context.resolve",
-      "school.audience.resolve",
-      "school.platform_ban_staff_membership.deactivate_all_for_user",
-      "school.platform_ban_staff_membership.deactivate_for_school",
-      "school.platform_ban_staff_membership.restore_all_for_user",
-      "school.platform_ban_staff_membership.restore_for_school"
+      "school.audience.resolve"
     ],
     "events": [
       "platform.settings.snapshot_changed"

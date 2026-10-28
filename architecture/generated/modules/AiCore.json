@@ -1,12 +1,6 @@
 {
   "consumes_http": [
     {
-      "method": "entriesFor",
-      "operation": "commerce.credit_ledger_query.entries_for",
-      "owner": "commerce",
-      "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
-    },
-    {
       "method": "isAgentEnabled",
       "operation": "commerce.entitlements.check",
       "owner": "commerce",

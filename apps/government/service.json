@@ -63,14 +63,7 @@
       "moderation.prescreen.status",
       "platform.lifecycle_school_directory.read",
       "platform.settings.snapshot_v2",
-      "school.facts.read",
-      "school.government_school_facts.academic_year_on",
-      "school.government_school_facts.contingent_counts",
-      "school.government_school_facts.daily_facts",
-      "school.government_school_facts.report_counts",
-      "school.prescreen_port.start",
-      "school.school_attestation_counts_reader.counts",
-      "school.school_ministry_denorm_writer.update_ministry"
+      "school.facts.read"
     ],
     "events": [
       "analytics.school_facts.published",

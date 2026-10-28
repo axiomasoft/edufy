@@ -120,11 +120,7 @@
     "school.actor_context.resolve",
     "school.audience.resolve",
     "school.enrollment.activate",
-    "school.enrollment.verify",
-    "school.platform_ban_staff_membership.deactivate_all_for_user",
-    "school.platform_ban_staff_membership.deactivate_for_school",
-    "school.platform_ban_staff_membership.restore_all_for_user",
-    "school.platform_ban_staff_membership.restore_for_school"
+    "school.enrollment.verify"
   ],
   "module": "Contingent",
   "namespace": "Contingent\\",

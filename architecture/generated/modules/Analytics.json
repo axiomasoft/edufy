@@ -14,21 +14,9 @@
     },
     {
       "method": "resolve",
-      "operation": "commerce.credit_account_resolver.resolve",
-      "owner": "commerce",
-      "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
-    },
-    {
-      "method": "resolve",
       "operation": "commerce.credit_accounts.resolve",
       "owner": "commerce",
       "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
-    },
-    {
-      "method": "entriesFor",
-      "operation": "commerce.credit_ledger_query.entries_for",
-      "owner": "commerce",
-      "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
     },
     {
       "method": "entriesFor",
@@ -49,12 +37,6 @@
       "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
     },
     {
-      "method": "openReportCount",
-      "operation": "moderation.school_moderation_analytics_reader.open_report_count",
-      "owner": "moderation",
-      "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
-    },
-    {
       "method": "resolveMany",
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
@@ -71,11 +53,7 @@
     "analytics.school_facts.published"
   ],
   "handlers": [
-    "school.facts.read",
-    "school.government_school_facts.academic_year_on",
-    "school.government_school_facts.contingent_counts",
-    "school.government_school_facts.daily_facts",
-    "school.government_school_facts.report_counts"
+    "school.facts.read"
   ],
   "module": "Analytics",
   "namespace": "Analytics\\",

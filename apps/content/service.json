@@ -48,7 +48,6 @@
       "ai.agents.read",
       "ai.runs.read",
       "ai.runs.request",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
       "commerce.reservations.release",
@@ -59,7 +58,6 @@
       "moderation.prescreen.status",
       "platform.scope_level_registry.active_levels_for",
       "platform.settings.snapshot_v2",
-      "school.prescreen_port.start",
       "school.structure.read"
     ],
     "events": [

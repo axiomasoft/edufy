@@ -121,8 +121,7 @@
     "journal.mark.published"
   ],
   "handlers": [
-    "school.parent_visibility.check",
-    "school.school_attestation_counts_reader.counts"
+    "school.parent_visibility.check"
   ],
   "module": "Journal",
   "namespace": "Journal\\",
@@ -138,7 +137,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 32,
+    "Feature": 31,
     "Integration": 0,
     "Unit": 4
   }

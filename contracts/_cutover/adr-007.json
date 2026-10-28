@@ -664,6 +664,186 @@
       "operation": "ai.task_confirmation.reject",
       "replacement": "ai.runs.decide",
       "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "moderation.active_complaint_reader.is_active",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: report activity is read through moderation.case_status.read (subject_type=report)."
+    },
+    {
+      "operation": "moderation.listing_report_status.has_open_report",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: listing report status is read through moderation.case_status.read (subject_type=listing)."
+    },
+    {
+      "operation": "moderation.listing_report_status.has_confirmed_violation",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: listing report status is read through moderation.case_status.read (subject_type=listing)."
+    },
+    {
+      "operation": "moderation.school_moderation_analytics_reader.open_report_count",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: school open report count is read through moderation.case_status.read (subject_type=school)."
+    },
+    {
+      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
+      "replacement": "moderation.sanctions.check",
+      "reason": "P4.8: teaching sanction lookup is moderation.sanctions.check (capability=teaching)."
+    },
+    {
+      "operation": "school.prescreen_port.start",
+      "replacement": "moderation.prescreen.request",
+      "reason": "P4.8: the School prescreen relay is removed; consumers call moderation.prescreen.request directly."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.deactivate_all_for_user",
+      "replacement": null,
+      "reason": "P4.8: School applies staff-membership effects from moderation.sanction.issued v2 (SanctionEventsConsumer); no synchronous command."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.deactivate_for_school",
+      "replacement": null,
+      "reason": "P4.8: School applies staff-membership effects from moderation.sanction.issued v2 (SanctionEventsConsumer); no synchronous command."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.restore_all_for_user",
+      "replacement": null,
+      "reason": "P4.8: School restores staff membership from moderation.appeal.resolved v2 and moderation.sanction.revoked/expired events; no synchronous command."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.restore_for_school",
+      "replacement": null,
+      "reason": "P4.8: School restores staff membership from moderation.appeal.resolved v2 and moderation.sanction.revoked/expired events; no synchronous command."
+    },
+    {
+      "operation": "commerce.credit_gate.reserve",
+      "replacement": "commerce.reservations.reserve",
+      "reason": "P4.10: credit reservation is commerce.reservations.reserve (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_gate.release",
+      "replacement": "commerce.reservations.release",
+      "reason": "P4.10: credit release is commerce.reservations.release (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_reservations.reserve",
+      "replacement": "commerce.reservations.reserve",
+      "reason": "P4.10: credit reservation is commerce.reservations.reserve (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_reservations.release",
+      "replacement": "commerce.reservations.release",
+      "reason": "P4.10: credit release is commerce.reservations.release (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_ledger.consume",
+      "replacement": "commerce.reservations.capture",
+      "reason": "P4.10: ledger writes are captures of a reservation, never a separate consume call."
+    },
+    {
+      "operation": "commerce.credit_ledger.adjustment",
+      "replacement": "commerce.reservations.capture",
+      "reason": "P4.10: ledger writes are captures of a reservation, never a separate adjustment call."
+    },
+    {
+      "operation": "commerce.credit_ledger.append",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.expiry",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.grant",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.purchase",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.refund",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.entries_for",
+      "replacement": "commerce.ledger.read",
+      "reason": "P4.10: ledger pages are read through commerce.ledger.read."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.consume_entry_id",
+      "replacement": "commerce.ledger.read",
+      "reason": "P4.10: the consume entry is resolved through commerce.ledger.read (reference)."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.school_holder_id",
+      "replacement": "commerce.ledger.read",
+      "reason": "P4.10: the school holder is returned by commerce.ledger.read."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.balance_at",
+      "replacement": null,
+      "reason": "P4.10: no external consumers."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.last_checkpoint",
+      "replacement": null,
+      "reason": "P4.10: no external consumers."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.tail_entry_count",
+      "replacement": null,
+      "reason": "P4.10: no external consumers."
+    },
+    {
+      "operation": "commerce.credit_account_resolver.resolve",
+      "replacement": "commerce.credit_accounts.resolve",
+      "reason": "P4.10: renamed to commerce.credit_accounts.resolve with the same payload."
+    },
+    {
+      "operation": "commerce.billing_metrics.record_bijection_repair",
+      "replacement": null,
+      "reason": "P4.10: Billing consumes the existing event aicore.credit.bijection_repair instead of a synchronous call."
+    },
+    {
+      "operation": "school.government_school_facts.daily_facts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.government_school_facts.contingent_counts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.government_school_facts.report_counts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.government_school_facts.academic_year_on",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.school_attestation_counts_reader.counts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: GIA counts are part of the report fact set (gia_participants_count, gia_passed_count)."
+    },
+    {
+      "operation": "school.school_ministry_denorm_writer.update_ministry",
+      "replacement": null,
+      "reason": "P4.11: SchoolOrg consumes gov.school.jurisdiction_changed through its inbox instead of a synchronous command."
+    },
+    {
+      "operation": "platform.lifecycle_school_directory.school_ids",
+      "replacement": "platform.tenants.read",
+      "reason": "P4.6: the school directory is read from the tenant owner through platform.tenants.read (keyset pages) and the acknowledged lifecycle directory; the legacy remote registry operation is retired."
     }
   ],
   "events": [

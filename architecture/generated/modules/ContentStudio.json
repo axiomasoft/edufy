@@ -55,12 +55,6 @@
       "port": "ContentStudio\\Application\\Ports\\Ai\\AgentRunner"
     },
     {
-      "method": "reserve",
-      "operation": "commerce.credit_reservations.reserve",
-      "owner": "commerce",
-      "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations"
-    },
-    {
       "method": "creditGrant",
       "operation": "commerce.entitlement_port.credit_grant",
       "owner": "commerce",
@@ -107,12 +101,6 @@
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
       "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "start",
-      "operation": "school.prescreen_port.start",
-      "owner": "school",
-      "port": "ContentStudio\\Application\\Ports\\School\\PrescreenPort"
     },
     {
       "method": "schoolIdOfClass",

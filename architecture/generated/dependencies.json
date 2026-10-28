@@ -1,7 +1,7 @@
 {
   "edges": [
     {
-      "count": 9,
+      "count": 8,
       "from": "ai",
       "kind": "http",
       "to": "commerce"
@@ -55,7 +55,7 @@
       "to": "identity"
     },
     {
-      "count": 6,
+      "count": 3,
       "from": "commerce",
       "kind": "http",
       "to": "moderation"
@@ -73,19 +73,13 @@
       "to": "platform"
     },
     {
-      "count": 1,
-      "from": "commerce",
-      "kind": "http",
-      "to": "school"
-    },
-    {
       "count": 4,
       "from": "community",
       "kind": "http",
       "to": "identity"
     },
     {
-      "count": 5,
+      "count": 4,
       "from": "community",
       "kind": "http",
       "to": "moderation"
@@ -115,7 +109,7 @@
       "to": "ai"
     },
     {
-      "count": 5,
+      "count": 4,
       "from": "content",
       "kind": "http",
       "to": "commerce"
@@ -151,7 +145,7 @@
       "to": "platform"
     },
     {
-      "count": 2,
+      "count": 1,
       "from": "content",
       "kind": "http",
       "to": "school"
@@ -223,7 +217,7 @@
       "to": "school"
     },
     {
-      "count": 8,
+      "count": 1,
       "from": "government",
       "kind": "http",
       "to": "school"
@@ -283,7 +277,7 @@
       "to": "platform"
     },
     {
-      "count": 6,
+      "count": 2,
       "from": "moderation",
       "kind": "http",
       "to": "school"
@@ -385,7 +379,7 @@
       "to": "ai"
     },
     {
-      "count": 4,
+      "count": 2,
       "from": "school",
       "kind": "http",
       "to": "commerce"
@@ -421,7 +415,7 @@
       "to": "moderation"
     },
     {
-      "count": 8,
+      "count": 7,
       "from": "school",
       "kind": "http",
       "to": "moderation"
@@ -455,12 +449,6 @@
     "AiCore": {
       "local": [],
       "remote": [
-        {
-          "method": "entriesFor",
-          "operation": "commerce.credit_ledger_query.entries_for",
-          "owner": "commerce",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
-        },
         {
           "method": "isAgentEnabled",
           "operation": "commerce.entitlements.check",
@@ -611,21 +599,9 @@
         },
         {
           "method": "resolve",
-          "operation": "commerce.credit_account_resolver.resolve",
-          "owner": "commerce",
-          "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
-        },
-        {
-          "method": "resolve",
           "operation": "commerce.credit_accounts.resolve",
           "owner": "commerce",
           "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
-        },
-        {
-          "method": "entriesFor",
-          "operation": "commerce.credit_ledger_query.entries_for",
-          "owner": "commerce",
-          "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
         },
         {
           "method": "entriesFor",
@@ -642,12 +618,6 @@
         {
           "method": "openReportCount",
           "operation": "moderation.case_status.read",
-          "owner": "moderation",
-          "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
-        },
-        {
-          "method": "openReportCount",
-          "operation": "moderation.school_moderation_analytics_reader.open_report_count",
           "owner": "moderation",
           "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
         },
@@ -794,12 +764,6 @@
           "port": "ContentStudio\\Application\\Ports\\Ai\\AgentRunner"
         },
         {
-          "method": "reserve",
-          "operation": "commerce.credit_reservations.reserve",
-          "owner": "commerce",
-          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations"
-        },
-        {
           "method": "creditGrant",
           "operation": "commerce.entitlement_port.credit_grant",
           "owner": "commerce",
@@ -846,12 +810,6 @@
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "start",
-          "operation": "school.prescreen_port.start",
-          "owner": "school",
-          "port": "ContentStudio\\Application\\Ports\\School\\PrescreenPort"
         },
         {
           "method": "schoolIdOfClass",
@@ -1058,36 +1016,6 @@
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "academicYearOn",
-          "operation": "school.government_school_facts.academic_year_on",
-          "owner": "school",
-          "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-        },
-        {
-          "method": "contingentCounts",
-          "operation": "school.government_school_facts.contingent_counts",
-          "owner": "school",
-          "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-        },
-        {
-          "method": "dailyFacts",
-          "operation": "school.government_school_facts.daily_facts",
-          "owner": "school",
-          "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-        },
-        {
-          "method": "reportCounts",
-          "operation": "school.government_school_facts.report_counts",
-          "owner": "school",
-          "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
-        },
-        {
-          "method": "counts",
-          "operation": "school.school_attestation_counts_reader.counts",
-          "owner": "school",
-          "port": "Government\\Application\\Ports\\School\\SchoolAttestationCountsReader"
         }
       ],
       "service": "government"
@@ -1317,18 +1245,6 @@
           "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
         },
         {
-          "method": "hasConfirmedViolation",
-          "operation": "moderation.listing_report_status.has_confirmed_violation",
-          "owner": "moderation",
-          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
-        },
-        {
-          "method": "hasOpenReport",
-          "operation": "moderation.listing_report_status.has_open_report",
-          "owner": "moderation",
-          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
-        },
-        {
           "method": "start",
           "operation": "moderation.prescreen.request",
           "owner": "moderation",
@@ -1337,12 +1253,6 @@
         {
           "method": "hasBlockingSanction",
           "operation": "moderation.sanctions.check",
-          "owner": "moderation",
-          "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
-        },
-        {
-          "method": "hasBlockingSanction",
-          "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
           "owner": "moderation",
           "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
         },
@@ -1381,12 +1291,6 @@
           "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "isActive",
-          "operation": "moderation.active_complaint_reader.is_active",
-          "owner": "moderation",
-          "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
         },
         {
           "method": "isActive",
@@ -1573,30 +1477,6 @@
           "operation": "school.audience.resolve",
           "owner": "school",
           "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
-        },
-        {
-          "method": "deactivateAllForUser",
-          "operation": "school.platform_ban_staff_membership.deactivate_all_for_user",
-          "owner": "school",
-          "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
-        },
-        {
-          "method": "deactivateForSchool",
-          "operation": "school.platform_ban_staff_membership.deactivate_for_school",
-          "owner": "school",
-          "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
-        },
-        {
-          "method": "restoreAllForUser",
-          "operation": "school.platform_ban_staff_membership.restore_all_for_user",
-          "owner": "school",
-          "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
-        },
-        {
-          "method": "restoreForSchool",
-          "operation": "school.platform_ban_staff_membership.restore_for_school",
-          "owner": "school",
-          "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
         }
       ],
       "service": "moderation"
@@ -1916,7 +1796,6 @@
         "http": {
           "commerce": [
             "commerce.credit_accounts.resolve",
-            "commerce.credit_ledger_query.entries_for",
             "commerce.entitlements.check",
             "commerce.ledger.read",
             "commerce.reservations.capture",
@@ -1987,17 +1866,11 @@
           ],
           "moderation": [
             "moderation.case_status.read",
-            "moderation.listing_report_status.has_confirmed_violation",
-            "moderation.listing_report_status.has_open_report",
             "moderation.prescreen.request",
-            "moderation.sanctions.check",
-            "moderation.teaching_sanction_lookup.has_blocking_sanction"
+            "moderation.sanctions.check"
           ],
           "platform": [
             "platform.settings.snapshot_v2"
-          ],
-          "school": [
-            "school.prescreen_port.start"
           ]
         }
       },
@@ -2017,26 +1890,7 @@
           "marketplace.moderation.requested"
         ],
         "http": [
-          "commerce.billing_metrics.record_bijection_repair",
-          "commerce.credit_account_resolver.resolve",
           "commerce.credit_accounts.resolve",
-          "commerce.credit_gate.release",
-          "commerce.credit_gate.reserve",
-          "commerce.credit_ledger.adjustment",
-          "commerce.credit_ledger.append",
-          "commerce.credit_ledger.consume",
-          "commerce.credit_ledger.expiry",
-          "commerce.credit_ledger.grant",
-          "commerce.credit_ledger.purchase",
-          "commerce.credit_ledger.refund",
-          "commerce.credit_ledger_query.balance_at",
-          "commerce.credit_ledger_query.consume_entry_id",
-          "commerce.credit_ledger_query.entries_for",
-          "commerce.credit_ledger_query.last_checkpoint",
-          "commerce.credit_ledger_query.school_holder_id",
-          "commerce.credit_ledger_query.tail_entry_count",
-          "commerce.credit_reservations.release",
-          "commerce.credit_reservations.reserve",
           "commerce.entitlement_port.credit_grant",
           "commerce.entitlements.check",
           "commerce.ledger.read",
@@ -2063,7 +1917,6 @@
             "identity.principal.resolve"
           ],
           "moderation": [
-            "moderation.active_complaint_reader.is_active",
             "moderation.case_status.read",
             "moderation.held_message_reports.open",
             "moderation.prescreen.request",
@@ -2110,7 +1963,6 @@
             "ai.runs.request"
           ],
           "commerce": [
-            "commerce.credit_reservations.reserve",
             "commerce.entitlement_port.credit_grant",
             "commerce.entitlements.check",
             "commerce.reservations.release",
@@ -2129,7 +1981,6 @@
             "platform.settings.snapshot_v2"
           ],
           "school": [
-            "school.prescreen_port.start",
             "school.structure.read"
           ]
         }
@@ -2224,14 +2075,7 @@
             "platform.settings.snapshot_v2"
           ],
           "school": [
-            "school.facts.read",
-            "school.government_school_facts.academic_year_on",
-            "school.government_school_facts.contingent_counts",
-            "school.government_school_facts.daily_facts",
-            "school.government_school_facts.report_counts",
-            "school.prescreen_port.start",
-            "school.school_attestation_counts_reader.counts",
-            "school.school_ministry_denorm_writer.update_ministry"
+            "school.facts.read"
           ]
         }
       },
@@ -2327,11 +2171,7 @@
           ],
           "school": [
             "school.actor_context.resolve",
-            "school.audience.resolve",
-            "school.platform_ban_staff_membership.deactivate_all_for_user",
-            "school.platform_ban_staff_membership.deactivate_for_school",
-            "school.platform_ban_staff_membership.restore_all_for_user",
-            "school.platform_ban_staff_membership.restore_for_school"
+            "school.audience.resolve"
           ]
         }
       },
@@ -2351,12 +2191,9 @@
           "moderation.verdict.revoked"
         ],
         "http": [
-          "moderation.active_complaint_reader.is_active",
           "moderation.case_status.read",
           "moderation.held_message_reports.open",
           "moderation.held_prescreen_queue.enqueue",
-          "moderation.listing_report_status.has_confirmed_violation",
-          "moderation.listing_report_status.has_open_report",
           "moderation.prescreen.request",
           "moderation.prescreen.status",
           "moderation.prescreen_gate.resolve_held",
@@ -2366,8 +2203,6 @@
           "moderation.sanctions.platform_changes",
           "moderation.sanctions.platform_snapshot",
           "moderation.sanctions.snapshot",
-          "moderation.school_moderation_analytics_reader.open_report_count",
-          "moderation.teaching_sanction_lookup.has_blocking_sanction",
           "moderation.verdicts.revoke"
         ]
       }
@@ -2562,9 +2397,7 @@
             "ai.runs.request"
           ],
           "commerce": [
-            "commerce.credit_account_resolver.resolve",
             "commerce.credit_accounts.resolve",
-            "commerce.credit_ledger_query.entries_for",
             "commerce.ledger.read"
           ],
           "files": [
@@ -2591,8 +2424,7 @@
             "moderation.sanctions.check",
             "moderation.sanctions.platform_changes",
             "moderation.sanctions.platform_snapshot",
-            "moderation.sanctions.snapshot",
-            "moderation.school_moderation_analytics_reader.open_report_count"
+            "moderation.sanctions.snapshot"
           ],
           "notifications": [
             "notifications.intents.submit"
@@ -2652,18 +2484,7 @@
           "school.enrollment.activate",
           "school.enrollment.verify",
           "school.facts.read",
-          "school.government_school_facts.academic_year_on",
-          "school.government_school_facts.contingent_counts",
-          "school.government_school_facts.daily_facts",
-          "school.government_school_facts.report_counts",
           "school.parent_visibility.check",
-          "school.platform_ban_staff_membership.deactivate_all_for_user",
-          "school.platform_ban_staff_membership.deactivate_for_school",
-          "school.platform_ban_staff_membership.restore_all_for_user",
-          "school.platform_ban_staff_membership.restore_for_school",
-          "school.prescreen_port.start",
-          "school.school_attestation_counts_reader.counts",
-          "school.school_ministry_denorm_writer.update_ministry",
           "school.structure.read",
           "school.tenants.census",
           "school.tenants.read",

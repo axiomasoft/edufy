@@ -73,18 +73,6 @@
       "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
     },
     {
-      "method": "hasConfirmedViolation",
-      "operation": "moderation.listing_report_status.has_confirmed_violation",
-      "owner": "moderation",
-      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
-    },
-    {
-      "method": "hasOpenReport",
-      "operation": "moderation.listing_report_status.has_open_report",
-      "owner": "moderation",
-      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
-    },
-    {
       "method": "start",
       "operation": "moderation.prescreen.request",
       "owner": "moderation",
@@ -93,12 +81,6 @@
     {
       "method": "hasBlockingSanction",
       "operation": "moderation.sanctions.check",
-      "owner": "moderation",
-      "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
-    },
-    {
-      "method": "hasBlockingSanction",
-      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
       "owner": "moderation",
       "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
     },

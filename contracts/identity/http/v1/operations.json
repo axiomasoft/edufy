@@ -1019,6 +1019,11 @@
       "operation": "identity.parent_relationship_reader.student_ids_for_parent",
       "change_id": "draft-compatibility:identity.parent_relationship_reader.student_ids_for_parent",
       "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.principals.validate",
+      "change_id": "draft-compatibility:identity.principals.validate",
+      "reason": "P4.9 adds the optional result fields credential_type, school_id and operation (delegated AI actor credential). The change is additive for consumers, but the N-1 result schema is closed (additionalProperties: false). The operation is draft and its consumers are updated in the same release."
     }
   ]
 }
