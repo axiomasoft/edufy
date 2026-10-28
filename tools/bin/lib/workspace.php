@@ -217,8 +217,12 @@ function jsonSchemaValuesEqual(mixed $left, mixed $right): bool
     return $left === $right;
 }
 
-/** @return list<string> W11 schema and JSON errors, before consumers use the manifest data. */
-function manifestSchemaErrors(string $root): array
+/**
+ * Schema and JSON errors only. Notification-catalog ownership is separate: a red catalog must not hide W1.
+ *
+ * @return array{errors: list<string>, catalogs: array<string, \stdClass>}
+ */
+function manifestDocumentSchemaErrors(string $root): array
 {
     $errors = [];
     $notificationCatalogs = [];
@@ -281,20 +285,40 @@ function manifestSchemaErrors(string $root): array
             }
         }
     }
-    if ($errors === []) {
-        $errors = notificationCatalogOwnershipErrors($root, $notificationCatalogs);
-    }
 
+    return ['errors' => $errors, 'catalogs' => $notificationCatalogs];
+}
+
+/** @return list<string> */
+function platformCatalogParityErrors(string $root): array
+{
     // During the catalog cutover, schema validity alone cannot prove that defaults and floors were preserved.
     $extractor = $root.'/tools/bin/platform-catalogs';
-    if ($errors === [] && is_file($extractor)) {
-        exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($extractor).' --check 2>&1', $output, $status);
-        if ($status !== 0) {
-            $errors[] = 'W11 platform settings catalog parity: '.implode(' | ', $output);
-        }
+    if (! is_file($extractor)) {
+        return [];
+    }
+    $output = [];
+    exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($extractor).' --check 2>&1', $output, $status);
+    if ($status !== 0) {
+        return ['W11 platform settings catalog parity: '.implode(' | ', $output)];
     }
 
-    return $errors;
+    return [];
+}
+
+/** @return list<string> W11 schema, JSON, catalog-ownership and platform-parity errors. */
+function manifestSchemaErrors(string $root): array
+{
+    $parsed = manifestDocumentSchemaErrors($root);
+    if ($parsed['errors'] !== []) {
+        return $parsed['errors'];
+    }
+    $errors = notificationCatalogOwnershipErrors($root, $parsed['catalogs']);
+    if ($errors !== []) {
+        return $errors;
+    }
+
+    return platformCatalogParityErrors($root);
 }
 
 /** @param array<string, \stdClass> $catalogs @return list<string> */

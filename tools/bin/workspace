@@ -42,10 +42,15 @@ $flags = array_slice($argv, 2);
 $root = root();
 
 if ($command === 'check') {
-    // Validate first: the structural checks and generators require well-formed manifest fields.
-    $errors = manifestSchemaErrors($root);
-    if ($errors === []) {
-        $errors = [...check($root), ...generatorDrift($root)];
+    // Schema and broken JSON stop structural checks: they need intact manifests.
+    // Catalog ownership is not schema; report it together with W1, not instead of W1.
+    $parsed = manifestDocumentSchemaErrors($root);
+    if ($parsed['errors'] !== []) {
+        $errors = $parsed['errors'];
+    } else {
+        $ownership = notificationCatalogOwnershipErrors($root, $parsed['catalogs']);
+        $parity = $ownership === [] ? platformCatalogParityErrors($root) : [];
+        $errors = $parity !== [] ? $parity : [...check($root), ...generatorDrift($root), ...$ownership];
     }
     if (in_array('--json', $flags, true)) {
         fwrite(STDOUT, encodeJson(['errors' => $errors, 'count' => count($errors)]));
