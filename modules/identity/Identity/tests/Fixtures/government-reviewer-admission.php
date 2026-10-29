@@ -8,6 +8,7 @@ use Identity\Application\Principals\ExchangeActorCredential;
 use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\ServiceProvider;
@@ -15,22 +16,38 @@ use Illuminate\Support\ServiceProvider;
 $root = dirname(__DIR__, 5);
 require_once $root.'/apps/identity/vendor/autoload.php';
 
+/**
+ * Web group only, ahead of StartSession. assertSafe still sees session.driver=array at boot;
+ * /identity/* then persists cookies inside the run storage. Holders is not in this group.
+ */
+final class ReviewerRelayFileSession
+{
+    public function handle(Request $request, Closure $next): mixed
+    {
+        $root = TestResourceGuard::storageRoot();
+        if (app()->environment() !== 'testing' || storage_path() !== $root) {
+            throw new RuntimeException('Interactive fixture requires guarded run storage.');
+        }
+        $path = $root.'/framework/reviewer-sessions';
+        if (! is_dir($path)) {
+            mkdir($path, 0700, true);
+        }
+        config()->set(['session.driver' => 'file', 'session.files' => $path, 'session.block_store' => 'database']);
+
+        return $next($request);
+    }
+}
+
 /** Owning HTTP fixture: persist cookies across real requests only inside the canonical run's guarded storage. */
 final class ReviewerRelayHttpFixtureProvider extends ServiceProvider
 {
-    public function register(): void
+    public function boot(): void
     {
-        $this->app->afterResolving(Kernel::class, function (): void {
-            $root = TestResourceGuard::storageRoot();
-            if (app()->environment() !== 'testing' || storage_path() !== $root) {
-                throw new RuntimeException('Interactive fixture requires guarded run storage.');
-            }
-            $path = $root.'/framework/reviewer-sessions';
-            if (! is_dir($path)) {
-                mkdir($path, 0700, true);
-            }
-            config()->set(['session.driver' => 'file', 'session.files' => $path, 'session.block_store' => 'database']);
-        });
+        $kernel = $this->app->make(Kernel::class);
+        if (! method_exists($kernel, 'prependMiddlewareToGroup')) {
+            throw new RuntimeException('HTTP kernel cannot prepend the reviewer file-session middleware.');
+        }
+        $kernel->prependMiddlewareToGroup('web', ReviewerRelayFileSession::class);
     }
 }
 

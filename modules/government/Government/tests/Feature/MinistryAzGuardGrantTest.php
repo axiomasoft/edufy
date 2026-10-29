@@ -6,6 +6,7 @@ namespace Government\Tests\Feature;
 
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -52,7 +53,10 @@ final class MinistryAzGuardGrantTest extends ServiceTestCase
             operation: fn (): bool => $auth->grants(userId: $staff->user_id, panelId: 'gov', permission: 'gov.schools.dashboard.view'),
         ));
         try {
-            MinistryStaffVerification::factory()->create(['user_id' => (string) Str::uuid7()]);
+            DB::transaction(function (): void {
+                $id = CanonicalReferenceDouble::absent((string) Str::uuid7());
+                MinistryStaffVerification::factory()->create(['user_id' => $id]);
+            });
             $this->fail('K1 accepted an absent account.');
         } catch (QueryException $e) {
             $this->assertSame('23503', $e->errorInfo[0]);
