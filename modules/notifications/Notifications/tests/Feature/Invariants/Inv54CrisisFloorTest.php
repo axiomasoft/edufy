@@ -6,6 +6,7 @@ namespace Notifications\Tests\Feature\Invariants;
 
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Notifications\Contracts\NotificationCategory;
@@ -17,8 +18,14 @@ final class Inv54CrisisFloorTest extends ServiceTestCase
 {
     protected function tearDown(): void
     {
-        OwnerRuntimeFixture::restore();
-        parent::tearDown();
+        try {
+            OwnerRuntimeFixture::restore();
+            parent::tearDown();
+        } finally {
+            // Inv54 has no RefreshDatabase, so a prior case leaves the process flag set and the next
+            // CommittedDatabase case skips migrate, then sees the planted notify owner of crisis.
+            RefreshDatabaseState::$migrated = false;
+        }
     }
 
     public function test_detector_turns_red_when_the_crisis_floor_constraint_is_physically_removed(): void
