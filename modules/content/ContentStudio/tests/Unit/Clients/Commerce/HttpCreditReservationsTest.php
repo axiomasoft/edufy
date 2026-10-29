@@ -208,9 +208,8 @@ final class HttpCreditReservationsTest extends ServiceTestCase
     {
         $root = dirname(__DIR__, 7);
         $manifest = json_decode((string) file_get_contents($root.'/apps/content/service.json'), true, flags: JSON_THROW_ON_ERROR);
-        foreach (['commerce.reservations.reserve', 'commerce.credit_reservations.reserve'] as $id) {
-            self::assertContains($id, $manifest['consumes']['http']);
-        }
+        self::assertContains('commerce.reservations.reserve', $manifest['consumes']['http']);
+        self::assertNotContains('commerce.credit_reservations.reserve', $manifest['consumes']['http']);
         $names = ['CONTENT_COMMERCE_URL', 'CONTENT_COMMERCE_CREDENTIAL'];
         $saved = array_map('getenv', $names);
         try {
