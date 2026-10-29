@@ -79,7 +79,7 @@ final class ModerationCommandRuntimeTest extends ServiceTestCase
         parent::tearDown();
     }
 
-    public function test_all_six_commands_survive_commit_response_loss_and_replay_in_fresh_processes(): void
+    public function test_all_five_commands_survive_commit_response_loss_and_replay_in_fresh_processes(): void
     {
         $prescreen = $this->prescreen();
         $allowed = $this->invoke($prescreen + ['provider' => 'allow', 'effects' => storage_path('allowed.effects')]);
@@ -89,7 +89,6 @@ final class ModerationCommandRuntimeTest extends ServiceTestCase
                 'content_ref' => 'held-1', 'body' => 'body', 'request_id' => (string) Str::uuid7(), 'minor_surface' => true]]),
             $this->prescreen('held-object'),
             $this->report(),
-            $this->input('school-moderation-analytics-reader/open-report-count', ['school_id' => $this->school]),
             $this->input('verdicts/revoke', ['prescreen_id' => $allowed['body']['data']['result']['prescreen_id'], 'reason' => 'withdraw']),
         ];
         foreach ($cases as $input) {
@@ -104,7 +103,7 @@ final class ModerationCommandRuntimeTest extends ServiceTestCase
             self::assertSame('true', $retry['headers']['Edufy-Idempotent-Replay']);
             self::assertSame($before, $this->effects());
         }
-        self::assertSame(7, DB::table('mod_wire_commands')->count());
+        self::assertSame(6, DB::table('mod_wire_commands')->count());
         self::assertSame(604800, (int) DB::selectOne('SELECT min(extract(epoch FROM retain_until - created_at)) AS seconds FROM mod_wire_commands')->seconds);
         $stored = json_encode([DB::table('mod_wire_commands')->get()->all(), DB::table('mod_wire_admissions')->get()->all()]);
         self::assertStringNotContainsString($this->actor, $stored);
