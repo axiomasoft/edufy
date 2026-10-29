@@ -6,6 +6,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Tools\Testing\CanonicalReferenceDouble;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
@@ -20,15 +21,18 @@ use function Platform\Tests\Support\clearCatalogFiles;
 
 require_once __DIR__.'/../../Support/CatalogFiles.php';
 
-afterEach(fn () => clearCatalogFiles());
+afterEach(function (): void {
+    clearCatalogFiles();
+    // Seeds commit outside the RefreshDatabase wrapper and would leak into the next case.
+    RefreshDatabaseState::$migrated = false;
+});
 
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
-    // ServiceTestCase runs the canonical-reference SQL hook after RefreshDatabase starts its wrapper. Reopen
-    // this file's wrapper before seeds so RR precedes every data query, then restore the rolled-back hook fixture.
+    // ServiceTestCase runs the canonical-reference SQL hook after RefreshDatabase starts its read-committed
+    // wrapper. snapshot() throws LogicException inside that wrapper, so leave it. Catalog seeds then commit
+    // in read committed; snapshot() opens its own REPEATABLE READ.
     DB::rollBack(0);
-    DB::beginTransaction();
-    DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
     CanonicalReferenceDouble::accept();
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
