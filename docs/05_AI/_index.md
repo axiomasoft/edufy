@@ -19,6 +19,11 @@ created: 2026-05-30
 
 ## Domain assertion and predicate maps
 
+Проект интеграции 2026-10-30: [ADR-008](../03_Dev/ADR/ADR-008_unified_ai_platform_integration.md),
+[state/contract mapping](../03_Dev/design/21_AI_ECOSYSTEM_STATE_CONTRACTS.md) и
+[readiness пакетов](../03_Dev/integrations/ecosystem-package-readiness.md).
+Это спроектированные границы следующей программы, не объявление включённого runtime.
+
 Current criteria and immutable source pins live in these documents. Partial component proofs and pending owner obligations retain their recorded limits.
 
 - [homework-owner-boundary-assertions.json](homework-owner-boundary-assertions.json)

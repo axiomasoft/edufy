@@ -5,6 +5,14 @@
 сохраняют текущую реализацию до проверки совместимости и отдельного переключения.
 Существующее подключение AzGuard сохраняется.
 
+**Актуализация 2026-10-30:** спроектирована следующая программа по
+[ADR-008](../ADR/ADR-008_unified_ai_platform_integration.md).
+Текущие local revisions, host pins, совместимость и blockers находятся в
+[ecosystem-package-readiness.md](ecosystem-package-readiness.md).
+AgenTools и SocKit имеют локальные репозитории; это не подтверждает готовность нового
+Assistant Runtime или host adapters. Таблица ниже сохраняет исторический срез 2026-10-19;
+её сведения об отсутствии Agent Tools заменены новой проверкой. Pins не изменены.
+
 | Пакет | Статус на 2026-10-19 | Порт в Edufy | Требования |
 | --- | --- | --- | --- |
 | Billium | Checkout `d7b28ee55b5f`; контракты v1 draft, домен заявлен с P3; pin отсутствует | `Billing\Contracts\CreditLedger`, `Billing\Contracts\EntitlementPort`; внутренние `Billing\Application\Ports\LedgerEngine`, `Billing\Application\Ports\EntitlementEngine` планируются | [Billium](billium.requirements.md) |

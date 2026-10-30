@@ -242,9 +242,11 @@ multi-service compose-прогон требуют отдельных доказ�
 операций отсутствуют. Обе записи cutover заменяют их на
 `commerce.reservations.reserve` и `commerce.reservations.release`.
 
-Все 17 секций оценщика
+В записи реализации 2026-10-28 все 17 секций оценщика
 (`selftest`, `foundation-docs`, `transition-tools`, `cells`, `school-core`,
 `school-clubs-showcase`, `identity`, `settings`, `platform-registries`,
 `notifications`, `moderation`, `ai`, `commerce`, `government`, `contours`,
-`ops-supply-chain`, `passports`) проходят. Паспорта (`modules/*/*/CONTEXT.md`)
-и восемь контуров закрыты.
+`ops-supply-chain`, `passports`) проходили. Паспорта (`modules/*/*/CONTEXT.md`)
+и артефакты восьми контуров реализованы; структурная проверка не доказывает runtime/release
+приёмку. На 2026-10-30 полный gate и GitHub CI не подтверждены, gate 19 прерван
+на `suites-ai`; итоговая приёмка архитектурного baseline остаётся открытой.

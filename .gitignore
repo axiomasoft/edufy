@@ -29,6 +29,7 @@ Thumbs.db
 *.bak
 .mcp.json
 /.context/
+/plans/
 
 /.swissknifeman
 .serena

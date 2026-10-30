@@ -21,6 +21,10 @@ created: 2026-05-30
 | [[ADR-005_hybrid_service_architecture]] | ADR: самостоятельные owner profiles в monorepo, общая PostgreSQL, закрытая композиция и отдельные релизы |
 | [ADR-006](ADR/ADR-006_apps_per_service_monorepo.md) | Отдельное Laravel-приложение и Composer-граф на сервис; состав частично заменён ADR-007 |
 | [ADR-007](ADR/ADR-007_service_cells_target_architecture.md) | Принятая целевая архитектура: 12 owner-cells + admin BFF, cutover-реестр и отклонения от audits/arch.md |
+| [ADR-008](ADR/ADR-008_unified_ai_platform_integration.md) | Спроектированная интеграция AgenTools, AiCore, Chatom и Loqum; реализация и rollout ещё не выполнены |
+| [21_AI_ECOSYSTEM_STATE_CONTRACTS.md](design/21_AI_ECOSYSTEM_STATE_CONTRACTS.md) | Состояния, один writer, IDs/envelope, recovery и первый текстовый материал |
+| [22_TEXT_TEACHER_JOURNEY.md](design/22_TEXT_TEACHER_JOURNEY.md) | Первый student web/teacher AI сценарий, отдельный edge, auth, UI, ошибки и приёмка |
+| [ecosystem-package-readiness.md](integrations/ecosystem-package-readiness.md) | Проверенный срез local revisions/host pins и конкретные compatibility blockers |
 | [20_TARGET_ARCHITECTURE.md](design/20_TARGET_ARCHITECTURE.md) | Самодостаточная цель Edufy: cells, имена, данные, взаимодействия, отложенное с триггерами |
 | [integrations/README.md](integrations/README.md) | Требования к внешним пакетам и швам интеграции; реализации пакетов в переход не входят |
 | [[Legal_Compliance]] | Чеклист ФЗ-152/242, AI Act, data inventory, sub-processors, pre-pilot гейты (пентест/РКН) |
@@ -35,7 +39,8 @@ created: 2026-05-30
 | [[Security_Design]] | Классификация данных, STRIDE, OWASP, IDOR-матрица, prompt injection |
 | [[Eval_Design]] | Eval-уровни L1–L4, метрики/пороги, кризис-recall, LLM-judge, гейт миграции |
 | [[Observability_Design]] | SLO/SLI, метрики пайплайнов, алерты, PII-safe логирование |
-| [[Test_Strategy]] | Пирамида, coverage policy, mock vs real, CI-гейты |
+| [Test_Strategy](Test_Strategy.md) | Адресные проверки, границы модулей, integration/release checkpoints и evidence |
+| [Стоимость проверок и оптимизация](../../audits/2026-10-30-validation-performance/README.md) | Разбор runners/CI/Docker, исторические измерения и отдельное задание на ускорение |
 | [[ИИ-ядро и педагогика]] | VLM/LLM-промпты, педагогические методики |
 | [[Аналитика ученика]] | Real-time метрики, психотипы, дашборды |
 | [[Решения v2 — закрытые вопросы (Edufy)]] | Закрытые открытые вопросы v2: принятые допущения и решения |

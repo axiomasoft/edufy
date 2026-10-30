@@ -46,13 +46,17 @@ service cell и process role не используются как взаимоз
 
 ## Уже сделано
 
-Оценщик [`php tools/tests/target-architecture.php`](../../../tools/tests/target-architecture.php)
-проходит по всем 17 секциям: `selftest`, `foundation-docs`, `transition-tools`,
+В записи реализации 2026-10-28 оценщик
+[`php tools/tests/target-architecture.php`](../../../tools/tests/target-architecture.php)
+проходил по всем 17 секциям: `selftest`, `foundation-docs`, `transition-tools`,
 `cells`, `school-core`, `school-clubs-showcase`, `identity`, `settings`,
 `platform-registries`, `notifications`, `moderation`, `ai`, `commerce`,
 `government`, `contours`, `ops-supply-chain`, `passports`. Паспорта модулей
-(секция `passports`, `modules/*/*/CONTEXT.md`) и восемь контуров (секция
-`contours`) закрыты. Раздел «Отложено с триггерами» этим не закрывается.
+(секция `passports`, `modules/*/*/CONTEXT.md`) и артефакты восьми контуров
+(секция `contours`) реализованы. Это структурное доказательство: полный runtime/release
+результат восьми контуров, полный gate и GitHub CI на 2026-10-30 не подтверждены;
+gate 19 прерван на `suites-ai`. Итоговая приёмка остаётся открытой.
+Раздел «Отложено с триггерами» этим не закрывается.
 
 # Финальная карта
 

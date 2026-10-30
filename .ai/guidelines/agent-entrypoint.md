@@ -15,3 +15,6 @@
   as the AI-context entrypoint.
 - Preserve unrelated worktree changes and use scoped tests first. Run the broader
   `composer test` only when the affected behavior requires it.
+- Follow `docs/03_Dev/Test_Strategy.md` and the active plan's validation map: choose
+  module/scenario checks before running them, include affected consumers, and run
+  full/image/release checks at their designated checkpoints, not after each task.

@@ -3,7 +3,7 @@ parent: "[[Edufy]]"
 type: spec
 tags: [edufy, testing, quality]
 created: 2026-06-10
-updated: 2026-09-24
+updated: 2026-10-30
 ---
 
 # Test Strategy — Edufy
@@ -16,25 +16,122 @@ updated: 2026-09-24
 runtime evidence. Недетерминированное качество AI измеряет `Eval_Design`;
 здесь проверяется детерминированный код, включая harness с fake LLM/VLM/STT.
 
-## 1. Текущее измеренное состояние (P0, 2026-09-23)
+## Действующая политика выбора проверок — 2026-10-30
+
+Для каждой правки сначала определить изменённое поведение, owning module/service и
+затронутые consumers, затем выбрать минимальный набор, который проверяет этот риск.
+Новый дефект, изменение входов или непокрытый сценарий расширяют проверку. Число файлов
+и название этапа сами по себе не требуют повторять весь gate.
+
+| Уровень | Когда выбирать | Необходимый результат |
+|:--|:--|:--|
+| Документация | Проза, организация, ссылки без изменения исполняемого поведения | Проверка ссылок/структуры/JSON по затронутому формату; runtime tests не нужны |
+| Локальное поведение | Расчёт, guard или действие одного модуля | Адресный unit либо application сценарий, включая изменённые отрицательные исходы |
+| Граница владельца | Авторизация, persistence, consumer adapter, schema/event или внешнее действие | Проверка настоящей границы и текущих прав, контракта, commit/rollback/retry по риску; затронутые consumer scenarios |
+| Интеграционный checkpoint | Готовая связная поставка, изменённая композиция или несколько owners | Service/boundary проверки и конкретный сквозной сценарий; применимые результаты локальных проверок сохраняются |
+| Release/архитектурное closure | Кандидат на предусмотренную планом итоговую приёмку | Требуемые full gate, CI, clean DB, image/boot/release evidence по принятому scope; не на каждый пункт реализации |
+
+Риск определяет уровень, а не наоборот: для изменения SQL-lock, PostgreSQL policy/grants,
+tenant visibility, денежных reservation/capture/release, outbox/inbox, dedup и recovery
+обязательны соответствующие проверки на настоящей изолированной PostgreSQL. Unit fake
+не доказывает эти свойства. Для auth нужны allowed/denied/revoke cases на фактическом
+entrypoint; для денег и внешних effects — unknown/lost reply и отсутствие второго эффекта;
+для outbox — commit, повтор доставки и восстановление. Один подходящий тест может
+покрывать несколько уровней; дублировать его формально во всех suites не требуется.
+
+### Действующие команды
+
+Основной host wrapper для одного module contour:
+
+```bash
+tools/bin/suite <service> <Module> <unit|application|integration> --filter=<regex>
+```
+
+`--filter` необязателен. `tools/bin/suite <service>` запускает все service contours,
+поэтому для локальной правки предпочтителен явный module/suite. Wrapper готовит
+текущие vendor mirrors и run-owned ресурсы; unit не поднимает PostgreSQL.
+
+Нижележащий runner работает в подготовленном tools environment с app vendor,
+требуемыми расширениями и `TEST_RUN_ID`:
+
+```bash
+php tools/bin/test module <Module> --suite <unit|application|integration> --filter=<regex> --out=<result.json>
+php tools/bin/test service <service> --suite <boot|component> --out=<result.json>
+```
+
+Module runner передаёт filter в PHPUnit/Pest. **Service boot/component runner filter
+не применяет**: добавление `--filter` не сужает такой запуск, хотя общий parser принимает
+параметр. Host shorthand `tools/bin/test <service> [filter]` — другой режим: integration
+для всех modules service с этим filter, а не один module или boot/component.
+Root `tests/` остаётся источником migration ledger; root `php artisan test`, старый
+`make test-module` и Foundation scripts ниже не являются текущими входами.
+
+### Selection до запуска и сохранение доказательств
+
+До дорогого запуска проверить changed paths, базы сравнения и причины выбора services.
+`tools/bin/impact <base> [<head>]` анализирует committed diff; `--files=<file>` принимает
+явный список. Для промежуточного gate уже поддерживается immutable `--item-base=<SHA>`;
+compat base сохраняется отдельно. Нельзя передвигать item base, скрывая непроверенную
+часть задачи. Посторонний dirty/untracked diff также учитывается; его не отбрасывают молча.
+
+Текущий impact выбирает service целиком для выполнения gate/CI. Producer implementation
+без contract diff не добавляет обратных consumers автоматически. До доработки selector
+исполнитель вручную учитывает remote ports и `tests/owner-boundaries.json`, добавляя
+нужные consumer scenarios. При неизвестной зависимости выбирается весь затронутый
+consumer service, а для shared/topology/unknown изменения сохраняется широкий fallback.
+Наличие `impact.modules` не означает, что gate уже запускает только эти modules.
+
+Full/image/release и массовые service прогоны не выполняются после каждого мелкого
+пункта. Их место — предусмотренный интеграционный/итоговый checkpoint; адресный PASS
+не заменяет обязательную финальную проверку. Не повторять неизменённый зелёный набор
+без нового изменения, дефекта или выявленного пробела. Не удалять required CI checks:
+действующий `.github/workflows/tests.yml` и его `ci-gate` сохраняются. Локальный
+`gate --full` покрывает вычисленный impact и не тождествен всем jobs CI.
+
+Перед DB checks обязателен guard соответствующего runner: только PostgreSQL test cluster
+и помеченные ресурсы запуска. Module/component используют `TestResourceGuard`, уникальный
+`TEST_RUN_ID` и БД `edufy_<id>_test`; штатный final `db-clean-install.sh` использует собственные
+guards/marker и БД `edufy_clean_<id>`. Различие имён не разрешает обход проверки target.
+Dev/prod DB, `.env` и чужие run resources не используются. Параллельность допускается
+только поддерживаемым harness с доказанной изоляцией; `--parallel` нельзя добавлять
+как способ ускорения без проверки process-token/resources. Текущие ограничения
+плана на выполнение тестов и длинных прогонов эта политика не отменяет.
+
+Результат связывается с revision/входами, командой, сценарием, exit и доступным evidence.
+`NOT_RUN`, `INTERRUPTED`, `UNKNOWN`, `skipped`, `no-tests`, `skeleton` и deferred
+не являются PASS; exit 0 без выполненного требуемого сценария недостаточен.
+Fake/contract double подтверждает только заявленный уровень: package, isolated consumer,
+host E2E и live-provider evidence различаются. Наличие теста не означает его успешный запуск.
+
+Разбор действующих selectors и дальнейшие изменения:
+[аудит выбора и стоимости проверок](../../audits/2026-10-30-validation-performance/README.md),
+[задание будущему исполнителю](../../audits/2026-10-30-validation-performance/IMPLEMENTATION-PROMPT.md),
+[карта проверок программы](../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md).
+Новые selectors, batch-runner и дополнительные механизмы reuse из этих предложений
+ещё не реализованы. Ниже сохранены полезные принципы SC/evidence и исторические измерения;
+помеченные Foundation команды не применяются вместо текущего runner.
+
+## 1. Историческое измеренное состояние Foundation P0 — 2026-09-23
+
+Этот раздел сохраняет evidence прежнего root harness. Команды и описание CI относятся
+к ревизии P0, не к текущему запуску apps-per-service.
 
 - На ревизии P0 локальный PHP target был `make test-preflight`, затем `make test ARGS="..."`.
   `scripts/test-artisan.php` запускается в контейнере `app`; фактическая
   serial цель P0: `APP_ENV=testing`, PostgreSQL `edufy_test`, disk `testing`.
-  Использовать `make test-artisan ARGS="migrate:status"` для read-only DDL
-  диагностики; эта цель входит через `scripts/run-test-artisan.php`.
-  `--parallel` не включать до P2.1 resource-isolation evidence.
+  Для read-only DDL диагностики тогда использовался `make test-artisan ARGS="migrate:status"`;
+  эта цель входила через `scripts/run-test-artisan.php`.
+  `--parallel` был закрыт до P2.1 resource-isolation evidence.
 - P0 baseline: `phpunit.xml` регистрировал Unit, Feature и Arch: 356 файлов/1 633
   test IDs, а `tests/Architecture` был вне suite. P3.3 добавил Integration и
   зарегистрировал оба architecture-каталога; актуальный состав измеряет P4.3.
 - P0.2: точечные Unit/Arch/Transfer/Identity файлы GREEN; transfer
   16 tests/63 assertions, exit 0. Полная Arch suite дважды RED, exit 2,
   из-за stale D246 path в `ClubVettingContractsTest.php`.
-- Текущий CI — [`.github/workflows/tests.yml`](../../.github/workflows/tests.yml)
-  на GitHub Actions, матрица PHP 8.4/8.5, PostgreSQL pgvector. `Execute tests`
-  blocking. Deptrac/PHPStan/Pint имеют `continue-on-error: true`; P0.2 измерил
+- CI на ревизии P0: GitHub Actions, матрица PHP 8.4/8.5, PostgreSQL pgvector. `Execute tests`
+  blocking. Deptrac/PHPStan/Pint имели `continue-on-error: true`; P0.2 измерил
   соответственно exit 0/1 (37 `edufy.tableOwnership.dynamic`)/0. Поэтому
-  диагностические шаги пока advisory, даже если локально вернули ошибку.
+  диагностические шаги тогда были advisory. Это не текущая политика CI; см. §5.
 - Время — только wall clock всей make-команды: transfer warm 14.783 s,
   Identity warm 30.946 s, Arch suite warm 36.357 s. Boot/schema/fixture/test
   пока не разложены; эти числа не являются бюджетом или SLA.
@@ -50,9 +147,9 @@ runtime evidence. Недетерминированное качество AI и�
 
 Unit/integration/E2E **70/20/10** и прежние процентные coverage цели
 (domain 90%, application 80%, adapters 60%, UI 40%) — исторические
-гипотезы, не действующие gates. P3.3 измеряет состав, длительность и
-дефекты suites, P5 связывает SC-ID с проверками, P7 принимает пороги только
-после coverage/mutation baseline и проверки полезности.
+гипотезы, не действующие gates. В Foundation измерения состава/длительности
+относились к P3.3, связь SC-ID — к P5, выбор порогов — к P7 после
+coverage/mutation baseline и проверки полезности; эти номера не задают текущую очередь.
 
 ## 3. Evidence и статусы SC-ID
 
@@ -69,9 +166,9 @@ assertion конкретного результата. Test file, design-covered
 Тестовое имя привязывается только к фактически проверяемому assertion.
 Например, `TransferProcessTest.php` проверяет A/B/C memberships и запись
 outbox, но не доказывает судьбу согласий, оценок, школьных секций,
-person/B2C данных или доставку consumer. P3.1 заполняет эту матрицу
-выборочно, P3.2 проверяет commit/relay/retry, P5 расширяет каталог до
-остальных процессов.
+person/B2C данных или доставку consumer. В историческом Foundation P3.1
+относился к выборочному заполнению матрицы, P3.2 — commit/relay/retry,
+P5 — расширению каталога; текущую очередь задаёт `plans/ACTIVE.md`.
 
 ## 4. Моки, данные и безопасность запуска
 
@@ -85,16 +182,15 @@ payload, commit и наблюдаемый эффект. `Queue::fake()` годи
 
 Laravel factories дают минимальные предпосылки; factory созданной школы не
 доказывает production school-create. Не использовать production реплики
-детских ПД. P2.1 обязан доказать fail-closed DB/storage/Redis/queue/cache
-изоляцию двумя одновременными run IDs до параллельного режима. При каждом
-тесте, который мутирует БД/файлы, использовать выделенный `TEST_RUN_ID` и
-`make test-preflight`; команда сверяет фактическую БД `edufy_<id>_test`.
-Laravel `--parallel` пока явно отвергается: process-token ресурсы ещё не
-доказаны.
+детских ПД. Для тестов, которые мутируют БД/файлы, обязательны выделенный
+`TEST_RUN_ID`, DB preflight и guarded resources текущего `tools/bin/test`.
+Изоляция двух независимых runs не доказывает process-token изоляцию Laravel
+`--parallel`; произвольно включать его нельзя.
 
-### P2.1 — test resource runbook (2026-09-24)
+### История Foundation P2.1 — test resource runbook (2026-09-24)
 
-Из корня репозитория, при запущенных `app` и `pgsql`:
+Следующие команды и evidence сохранены для старого root harness; **не выполнять их
+как текущую инструкцию**. Тогда использовались root services `app` и `pgsql`:
 
 ```bash
 make test-env-create TEST_RUN_ID=p2_isolation_a
@@ -136,7 +232,7 @@ tests/Feature/Infrastructure/TestResourceIsolationTest.php"` → `make` exit 2;
 exit 0; destroy B → exit 0. Это доказывает изоляцию двух serial runs и
 выборочное удаление, но не Laravel `--parallel`.
 
-### P3.3 — модульный запуск
+### Сервисный runner ADR-006 и история Foundation P3.3
 
 > **Сервисный запуск (ADR-006):** модульный и сервисный запуск — `tools/bin/test module <Module> --suite unit|application|integration`
 > и `tools/bin/test service <service> --suite boot|component` (код только из `apps/<service>/vendor`, guarded
@@ -157,8 +253,9 @@ exit 0; destroy B → exit 0. Это доказывает изоляцию дв�
 > владельцев × 6 сценариев — `php tools/bin/contracts doubles`; разметка ledger/`service.json` — `php tools/bin/contracts check`
 > (+ `tools/tests/contracts-negatives.sh`). Пилот: `modules/school/SchoolOrg/tests/Unit/Clients/Government/HttpTerritoryReaderTest.php`.
 
-После `make test-env-create TEST_RUN_ID=<id>` используйте
-`TEST_RUN_ID=<id> make test-module MODULE=<Name>`. Имя принимается только из
+**Историческое описание P3.3 ниже не является текущим selector/CLI.** После
+`make test-env-create TEST_RUN_ID=<id>` использовался
+`TEST_RUN_ID=<id> make test-module MODULE=<Name>`. Имя принималось только из
 машинного JSON-блока `design/19_MODULE_MAP.md`. Selector собирает центральные
 Feature/Unit/Integration каталоги, `modules/<service>/<Name>/tests` и явные
 cross-cutting ownership paths, затем проверяет каждый файл против фактических
@@ -182,7 +279,11 @@ manifest, discovery XML, JUnit и stdout/stderr сохраняются толь�
 Разбиение pure/transaction/DDL/concurrency уровней и бюджеты на фиксированном
 CI runner остаются входом P7.
 
-### P4.3 — registry-wide discovery и паспорта
+### История Foundation P4.3 — registry-wide discovery и паспорта
+
+Описание ниже относится к старому registry/root selector. Его `INCLUDE_CONSUMERS`,
+discovery artifacts и fallback `make test` не поддерживаются автоматически новым runner.
+Текущие consumer selection и команды определены в начале документа.
 
 Selector обходит имена только через `ModuleRegistryReader`. Для каждого из 21
 модулей он собирает один manifest из центральных `Feature/Unit/Integration`,
@@ -206,26 +307,28 @@ relationships остаются явным limitation с fallback на полны
 данные, порты, registry-зависимости, инварианты, entrypoints и точную
 команду тестов; names/paths/edges в нём сверяет Arch gate.
 
-## 5. CI и будущие gates
+## 5. Текущий CI и исторические предложения Foundation
 
 > **Impact-scoped blocking CI:** `.github/workflows/tests.yml` начинается с job `impact`
 > (`php tools/bin/impact <base> --github-output`: изменённые пути → сервисы; `packages/`, `tools/`, `docker/`, `.github/`,
-> `architecture/`, `contracts/_shared` и любой неизвестный путь → все 15; docs/plans → ничего; ошибка git/ref → exit 2,
+> `architecture/`, `contracts/_shared` и любой неизвестный путь → все текущие services (13 на 2026-10-30);
+> docs/plans/audits → ничего в impact; ошибка git/ref → exit 2,
 > job красный). По выбранным сервисам — blocking `isolation` и `service-suites` (`tools/tests/service-suites.sh`: boot +
 > component + каждый модуль × unit/application/integration; `no-tests`/`skeleton` видны отдельно и никогда не считаются
 > passed); всегда — `workspace`, `contracts` (+ `contracts compat` против N−1 из базы diff), `quality` (deptrac-ratchet
 > `tools/deptrac/baseline.yaml`, правила `tools/tests/static-arch/`, pint всего кода по корневому `pint.json` — после
-> разового массового форматирования, решение владельца 2026-10-09), `db-clean-install`,
-> `ci-negatives` (`tools/tests/ci-negatives.sh`: каждая намеренная поломка краснит свой gate). Никакого
-> `continue-on-error` в обязательных шагах. Абзац ниже — исторический (до гибридного плана).
+> разового массового форматирования, решение владельца 2026-10-09), `db-clean-install`, `test-contours`,
+> `ci-negatives`, `composer-audit`, `secret-scan`, `dependency-review`, `target-architecture`.
+> Указанное «всегда» относится к запущенному workflow: его triggers/paths-ignore действуют отдельно.
+> Никакого `continue-on-error` в обязательных шагах; итоговый required check — `ci-gate`.
+> Эта редакция стратегии не меняет состав jobs или правила их принятия.
 
-Сейчас GitHub Actions запускает `php artisan test` как blocking step;
-Deptrac, PHPStan, Pint advisory. P7.1 после owning repairs делает их
-blocking и проверяет **намеренным нарушением**, что каждый ненулевой exit
-краснит workflow. Перед этим P3.3 регистрирует `tests/Architecture`, чинит
-stale D246 carrier и проверяет truthful selector exit; P4 разбирает 37
-PHPStan ошибок ownership. P7 измеряет coverage, mutation и длительность на
-фиксированной ревизии/runner, затем принимает бюджет. Никакие старые
+**Историческое предложение Foundation:** root `php artisan test` был blocking,
+а Deptrac/PHPStan/Pint — advisory; P7.1 должен был сделать их blocking и
+проверить **намеренным нарушением**, что nonzero краснит workflow. Это описание
+прежней очереди, а не разрешение ослабить сегодняшний CI. Исторические P3.3/P4
+касались регистрации `tests/Architecture`, stale D246 и 37 PHPStan ownership
+ошибок; P7 — coverage, mutation и длительности на фиксированном runner. Никакие старые
 «~10 c / ~1 мин / ~3 мин» или проценты из прежнего GitLab YAML не являются
 текущими обещаниями.
 
