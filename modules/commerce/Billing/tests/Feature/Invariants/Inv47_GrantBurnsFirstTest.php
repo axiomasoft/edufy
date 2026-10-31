@@ -7,6 +7,8 @@ use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\GrantExpiryOverburnDetector;
 use Billing\Tests\Support\SchoolRef;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -59,20 +61,29 @@ describe('BillingInvariants inv 47', function (): void {
     });
 
     it('does not burn purchased credits when rollover is none', function (): void {
-        $school = SchoolRef::create();
-        $account = grantsSchoolAccount(school: $school, balance: '0.0000');
-        grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
-        grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
+        $frozen = CarbonImmutable::parse('2026-10-31 11:25:17', 'UTC');
+        CarbonImmutable::setTestNow($frozen);
+        Carbon::setTestNow($frozen);
 
-        app(ResetGrants::class)->execute(periodKey: '2026-09');
+        try {
+            $school = SchoolRef::create();
+            $account = grantsSchoolAccount(school: $school, balance: '0.0000');
+            grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
+            grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
 
-        $expiry = CreditEntry::query()
-            ->where('account_id', $account->id)
-            ->where('entry_type', CreditEntryType::Expiry->value)
-            ->first();
+            app(ResetGrants::class)->execute(periodKey: '2026-09');
 
-        expect($expiry)->not->toBeNull()
-            ->and((string) $expiry->delta)->toBe('-300.0000')
-            ->and(CreditEntry::query()->where('account_id', $account->id)->where('entry_type', CreditEntryType::Purchase->value)->exists())->toBeTrue();
+            $expiry = CreditEntry::query()
+                ->where('account_id', $account->id)
+                ->where('entry_type', CreditEntryType::Expiry->value)
+                ->first();
+
+            expect($expiry)->not->toBeNull()
+                ->and((string) $expiry->delta)->toBe('-300.0000')
+                ->and(CreditEntry::query()->where('account_id', $account->id)->where('entry_type', CreditEntryType::Purchase->value)->exists())->toBeTrue();
+        } finally {
+            CarbonImmutable::setTestNow();
+            Carbon::setTestNow();
+        }
     });
 });

@@ -53,7 +53,7 @@ final readonly class ResetGrants
             }
 
             $periodKey ??= now()->format('Y-m');
-            $periodStart = CarbonImmutable::createFromFormat('Y-m', $periodKey);
+            $periodStart = CarbonImmutable::createFromFormat('!Y-m', $periodKey);
             if ($periodStart === null) {
                 throw new \LogicException('Invalid grant period key.');
             }

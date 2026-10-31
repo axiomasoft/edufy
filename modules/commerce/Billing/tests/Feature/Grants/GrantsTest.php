@@ -18,6 +18,8 @@ use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Billing\Tests\Support\AgentCatalog;
 use Billing\Tests\Support\SchoolRef;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -44,26 +46,84 @@ afterEach(function (): void {
 
 describe('BillingGrants reset job', function (): void {
     it('reproduces canon variant B: grant 1000, consumed 700, balance 340 expires exactly 300', function (): void {
-        $school = SchoolRef::create();
-        $account = grantsSchoolAccount(school: $school, balance: '0.0000');
-        grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
-        grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
+        $frozen = CarbonImmutable::parse('2026-10-31 11:25:17', 'UTC');
+        CarbonImmutable::setTestNow($frozen);
+        Carbon::setTestNow($frozen);
 
-        app(ResetGrants::class)->execute(periodKey: '2026-09');
+        try {
+            $school = SchoolRef::create();
+            $account = grantsSchoolAccount(school: $school, balance: '0.0000');
+            grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
+            grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
 
-        $expiry = CreditEntry::query()
-            ->where('account_id', $account->id)
-            ->where('entry_type', CreditEntryType::Expiry->value)
-            ->first();
+            app(ResetGrants::class)->execute(periodKey: '2026-09');
 
-        expect($expiry)->not->toBeNull()
-            ->and((string) $expiry->delta)->toBe('-300.0000')
-            ->and(CreditEntry::query()
+            $expiry = CreditEntry::query()
+                ->where('account_id', $account->id)
+                ->where('entry_type', CreditEntryType::Expiry->value)
+                ->first();
+
+            expect($expiry)->not->toBeNull()
+                ->and((string) $expiry->delta)->toBe('-300.0000')
+                ->and(CreditEntry::query()
+                    ->where('account_id', $account->id)
+                    ->where('entry_type', CreditEntryType::PlanGrant->value)
+                    ->where('period_key', '2026-09')
+                    ->count())->toBe(1);
+        } finally {
+            CarbonImmutable::setTestNow();
+            Carbon::setTestNow();
+        }
+    });
+
+    it('expires the immediately preceding calendar grant independently of the execution day', function (
+        string $clock,
+        ?string $periodKey,
+        string $previousPeriodKey,
+        string $requestedPeriodKey,
+    ): void {
+        $frozen = CarbonImmutable::parse($clock, 'UTC');
+        CarbonImmutable::setTestNow($frozen);
+        Carbon::setTestNow($frozen);
+
+        try {
+            $school = SchoolRef::create();
+            $account = grantsSchoolAccount(school: $school, balance: '0.0000');
+            grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
+            grantsSeedCanonVariantB(account: $account, periodKey: $previousPeriodKey);
+
+            app(ResetGrants::class)->execute(periodKey: $periodKey);
+
+            $expiry = CreditEntry::query()
+                ->where('account_id', $account->id)
+                ->where('entry_type', CreditEntryType::Expiry->value)
+                ->sole();
+            $grant = CreditEntry::query()
                 ->where('account_id', $account->id)
                 ->where('entry_type', CreditEntryType::PlanGrant->value)
-                ->where('period_key', '2026-09')
-                ->count())->toBe(1);
-    });
+                ->where('period_key', $requestedPeriodKey)
+                ->sole();
+
+            expect($expiry->period_key)->toBe($previousPeriodKey)
+                ->and((string) $expiry->delta)->toBe('-300.0000')
+                ->and((string) $expiry->balance_after)->toBe('40.0000')
+                ->and((string) $grant->delta)->toBe('1000.0000')
+                ->and((string) $grant->balance_after)->toBe('1040.0000')
+                ->and((string) $account->fresh()->balance)->toBe('1040.0000');
+        } finally {
+            CarbonImmutable::setTestNow();
+            Carbon::setTestNow();
+        }
+    })->with([
+        'explicit September on October 31' => ['2026-10-31 11:25:17', '2026-09', '2026-08', '2026-09'],
+        'default October on October 31' => ['2026-10-31 11:25:17', null, '2026-09', '2026-10'],
+        'non-leap February parse' => ['2026-03-29 11:25:17', '2026-02', '2026-01', '2026-02'],
+        'leap February parse' => ['2028-03-30 11:25:17', '2028-02', '2028-01', '2028-02'],
+        'default March after non-leap February' => ['2026-03-31 11:25:17', null, '2026-02', '2026-03'],
+        'default March after leap February' => ['2028-03-31 11:25:17', null, '2028-02', '2028-03'],
+        'January year boundary' => ['2026-01-31 11:25:17', '2026-01', '2025-12', '2026-01'],
+        'scheduled first day' => ['2026-10-01 00:05:00', null, '2026-09', '2026-10'],
+    ]);
 
     it('rejects a duplicate reset run via the plan_grant partial unique index', function (): void {
         $school = SchoolRef::create();
@@ -219,20 +279,29 @@ describe('BillingGrants EntitlementPort', function (): void {
 
 describe('BillingGrants events', function (): void {
     it('publishes grant applied and expired events through the outbox', function (): void {
-        $school = SchoolRef::create();
-        $account = grantsSchoolAccount(school: $school, balance: '0.0000');
-        grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
-        grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
+        $frozen = CarbonImmutable::parse('2026-10-31 11:25:17', 'UTC');
+        CarbonImmutable::setTestNow($frozen);
+        Carbon::setTestNow($frozen);
 
-        app(ResetGrants::class)->execute(periodKey: '2026-09');
+        try {
+            $school = SchoolRef::create();
+            $account = grantsSchoolAccount(school: $school, balance: '0.0000');
+            grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
+            grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
 
-        $outbox = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => DB::table('carrier_outbox')
-            ->whereIn('name', ['billing.grant.expired', 'billing.grant.applied'])
-            ->pluck('name')
-            ->all());
+            app(ResetGrants::class)->execute(periodKey: '2026-09');
 
-        expect($outbox)->toContain('billing.grant.expired')
-            ->and($outbox)->toContain('billing.grant.applied');
+            $outbox = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => DB::table('carrier_outbox')
+                ->whereIn('name', ['billing.grant.expired', 'billing.grant.applied'])
+                ->pluck('name')
+                ->all());
+
+            expect($outbox)->toContain('billing.grant.expired')
+                ->and($outbox)->toContain('billing.grant.applied');
+        } finally {
+            CarbonImmutable::setTestNow();
+            Carbon::setTestNow();
+        }
     });
 });
 
@@ -263,19 +332,28 @@ describe('BillingGrants architecture', function (): void {
 });
 
 it('keeps reserved prior grant funded while monthly reset expires only available funds', function (): void {
-    $school = SchoolRef::create();
-    $account = grantsSchoolAccount(school: $school, balance: '0.0000');
-    grantsAiCreditsEntitlement(account: $account, value: '100.0000');
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
-        app(CreditLedger::class)->grant($account->id, '100.0000', '2026-08');
-        app(ReserveCredits::class)->reserve('ai', (string) Str::uuid7(), str_repeat('a', 64), $account->id, 900000, 'ai.run', 300);
-    });
-    app(ResetGrants::class)->execute(periodKey: '2026-09');
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
-        expect($account->fresh()->balance)->toBe('190.0000')
-            ->and(CreditEntry::query()->where('account_id', $account->id)->where('entry_type', 'expiry')->sole()->delta)->toBe('-10.0000');
-        $id = Reservation::query()->where('account_ref', $account->id)->sole()->id;
-        app(SettleReservation::class)->capture('ai', $id, 900000);
-        expect($account->fresh()->balance)->toBe('100.0000');
-    });
+    $frozen = CarbonImmutable::parse('2026-10-31 11:25:17', 'UTC');
+    CarbonImmutable::setTestNow($frozen);
+    Carbon::setTestNow($frozen);
+
+    try {
+        $school = SchoolRef::create();
+        $account = grantsSchoolAccount(school: $school, balance: '0.0000');
+        grantsAiCreditsEntitlement(account: $account, value: '100.0000');
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
+            app(CreditLedger::class)->grant($account->id, '100.0000', '2026-08');
+            app(ReserveCredits::class)->reserve('ai', (string) Str::uuid7(), str_repeat('a', 64), $account->id, 900000, 'ai.run', 300);
+        });
+        app(ResetGrants::class)->execute(periodKey: '2026-09');
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
+            expect($account->fresh()->balance)->toBe('190.0000')
+                ->and(CreditEntry::query()->where('account_id', $account->id)->where('entry_type', 'expiry')->sole()->delta)->toBe('-10.0000');
+            $id = Reservation::query()->where('account_ref', $account->id)->sole()->id;
+            app(SettleReservation::class)->capture('ai', $id, 900000);
+            expect($account->fresh()->balance)->toBe('100.0000');
+        });
+    } finally {
+        CarbonImmutable::setTestNow();
+        Carbon::setTestNow();
+    }
 });
