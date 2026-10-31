@@ -203,7 +203,7 @@ plans/ACTIVE.md, проверь фактические изменения и evi
 | Этап | Статус | Текущий пакет / следующий шаг | Результат или handoff |
 |---|---|---|---|
 | 1. Оптимизация | Завершён, включая дополнение (2026-10-30) | O0/O1/O2 + V3 reproducible benchmark, реальный cross-owner comparator и строгий parent sync; scoped checks/review PASS. Можно переходить к этапу 2 по отдельному поручению; F1 остановлен | [Результат](audits/2026-10-30-validation-performance/implementation-results.md), [дополнение](audits/2026-10-30-validation-performance/followup-results.md), [review дополнения](audits/2026-10-30-validation-performance/followup-review.md) |
-| 2. TARGET-ARCH closure | Не начат; orchestration prompt подготовлен | Запустить C0–C3 через native Planner + orch по отдельному поручению | [Промпт](plans/2026.10.19-№1-TARGET-ARCH/CLOSURE-ORCHESTRATION-PROMPT.md) |
+| 2. TARGET-ARCH closure | Возобновлён 2026-10-31 только C0–C3 | P8.1/C0 через native Planner + orch; дальнейшие items требуют уточнения по C0 | [Промпт](plans/2026.10.19-№1-TARGET-ARCH/CLOSURE-ORCHESTRATION-PROMPT.md) |
 | 3. Новый текстовый сценарий | Не начат | После closure | — |
 | 4. Пилот | Не начат | После N2.3 | — |
 | 5. Следующие возможности | Не начат | После пилота, по одному набору | — |
