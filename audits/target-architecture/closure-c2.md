@@ -12,7 +12,7 @@ record does not qualify the candidate for merge, deployment or stage 3.
 |---|---|---|
 | Full gate `g1708562844022` | Exit 0; all 13 service isolation validations completed; DB clean install 78 passed, 0 failed | [`full-gate/exit.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/full-gate/exit.txt), [`full-gate/stdout.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/full-gate/stdout.txt), [`isolation-verification/exit.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/isolation-verification/exit.txt), [`db.log`](../../storage/hybrid/gate/g1708562844022/db.log) |
 | Structural V1, V2, V3, V4, V11, V12 | Each exited 0 | [`raw` check records](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/) (each check's `exit.txt` and `stdout.txt`) |
-| Release acceptance | 46 scenarios ran: 45 PASS, one RED; process exit 1 | [`release/exit.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/release/exit.txt), [`release/stdout.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/release/stdout.txt) |
+| Release acceptance | 46 scenarios attempted: 45 PASS, one RED (no tests selected); process exit 1 | [`release/exit.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/release/exit.txt), [`release/stdout.txt`](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/release/stdout.txt) |
 | Release case 22, `one ai_confirmed mark` | `no-tests`, zero selected/passed, exit 3; the requested AiCore file is explicitly `pending:ai.owner-runtime-acceptance` | [`case-22/receipt.json`](../../storage/hybrid/c2/c2_20261031140855_fourth/release/case-22/receipt.json), [`inventory.capture.json`](../../storage/hybrid/c2/c2_20261031140855_fourth/release/inventory.capture.json) |
 
 The release receipt identifies candidate
