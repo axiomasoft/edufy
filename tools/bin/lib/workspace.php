@@ -863,13 +863,13 @@ function freeDiskGiB(string $path): float
 }
 
 /**
- * Minimum free space before disk-heavy work (image builds, Composer installs, test runs): EDUFY_MIN_FREE_GB, default 15.
+ * Minimum free space before disk-heavy work (image builds, Composer installs, test runs): EDUFY_MIN_FREE_GB, default 5.
  */
 function minFreeGiB(): int
 {
     $env = getenv('EDUFY_MIN_FREE_GB');
     if ($env === false || $env === '') {
-        return 15;
+        return 5;
     }
     if (preg_match('/^[0-9]+$/D', $env) !== 1) {
         fail("EDUFY_MIN_FREE_GB must be a non-negative integer, got '{$env}'", 64);
