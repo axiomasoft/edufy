@@ -1,7 +1,8 @@
 # Shared heavy-run lock for canonical tools and local helpers (Bash, Linux).
 # FD200 survives child tools; EDUFY_HEAVY_LOCK_OWNER is diagnostic, never authority.
 heavy_lock() {
-  local lock=${EDUFY_HEAVY_LOCK:-} common current target rc
+  local lock=${EDUFY_HEAVY_LOCK:-} common current target rc limit=${EDUFY_HEAVY_LOCK_TIMEOUT:-60}
+  [[ "$limit" =~ ^[0-9]+$ ]] || { echo 'heavy-lock: timeout must be nonnegative integer seconds' >&2; return 64; }
   if [ -z "$lock" ]; then
     common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
     lock="$common/edufy-heavy.lock"
@@ -20,7 +21,7 @@ heavy_lock() {
   flock -n 200 || rc=$?
   if [ "$rc" = 1 ]; then
     echo "heavy-lock: busy ($lock), waiting" >&2
-    flock 200 || return 1
+    flock -w "$limit" 200 || { echo "heavy-lock: wait expired after ${limit}s; no run admitted" >&2; return 75; }
   elif [ "$rc" != 0 ]; then
     echo "heavy-lock: acquisition failed ($lock, rc=$rc)" >&2
     return 1

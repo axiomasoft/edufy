@@ -45,7 +45,7 @@ foreach (['lstat', 'is_link', 'is_file', 'is_dir', 'scandir', 'file_get_contents
 }
 $observer .= "\n".'function hash_update_file($hash, $path) { observe("hash_update_file", $path); return \\hash_update_file($hash, $path); }';
 file_put_contents(dirname($functions).'/fingerprint-guard.php', $observer."\n".$body);
-foreach (['tools/bin/gate', 'tools/bin/lib/heavy-run.sh', 'tools/bin/lib/vendor-sync.php', 'docker/compose.tools.yaml'] as $file) {
+foreach (['tools/bin/gate', 'tools/bin/lib/heavy-run.sh', 'tools/bin/lib/vendor-sync.php', 'tools/bin/lib/timing.php', 'docker/compose.tools.yaml'] as $file) {
     $put($file, file_get_contents($root.'/'.$file));
 }
 $put('architecture/manifests/modules.json', '{}');

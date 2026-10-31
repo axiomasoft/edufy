@@ -1,0 +1,15 @@
+[
+  {
+    "service": "commerce",
+    "module": "Marketplace",
+    "suite": "integration",
+    "filter": "MarketplaceSchemaTest.*uses.the.commerce.LOGIN.and.enforces.real.K1"
+  },
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "application",
+    "filter": "BillingSchemaTest.*keeps.AI.task.data.outside"
+  }
+]
+

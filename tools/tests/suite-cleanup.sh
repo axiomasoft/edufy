@@ -10,6 +10,8 @@ mkdir -p "$TMP/repo/tools/bin/lib" "$TMP/repo/tools/tests" "$TMP/repo/apps/schoo
   "$TMP/repo/modules/school/Journal" "$TMP/mock"
 cp "$ROOT/tools/bin/suite" "$TMP/repo/tools/bin/suite"
 cp "$ROOT/tools/bin/lib/heavy-run.sh" "$TMP/repo/tools/bin/lib/heavy-run.sh"
+cp "$ROOT/tools/bin/lib/timing."{php,sh} "$TMP/repo/tools/bin/lib/"
+printf '<?php exit(0);\n' > "$TMP/repo/tools/bin/lib/suite-preflight.php"
 printf '%s\n' '{"modules":["Journal"]}' > "$TMP/repo/apps/school/service.json"
 # A fresh fixture forces the Composer path without touching real vendor snapshots.
 cat > "$TMP/repo/tools/bin/lib/vendor-sync.php" <<'PHP'
@@ -108,7 +110,7 @@ run_case 'test failure' 1 4 application MOCK_RUN_EXIT=1
 run_case 'no-tests status preserved' 3 4 application MOCK_RUN_EXIT=3
 run_case 'environment refusal preserved' 2 4 application MOCK_RUN_EXIT=2
 run_case 'cleanup failure preserves test failure' 19 4 application MOCK_RUN_EXIT=19 MOCK_DOWN_EXIT=20
-run_case 'cleanup failure preserves success' 0 4 application MOCK_DOWN_EXIT=20
+run_case 'cleanup failure fails closed after successful tests' 20 4 application MOCK_DOWN_EXIT=20
 run_case HUP 129 4 application MOCK_SIGNAL=HUP
 run_case INT 130 4 application MOCK_SIGNAL=INT
 run_case TERM 143 4 application MOCK_SIGNAL=TERM
@@ -132,13 +134,13 @@ run_case 'unit failure preserved' 1 3 unit MOCK_RUN_EXIT=1
 run_case 'unit no-tests preserved' 3 3 unit MOCK_RUN_EXIT=3
 run_case 'unit environment refusal preserved' 2 3 unit MOCK_RUN_EXIT=2
 run_case 'unit cleanup failure preserves test failure' 19 3 unit MOCK_RUN_EXIT=19 MOCK_DOWN_EXIT=20
-run_case 'unit cleanup failure preserves success' 0 3 unit MOCK_DOWN_EXIT=20
+run_case 'unit cleanup failure fails closed after successful tests' 20 3 unit MOCK_DOWN_EXIT=20
 run_case 'unit HUP' 129 3 unit MOCK_SIGNAL=HUP
 run_case 'unit INT' 130 3 unit MOCK_SIGNAL=INT
 run_case 'unit TERM' 143 3 unit MOCK_SIGNAL=TERM
 run_case 'DB contours still prepare and check owner vendors' 0 5 application MOCK_OWNERS=identity
-diff -u <(printf '%s\n' 'sync school' 'mark school' 'sync school' owners 'sync identity' 'mark identity' 'sync identity' 'check school' 'check identity') "$MOCK_VENDOR_LOG"
-run_case 'missing owner fixture plan refuses before DB' 2 2 application MOCK_OWNERS_EXIT=2
+diff -u <(printf '%s\n' owners 'sync school' 'mark school' 'sync school' 'sync identity' 'mark identity' 'sync identity' 'check school' 'check identity') "$MOCK_VENDOR_LOG"
+run_case 'missing owner fixture plan refuses before DB and install' 2 1 application MOCK_OWNERS_EXIT=2
 for args in 'school Missing unit' 'school Journal missing' 'missing' 'school Journal unit --unknown'; do
   : > "$MOCK_LOG"; : > "$MOCK_VENDOR_LOG"; rc=0
   read -r -a argv <<<"$args"

@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * tools/bin/impact <base> [<head>] [--files=<file>|--files=-] [--ledger-base=<commit-sha>] [--full] [--out=<file>] [--github-output=<file>]
+ * tools/bin/impact <base> [<head>] [--files=<file>|--files=-] [--ledger-base=<commit-sha>] [--full] [--shadow [--scope=task|pr|qualification]] [--out=<file>] [--github-output=<file>]
  *
  * Impact selection of a change (Service_Monorepo_Standard §10). Paths changed between <base> and <head>
  * (git diff --name-only --no-renames, deletions included; default head HEAD) — or the list in --files (one path per
@@ -23,6 +23,8 @@ declare(strict_types=1);
  * Unsupported/unreadable ledger changes stay global. This selection does not replace the canonical ledger gate.
  * --full selects everything (schedule runs, no usable base). Output: JSON summary on stdout (and --out); with
  * --github-output the job outputs services=<json list>, modules=<json list of "service:Module">, full, any, php_files.
+ * --shadow adds advisory reverse dependency selection; existing outputs still drive gate/CI unchanged.
+ * task includes dirty/untracked paths, pr compares immutable commits, qualification selects all.
  * Exit: 0 ok, 2 cannot determine the change, 64 usage.
  */
 
@@ -31,6 +33,18 @@ namespace EdufyTools;
 require __DIR__.'/lib/workspace.php';
 
 [$args, $opts] = parseArgs($argv);
+if (isset($opts['scope']) && (! isset($opts['shadow']) || ! in_array($opts['scope'], ['task', 'pr', 'qualification'], true))
+    || isset($opts['shadow']) && $opts['shadow'] !== true) {
+    fwrite(STDERR, "impact: --scope=task|pr|qualification requires --shadow\n");
+    exit(64);
+}
+if (($opts['scope'] ?? null) === 'pr' && (isset($opts['files']) || $args === [])) {
+    fwrite(STDERR, "impact: PR scope requires a committed base/head comparison, without --files\n");
+    exit(64);
+}
+if (($opts['scope'] ?? null) === 'qualification') {
+    $opts['full'] = true;
+}
 if (count($args) > 2 || (count($args) === 0 && ! isset($opts['files']) && ! isset($opts['full']))) {
     fwrite(STDERR, "Usage: tools/bin/impact <base> [<head>] [--files=<file>|-] [--ledger-base=<commit-sha>] [--full] [--out=<file>] [--github-output=<file>]\n");
     exit(64);
@@ -297,6 +311,10 @@ $summary = [
     'global_paths' => array_slice($globalBy, 0, 50), 'unknown_paths' => $unknown, 'docs_only_paths' => count($docs),
     'php_files' => $phpFiles,
 ];
+if (isset($opts['shadow'])) {
+    require __DIR__.'/lib/impact-shadow.php';
+    $summary['shadow'] = impactShadow($root, $args, $opts, $paths, $services, $comparison);
+}
 $json = encodeJson($summary, 2);
 isset($opts['out']) && file_put_contents((string) $opts['out'], $json);
 if (isset($opts['github-output'])) {

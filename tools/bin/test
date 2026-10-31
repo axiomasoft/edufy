@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+require_once __DIR__.'/lib/timing.php';
 
 const SUITES = ['module' => ['unit', 'application', 'integration'], 'service' => ['boot', 'component'], 'package' => ['pgsql']];
 /** Chassis package suites that need the run-owned database: package => suite => phpunit configuration. */
@@ -172,7 +173,7 @@ function databaseMarker(\PDO $server, string $database): ?string
 }
 
 /** Fresh run database owned by the run login; an existing database is dropped only when it carries this run's marker. */
-function createDatabase(array $db, string $schema, string $service, bool $extensions): void
+function createDatabaseUntimed(array $db, string $schema, string $service, bool $extensions): void
 {
     $server = pdo($db, 'postgres');
     $name = databaseName();
@@ -201,7 +202,7 @@ function createDatabase(array $db, string $schema, string $service, bool $extens
     }
 }
 
-function dropDatabase(array $db): void
+function dropDatabaseUntimed(array $db): void
 {
     $server = pdo($db, 'postgres');
     $name = databaseName();
@@ -216,7 +217,7 @@ function dropDatabase(array $db): void
 }
 
 /** Run storage with marker; the returned handle keeps an exclusive lock (a live run with the same id is refused). */
-function createStorage(string $appDir): array
+function createStorageUntimed(string $appDir): array
 {
     $runs = $appDir.'/storage/framework/testing/runs';
     $root = $runs.'/'.runId();
@@ -252,7 +253,7 @@ function createStorage(string $appDir): array
     return ['root' => $root, 'lock' => $lock];
 }
 
-function removeStorage(array $storage): void
+function removeStorageUntimed(array $storage): void
 {
     $marker = $storage['root'].'/.edufy-test-run';
     if (! is_file($marker) || trim((string) file_get_contents($marker)) !== runId()) {
@@ -273,7 +274,7 @@ function removeTree(string $dir): void
 }
 
 /** @return list<string> repo-relative *Test.php files below $dir (sorted) */
-function testFiles(string $dir, array $excludeTop = []): array
+function testFilesUntimed(string $dir, array $excludeTop = []): array
 {
     $abs = root().'/'.$dir;
     if (! is_dir($abs)) {
@@ -380,7 +381,7 @@ function relativePath(string $from, string $to): string
 }
 
 /** Harness of a module suite inside the run storage: phpunit.xml with the explicit file list, Pest.php, bootstrap.php. */
-function writeModuleHarness(string $harness, string $service, array $files, array $autoloadModules, ?array $providers): void
+function writeModuleHarnessUntimed(string $harness, string $service, array $files, array $autoloadModules, ?array $providers): void
 {
     $root = root();
     $xmlFiles = implode('', array_map(static fn (string $f): string => "      <file>{$root}/{$f}</file>\n", $files));
@@ -489,9 +490,14 @@ function childEnv(array $extra): array
 
 function runProcess(array $command, string $cwd, array $env): int
 {
-    $process = proc_open($command, [1 => STDOUT, 2 => STDERR], $pipes, $cwd, $env);
+    $name = in_array('--list-tests-xml', $command, true) ? 'discovery.child'
+        : (in_array(root().'/tools/bin/db', $command, true) ? 'database.provision-migrate' : 'assertions.child');
 
-    return is_resource($process) ? proc_close($process) : 1;
+    return timingSpan($name, static function () use ($command, $cwd, $env): int {
+        $process = proc_open($command, [1 => STDOUT, 2 => STDERR], $pipes, $cwd, $env);
+
+        return is_resource($process) ? proc_close($process) : 1;
+    }, true);
 }
 
 /** @return array{tests: int, passed: int, failed: int, errors: int, skipped: int, assertions: int, files: array<string, array<string, int>>} */
@@ -527,7 +533,10 @@ function junit(string $file, array $classMap = []): ?array
         return null;
     }
     $sum = ['tests' => 0, 'passed' => 0, 'failed' => 0, 'errors' => 0, 'skipped' => 0, 'assertions' => 0, 'files' => [], 'messages' => []];
+    $testIds = [];
     foreach ($xml->xpath('//testcase') ?: [] as $case) {
+        // Dataset names participate in PHPUnit IDs. Retain a comparator without recording test data.
+        $testIds[] = hash('sha256', (string) ($case['class'] ?? '').'::'.(string) ($case['name'] ?? ''));
         $file = (string) ($case['file'] ?? '');
         $file = str_starts_with($file, root().'/') ? substr($file, strlen(root()) + 1) : $file;
         $file = preg_replace('/::.*$/', '', $file) ?? $file;
@@ -558,6 +567,9 @@ function junit(string $file, array $classMap = []): ?array
         }
     }
 
+    sort($testIds);
+    $sum['test_ids_sha256'] = hash('sha256', json_encode($testIds, JSON_THROW_ON_ERROR));
+
     return $sum;
 }
 
@@ -584,11 +596,17 @@ function classify(?array $result, int $exit): string
 
 function finish(array $summary, array $opts): never
 {
+    if ($GLOBALS['timingFailed'] ?? false) {
+        $summary['status'] = 'failed';
+        $summary['reason'] = 'Cannot persist harness timing events';
+    }
     $exit = match ($summary['status']) {
         'passed', 'skeleton' => 0,
         'no-tests' => 3,
         default => 1,
     };
+    $GLOBALS['timingExit'] = $exit;
+    $GLOBALS['timingReason'] = $summary['status'];
     $summary['exit'] = $exit;
     $line = sprintf('test %s %s --suite %s: %s (tests %d, passed %d, failed %d, errors %d, skipped %d, deferred %d) exit=%d',
         $summary['kind'], $summary['target'], $summary['suite'], $summary['status'], $summary['tests'] ?? 0, $summary['passed'] ?? 0,
@@ -732,7 +750,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
 }
 
 /** Ask the same PHPUnit/Pest command to apply its filter, including methods and data sets, without running tests. */
-function filteredOwnerBoundaryTests(array $manifest, array $command, string $harness, array $env): array
+function filteredOwnerBoundaryTestsUntimed(array $manifest, array $command, string $harness, array $env): array
 {
     if (($manifest['tests'] ?? []) === []) {
         return [];
@@ -790,7 +808,7 @@ function filteredOwnerBoundaryTests(array $manifest, array $command, string $har
 }
 
 /** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
-function ownerBoundaryFixtures(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages): array
+function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages): array
 {
     if ($selected === []) {
         return [];
@@ -800,7 +818,7 @@ function ownerBoundaryFixtures(array $manifest, array $selected, array $db, arra
     }
     $server = pdo($db, 'postgres');
     assertTestOnlyCluster($server);
-    $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')');
+    timingSpan('lock.advisory', static fn () => $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')'));
     try {
         $passwords = [];
         foreach (services() as $sid => $json) {
@@ -904,7 +922,7 @@ function revision(): ?string
  * @param  list<string>  $dirs
  * @return array{sha256: string, files: int, dirs: list<string>}
  */
-function inputDigest(array $dirs): array
+function inputDigestUntimed(array $dirs): array
 {
     $lines = [];
     foreach ($dirs as $dir) {
@@ -930,7 +948,7 @@ function inputDigest(array $dirs): array
  * Run trace (testing-and-agents.md: revision/input digest, actual providers, migrations/schema, role and endpoint,
  * fake adapters, contracts, discovery). The application part is written by ServiceTestCase into the run storage.
  */
-function collectTrace(array $storage, ?array $db, ?string $schema, string $login, array $inputs): array
+function collectTraceUntimed(array $storage, ?array $db, ?string $schema, string $login, array $inputs): array
 {
     $trace = ['window' => ['started' => $GLOBALS['runStarted'] ?? null, 'finished' => microtime(true)], 'revision' => revision(), 'inputs' => inputDigest($inputs), 'storage' => substr($storage['root'], strlen(root()) + 1),
         'fake_drivers' => FAKE_DRIVERS, 'contracts' => 'none: explicit fake drivers in this module contour'];
@@ -1005,7 +1023,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
         if ($db !== null) {
             $server = pdo($db, 'postgres');
             assertTestOnlyCluster($server);
-            $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')');
+            timingSpan('lock.advisory', static fn () => $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')'));
             createDatabase($db, $schema, $service, false);
             $dbCreated = true;
             $passwords = [];
@@ -1113,7 +1131,7 @@ function packageCommand(string $package, string $suite, array $opts): never
 }
 
 /** Preflight only apps actually about to boot, before discovery, migration or a test child. */
-function prepareTestVendor(string $service): void
+function prepareTestVendorUntimed(string $service): void
 {
     require_once __DIR__.'/lib/test-vendor.php';
     try {
@@ -1123,21 +1141,105 @@ function prepareTestVendor(string $service): void
     }
 }
 
+function createDatabase(array $db, string $schema, string $service, bool $extensions): void
+{
+    timingSpan('database.create', static function () use ($db, $schema, $service, $extensions): void {
+        createDatabaseUntimed($db, $schema, $service, $extensions);
+    });
+}
+
+function dropDatabase(array $db): void
+{
+    timingSpan('cleanup.database', static function () use ($db): void {
+        dropDatabaseUntimed($db);
+    });
+}
+
+function removeStorage(array $storage): void
+{
+    timingSpan('cleanup.storage', static function () use ($storage): void {
+        removeStorageUntimed($storage);
+    });
+}
+
+function writeModuleHarness(string $harness, string $service, array $files, array $autoloadModules, ?array $providers): void
+{
+    timingSpan('discovery.harness', static function () use ($harness, $service, $files, $autoloadModules, $providers): void {
+        writeModuleHarnessUntimed($harness, $service, $files, $autoloadModules, $providers);
+    });
+}
+
+function testFiles(string $dir, array $excludeTop = []): array
+{
+    return timingSpan('discovery.files', static function () use ($dir, $excludeTop): array {
+        return testFilesUntimed($dir, $excludeTop);
+    });
+}
+
+function ownerBoundaryFixtures(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages): array
+{
+    return timingSpan('fixtures.setup', static function () use ($manifest, $selected, $db, $storage, $service, &$ownerStorages): array {
+        return ownerBoundaryFixturesUntimed($manifest, $selected, $db, $storage, $service, $ownerStorages);
+    });
+}
+
+function inputDigest(array $dirs): array
+{
+    return timingSpan('trace.hash', static function () use ($dirs): array {
+        return inputDigestUntimed($dirs);
+    });
+}
+
+function collectTrace(array $storage, ?array $db, ?string $schema, string $login, array $inputs): array
+{
+    return timingSpan('trace', static function () use ($storage, $db, $schema, $login, $inputs): array {
+        return collectTraceUntimed($storage, $db, $schema, $login, $inputs);
+    });
+}
+
+function prepareTestVendor(string $service): void
+{
+    timingSpan('vendor.preflight', static function () use ($service): void {
+        prepareTestVendorUntimed($service);
+    });
+}
+
+function createStorage(string $appDir): array
+{
+    return timingSpan('storage.create', static function () use ($appDir): array {
+        return createStorageUntimed($appDir);
+    });
+}
+
+function filteredOwnerBoundaryTests(array $manifest, array $command, string $harness, array $env): array
+{
+    return timingSpan('discovery.framework', static function () use ($manifest, $command, $harness, $env): array {
+        return filteredOwnerBoundaryTestsUntimed($manifest, $command, $harness, $env);
+    });
+}
+
 // Standalone tools/tests selftests can load the real selection code without dispatching the CLI.
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
     return;
 }
 
+timingRunner();
 $runStarted = microtime(true);
 [$args, $opts] = args($argv);
 $command = $args[0] ?? usage();
 if (! isset(SUITES[$command]) && $command !== 'ledger' && preg_match('/^[a-z][a-z0-9-]*$/', $command) === 1 && is_dir(dirname(__DIR__, 2)."/apps/{$command}")) {
     require __DIR__.'/lib/test-local.php';
-    exit(localServiceTests(dirname(__DIR__, 2), $command, $args[1] ?? (is_string($opts['filter'] ?? null) ? $opts['filter'] : null)));
+    $code = localServiceTests(dirname(__DIR__, 2), $command, $args[1] ?? (is_string($opts['filter'] ?? null) ? $opts['filter'] : null));
+    $GLOBALS['timingExit'] = $code;
+    $GLOBALS['timingReason'] = 'local-service-exit';
+    exit($code);
 }
 if ($command === 'ledger') {
     require __DIR__.'/lib/test-ledger.php';
-    exit(ledgerCheck($opts));
+    $code = ledgerCheck($opts);
+    $GLOBALS['timingExit'] = $code;
+    $GLOBALS['timingReason'] = 'ledger-exit';
+    exit($code);
 }
 if (! isset(SUITES[$command]) || count($args) !== 2 || ! isset($opts['suite']) || ! in_array($opts['suite'], SUITES[$command], true)) {
     usage();
@@ -1157,5 +1259,7 @@ try {
     }
     serviceCommand($args[1], $opts['suite'], $opts);
 } catch (TestRefusal $refusal) {
+    $GLOBALS['timingExit'] = 2;
+    $GLOBALS['timingReason'] = 'environment-refusal';
     fail($refusal->getMessage(), 2);
 }

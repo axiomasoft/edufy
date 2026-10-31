@@ -9,10 +9,26 @@ usage() {
     'Usage:' \
     '  tools/bin/suite <service>' \
     '  tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]' \
+    '  tools/bin/suite --batch <json-file>  (1..16 sequential module tuples)' \
     '  tools/bin/suite --help'
 }
 invalid() { echo "suite: $*" >&2; usage >&2; exit 64; }
 if [ "$#" -eq 1 ] && [ "$1" = --help ]; then usage; exit 0; fi
+batch=0
+batch_result=
+if [ "${1:-}" = --batch ]; then
+  [ "$#" = 2 ] || invalid '--batch requires one JSON file'
+  batch_plan=$(php tools/bin/lib/suite-batch.php validate "$2") || exit 64
+  mapfile -t tuples <<<"$batch_plan"
+  prepare_services=()
+  with_database=0
+  for tuple in "${tuples[@]}"; do
+    read -r service module suite encoded_filter <<<"$tuple"
+    [[ " ${prepare_services[*]} " = *" $service "* ]] || prepare_services+=("$service")
+    [ "$suite" = unit ] || with_database=1
+  done
+  batch=1
+else
 case "$#" in 1|3|4) ;; *) invalid 'expected a service, or a service, module and suite' ;; esac
 service=$1
 [[ "$service" =~ ^[a-z][a-z0-9_-]*$ ]] && [ -f "apps/$service/service.json" ] \
@@ -31,21 +47,36 @@ if [ "$#" -gt 1 ]; then
   fi
 fi
 
-source "$ROOT/tools/bin/lib/heavy-run.sh"
-heavy_lock || exit 1
-
 with_database=1
 if [ "$#" -gt 1 ] && [ "$suite" = unit ]; then with_database=0; fi
+prepare_services=("$service")
+fi
 db_profile=()
 [ "$with_database" = 0 ] || db_profile=(--profile db)
 RUN="s$(date +%H%M%S)$$"
 export TEST_RUN_ID="$RUN"
 export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
+mkdir -p storage/hybrid/suite
+export EDUFY_TIMING_FILE=${EDUFY_TIMING_FILE:-storage/hybrid/suite/$RUN.timing.jsonl}
+source "$ROOT/tools/bin/lib/timing.sh"
+EDUFY_TIMING_PARENT=$(timing_start suite)
+export EDUFY_TIMING_PARENT
+suite_span=$EDUFY_TIMING_PARENT
 DC=(docker compose -f docker/compose.tools.yaml -p "edufy-suite-$RUN")
+admitted=0
 cleanup() {
-  local rc=$?
+  local rc=$? clean_rc=0
   trap - EXIT
-  "${DC[@]}" "${db_profile[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+  if [ "$admitted" = 1 ]; then
+    timed cleanup.compose "${DC[@]}" "${db_profile[@]}" down -v --remove-orphans >/dev/null 2>&1 || clean_rc=$?
+  fi
+  [ "$clean_rc" = 0 ] || { echo 'suite: project cleanup failed' >&2; [ "$rc" != 0 ] || rc=$clean_rc; }
+  if [ -n "$batch_result" ]; then
+    php tools/bin/lib/suite-batch.php finish "$batch_result" "$rc" || rc=$?
+  fi
+  local reason=completed
+  case "$rc" in 0) ;; 124) reason=timeout ;; 129|130|143) reason=signal ;; 75) reason=lock-timeout ;; *) reason=nonzero-exit ;; esac
+  timing_end "$suite_span" "$rc" "$reason"
   exit "$rc"
 }
 trap cleanup EXIT
@@ -53,50 +84,92 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+source "$ROOT/tools/bin/lib/heavy-run.sh"
+lock_span=$(timing_start lock.heavy)
+lock_rc=0
+heavy_lock || lock_rc=$?
+timing_end "$lock_span" "$lock_rc"
+[ "$lock_rc" = 0 ] || exit "$lock_rc"
+admitted=1
+if [ "$batch" = 1 ]; then
+  mkdir -p "storage/hybrid/suite/$RUN"
+  batch_result="storage/hybrid/suite/$RUN/batch.json"
+  printf '%s\n' "$batch_plan" > "storage/hybrid/suite/$RUN/plan.txt"
+  php tools/bin/lib/suite-batch.php init "$batch_result" "storage/hybrid/suite/$RUN/plan.txt" "$RUN"
+fi
+for prepare_service in "${prepare_services[@]}"; do
+  timed preflight php tools/bin/lib/suite-preflight.php "$prepare_service" "$with_database"
+done
+
 # Sync existing mirrors; only the explicit install-needed status (2) authorizes installation.
 install_app() {
   local rc=0
-  php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || rc=$?
+  timed vendor.sync php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" --strict || rc=$?
   case "$rc" in
-    0) echo "install_app $1: vendor synced (rsync)"; return 0 ;;
+    0) echo "install_app $1: vendor synced (fresh PHP verification)"; return 0 ;;
     1) return 1 ;;
     2) ;;
     *) echo "install_app $1: unexpected vendor-sync exit $rc" >&2; return "$rc" ;;
   esac
   rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft"
-  "${DC[@]}" run --rm --no-deps -T --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress
+  timed vendor.install "${DC[@]}" run --rm --no-deps -T --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress
   php tools/bin/lib/vendor-sync.php mark "$1"
   # Composer mirror modes may differ from the worktree; normalize before the unchanged checksum check.
-  php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" \
+  php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" --strict \
     || { rc=$?; echo "install_app $1: post-install vendor-sync failed (exit $rc)" >&2; return "$rc"; }
 }
 
 # Tests must run against the current packages/* and modules/*: a drifted vendor copy is a hard stop, never a silent pass.
-check_app() { php tools/bin/lib/vendor-sync.php check "$1" || { echo "vendor-check $1: vendor/edufy differs from path sources" >&2; exit 1; }; }
+check_app() { timed vendor.check php tools/bin/lib/vendor-sync.php check "$1" || { echo "vendor-check $1: vendor/edufy differs from path sources" >&2; exit 1; }; }
 
 # Concurrent suites share apps/<svc>/vendor (own app and owner-fixture apps): installs are serialized by one lock.
 mkdir -p storage/hybrid
 exec 9>storage/hybrid/.suite-install.lock
-flock 9
-install_app "$service"
-owner_apps=()
+timed lock.vendor flock -w "${EDUFY_HEAVY_LOCK_TIMEOUT:-60}" 9
+prepare_apps=("${prepare_services[@]}")
 if [ "$with_database" = 1 ]; then
-  owners=$(php tools/tests/owner-fixture-apps.php "$service")
-  read -r -a owner_apps <<<"$owners"
+  for prepare_service in "${prepare_services[@]}"; do
+    owners=$(php tools/tests/owner-fixture-apps.php "$prepare_service")
+    read -r -a owner_apps <<<"$owners"
+    for owner in "${owner_apps[@]}"; do
+      [[ " ${prepare_apps[*]} " = *" $owner "* ]] || prepare_apps+=("$owner")
+    done
+  done
 fi
-for owner in "${owner_apps[@]}"; do install_app "$owner"; done
-check_app "$service"
-for owner in "${owner_apps[@]}"; do check_app "$owner"; done
+for prepare_app in "${prepare_apps[@]}"; do install_app "$prepare_app"; done
+for prepare_app in "${prepare_apps[@]}"; do check_app "$prepare_app"; done
 flock -u 9
 mkdir -p storage/hybrid/suite
-[ "$with_database" = 0 ] || "${DC[@]}" --profile db up -d --wait pgsql
-if [ "$#" -eq 1 ]; then
-  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
+[ "$with_database" = 0 ] || timed readiness.pg "${DC[@]}" --profile db up -d --wait pgsql
+if [ "$batch" = 1 ]; then
+  n=0; batch_exit=0
+  for tuple in "${tuples[@]}"; do
+    n=$((n+1)); tuple_rc=0
+    read -r service module suite encoded_filter <<<"$tuple"
+    tuple_id="${RUN}_$n"; result="storage/hybrid/suite/$RUN/tuple-$n.json"
+    filter=()
+    if [ "$encoded_filter" != - ]; then
+      # A sentinel preserves trailing newlines through shell command substitution.
+      decoded=$(php -r 'echo base64_decode(substr($argv[1], 1), true), ".";' "$encoded_filter")
+      filter=("--filter=${decoded%.}")
+    fi
+    if [ "$suite" = unit ]; then
+      timed container.assertions "${DC[@]}" run --rm --no-deps -T -e TEST_RUN_ID="$tuple_id" \
+        tools tools/bin/test module "$module" --suite "$suite" "${filter[@]}" --out="$result" || tuple_rc=$?
+    else
+      timed container.assertions "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$tuple_id" \
+        test module "$module" --suite "$suite" "${filter[@]}" --out="$result" || tuple_rc=$?
+    fi
+    php tools/bin/lib/suite-batch.php record "$batch_result" "$n" "$tuple_rc" "$result" || batch_exit=1
+  done
+  exit "$batch_exit"
+elif [ "$#" -eq 1 ]; then
+  timed container.assertions "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
     -e SUITES_OUT="storage/hybrid/suite/$RUN" --entrypoint bash test tools/tests/service-suites.sh "$service"
 elif [ "$with_database" = 1 ]; then
-  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
+  timed container.assertions "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
     test module "$module" --suite "$suite" "${filter[@]}" --out="storage/hybrid/suite/$RUN.json"
 else
-  "${DC[@]}" run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
+  timed container.assertions "${DC[@]}" run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
     tools tools/bin/test module "$module" --suite "$suite" "${filter[@]}" --out="storage/hybrid/suite/$RUN.json"
 fi

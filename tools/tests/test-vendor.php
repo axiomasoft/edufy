@@ -206,7 +206,7 @@ PHP);
 
     // Exercise both actual scoped CLI dispatch paths with a tiny test child that reads the vendor copy.
     foreach (['tools/bin/test', 'tools/bin/lib/workspace.php', 'tools/bin/lib/test-ledger.php',
-        'tools/bin/lib/vendor-sync.php', 'tools/bin/lib/test-vendor.php'] as $file) {
+        'tools/bin/lib/vendor-sync.php', 'tools/bin/lib/test-vendor.php', 'tools/bin/lib/timing.php'] as $file) {
         $put($file, file_get_contents(root().'/'.$file));
     }
     $json('apps/school/service.json', ['id' => 'school', 'modules' => ['Journal']]);

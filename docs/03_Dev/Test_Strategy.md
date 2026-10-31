@@ -51,6 +51,52 @@ tools/bin/suite <service> <Module> <unit|application|integration> --filter=<rege
 поэтому для локальной правки предпочтителен явный module/suite. Wrapper готовит
 текущие vendor mirrors и run-owned ресурсы; unit не поднимает PostgreSQL.
 
+Для серии до 16 адресных module tuples доступен общий setup:
+
+```bash
+tools/bin/suite --batch /path/to/tuples.json
+```
+
+Файл — JSON-массив, например:
+
+```json
+[
+  {"service":"commerce","module":"Billing","suite":"application","filter":"BillingReadWireTest"},
+  {"service":"commerce","module":"Billing","suite":"integration","filter":"BillingReadWireTest"}
+]
+```
+
+Все tuples проверяются до setup. Один run-owned Compose project/PG обслуживает последовательные
+свежие PHP children; у каждого свой `TEST_RUN_ID`, DB и storage. Unit-only batch не поднимает PG.
+Результаты: `storage/hybrid/suite/<run>/tuple-N.json` и `batch.json`. Только согласованный
+`0:passed` с выполненными tests считается PASS; missing/skipped/no-tests/status mismatch дают
+ненулевой общий exit. Ошибка tuple не скрывает результаты остальных; сигнал прекращает серию.
+Cleanup failure также даёт ненулевой exit. Application/integration и owner-only/boundary остаются
+разными tuples. Подготовка fixture vendors пока сохраняет прежний service union; выбранные owners
+внутри child определяет штатный framework discovery, freshness проверяется заново на каждом tuple.
+
+Внешняя подготовка `suite` использует общий строгий PHP sync, включая regular-file metadata;
+прежний rsync checksum после него и свежая проверка каждого child сохранены. Это не vendor cache.
+Ссылки вместо metadata/lock-файлов и отсутствие composer.lock приводят к отказу до install.
+
+`suite` пишет monotonic start/end spans в `storage/hybrid/suite/<run>.timing.jsonl`.
+`EDUFY_TIMING_FILE` может задать другой путь относительно корня репозитория. Spans вложены и
+перекрываются: их нельзя складывать как полный wall. Непарный start означает incomplete.
+Внешний wall измеряется вызывающей стороной; benchmark и raw samples доступны в
+[отчёте реализации](../../audits/2026-10-30-validation-performance/implementation-results.md).
+Там же — границы локального измеренного ускорения, без обещания ускорения CI.
+Preflight сообщает images/vendor/lock metadata, UID и host write access до PG setup;
+container write failures остаются отказом. `EDUFY_HEAVY_LOCK_TIMEOUT` задаёт ограничение ожидания
+heavy/vendor lock в секундах (по умолчанию 60); отказ heavy admission — exit 75, чужой run сохраняется.
+
+Воспроизводимый audit benchmark: `benchmark.py <new-series> paired --batch-file <tuples.json> --rounds 3`
+в `audits/2026-10-30-validation-performance/`. Пары выполняются AB/BA/AB, host caches не очищаются;
+полный wall canonical команды и накладные расходы самого audit сохраняются отдельно.
+`summarize.py --compare <series>:serial <series>:batch --out <new-report.json>` проверяет retained
+canonical outputs без зависимости от ignored storage. V3 отклоняет incomplete trace, повторные
+run resources, missing/failed/zero results и изменившиеся scoped inputs/image IDs/user.
+Перезапись evidence запрещена. Исторические V2 samples остаются diagnostic-only.
+
 Нижележащий runner работает в подготовленном tools environment с app vendor,
 требуемыми расширениями и `TEST_RUN_ID`:
 
@@ -74,10 +120,22 @@ Root `tests/` остаётся источником migration ledger; root `php 
 compat base сохраняется отдельно. Нельзя передвигать item base, скрывая непроверенную
 часть задачи. Посторонний dirty/untracked diff также учитывается; его не отбрасывают молча.
 
-Текущий impact выбирает service целиком для выполнения gate/CI. Producer implementation
-без contract diff не добавляет обратных consumers автоматически. До доработки selector
-исполнитель вручную учитывает remote ports и `tests/owner-boundaries.json`, добавляя
-нужные consumer scenarios. При неизвестной зависимости выбирается весь затронутый
+Текущий impact выбирает service целиком для выполнения gate/CI. Для сравнения выбора доступен
+консультативный shadow с reverse dependencies:
+
+```bash
+php tools/bin/impact <task-base-SHA> --shadow --scope=task
+php tools/bin/impact <PR-base-SHA> <candidate-SHA> --shadow --scope=pr
+php tools/bin/impact --shadow --scope=qualification
+```
+
+Task включает tracked/untracked worktree; PR читает обе immutable topology из Git. `shadow`
+содержит changed paths, reasons/edges, modules/services/contours и ограничения. Используется union
+baseline/candidate local dependencies, owner fixtures и contract/event consumers; removed edge
+не теряет consumer. Unknown/shared/generated metadata и сомнительная topology расширяют scope.
+Исключение native ledger append остаётся строго проверяемым через `--ledger-base`; вся architecture
+не считается generated-safe. Существующие top-level outputs и gate/CI не сужаются: shadow пока
+помогает исполнителю явно добавить нужные consumer scenarios. При неизвестной зависимости выбирается весь затронутый
 consumer service, а для shared/topology/unknown изменения сохраняется широкий fallback.
 Наличие `impact.modules` не означает, что gate уже запускает только эти modules.
 
@@ -107,8 +165,8 @@ host E2E и live-provider evidence различаются. Наличие тес
 [аудит выбора и стоимости проверок](../../audits/2026-10-30-validation-performance/README.md),
 [задание будущему исполнителю](../../audits/2026-10-30-validation-performance/IMPLEMENTATION-PROMPT.md),
 [карта проверок программы](../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md).
-Новые selectors, batch-runner и дополнительные механизмы reuse из этих предложений
-ещё не реализованы. Ниже сохранены полезные принципы SC/evidence и исторические измерения;
+Shadow selection и последовательный batch реализованы в этапе 1; CI adoption, vendor verdict cache,
+DB templates и parallel отложены. Ниже сохранены полезные принципы SC/evidence и исторические измерения;
 помеченные Foundation команды не применяются вместо текущего runner.
 
 ## 1. Историческое измеренное состояние Foundation P0 — 2026-09-23

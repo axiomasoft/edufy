@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/timing.php';
+
 /*
  * Fast vendor sync for intermediate runs (incremental mirror sync). The path packages of apps/<service> (installed.json, dist type
  * path) are rsynced into their vendor copies — byte-identical to composer's path mirror. A real `composer install` is
@@ -53,7 +55,7 @@ function vendorSync(string $root, string $service, callable $dumpAutoload): int
         }
     }
 
-    return $structural && $dumpAutoload() !== 0 ? 1 : 0;
+    return $structural && \EdufyTools\timingSpan('vendor.autoload', $dumpAutoload, true) !== 0 ? 1 : 0;
 }
 
 /**
@@ -125,6 +127,18 @@ if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE
     // vendor-sync.php sync|mark <service> [dump-command]  (used by tools/bin/gate install_app)
     [$_, $mode, $service] = $argv + [null, null, null];
     $root = dirname(__DIR__, 3);
+    if ($mode === 'sync' && end($argv) === '--strict') {
+        require_once __DIR__.'/suite-vendor.php';
+        $dump = $argv[3] ?? null;
+        exit(\EdufyTools\suiteVendorSync($root, (string) $service, static function () use ($dump): int {
+            if ($dump === null) {
+                return 1;
+            }
+            passthru($dump, $exit);
+
+            return $exit;
+        }));
+    }
     if ($mode === 'check') {
         exit(vendorCheck($root, (string) $service));
     }

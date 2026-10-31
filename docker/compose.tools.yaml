@@ -31,6 +31,8 @@ services:
     environment: &tools-env
       APP_ENV: testing
       TEST_RUN_ID: ${TEST_RUN_ID:-}
+      EDUFY_TIMING_FILE: ${EDUFY_TIMING_FILE:-}
+      EDUFY_TIMING_PARENT: ${EDUFY_TIMING_PARENT:-}
       AUTORUN_ENABLED: 'false'
       COMPOSER_HOME: /app/storage/hybrid/tools/composer-home
       COMPOSER_CACHE_DIR: /app/storage/hybrid/tools/composer-cache

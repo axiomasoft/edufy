@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require_once __DIR__.'/vendor-sync.php';
+require_once __DIR__.'/timing.php';
+
+/** Existing suite setup may reinstall from its current lock for changed path-package manifests. */
+final class VendorSetupRequired extends \RuntimeException {}
 
 /** Offline preflight for one app, without loading its potentially stale autoloader. */
 function testVendorSync(string $root, string $service, ?callable $dumpAutoload = null): void
@@ -71,7 +75,7 @@ function testVendorSync(string $root, string $service, ?callable $dumpAutoload =
             }
             // A changed package manifest needs an explicit dependency setup, never an automatic install.
             if (testVendorJson($target.'/composer.json') != $manifest) {
-                throw new \RuntimeException('package composer.json changed: '.$name.'; set up dependencies explicitly');
+                throw new VendorSetupRequired('package composer.json changed: '.$name.'; set up dependencies explicitly');
             }
             foreach (['require', 'conflict', 'replace', 'provide', 'autoload', 'extra'] as $key) {
                 if (($manifest[$key] ?? []) != ($package[$key] ?? [])) {
@@ -145,12 +149,13 @@ function testVendorSync(string $root, string $service, ?callable $dumpAutoload =
 
                 return is_resource($process) ? proc_close($process) : 1;
             };
-            if ($dumpAutoload() !== 0 || ! @unlink($pending)) {
+            if (timingSpan('vendor.autoload', $dumpAutoload, true) !== 0 || ! @unlink($pending)) {
                 throw new \RuntimeException('offline composer dump-autoload failed; retry after fixing the tools environment');
             }
         }
     } catch (\RuntimeException $error) {
-        throw new \RuntimeException("vendor preflight {$service}: ".$error->getMessage()
+        $type = $error instanceof VendorSetupRequired ? VendorSetupRequired::class : \RuntimeException::class;
+        throw new $type("vendor preflight {$service}: ".$error->getMessage()
             .'; no install was attempted. Check vendor ownership and EDUFY_TOOLS_UID/EDUFY_TOOLS_GID (rootless Docker may need 0:0).', 0, $error);
     }
 }
@@ -182,6 +187,11 @@ function testVendorJson(string $path): array
 
 /** Sorted relative paths => content hashes (or dir); no timestamp or cross-checkout cache. */
 function testVendorTree(string $directory, array $excludes): array
+{
+    return timingSpan('vendor.hash', static fn (): array => testVendorTreeUntimed($directory, $excludes));
+}
+
+function testVendorTreeUntimed(string $directory, array $excludes): array
 {
     $files = [];
     $visit = static function (string $relative) use (&$visit, &$files, $directory, $excludes): void {
