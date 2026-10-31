@@ -41,9 +41,9 @@ $operator = static function (string $service) use ($login): PDO {
 
     return $db;
 };
-$reconcile = static function (PDO $db, string $producer, string $name, string $keys, bool $apply = false, int $version = 1): array {
+$reconcile = static function (PDO $db, string $producer, string $name, ?string $keys, ?bool $apply = false, int $version = 1): array {
     $query = $db->prepare('SELECT integration.reconcilerecipients(?, ?, ?::integer, ?::text[], ?::boolean)');
-    $query->execute([$producer, $name, $version, $keys, $apply ? 'true' : 'false']);
+    $query->execute([$producer, $name, $version, $keys, $apply === null ? null : ($apply ? 'true' : 'false')]);
 
     return json_decode($query->fetchColumn(), true, flags: JSON_THROW_ON_ERROR);
 };
@@ -97,6 +97,57 @@ $append = static function (PDO $db, string $producer, string $name, string $keys
     $query->execute([$producer, $id, $name, $keys]);
 };
 
+// Check the exact function under every planned real LOGIN, independently of the installer's allowlist.
+[$exit, $roleJson, $err] = $command(['roles']);
+$check($exit === 0, 'planned LOGIN inventory is available: '.$err);
+$roles = json_decode($roleJson, true, flags: JSON_THROW_ON_ERROR)['roles'];
+$allowed = ['school_maintenance', 'government_maintenance', 'moderation_maintenance'];
+$truth = static fn (mixed $value): bool => in_array($value, [true, 't', '1', 1], true);
+// Resolve as admin so LOGINs without schema USAGE can inspect the exact function's ACL by OID.
+$functionOid = (int) $admin->query("SELECT 'integration.reconcilerecipients(text,text,integer,text[],boolean)'::regprocedure::oid")->fetchColumn();
+$check($functionOid > 0, 'canonical reconciliation function exists for all-LOGIN ACL checks');
+foreach ($roles as $role) {
+    if (! $role['login']) {
+        continue;
+    }
+    $as = match ($role['role']) {
+        'school_runtime' => $school,
+        'government_runtime' => $government,
+        default => $login($role['role']),
+    };
+    $as->exec('SET ROLE NONE');
+    $acl = $as->query("SELECT session_user::text AS login, current_user::text AS effective,
+        has_function_privilege(current_user, {$functionOid}::oid, 'EXECUTE') AS exec,
+        has_schema_privilege(current_user, 'integration', 'USAGE') AS usage,
+        has_schema_privilege(current_user, 'integration', 'CREATE') AS create")->fetch(PDO::FETCH_ASSOC);
+    $onList = in_array($role['role'], $allowed, true);
+    $check($acl['login'] === $role['role'] && $acl['effective'] === $role['role'] && $truth($acl['exec']) === $onList,
+        $role['role'].' has exactly the declared canonical reconciliation ACL');
+    if (! $onList) {
+        $refuse(fn () => $reconcile($as, 'analytics', $facts, '{'.$factKey.'}', true), '42501',
+            $role['role'].' cannot call canonical reconciliation');
+    } else {
+        $check($truth($acl['usage']) && ! $truth($acl['create']), $role['role'].' has integration USAGE without CREATE');
+        $transport = $as->query("SELECT c.relname,
+            has_table_privilege(session_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS access
+            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'integration' AND c.relkind IN ('r','p') ORDER BY c.relname")->fetchAll(PDO::FETCH_ASSOC);
+        $check(count($transport) >= 6 && array_filter($transport, static fn (array $t): bool => $truth($t['access'])) === [],
+            $role['role'].' has no transport table privileges');
+        foreach ($transport as $table) {
+            // Names come from the guarded catalog, and are quoted as SQL identifiers.
+            $tableName = 'integration."'.str_replace('"', '""', $table['relname']).'"';
+            $refuse(fn () => $as->query('SELECT * FROM '.$tableName.' LIMIT 0'), '42501', $role['role'].' cannot SELECT '.$tableName);
+            $refuse(fn () => $as->exec('DELETE FROM '.$tableName.' WHERE false'), '42501', $role['role'].' cannot DELETE '.$tableName);
+        }
+        $refuse(fn () => $as->exec('UPDATE integration.catalog SET status = status WHERE false'), '42501', $role['role'].' cannot UPDATE transport pins');
+        $refuse(fn () => $as->exec('INSERT INTO integration.catalog SELECT * FROM integration.catalog WHERE false'), '42501', $role['role'].' cannot INSERT transport pins');
+        $refuse(fn () => $as->exec('CREATE TABLE integration.unclassified_object_probe (id integer)'), '42501', $role['role'].' cannot CREATE in integration');
+        $refuse(fn () => $as->exec('SET ROLE integration_owner'), '42501', $role['role'].' cannot assume the transport owner');
+    }
+    $as = null;
+}
+
 // Both empty catalogs stay empty, including an explicitly requested apply.
 $empty = $cli('school', 'analytics', $facts, [$factKey]);
 $emptyApply = $cli('government', 'gov', $jurisdiction, [$projection], ['--apply']);
@@ -113,6 +164,69 @@ $before = $catalog();
 $history = $historicalState();
 [$exit, , $err] = $command(['provision']);
 $check($exit === 0 && $catalog() === $before && $historicalState() === $history, 'provisioning installs idempotently without reconciling data: '.$err);
+
+// Exercise all six existing rollout rows directly, including both Government keys and every Moderation version.
+$cases = [
+    ['school', 'analytics', $facts, 1, [$factKey]],
+    ['government', 'gov', $jurisdiction, 1, [$recalculate, $projection]],
+    ['moderation', 'moderation', 'moderation.sanction.issued', 2, ['contingent.staff_sanctions']],
+    ['moderation', 'moderation', 'moderation.sanction.revoked', 1, ['contingent.staff_sanctions']],
+    ['moderation', 'moderation', 'moderation.sanction.expired', 1, ['contingent.staff_sanctions']],
+    ['moderation', 'moderation', 'moderation.appeal.resolved', 2, ['contingent.staff_sanctions']],
+];
+$seed = $admin->prepare("INSERT INTO integration.catalog (producer, name, version, recipients, status) VALUES (?, ?, ?, '{}'::text[], 'active')");
+foreach ($cases as [$service, $producer, $name, $version, $requested]) {
+    if ($service === 'moderation') {
+        $seed->execute([$producer, $name, $version]);
+    }
+}
+$before = $catalog();
+$readPins = static function (string $producer, string $name, int $version) use ($admin): array {
+    $query = $admin->prepare('SELECT array_to_json(recipients)::text FROM integration.catalog WHERE producer = ? AND name = ? AND version = ?');
+    $query->execute([$producer, $name, $version]);
+
+    return json_decode($query->fetchColumn(), true, flags: JSON_THROW_ON_ERROR);
+};
+$restorePins = $admin->prepare('UPDATE integration.catalog SET recipients = ?::text[] WHERE producer = ? AND name = ? AND version = ?');
+foreach ($cases as [$service, $producer, $name, $version, $requested]) {
+    $as = $operator($service);
+    $label = $service.' '.$name.' v'.$version;
+    $keys = '{'.implode(',', $requested).'}';
+    [$foreignProducer, $foreignName, $foreignKey] = $service === 'school'
+        ? ['gov', $jurisdiction, $projection] : ['analytics', $facts, $factKey];
+    $refuse(fn () => $reconcile($as, $foreignProducer, $foreignName, '{'.$foreignKey.'}', true), '42501', $label.' rejects a foreign producer');
+    $refuse(fn () => $reconcile($as, $producer, $foreignName, $keys, true, $version), '42501', $label.' rejects a foreign event prefix');
+    $refuse(fn () => $reconcile($as, $producer, $name, $keys, true, $version + 1), '22023', $label.' rejects an unauthorized version');
+    if ($version === 2) {
+        $refuse(fn () => $reconcile($as, $producer, $name, $keys, true, 1), '22023', $label.' rejects its legacy version');
+    }
+    foreach (['{school.unapproved}', '{'.implode(',', $requested).',school.unapproved}', '{}', '{NULL}', null] as $invalid) {
+        $refuse(fn () => $reconcile($as, $producer, $name, $invalid, true, $version), '22023', $label.' rejects invalid recipients '.var_export($invalid, true));
+    }
+    $refuse(fn () => $reconcile($as, $producer, $name, $keys, null, $version), '22023', $label.' rejects a null apply flag');
+    $check($catalog() === $before && $historicalState() === $history, $label.' denials preserve all pins and history');
+    $originalPins = $readPins($producer, $name, $version);
+    $preview = $reconcile($as, $producer, $name, $keys, false, $version);
+    $check($preview['catalog_exists'] === true && $preview['applied'] === false && $preview['requested'] === $requested
+        && $preview['missing'] === $requested && $preview['added'] === [] && $preview['recipients_before'] === $originalPins
+        && $catalog() === $before, $label.' preview reports only authorized missing keys without mutation');
+    $defaultPreview = $as->prepare('SELECT integration.reconcilerecipients(?, ?, ?::integer, ?::text[])');
+    $defaultPreview->execute([$producer, $name, $version, $keys]);
+    $check(json_decode($defaultPreview->fetchColumn(), true, flags: JSON_THROW_ON_ERROR) === $preview && $catalog() === $before,
+        $label.' omitted apply argument defaults to preview');
+    $applied = $reconcile($as, $producer, $name, $keys, true, $version);
+    $check($applied['added'] === $requested && $applied['recipients_before'] === $originalPins
+        && $readPins($producer, $name, $version) === array_merge($originalPins, $requested), $label.' apply adds exactly the requested keys');
+    $pins = $catalog();
+    $repeat = $reconcile($as, $producer, $name, $keys, true, $version);
+    $check($repeat['missing'] === [] && $repeat['added'] === [] && $catalog() === $pins && $historicalState() === $history,
+        $label.' repeated apply is idempotent and creates no historical work');
+    $defaultPreview = null;
+    $as = null;
+    // Restore only this run's fixture pins so the original rollback, lock and tombstone proofs keep their inputs.
+    $restorePins->execute(['{'.implode(',', $originalPins).'}', $producer, $name, $version]);
+    $check($catalog() === $before && $historicalState() === $history, $label.' fixture restoration preserves all other state');
+}
 
 foreach ([$school, $government, $login('school_migrator'), $admin] as $caller) {
     $refuse(fn () => $reconcile($caller, 'analytics', $facts, '{'.$factKey.'}', true), '42501',
@@ -184,8 +298,11 @@ $append($government, 'gov', $jurisdiction, '{'.$recalculate.','.$projection.'}',
 $keys = static fn (int $number): array => $admin->query("SELECT consumer_key FROM integration.deliveries WHERE event_id = '".sprintf('01930000-0000-7000-8000-%012x', $number)."' ORDER BY consumer_key")->fetchAll(PDO::FETCH_COLUMN);
 $check($keys(3) === [$factKey], 'future School facts use the reconciled catalog even with the old append argument');
 $check($keys(4) === ['legacy.receiver'], 'future jurisdiction events keep old recipients and omit every tombstone');
-$config = $admin->query("SELECT pg_get_userbyid(proowner) AS owner, prosecdef, array_to_json(proconfig)::text AS config FROM pg_proc WHERE oid = 'integration.reconcilerecipients(text,text,integer,text[],boolean)'::regprocedure")->fetch(PDO::FETCH_ASSOC);
-$check($config['owner'] === 'integration_owner' && $config['prosecdef'] && json_decode($config['config'], true) === ['search_path=pg_catalog'],
+$config = $admin->query("SELECT pg_get_userbyid(proowner) AS owner, prosecdef, array_to_json(proconfig)::text AS config,
+    pg_get_function_result(oid) AS result, pronargdefaults AS defaults, pg_get_expr(proargdefaults, 0) AS default_expr
+    FROM pg_proc WHERE oid = 'integration.reconcilerecipients(text,text,integer,text[],boolean)'::regprocedure")->fetch(PDO::FETCH_ASSOC);
+$check($config['owner'] === 'integration_owner' && $truth($config['prosecdef']) && json_decode($config['config'], true) === ['search_path=pg_catalog']
+    && $config['result'] === 'jsonb' && (int) $config['defaults'] === 1 && $config['default_expr'] === 'false',
     'reconciliation retains a dedicated definer owner and trusted search path');
 $refuse(fn () => $school->query('SELECT * FROM integration.catalog'), '42501', 'runtime still cannot access catalog tables');
 echo 'recipient reconciliation: '.$passed.' pass'.PHP_EOL;

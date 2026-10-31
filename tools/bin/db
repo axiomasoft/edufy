@@ -64,6 +64,8 @@ const LOGIN_KINDS = ['migrator', 'maintenance', 'runtime'];
 
 const TECHNICAL_SCHEMAS = ['integration'];
 
+const RECONCILIATION_FUNCTION = 'integration.reconcilerecipients(text,text,integer,text[],boolean)';
+
 const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
 
 /**
@@ -201,6 +203,20 @@ function k2Allowlist(): array
     foreach (['school', 'government'] as $service) {
         $schema = $schemas[$service] ?? fail("db: K2 allowlist service {$service} has no schema");
         $roles[] = role($schema, 'runtime');
+    }
+    sort($roles);
+
+    return $roles;
+}
+
+/** @return list<string> maintenance LOGINs allowed to reconcile the explicit rollout recipients */
+function reconciliationAllowlist(): array
+{
+    $schemas = schemas();
+    $roles = [];
+    foreach (['school', 'government', 'moderation'] as $service) {
+        $schema = $schemas[$service] ?? fail("db: reconciliation allowlist service {$service} has no schema");
+        $roles[] = role($schema, 'maintenance');
     }
     sort($roles);
 
@@ -796,10 +812,10 @@ SQL);
         }
     }
     // Maintenance uses SET ROLE NONE before calling; no runtime or migrator receives this API.
-    foreach (['school', 'government', 'moderation'] as $service) {
-        $maintenance = ident(role(schemas()[$service], 'maintenance'));
+    foreach (reconciliationAllowlist() as $login) {
+        $maintenance = ident($login);
         $db->exec('GRANT USAGE ON SCHEMA integration TO '.$maintenance);
-        $db->exec('GRANT EXECUTE ON FUNCTION integration.reconcilerecipients(text, text, integer, text[], boolean) TO '.$maintenance);
+        $db->exec('GRANT EXECUTE ON FUNCTION '.RECONCILIATION_FUNCTION.' TO '.$maintenance);
     }
     $db->commit();
     echo "db: integration catalog, publications, deliveries, cursors, narrow functions\n";
@@ -1612,6 +1628,9 @@ function matrix(): array
     // function, and EXECUTE of this function by a role outside the allowlist stay leaks. CREATE on identity stays a leak.
     $k1List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
     $k2List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k2Allowlist()));
+    $reconciliationAllow = array_fill_keys(reconciliationAllowlist(), true);
+    $reconciliationList = implode(',', array_map(static fn (string $role): string => $db->quote($role), array_keys($reconciliationAllow)));
+    $reconciliationFunction = $db->quote(RECONCILIATION_FUNCTION);
     foreach ($plan['roles'] as $r) {
         if (! $r['login']) {
             continue;
@@ -1636,6 +1655,8 @@ function matrix(): array
             UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
                 AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','lockdelivery','ackdelivery','releasedelivery','retrydelivery','quarantine','replaydelivery','reclaimdelivery','retirerecipient'))
+                AND NOT (n.nspname = 'integration' AND COALESCE(p.oid = to_regprocedure({$reconciliationFunction}), false)
+                    AND CAST(:r AS text) = ANY (ARRAY[{$reconciliationList}]::text[]))
                 AND NOT (n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k1List}]::text[]))
                 AND NOT (n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k2List}]::text[]))
             UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
@@ -1649,6 +1670,32 @@ function matrix(): array
             $record('own', $r['role'].' CRUD on every own table ('.count($own).'), none on migrations, no TRUNCATE/REFERENCES/TRIGGER', $bad === [], json_encode(array_slice(array_column($bad, 'relname'), 0, 5)) ?: '');
             $create = $q("SELECT has_schema_privilege(:r, :own, 'CREATE') AS c", ['r' => $r['role'], 'own' => $r['schema']])[0]['c'];
             $record('own', $r['role'].' has no CREATE on '.$r['schema'], ! $create);
+        }
+    }
+
+    // An absent function or revoked intended grant must fail even when the foreign scan is clean.
+    $reconciliationProc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.prosecdef,
+            array_to_json(p.proconfig)::text AS config, pg_get_function_result(p.oid) AS result,
+            p.pronargdefaults AS defaults, pg_get_expr(p.proargdefaults, 0) AS default_expr
+        FROM pg_proc p WHERE p.oid = to_regprocedure({$reconciliationFunction})");
+    $proc = $reconciliationProc[0] ?? [];
+    $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+    $record('reconciliation', RECONCILIATION_FUNCTION.' exists with its isolated definer contract',
+        count($reconciliationProc) === 1 && ($proc['owner'] ?? '') === 'integration_owner'
+        && ($proc['result'] ?? '') === 'jsonb' && $truth($proc['prosecdef'] ?? false)
+        && json_decode($proc['config'] ?? 'null', true) === ['search_path=pg_catalog']
+        && (int) ($proc['defaults'] ?? 0) === 1 && ($proc['default_expr'] ?? '') === 'false',
+        json_encode($reconciliationProc) ?: '');
+    if (count($reconciliationProc) === 1) {
+        foreach ($plan['roles'] as $r) {
+            if (! $r['login']) {
+                continue;
+            }
+            $onList = isset($reconciliationAllow[$r['role']]);
+            $priv = $q("SELECT has_function_privilege(:r, :fn, 'EXECUTE') AS exec,
+                has_schema_privilege(:r, 'integration', 'USAGE') AS usage", ['r' => $r['role'], 'fn' => $proc['oid']])[0];
+            $record('reconciliation', $r['role'].' reconciliation execute='.($onList ? 'yes' : 'no'),
+                $truth($priv['exec']) === $onList && (! $onList || $truth($priv['usage'])), json_encode($priv) ?: '');
         }
     }
 
