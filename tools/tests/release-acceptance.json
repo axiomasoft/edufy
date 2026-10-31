@@ -167,10 +167,10 @@
                 },
                 {
                     "scenario": "one ai_confirmed mark",
-                    "selector": "HomeworkCheckE2eTest",
-                    "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+                    "selector": "test_confirmation_returns_one_mark_with_the_teacher_override_and_retains_the_proposal",
+                    "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
                     "disposition": "mapped",
-                    "command": "php8.4 tools/bin/test module AiCore --suite application --filter HomeworkCheckE2eTest --out {receipt}"
+                    "command": "php8.4 tools/bin/test module Journal --suite application --filter test_confirmation_returns_one_mark_with_the_teacher_override_and_retains_the_proposal --out {receipt}"
                 },
                 {
                     "scenario": "closed journal ports do not confirm",
