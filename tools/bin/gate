@@ -19,7 +19,7 @@
 # Local pre-push gate: the mandatory CI jobs, run before the push on the change
 # <base>..working tree (default base: merge-base with the upstream branch). Same commands and the same PHP 8.5 tools
 # image as .github/workflows/tests.yml; it never weakens or replaces CI (ci-gate stays the only required check).
-#   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 15) — a run must not die on a full disk
+#   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 5) — a run must not die on a full disk
 #   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files
 #   3 workspace  workspace check, manifest --check (W1–W11 incl. new-service --check, generated manifests)
 #   4 contracts  contracts check + export --check + compat against <base> (N/N-1)

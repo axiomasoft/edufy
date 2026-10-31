@@ -7,7 +7,7 @@ declare(strict_types=1);
  * tools/bin/doctor disk
  * tools/bin/doctor prune [--dry-run] [--service-images] [--projects]
  *
- * disk: free space of the repository filesystem against EDUFY_MIN_FREE_GB (default 15). Exit 0 enough, 75 not enough.
+ * disk: free space of the repository filesystem against EDUFY_MIN_FREE_GB (default 5). Exit 0 enough, 75 not enough.
  *   On the shared box the repository and the Docker root share one overlay and Docker uses the vfs driver (every image
  *   layer is a full copy, ≈6 GiB per service image): image and transport runs have failed with "No space left on device".
  * prune: removes only regenerable Docker objects that carry Edufy labels (README §7: no global prune, no foreign objects):
