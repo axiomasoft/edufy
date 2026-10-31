@@ -30,7 +30,7 @@ final class KernelTest extends WireTestCase
     /** @var list<string> */
     private array $reports = [];
 
-    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve', ?callable $authorize = null, bool $guarded = true): WireKernel
+    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve', ?callable $authorize = null, bool $guarded = true, ?callable $reporter = null): WireKernel
     {
         $catalog = self::catalog();
         $creds = new CredentialStore('commerce', [
@@ -44,7 +44,7 @@ final class KernelTest extends WireTestCase
             return new HandlerResult(['result' => ['reservation_id' => self::uuid(77), 'lease_expires_at' => '2026-10-09T00:10:00Z']], revision: 1);
         }, $guarded ? ($authorize ?? static fn (): string => 'actor:'.self::uuid(30)) : null);
 
-        return new WireKernel($catalog, 'commerce', $creds, $handlers, new InMemoryIdempotencyRegistry, function (string $e, array $ctx): void {
+        return new WireKernel($catalog, 'commerce', $creds, $handlers, new InMemoryIdempotencyRegistry, $reporter ?? function (string $e, array $ctx): void {
             $this->reports[] = $e.' '.json_encode($ctx);
         });
     }
@@ -196,6 +196,86 @@ final class KernelTest extends WireTestCase
     {
         $this->expectException(InvalidArgumentException::class);
         (new HandlerRegistry(self::catalog(), 'commerce'))->bind('commerce.Billing\\CreditLedger::append', static fn () => null);
+    }
+
+    public function test_failure_context_only_exposes_typed_five_character_sqlstate_and_never_exception_details(): void
+    {
+        $message = 'exception-message-sentinel '.self::SECRET.' opaque-actor-secret acct-1';
+        $pdo = new \PDOException($message);
+        $pdo->errorInfo = ['55P03', 123, 'driver-detail-sentinel'];
+        $invalid = new \PDOException($message, 55003);
+        $invalid->errorInfo = ["55P03\ncredential-sentinel", 123, $message];
+        $spoofed = new class($message) extends RuntimeException
+        {
+            public array $errorInfo = ['55P03'];
+        };
+        foreach ([[$pdo, '55P03'], [new RuntimeException($message, 55003, $pdo), '55P03'],
+            [$invalid, null], [new RuntimeException($message, 55003), null], [$spoofed, null]] as [$error, $sqlstate]) {
+            foreach ([false, true] as $authorization) {
+                $this->reports = [];
+                $calls = 0;
+                $fail = static function () use ($error, &$calls): never {
+                    $calls++;
+                    throw $error;
+                };
+                $kernel = $authorization ? $this->kernel(authorize: $fail) : $this->kernel($fail);
+                $response = $this->post($kernel, $this->envelope());
+                self::assertSame(503, $response->status);
+                self::assertSame(['code' => 'unavailable', 'operation_id' => self::uuid(1), 'correlation_id' => self::uuid(900),
+                    'retryable' => true, 'outcome' => 'unknown', 'details' => []], $response->body);
+                self::assertSame(1, $calls, 'failure diagnostics must never retry');
+                $class = $error === $spoofed ? null : $error::class;
+                self::assertSame(['wire.handler_failed '.json_encode(['operation' => 'commerce.reservations.reserve', 'caller' => 'ai',
+                    'operation_id' => self::uuid(1), 'failure' => 'unexpected_exception', 'exception' => $class, 'sqlstate' => $sqlstate])], $this->reports);
+                foreach ([self::SECRET, 'opaque-actor-secret', 'acct-1', 'exception-message-sentinel', 'driver-detail-sentinel', 'credential-sentinel'] as $secret) {
+                    self::assertFalse(str_contains($response->json().implode("\n", $this->reports), $secret), 'Failure details escaped the fixed allowlist.');
+                }
+            }
+        }
+        $this->reports = [];
+        $bad = ['operation_id' => 'invalid-id-credential-sentinel'] + $this->envelope();
+        self::assertSame(422, $this->post($this->kernel(), $bad)->status);
+        self::assertSame([], $this->reports, 'invalid operation IDs cannot reach failure diagnostics');
+    }
+
+    public function test_handled_503_and_response_contract_failures_have_distinct_safe_markers(): void
+    {
+        foreach ([false, true] as $authorization) {
+            $this->reports = [];
+            $fail = static fn () => throw new WireException(ErrorCode::Unavailable);
+            $response = $this->post($authorization ? $this->kernel(authorize: $fail) : $this->kernel($fail), $this->envelope());
+            self::assertSame([503, 'unavailable', 'not_applied', true], [$response->status, $response->body['code'], $response->body['outcome'], $response->body['retryable']]);
+            self::assertSame(['wire.handler_failed '.json_encode(['operation' => 'commerce.reservations.reserve',
+                'operation_id' => self::uuid(1), 'failure' => 'wire_503', 'code' => 'unavailable', 'outcome' => 'not_applied'])], $this->reports);
+        }
+        $this->reports = [];
+        $response = $this->post($this->kernel(static fn () => new HandlerResult(['result' => ['reservation_id' => self::SECRET]])), $this->envelope());
+        self::assertSame([503, 'unavailable', 'unknown'], [$response->status, $response->body['code'], $response->body['outcome']]);
+        self::assertSame(['wire.response_contract_violation '.json_encode(['operation' => 'commerce.reservations.reserve',
+            'operation_id' => self::uuid(1), 'failure' => 'response_contract_violation'])], $this->reports);
+        self::assertStringNotContainsString(self::SECRET, $response->json().implode("\n", $this->reports));
+    }
+
+    public function test_a_throwing_reporter_cannot_change_failure_mapping_or_duplicate_handler_calls(): void
+    {
+        $reporter = static fn () => throw new RuntimeException('reporter-secret-sentinel');
+        foreach (['exception', 'wire', 'contract'] as $failure) {
+            $calls = 0;
+            $kernel = $this->kernel(static function () use ($failure, &$calls): HandlerResult {
+                $calls++;
+
+                return match ($failure) {
+                    'exception' => throw new RuntimeException('handler-secret-sentinel'),
+                    'wire' => throw new WireException(ErrorCode::Unavailable),
+                    'contract' => new HandlerResult(['result' => ['reservation_id' => 'body-secret-sentinel']]),
+                };
+            }, reporter: $reporter);
+            $response = $this->post($kernel, $this->envelope());
+            self::assertSame([503, 'unavailable', $failure === 'wire' ? 'not_applied' : 'unknown', true],
+                [$response->status, $response->body['code'], $response->body['outcome'], $response->body['retryable']]);
+            self::assertSame(1, $calls);
+            self::assertStringNotContainsString('secret-sentinel', $response->json());
+        }
     }
 
     public function test_owner_preparation_precedes_atomic_dispatch_and_local_revalidation_guards_replay(): void

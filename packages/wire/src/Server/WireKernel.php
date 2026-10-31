@@ -89,9 +89,12 @@ final class WireKernel
                 ? $this->registry->runCommand($caller->service, $operationId, $execute)
                 : $execute();
         } catch (WireException $error) {
+            $this->reportWireFailure($op, $operationId, $error);
+
             return $this->error($error->error, $operationId, $correlationId, $error->details, $error->outcome);
         } catch (Throwable $error) {
-            $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service, 'exception' => $error::class]);
+            $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service,
+                'operation_id' => $this->isUuid($operationId) ? $operationId : null, 'failure' => 'unexpected_exception', ...$this->exceptionContext($error)]);
 
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);
         }
@@ -124,6 +127,7 @@ final class WireKernel
             $ranHandler = true;
             $result = $handler($request);
         } catch (WireException $e) {
+            $this->reportWireFailure($op, $operationId, $e);
             $response = $this->error($e->error, $operationId, $correlationId, $e->details, $e->outcome);
             if ($ranHandler && $op->isCommand() && ! $e->error->retryable()) {
                 $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $response->status, $response->body, $binding), $op->retentionDays);
@@ -131,7 +135,8 @@ final class WireKernel
 
             return $response;
         } catch (Throwable $e) {
-            $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service, 'exception' => $e::class]);
+            $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service,
+                'operation_id' => $this->isUuid($operationId) ? $operationId : null, 'failure' => 'unexpected_exception', ...$this->exceptionContext($e)]);
 
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);
         }
@@ -139,7 +144,8 @@ final class WireKernel
         $status = $result->status === 'pending' ? 202 : 200;
         if ($status !== $op->successStatus
             || $this->catalog->validator()->validate(json_decode((string) json_encode($body), false), $op->responseSchemaId) !== []) {
-            $this->report('wire.response_contract_violation', ['operation' => $op->id]);
+            $this->report('wire.response_contract_violation', ['operation' => $op->id,
+                'operation_id' => $this->isUuid($operationId) ? $operationId : null, 'failure' => 'response_contract_violation']);
 
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);
         }
@@ -186,11 +192,43 @@ final class WireKernel
         return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $v) === 1;
     }
 
+    private function reportWireFailure(Operation $op, string $operationId, WireException $error): void
+    {
+        if ($error->error->http() === 503) {
+            $this->report('wire.handler_failed', ['operation' => $op->id,
+                'operation_id' => $this->isUuid($operationId) ? $operationId : null, 'failure' => 'wire_503',
+                'code' => $error->error->value, 'outcome' => ($error->outcome ?? $error->error->defaultOutcome())->value]);
+        }
+    }
+
+    /** Only typed database errorInfo is eligible; messages, SQL, driver details and getCode() are never read. */
+    private function exceptionContext(Throwable $error): array
+    {
+        $class = $error::class;
+        $sqlstate = null;
+        for ($cause = $error, $depth = 0; $cause !== null && $depth < 8; $cause = $cause->getPrevious(), $depth++) {
+            if ($cause instanceof \PDOException || $cause instanceof \Illuminate\Database\QueryException) {
+                $code = $cause->errorInfo[0] ?? null;
+                if (is_string($code) && preg_match('/^[0-9A-Z]{5}$/D', $code) === 1) {
+                    $sqlstate = $code;
+                    break;
+                }
+            }
+        }
+
+        return ['exception' => strlen($class) <= 200 && preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) === 1 ? $class : null,
+            'sqlstate' => $sqlstate];
+    }
+
     /** @param array<string, mixed> $context */
     private function report(string $event, array $context): void
     {
         if ($this->reporter !== null) {
-            ($this->reporter)($event, $context);
+            try {
+                ($this->reporter)($event, $context);
+            } catch (Throwable) {
+                // Failure reporting must never replace a wire response or re-run an effect.
+            }
         }
     }
 }

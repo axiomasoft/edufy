@@ -44,10 +44,13 @@ final readonly class ReviewerPreparation
         });
     }
 
-    public function prepare(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context, array $initial, string $hash): array
+    /** Temporary request-local G-DET phase; it survives SQL rollback without retaining request data. */
+    public function prepare(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context, array $initial, string $hash, ?string &$phase = null): array
     {
         VettingOwnerReads::outsideTransaction();
+        $phase = 'prescreen';
         $this->currentPrescreen($initial);
+        $phase = 'intent_transaction';
         [$intent, $created] = self::bounded(function () use ($request, $initial, $hash): array {
             self::fence($request->operationId);
             $this->admission->fresh($initial);
@@ -84,10 +87,13 @@ final readonly class ReviewerPreparation
         });
         if ($intent->state === 'approved') {
             // A retained local terminal result does not use the in_review-only Files callback.
+            $phase = 'final_refresh';
+
             return $this->refresh($request, $context, $initial, $intent);
         }
         // A crash/lost reply has precisely the same persisted P. Reconcile before another prepare attempt.
         if (! $created) {
+            $phase = 'files_status';
             $state = $this->remoteState($intent, $this->files->status($intent, $context, $request->correlationId));
             if ($state === 'prepare_unknown') {
                 throw new WireException(ErrorCode::Unavailable);
@@ -99,6 +105,7 @@ final readonly class ReviewerPreparation
             $state = 'absent';
         }
         if ($state === 'absent') {
+            $phase = 'files_prepare';
             $reply = $this->files->prepare($intent, $context, $request->correlationId);
             if ($reply['prepared_operation_id'] !== $intent->prepared_operation_id) {
                 throw new WireException(ErrorCode::Conflict);
@@ -109,6 +116,7 @@ final readonly class ReviewerPreparation
             $expiry = $intent->expires_at?->format('Y-m-d\TH:i:s\Z');
         }
         // Remote receipt custody survives a later local effect rollback.
+        $phase = 'receipt_transaction';
         self::bounded(function () use ($intent, $state, $expiry): void {
             self::fence($intent->operation_id);
             $locked = $this->find($intent->operation_id, true);
@@ -127,6 +135,7 @@ final readonly class ReviewerPreparation
             throw new WireException(ErrorCode::Conflict);
         }
         $intent->expires_at = $expiry;
+        $phase = 'final_refresh';
 
         return $this->refresh($request, $context, $initial, $intent);
     }
