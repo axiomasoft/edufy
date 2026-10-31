@@ -25,10 +25,7 @@ uses(RefreshDatabase::class)->group('Analytics');
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-16 12:00:00', 'UTC'));
-    SchoolPolicy::forEverySchool([
-        'jrn.parent_sees_marks_delay_hours' => 0,
-        'jrn.dispute_hides_mark_pending_review' => true,
-    ]);
+    SchoolPolicy::forEverySchool();
 });
 
 function digestEvent(string $name, array $fixture, array $payload): EventEnvelopeData
