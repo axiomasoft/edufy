@@ -376,7 +376,8 @@ relationships остаются явным limitation с fallback на полны
 > passed); всегда — `workspace`, `contracts` (+ `contracts compat` против N−1 из базы diff), `quality` (deptrac-ratchet
 > `tools/deptrac/baseline.yaml`, правила `tools/tests/static-arch/`, pint всего кода по корневому `pint.json` — после
 > разового массового форматирования, решение владельца 2026-10-09), `db-clean-install`, `test-contours`,
-> `ci-negatives`, `composer-audit`, `secret-scan`, `dependency-review`, `target-architecture`.
+> `ci-negatives`, `composer-audit`, `secret-scan`, `target-architecture`.
+> `dependency-review` is paused in the workflow until the private mirror has GitHub Code Security; the commented job is not a passed review.
 > Указанное «всегда» относится к запущенному workflow: его triggers/paths-ignore действуют отдельно.
 > Никакого `continue-on-error` в обязательных шагах; итоговый required check — `ci-gate`.
 > Эта редакция стратегии не меняет состав jobs или правила их принятия.

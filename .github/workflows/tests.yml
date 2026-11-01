@@ -604,17 +604,20 @@ jobs:
       - name: gitleaks
         run: gitleaks detect --no-git --source . --config .gitleaks.toml --redact --verbose
 
-  # The review API exists only for pull_request. The job still runs on push so ci-gate can require it.
-  dependency-review:
-    runs-on: ubuntu-latest
-    name: Dependency review
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      - name: Dependency review
-        if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+  # Paused 2026-11-01 until cordbox has GitHub Code Security. The private mirror
+  # cannot run this API on the free plan. Restore the job, the ci-gate needs
+  # entry, tools/tests/ci-gate.php REQUIRED, and the B9 fixture together.
+  # A commented job is not a passed dependency review.
+  # dependency-review:
+  #   runs-on: ubuntu-latest
+  #   name: Dependency review
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+  #
+  #     - name: Dependency review
+  #       if: github.event_name == 'pull_request'
+  #       uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
 
   # ADR-007 target-architecture oracle. Blocking structural check; a failure is not ignored.
   target-architecture:
@@ -636,7 +639,8 @@ jobs:
   # Review F4: the ONE required check. `skipped` counts as success for branch protection and the matrix jobs have
   # dynamic names, so protection requires only this job (rules and negatives: tools/tests/ci-gate.php, ci-negatives B9).
   ci-gate:
-    needs: [impact, workspace, isolation, db-clean-install, test-contours, contracts, service-suites, quality, ci-negatives, composer-audit, secret-scan, dependency-review, target-architecture]
+    # dependency-review returns here with the job above when Code Security is available.
+    needs: [impact, workspace, isolation, db-clean-install, test-contours, contracts, service-suites, quality, ci-negatives, composer-audit, secret-scan, target-architecture]
     if: always()
     runs-on: ubuntu-latest
     name: CI gate
