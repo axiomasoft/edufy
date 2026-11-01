@@ -11,6 +11,12 @@ use AgenTools\Chatom\SourceAccess;
 use AgenTools\Chatom\TranscriptProjector;
 use AgenTools\Chatom\TranscriptServiceProvider;
 use AgenTools\Chatom\UnavailableOwners;
+use AgenToolsPlatform\Core\Common\ContractViolation;
+use AgenToolsPlatform\Core\Common\ErrorCode;
+use AgenToolsPlatform\Core\Common\SessionId;
+use AgenToolsPlatform\Core\Common\TenantId;
+use AgenToolsPlatform\Core\Security\Correlation;
+use AgenToolsPlatform\Core\Security\ExecutionContext;
 use AgenToolsPlatform\Postgres\Delivery\DeliveryRepository;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
@@ -99,6 +105,7 @@ use Messenger\Infrastructure\Chatom\MessengerTranscriptServiceProvider;
 use Messenger\Infrastructure\Chatom\NativeMessengerEvents;
 use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
 use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
+use Messenger\Infrastructure\Chatom\TranscriptHostAuthorization;
 use Messenger\Infrastructure\Chatom\TranscriptOwnerVisibility;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
@@ -2880,6 +2887,173 @@ SQL);
         $this->school(self::OTHER_SCHOOL, function () use ($channel): void {
             $this->denies(fn () => app(TranscriptAuthority::class)->current($channel->ref, self::CHILD, 'display'));
         });
+    }
+
+    public function test_plan2_host_authorization_uses_current_owners_and_explicit_channel_binding(): void
+    {
+        $this->classAdmissionHost('minor');
+        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+        $this->aiHost();
+        $this->school(self::SCHOOL, function (): void {
+            $this->principal(self::CHILD, self::SCHOOL);
+            $channel = app(MessengerPort::class)->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
+            $host = app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]);
+            self::assertStringStartsWith(base_path('vendor/edufy/messenger/'), (new ReflectionClass($host))->getFileName());
+            $session = new SessionId(new TenantId('school-'.self::SCHOOL), 'edufy:chatom:channel:'.$channel->ref);
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+            $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake'));
+            $facts = app(BindTranscript::class)->execute($channel);
+            $context = ExecutionContext::fromHost($host, $session, 'chatom.intake', new Correlation('host-trace', 'host-request'));
+            self::assertSame(self::CHILD, $context->identity->actorRef->value);
+            self::assertSame(self::CHILD, $context->identity->subjectRef->value);
+            self::assertNull($context->identity->agentPrincipalRef);
+            self::assertSame($facts['consent_ref'], $context->identity->consentRef->value);
+            self::assertSame($facts['policy_revision'], $context->identity->policyRevision);
+            self::assertSame($facts['authorization_ref'], $context->identity->authorizationRef->value);
+            self::assertNull($context->identity->actingAs);
+            // A fresh adapter reconstructs the same authority without a cached grant.
+            $fresh = app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]);
+            $context->assertCurrent($fresh);
+            foreach (['chatom.delivery', 'chatom.display'] as $purpose) {
+                self::assertSame($facts['policy_revision'], $fresh->authorize($session, $purpose)->policyRevision);
+            }
+            foreach (['chatom.bind', 'action.execute', 'chatom.voice', 'chatom.intake.extra'] as $purpose) {
+                $this->transcriptHostDenied(fn () => $host->authorize($session, $purpose));
+            }
+            $this->transcriptHostDenied(fn () => $host->authorize(new SessionId($session->tenant, 'other-session'), 'chatom.intake'));
+            $this->transcriptHostDenied(fn () => $host->authorize(new SessionId(new TenantId('school-'.self::OTHER_SCHOOL), $session->value), 'chatom.intake'));
+            DB::transaction(fn () => $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake')));
+            config(['messenger.chatom.enabled' => false]);
+            $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake'));
+            config(['messenger.chatom.enabled' => true]);
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+            $this->transcriptHostDenied(fn () => $context->assertCurrent($host));
+            self::assertNotSame($facts['policy_revision'], $host->authorize($session, 'chatom.intake')->policyRevision);
+            $this->principal(self::OWNER, self::SCHOOL);
+            $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake'));
+            $this->principal(self::CHILD, self::SCHOOL);
+            $this->school(self::OTHER_SCHOOL, fn () => $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake')));
+            self::assertSame(0, Message::query()->where('channel_id', $channel->ref)->count());
+            self::assertFalse(Schema::hasTable('ai_sessions'));
+        });
+    }
+
+    public static function transcriptHostRevokes(): array
+    {
+        return array_combine(['consent', 'credential', 'account', 'archive', 'roster', 'binding', 'outage'],
+            array_map(static fn (string $cause): array => [$cause], ['consent', 'credential', 'account', 'archive', 'roster', 'binding', 'outage']));
+    }
+
+    #[DataProvider('transcriptHostRevokes')]
+    public function test_plan2_host_authorization_rechecks_revoke_on_warm_and_fresh_adapters(string $cause): void
+    {
+        $this->classAdmissionHost('minor');
+        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+        $this->aiHost();
+        $this->school(self::SCHOOL, function () use ($cause): void {
+            $this->principal(self::CHILD, self::SCHOOL);
+            $channel = app(MessengerPort::class)->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+            app(BindTranscript::class)->execute($channel);
+            $host = app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]);
+            $session = new SessionId(new TenantId('school-'.self::SCHOOL), 'edufy:chatom:channel:'.$channel->ref);
+            $context = ExecutionContext::fromHost($host, $session, 'chatom.intake', new Correlation('revoke-trace', 'revoke-request'));
+            match ($cause) {
+                'consent' => $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => false]),
+                'credential' => $this->identity('credential_revoke', self::CHILD, $this->credentials[self::CHILD]),
+                'account' => $this->identity('account_block', self::CHILD),
+                'archive' => app(Channels::class)->archive(new ArchiveChannel(ChannelId::from($channel->ref), ActorRef::of('account', self::CHILD),
+                    app(Channels::class)->find(new FindChannel(ChannelId::from($channel->ref), SpaceId::from('default')))->revision, SpaceId::from('default'))),
+                'roster' => app(Members::class)->add(new AddMember(channel: ChannelId::from($channel->ref), member: ActorRef::of('account', self::PEER),
+                    actor: ActorRef::of('account', self::CHILD), space: SpaceId::from('default'))),
+                'binding' => ChannelMeta::query()->where('chatom_channel_ref', $channel->ref)->sole()->forceFill(['agentools_binding' => null])->save(),
+                'outage' => config(['messenger.ai.url' => 'http://127.0.0.1:1']),
+            };
+            $before = $this->transcriptHostCounts();
+            $this->transcriptHostDenied(fn () => $context->assertCurrent($host));
+            foreach ([$host, app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel])] as $adapter) {
+                foreach (['chatom.intake', 'chatom.delivery'] as $purpose) {
+                    $this->transcriptHostDenied(fn () => $adapter->authorize($session, $purpose));
+                }
+            }
+            self::assertSame($before, $this->transcriptHostCounts());
+            if ($cause === 'account') {
+                $this->identity('restore_account', self::CHILD);
+            }
+        });
+    }
+
+    public static function transcriptHostRaces(): array
+    {
+        return ['unbind' => ['binding'], 'archive' => ['archive'], 'rebind policy' => ['policy'], 'principal revoke' => ['credential']];
+    }
+
+    #[DataProvider('transcriptHostRaces')]
+    public function test_plan2_host_authorization_rejects_change_after_actual_ai_owner_io(string $cause): void
+    {
+        $this->classAdmissionHost('minor');
+        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+        $this->aiHost();
+        $this->school(self::SCHOOL, function () use ($cause): void {
+            $this->principal(self::CHILD, self::SCHOOL);
+            $channel = app(MessengerPort::class)->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+            app(BindTranscript::class)->execute($channel);
+            $session = new SessionId(new TenantId('school-'.self::SCHOOL), 'edufy:chatom:channel:'.$channel->ref);
+            $owner = app(TranscriptAuthority::class);
+            $afterCounts = null;
+            $after = function () use ($cause, $channel, &$afterCounts): void {
+                $meta = ChannelMeta::query()->where('chatom_channel_ref', $channel->ref)->sole();
+                match ($cause) {
+                    'binding' => $meta->forceFill(['agentools_binding' => null])->save(),
+                    'policy' => $meta->forceFill(['agentools_binding' => array_replace($meta->agentools_binding, ['policy_revision' => 'changed-during-owner-io'])])->save(),
+                    'archive' => app(Channels::class)->archive(new ArchiveChannel(ChannelId::from($channel->ref), ActorRef::of('account', self::CHILD),
+                        app(Channels::class)->find(new FindChannel(ChannelId::from($channel->ref), SpaceId::from('default')))->revision, SpaceId::from('default'))),
+                    'credential' => $this->identity('credential_revoke', self::CHILD, $this->credentials[self::CHILD]),
+                };
+                $afterCounts = $this->transcriptHostCounts();
+            };
+            $this->app->instance(TranscriptAuthority::class, new class($owner, $after) implements TranscriptAuthority
+            {
+                public function __construct(private TranscriptAuthority $owner, private Closure $after) {}
+
+                public function current(string $channel, string $account, string $purpose, ?string $credential = null): array
+                {
+                    $facts = $this->owner->current($channel, $account, $purpose, $credential);
+                    ($this->after)();
+
+                    return $facts;
+                }
+            });
+            $host = app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]);
+            $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake'));
+            self::assertNotNull($afterCounts);
+            self::assertSame($afterCounts, $this->transcriptHostCounts());
+            if ($cause === 'binding') {
+                self::assertNull(ChannelMeta::query()->where('chatom_channel_ref', $channel->ref)->sole()->agentools_binding);
+            }
+        });
+    }
+
+    private function transcriptHostDenied(Closure $operation): void
+    {
+        try {
+            $operation();
+            self::fail('PLAN2 host authorization accepted unavailable current authority');
+        } catch (ContractViolation $failure) {
+            self::assertContains($failure->errorCode, [ErrorCode::AccessDenied, ErrorCode::StaleContext]);
+            self::assertSame($failure->errorCode->value, $failure->getMessage());
+        }
+    }
+
+    private function transcriptHostCounts(): array
+    {
+        $counts = [];
+        foreach (['chatom_messages', 'chatom_receipts', 'chatom_outbox', 'chatom_outbox_deliveries', 'carrier_outbox', 'carrier_inbox'] as $table) {
+            $counts[$table] = DB::table($table)->count();
+        }
+
+        return $counts;
     }
 
     private array $aiEnvironment = [];

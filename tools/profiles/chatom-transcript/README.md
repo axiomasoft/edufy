@@ -15,6 +15,37 @@ they are no longer runtime overlays. `MESSENGER_CHATOM_ENABLED` defaults to fals
 The existing repository branches contain the source; isolated vendors below are
 qualification dependencies, not separate implementations.
 
+Request authority consumption, 2026-11-01: optional
+`Messenger\Infrastructure\Chatom\TranscriptHostAuthorization` implements the
+ready PLAN2 `HostAuthorization` port. With `agentools/platform-core` installed,
+construct it explicitly for a `MessengerChannelRef` using the host container's
+`makeWith(..., ['channel' => $channel])`. Supply it to the owning scoped
+composition; it has no automatic provider binding. It supports only
+`chatom.intake`, `chatom.delivery`, and `chatom.display` for the current community
+principal and an explicitly bound private school channel. Every call checks
+Identity/School/AiCore/native authority; it compares native revision and reloads
+the binding after owner IO. SQL transactions, wrong tenant/session/purpose,
+disabled host, revoked principal/consent, outage and concurrent binding/native
+changes fail closed with content-free PLAN2 error codes.
+
+This port uses PLAN2 tenant `school-<uuid>` and session
+`edufy:chatom:channel:<uuid>`; the existing owning/native `school:<uuid>` key is
+preserved. PLAN2 `TenantId` rejects `:`. The P10 composition must reconcile this
+explicit encoding with the existing literal tenant checks in `PostgresInbox`
+and `PostgresAssistantDirectory` before enabling the bridge. An assistant instance
+ref is not an authenticated agent principal: `actingAs` and `agentPrincipalRef`
+remain null. No AiSession, Files viewer credential, profile pin, provider
+entitlement or payload retention permission is inferred from this request port.
+Background jobs need their own owning principal contract.
+
+The current owner source has intake, immutable sessions, runtime response and
+delivery repositories. It still supplies no Chatom `HistorySource` implementation
+or complete P10 input/profile/context/result-export composition. `HostAdmission`
+is a required host seam; `PluginHost` delegates its mandatory operations.
+Messenger event subscribers remain empty. The final current proof and the precise
+external owner requests live in Chatom's existing integration plan/handoff;
+request-port checks do not qualify consumer ACK or the full lost-ACK text journey.
+
 Typed Files viewer consumption, 2026-11-01: `MessengerTranscriptServiceProvider`
 is an **explicit optional** provider after Messenger and `agentools/chatom` have
 been installed and registered. It requires the enabled Chatom host; it is not
