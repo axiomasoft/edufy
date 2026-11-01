@@ -93,8 +93,11 @@ function creditAudit(?HttpBillingClient $client = null): array
 }
 
 it('reports a missing legacy consume repeatedly without backfill money events or task mutation', function (): void {
-    $task = auditTask();
     $this->double->plan(auditPage([]));
+    $clean = creditAudit();
+    expect($clean['counts'])->toBe(['missing_consume' => 0, 'unmatched_consume' => 0, 'durable_consumes' => 0])
+        ->and($clean['findings'])->toBe([])->and($clean['operator_required'])->toBeFalse();
+    $task = auditTask();
     $before = $this->tenant->runFor(new TenantKey('school', $this->school),
         fn (): array => AiTask::query()->findOrFail($task->id)->getRawOriginal());
     $first = creditAudit();
@@ -107,22 +110,25 @@ it('reports a missing legacy consume repeatedly without backfill money events or
         expect(AiTask::query()->findOrFail($task->id)->getRawOriginal())->toBe($before)
             ->and(DB::table('carrier_outbox')->where('name', 'aicore.credit.bijection_repair')->count())->toBe(0);
     });
-    expect($this->requests)->toHaveCount(2);
+    expect($this->requests)->toHaveCount(3);
     foreach ($this->requests as $request) {
         expect($request['request']->getUri()->getPath())->toBe('/internal/v1/ledger/read');
     }
 });
 
-it('reports orphan and incomplete legacy consumes for an operator without adjustment', function (): void {
-    $running = auditTask(['status' => AiTaskStatus::Running, 'finished_at' => null]);
+it('reports orphan and non-completed legacy consumes for an operator without adjustment', function (AiTaskStatus $status): void {
+    $task = auditTask(['status' => $status, 'finished_at' => $status === AiTaskStatus::Running ? null : now()]);
     $orphan = auditEntry(1, (string) Str::uuid7());
-    $incomplete = auditEntry(2, $running->id);
+    $incomplete = auditEntry(2, $task->id);
     $this->double->plan(auditPage([$orphan, $incomplete]));
     $result = creditAudit();
     expect($result['counts'])->toBe(['missing_consume' => 0, 'unmatched_consume' => 2, 'durable_consumes' => 0])
-        ->and(array_column($result['findings'], 'entry_id'))->toBe([$orphan['id'], $incomplete['id']])
+        ->and($result['findings'])->toBe([
+            ['kind' => 'unmatched_consume', 'entry_id' => $orphan['id'], 'task_id' => $orphan['reference_id']],
+            ['kind' => 'unmatched_consume', 'entry_id' => $incomplete['id'], 'task_id' => $task->id],
+        ])
         ->and($result['repairs'])->toBe(0)->and($this->requests)->toHaveCount(1);
-});
+})->with([AiTaskStatus::Running, AiTaskStatus::Failed, AiTaskStatus::Cancelled, AiTaskStatus::Rejected]);
 
 it('excludes durable markers even after capture confirmation before local finalization or with no surviving task', function (): void {
     $reservation = (string) Str::uuid7();

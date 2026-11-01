@@ -20276,7 +20276,7 @@
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv41_42_ConsumeAndAtomicityTest.php",
-        "status": "replaced_by:modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php + modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+        "status": "replaced_by:modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php + modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php + modules/ai/AiCore/tests/Feature/Invariants/Inv46_48_CreditGateContractTest.php",
         "runner_results": [
           {
             "application": {
@@ -21027,7 +21027,7 @@
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php",
-        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php + modules/ai/AiCore/tests/Feature/Reconciliation/CreditBijectionTest.php",
         "runner_results": [
           {
             "application": {
@@ -21049,7 +21049,7 @@
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv41_ConsumeInCompletionTransactionTest.php",
-        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php + modules/ai/AiCore/tests/Feature/Reconciliation/CreditBijectionTest.php",
         "runner_results": [
           {
             "application": {
