@@ -15,6 +15,29 @@ they are no longer runtime overlays. `MESSENGER_CHATOM_ENABLED` defaults to fals
 The existing repository branches contain the source; isolated vendors below are
 qualification dependencies, not separate implementations.
 
+Typed Files viewer consumption, 2026-11-01: `MessengerTranscriptServiceProvider`
+is an **explicit optional** provider after Messenger and `agentools/chatom` have
+been installed and registered. It requires the enabled Chatom host; it is not
+auto-discovered. It binds the existing `OwnerVisibility` seam to
+`TranscriptOwnerVisibility`, which delegates Files UUIDs to the existing
+`FileReferenceVisibility` port and its actual `files.references.visibility` HTTP
+consumer. Default space and the current authenticated account are required on
+each call. Other spaces, actor types (including an unbound assistant), owners,
+malformed IDs, outage and revoke deny. Knowledge/artifact/Actions grants and the
+PLAN2 trusted assistant composition remain separate open dependencies.
+
+The typed projection checks native source grants after owner IO, then rechecks
+the outer message's revision, channel and viewer grant before projecting its old
+snapshot. This prevents disclosure after a concurrent hide/edit/delete/revoke.
+New evidence: Chatom `var/quality/ai-transcript-consumption-20261101T151338Z`.
+Actual owner Files scenarios: **3 / 90 / 0 skips**. The subsequent expanded typed
+viewer scenario is **1 / 36 / 0 skips**, with an explicitly injected stored typed
+node for egress testing; it does not prove AI response admission or P10. Counts
+are not added. Chatom PostgreSQL component/affected scenarios: **108 / 496 / 0
+skips**, with declared external owner/media doubles. PHPStan max, Pint and Rector
+checks pass. Full H/A/L/V and I5.3 remain NOT ACCEPTED; the previous full profile
+is historical proof for its own exact source tuple.
+
 `community.visibility.check` now answers current message ACL/revision queries for
 Files. `files.references.visibility` authenticates the forwarded community
 principal and answers current ref-only display decisions without bytes, URLs or

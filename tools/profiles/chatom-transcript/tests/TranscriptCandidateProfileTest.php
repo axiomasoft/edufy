@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Messenger\CandidateTests;
 
+use AgenTools\Chatom\Contracts\OwnerVisibility;
+use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Platform\PostgresDeliveryOwner;
+use AgenTools\Chatom\SourceAccess;
+use AgenTools\Chatom\TranscriptProjector;
 use AgenTools\Chatom\TranscriptServiceProvider;
+use AgenTools\Chatom\UnavailableOwners;
 use AgenToolsPlatform\Postgres\Delivery\DeliveryRepository;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
@@ -18,6 +23,7 @@ use Chatom\Channels\Data\UnarchiveChannel;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Members\Contracts\Members;
@@ -38,6 +44,7 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Closure;
@@ -88,9 +95,11 @@ use Messenger\Domain\Models\MessagePolicy;
 use Messenger\Infrastructure\Chatom\HeldMessageIdentity;
 use Messenger\Infrastructure\Chatom\HttpPrincipalDirectory;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
+use Messenger\Infrastructure\Chatom\MessengerTranscriptServiceProvider;
 use Messenger\Infrastructure\Chatom\NativeMessengerEvents;
 use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
 use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
+use Messenger\Infrastructure\Chatom\TranscriptOwnerVisibility;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 use Messenger\Infrastructure\Clients\School\HttpClubReaders;
@@ -361,6 +370,69 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
             } catch (MessageRejectedException) {
                 self::assertSame($before, $this->admissionState());
             }
+            self::assertFalse(Schema::hasTable('att_files'));
+        });
+    }
+
+    public function test_typed_transcript_file_grants_use_actual_files_owner_and_deny_other_ref_owners(): void
+    {
+        $this->app->register(TranscriptServiceProvider::class);
+        $this->nativeHost(transcript: true);
+        $this->filesHost();
+        self::assertInstanceOf(UnavailableOwners::class, app(OwnerVisibility::class));
+        $this->app->register(MessengerTranscriptServiceProvider::class);
+        self::assertInstanceOf(TranscriptOwnerVisibility::class, app(OwnerVisibility::class));
+        self::assertStringStartsWith(base_path('vendor/edufy/messenger/'), (new ReflectionClass(app(OwnerVisibility::class)))->getFileName());
+        $this->school(self::SCHOOL, function (): void {
+            $port = app(MessengerPort::class);
+            $channel = $port->createChannel(ChannelKind::Group, self::SCHOOL, [self::OWNER, self::PEER]);
+            $source = $port->send($channel, self::OWNER, 'SYNTHETIC-TYPED-FILE-CARRIER');
+            $file = $this->filesOwner('create', $source->ref);
+            $refs = array_map(static fn (string $owner): SourceReference => SourceReference::fromArray([
+                'owner' => $owner, 'id' => $file['id'],
+            ]), ['files', 'knowledge', 'artifacts', 'actions']);
+            $refs[] = SourceReference::fromArray(['owner' => 'files', 'id' => 'not-an-owner-uuid']);
+            $denied = array_fill_keys(array_map(static fn (SourceReference $ref): string => $ref->key(), $refs), false);
+            $allowed = array_replace($denied, [$refs[0]->key() => true]);
+            $access = app(SourceAccess::class);
+            $ask = static fn (string $actor = self::OWNER, string $type = 'account', string $space = 'default'): array => $access->visible(
+                SpaceId::from($space), ActorRef::of($type, $actor), $refs);
+            self::assertSame($allowed, $ask());
+            // Persisted typed-node fixture for viewer egress only; this is not a trusted AI send/P10 composition.
+            $outer = $port->send($channel, self::OWNER, 'SYNTHETIC-TYPED-FILE-PROJECTION');
+            $typed = new MessageDocument(1, [['type' => 'extension', 'attrs' => ['ext' => 'agentools.artifact-ref',
+                'instanceId' => 'typed-file', 'version' => 2, 'fallbackText' => '[Artifact]', 'disclosure' => 'owner',
+                'data' => ['source' => $refs[0]->toArray()]]]]);
+            Message::query()->whereKey($outer->ref)->update(['content' => $typed->toArray()]);
+            $project = static fn (string $viewer = self::OWNER): array => app(TranscriptProjector::class)->projectForViewer($viewer, [
+                ['space' => 'default', 'actorType' => 'account', 'messageId' => $outer->ref, 'instanceId' => 'typed-file'],
+            ]);
+            self::assertSame([$outer->ref => ['typed-file' => ['source' => $refs[0]->toArray()]]], $project());
+            self::assertSame($denied, $ask(type: 'agentools'));
+            self::assertSame($denied, $ask(type: 'user'));
+            self::assertSame($denied, $ask(space: 'foreign'));
+            self::assertSame($denied, $ask(actor: self::PEER));
+            $this->school(self::OTHER_SCHOOL, fn () => self::assertSame($denied, $ask()));
+            config(['messenger.chatom.enabled' => false]);
+            self::assertSame($denied, $ask());
+            config(['messenger.chatom.enabled' => true]);
+            $this->principal(self::PEER, self::SCHOOL);
+            self::assertSame($allowed, $ask(actor: self::PEER));
+            self::assertSame([$outer->ref => ['typed-file' => ['source' => $refs[0]->toArray()]]], $project(self::PEER));
+            $this->principal(self::OWNER, self::SCHOOL);
+            $url = config('messenger.files.url');
+            config(['messenger.files.url' => 'http://127.0.0.1:9']);
+            self::assertSame($denied, $ask());
+            self::assertSame([$outer->ref => ['typed-file' => ['redacted' => true]]], $project());
+            config(['messenger.files.url' => $url]);
+            self::assertSame($allowed, $ask());
+            $port->hide($channel, $source, self::OWNER);
+            self::assertSame($denied, $ask());
+            self::assertSame([$outer->ref => ['typed-file' => ['redacted' => true]]], $project());
+            $this->principal(self::PEER, self::SCHOOL);
+            self::assertSame($denied, $ask(actor: self::PEER));
+            self::assertSame([$outer->ref => ['typed-file' => ['redacted' => true]]], $project(self::PEER));
+            self::assertStringNotContainsString($file['id'], json_encode($project(self::PEER), JSON_THROW_ON_ERROR));
             self::assertFalse(Schema::hasTable('att_files'));
         });
     }
@@ -2616,7 +2688,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         putenv('COMMUNITY_MODERATION_CREDENTIAL='.$this->moderationCredential);
     }
 
-    private function nativeHost(bool $broadcast = false): void
+    private function nativeHost(bool $broadcast = false, bool $transcript = false): void
     {
         require_once dirname(base_path(), 2).'/tools/testing/OwnerApplications.php';
         $this->owners = new OwnerApplications;
@@ -2698,6 +2770,10 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         $core = dirname((new ReflectionClass(ChatomServiceProvider::class))->getFileName(), 2).'/database/migrations';
         $messenger = dirname((new ReflectionClass(MessengerServiceProvider::class))->getFileName(), 2).'/database/migrations';
         self::assertSame(0, Artisan::call('migrate', ['--path' => [$core, $messenger], '--realpath' => true, '--force' => true]), Artisan::output());
+
+        if ($transcript && ! Schema::hasTable('chatom_agentools_sources')) {
+            app(SchemaStepRunner::class)->up('default', 'agentools_chatom', '2026_10_31_000001_create_agentools_lifecycle');
+        }
         // This fixture DDL runs before switching to community_runtime. The fault
         // occurs in the actual native INSERT, and rollback is performed by Chatom.
         DB::unprepared(<<<'SQL'

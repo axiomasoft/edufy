@@ -19,6 +19,9 @@
         "edufy/social": "dev-main",
         "pestphp/pest": "^5.0"
     },
+    "suggest": {
+        "agentools/chatom": "Optional typed transcript refs via explicitly registered MessengerTranscriptServiceProvider; requires qualified owner composition."
+    },
     "autoload": {
         "psr-4": {
             "Messenger\\": "src/",
