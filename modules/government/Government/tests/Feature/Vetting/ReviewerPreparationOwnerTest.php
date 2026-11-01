@@ -316,6 +316,21 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $intent = VettingApprovalIntent::query()->firstOrFail();
         $this->assertSame('prepare_unknown', $intent->state);
         $this->assertCount(1, $this->files('inspect')['receipts']);
+        $statusCalls = 0;
+        $this->filesTransport(null, function ($request) use (&$statusCalls): void {
+            if (str_ends_with($request->getUri()->getPath(), '/status')) {
+                $statusCalls++;
+                throw new RequestException('Named Files status transport outage', $request);
+            }
+        });
+        $unresolved = $this->local($pair, $s);
+        $this->assertSame([503, 'unknown'], [$unresolved['status'], $unresolved['body']['outcome'] ?? null]);
+        $this->assertSame(1, $statusCalls, 'An unknown prepare must still reconcile through Files status.');
+        $this->assertSame('prepare_unknown', $intent->fresh()->state);
+        $this->assertSame($this->before, $this->counts());
+        $this->filesTransport(function ($request) use (&$calls): void {
+            $calls[] = $request->getUri()->getPath();
+        });
         $this->assertSame('prepared', $this->send($pair, $s, true)['body']['data']['result']['state']);
         $this->assertStatus(200, $this->local($pair, $s));
         $this->assertSame(['/internal/v1/attachments/prepare', '/internal/v1/attachments/status'], $calls);
@@ -889,7 +904,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             'failed_attempt_no_effects' => true, 'explicit_retry_refreshed_authority' => true]);
     }
 
-    public function test_prepared_retry_is_blocked_by_files_status_transport_outage(): void
+    public function test_prepared_retry_succeeds_during_files_status_transport_outage_with_atomic_binding(): void
     {
         $pair = $this->identity('issue');
         $s = CallContext::uuid();
@@ -920,18 +935,25 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             }
         });
         $retry = $this->local($pair, $s);
-        $this->assertSame(1, $statusCalls);
-        $this->assertSame([503, 'unknown'], [$retry['status'], $retry['body']['outcome'] ?? null]);
-        $this->assertSame('prepared', VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state);
-        $this->assertSame($this->before, $this->counts());
-        $this->assertNull($this->files('inspect')['receipts'][0]['consumed_at']);
-
-        $this->filesTransport();
+        $this->assertSame(0, $statusCalls, 'Prepared retry must not depend on Files status transport.');
+        $this->assertStatus(200, $retry);
+        $this->assertSame('approved', VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state);
+        $approved = $this->counts();
+        $this->assertSame($this->before['membership'] + 1, $approved['membership']);
+        $this->assertGreaterThan($this->before['audit'], $approved['audit']);
+        $this->assertGreaterThan($this->before['outbox'], $approved['outbox']);
+        $this->assertSame($this->before['government_results'] + 1, $approved['government_results']);
+        $files = $this->files('inspect');
+        $this->assertCount(1, $files['receipts']);
+        $this->assertSame($receipt['operation_id'], $files['receipts'][0]['operation_id']);
+        $this->assertNotNull($files['receipts'][0]['consumed_at']);
+        $this->assertSame(1, $files['bindings']);
         $this->assertStatus(200, $this->local($pair, $s));
-        $this->assertSame(1, $this->counts()['membership']);
-        $this->record('C2-prepared-status-outage', ['operation' => $s, 'prepared_operation' => $receipt['operation_id'],
-            'first' => $first['status'], 'status_calls_on_retry' => $statusCalls, 'blocked_retry' => $retry['status'],
-            'local_intent_after_blocked_retry' => 'prepared', 'recovered_after_status_restored' => true]);
+        $this->assertSame(0, $statusCalls);
+        $this->assertSame($approved, $this->counts());
+        $this->record('C2-prepared-status-correction', ['operation' => $s, 'prepared_operation' => $receipt['operation_id'],
+            'first' => $first['status'], 'status_calls_on_retry' => $statusCalls, 'retry' => $retry['status'],
+            'intent_after_retry' => 'approved', 'receipt_consumed' => true, 'bindings' => $files['bindings']]);
     }
 
     public function test_diagnostic_authorization_failure_requires_testing_and_exact_opt_in_and_never_logs_secrets(): void

@@ -91,8 +91,14 @@ final readonly class ReviewerPreparation
 
             return $this->refresh($request, $context, $initial, $intent);
         }
-        // A crash/lost reply has precisely the same persisted P. Reconcile before another prepare attempt.
-        if (! $created) {
+        // A durable prepared reply already has P and expiry; K2 verifies the receipt in the final transaction.
+        // A crash/lost reply has only prepare_unknown custody and still requires status-first reconciliation.
+        if (! $created && $intent->state === 'prepared') {
+            if ($intent->expires_at === null || $intent->expires_at->getTimestamp() <= time()) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+            $state = 'prepared';
+        } elseif (! $created) {
             $phase = 'files_status';
             $state = $this->remoteState($intent, $this->files->status($intent, $context, $request->correlationId));
             if ($state === 'prepare_unknown') {
