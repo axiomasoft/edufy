@@ -889,6 +889,51 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             'failed_attempt_no_effects' => true, 'explicit_retry_refreshed_authority' => true]);
     }
 
+    public function test_prepared_retry_is_blocked_by_files_status_transport_outage(): void
+    {
+        $pair = $this->identity('issue');
+        $s = CallContext::uuid();
+        $fault = true;
+        $tripped = false;
+        DB::listen(function ($query) use (&$fault, &$tripped): void {
+            if ($fault && str_starts_with(strtolower($query->sql), 'update "gov_vetting_approval_intents"')
+                && in_array('approved', $query->bindings, true)) {
+                $tripped = true;
+                throw new \RuntimeException('Named local post-write rollback');
+            }
+        });
+
+        $first = $this->local($pair, $s);
+        $this->assertTrue($tripped);
+        $this->assertSame([503, 'unknown'], [$first['status'], $first['body']['outcome'] ?? null]);
+        $this->assertSame('prepared', VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state);
+        $this->assertSame($this->before, $this->counts());
+        $receipt = $this->files('inspect')['receipts'][0];
+        $this->assertNull($receipt['consumed_at']);
+
+        $fault = false;
+        $statusCalls = 0;
+        $this->filesTransport(null, function ($request) use (&$statusCalls): void {
+            if (str_ends_with($request->getUri()->getPath(), '/status')) {
+                $statusCalls++;
+                throw new RequestException('Named Files status transport outage', $request);
+            }
+        });
+        $retry = $this->local($pair, $s);
+        $this->assertSame(1, $statusCalls);
+        $this->assertSame([503, 'unknown'], [$retry['status'], $retry['body']['outcome'] ?? null]);
+        $this->assertSame('prepared', VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state);
+        $this->assertSame($this->before, $this->counts());
+        $this->assertNull($this->files('inspect')['receipts'][0]['consumed_at']);
+
+        $this->filesTransport();
+        $this->assertStatus(200, $this->local($pair, $s));
+        $this->assertSame(1, $this->counts()['membership']);
+        $this->record('C2-prepared-status-outage', ['operation' => $s, 'prepared_operation' => $receipt['operation_id'],
+            'first' => $first['status'], 'status_calls_on_retry' => $statusCalls, 'blocked_retry' => $retry['status'],
+            'local_intent_after_blocked_retry' => 'prepared', 'recovered_after_status_restored' => true]);
+    }
+
     public function test_diagnostic_authorization_failure_requires_testing_and_exact_opt_in_and_never_logs_secrets(): void
     {
         $pair = $this->identity('issue');
