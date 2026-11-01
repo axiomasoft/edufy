@@ -9,7 +9,8 @@ gates and state rather than a parallel tracker. Existing profile isolation and
 write boundaries remain in force; this documentation edit adds no runtime proof.
 
 Owning-source continuation, 2026-11-01: the owner authorized writes to the Files,
-community and AiCore modules while retaining the PLAN2 exclusion. The native
+community and AiCore modules. The later “решай сам” decision authorized the missing owning P10 implementation;
+that source is now in the consolidated AgenTools checkout, without a second runtime. The native
 Messenger driver, held release and publisher code now live in the owning module;
 they are no longer runtime overlays. `MESSENGER_CHATOM_ENABLED` defaults to false.
 The existing repository branches contain the source; isolated vendors below are
@@ -30,21 +31,72 @@ changes fail closed with content-free PLAN2 error codes.
 
 This port uses PLAN2 tenant `school-<uuid>` and session
 `edufy:chatom:channel:<uuid>`; the existing owning/native `school:<uuid>` key is
-preserved. PLAN2 `TenantId` rejects `:`. The P10 composition must reconcile this
-explicit encoding with the existing literal tenant checks in `PostgresInbox`
-and `PostgresAssistantDirectory` before enabling the bridge. An assistant instance
-ref is not an authenticated agent principal: `actingAs` and `agentPrincipalRef`
-remain null. No AiSession, Files viewer credential, profile pin, provider
-entitlement or payload retention permission is inferred from this request port.
-Background jobs need their own owning principal contract.
+preserved. PLAN2 `TenantId` rejects `:`. `SchoolTranscriptTenantMapping` now
+matches exactly the current school's native and platform encodings in the real
+inbox/directory/delivery adapters; it admits no tenant aliases. An assistant
+instance is not an authenticated agent principal: `actingAs` and
+`agentPrincipalRef` remain null. Background jobs still need their own owning
+principal contract.
 
-The current owner source has intake, immutable sessions, runtime response and
-delivery repositories. It still supplies no Chatom `HistorySource` implementation
-or complete P10 input/profile/context/result-export composition. `HostAdmission`
-is a required host seam; `PluginHost` delegates its mandatory operations.
-Messenger event subscribers remain empty. The final current proof and the precise
-external owner requests live in Chatom's existing integration plan/handoff;
-request-port checks do not qualify consumer ACK or the full lost-ACK text journey.
+## Explicit P10 text host
+
+The optional `agentools/platform-chatom` package in the consolidated
+`/home/vostrikov/projects/packages/agentools` checkout supplies the production
+`NativeHistory` implementation and `TextComposition` over the existing native
+owners. `TranscriptTextServiceProvider` is registered explicitly after providing
+`TranscriptTextSettings` and enabling `messenger.chatom.text.enabled`; ordinary
+application activation remains off. Settings require the actual PDO/schema,
+private encrypted payload store/key resolver, deployment/capability evidence,
+model transport/credential reference, Commerce client, price, bounded lease,
+retention and code policy. The provider installs no background credential or
+managed profile publication.
+
+`TranscriptIncomingSelection` captures the existing explicit binding locally at
+native commit. `TranscriptIncomingInbox` delegates the one existing
+`agentools.chatom.input` route to `PostgresInbox` and the real `IntakeRepository`;
+its ACK follows the inbox/Turn/Run/wake commit. It does not add a Messenger
+subscriber or a second input route. Human Messenger publishers remain intact;
+assistant facts stay in native outbox/delivery instead of fabricating an account
+UUID in the human owning-event contract.
+
+The owner persists real compiled input/history and immutable code profile pins.
+`AdvanceRun` uses the actual invocation journal and Commerce reservation. The
+checked visible response, its typed response node and delivery intent are
+committed under the native response identity before Chatom send. Completed Run
+retry reads the saved encrypted export and never calls generation again.
+`TranscriptResponseAuthority` performs current remote preflight outside SQL,
+then rechecks native revision/binding, request/credential expiry and the owning
+SQL commit fence inside Chatom Reauthorize. It is scoped to that operation and
+cannot be serialized into queued authority.
+
+Canonical installed result: **21 tests / 716 assertions / 0 skips**, with the
+11 previous files still deferred. Receipt: Chatom
+`var/quality/ai-transcript-implementation-20261101/profile/host-27268edf3361.json`;
+command/output: `host-canonical.log`. All 586 PHP files in the five relevant
+production source trees match their installed mirrors. PHPStan max, scoped Pint,
+Rector and the eight overlay guards pass. Independent affected installed consumer
+checks are **24 / 178**, and native model-journal checks are **22 / 229**; these
+counts are not added. D2 and D3 are accepted for this text route; D4–D7 and full
+H/A/L/V/I5.3 remain open.
+
+The connected test is
+`test_real_p10_text_journey_durable_consumer_ack_restart_retry_and_revoke`.
+It uses real Identity/School/AiCore/community/Commerce HTTP and SQL owners,
+pre-binding conversation history, the real business inbox and model runtime,
+and independent processes. Faults exit after the intake commit before ACK and
+after the destination commit before ACK; retries retain their source/response/
+delivery identities. Every new process is a fresh authenticated request using an
+owner-issued credential, with no extension of Identity's 60-second TTL.
+
+The provider transport and prescreen upstream verdict are explicit synthetic
+boundaries. The generated text is not a stored-node/pin fixture. The separate
+SQL observer verifies the committed invocation intent and both actual input and
+history in the compiled request before the scripted provider answers. This
+qualifies owning text composition rather than a live model/provider deployment.
+Knowledge/artifact/Actions display grants, background lifecycle authority,
+deployment retention/keys/backups and authenticated voice/live resources remain
+separate requirements. Generic Messenger registry subscribers remain empty;
+the text consumer's durable ACK does not acknowledge unrelated consumers.
 
 Typed Files viewer consumption, 2026-11-01: `MessengerTranscriptServiceProvider`
 is an **explicit optional** provider after Messenger and `agentools/chatom` have
@@ -87,7 +139,7 @@ operation allowlist. No default assistant, runtime session or generation grant i
 created. This does not implement PLAN2's HostBindings, HistorySource, execution,
 Actions, cleanup, voice contracts or consumer; it supplies owning host facts.
 
-The isolated profile now installs community, moderation, Files and AiCore vendors.
+The isolated profile now installs community, moderation, Files, AiCore and Commerce vendors.
 Ordinary locks/vendors, production activation and other plans remain unchanged.
 Current evidence root in Chatom:
 `var/quality/ai-transcript-owning-20261101T123612Z`. Scoped real-owner checks:
@@ -370,9 +422,9 @@ place. No production activation is implied.
 Run from Edufy, using an absolute empty evidence directory:
 
 ```bash
-python3 tools/profiles/chatom-transcript/run.py prepare --chatom /path/to/chatom --agentools /path/to/agentools-plan2 --output /path/to/evidence/profile
-python3 tools/profiles/chatom-transcript/run.py install --chatom /path/to/chatom --agentools /path/to/agentools-plan2 --output /path/to/evidence/profile
-python3 tools/profiles/chatom-transcript/run.py test --chatom /path/to/chatom --agentools /path/to/agentools-plan2 --output /path/to/evidence/profile
+python3 tools/profiles/chatom-transcript/run.py prepare --chatom /path/to/chatom --agentools /path/to/agentools --output /path/to/evidence/profile
+python3 tools/profiles/chatom-transcript/run.py install --chatom /path/to/chatom --agentools /path/to/agentools --output /path/to/evidence/profile
+python3 tools/profiles/chatom-transcript/run.py test --chatom /path/to/chatom --agentools /path/to/agentools --output /path/to/evidence/profile
 ```
 
 The test action uses the existing `tools/bin/test module Messenger --suite

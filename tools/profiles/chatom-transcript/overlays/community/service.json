@@ -42,6 +42,11 @@
   "consumes": {
     "http": [
       "ai.chat_transcript.authority",
+      "commerce.reservations.capture",
+      "commerce.reservations.release",
+      "commerce.reservations.renew",
+      "commerce.reservations.reserve",
+      "commerce.reservations.status",
       "files.references.visibility",
       "identity.consent.read",
       "identity.global_grants.evaluate",

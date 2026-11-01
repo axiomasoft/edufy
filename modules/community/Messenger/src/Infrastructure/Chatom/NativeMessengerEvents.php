@@ -83,6 +83,22 @@ final readonly class NativeMessengerEvents implements OutboxConsumer
         if ($meta->school_id !== $scope->storedId()) {
             throw new RuntimeException('MESSENGER_EVENT_TENANT_MISMATCH');
         }
+        $candidate = match ($record->event) {
+            'member.added' => $record->payload['member'] ?? null,
+            'message.created' => $record->payload['sender'] ?? null,
+            default => null,
+        };
+        if (is_array($candidate) && ($candidate['type'] ?? null) === 'agentools') {
+            $binding = $meta->agentools_binding;
+            if (config('messenger.chatom.text.enabled') !== true || ! is_array($binding)
+                || ($binding['assistant_ref'] ?? null) !== ($candidate['id'] ?? null)) {
+                throw new RuntimeException('MESSENGER_EVENT_SOURCE_MISMATCH');
+            }
+
+            // These owning events explicitly carry account UUIDs. Assistant facts remain in the native
+            // outbox/platform delivery ledger; never forge an account event or create a second AI input route.
+            return false;
+        }
         [$class, $payload, $actor] = match ($record->event) {
             'channel.created' => $this->channel($space, $record, $meta, $source),
             'member.added' => $this->member($space, $record, $meta),

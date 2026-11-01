@@ -61,8 +61,14 @@ def main() -> int:
     ai_vendor.mkdir(exist_ok=True)
     if ai_vendor.is_symlink():
         raise ValueError('The AI profile vendor must be a regular isolated directory')
+    commerce_profile = output / 'commerce'
+    commerce_profile.mkdir(exist_ok=True)
+    commerce_vendor = commerce_profile / 'vendor'
+    commerce_vendor.mkdir(exist_ok=True)
+    if commerce_vendor.is_symlink():
+        raise ValueError('The Commerce profile vendor must be a regular isolated directory')
     if args.action != 'prepare':
-        for directory in (output, moderation_profile, files_profile, ai_profile):
+        for directory in (output, moderation_profile, files_profile, ai_profile, commerce_profile):
             for name in ('composer.json', 'composer.lock'):
                 file = directory / name
                 if not file.is_file() or file.is_symlink():
@@ -87,7 +93,10 @@ def main() -> int:
               '-v', f'{files_vendor}:/app/apps/files/vendor',
               '-v', f'{ai_profile / "composer.json"}:/app/apps/ai/composer.json',
               '-v', f'{ai_profile / "composer.lock"}:/app/apps/ai/composer.lock',
-              '-v', f'{ai_vendor}:/app/apps/ai/vendor']
+              '-v', f'{ai_vendor}:/app/apps/ai/vendor',
+              '-v', f'{commerce_profile / "composer.json"}:/app/apps/commerce/composer.json',
+              '-v', f'{commerce_profile / "composer.lock"}:/app/apps/commerce/composer.lock',
+              '-v', f'{commerce_vendor}:/app/apps/commerce/vendor']
     token = secrets.token_hex(6)
     # Project files stay ordinary. Assemble only the changed namespace and migration
     # directories in this invocation's owned output, then shadow those existing
@@ -168,12 +177,13 @@ def main() -> int:
             raise ValueError("Refusing to overwrite an existing profile; use install or a fresh output directory")
         manifest = json.loads((ROOT / "apps/community/composer.json").read_text())
         manifest["require"].update({"axiomasoft/chatom": "dev-main as 1.0.0", "agentools/chatom": "dev-main",
-                                    "agentools/platform-postgres": "dev-main", "laravel/framework": "13.35.0",
+                                    "agentools/platform-postgres": "dev-main", "agentools/platform-chatom": "dev-main", "laravel/framework": "13.35.0",
                                     "opis/json-schema": "2.6.0"})
         manifest["minimum-stability"] = "dev"
         for relative, package in (("chatom/integrations/agentools-chatom", "agentools/chatom"),
                                   ("agentools/packages/agentools-core", "agentools/platform-core"),
                                   ("agentools/packages/agentools-postgres", "agentools/platform-postgres"),
+                                  ("agentools/packages/agentools-chatom", "agentools/platform-chatom"),
                                   ("agentools/php", "agentools/sdk")):
             manifest["repositories"].append({"type": "path", "url": "../../.private/" + relative,
                                                "options": {"reference": "config", "versions": {package: "dev-main"}}})
@@ -185,13 +195,19 @@ def main() -> int:
             (moderation_profile / name).write_bytes((ROOT / 'apps/moderation' / name).read_bytes())
             (files_profile / name).write_bytes((ROOT / 'apps/files' / name).read_bytes())
             (ai_profile / name).write_bytes((ROOT / 'apps/ai' / name).read_bytes())
+            (commerce_profile / name).write_bytes((ROOT / 'apps/commerce' / name).read_bytes())
         return 0
 
     try:
         if args.action == "install":
             run([*common, '--network', 'bridge', '-e', 'COMPOSER_MIRROR_PATH_REPOS=1',
+                 '-w', '/app/apps/commerce', '--entrypoint', 'composer', args.image,
+                 'install', '--no-interaction', '--no-scripts', '--no-progress'])
+            run([*common, '--network', 'bridge', '-e', 'COMPOSER_MIRROR_PATH_REPOS=1',
                  '-w', '/app/apps/ai', '--entrypoint', 'composer', args.image,
                  'install', '--no-interaction', '--no-scripts', '--no-progress'])
+            run([*common, '--network', 'bridge', '-w', '/app/apps/ai', '--entrypoint', 'composer', args.image,
+                 'reinstall', 'edufy/ai-core', '--no-interaction', '--no-scripts', '--no-progress'])
             run([*common, '--network', 'bridge', '-e', 'COMPOSER_MIRROR_PATH_REPOS=1',
                  '-w', '/app/apps/files', '--entrypoint', 'composer', args.image,
                  'install', '--no-interaction', '--no-scripts', '--no-progress'])
@@ -201,6 +217,10 @@ def main() -> int:
             run([*common, "--network", "bridge", "-w", "/app/apps/community", "--entrypoint", "composer", args.image,
                  "update", "axiomasoft/chatom", "agentools/*", "opis/json-schema", "--with-dependencies",
                  "--no-interaction", "--no-scripts", "--no-progress"])
+            # Path mirrors use config refs; refresh changed runtime bytes even when the manifest is unchanged.
+            run([*common, "--network", "bridge", "-w", "/app/apps/community", "--entrypoint", "composer", args.image,
+                 "reinstall", "edufy/messenger", "agentools/platform-core", "agentools/platform-postgres",
+                 "agentools/platform-chatom", "agentools/chatom", "--no-interaction", "--no-scripts", "--no-progress"])
             return 0
 
         subnet = ipaddress.ip_network(args.subnet, strict=True)

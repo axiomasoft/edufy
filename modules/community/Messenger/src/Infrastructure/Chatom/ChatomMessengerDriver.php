@@ -447,6 +447,9 @@ final class ChatomMessengerDriver implements MessengerPort
             throw new AuthorizationException('MESSENGER_ROSTER_LIMIT');
         }
         foreach ($members->items as $member) {
+            if ($this->host()->transcriptMember($meta, $reference, $actor, $member->actor)) {
+                continue;
+            }
             if ($member->actor->type !== 'account') {
                 throw new CapabilityUnavailable('community.chatom.assistant_authority', 'ai', 'assistant_host_contract_pending');
             }

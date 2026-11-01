@@ -8,14 +8,16 @@
         "school",
         "moderation",
         "files",
-        "ai"
+        "ai",
+        "commerce"
       ],
       "runtime_apps": [
         "identity",
         "school",
         "moderation",
         "files",
-        "ai"
+        "ai",
+        "commerce"
       ]
     }
   ],

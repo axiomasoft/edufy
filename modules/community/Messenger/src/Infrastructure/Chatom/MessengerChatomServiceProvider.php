@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure\Chatom;
 
+use AgenTools\Chatom\AssistantProvider;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\ChatomServiceProvider;
 use Chatom\Plugins\Plugins;
@@ -46,7 +47,9 @@ final class MessengerChatomServiceProvider extends ServiceProvider
             'auth.guards.principal' => ['driver' => 'principal'],
             'auth.principal_audience' => 'community',
             'chatom.route.enabled' => false,
-            'chatom.actors.providers' => [PrincipalActorProvider::class],
+            'chatom.actors.providers' => config('messenger.chatom.text.enabled') === true
+                && class_exists(AssistantProvider::class)
+                ? [PrincipalActorProvider::class, AssistantProvider::class] : [PrincipalActorProvider::class],
             // Schema compilation only; no Identity model or table is resolved at runtime.
             'chatom.actors.user_model' => Model::class,
             'chatom.tenancy.context' => ChatomTenantContext::class,

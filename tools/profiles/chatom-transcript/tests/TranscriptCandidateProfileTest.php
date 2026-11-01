@@ -5,19 +5,28 @@ declare(strict_types=1);
 namespace Messenger\CandidateTests;
 
 use AgenTools\Chatom\Contracts\OwnerVisibility;
+use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Platform\PostgresDeliveryOwner;
 use AgenTools\Chatom\SourceAccess;
 use AgenTools\Chatom\TranscriptProjector;
 use AgenTools\Chatom\TranscriptServiceProvider;
 use AgenTools\Chatom\UnavailableOwners;
+use AgenToolsPlatform\Chatom\NativeHistory;
+use AgenToolsPlatform\Chatom\TranscriptBinding;
+use AgenToolsPlatform\Core\Common\CanonicalHasher;
+use AgenToolsPlatform\Core\Common\CanonicalJson;
 use AgenToolsPlatform\Core\Common\ContractViolation;
 use AgenToolsPlatform\Core\Common\ErrorCode;
+use AgenToolsPlatform\Core\Common\Ref;
 use AgenToolsPlatform\Core\Common\SessionId;
 use AgenToolsPlatform\Core\Common\TenantId;
+use AgenToolsPlatform\Core\Common\UtcInstant;
+use AgenToolsPlatform\Core\Context\History\SourceStatus;
 use AgenToolsPlatform\Core\Security\Correlation;
 use AgenToolsPlatform\Core\Security\ExecutionContext;
 use AgenToolsPlatform\Postgres\Delivery\DeliveryRepository;
+use AgenToolsPlatform\Postgres\Migrator;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Contracts\Channels;
@@ -38,6 +47,8 @@ use Chatom\Members\Data\ChangeMemberRole;
 use Chatom\Members\Data\FindMember;
 use Chatom\Members\Data\RemoveMember;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -107,6 +118,9 @@ use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
 use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 use Messenger\Infrastructure\Chatom\TranscriptHostAuthorization;
 use Messenger\Infrastructure\Chatom\TranscriptOwnerVisibility;
+use Messenger\Infrastructure\Chatom\TranscriptTextFactory;
+use Messenger\Infrastructure\Chatom\TranscriptTextServiceProvider;
+use Messenger\Infrastructure\Chatom\TranscriptTextSettings;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 use Messenger\Infrastructure\Clients\School\HttpClubReaders;
@@ -2413,9 +2427,9 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         });
     }
 
-    private function classAdmissionHost(string $age): array
+    private function classAdmissionHost(string $age, bool $transcript = false): array
     {
-        $this->nativeHost();
+        $this->nativeHost(transcript: $transcript);
         $class = $this->familyClass();
         $this->identity('class_student_age', self::CHILD, ['band' => $age]);
 
@@ -3057,6 +3071,151 @@ SQL);
     }
 
     private array $aiEnvironment = [];
+
+    public function test_real_p10_text_journey_durable_consumer_ack_restart_retry_and_revoke(): void
+    {
+        require_once dirname(__DIR__).'/Fixtures/transcript-text-fixture.php';
+        require_once dirname(base_path(), 2).'/tools/testing/OwnerApplications.php';
+        $schema = 'p10_'.bin2hex(random_bytes(8));
+        $connection = config('database.connections.pgsql');
+        $admin = new \PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s', $connection['host'], $connection['port'], $connection['database']),
+            $connection['username'], $connection['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
+        $admin->exec('CREATE SCHEMA "'.$schema.'"');
+        (new Migrator($admin, $schema))->migrate();
+        \AgenToolsPlatform\Postgres\Context\Schema::install($admin, $schema);
+        $admin->exec('GRANT USAGE ON SCHEMA "'.$schema.'" TO community_runtime');
+        foreach ($admin->query("SELECT tablename FROM pg_tables WHERE schemaname='".$schema."'")->fetchAll(\PDO::FETCH_COLUMN) as $table) {
+            if ($table === 'platform_migrations' || str_contains($table, 'schema_versions')) {
+                continue;
+            }
+            $admin->exec('GRANT SELECT,INSERT,UPDATE,DELETE ON "'.$schema.'"."'.$table.'" TO community_runtime');
+        }
+        $commerce = new OwnerApplications;
+        $commerceSecret = bin2hex(random_bytes(32));
+        $commerceUrl = $commerce->serve('commerce', [['caller' => 'community', 'sha256' => hash('sha256', $commerceSecret),
+            'testing' => true, 'operations' => ['commerce.reservations.reserve', 'commerce.reservations.status',
+                'commerce.reservations.capture', 'commerce.reservations.release', 'commerce.reservations.renew']]]);
+        $this->beforeApplicationDestroyed(static fn () => $commerce->stop());
+        $account = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'seed', 'school' => self::SCHOOL]);
+        self::assertSame('commerce_runtime', $account['login']);
+        $root = storage_path('p10-'.bin2hex(random_bytes(6)));
+        mkdir($root, 0o700);
+        $options = ['school' => self::SCHOOL, 'schema' => $schema, 'payload_root' => $root,
+            'key' => base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), 'model_log' => $root.'/provider.jsonl',
+            'commerce_url' => $commerceUrl, 'commerce_secret' => $commerceSecret];
+        config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true, 'messenger.chatom.text.enabled' => true]);
+        $this->app->instance(TranscriptTextSettings::class, TranscriptTextFixture::settings($options));
+        $provider = $this->app->register(TranscriptTextServiceProvider::class);
+        $this->classAdmissionHost('minor', transcript: true);
+        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+        $this->aiHost();
+        $this->school(self::SCHOOL, function () use ($admin, $schema, $commerce, $account, $options, $provider): void {
+            $this->principal(self::CHILD, self::SCHOOL);
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+            $port = app(MessengerPort::class);
+            $channel = $port->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
+            $options += ['credential' => $this->credentials[self::CHILD]['actor_credential'],
+                'ai_url' => config('messenger.ai.url'), 'ai_secret' => config('messenger.ai.credential')];
+            // Real pre-binding conversation history: no assistant target exists yet, so it creates no AI Turn.
+            $port->send($channel, self::CHILD, 'SYNTHETIC-P10-HISTORY', clientMessageId: 'p10-history');
+            app(BindTranscript::class)->execute($channel);
+            $provider->enable($channel);
+            $source = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-INPUT', clientMessageId: 'p10-input');
+            $deliveries = app(SpaceDefinitions::class)->get(SpaceId::from('default'))->table('outbox_deliveries');
+            $row = DB::table($deliveries)->where('consumer_key', 'agentools.chatom.input')->sole();
+            $envelope = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame($source->ref, $envelope['source']['id']);
+            self::assertSame('school:'.self::SCHOOL, $envelope['tenant']);
+            $options['envelope'] = $envelope;
+            $nativeInput = IncomingInput::fromArray($envelope);
+            $runtime = app(TranscriptTextFactory::class)->input($nativeInput);
+            $execution = ($runtime->context)('chatom.intake');
+            $branch = new Ref($execution->session->tenant, $execution->session->value);
+            $history = new NativeHistory(app(ViewerMessageReader::class),
+                app(MessageSnapshotReader::class),
+                app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]),
+                new CanonicalHasher(app(CanonicalJson::class)),
+                static fn ($current) => new TranscriptBinding($branch, $nativeInput->space,
+                    ChannelId::from($channel->ref), ActorRef::of('account', $current->identity->actorRef->value),
+                    $nativeInput->target->assistant, $nativeInput->tenant),
+                new UtcInstant(gmdate('Y-m-d\TH:i:s\Z', time() + 300)));
+            $exact = $history->current($execution, $branch, $source->ref, $nativeInput->revision);
+            $read = $history->read($execution, $exact->source);
+            self::assertSame(SourceStatus::Available, $read->status);
+            self::assertSame('SYNTHETIC-P10-INPUT', $read->message?->text);
+            $issuedCredentials = [$options['credential']];
+            $worker = function (string $action) use ($options, &$issuedCredentials): Process {
+                // A restart is a new authenticated request. Never persist or extend the owner's 60-second credential.
+                $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+                $this->principal(self::CHILD, self::SCHOOL);
+                $request = $options;
+                $request['credential'] = $this->credentials[self::CHILD]['actor_credential'];
+                $issuedCredentials[] = $request['credential'];
+                $process = new Process([PHP_BINARY, dirname(__DIR__).'/Fixtures/transcript-text-worker.php'], dirname(base_path(), 2),
+                    array_replace(getenv(), ['DB_USERNAME' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'DB_PASSWORD' => getenv('EDUFY_TEST_OWNER_PASSWORD'),
+                        'EDUFY_TEST_DB_OWNER' => config('database.connections.fixture_admin.username')]));
+                $process->setInput(json_encode($request + ['action' => $action], JSON_THROW_ON_ERROR));
+                $process->setTimeout(120);
+                $process->run();
+
+                return $process;
+            };
+            $count = static fn (string $table): int => (int) $admin->query('SELECT count(*) FROM "'.$schema.'"."'.$table.'"')->fetchColumn();
+            $crashed = $worker('intake-crash');
+            self::assertSame(81, $crashed->getExitCode(), $crashed->getErrorOutput().$crashed->getOutput());
+            self::assertSame([1, 1, 1, 1, 0], [$count('inbox'), $count('turns'), $count('runs'), $count('outbox'), $count('responses')]);
+            self::assertSame('leased', DB::table($deliveries)->where('delivery_id', $row->delivery_id)->value('status'));
+            // Fault-clock stimulus only after the real worker died; preserve its payload, source key and possible effect.
+            DB::connection('fixture_admin')->table($deliveries)->where('delivery_id', $row->delivery_id)->update(['leased_until' => now()->subSecond()]);
+            $restarted = $worker('intake');
+            self::assertSame(0, $restarted->getExitCode(), $restarted->getErrorOutput().$restarted->getOutput());
+            self::assertSame('succeeded', DB::table($deliveries)->where('delivery_id', $row->delivery_id)->value('status'));
+            self::assertSame([1, 1, 1, 1], [$count('inbox'), $count('turns'), $count('runs'), $count('outbox')]);
+            self::assertFileDoesNotExist($options['model_log']);
+            $response = $worker('response');
+            self::assertSame(0, $response->getExitCode(), $response->getErrorOutput().$response->getOutput());
+            $key = json_decode($response->getOutput(), true, flags: JSON_THROW_ON_ERROR)['key'];
+            self::assertSame([1, 1, 1], [$count('responses'), $count('delivery_intents'), $count('delivery_controls')]);
+            self::assertSame(0, Message::query()->where('sender_type', 'agentools')->count());
+            $effects = file($options['model_log'], FILE_IGNORE_NEW_LINES);
+            self::assertCount(1, $effects);
+            $sent = $worker('send-crash');
+            self::assertSame(82, $sent->getExitCode(), $sent->getErrorOutput().$sent->getOutput());
+            self::assertSame(1, Message::query()->where('sender_type', 'agentools')->count());
+            self::assertSame('unknown', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
+            $admin->exec('UPDATE "'.$schema.'".delivery_controls SET version=version+1,lease_until=clock_timestamp()-interval \'1 second\'');
+            $retried = $worker('send');
+            self::assertSame(0, $retried->getExitCode(), $retried->getErrorOutput().$retried->getOutput());
+            self::assertSame($key, json_decode($retried->getOutput(), true, flags: JSON_THROW_ON_ERROR)['key']);
+            self::assertSame('success', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
+            self::assertSame(1, Message::query()->where('sender_type', 'agentools')->count());
+            self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
+            self::assertCount(3, $port->history($channel)->messages);
+            $money = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'read', 'account' => $account['account']]);
+            self::assertSame([1, 1], [$money['reservations'], $money['captures']]);
+            $before = [$count('runs'), $count('responses'), Message::query()->count()];
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => false]);
+            $this->denies(fn () => $port->send($channel, self::CHILD, 'SYNTHETIC-P10-REVOKED', clientMessageId: 'p10-revoked'));
+            $this->denies(fn () => $port->history($channel));
+            try {
+                $history->read($execution, $exact->source);
+                self::fail('A revoked transcript disclosed its exact source text');
+            } catch (ContractViolation $failure) {
+                self::assertSame(ErrorCode::AccessDenied, $failure->errorCode);
+            }
+            $revoked = $worker('send');
+            self::assertSame(1, $revoked->getExitCode());
+            self::assertSame('access_denied', json_decode($revoked->getErrorOutput(), true, flags: JSON_THROW_ON_ERROR)['code']);
+            self::assertSame($before, [$count('runs'), $count('responses'), Message::query()->count()]);
+            self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
+            $output = implode('', array_map(static fn (Process $process): string => $process->getOutput().$process->getErrorOutput(),
+                [$crashed, $restarted, $response, $sent, $retried, $revoked]));
+            self::assertStringNotContainsString('SYNTHETIC-P10-', $output);
+            foreach ($issuedCredentials as $credential) {
+                self::assertStringNotContainsString($credential, $output);
+            }
+        });
+    }
 
     private function aiHost(): void
     {

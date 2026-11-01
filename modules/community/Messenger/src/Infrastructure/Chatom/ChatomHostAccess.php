@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure\Chatom;
 
+use AgenToolsPlatform\Core\Common\ContractViolation;
+use AgenToolsPlatform\Core\Common\SessionId;
+use AgenToolsPlatform\Core\Common\TenantId;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Channels\Data\ChannelId;
@@ -107,6 +110,9 @@ final readonly class ChatomHostAccess
             throw new AuthorizationException('MESSENGER_ROSTER_LIMIT');
         }
         foreach ($members->items as $member) {
+            if ($this->transcriptMember($meta, $reference, $actor, $member->actor)) {
+                continue;
+            }
             if ($member->actor->type !== 'account') {
                 throw new CapabilityUnavailable('community.chatom.assistant_authority', 'ai', 'assistant_host_contract_pending');
             }
@@ -117,6 +123,26 @@ final readonly class ChatomHostAccess
         }
 
         return $meta;
+    }
+
+    /** An assistant identity is visible only inside its current explicitly bound private transcript. */
+    public function transcriptMember(ChannelMeta $meta, MessengerChannelRef $channel, ActorRef $viewer, ActorRef $member): bool
+    {
+        $binding = $meta->agentools_binding;
+        if (config('messenger.chatom.text.enabled') !== true || $member->type !== 'agentools'
+            || ! is_array($binding) || ($binding['subject_ref'] ?? null) !== $viewer->id
+            || ($binding['assistant_ref'] ?? null) !== $member->id || $meta->school_id === null) {
+            return false;
+        }
+        $session = new SessionId(new TenantId('school-'.$meta->school_id),
+            'edufy:chatom:channel:'.$channel->ref);
+        try {
+            app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel])->authorize($session, 'chatom.display');
+        } catch (ContractViolation) {
+            throw new AuthorizationException('MESSENGER_TRANSCRIPT_UNAVAILABLE');
+        }
+
+        return true;
     }
 
     /** @param list<string> $members */
