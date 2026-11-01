@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/chat-transcript.authority.response.schema.json",
+  "title": "ai.chat_transcript.authority response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "version",
+            "tenant",
+            "channel_ref",
+            "subject_ref",
+            "assistant_ref",
+            "session_ref",
+            "policy_revision",
+            "authorization_ref",
+            "consent_ref",
+            "disclosure_required",
+            "disclosure_policy_ref"
+          ],
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^school:[a-f0-9-]{36}$"
+            },
+            "channel_ref": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "subject_ref": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assistant_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$",
+              "maxLength": 160
+            },
+            "session_ref": {
+              "type": "string",
+              "pattern": "^edufy:chatom:channel:[a-f0-9-]{36}$"
+            },
+            "policy_revision": {
+              "type": "string",
+              "pattern": "^ai-v1:[a-f0-9]{64}$"
+            },
+            "authorization_ref": {
+              "type": "string",
+              "pattern": "^ai:chat-transcript:[a-f0-9]{64}$"
+            },
+            "consent_ref": {
+              "type": "string",
+              "pattern": "^identity:consent:.{1,160}$"
+            },
+            "disclosure_required": {
+              "const": true
+            },
+            "disclosure_policy_ref": {
+              "const": "ai.disclosure.assistant-label.v1"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

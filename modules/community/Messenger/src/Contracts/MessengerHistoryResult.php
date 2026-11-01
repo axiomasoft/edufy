@@ -11,10 +11,12 @@ final readonly class MessengerHistoryResult
      *     ref: string,
      *     sender_id: string,
      *     body: ?string,
-     *     attachments?: list<array{type: string, url: string, size_bytes: int, name: ?string, meta: array<string, mixed>}>|null,
+     *     attachments?: list<array{file_id: string}|array{type: string, url: string, size_bytes: int, name: ?string, meta: array<string, mixed>}>|null,
      *     deleted?: bool,
-     *     moderation_hidden?: bool
+     *     moderation_hidden?: bool,
+     *     position?: int,
+     *     revision?: int
      * }>  $messages
      */
-    public function __construct(public array $messages) {}
+    public function __construct(public array $messages, public ?string $nextCursor = null) {}
 }

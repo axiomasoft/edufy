@@ -256,7 +256,8 @@ final readonly class MessengerGate
     {
         OwnerAdmission::require('community.application.gate.messengergate.checkScope');
         if ($permission === MessagePermission::OwnClassOnly) {
-            if ($context->classId === null || $context->targetRole !== 'student') {
+            if ($context->classId === null || $context->targetRole !== 'student'
+                || ! $this->actorLinkedToStudentClass(context: $context)) {
                 return GateDecision::deny(code: GateDenyCode::OwnClassScope);
             }
         }
@@ -316,7 +317,7 @@ final readonly class MessengerGate
 
         $class = OwnerAdmission::resolve($this->classes, SchoolClassReader::class)->get(classId: $context->classId, schoolId: $context->schoolId);
 
-        if ($class === null || $class->schoolId !== $context->schoolId) {
+        if ($class === null || $class->schoolId !== $context->schoolId || ! $class->isActive) {
             return false;
         }
 

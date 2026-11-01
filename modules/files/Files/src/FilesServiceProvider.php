@@ -73,6 +73,7 @@ final class FilesServiceProvider extends ServiceProvider
             $handlers->bind('files.attachments.prepare', fn ($request) => DB::transaction(fn () => $handler->prepare($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.attachments.status', fn ($request) => $this->app->make(Application\Prepare\PreparedStatus::class)->query($request));
             $handlers->bind('files.downloads.authorize', fn ($request) => $handler->authorizeDownload($request));
+            $handlers->bind('files.references.visibility', fn ($request) => $this->app->make(Presentation\Internal\ReferenceVisibilityHandler::class)->check($request));
             $handlers->bind('files.attach_file.attach', fn ($request) => DB::transaction(fn () => $handler->attach($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.replace_attachments.replace', fn ($request) => DB::transaction(fn () => $handler->replace($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.archive_attachments.archive', fn ($request) => DB::transaction(fn () => $handler->archive($request)), fn ($request): string => $handler->authorizeCommand($request));

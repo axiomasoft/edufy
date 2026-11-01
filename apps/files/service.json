@@ -41,6 +41,7 @@
       "files.attachments.status",
       "files.downloads.authorize",
       "files.has_attachment.has_attachment",
+      "files.references.visibility",
       "files.replace_attachments.replace",
       "files.uploads.create"
     ],
@@ -50,6 +51,7 @@
   },
   "consumes": {
     "http": [
+      "community.visibility.check",
       "content.visibility.check",
       "government.visibility.check",
       "identity.principals.validate",

@@ -34,12 +34,15 @@
   },
   "provides": {
     "http": [
-      "community.public_posts.read"
+      "community.public_posts.read",
+      "community.visibility.check"
     ],
     "events": []
   },
   "consumes": {
     "http": [
+      "ai.chat_transcript.authority",
+      "files.references.visibility",
       "identity.consent.read",
       "identity.global_grants.evaluate",
       "identity.guardianship.read",
@@ -47,6 +50,7 @@
       "moderation.case_status.read",
       "moderation.held_message_reports.open",
       "moderation.prescreen.request",
+      "moderation.prescreen.status",
       "moderation.prescreen_gate.resolve_held",
       "platform.lifecycle_school_directory.read",
       "platform.settings.snapshot_v2",

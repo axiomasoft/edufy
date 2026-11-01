@@ -36,6 +36,7 @@
     "http": [
       "ai.agents.read",
       "ai.at_risk_students_reader.count_below_threshold",
+      "ai.chat_transcript.authority",
       "ai.crisis_detection_parser.parse",
       "ai.crisis_reporter.report",
       "ai.parent_digest_artifact_reader.for_task",
@@ -59,6 +60,7 @@
       "commerce.reservations.renew",
       "commerce.reservations.reserve",
       "commerce.reservations.status",
+      "community.visibility.check",
       "identity.consent.read",
       "identity.global_grants.evaluate",
       "identity.principal.resolve",

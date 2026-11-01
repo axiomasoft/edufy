@@ -598,6 +598,61 @@
           }
         }
       }
+    },
+    {
+      "id": "files.references.visibility",
+      "method": "POST",
+      "path": "/internal/v1/references/visibility",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "references.visibility.request.schema.json",
+      "responses": {
+        "200": "references.visibility.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.references.visibility",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "references.visibility"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "file_ids": [
+              "01920000-0000-7000-8000-000000000002"
+            ]
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "grants": [
+                {
+                  "file_id": "01920000-0000-7000-8000-000000000002",
+                  "visible": false
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

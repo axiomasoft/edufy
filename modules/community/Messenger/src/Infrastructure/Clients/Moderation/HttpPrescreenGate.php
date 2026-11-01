@@ -24,24 +24,24 @@ final readonly class HttpPrescreenGate implements PrescreenGate
 
     public function screen(array $request): array
     {
-        $body = (string) ($request['body'] ?? '');
+        $body = self::text($request['body'] ?? '');
         $school = is_string($request['school_id'] ?? null) ? $request['school_id'] : null;
-        $type = strtolower((string) preg_replace('/[^a-z0-9_]/i', '_', (string) ($request['subject_type'] ?? 'message')));
+        $type = strtolower(preg_replace('/[^a-z0-9_]/i', '_', self::text($request['subject_type'] ?? 'message')) ?? 'message');
         $payload = [
             'owner' => 'community',
             'object_type' => preg_match('/^[a-z]/', $type) === 1 ? substr($type, 0, 60) : 'message',
-            'object_id' => substr((string) ($request['request_id'] ?? $request['content_ref'] ?? ''), 0, 64),
+            'object_id' => substr(self::text($request['request_id'] ?? $request['content_ref'] ?? ''), 0, 64),
             'object_revision' => 1,
             'policy_version' => 1,
             'content_hash' => hash('sha256', $body),
             'snapshot' => ['body' => $body],
-            'age_band' => (string) ($request['age_band'] ?? 'unknown'),
-            'surface' => (string) ($request['surface'] ?? 'unknown'),
+            'age_band' => self::text($request['age_band'] ?? 'unknown'),
+            'surface' => self::text($request['surface'] ?? 'unknown'),
             'minor_surface' => (bool) ($request['minor_surface'] ?? true),
             'school_id' => $school,
         ];
         $result = $this->client->call(self::OPERATION, $payload, ($this->context)('prescreen.request', $school));
-        $view = $result->ok() ? ($result->data['result'] ?? null) : null;
+        $view = $result->ok() && is_array($result->data) ? ($result->data['result'] ?? null) : null;
         if (! is_array($view) || ! is_string($view['verdict'] ?? null)) {
             throw new CapabilityUnavailable('community.'.self::OPERATION, 'moderation', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }
@@ -52,27 +52,79 @@ final readonly class HttpPrescreenGate implements PrescreenGate
             throw new CapabilityUnavailable('community.'.self::OPERATION, 'moderation', 'wire:invalid_verdict');
         }
 
-        return array_filter([
+        $mapped = [
             'state' => match ($view['verdict']) {
                 'allowed' => 'published',
                 'rejected' => 'rejected',
                 default => 'held',
             },
-            'published_body' => $view['verdict'] === 'allowed' ? ($view['content_out'] ?? $body) : null,
-            'request_id' => is_string($request['request_id'] ?? null) ? $request['request_id'] : null,
-            'reasons' => $view['reasons'] ?? [],
-        ], static fn (mixed $value): bool => $value !== null);
+            'case_id' => self::text($view['prescreen_id'] ?? null),
+            'reasons' => self::reasons($view['reasons'] ?? []),
+        ];
+        if ($view['verdict'] === 'allowed') {
+            $mapped['published_body'] = self::text($view['content_out'] ?? $body);
+        }
+        if (is_string($request['request_id'] ?? null)) {
+            $mapped['request_id'] = $request['request_id'];
+        }
+
+        return $mapped;
     }
 
     public function resolveHeld(array $resolution): array
     {
         $school = is_string($resolution['school_id'] ?? null) ? $resolution['school_id'] : null;
         $result = $this->client->call('moderation.prescreen_gate.resolve_held', ['resolution' => $resolution], ($this->context)('prescreen_gate.resolve_held', $school));
-        $mapped = $result->ok() ? ($result->data['result'] ?? null) : null;
+        $mapped = $result->ok() && is_array($result->data) ? ($result->data['result'] ?? null) : null;
         if (! is_array($mapped) || ! is_string($mapped['state'] ?? null)) {
             throw new CapabilityUnavailable('community.moderation.prescreen_gate.resolve_held', 'moderation', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }
 
-        return $mapped;
+        $view = ['state' => $mapped['state']];
+        if (isset($mapped['published_body'])) {
+            $view['published_body'] = self::text($mapped['published_body']);
+        }
+        if (isset($mapped['reasons'])) {
+            $view['reasons'] = self::reasons($mapped['reasons']);
+        }
+
+        return $view;
+    }
+
+    /** Availability/current custody check only. Human release authority remains in owning Messenger. */
+    public function assertCurrentHeld(string $prescreenId, ?string $school): void
+    {
+        $result = $this->client->call('moderation.prescreen.status', ['prescreen_id' => $prescreenId],
+            ($this->context)('prescreen.status', $school));
+        $view = $result->ok() && is_array($result->data) ? ($result->data['result'] ?? null) : null;
+        if (! is_array($view) || ($view['prescreen_id'] ?? null) !== $prescreenId
+            || ($view['status'] ?? null) !== 'active' || ($view['current'] ?? null) !== true
+            || ($view['verdict'] ?? null) !== 'held' || ($view['complete'] ?? null) !== false
+            || ($view['object_revision'] ?? null) !== 1 || ($view['policy_version'] ?? null) !== 1) {
+            throw new CapabilityUnavailable('community.moderation.prescreen.status', 'moderation', 'current_held_verdict_required');
+        }
+    }
+
+    private static function text(mixed $value): string
+    {
+        if (! is_string($value)) {
+            throw new CapabilityUnavailable('community.'.self::OPERATION, 'moderation', 'wire:invalid_text');
+        }
+
+        return $value;
+    }
+
+    /** @return list<string> */
+    private static function reasons(mixed $value): array
+    {
+        if (! is_array($value) || ! array_is_list($value)) {
+            throw new CapabilityUnavailable('community.'.self::OPERATION, 'moderation', 'wire:invalid_reasons');
+        }
+        $reasons = [];
+        foreach ($value as $reason) {
+            $reasons[] = self::text($reason);
+        }
+
+        return $reasons;
     }
 }

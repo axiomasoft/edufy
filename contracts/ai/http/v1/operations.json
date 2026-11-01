@@ -619,6 +619,72 @@
           }
         }
       }
+    },
+    {
+      "id": "ai.chat_transcript.authority",
+      "method": "POST",
+      "path": "/internal/v1/chat-transcript/authority",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "chat-transcript.authority.request.schema.json",
+      "responses": {
+        "200": "chat-transcript.authority.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "active",
+      "implemented_in": "contract:ai.chat_transcript.authority",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Ai\\TranscriptAuthority",
+          "method": "current",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\AiTranscriptAuthority"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "chat_transcript.authority"
+          },
+          "reason": null,
+          "payload": {
+            "channel_ref": "01920000-0000-7000-8000-000000000002",
+            "subject_ref": "01920000-0000-7000-8000-000000000003",
+            "purpose": "chatom.intake"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "version": 1,
+              "tenant": "school:01920000-0000-7000-8000-000000000001",
+              "channel_ref": "01920000-0000-7000-8000-000000000002",
+              "subject_ref": "01920000-0000-7000-8000-000000000003",
+              "assistant_ref": "assistant.synthetic",
+              "session_ref": "edufy:chatom:channel:01920000-0000-7000-8000-000000000002",
+              "policy_revision": "ai-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "authorization_ref": "ai:chat-transcript:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "consent_ref": "identity:consent:01920000-0000-7000-8000-000000000004",
+              "disclosure_required": true,
+              "disclosure_policy_ref": "ai.disclosure.assistant-label.v1"
+            }
+          }
+        }
+      }
     }
   ]
 }

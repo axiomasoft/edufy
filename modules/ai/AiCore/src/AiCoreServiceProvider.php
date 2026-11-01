@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore;
 
+use AiCore\Application\ChatTranscript\TranscriptAuthority;
 use AiCore\Application\Compliance\CrossBorderInteractiveGate;
 use AiCore\Application\Compliance\CrossBorderReport;
 use AiCore\Application\Compliance\DispatchInteractiveTransfer;
@@ -310,6 +311,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 fields: ['realtime_media_mode'],
                 read: static function (array $snapshot): string {
                     $mode = $snapshot['realtime_media_mode'] ?? '';
+
                     if ($mode instanceof BackedEnum) {
                         return is_string($mode->value) ? $mode->value : '';
                     }
@@ -389,6 +391,11 @@ final class AiCoreServiceProvider extends ServiceProvider
 
     private function registerWire(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/chatom.php', 'aicore.chatom');
+        $this->app->bind(TranscriptAuthority::class, fn (Application $app) => new TranscriptAuthority(
+            tenant: $app->make(TenantContext::class), memberships: $app->make(SchoolMembershipReader::class),
+            consents: $app->make(ConsentService::class), identity: $this->identityClient($app), community: $this->transcriptCommunityClient(),
+        ));
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'aicore.wire');
         $this->app->bind(ActorPrincipal::class, fn (Application $app) => new Infrastructure\Clients\Identity\HttpActorPrincipal($this->identityClient($app)));
         $this->app->singleton(ContractCatalog::class, fn () => new ContractCatalog($this->wireContractsDir()));
@@ -413,6 +420,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 revalidate: fn ($request) => $requests->revalidate($request),
             );
             $handlers->bind('ai.runs.read', fn ($request) => $runs->read($request));
+            $handlers->bind('ai.chat_transcript.authority', fn ($request) => $this->app->make(Presentation\Internal\TranscriptAuthorityHandler::class)->read($request));
             $handlers->bind('ai.agents.read', fn ($request) => $this->app->make(Presentation\Internal\AgentsHandlers::class)->read($request));
             $handlers->bind('ai.crisis_detection_parser.parse', fn ($request) => $this->app->make(Presentation\Internal\CrisisParserHandlers::class)->parse($request));
             $handlers->bind('ai.runs.decide',
@@ -431,6 +439,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     {
         $this->app->bind(ConsentService::class, function (Application $app): ConsentService {
             $client = $this->identityClient($app);
+
             if ($client === null) {
                 return new IdentityConsentService;
             }
@@ -491,6 +500,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $parts = is_string($url) ? parse_url($url) : false;
         $credential = config('aicore.lifecycle_school_directory.credential');
         $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+
         if (config('aicore.lifecycle_school_directory.enabled') !== true
             || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
             || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
@@ -503,6 +513,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable($capability, 'ai', 'ack_directory_configuration_incomplete');
         }
         ServiceCatalog::requireCapability($capability, 'ai');
+
         if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'ai') {
             throw new CapabilityUnavailable($capability, 'ai', 'ack_directory_approval_owner_mismatch');
         }
@@ -525,6 +536,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     private function commerceClient(Application $app): ?WireClient
     {
         [$url, $secret] = $this->commerceWire();
+
         if ($url === null || $secret === null) {
             return null;
         }
@@ -545,6 +557,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     {
         $url = getenv('AI_SCHOOL_URL');
         $secret = getenv('AI_SCHOOL_CREDENTIAL');
+
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             return null;
         }
@@ -556,6 +569,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     {
         $url = getenv('AI_IDENTITY_URL');
         $secret = getenv('AI_IDENTITY_CREDENTIAL');
+
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             return null;
         }
@@ -563,10 +577,24 @@ final class AiCoreServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'identity', $url, $secret, ! $app->environment('production')));
     }
 
+    private function transcriptCommunityClient(): ?WireClient
+    {
+        $url = config('aicore.chatom.community_url');
+        $secret = config('aicore.chatom.community_credential');
+
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()),
+            new OwnerEndpoint('ai', 'community', $url, $secret, ! $this->app->environment('production')));
+    }
+
     /** Contracts directory of the deployed image (EDUFY_WIRE_CONTRACTS) or of the workspace checkout. */
     private function wireContractsDir(): string
     {
         $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+
         if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
             return $fromEnv;
         }

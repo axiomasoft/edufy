@@ -12,6 +12,7 @@ $wire = [
     '/internal/v1/attachments/prepare',
     '/internal/v1/attachments/status',
     '/internal/v1/downloads/authorize',
+    '/internal/v1/references/visibility',
     '/internal/v1/attach-file/attach',
     '/internal/v1/replace-attachments/replace',
     '/internal/v1/archive-attachments/archive',

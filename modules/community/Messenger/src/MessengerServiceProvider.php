@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger;
 
+use Closure;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -15,6 +16,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\HandlerRegistry;
 use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Support\ServiceProvider;
 use Messenger\Application\Ports\Identity\AccountFacts;
@@ -57,6 +59,7 @@ use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
+use Messenger\Presentation\Internal\MessengerVisibilityHandler;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -64,6 +67,10 @@ final class MessengerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/ai.php', 'messenger.ai');
+        $this->app->bind(Application\Ports\Ai\TranscriptAuthority::class, Infrastructure\Clients\Ai\HttpTranscriptAuthority::class);
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/files.php', 'messenger.files');
+        $this->app->bind(Application\Ports\Files\FileReferenceVisibility::class, Infrastructure\Clients\Files\HttpFileReferenceVisibility::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'messenger.lifecycle_school_directory');
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
@@ -71,6 +78,13 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(path: $modulePath.'/config/chatom.php', key: 'chatom');
 
         MessengerServiceBindings::register(app: $this->app);
+
+        if (config('messenger.chatom.enabled') === true) {
+            $this->app->register(Infrastructure\Chatom\MessengerChatomServiceProvider::class);
+        }
+        $this->app->afterResolving('community.wire.handlers', function (HandlerRegistry $handlers): void {
+            $handlers->bind('community.visibility.check', fn ($request) => $this->app->make(MessengerVisibilityHandler::class)->check($request));
+        });
     }
 
     public function boot(): void
@@ -112,6 +126,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $parts = is_string($url) ? parse_url($url) : false;
         $credential = config('messenger.lifecycle_school_directory.credential');
         $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+
         if (config('messenger.lifecycle_school_directory.enabled') !== true
             || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
             || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
@@ -124,6 +139,7 @@ final class MessengerServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable($capability, 'community', 'ack_directory_configuration_incomplete');
         }
         ServiceCatalog::requireCapability($capability, 'community');
+
         if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'community') {
             throw new CapabilityUnavailable($capability, 'community', 'ack_directory_approval_owner_mismatch');
         }
@@ -162,6 +178,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $secret = getenv('COMMUNITY_SCHOOL_CREDENTIAL');
         $url = getenv('COMMUNITY_SCHOOL_URL');
         $testing = ! $this->app->environment('production');
+
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
                 throw new CapabilityUnavailable('community.school', 'school', 'wire:unavailable:not_applied');
@@ -178,6 +195,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $secret = getenv('COMMUNITY_IDENTITY_CREDENTIAL');
         $url = getenv('COMMUNITY_IDENTITY_URL');
         $testing = ! $this->app->environment('production');
+
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
                 throw new CapabilityUnavailable('community.identity', 'identity', 'wire:unavailable:not_applied');
@@ -190,7 +208,7 @@ final class MessengerServiceProvider extends ServiceProvider
     }
 
     /** Explicit school scope supplied by the gate context or club reader. */
-    private function schoolContext(): \Closure
+    private function schoolContext(): Closure
     {
         return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
             operationId: CallContext::uuid(),
@@ -210,6 +228,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $secret = getenv('COMMUNITY_MODERATION_CREDENTIAL');
         $url = getenv('COMMUNITY_MODERATION_URL');
         $testing = ! $this->app->environment('production');
+
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
                 throw new CapabilityUnavailable('community.moderation', 'moderation', 'wire:unavailable:not_applied');
@@ -224,8 +243,8 @@ final class MessengerServiceProvider extends ServiceProvider
         );
     }
 
-    /** @return \Closure(string, ?string): CallContext school scope of the object, platform scope without a school */
-    private function moderationContext(): \Closure
+    /** @return Closure(string, ?string): CallContext school scope of the object, platform scope without a school */
+    private function moderationContext(): Closure
     {
         return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
             operationId: CallContext::uuid(),
@@ -237,10 +256,12 @@ final class MessengerServiceProvider extends ServiceProvider
     private function moderationContractsDir(): string
     {
         $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+
         if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
             return $fromEnv;
         }
         $candidate = dirname(base_path(), 2).'/contracts';
+
         if (is_dir($candidate.'/_shared')) {
             return $candidate;
         }

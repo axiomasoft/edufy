@@ -23,6 +23,7 @@ use Messenger\Database\Factories\ChannelMetaFactory;
  * @property string|null $class_subject_id
  * @property string|null $club_id
  * @property string|null $provisioned_by
+ * @property array<string, mixed>|null $agentools_binding Explicit host mapping; current authority is always rechecked.
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -35,6 +36,8 @@ final class ChannelMeta extends Model
 
     protected $guarded = [];
 
+    protected $hidden = ['agentools_binding'];
+
     public function allowsPlatformSchoolRows(): bool
     {
         return true;
@@ -44,6 +47,7 @@ final class ChannelMeta extends Model
     {
         return [
             'kind' => ChannelKind::class,
+            'agentools_binding' => 'array',
         ];
     }
 
