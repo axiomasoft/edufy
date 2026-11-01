@@ -81,10 +81,7 @@ final class ReviewerRelayOwnerTest extends ServiceTestCase
                 throw new RequestException('transport sentinel '.$g.$f.$this->bearer, $request);
             }
             if ($this->reply !== null) {
-                $reply = ($this->reply)($body);
-
-                return Create::promiseFor($reply instanceof Response ? $reply
-                    : new Response(200, ['Content-Type' => 'application/json'], json_encode($reply, JSON_THROW_ON_ERROR)));
+                return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], json_encode(($this->reply)($body), JSON_THROW_ON_ERROR)));
             }
 
             return Create::promiseFor(new Response(501, ['Content-Type' => 'application/json'], json_encode([
@@ -210,101 +207,6 @@ final class ReviewerRelayOwnerTest extends ServiceTestCase
         $this->login();
         $this->postJson('/identity/government/vetting/approve', $body)->assertStatus(409);
         $this->assertCount(1, $this->sent);
-    }
-
-    public function test_opt_in_diagnostics_distinguish_failed_owner_branches_without_secrets_or_retries(): void
-    {
-        $this->login();
-        $body = $this->body();
-        $body['review_notes'] = 'request-body-sentinel-'.bin2hex(random_bytes(12));
-        $log = tempnam(sys_get_temp_dir(), 'gdet-identity-');
-        $previousLog = ini_get('error_log');
-        $previousEnv = getenv('APP_ENV');
-        $previousFlag = getenv('EDUFY_GDET_DIAGNOSTIC');
-        try {
-            ini_set('error_log', $log);
-            putenv('APP_ENV=testing');
-            putenv('EDUFY_GDET_DIAGNOSTIC=1');
-            $cases = [
-                ['wire', 'valid_wire_error', 503, true, true, 'unavailable', 'unknown', true],
-                ['status', 'invalid_wire_error', 503, true, false, 'unavailable', 'unknown', true],
-                ['operation', 'invalid_wire_error', 503, true, false, 'unavailable', 'unknown', true],
-                ['html', 'non_wire_http', 503, false, false, 'unavailable', 'unknown', true],
-                ['schema', 'invalid_success', 200, false, false, 'contract_violation', 'unknown', false],
-                ['success_operation', 'invalid_success', 200, false, false, 'contract_violation', 'unknown', false],
-                ['connect', 'transport_connect', null, null, null, 'unavailable', 'not_applied', true],
-                ['timeout', 'transport_exception', null, null, null, 'timeout', 'unknown', true],
-            ];
-            foreach ($cases as $index => [$fault, $classification, $http, $schema, $semantics, $code, $outcome, $retryable]) {
-                $this->failure = in_array($fault, ['connect', 'timeout'], true) ? $fault : null;
-                $this->reply = function ($wire) use ($fault): Response {
-                    $error = ['code' => $fault === 'status' ? 'forbidden' : 'unavailable',
-                        'operation_id' => $fault === 'operation' ? CallContext::uuid() : $wire['operation_id'],
-                        'correlation_id' => $wire['correlation_id'], 'retryable' => true, 'outcome' => 'unknown',
-                        'details' => [['pointer' => '/'.$wire['actor_credential'], 'reason' => 'private.sentinel']]];
-                    if ($fault === 'html') {
-                        return new Response(503, ['X-Secret' => $this->bearer], '<html>response-body-sentinel '.$wire['actor_credential'].'</html>');
-                    }
-                    if (in_array($fault, ['schema', 'success_operation'], true)) {
-                        return new Response(200, [], json_encode(['operation_id' => CallContext::uuid(), 'status' => 'done', 'revision' => 0,
-                            'data' => ['result' => ['verification_id' => $fault === 'schema' ? $wire['actor_credential'] : $wire['payload']['verification_id'], 'status' => 'approved']]], JSON_THROW_ON_ERROR));
-                    }
-
-                    return new Response(503, [], json_encode($error, JSON_THROW_ON_ERROR));
-                };
-                $response = $this->postJson('/identity/government/vetting/approve', $body)->assertStatus(503)->assertExactJson([
-                    'operation_id' => $body['operation_id'], 'code' => $code, 'outcome' => $outcome, 'retryable' => $retryable,
-                ]);
-                $this->assertCount($index + 1, $this->sent, 'Each explicit attempt makes exactly one Government call.');
-                $lines = file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-                $this->assertCount($index + 1, $lines);
-                $record = json_decode(substr($lines[$index], strpos($lines[$index], '{')), true, flags: JSON_THROW_ON_ERROR);
-                $this->assertSame(['event' => 'gdet.owner_failure', 'operation' => 'government.vetting.approve', 'operation_id' => $body['operation_id'],
-                    'http_status' => $http, 'classification' => $classification, 'error_schema_valid' => $schema,
-                    'error_semantics_valid' => $semantics, 'code' => $code, 'outcome' => $outcome], $record);
-                $surface = file_get_contents($log).$response->getContent();
-                $this->assertTrue($this->secretsAbsent($surface));
-                foreach ([$body['review_notes'], 'transport sentinel', 'response-body-sentinel', 'private.sentinel'] as $secret) {
-                    $this->assertFalse(str_contains($surface, $secret), 'Diagnostic contains a private value.');
-                }
-            }
-            $this->failure = null;
-            $this->reply = static fn ($wire) => ['operation_id' => $wire['operation_id'], 'status' => 'done', 'revision' => 0,
-                'data' => ['result' => ['verification_id' => $wire['payload']['verification_id'], 'status' => 'approved']]];
-            $this->postJson('/identity/government/vetting/approve', $body)->assertOk();
-            $this->assertCount(8, file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES), 'Success must be silent.');
-            $this->assertCount(9, $this->sent);
-        } finally {
-            ini_set('error_log', $previousLog);
-            putenv($previousEnv === false ? 'APP_ENV' : 'APP_ENV='.$previousEnv);
-            putenv($previousFlag === false ? 'EDUFY_GDET_DIAGNOSTIC' : 'EDUFY_GDET_DIAGNOSTIC='.$previousFlag);
-            unlink($log);
-        }
-    }
-
-    public function test_diagnostics_require_both_testing_environment_and_exact_opt_in(): void
-    {
-        $this->login();
-        $body = $this->body();
-        $log = tempnam(sys_get_temp_dir(), 'gdet-identity-gate-');
-        $previousLog = ini_get('error_log');
-        $previousEnv = getenv('APP_ENV');
-        $previousFlag = getenv('EDUFY_GDET_DIAGNOSTIC');
-        try {
-            ini_set('error_log', $log);
-            foreach ([['production', '1'], ['testing', null], ['testing', '0'], ['testing', 'true']] as [$environment, $flag]) {
-                putenv('APP_ENV='.$environment);
-                putenv($flag === null ? 'EDUFY_GDET_DIAGNOSTIC' : 'EDUFY_GDET_DIAGNOSTIC='.$flag);
-                $this->postJson('/identity/government/vetting/approve', $body)->assertStatus(501)->assertJsonPath('code', 'not_implemented');
-            }
-            $this->assertSame('', file_get_contents($log));
-            $this->assertCount(4, $this->sent);
-        } finally {
-            ini_set('error_log', $previousLog);
-            putenv($previousEnv === false ? 'APP_ENV' : 'APP_ENV='.$previousEnv);
-            putenv($previousFlag === false ? 'EDUFY_GDET_DIAGNOSTIC' : 'EDUFY_GDET_DIAGNOSTIC='.$previousFlag);
-            unlink($log);
-        }
     }
 
     public function test_session_capacity_and_rate_are_bounded_without_evicting_unknown_references(): void

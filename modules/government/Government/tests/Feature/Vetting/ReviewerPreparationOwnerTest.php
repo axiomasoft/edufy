@@ -14,8 +14,6 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
-use Edufy\Wire\ErrorCode;
-use Edufy\Wire\WireException;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Vetting\VettingClock;
 use Government\Contracts\MinistryVettingProcess;
@@ -956,150 +954,6 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             'intent_after_retry' => 'approved', 'receipt_consumed' => true, 'bindings' => $files['bindings']]);
     }
 
-    public function test_diagnostic_authorization_failure_requires_testing_and_exact_opt_in_and_never_logs_secrets(): void
-    {
-        $pair = $this->identity('issue');
-        $s = CallContext::uuid();
-        $notes = 'request-body-sentinel-'.bin2hex(random_bytes(12));
-        $message = 'exception-message-sentinel '.$pair['g'].$pair['f'].$this->governmentBearer.$notes;
-        $calls = 0;
-        $this->identityTransport(static function () use ($message, &$calls): never {
-            $calls++;
-            throw new \RuntimeException($message);
-        });
-        foreach ([['production', '1'], ['testing', '0'], ['testing', 'true'], ['testing', '1']] as [$environment, $flag]) {
-            $this->env('APP_ENV', $environment);
-            $this->env('EDUFY_GDET_DIAGNOSTIC', $flag);
-            [$result, $records, $raw] = $this->captureDiagnostic(fn () => $this->local($pair, $s, notes: $notes));
-            $this->assertStatus(503, $result);
-            $this->assertSame(['unavailable', 'unknown', true], [$result['body']['code'], $result['body']['outcome'], $result['body']['retryable']]);
-            $this->assertSame($environment === 'testing' && $flag === '1' ? [
-                ['event' => 'gdet.owner_failure', 'operation_id' => $s, 'operation' => 'government.vetting.approve',
-                    'phase' => 'authorization', 'failure' => 'unexpected_exception', 'exception_class' => \RuntimeException::class, 'sqlstate' => null],
-            ] : [], $records);
-            $this->assertDiagnosticSecretsAbsent($raw.json_encode($result), [...array_values($pair), $notes, 'exception-message-sentinel']);
-        }
-        $this->assertSame(4, $calls, 'Diagnostic failures must not cause retries.');
-        $this->assertSame($this->before, $this->counts());
-        $this->identityTransport(static fn () => throw new WireException(ErrorCode::Unavailable));
-        [$result, $records, $raw] = $this->captureDiagnostic(fn () => $this->local($pair, $s));
-        $this->assertStatus(503, $result);
-        $this->assertSame('not_applied', $result['body']['outcome']);
-        $this->assertSame([['event' => 'gdet.owner_failure', 'operation_id' => $s, 'operation' => 'government.vetting.approve',
-            'phase' => 'authorization', 'failure' => 'wire_503', 'exception_class' => null, 'sqlstate' => null,
-            'code' => 'unavailable', 'outcome' => 'not_applied']], $records);
-        $this->assertDiagnosticSecretsAbsent($raw.json_encode($result), array_values($pair));
-        [$result, $records] = $this->captureDiagnostic(fn () => $this->local($pair, $s, true));
-        $this->assertStatus(503, $result);
-        $this->assertSame([], $records, 'The approval reporter must ignore approval-status.');
-    }
-
-    public function test_diagnostic_keeps_intent_phase_and_safe_query_sqlstate_after_rollback(): void
-    {
-        $pair = $this->identity('issue');
-        $s = CallContext::uuid();
-        $notes = 'request-body-sentinel-'.bin2hex(random_bytes(12));
-        $armed = false;
-        $triggered = 0;
-        DB::listen(static function ($query) use (&$armed, &$triggered, $pair): void {
-            if ($armed && str_starts_with(strtolower($query->sql), 'insert into "gov_vetting_approval_intents"')) {
-                $armed = false;
-                $triggered++;
-                $pdo = new \PDOException('exception-message-sentinel '.$pair['g'].$pair['f']);
-                $pdo->errorInfo = ['55P03', 123, 'driver-detail-sentinel'];
-                throw new QueryException('pgsql', 'SELECT sql-text-sentinel ?', [$pair['g'], $pair['f']], $pdo);
-            }
-        });
-        $this->env('APP_ENV', 'testing');
-        foreach (['0', '1'] as $flag) {
-            $this->env('EDUFY_GDET_DIAGNOSTIC', $flag);
-            $armed = true;
-            [$result, $records, $raw] = $this->captureDiagnostic(fn () => $this->local($pair, $s, notes: $notes));
-            $this->assertFalse($armed, 'The deterministic intent fault must be reached.');
-            $this->assertStatus(503, $result);
-            $this->assertSame(['unavailable', 'unknown', true], [$result['body']['code'], $result['body']['outcome'], $result['body']['retryable']]);
-            $this->assertSame($flag === '1' ? [
-                ['event' => 'gdet.owner_failure', 'operation_id' => $s, 'operation' => 'government.vetting.approve',
-                    'phase' => 'intent_transaction', 'failure' => 'unexpected_exception', 'exception_class' => QueryException::class, 'sqlstate' => '55P03'],
-            ] : [], $records);
-            $this->assertDiagnosticSecretsAbsent($raw.json_encode($result), [...array_values($pair), $notes,
-                'exception-message-sentinel', 'driver-detail-sentinel', 'sql-text-sentinel']);
-            $this->assertSame(0, DB::transactionLevel());
-            $this->assertSame(0, VettingApprovalIntent::query()->where('operation_id', $s)->count());
-            $this->assertSame($this->before, $this->counts());
-        }
-        $this->assertSame(2, $triggered);
-        $this->identityTransport(static fn () => throw new \RuntimeException('next-request-private-sentinel'));
-        [$result, $records, $raw] = $this->captureDiagnostic(fn () => $this->local($pair, $s));
-        $this->assertStatus(503, $result);
-        $this->assertCount(1, $records);
-        $this->assertSame('authorization', $records[0]['phase'], 'A new request must not inherit the failed transaction phase.');
-        $this->assertNull($records[0]['sqlstate']);
-        $this->assertDiagnosticSecretsAbsent($raw.json_encode($result), [...array_values($pair), 'next-request-private-sentinel']);
-    }
-
-    public function test_diagnostic_response_contract_marker_omits_result_data_and_preserves_atomic_503(): void
-    {
-        $pair = $this->identity('issue');
-        $s = CallContext::uuid();
-        $this->env('APP_ENV', 'testing');
-        $this->env('EDUFY_GDET_DIAGNOSTIC', '1');
-        $changed = false;
-        VettingApprovalIntent::updated(static function (VettingApprovalIntent $intent) use (&$changed, $pair): void {
-            if ($intent->state === 'approved') {
-                // Corrupt only the in-memory response after the real write; the wire guard must reject it.
-                $changed = true;
-                $intent->verification_id = 'response-body-sentinel-'.$pair['g'];
-            }
-        });
-        try {
-            [$result, $records, $raw] = $this->captureDiagnostic(fn () => $this->local($pair, $s));
-        } finally {
-            VettingApprovalIntent::flushEventListeners();
-        }
-        $this->assertTrue($changed, 'The response-contract fault must reach the real approval result.');
-        $this->assertStatus(503, $result);
-        $this->assertSame(['unavailable', 'unknown', true], [$result['body']['code'], $result['body']['outcome'], $result['body']['retryable']]);
-        $this->assertSame([['event' => 'gdet.owner_failure', 'operation_id' => $s, 'operation' => 'government.vetting.approve',
-            'phase' => 'response_contract', 'failure' => 'response_contract_violation', 'exception_class' => null, 'sqlstate' => null]], $records);
-        $this->assertDiagnosticSecretsAbsent($raw.json_encode($result), [...array_values($pair), 'response-body-sentinel']);
-        $this->assertSame(0, DB::transactionLevel());
-        $this->assertSame($this->before, $this->counts());
-        $this->assertSame('prepared', VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state);
-        $this->assertSame('in_review', $this->v->fresh()->status);
-        [$result, $records, $raw] = $this->captureDiagnostic(fn () => $this->local($pair, $s));
-        $this->assertStatus(200, $result);
-        $this->assertSame([], $records, 'Successful approval must be silent.');
-        $this->assertDiagnosticSecretsAbsent($raw.json_encode($result), array_values($pair));
-    }
-
-    private function captureDiagnostic(callable $run): array
-    {
-        $log = tempnam(sys_get_temp_dir(), 'gdet-government-');
-        $previous = ini_get('error_log');
-        try {
-            ini_set('error_log', $log);
-            $result = $run();
-            $raw = file_get_contents($log);
-            $records = [];
-            foreach (file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-                $records[] = json_decode(substr($line, strpos($line, '{')), true, flags: JSON_THROW_ON_ERROR);
-            }
-
-            return [$result, $records, $raw];
-        } finally {
-            ini_set('error_log', $previous);
-            unlink($log);
-        }
-    }
-
-    private function assertDiagnosticSecretsAbsent(string $surface, array $secrets): void
-    {
-        foreach ([...$secrets, $this->governmentBearer, $this->filesBearer, $this->identityBearer, $this->login['password']] as $secret) {
-            $this->assertFalse(str_contains($surface, $secret), 'A private value reached the diagnostic or response.');
-        }
-    }
-
     private function assertNoSecrets(array $secrets): void
     {
         $government = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => [
@@ -1197,9 +1051,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         return ['status' => $response->getStatusCode(), 'body' => $body, 'trace' => $this->trace($s, $status, $started, $body)];
     }
 
-    private function local(array $pair, string $s, bool $status = false, ?string $notes = null): array
+    private function local(array $pair, string $s, bool $status = false): array
     {
-        $request = Request::create('/internal/v1/vetting/'.($status ? 'approval-status' : 'approve'), 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($this->envelope($pair, $s, $status, $notes)));
+        $request = Request::create('/internal/v1/vetting/'.($status ? 'approval-status' : 'approve'), 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($this->envelope($pair, $s, $status)));
         foreach ($this->headers($pair) as $key => $value) {
             $request->headers->set($key, $value);
         }
