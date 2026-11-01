@@ -29093,6 +29093,23 @@
         "original_sha256": null
       },
       {
+        "file": "modules/government/Government/tests/Unit/Vetting/ReviewerAdmissionFreshnessTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "Host clock jitter inside the vetting freshness window is not an upstream outage."
+      },
+      {
         "file": "modules/identity/Identity/tests/Feature/AccountReaderWireTest.php",
         "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php + modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
         "runner_results": [

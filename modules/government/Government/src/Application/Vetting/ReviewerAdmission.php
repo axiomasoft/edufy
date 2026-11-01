@@ -95,7 +95,12 @@ final readonly class ReviewerAdmission
     public function fresh(array $observation): void
     {
         $elapsed = ($this->clock->monotonicNanoseconds() - $observation['started']) / 1e9;
-        if ($elapsed < 0 || $elapsed > self::window() || abs(($this->clock->wallSeconds() - $observation['wall']) - $elapsed) > 0.5
+        $wallElapsed = $this->clock->wallSeconds() - $observation['wall'];
+        $window = self::window();
+        // Both clocks have to land inside the window. A smaller disagreement is host
+        // jitter: the old 0.5s skew check turned it into Unavailable, rolled the
+        // prepare transaction back, and left no intent and no Files call.
+        if ($elapsed < 0 || $elapsed > $window || $wallElapsed < 0 || $wallElapsed > $window
             || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])
             || (isset($observation['prepared_expires_at']) && time() >= $observation['prepared_expires_at'])) {
             throw new WireException(ErrorCode::Unavailable);
