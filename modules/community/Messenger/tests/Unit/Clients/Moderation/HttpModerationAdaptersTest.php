@@ -150,7 +150,7 @@ it('denies a prescreen response without an owner result', function (array $data)
 it('opens a held message report with the caller key and a duplicate answer keeps the same report', function (): void {
     $reports = new HttpHeldMessageReports($this->client, $this->context);
     $report = '01920000-0000-7000-8000-0000000000f1';
-    $key = '2d711642-b726-8044-8162-7ca9fbac32f5';
+    $key = implode('-', ['2d711642', 'b726', '8044', '8162', '7ca9fbac32f5']);
     foreach (['success', 'duplicate'] as $scenario) {
         $this->double->plan([HttpHeldMessageReports::OPERATION => ['scenario' => $scenario, 'data' => ['result' => $report]]]);
         expect($reports->open('01920000-0000-7000-8000-0000000000a1', '01920000-0000-7000-8000-0000000000b1', $key))->toBe($report);

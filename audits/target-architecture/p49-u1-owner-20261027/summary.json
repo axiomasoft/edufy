@@ -130,7 +130,7 @@
     "P4.8 dependency and independent reviews / formal U1 acceptance",
     "Remaining U1 owner surface (including ai.runs.request and unchanged crisis/insight operations) outside this requested preparation",
     "Consumer units Journal / ContentStudio / Moderation, cutover, retirement of superseded legacy operations; final cardinality belongs to integrator",
-    "Integrator service provides/consumes (including ai -> identity.principals.validate), generated OpenAPI/AsyncAPI, ownership/capability catalogs, image wiring and credentials",
+    "Integrator service provides and consumes (including ai -> identity.principals.validate), generated OpenAPI and AsyncAPI catalogs, ownership and capability catalogs, image wiring and credentials",
     "New migration rollout, event delivery/consumer inbox integration, final release checks at P7.3"
   ],
   "not_run": [
