@@ -11,6 +11,25 @@ if [ $# -gt 1 ]; then
   echo "usage: tools/tests/release-acceptance.sh [inventory.json]" >&2
   exit 64
 fi
+# The checked-in inventory needs the pinned PHP runtime and a disposable database.
+# Custom inventories stay local so the runner self-test can exercise fake commands.
+if [ $# -eq 0 ] && [ "${EDUFY_RELEASE_IN_CONTAINER:-}" != 1 ]; then
+  cd "$root"
+  export TEST_RUN_ID="${TEST_RUN_ID:-ra$(date -u +%H%M%S)$$}"
+  export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
+  project="edufy-release-${TEST_RUN_ID}-$RANDOM"
+  compose=(docker compose --env-file /dev/null -f docker/compose.tools.yaml -p "$project" --profile db)
+  cleanup_release() {
+    local rc=$?
+    trap - EXIT
+    "${compose[@]}" down -v --remove-orphans >/dev/null 2>&1 || rc=2
+    exit "$rc"
+  }
+  trap cleanup_release EXIT
+  "${compose[@]}" up -d --wait --wait-timeout 75 --no-build --pull never pgsql || exit $?
+  "${compose[@]}" run --rm --no-deps -T --pull never -e EDUFY_RELEASE_IN_CONTAINER=1 --entrypoint bash test tools/tests/release-acceptance.sh
+  exit $?
+fi
 if [ $# -eq 1 ]; then
   inventory=$1
   if [[ "$inventory" != /* ]]; then
@@ -24,8 +43,8 @@ if [ -z "${TEST_RUN_ID:-}" ]; then
   export TEST_RUN_ID="ra${$}"
 fi
 
-if ! command -v php8.4 >/dev/null 2>&1; then
-  echo "release-acceptance: php8.4 is required" >&2
+if ! command -v php >/dev/null 2>&1; then
+  echo "release-acceptance: php is required" >&2
   exit 2
 fi
 
@@ -89,7 +108,7 @@ foreach ($contours as $contour) {
     }
 }
 PHP
-rows=$(php8.4 "$work/load.php" "$inventory") || {
+rows=$(php "$work/load.php" "$inventory") || {
   echo "release-acceptance: cannot read inventory" >&2
   exit 2
 }
@@ -145,7 +164,7 @@ foreach (['no-tests', 'skipped', 'planned', 'uncovered'] as $status) {
 echo "fail bad-receipt\n";
 PHP
 classify() {
-  php8.4 "$work/classify.php" "$1" "$2"
+  php "$work/classify.php" "$1" "$2"
 }
 
 total=0

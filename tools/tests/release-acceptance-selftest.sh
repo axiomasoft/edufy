@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Proves release-acceptance.sh on a fake inventory and fake commands.
-# Does not call tools/bin/suite, docker, or the checked-in suite commands.
+# A fake docker command covers default delegation; no real suite or container runs.
 set -u
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -14,20 +14,21 @@ bad() { printf 'FAIL %s\n' "$1"; fail=1; }
 bash -n "$runner" || bad "runner syntax"
 bash -n "$root/tools/tests/release-acceptance-selftest.sh" || bad "selftest syntax"
 
-if grep -E 'tools/bin/suite|docker' "$runner" >/dev/null; then
-  bad "runner names the suite wrapper or a container"
+if grep -E 'tools/bin/suite' "$runner" >/dev/null; then
+  bad "runner names the suite wrapper"
 else
-  ok "runner does not name the suite wrapper or a container"
+  ok "runner does not name the suite wrapper"
 fi
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-acceptance-selftest.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/path"
-printf '%s\n' '#!/bin/bash' 'echo DOCKER-CALLED >&2' 'exit 99' >"$tmp/path/docker"
+printf '%s\n' '#!/bin/bash' 'echo "$*" >> "$DOCKER_CALLS"' 'echo DOCKER-CALLED >&2' 'exit 99' >"$tmp/path/docker"
 printf '%s\n' '#!/bin/bash' 'echo SUITE-CALLED >&2' 'exit 99' >"$tmp/path/suite"
 chmod +x "$tmp/path/docker" "$tmp/path/suite"
 export PATH="$tmp/path:$PATH"
 export MARKER="$tmp/marker"
+export DOCKER_CALLS="$tmp/docker.calls"
 touch "$tmp/proof.php"
 
 cat >"$tmp/pass.sh" <<'EOF'
@@ -104,6 +105,21 @@ run_case() {
   fi
   rm -f "$out"
 }
+
+# A copied runner with a fake default inventory proves host delegation safely.
+mkdir -p "$tmp/tools/tests"
+cp "$runner" "$tmp/tools/tests/release-acceptance.sh"
+write_inv "$tmp/tools/tests/release-acceptance.json" "{\"scenario\":\"fake-default\",\"selector\":\"Fake\",\"disposition\":\"mapped\",\"path\":\"${tmp}/proof.php\",\"command\":\"bash ${tmp}/pass.sh {receipt}\"}"
+default_out="$tmp/default.out"
+default_rc=0
+bash "$tmp/tools/tests/release-acceptance.sh" >"$default_out" 2>&1 || default_rc=$?
+if [ "$default_rc" -eq 0 ] || ! grep -F -q 'DOCKER-CALLED' "$default_out" \
+    || ! grep -F -q ' up -d --wait ' "$DOCKER_CALLS" \
+    || ! grep -F -q ' down -v --remove-orphans' "$DOCKER_CALLS"; then
+  bad "default inventory did not delegate to the disposable container"
+else
+  ok "default inventory delegates to the disposable container"
+fi
 
 write_inv "$tmp/good.json" "{\"scenario\":\"good\",\"selector\":\"GoodTest\",\"disposition\":\"mapped\",\"path\":\"${tmp}/proof.php\",\"command\":\"bash ${tmp}/pass.sh {receipt}\"}"
 run_case "non-empty receipt passes" 0 "$tmp/good.json" "verdict PASS 01 good :: tests=2"
@@ -202,7 +218,7 @@ foreach ($contours as $contour) {
                 exit(1);
             }
         } else {
-            if (!str_starts_with($scenario['command'], 'php8.4 tools/bin/test module ')) {
+            if (!str_starts_with($scenario['command'], 'php tools/bin/test module ')) {
                 fwrite(STDERR, "contour {$id} command is not a module suite\n");
                 exit(1);
             }
@@ -223,7 +239,7 @@ if ($ids !== ['01', '02', '03', '04', '05', '06', '07', '08']) {
 }
 echo "inventory ok\n";
 PHP
-php8.4 "$tmp/check-inventory.php" "$inventory" "$root"
+php "$tmp/check-inventory.php" "$inventory" "$root"
 inventory_rc=$?
 if [ "$inventory_rc" -ne 0 ]; then
   bad "checked-in inventory"
