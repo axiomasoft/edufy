@@ -93,7 +93,7 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
 
         return app(SpaceTransactions::class)->run($this->space(), function () use ($key, $members, $schoolId, $actor): MessengerChannelRef {
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?,0))', ['messenger:direct:'.$key]);
-            $existing = ChannelMeta::query()->whereRaw('direct_key = ?', [$key])->first();
+            $existing = ChannelMeta::query()->where('direct_key', $key)->first();
 
             if ($existing instanceof ChannelMeta) {
                 return new MessengerChannelRef($existing->chatom_channel_ref);
