@@ -24,4 +24,21 @@ Integration reconciliation refreshes generated workspace manifests and the Messe
 
 The pre-existing Chatom profile completed before the shared code merge: 164 tests, 4,064 assertions, 11 deferred. It is evidence for that pre-merge profile, not qualification of the combined tree. Historical C2 full/release/image/CI results remain tied to their original SHA; C2/C3 are not closed by this consolidation.
 
-Validation of the combined tree is recorded below after the addressed checks complete. Raw command logs are local in `.git/consolidation-20261102/`.
+Combined-tree validation: **93 addressed tests passed** (69 module tests and 24 Wire tests). Raw command logs and retained JSON receipts are local in `.git/consolidation-20261102/`; `validation-summary.json` records the exact source receipts and hashes.
+
+| Check | Result |
+| --- | --- |
+| Government freshness unit | 4 passed |
+| Government prepared retry during Files outage, real PostgreSQL | 1 passed |
+| Identity reviewer relay, real PostgreSQL | 7 passed |
+| AiCore credit gate and credit bijection | 11 passed |
+| Billing paid settlement | 11 passed |
+| Messenger HTTP moderation adapters | 35 passed |
+| Wire contracts/client/kernel | 24 passed, 986 assertions |
+| Workspace and contract checks | PASS; 101 operations, 12 owners, 57 events, 0 contract errors |
+| Release acceptance runner self-test | PASS; no full release scenario rerun |
+| Owner fixture selection and PHP/JSON/Bash syntax | PASS |
+
+The first module setup refused a changed vendor mirror while integration corrections were being applied; it supplies no passing assertion evidence. The next batch (`s1234491950694`) retained five passing tuples and one failed Messenger tuple. The failure exposed an older exact-array expectation missing Chatom's required `case_id`. Updating that expectation preserves the full response assertion, including the case identity, and the subsequent Messenger-only unit run passed all 35 tests. The failed batch remains failed; only its five passing tuples and the later passing Messenger receipt form the addressed result above. Existing deferred ledger entries remain deferred.
+
+Full architecture/image/release/CI gates were not rerun. The result is local consolidation with addressed verification; it does not close the historical C2/C3 acceptance gaps. Initial unrelated `.gitignore`/`CLAUDE.md` edits and untracked local audit evidence remain in place.

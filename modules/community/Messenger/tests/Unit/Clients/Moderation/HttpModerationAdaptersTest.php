@@ -63,15 +63,16 @@ function messengerPrescreenRequest(): array
 it('maps the required prescreen verdict to the gate states and fails closed on outage and timeout', function (): void {
     $gate = new HttpPrescreenGate($this->client, $this->context);
     $request = messengerPrescreenRequest();
+    $case = '01920000-0000-7000-8000-0000000000d1';
     $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => 'success', 'data' => messengerVerdict('allowed', ['content_out' => 'Hi *'])]]);
-    expect($gate->screen($request))->toBe(['state' => 'published', 'published_body' => 'Hi *', 'request_id' => 'req-1', 'reasons' => []])
+    expect($gate->screen($request))->toBe(['state' => 'published', 'case_id' => $case, 'reasons' => [], 'published_body' => 'Hi *', 'request_id' => 'req-1'])
         ->and($this->scopes)->toBe(['01920000-0000-7000-8000-0000000000a1']);
     $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => 'success', 'data' => messengerVerdict('allowed')]]);
-    expect($gate->screen($request))->toBe(['state' => 'published', 'published_body' => 'Hi all', 'request_id' => 'req-1', 'reasons' => []]);
+    expect($gate->screen($request))->toBe(['state' => 'published', 'case_id' => $case, 'reasons' => [], 'published_body' => 'Hi all', 'request_id' => 'req-1']);
     $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => 'success', 'data' => messengerVerdict('held')]]);
-    expect($gate->screen($request))->toBe(['state' => 'held', 'request_id' => 'req-1', 'reasons' => []]);
+    expect($gate->screen($request))->toBe(['state' => 'held', 'case_id' => $case, 'reasons' => [], 'request_id' => 'req-1']);
     $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => 'success', 'data' => messengerVerdict('rejected')]]);
-    expect($gate->screen($request))->toBe(['state' => 'rejected', 'request_id' => 'req-1', 'reasons' => []]);
+    expect($gate->screen($request))->toBe(['state' => 'rejected', 'case_id' => $case, 'reasons' => [], 'request_id' => 'req-1']);
 
     foreach (['unavailable', 'timeout', 'stale', 'reject', 'not_found'] as $scenario) {
         $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => $scenario]]);
