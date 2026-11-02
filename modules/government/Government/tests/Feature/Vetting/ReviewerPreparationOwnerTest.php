@@ -218,6 +218,44 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             'hash_matches' => true, 'secrets_absent' => true, 'exactly_one_atomic_approval' => true]);
     }
 
+    public function test_clock_sampling_pause_inside_the_window_preserves_actual_http_approval(): void
+    {
+        $this->governmentUrl = $this->owners->serve('government', $this->governmentCredentials,
+            $this->governmentEnv + ['EDUFY_TEST_PROVIDERS' => dirname(__DIR__, 2).'/Fixtures/reviewer-clock-sampling.php']);
+        $pair = $this->identity('issue');
+        $operation = CallContext::uuid();
+        $reply = $this->send($pair, $operation);
+        $events = [];
+        $log = getenv('EDUFY_TEST_APP').'/storage/framework/testing/runs/'.getenv('TEST_RUN_ID').'/owner-government.log';
+        foreach (file($log, FILE_IGNORE_NEW_LINES) as $line) {
+            if (preg_match('/C2_CLOCK_SAMPLE (\{.*\})$/', $line, $match) === 1) {
+                $event = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
+                if ($event['operation_id'] === $operation) {
+                    $events[] = $event;
+                }
+            }
+        }
+        $intents = VettingApprovalIntent::query()->where('operation_id', $operation)->get();
+        $files = $this->files('inspect');
+        $this->record('C2-clock-sampling', ['entrypoint' => 'actual Government HTTP with real Identity and Files owners',
+            'operation' => $operation, 'reply' => $reply, 'clock_events' => $events,
+            'intent_states' => $intents->pluck('state')->all(), 'files' => $files,
+            'boundary' => 'Deterministic sampling interleaving; not a recovered trace of s203208740693_4.']);
+
+        $this->assertNotEmpty($events);
+        $this->assertSame(1_000_000_000, $events[0]['sampling_gap_ns']);
+        $monotonic = array_values(array_filter($events, fn (array $event): bool => $event['clock'] === 'monotonic'));
+        $wall = array_values(array_filter($events, fn (array $event): bool => $event['clock'] === 'wall'));
+        $this->assertSame(1_000_000_000, $monotonic[1]['value'] - $monotonic[0]['value']);
+        $this->assertSame(0.0, (float) ($wall[1]['value'] - $wall[0]['value']));
+        $this->assertStatus(200, $reply);
+        $this->assertSame(['approved'], $intents->pluck('state')->all());
+        $this->assertSame(1, $this->counts()['membership']);
+        $this->assertCount(1, $files['receipts']);
+        $this->assertNotNull($files['receipts'][0]['consumed_at']);
+        $this->assertSame(1, $files['bindings']);
+    }
+
     public function test_concurrent_same_s_reuses_one_p_and_changed_input_actor_and_scope_cannot_adopt_it(): void
     {
         $pair = $this->identity('issue');

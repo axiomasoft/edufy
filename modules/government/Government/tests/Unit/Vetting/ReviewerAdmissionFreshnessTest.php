@@ -8,8 +8,9 @@ use Government\Application\Vetting\ReviewerAdmission;
 use Government\Application\Vetting\VettingClock;
 
 /**
- * The rare approval 503 had no intent and no Files call. fresh() used to reject a
- * wall/monotonic gap above 0.5s even while both clocks were inside the window.
+ * fresh() must accept observations inside the window despite non-atomic clock sampling.
+ * The owner HTTP regression covers the resulting 503 path; this unit test does not
+ * attribute the retained historical operation to that path.
  */
 it('accepts host jitter inside the freshness window', function (): void {
     $clock = new FreshnessClock;
