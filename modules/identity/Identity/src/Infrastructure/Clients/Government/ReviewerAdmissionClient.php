@@ -58,9 +58,9 @@ final readonly class ReviewerAdmissionClient implements ReviewerAdmission
                 'allow_redirects' => false, 'http_errors' => false,
             ]);
         } catch (ConnectException) {
-            return $this->diagnostic($operation, WireResult::failure($s, null, ErrorCode::Unavailable, Outcome::NotApplied, true), null, 'transport_connect');
+            return WireResult::failure($context->operationId, null, ErrorCode::Unavailable, Outcome::NotApplied, true);
         } catch (GuzzleException) {
-            return $this->diagnostic($operation, WireResult::failure($s, null, ErrorCode::Timeout, Outcome::Unknown, true), null, 'transport_exception');
+            return WireResult::failure($context->operationId, null, ErrorCode::Timeout, Outcome::Unknown, true);
         } finally {
             unset($wire, $filesCredential, $context);
         }
@@ -76,50 +76,23 @@ final readonly class ReviewerAdmissionClient implements ReviewerAdmission
                 ? ($result['verification_id'] ?? null) === $payload['verification_id'] && $body['revision'] === $expectedRevision
                 : ($result['approval_operation_id'] ?? null) === $payload['approval_operation_id']);
             if (! $valid) {
-                $errorSchemaValid = is_array($body) && $this->catalog->validator()->validate($json, SchemaValidator::BASE.'_shared/error.schema.json') === [];
-
-                return $this->diagnostic($operation, WireResult::failure($s, 503, ErrorCode::ContractViolation, Outcome::Unknown),
-                    $status, 'invalid_success', $errorSchemaValid, false);
+                return WireResult::failure($s, 503, ErrorCode::ContractViolation, Outcome::Unknown);
             }
 
             return WireResult::success($s, $status, $body['status'], $body['revision'], ['result' => $result],
                 $response->getHeaderLine('Edufy-Idempotent-Replay') === 'true');
         }
-        $errorSchemaValid = is_array($body) && $this->catalog->validator()->validate($json, SchemaValidator::BASE.'_shared/error.schema.json') === [];
-        if ($errorSchemaValid) {
+        if (is_array($body) && $this->catalog->validator()->validate($json, SchemaValidator::BASE.'_shared/error.schema.json') === []) {
             $code = ErrorCode::from($body['code']);
             if ($code->http() === $status && ($body['operation_id'] === null || $body['operation_id'] === $s)) {
                 // Details are intentionally not relayed: an owner/proxy must not echo a sensitive envelope.
-                return $this->diagnostic($operation, WireResult::failure($s, $status, $code, Outcome::from($body['outcome']), $body['retryable']),
-                    $status, 'valid_wire_error', true, true);
+                return WireResult::failure($s, $status, $code, Outcome::from($body['outcome']), $body['retryable']);
             }
         }
         $code = ErrorCode::forHttpStatus($status);
 
-        return $this->diagnostic($operation, WireResult::failure($s, $code->http() ?? 503, $code,
-            $status >= 500 || $status < 400 ? Outcome::Unknown : Outcome::NotApplied, $code->retryable()),
-            $status, $errorSchemaValid ? 'invalid_wire_error' : 'non_wire_http', $errorSchemaValid, false);
-    }
-
-    /** Temporary failure-only G-DET capture. Never pass response data or transport exceptions here. */
-    private function diagnostic(string $operation, WireResult $result, ?int $httpStatus, string $classification,
-        ?bool $errorSchemaValid = null, ?bool $errorSemanticsValid = null): WireResult
-    {
-        if (getenv('APP_ENV') === 'testing' && getenv('EDUFY_GDET_DIAGNOSTIC') === '1') {
-            try {
-                @error_log(json_encode([
-                    'event' => 'gdet.owner_failure', 'operation' => $operation,
-                    'operation_id' => preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $result->operationId) === 1 ? $result->operationId : null,
-                    'http_status' => $httpStatus, 'classification' => $classification,
-                    'error_schema_valid' => $errorSchemaValid, 'error_semantics_valid' => $errorSemanticsValid,
-                    'code' => $result->error?->value, 'outcome' => $result->outcome->value,
-                ], JSON_THROW_ON_ERROR));
-            } catch (\Throwable) {
-                // Diagnostic IO must not change the result or trigger another call.
-            }
-        }
-
-        return $result;
+        return WireResult::failure($s, $code->http() ?? 503, $code,
+            $status >= 500 || $status < 400 ? Outcome::Unknown : Outcome::NotApplied, $code->retryable());
     }
 
     public function __serialize(): array

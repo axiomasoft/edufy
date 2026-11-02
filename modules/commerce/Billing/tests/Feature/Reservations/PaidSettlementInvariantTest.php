@@ -6,6 +6,7 @@ use Billing\Application\Reservations\ReservationRejected;
 use Billing\Application\Reservations\ReserveCredits;
 use Billing\Application\Reservations\SettleReservation;
 use Billing\Contracts\CreditLedger;
+use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Reservation;
@@ -17,6 +18,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\TestResourceGuard;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,6 +41,30 @@ afterEach(fn () => app(TenantContext::class)->clear());
 function paidInvariantReserve(string $account, int $minor = 30000): Reservation
 {
     return app(ReserveCredits::class)->reserve('ai', (string) Str::uuid7(), str_repeat('a', 64), $account, $minor, 'ai.run', 300)['reservation'];
+}
+
+/** Exercise existing owner-local query code without enabling a foreign AI scan. */
+function withPaidLedgerQuery(callable $check): void
+{
+    $catalog = ServiceCatalog::read('capabilities.json');
+    foreach (['consumeEntryId', 'entriesFor'] as $method) {
+        $catalog['capabilities']['commerce.infrastructure.ledger.ledgerqueryrepository.'.$method] = [
+            'available' => true, 'owner' => 'commerce', 'reason' => 'Local canonical ledger lookup only',
+        ];
+    }
+    $temporary = TestResourceGuard::storageRoot().'/paid-ledger-query-'.bin2hex(random_bytes(4));
+    mkdir($temporary.'/bootstrap/catalog', 0700, true);
+    foreach (['modules.json', 'data-ownership.json'] as $file) {
+        file_put_contents($temporary.'/bootstrap/catalog/'.$file, json_encode(ServiceCatalog::read($file), JSON_THROW_ON_ERROR));
+    }
+    file_put_contents($temporary.'/bootstrap/catalog/capabilities.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+    $previous = base_path();
+    try {
+        app()->setBasePath($temporary);
+        $check(app(CreditLedgerQuery::class));
+    } finally {
+        app()->setBasePath($previous);
+    }
 }
 
 it('preserves canon A.7 with 75 funded reservations and 45 denials without AI slots', function (): void {
@@ -77,6 +103,12 @@ it('keeps expired custody funded until explicit settlement and leaves its histor
 
 it('aggregates only unsettled owning reservations including expired holds', function (): void {
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+        $capacity = null;
+        DB::listen(function (QueryExecuted $query) use (&$capacity): void {
+            if (str_starts_with($query->sql, 'select sum(') && str_contains($query->sql, 'bil_reservations')) {
+                $capacity = ['sql' => $query->sql, 'bindings' => $query->bindings];
+            }
+        });
         $reserved = paidInvariantReserve($this->account->id, 30000);
         $expired = paidInvariantReserve($this->account->id, 40000);
         $released = paidInvariantReserve($this->account->id, 50000);
@@ -89,6 +121,11 @@ it('aggregates only unsettled owning reservations including expired holds', func
             ->and($reserved->fresh()->state)->toBe('reserved');
         paidInvariantReserve($this->account->id, 130000);
         expect(fn () => paidInvariantReserve($this->account->id, 1))->toThrow(ReservationRejected::class);
+        // Explain the actual capacity query emitted by ReserveCredits, including its real owner/state bindings.
+        expect($capacity)->not->toBeNull();
+        $plan = implode("\n", array_column(DB::select('EXPLAIN '.$capacity['sql'], $capacity['bindings']), 'QUERY PLAN'));
+        expect($capacity['bindings'])->toBe([$this->account->id, 'reserved', 'expired'])
+            ->and($plan)->toContain('Aggregate', 'bil_reservations')->not->toContain('ai_tasks');
     });
 });
 
@@ -107,6 +144,13 @@ it('links exactly one canonical consume to the captured reservation and its payi
         $settle->capture('ai', $row->id, 25000);
         $settle->capture('ai', $row->id, 25000);
         $entry = CreditEntry::query()->where('entry_type', 'consume')->sole();
+        withPaidLedgerQuery(function (CreditLedgerQuery $query) use ($row, $entry): void {
+            expect($query->consumeEntryId(SettleReservation::REFERENCE_TYPE, $row->id))->toBe($entry->id)
+                ->and($query->consumeEntryId('AiCore\\Domain\\Models\\AiTask', $row->id))->toBeNull();
+            $fact = $query->entriesFor($this->account->id)->sole(fn ($item): bool => $item->id === $entry->id);
+            expect($fact->accountId)->toBe($this->account->id)->and($fact->referenceId)->toBe($row->id)
+                ->and($fact->delta)->toBe('-2.5000');
+        });
         expect($entry->reference_type)->toBe(SettleReservation::REFERENCE_TYPE)->and($entry->reference_id)->toBe($row->id)
             ->and($entry->account_id)->toBe($this->account->id)->and($entry->delta)->toBe('-2.5000')
             ->and($this->account->fresh()->balance)->toBe('17.5000')->and($row->fresh()->captured_minor)->toBe(25000)
@@ -190,9 +234,12 @@ it('rolls back capture state ledger and balance together when the owning transac
         expect($row->fresh()->state)->toBe('reserved')->and($row->fresh()->captured_minor)->toBeNull()
             ->and($this->account->fresh()->balance)->toBe('20.0000')
             ->and(CreditEntry::query()->where('account_id', $this->account->id)->count())->toBe(1);
+        withPaidLedgerQuery(fn (CreditLedgerQuery $query) => expect($query->consumeEntryId(SettleReservation::REFERENCE_TYPE, $row->id))->toBeNull());
         app(SettleReservation::class)->capture('ai', $row->id, 30000);
         expect($row->fresh()->state)->toBe('captured')->and($this->account->fresh()->balance)->toBe('17.0000')
             ->and(CreditEntry::query()->where('reference_id', $row->id)->count())->toBe(1);
+        withPaidLedgerQuery(fn (CreditLedgerQuery $query) => expect($query->consumeEntryId(SettleReservation::REFERENCE_TYPE, $row->id))
+            ->toBe(CreditEntry::query()->where('reference_id', $row->id)->sole()->id));
     });
 });
 
