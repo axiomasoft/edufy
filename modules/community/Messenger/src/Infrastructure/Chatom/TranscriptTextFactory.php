@@ -8,14 +8,15 @@ use AgenTools\Chatom\Bridge\BridgeKeys;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\ResponseIdentity;
 use AgenTools\Chatom\Data\SourceInvalidation;
-use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use AgenTools\Chatom\Platform\PostgresDeliveryOwner;
 use AgenTools\Chatom\Platform\PostgresInbox;
+use AgenTools\Chatom\SourceAccess;
 use AgenToolsPlatform\Chatom\ByteTokenCounter;
 use AgenToolsPlatform\Chatom\NativeHistory;
 use AgenToolsPlatform\Chatom\TextComposition;
 use AgenToolsPlatform\Chatom\TextContextAuthority;
+use AgenToolsPlatform\Chatom\TextPayloadLineage;
 use AgenToolsPlatform\Chatom\TextProfile;
 use AgenToolsPlatform\Chatom\TextResponsePublisher;
 use AgenToolsPlatform\Chatom\TranscriptBinding;
@@ -43,6 +44,7 @@ use AgenToolsPlatform\Postgres\Delivery\DeliveryRepository;
 use AgenToolsPlatform\Postgres\Inbox\IntakeRepository;
 use AgenToolsPlatform\Postgres\Inbox\SourceAdmission;
 use AgenToolsPlatform\Postgres\Models\InvocationRepository;
+use AgenToolsPlatform\Postgres\Payloads\DerivedPayloadRepository;
 use AgenToolsPlatform\Postgres\Payloads\FileEncryptedPayloadStore;
 use AgenToolsPlatform\Postgres\Payloads\InvocationPayloadStore;
 use AgenToolsPlatform\Postgres\Payloads\PayloadDescriptor;
@@ -56,6 +58,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Spaces\Data\SpaceId;
+use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Contracts\MessengerChannelRef;
@@ -69,10 +72,12 @@ final readonly class TranscriptTextFactory
     public function channel(MessengerChannelRef $channel, ?SourceInvalidation $closing = null): TranscriptTextRuntime
     {
         $scope = $this->tenant->key();
+
         if (config('messenger.chatom.text.enabled') !== true || $scope->type !== 'school' || $scope->id === null) {
             throw new ContractViolation(ErrorCode::AccessDenied);
         }
         $binding = ChannelMeta::query()->where('chatom_channel_ref', $channel->ref)->sole()->agentools_binding;
+
         if (! is_array($binding) || ! is_string($binding['assistant_ref'] ?? null)) {
             throw new ContractViolation(ErrorCode::AccessDenied);
         }
@@ -87,83 +92,85 @@ final readonly class TranscriptTextFactory
             $this->settings->policy, $this->settings->system, $this->settings->deployment,
             $this->settings->credential, $this->settings->target, $hasher);
         $expiry = new UtcInstant(gmdate('Y-m-d\TH:i:s\Z', time() + $this->settings->retentionSeconds));
-        $history = new NativeHistory(app(ViewerMessageReader::class), app(MessageSnapshotReader::class), $host, $hasher,
+        $history = new NativeHistory(resolve(ViewerMessageReader::class), resolve(MessageSnapshotReader::class), $host, $hasher,
             static fn (ExecutionContext $c): TranscriptBinding => new TranscriptBinding(new Ref($tenant, $session->value),
                 SpaceId::from('default'), ChannelId::from($channel->ref), ActorRef::of('account', $c->identity->actorRef->value),
                 $binding['assistant_ref'], 'school:'.$scope->id), $expiry);
         $db = new Connection($this->settings->pdo, $this->settings->schema);
         $authority = new TextContextAuthority($db, $host, $history, $profile, $hasher);
         $environment = new RepositoryContext($db, $hasher, $host, $authority);
-        $source = static function (ExecutionContext $c, Ref $ref, string $operation) use ($context, $history, $channel, $closing): void {
-            $context($c->purpose);
-            if ($operation === 'close' && $closing !== null && $closing->source->channel === $channel->ref
+        $sourceAccess = new TranscriptPayloadSources($db, $history, $channel, resolve(SourceAccess::class), resolve(MessageSnapshotReader::class));
+        $source = static function (ExecutionContext $c, Ref $ref, string $operation) use ($sourceAccess, $channel, $closing): void {
+            if ($operation === 'close' && $closing instanceof SourceInvalidation && $closing->source->channel === $channel->ref
                 && $closing->origin->value === 'default' && $closing->space->value === 'default'
-                && (new SchoolTranscriptTenantMapping(app(TenantContext::class)))->matches($closing->tenant, $c)
+                && new SchoolTranscriptTenantMapping(resolve(TenantContext::class))->matches($closing->tenant, $c)
                 && $ref->value === 'chatom:source:'.BridgeKeys::hash(['space' => $closing->space->value,
                     'source' => $closing->source->toArray()])) {
                 // A deleted/hidden source cannot pass a viewer read. Its actual native no-reopen tombstone
                 // and the current private-channel owner authorize closure only, never disclosure or publish.
-                $state = app(SourceLifecycle::class);
+                $state = resolve(SourceLifecycle::class);
                 $native = $state->rows($closing->origin)->where('source_key',
                     $state->sourceKey($closing->tenant, $closing->space, $closing->source))->first();
+
                 if ($native !== null && $native->closed === true && is_int($native->watermark)
                     && $native->watermark >= $closing->watermark) {
                     return;
                 }
+
                 throw new ContractViolation(ErrorCode::StaleContext);
             }
-            $manifest = $history->manifest($c, new Ref($c->session->tenant, $c->session->value), 9007199254740991);
-            foreach ($manifest->messages as $message) {
-                $native = SourceReference::fromArray(['owner' => 'chatom',
-                    'id' => substr($message->ref->value, strlen('chatom:message:')), 'channel_id' => $channel->ref]);
-                if ($ref->value === 'chatom:source:'.BridgeKeys::hash(['space' => 'default', 'source' => $native->toArray()])) {
-                    return;
-                }
-            }
-            throw new ContractViolation(ErrorCode::StaleContext);
+
+            $sourceAccess->source($c, $ref);
         };
         $deliveries = new DeliveryRepository($environment, $source);
         $store = new FileEncryptedPayloadStore($this->settings->payloadRoot, $this->settings->keyProvider);
-        $policy = new class($context) implements PayloadPolicy
+        $policy = new class($context, $sourceAccess) implements PayloadPolicy
         {
-            /** @param \Closure(string):ExecutionContext $context */
-            public function __construct(private \Closure $context) {}
+            /** @param Closure(string):ExecutionContext $context */
+            public function __construct(private Closure $context, private TranscriptPayloadSources $sources) {}
 
             public function authorize(ExecutionContext $c, PayloadDescriptor $payload, string $operation): Ref
             {
                 $current = ($this->context)($c->purpose);
+
                 if ($payload->purpose !== $c->purpose || ! in_array($operation, ['register', 'status', 'dereference'], true)
-                    || ! (($payload->classification === 'private-invocation' && $c->purpose === 'chatom.intake')
-                        || ($payload->classification === 'visible-response' && $c->purpose === 'chatom.delivery'))) {
+                    || ($payload->classification !== 'private-invocation' || $c->purpose !== 'chatom.intake') && ($payload->classification !== 'visible-response' || $c->purpose !== 'chatom.delivery')) {
                     throw new ContractViolation(ErrorCode::AccessDenied);
+                }
+
+                if ($operation === 'dereference') {
+                    $this->sources->payload($c, $payload->ref);
                 }
 
                 return $current->identity->authorizationRef;
             }
         };
         $payloads = new PayloadRepository($environment, $policy, $store);
+        $lineage = new TextPayloadLineage($environment, new DerivedPayloadRepository($environment, $payloads, $source),
+            $deliveries, $history, SpaceId::from('default'), ChannelId::from($channel->ref));
         $raw = new InvocationPayloadStore($environment, $payloads, $store, $this->settings->keyRef,
-            'private-invocation', $this->settings->retentionSeconds);
+            'private-invocation', $this->settings->retentionSeconds, $lineage->registered(...));
         $exports = new InvocationPayloadStore($environment, $payloads, $store, $this->settings->keyRef,
-            'visible-response', $this->settings->retentionSeconds);
+            'visible-response', $this->settings->retentionSeconds, $lineage->registered(...));
         $mapping = new SchoolTranscriptTenantMapping($this->tenant);
         $owner = new PostgresDeliveryOwner($deliveries, $payloads, $store, new SessionRepository($environment), $hasher,
             static fn (ResponseIdentity $response): ExecutionContext => $context('chatom.delivery'), $mapping);
         $publisher = new TextResponsePublisher($raw, $exports, $hasher, $context,
             static function (ExecutionContext $c, Ref $response, string $text) use ($scope, $channel, $binding): void {
-                $answer = app(PrescreenGate::class)->screen(['subject_type' => 'message',
+                $answer = resolve(PrescreenGate::class)->screen(['subject_type' => 'message',
                     'request_id' => HeldMessageIdentity::request($scope->id, $channel->ref, $binding['assistant_ref'], $response->value, $text),
                     'school_id' => $scope->id, 'body' => $text, 'surface' => 'school_messenger', 'minor_surface' => true]);
+
                 if ($answer['state'] !== 'published' || ($answer['published_body'] ?? $text) !== $text) {
                     throw new ContractViolation(ErrorCode::PolicyConflict);
                 }
-            });
+            }, $lineage);
         $journal = new InvocationRepository($environment, $publisher);
         $budget = new TranscriptCommerceBudget($this->settings->commerce, $journal, $context,
             $this->settings->priceMinor, $this->settings->leaseSeconds);
         $guard = new class($context, $authority, $profile) implements InvocationGuard
         {
-            public function __construct(private \Closure $context, private TextContextAuthority $authority, private TextProfile $profile) {}
+            public function __construct(private Closure $context, private TextContextAuthority $authority, private TextProfile $profile) {}
 
             public function now(): UtcInstant
             {
@@ -174,6 +181,7 @@ final readonly class TranscriptTextFactory
             {
                 ($this->context)($c->purpose);
                 $this->authority->current($c, $plan->snapshot->ref);
+
                 if (config('messenger.chatom.text.enabled') !== true || ! $this->profile->deployment->supports(Capability::Text, $this->now())) {
                     throw new ContractViolation(ErrorCode::DeploymentUnavailable);
                 }
@@ -194,7 +202,7 @@ final readonly class TranscriptTextFactory
         $text = new TextComposition($environment, $context, $profile, $history, new ReadContextCompiler($authority, $hasher),
             new SnapshotRepository($environment, $authority), new ByteTokenCounter($profile->deployment->ref, $profile->system.$profile->policy), $raw, $exports,
             $journal, $this->settings->model, $budget, $guard, $actions, $deliveries, $owner, $expiry,
-            new ClaimPolicy(leaseMilliseconds: $this->settings->leaseSeconds * 1000));
+            new ClaimPolicy(leaseMilliseconds: $this->settings->leaseSeconds * 1000), $lineage);
         $inbox = new PostgresInbox(new IntakeRepository($environment, new SourceAdmission), $hasher, $text->prepare(...), $mapping);
 
         return new TranscriptTextRuntime($text, $inbox, $owner, $deliveries, $context);
@@ -204,7 +212,8 @@ final readonly class TranscriptTextFactory
     {
         $channel = new MessengerChannelRef($input->source->channelId());
         $runtime = $this->channel($channel);
-        if (! (new SchoolTranscriptTenantMapping($this->tenant))->matches($input->tenant, ($runtime->context)('chatom.intake'))
+
+        if (! new SchoolTranscriptTenantMapping($this->tenant)->matches($input->tenant, ($runtime->context)('chatom.intake'))
             || $input->origin->value !== 'default' || $input->space->value !== 'default') {
             throw new ContractViolation(ErrorCode::AccessDenied);
         }

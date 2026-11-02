@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\CandidateTests;
 
+use AgenTools\Chatom\Bridge\BridgeKeys;
 use AgenTools\Chatom\Contracts\OwnerVisibility;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\SourceReference;
@@ -71,6 +72,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Closure;
 use Composer\InstalledVersions;
+use DateTimeImmutable;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -131,6 +133,7 @@ use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 use Messenger\Infrastructure\Clients\School\HttpClubReaders;
 use Messenger\Infrastructure\Clients\School\HttpSchoolCoreReaders;
 use Messenger\MessengerServiceProvider;
+use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use RuntimeException;
@@ -498,6 +501,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         $this->beforeApplicationDestroyed(function () use ($commerce, $platform, $initialEntitlement, &$reviewId): void {
             $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/transcript-artifact-entitlement.php',
                 ['action' => 'cleanup', 'school' => self::SCHOOL] + $initialEntitlement);
+
             if ($reviewId !== null) {
                 $platform->run('platform', 'modules/platform/Platform/tests/Fixtures/transcript-erasure-review.php',
                     ['action' => 'cleanup', 'school' => null, 'student' => self::CHILD, 'id' => $reviewId]);
@@ -3099,6 +3103,7 @@ SQL);
                 }
             }
             self::assertSame($before, $this->transcriptHostCounts());
+
             if ($cause === 'account') {
                 $this->identity('restore_account', self::CHILD);
             }
@@ -3151,6 +3156,7 @@ SQL);
             $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake'));
             self::assertNotNull($afterCounts);
             self::assertSame($afterCounts, $this->transcriptHostCounts());
+
             if ($cause === 'binding') {
                 self::assertNull(ChannelMeta::query()->where('chatom_channel_ref', $channel->ref)->sole()->agentools_binding);
             }
@@ -3186,13 +3192,13 @@ SQL);
         require_once dirname(base_path(), 2).'/tools/testing/OwnerApplications.php';
         $schema = 'p10_'.bin2hex(random_bytes(8));
         $connection = config('database.connections.pgsql');
-        $admin = new \PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s', $connection['host'], $connection['port'], $connection['database']),
-            $connection['username'], $connection['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
+        $admin = new PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s', $connection['host'], $connection['port'], $connection['database']),
+            $connection['username'], $connection['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $admin->exec('CREATE SCHEMA "'.$schema.'"');
-        (new Migrator($admin, $schema))->migrate();
+        new Migrator($admin, $schema)->migrate();
         \AgenToolsPlatform\Postgres\Context\Schema::install($admin, $schema);
         $admin->exec('GRANT USAGE ON SCHEMA "'.$schema.'" TO community_runtime');
-        foreach ($admin->query("SELECT tablename FROM pg_tables WHERE schemaname='".$schema."'")->fetchAll(\PDO::FETCH_COLUMN) as $table) {
+        foreach ($admin->query("SELECT tablename FROM pg_tables WHERE schemaname='".$schema."'")->fetchAll(PDO::FETCH_COLUMN) as $table) {
             if ($table === 'platform_migrations' || str_contains($table, 'schema_versions')) {
                 continue;
             }
@@ -3220,30 +3226,30 @@ SQL);
         $this->school(self::SCHOOL, function () use ($admin, $schema, $commerce, $account, $options, $provider): void {
             $this->principal(self::CHILD, self::SCHOOL);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
-            $port = app(MessengerPort::class);
+            $port = resolve(MessengerPort::class);
             $channel = $port->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
             $options += ['credential' => $this->credentials[self::CHILD]['actor_credential'],
                 'ai_url' => config('messenger.ai.url'), 'ai_secret' => config('messenger.ai.credential')];
             // Real pre-binding conversation history: no assistant target exists yet, so it creates no AI Turn.
-            $port->send($channel, self::CHILD, 'SYNTHETIC-P10-HISTORY', clientMessageId: 'p10-history');
-            app(BindTranscript::class)->execute($channel);
+            $previous = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-HISTORY', clientMessageId: 'p10-history');
+            resolve(BindTranscript::class)->execute($channel);
             $provider->enable($channel);
             $source = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-INPUT', clientMessageId: 'p10-input');
-            $deliveries = app(SpaceDefinitions::class)->get(SpaceId::from('default'))->table('outbox_deliveries');
+            $deliveries = resolve(SpaceDefinitions::class)->get(SpaceId::from('default'))->table('outbox_deliveries');
             $row = DB::table($deliveries)->where('consumer_key', 'agentools.chatom.input')->sole();
             $envelope = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame($source->ref, $envelope['source']['id']);
             self::assertSame('school:'.self::SCHOOL, $envelope['tenant']);
             $options['envelope'] = $envelope;
             $nativeInput = IncomingInput::fromArray($envelope);
-            $runtime = app(TranscriptTextFactory::class)->input($nativeInput);
+            $runtime = resolve(TranscriptTextFactory::class)->input($nativeInput);
             $execution = ($runtime->context)('chatom.intake');
             $branch = new Ref($execution->session->tenant, $execution->session->value);
-            $history = new NativeHistory(app(ViewerMessageReader::class),
-                app(MessageSnapshotReader::class),
+            $history = new NativeHistory(resolve(ViewerMessageReader::class),
+                resolve(MessageSnapshotReader::class),
                 app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]),
-                new CanonicalHasher(app(CanonicalJson::class)),
-                static fn ($current) => new TranscriptBinding($branch, $nativeInput->space,
+                new CanonicalHasher(resolve(CanonicalJson::class)),
+                static fn ($current): TranscriptBinding => new TranscriptBinding($branch, $nativeInput->space,
                     ChannelId::from($channel->ref), ActorRef::of('account', $current->identity->actorRef->value),
                     $nativeInput->target->assistant, $nativeInput->tenant),
                 new UtcInstant(gmdate('Y-m-d\TH:i:s\Z', time() + 300)));
@@ -3252,7 +3258,8 @@ SQL);
             self::assertSame(SourceStatus::Available, $read->status);
             self::assertSame('SYNTHETIC-P10-INPUT', $read->message?->text);
             $issuedCredentials = [$options['credential']];
-            $worker = function (string $action) use ($options, &$issuedCredentials): Process {
+            $workerTimings = [];
+            $worker = function (string $action) use ($options, &$issuedCredentials, &$workerTimings): Process {
                 // A restart is a new authenticated request. Never persist or extend the owner's 60-second credential.
                 $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
                 $this->principal(self::CHILD, self::SCHOOL);
@@ -3264,14 +3271,28 @@ SQL);
                         'EDUFY_TEST_DB_OWNER' => config('database.connections.fixture_admin.username')]));
                 $process->setInput(json_encode($request + ['action' => $action], JSON_THROW_ON_ERROR));
                 $process->setTimeout(120);
+                $started = microtime(true);
                 $process->run();
+                $timing = ['action' => $action, 'elapsed_seconds' => microtime(true) - $started,
+                    'exit' => $process->getExitCode(), 'credential_expired_at_exit' => new DateTimeImmutable($this->credentials[self::CHILD]['expires_at']) <= new DateTimeImmutable];
+                $workerTimings[] = $timing;
+                file_put_contents($options['payload_root'].'/worker-timings.jsonl', json_encode($timing, JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
 
                 return $process;
             };
             $count = static fn (string $table): int => (int) $admin->query('SELECT count(*) FROM "'.$schema.'"."'.$table.'"')->fetchColumn();
+            $lineageCrash = $worker('lineage-crash');
+            self::assertSame(84, $lineageCrash->getExitCode(), $lineageCrash->getErrorOutput().$lineageCrash->getOutput());
+            self::assertSame([1, 1, 0], [$count('payload_refs'), $count('derived_payloads'), $count('runs')]);
+            self::assertSame([], array_values(array_filter(glob($options['payload_root'].'/*') ?: [],
+                static fn (string $path): bool => preg_match('/\A[a-f0-9]{64}\z/D', basename($path)) === 1)));
+            $initialExpiry = $admin->query('SELECT retention_until FROM "'.$schema.'".payload_refs')->fetchColumn();
+            DB::connection('fixture_admin')->table($deliveries)->where('delivery_id', $row->delivery_id)->update(['leased_until' => now()->subSecond()]);
             $crashed = $worker('intake-crash');
             self::assertSame(81, $crashed->getExitCode(), $crashed->getErrorOutput().$crashed->getOutput());
             self::assertSame([1, 1, 1, 1, 0], [$count('inbox'), $count('turns'), $count('runs'), $count('outbox'), $count('responses')]);
+            self::assertSame([2, 3], [$count('payload_refs'), $count('derived_payloads')]);
+            self::assertSame($initialExpiry, $admin->query('SELECT retention_until FROM "'.$schema.'".payload_refs WHERE id LIKE \'chatom:input:%\'')->fetchColumn());
             self::assertSame('leased', DB::table($deliveries)->where('delivery_id', $row->delivery_id)->value('status'));
             // Fault-clock stimulus only after the real worker died; preserve its payload, source key and possible effect.
             DB::connection('fixture_admin')->table($deliveries)->where('delivery_id', $row->delivery_id)->update(['leased_until' => now()->subSecond()]);
@@ -3284,6 +3305,21 @@ SQL);
             self::assertSame(0, $response->getExitCode(), $response->getErrorOutput().$response->getOutput());
             $key = json_decode($response->getOutput(), true, flags: JSON_THROW_ON_ERROR)['key'];
             self::assertSame([1, 1, 1], [$count('responses'), $count('delivery_intents'), $count('delivery_controls')]);
+            self::assertSame([5, 9], [$count('payload_refs'), $count('derived_payloads')]);
+            $lineageRows = $admin->query('SELECT p.id,d.source_ref,d.source_revision,d.session_id,d.dependency FROM "'.$schema.'".payload_refs p
+                JOIN "'.$schema.'".derived_payloads d ON d.tenant_id=p.tenant_id AND d.payload_id=p.id ORDER BY p.id,d.source_ref')->fetchAll(PDO::FETCH_ASSOC);
+            $actualSources = [];
+            foreach ([$previous->ref, $source->ref] as $messageId) {
+                $actualSources[] = 'chatom:source:'.BridgeKeys::hash(['space' => 'default',
+                    'source' => ['owner' => 'chatom', 'id' => $messageId, 'channel_id' => $channel->ref]]);
+            }
+            foreach ($lineageRows as $link) {
+                self::assertContains($link['source_ref'], $actualSources);
+                self::assertSame(1, $link['source_revision']);
+                self::assertSame('edufy:chatom:channel:'.$channel->ref, $link['session_id']);
+                self::assertContains($link['dependency'], ['context', 'temporary-payloads']);
+            }
+            self::assertSame(0, $count('derived_cleanup_receipts'));
             self::assertSame(0, Message::query()->where('sender_type', 'agentools')->count());
             $effects = file($options['model_log'], FILE_IGNORE_NEW_LINES);
             self::assertCount(1, $effects);
@@ -3301,13 +3337,30 @@ SQL);
             self::assertCount(3, $port->history($channel)->messages);
             $money = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'read', 'account' => $account['account']]);
             self::assertSame([1, 1], [$money['reservations'], $money['captures']]);
-            app(Messages::class)->delete(new DeleteMessage(
+            // A retained history source is an actual dependency even when the response's immediate input stays open.
+            resolve(Messages::class)->delete(new DeleteMessage(
+                MessageId::from($previous->ref), ActorRef::of('account', self::CHILD), DeleteScope::Everyone,
+                1, SpaceId::from('default')));
+            $historyClosure = $worker('invalidation');
+            self::assertSame(0, $historyClosure->getExitCode(), $historyClosure->getErrorOutput().$historyClosure->getOutput());
+            self::assertSame(1, $count('source_invalidation_receipts'));
+            self::assertSame(false, $admin->query('SELECT cancelled FROM "'.$schema.'".delivery_controls')->fetchColumn());
+            $staleHistory = $worker('send');
+            self::assertSame(1, $staleHistory->getExitCode());
+            self::assertSame('access_denied', json_decode($staleHistory->getErrorOutput(), true, flags: JSON_THROW_ON_ERROR)['code']);
+            self::assertSame('success', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
+            self::assertSame([5, 9, 0], [$count('payload_refs'), $count('derived_payloads'), $count('derived_cleanup_receipts')]);
+            self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
+            resolve(Messages::class)->delete(new DeleteMessage(
                 MessageId::from($source->ref), ActorRef::of('account', self::CHILD), DeleteScope::Everyone,
                 $nativeInput->revision, SpaceId::from('default')));
             $invalidated = $worker('invalidation-crash');
             self::assertSame(83, $invalidated->getExitCode(), $invalidated->getErrorOutput().$invalidated->getOutput());
-            self::assertSame(1, $count('source_invalidation_receipts'));
-            self::assertSame(true, $admin->query('SELECT closed FROM "'.$schema.'".source_fences')->fetchColumn());
+            self::assertSame(2, $count('source_invalidation_receipts'));
+            $sourceFence = 'chatom:source:'.BridgeKeys::hash(['space' => 'default', 'source' => $nativeInput->source->toArray()]);
+            $fence = $admin->prepare('SELECT closed FROM "'.$schema.'".source_fences WHERE id=:id');
+            $fence->execute(['id' => $sourceFence]);
+            self::assertSame(true, $fence->fetchColumn());
             self::assertSame(true, $admin->query('SELECT cancelled FROM "'.$schema.'".delivery_controls')->fetchColumn());
             self::assertSame('success', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
             $lifecycleRows = DB::table($deliveries)->where('consumer_key', SourceLifecycle::DELIVERY)
@@ -3320,7 +3373,7 @@ SQL);
             $sourceAck = $worker('invalidation');
             self::assertSame(0, $sourceAck->getExitCode(), $sourceAck->getErrorOutput().$sourceAck->getOutput());
             self::assertSame('succeeded', DB::table($deliveries)->where('delivery_id', $sourceRow->delivery_id)->value('status'));
-            self::assertSame(1, $count('source_invalidation_receipts'));
+            self::assertSame(2, $count('source_invalidation_receipts'));
             self::assertSame(7, DB::table($deliveries)->where('consumer_key', SourceLifecycle::DELIVERY)
                 ->where('payload->source->id', $source->ref)->where('delivery_id', '!=', $sourceRow->delivery_id)->where('status', 'pending')->count());
             self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
@@ -3329,6 +3382,7 @@ SQL);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => false]);
             $this->denies(fn () => $port->send($channel, self::CHILD, 'SYNTHETIC-P10-REVOKED', clientMessageId: 'p10-revoked'));
             $this->denies(fn () => $port->history($channel));
+
             try {
                 $history->read($execution, $exact->source);
                 self::fail('A revoked transcript disclosed its exact source text');
@@ -3341,10 +3395,13 @@ SQL);
             self::assertSame($before, [$count('runs'), $count('responses'), Message::query()->count()]);
             self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
             $output = implode('', array_map(static fn (Process $process): string => $process->getOutput().$process->getErrorOutput(),
-                [$crashed, $restarted, $response, $sent, $retried, $invalidated, $sourceAck, $revoked]));
+                [$lineageCrash, $crashed, $restarted, $response, $sent, $retried, $historyClosure, $staleHistory, $invalidated, $sourceAck, $revoked]));
             self::assertStringNotContainsString('SYNTHETIC-P10-', $output);
             foreach ($issuedCredentials as $credential) {
                 self::assertStringNotContainsString($credential, $output);
+            }
+            foreach ($workerTimings as $timing) {
+                self::assertFalse($timing['credential_expired_at_exit'], json_encode($timing, JSON_THROW_ON_ERROR));
             }
         });
     }

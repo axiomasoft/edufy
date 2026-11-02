@@ -38,6 +38,25 @@ instance is not an authenticated agent principal: `actingAs` and
 `agentPrincipalRef` remain null. Background jobs still need their own owning
 principal contract.
 
+## P10 source registrations (2026-11-02)
+
+The explicit text host now registers its actual input, compiled context, model
+request/result and visible export with the native derived-payload repository
+before ciphertext is written. Context lineage comes from retained compiler
+sections; downstream payloads inherit committed parent bindings. The payload
+policy rechecks all current source versions and closures on dereference, including
+delivery-owner reads. A source identity index avoids rediscovering the same refs;
+every use still checks fresh native visibility after current host authorization.
+The index contains no grants or queued credentials.
+
+The profile exercises exit 84 after committed bindings and before ciphertext,
+fresh-process retry with the same expiry, and denial after deletion of retained
+history while the immediate input remains open. The accepted text journey and
+its separate intake/send/source ACK fault points remain required. Only actual
+`context` and `temporary-payloads` producers are covered: no summary/memory/cache
+producer, remote copy, post-revoke purge authority or cleanup ACK is fabricated.
+The seven derived cleanup dependencies remain pending.
+
 ## Current artifact visibility and source closure (2026-11-02)
 
 The explicit text provider now installs the actual current-account owner visibility
