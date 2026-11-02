@@ -38,7 +38,10 @@ Combined-tree validation: **93 addressed tests passed** (69 module tests and 24 
 | Workspace and contract checks | PASS; 101 operations, 12 owners, 57 events, 0 contract errors |
 | Release acceptance runner self-test | PASS; no full release scenario rerun |
 | Owner fixture selection and PHP/JSON/Bash syntax | PASS |
+| Pint on the five retained/changed PHP source and test files | PASS |
 
 The first module setup refused a changed vendor mirror while integration corrections were being applied; it supplies no passing assertion evidence. The next batch (`s1234491950694`) retained five passing tuples and one failed Messenger tuple. The failure exposed an older exact-array expectation missing Chatom's required `case_id`. Updating that expectation preserves the full response assertion, including the case identity, and the subsequent Messenger-only unit run passed all 35 tests. The failed batch remains failed; only its five passing tuples and the later passing Messenger receipt form the addressed result above. Existing deferred ledger entries remain deferred.
 
 Full architecture/image/release/CI gates were not rerun. The result is local consolidation with addressed verification; it does not close the historical C2/C3 acceptance gaps. Initial unrelated `.gitignore`/`CLAUDE.md` edits and untracked local audit evidence remain in place.
+
+Final formatting correction only reorders the existing Symfony imports in `OwnerApplications.php`; no executable statement or test expectation changed in that correction. The addressed runtime results above remain applicable.
