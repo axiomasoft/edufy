@@ -33,6 +33,7 @@ config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true, 'mes
     'messenger.ai.url' => $input['ai_url'], 'messenger.ai.credential' => $input['ai_secret']]);
 $settings = TranscriptTextFixture::settings($input, $input['action'] === 'intake-crash', $input['action'] === 'lineage-crash');
 $settings->pdo->killAfterSourceClosure = $input['action'] === 'invalidation-crash';
+$settings->pdo->killAfterResponse = $input['action'] === 'response-crash';
 $settings->pdo->sourceToCrash = isset($input['envelope']) ? 'chatom:source:'.BridgeKeys::hash([
     'space' => $input['envelope']['space'], 'source' => $input['envelope']['source'],
 ]) : null;

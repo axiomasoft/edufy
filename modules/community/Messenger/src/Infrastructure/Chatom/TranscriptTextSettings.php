@@ -19,7 +19,7 @@ final readonly class TranscriptTextSettings
         public Ref $keyRef, public \Closure $keyProvider, public ModelTransport $model, public WireClient $commerce,
         public Deployment $deployment, public Ref $credential, public ContextTarget $target,
         public int $priceMinor, public int $leaseSeconds, public int $retentionSeconds,
-        public string $profileVersion, public string $policy, public string $system)
+        public string $profileVersion, public string $policy, public string $system, public bool $citeInputSource = false)
     {
         if ($retentionSeconds < 1 || $retentionSeconds > 86400 || $priceMinor < 1 || $leaseSeconds < 1
             || $leaseSeconds > 3600 || $profileVersion === '' || $policy === '' || $system === '') {

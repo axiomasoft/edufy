@@ -3319,7 +3319,14 @@ SQL);
 
     private array $aiEnvironment = [];
 
-    public function test_real_p10_text_journey_durable_consumer_ack_restart_retry_and_revoke(): void
+    /** @return array<string,array{bool}> */
+    public static function textExportProfiles(): array
+    {
+        return ['plain-text' => [false], 'source-citation' => [true]];
+    }
+
+    #[DataProvider('textExportProfiles')]
+    public function test_real_p10_text_journey_durable_consumer_ack_restart_retry_and_revoke(bool $citeInputSource): void
     {
         require_once dirname(__DIR__).'/Fixtures/transcript-text-fixture.php';
         require_once dirname(base_path(), 2).'/tools/testing/OwnerApplications.php';
@@ -3343,11 +3350,15 @@ SQL);
             'testing' => true, 'operations' => ['commerce.reservations.reserve', 'commerce.reservations.status',
                 'commerce.reservations.capture', 'commerce.reservations.release', 'commerce.reservations.renew']]]);
         $this->beforeApplicationDestroyed(static fn () => $commerce->stop());
-        $account = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'seed', 'school' => self::SCHOOL]);
+        $account = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php',
+            ['action' => 'reuse_or_seed', 'school' => self::SCHOOL]);
+        $moneyBefore = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php',
+            ['action' => 'read', 'account' => $account['account']]);
         self::assertSame('commerce_runtime', $account['login']);
         $root = storage_path('p10-'.bin2hex(random_bytes(6)));
         mkdir($root, 0o700);
         $options = ['school' => self::SCHOOL, 'schema' => $schema, 'payload_root' => $root,
+            'cite_input_source' => $citeInputSource,
             'key' => base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), 'model_log' => $root.'/provider.jsonl',
             'commerce_url' => $commerceUrl, 'commerce_secret' => $commerceSecret];
         config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true, 'messenger.chatom.text.enabled' => true]);
@@ -3356,7 +3367,7 @@ SQL);
         $this->classAdmissionHost('minor', transcript: true);
         $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
         $this->aiHost();
-        $this->school(self::SCHOOL, function () use ($admin, $schema, $commerce, $account, $options, $provider): void {
+        $this->school(self::SCHOOL, function () use ($admin, $schema, $commerce, $account, $moneyBefore, $options, $provider, $citeInputSource): void {
             $this->principal(self::CHILD, self::SCHOOL);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
             $port = resolve(MessengerPort::class);
@@ -3364,12 +3375,16 @@ SQL);
             $options += ['credential' => $this->credentials[self::CHILD]['actor_credential'],
                 'ai_url' => config('messenger.ai.url'), 'ai_secret' => config('messenger.ai.credential')];
             // Real pre-binding conversation history: no assistant target exists yet, so it creates no AI Turn.
-            $previous = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-HISTORY', clientMessageId: 'p10-history');
+            $previous = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-HISTORY',
+                clientMessageId: $citeInputSource ? 'p10-history-cited' : 'p10-history');
             resolve(BindTranscript::class)->execute($channel);
             $provider->enable($channel);
-            $source = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-INPUT', clientMessageId: 'p10-input');
+            $source = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-INPUT',
+                clientMessageId: $citeInputSource ? 'p10-input-cited' : 'p10-input');
             $deliveries = resolve(SpaceDefinitions::class)->get(SpaceId::from('default'))->table('outbox_deliveries');
-            $row = DB::table($deliveries)->where('consumer_key', 'agentools.chatom.input')->sole();
+            $row = DB::table($deliveries)->where('consumer_key', 'agentools.chatom.input')
+                ->where('payload->source->id', $source->ref)
+                ->where('payload->source->channel_id', $channel->ref)->sole();
             $envelope = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame($source->ref, $envelope['source']['id']);
             self::assertSame('school:'.self::SCHOOL, $envelope['tenant']);
@@ -3434,8 +3449,19 @@ SQL);
             self::assertSame('succeeded', DB::table($deliveries)->where('delivery_id', $row->delivery_id)->value('status'));
             self::assertSame([1, 1, 1, 1], [$count('inbox'), $count('turns'), $count('runs'), $count('outbox')]);
             self::assertFileDoesNotExist($options['model_log']);
+            $responseCrash = null;
+            if ($citeInputSource) {
+                $responseCrash = $worker('response-crash');
+                self::assertSame(85, $responseCrash->getExitCode(), $responseCrash->getErrorOutput().json_encode($workerTimings, JSON_THROW_ON_ERROR));
+                self::assertSame([1, 1, 0], [$count('responses'), $count('delivery_intents'), $count('delivery_controls')]);
+                $committedResponse = $admin->query('SELECT payload_ref_id,payload_hash FROM "'.$schema.'".responses')->fetch(PDO::FETCH_ASSOC);
+                self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
+            }
             $response = $worker('response');
-            self::assertSame(0, $response->getExitCode(), $response->getErrorOutput().$response->getOutput());
+            self::assertSame(0, $response->getExitCode(), $response->getErrorOutput().$response->getOutput().json_encode($workerTimings, JSON_THROW_ON_ERROR));
+            if ($citeInputSource) {
+                self::assertSame($committedResponse, $admin->query('SELECT payload_ref_id,payload_hash FROM "'.$schema.'".responses')->fetch(PDO::FETCH_ASSOC));
+            }
             $key = json_decode($response->getOutput(), true, flags: JSON_THROW_ON_ERROR)['key'];
             self::assertSame([1, 1, 1], [$count('responses'), $count('delivery_intents'), $count('delivery_controls')]);
             self::assertSame([5, 9], [$count('payload_refs'), $count('derived_payloads')]);
@@ -3453,23 +3479,40 @@ SQL);
                 self::assertContains($link['dependency'], ['context', 'temporary-payloads']);
             }
             self::assertSame(0, $count('derived_cleanup_receipts'));
-            self::assertSame(0, Message::query()->where('sender_type', 'agentools')->count());
+            self::assertSame(0, Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->count());
             $effects = file($options['model_log'], FILE_IGNORE_NEW_LINES);
             self::assertCount(1, $effects);
             $sent = $worker('send-crash');
             self::assertSame(82, $sent->getExitCode(), $sent->getErrorOutput().$sent->getOutput());
-            self::assertSame(1, Message::query()->where('sender_type', 'agentools')->count());
+            self::assertSame(1, Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->count());
             self::assertSame('unknown', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
+            // This document came through the saved encrypted native export, not a typed-node fixture write.
+            $content = Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->sole()->content;
+            $citations = array_values(array_filter($content['content'] ?? [], static fn (array $node): bool => ($node['attrs']['ext'] ?? null) === 'agentools.ai-citation'));
+            self::assertCount($citeInputSource ? 1 : 0, $citations);
+            if ($citeInputSource) {
+                self::assertSame($nativeInput->source->toArray(), SourceReference::fromArray($citations[0]['attrs']['data']['source'])->toArray());
+                self::assertSame(3, $citations[0]['attrs']['version']);
+                self::assertSame($nativeInput->revision, $citations[0]['attrs']['data']['source_revision']);
+            }
             $admin->exec('UPDATE "'.$schema.'".delivery_controls SET version=version+1,lease_until=clock_timestamp()-interval \'1 second\'');
             $retried = $worker('send');
             self::assertSame(0, $retried->getExitCode(), $retried->getErrorOutput().$retried->getOutput());
             self::assertSame($key, json_decode($retried->getOutput(), true, flags: JSON_THROW_ON_ERROR)['key']);
             self::assertSame('success', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
-            self::assertSame(1, Message::query()->where('sender_type', 'agentools')->count());
+            self::assertSame(1, Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->count());
+            self::assertSame($content, Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->sole()->content);
             self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
             self::assertCount(3, $port->history($channel)->messages);
+            $replyId = (string) Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->sole()->getKey();
+            $citationInstances = [['messageId' => $replyId, 'instanceId' => 'input-source',
+                'space' => 'default', 'actorType' => 'account']];
+            if ($citeInputSource) {
+                self::assertSame(['source' => $nativeInput->source->toArray(), 'source_revision' => $nativeInput->revision],
+                    resolve(TranscriptProjector::class)->projectForViewer(self::CHILD, $citationInstances)[$replyId]['input-source']);
+            }
             $money = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'read', 'account' => $account['account']]);
-            self::assertSame([1, 1], [$money['reservations'], $money['captures']]);
+            self::assertSame([$moneyBefore['reservations'] + 1, $moneyBefore['captures'] + 1], [$money['reservations'], $money['captures']]);
             // A retained history source is an actual dependency even when the response's immediate input stays open.
             resolve(Messages::class)->delete(new DeleteMessage(
                 MessageId::from($previous->ref), ActorRef::of('account', self::CHILD), DeleteScope::Everyone,
@@ -3507,6 +3550,11 @@ SQL);
             self::assertSame(0, $sourceAck->getExitCode(), $sourceAck->getErrorOutput().$sourceAck->getOutput());
             self::assertSame('succeeded', DB::table($deliveries)->where('delivery_id', $sourceRow->delivery_id)->value('status'));
             self::assertSame(2, $count('source_invalidation_receipts'));
+            if ($citeInputSource) {
+                // The actual producer's saved node loses its display grant after actual source deletion.
+                self::assertSame(['redacted' => true],
+                    resolve(TranscriptProjector::class)->projectForViewer(self::CHILD, $citationInstances)[$replyId]['input-source']);
+            }
             self::assertSame(7, DB::table($deliveries)->where('consumer_key', SourceLifecycle::DELIVERY)
                 ->where('payload->source->id', $source->ref)->where('delivery_id', '!=', $sourceRow->delivery_id)->where('status', 'pending')->count());
             self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
@@ -3528,7 +3576,7 @@ SQL);
             self::assertSame($before, [$count('runs'), $count('responses'), Message::query()->count()]);
             self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
             $output = implode('', array_map(static fn (Process $process): string => $process->getOutput().$process->getErrorOutput(),
-                [$lineageCrash, $crashed, $restarted, $response, $sent, $retried, $historyClosure, $staleHistory, $invalidated, $sourceAck, $revoked]));
+                array_filter([$lineageCrash, $crashed, $restarted, $responseCrash, $response, $sent, $retried, $historyClosure, $staleHistory, $invalidated, $sourceAck, $revoked])));
             self::assertStringNotContainsString('SYNTHETIC-P10-', $output);
             foreach ($issuedCredentials as $credential) {
                 self::assertStringNotContainsString($credential, $output);

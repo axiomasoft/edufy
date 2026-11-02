@@ -16,9 +16,12 @@ OwnerApplications::boot('commerce');
 require dirname(__DIR__).'/Support/BillingPolicy.php';
 $input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
 $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($input): array {
-    if ($input['action'] === 'seed') {
+    if (in_array($input['action'], ['seed', 'reuse_or_seed'], true)) {
         BillingPolicy::forPlatform();
-        $account = CreditAccount::query()->create(['holder_type' => 'SchoolOrg\\Domain\\Models\\School',
+        $account = $input['action'] === 'reuse_or_seed'
+            ? CreditAccount::query()->where('holder_type', 'SchoolOrg\\Domain\\Models\\School')
+                ->where('holder_id', $input['school'])->first() : null;
+        $account ??= CreditAccount::query()->create(['holder_type' => 'SchoolOrg\\Domain\\Models\\School',
             'holder_id' => $input['school'], 'balance' => '10.0000']);
 
         return ['account' => $account->id, 'login' => DB::selectOne('SELECT session_user AS login')->login];

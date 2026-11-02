@@ -88,7 +88,8 @@ final readonly class TranscriptTextFactory
             new Correlation('edufy:chatom:text', $channel->ref));
         $context('chatom.intake');
         $hasher = new CanonicalHasher($this->json);
-        $profile = new TextProfile(new InstanceId($tenant, $binding['assistant_ref']), $this->settings->profileVersion,
+        $version = $this->settings->profileVersion.($this->settings->citeInputSource ? '+input-source-citation.v1' : '');
+        $profile = new TextProfile(new InstanceId($tenant, $binding['assistant_ref']), $version,
             $this->settings->policy, $this->settings->system, $this->settings->deployment,
             $this->settings->credential, $this->settings->target, $hasher);
         $expiry = new UtcInstant(gmdate('Y-m-d\TH:i:s\Z', time() + $this->settings->retentionSeconds));
@@ -164,7 +165,7 @@ final readonly class TranscriptTextFactory
                 if ($answer['state'] !== 'published' || ($answer['published_body'] ?? $text) !== $text) {
                     throw new ContractViolation(ErrorCode::PolicyConflict);
                 }
-            }, $lineage);
+            }, $lineage, citationHistory: $this->settings->citeInputSource ? $history : null);
         $journal = new InvocationRepository($environment, $publisher);
         $budget = new TranscriptCommerceBudget($this->settings->commerce, $journal, $context,
             $this->settings->priceMinor, $this->settings->leaseSeconds);
