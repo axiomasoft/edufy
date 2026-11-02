@@ -1,5 +1,23 @@
 # Что делать дальше — по порядку
 
+**Локальная консолидация 2026-11-02:** по поручению владельца C2 и исходная история disk threshold влиты в текущую `feat/target-architecture` вместе с уже находящейся здесь интеграцией Chatom/AgenTools. Рабочий каталог — `/home/vostrikov/projects/edufy`; девять перечисленных временных каталогов удалены. Их незакоммиченные файлы, исторические runtime-материалы и Git-снимки сохранены в `.git/consolidation-20261102/`. Результаты приёмки ниже относятся к указанным историческим SHA; они не квалифицируют объединённое дерево. C2/C3 остаются открытыми.
+
+**TARGET-ARCH: required CI выполнен в новом зеркале; C2/C3 NOT CLOSED по historical data boundary.** [Аудит AC1–AC13](audits/target-architecture/final-audit.md), [новый mirror raw/hashes](audits/target-architecture/c2-new-mirror-20261102/README.md), [native continuation](plans/2026.10.19-№1-TARGET-ARCH/closure-orch/continuation-2026-11-01-current.md). Handoff не proof.
+
+Кандидат `14dd8b5fee23ffa8d80c8810323d19cd8dd5d819`, tree `fd30523e585034f970e26b31aa018195e0145294`, [PR #1 нового зеркала](https://github.com/corestructor/edufy-mirror/pull/1). Текущее зеркало по поручению владельца — **corestructor/edufy-mirror**, remote `target-arch-mirror`; existing mirror/ci-mirror/origin не перенастраивались. [Tests CI 41396228134](https://github.com/corestructor/edufy-mirror/actions/runs/41396228134) — **50/50 SUCCESS**, ci-gate **OK (12 blocking jobs)**; PR metadata workflow отдельно2/2 SUCCESS. Actual checkout `009147a33d871b650a47ac7da92f54725b87e855` имеет tree кандидата. Dependency-review сознательно paused/absent, не skipped/PASS; восстановить job+needs+REQUIRED+B9 вместе после появления Code Security.
+
+Final local qualification уже завершена на этом же SHA: full **g073822734605 PASS**, release **46/46**, **5 strict builds +5 fresh runtime boots +5 inventories**, oracle17, обе compat-базы, context9 nonempty outputs. Из-за смены зеркала source не менялся и эти проверки не повторялись.103 passed /5 no-tests /4 skeleton,72 deferred сохраняют разные статусы.
+
+AC7 нормативные13-service thresholds и конкретные semantic/service/container holes доказаны. Old Learning выбирал80 chassis types; executable sweep отличается только комментарием. School68 retained types, Content80 chassis types и19 concrete replacements реально проверены; binding/unloadable failures0.36 removed declarations имеют source/current-test disposition; старый executed inventory не восстановлен и не выдуман.
+
+**Исходный Government RED не воспроизведён с его outcome.** Clock sampling witness даёт `unavailable/not_applied`, исходный d52c87f3 — `unavailable/unknown`; ошибочное прежнее приравнивание исправлено по raw. Новый browser→Identity relay witness подтвердил not_applied. Один оригинальный browser-метод со старым admission, native clocks и safe tracing прошёл1/1,105 assertions;477 owner events сохранены, это не attribution старого RED. [Диагностика/errata](audits/target-architecture/c2-browser-relay-20261102/README.md). Временные source/test overlays полностью сняты; кандидат14dd/treefd305, full/release/images и CI50/50 остаются прежними. C2/C3 NOT CLOSED. По отдельному разрешению владельца завершён диагностический цикл16/16,1680 assertions,7632 safe events: нужный unknown не пойман. Это не PASS исходного RED;17-й попытки нет, source/vendor восстановлены. Дополнительные повторы без нового основания не запускать.
+
+Старое Cordbox зеркало — история: PR42/CI41387924765 billing refusal0 steps; featureb00d5defa и main4f5f89c3 не двигались. В новом зеркале default/base c2-base-b00d5defa-20261102=b00, head c2-target-arch-14dd8b5fe-20261102=14dd, main отсутствует. Одноразовый transport workflow41396041880 перенёс Git objects; это не qualification CI, helper не входит в candidate/base и отсутствует в default. Tests для14dd запрошен один раз, rerun не было.
+
+Native P8.3 todo/result=null; recovery3/3→4/4→5/5, counters/limits и254 existing conductor states сохранены. Historical development/qualification worktrees were consolidated into `/home/vostrikov/projects/edufy` on 2026-11-02; original snapshots and raw are retained in `.git/consolidation-20261102/`. Чужой main checkout read-only, без stash/reset/mixing/foreign commit. Все проверки/observers завершены. Новый master plan, исторические очереди, repeated independent review, Commerce restoration, merge, deployment, upstream writes, force-push и stage3 не запускать. Disk floor5GiB; Docker/DB serial, own resources only. Старые R/publication scripts не запускать повторно: они фиксируют прежний Cordbox target.
+
+Ниже сохранены исходные промпты и история этапов. Они не возобновляют старую очередь; текущее состояние задают сводка выше и P8.3.
+
 **Этап 1 завершён; следующий — этап 2 через оркестрацию.** Открой новую сессию агента в Edufy, скопируй промпт этого этапа
 и дождись результата. Затем вернись сюда и переходи к следующему этапу.
 Если сессия закончилась раньше работы — используй промпт продолжения внизу.
@@ -12,7 +30,7 @@
 
 **Создание или чтение этого файла ничего не запускает.** Разрешение на исполнение этапа
 даёт его промпт, когда ты отправишь его агенту как поручение. Этап 1 завершён 2026-10-30;
-этап 2 возобновлён в объёме C0–C3; C2 остановлен: лимит исправлений 4/4 исчерпан; release 46/46 прошёл, но G-DET обнаружил HTTP 503 с неизвестной причиной. Подробности и дальнейшие действия — [closure-c2.md](audits/target-architecture/closure-c2.md). Этап 3 не начинать.
+этап 2 возобновлён в объёме C0–C3; C2 остаётся открыт по точной атрибуции исторического Government 503; AC7 нормативные/source predicates и required CI доказаны. Актуальная сверка и один следующий шаг для каждого пробела — [final-audit.md](audits/target-architecture/final-audit.md). Исторический лимит 4/4 был ранее расширен до 5/5, история и counters не сброшены. Этап 3 не начинать.
 Chatom, AgenTools и другие пакеты разрабатываются отдельно; здесь выполняется только Edufy.
 
 | Этап | Что запускаем | Когда возвращаться сюда |
@@ -203,7 +221,7 @@ plans/ACTIVE.md, проверь фактические изменения и evi
 | Этап | Статус | Текущий пакет / следующий шаг | Результат или handoff |
 |---|---|---|---|
 | 1. Оптимизация | Завершён, включая дополнение (2026-10-30) | O0/O1/O2 + V3 reproducible benchmark, реальный cross-owner comparator и строгий parent sync; scoped checks/review PASS. Можно переходить к этапу 2 по отдельному поручению; F1 остановлен | [Результат](audits/2026-10-30-validation-performance/implementation-results.md), [дополнение](audits/2026-10-30-validation-performance/followup-results.md), [review дополнения](audits/2026-10-30-validation-performance/followup-review.md) |
-| 2. TARGET-ARCH closure | C2 остановлен: G-DET RED, лимит исправлений 4/4 исчерпан | Сохранить кандидат, диагностировать HTTP 503 и продолжить после решения о лимите | [Промпт](plans/2026.10.19-№1-TARGET-ARCH/CLOSURE-ORCHESTRATION-PROMPT.md) |
+| 2. TARGET-ARCH closure | Final14dd local qualification complete; C2/C3 NOT CLOSED | AC7 predicates/thresholds proved; original-code503 reproduced/fix verified. Full g073822734605,release46,five build/boot/inventory done. CI41387924765 billing/zero steps; historical unique attribution UNKNOWN | [Audit](audits/target-architecture/final-audit.md), [raw](audits/target-architecture/c2-resolution-20261102/README.md), [handoff](plans/2026.10.19-№1-TARGET-ARCH/closure-orch/continuation-2026-11-01-current.md) |
 | 3. Новый текстовый сценарий | Не начат | После closure | — |
 | 4. Пилот | Не начат | После N2.3 | — |
 | 5. Следующие возможности | Не начат | После пилота, по одному набору | — |

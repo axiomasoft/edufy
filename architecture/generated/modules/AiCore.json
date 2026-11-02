@@ -134,6 +134,8 @@
   ],
   "handlers": [
     "ai.agents.read",
+    "ai.artifacts.visibility",
+    "ai.chat_transcript.authority",
     "ai.crisis_detection_parser.parse",
     "ai.runs.decide",
     "ai.runs.read",

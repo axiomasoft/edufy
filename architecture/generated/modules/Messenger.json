@@ -1,6 +1,18 @@
 {
   "consumes_http": [
     {
+      "method": "visible",
+      "operation": "ai.artifacts.visibility",
+      "owner": "ai",
+      "port": "Messenger\\Application\\Ports\\Ai\\ArtifactReferenceVisibility"
+    },
+    {
+      "method": "current",
+      "operation": "ai.chat_transcript.authority",
+      "owner": "ai",
+      "port": "Messenger\\Application\\Ports\\Ai\\TranscriptAuthority"
+    },
+    {
       "method": "childrenAmong",
       "operation": "identity.guardianship.read",
       "owner": "identity",
@@ -104,7 +116,9 @@
     }
   ],
   "events_produced": [],
-  "handlers": [],
+  "handlers": [
+    "community.visibility.check"
+  ],
   "module": "Messenger",
   "namespace": "Messenger\\",
   "owns_tables": [],

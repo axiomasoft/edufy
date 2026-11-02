@@ -9,6 +9,12 @@
     {
       "count": 1,
       "from": "ai",
+      "kind": "http",
+      "to": "community"
+    },
+    {
+      "count": 1,
+      "from": "ai",
       "kind": "event",
       "to": "identity"
     },
@@ -73,13 +79,25 @@
       "to": "platform"
     },
     {
+      "count": 2,
+      "from": "community",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 1,
+      "from": "community",
+      "kind": "http",
+      "to": "files"
+    },
+    {
       "count": 4,
       "from": "community",
       "kind": "http",
       "to": "identity"
     },
     {
-      "count": 4,
+      "count": 5,
       "from": "community",
       "kind": "http",
       "to": "moderation"
@@ -149,6 +167,12 @@
       "from": "content",
       "kind": "http",
       "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "community"
     },
     {
       "count": 1,
@@ -1269,6 +1293,18 @@
       "local": [],
       "remote": [
         {
+          "method": "visible",
+          "operation": "ai.artifacts.visibility",
+          "owner": "ai",
+          "port": "Messenger\\Application\\Ports\\Ai\\ArtifactReferenceVisibility"
+        },
+        {
+          "method": "current",
+          "operation": "ai.chat_transcript.authority",
+          "owner": "ai",
+          "port": "Messenger\\Application\\Ports\\Ai\\TranscriptAuthority"
+        },
+        {
           "method": "childrenAmong",
           "operation": "identity.guardianship.read",
           "owner": "identity",
@@ -1804,6 +1840,9 @@
             "commerce.reservations.reserve",
             "commerce.reservations.status"
           ],
+          "community": [
+            "community.visibility.check"
+          ],
           "identity": [
             "identity.consent.read",
             "identity.global_grants.evaluate",
@@ -1835,7 +1874,9 @@
         ],
         "http": [
           "ai.agents.read",
+          "ai.artifacts.visibility",
           "ai.at_risk_students_reader.count_below_threshold",
+          "ai.chat_transcript.authority",
           "ai.crisis_detection_parser.parse",
           "ai.crisis_reporter.report",
           "ai.parent_digest_artifact_reader.for_task",
@@ -1910,6 +1951,13 @@
           ]
         },
         "http": {
+          "ai": [
+            "ai.artifacts.visibility",
+            "ai.chat_transcript.authority"
+          ],
+          "files": [
+            "files.references.visibility"
+          ],
           "identity": [
             "identity.consent.read",
             "identity.global_grants.evaluate",
@@ -1920,6 +1968,7 @@
             "moderation.case_status.read",
             "moderation.held_message_reports.open",
             "moderation.prescreen.request",
+            "moderation.prescreen.status",
             "moderation.prescreen_gate.resolve_held"
           ],
           "platform": [
@@ -1942,7 +1991,8 @@
       "provides": {
         "events": [],
         "http": [
-          "community.public_posts.read"
+          "community.public_posts.read",
+          "community.visibility.check"
         ]
       }
     },
@@ -2003,6 +2053,9 @@
       "consumes": {
         "events": {},
         "http": {
+          "community": [
+            "community.visibility.check"
+          ],
           "content": [
             "content.visibility.check"
           ],
@@ -2037,6 +2090,7 @@
           "files.attachments.status",
           "files.downloads.authorize",
           "files.has_attachment.has_attachment",
+          "files.references.visibility",
           "files.replace_attachments.replace",
           "files.uploads.create"
         ]

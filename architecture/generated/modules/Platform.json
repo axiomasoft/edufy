@@ -18,6 +18,7 @@
   ],
   "handlers": [
     "platform.audit_read_feed.for_action",
+    "platform.erasure_review_source.requests",
     "platform.lifecycle.ack",
     "platform.lifecycle.status",
     "platform.lifecycle.submit",

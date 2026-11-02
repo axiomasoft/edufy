@@ -255,6 +255,8 @@ admission custody.
 ## Public queries
 
 - `ai.agents.read`
+- `ai.artifacts.visibility`
+- `ai.chat_transcript.authority`
 - `ai.crisis_detection_parser.parse`
 - `ai.runs.read`
 

@@ -29,8 +29,8 @@ final class ContractsTest extends WireTestCase
                 $count++;
             }
         }
-        // C2 cutover inventory: 132 operations before retirement of 35 legacy operations = 97.
-        self::assertSame(97, $count);
+        // C2 retains 97 operations; transcript authority and visibility add four owner operations.
+        self::assertSame(101, $count);
     }
 
     public function test_catalog_reads_legacy_metadata_without_changing_operation_values(): void

@@ -64,6 +64,7 @@ Owns `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox`,
 ## Public queries
 
 - `platform.audit_read_feed.for_action`
+- `platform.erasure_review_source.requests`
 - `platform.lifecycle.status`
 - `platform.lifecycle_school_directory.read`
 - `platform.policy_intents.read`

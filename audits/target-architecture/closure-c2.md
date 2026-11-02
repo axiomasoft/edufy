@@ -1,5 +1,7 @@
 # C2 — blocked after release recovery and G-DET failure
 
+> Historical snapshot2026-10-31. Current [final-audit.md](final-audit.md): candidate14dd, full/release/images and CI50/50 complete; original unknown RED unresolved. New browser diagnostics ruled out the clock witness as matching evidence (not_applied vs unknown). Recovery5/5/counters unchanged; dated text below is not a queue.
+
 Date: 2026-10-31. Candidate: `784da92f53a04a0cd472cecb5a8b03b8870c3a01`.
 **C2 is blocked, not closed.** The owner-approved C2 recovery allowance is
 exhausted at **4 of 4** (three original corrections plus one additional

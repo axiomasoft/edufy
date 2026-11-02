@@ -667,7 +667,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "b0c5aa6ab1be1d652bd2d4a5af6661376a24f99d"
+                "reference": "5e3f1b6a936129090594e37ead74ee30094efbb2"
             },
             "require": {
                 "axiomasoft/chatom": "dev-main",
@@ -684,6 +684,9 @@
             "require-dev": {
                 "edufy/social": "dev-main",
                 "pestphp/pest": "^5.0"
+            },
+            "suggest": {
+                "agentools/chatom": "Optional typed transcript refs via explicitly registered MessengerTranscriptServiceProvider; requires qualified owner composition."
             },
             "type": "library",
             "extra": {

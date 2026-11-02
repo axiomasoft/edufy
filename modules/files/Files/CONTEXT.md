@@ -68,6 +68,7 @@ Owns `att_*` tables; message-specific legacy attachment storage is not part of t
 - `files.attachments.status`
 - `files.downloads.authorize`
 - `files.has_attachment.has_attachment`
+- `files.references.visibility`
 
 ## Published events
 

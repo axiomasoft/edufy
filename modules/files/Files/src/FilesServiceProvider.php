@@ -87,6 +87,16 @@ final class FilesServiceProvider extends ServiceProvider
                 credentials: $this->app->make(CredentialStore::class),
                 handlers: $handlers,
                 registry: $this->app->make(IdempotencyRegistry::class),
+                reporter: static function (string $event, array $context): void {
+                    if (getenv('EDUFY_GDET_DIAGNOSTIC') === '1' && getenv('APP_ENV') === 'testing'
+                        && getenv('EDUFY_TEST_SERVICE') === 'files' && ($context['operation'] ?? null) === 'files.attachments.prepare') {
+                        error_log('gdet.files.failure '.json_encode([
+                            'event' => $event, 'operation_id' => $context['operation_id'] ?? null,
+                            'failure' => $context['failure'] ?? null, 'code' => $context['code'] ?? null,
+                            'exception' => $context['exception'] ?? null, 'sqlstate' => $context['sqlstate'] ?? null,
+                        ], JSON_THROW_ON_ERROR));
+                    }
+                },
             );
         });
         $this->app->bind(ObjectPermission::class, HttpObjectPermission::class);

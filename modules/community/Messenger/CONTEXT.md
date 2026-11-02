@@ -42,9 +42,7 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 
 ## Public queries
 
-—
-
-нет данных на 2026-10-28
+- `community.visibility.check`
 
 ## Published events
 
@@ -54,6 +52,8 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 
 ## Consumed contracts
 
+- `ai.artifacts.visibility` (`ai`): `Messenger\Application\Ports\Ai\ArtifactReferenceVisibility::visible`
+- `ai.chat_transcript.authority` (`ai`): `Messenger\Application\Ports\Ai\TranscriptAuthority::current`
 - `identity.guardianship.read` (`identity`): `Messenger\Application\Ports\Identity\ParentRelationshipReader::childrenAmong`
 - `identity.guardianship.read` (`identity`): `Messenger\Application\Ports\Identity\ParentRelationshipReader::parentsForStudents`
 - `identity.principal.resolve` (`identity`): `Messenger\Application\Ports\Identity\AccountFacts::ageYears`

@@ -8,6 +8,9 @@ use Edufy\Testing\ServiceWorker;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Throwable;
 
 /** Real fixture apps in independent processes, with runner-selected runtime LOGINs and guarded resources. */
 final class OwnerApplications
@@ -39,12 +42,63 @@ final class OwnerApplications
         }
         $process = new Process([PHP_BINARY, $path, json_encode($input, JSON_THROW_ON_ERROR)], $root, $this->environment($service, $extraEnv));
         $process->setTimeout(30);
-        $process->mustRun();
+        $diagnostic = getenv('EDUFY_GDET_DIAGNOSTIC') === '1' && getenv('APP_ENV') === 'testing'
+            && $service === 'identity' && basename($path) === 'government-reviewer-admission.php';
+        if ($diagnostic) {
+            $started = hrtime(true);
+            $process->start();
+            error_log('gdet.identity.fixture '.json_encode(['event' => 'start', 'pid' => $process->getPid()], JSON_THROW_ON_ERROR));
+            try {
+                $snapshotted = false;
+                while ($process->isRunning()) {
+                    if (! $snapshotted && hrtime(true) - $started >= 29_000_000_000) {
+                        $snapshotted = true;
+                        $this->diagnosticWaitSnapshot();
+                    }
+                    $process->checkTimeout();
+                    usleep(100_000);
+                }
+                $process->wait();
+                if (! $process->isSuccessful()) {
+                    throw new ProcessFailedException($process);
+                }
+                error_log('gdet.identity.fixture '.json_encode([
+                    'event' => 'end', 'elapsed_ms' => round((hrtime(true) - $started) / 1_000_000, 3),
+                    'exit' => $process->getExitCode(),
+                ], JSON_THROW_ON_ERROR));
+            } catch (ProcessTimedOutException $error) {
+                if (! $snapshotted) {
+                    $this->diagnosticWaitSnapshot();
+                }
+                error_log('gdet.identity.fixture '.json_encode([
+                    'event' => 'timeout', 'elapsed_ms' => round((hrtime(true) - $started) / 1_000_000, 3),
+                ], JSON_THROW_ON_ERROR));
+                throw $error;
+            }
+        } else {
+            $process->mustRun();
+        }
 
         try {
             return json_decode(trim($process->getOutput()), true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException $error) {
             throw new RuntimeException('Owner fixture returned invalid JSON: '.substr($process->getOutput(), 0, 2000), previous: $error);
+        }
+    }
+
+    private function diagnosticWaitSnapshot(): void
+    {
+        try {
+            $connection = config('database.connections.pgsql');
+            $pdo = new \PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s', $connection['host'], $connection['port'], $connection['database']),
+                (string) getenv('DB_USERNAME'), (string) getenv('DB_PASSWORD'), [\PDO::ATTR_TIMEOUT => 2]);
+            $pdo->exec("SET statement_timeout = '2000ms'");
+            $rows = $pdo->query("SELECT pid, usename, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blockers
+                FROM pg_stat_activity WHERE datname = current_database() AND backend_type = 'client backend'
+                ORDER BY pid LIMIT 32")->fetchAll(\PDO::FETCH_ASSOC);
+            error_log('gdet.identity.pg_wait '.json_encode(['rows' => $rows], JSON_THROW_ON_ERROR));
+        } catch (Throwable $error) {
+            error_log('gdet.identity.pg_wait '.json_encode(['error_class' => $error::class], JSON_THROW_ON_ERROR));
         }
     }
 
