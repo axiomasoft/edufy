@@ -7,6 +7,7 @@ use Platform\Presentation\Internal\PlatformWireController;
 
 foreach ([
     '/internal/v1/tenants/read',
+    '/internal/v1/erasure-review-source/requests',
     '/internal/v1/settings/snapshot',
     '/internal/v1/settings/snapshot-v2',
     '/internal/v1/settings-catalog-sync/synchronize',

@@ -30,6 +30,8 @@ final class TranscriptFaultPdo extends PDO
 {
     public bool $killAfterIntake = false;
 
+    public bool $killAfterSourceClosure = false;
+
     public function __construct(string $dsn, string $user, string $password, private readonly string $schema)
     {
         parent::__construct($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -43,6 +45,10 @@ final class TranscriptFaultPdo extends PDO
         $committed = parent::commit();
         if ($this->killAfterIntake && $this->query('SELECT count(*) FROM "'.$this->schema.'".runs')->fetchColumn() > 0) {
             exit(81); // Actual inbox/Turn/Run/wake commit happened; no ACK has escaped.
+        }
+
+        if ($this->killAfterSourceClosure && $this->query('SELECT count(*) FROM "'.$this->schema.'".source_invalidation_receipts')->fetchColumn() > 0) {
+            exit(83); // Actual source fence/receipt committed; the native consumer has not received its ACK.
         }
 
         return $committed;

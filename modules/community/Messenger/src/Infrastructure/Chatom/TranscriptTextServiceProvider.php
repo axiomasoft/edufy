@@ -10,6 +10,7 @@ use AgenTools\Chatom\Contracts\IncomingInbox;
 use AgenTools\Chatom\Contracts\IncomingSelection;
 use AgenTools\Chatom\Contracts\OwnerDeliveryGate;
 use AgenTools\Chatom\Contracts\ResponseAuthority;
+use AgenTools\Chatom\Contracts\SourceInvalidator;
 use AgenTools\Chatom\TranscriptServiceProvider;
 use AgenToolsPlatform\Chatom\SdkCanonicalJson;
 use AgenToolsPlatform\Core\Common\CanonicalJson;
@@ -33,10 +34,12 @@ final class TranscriptTextServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable('community.chatom.text', 'community', 'explicit_text_settings_required');
         }
         $this->app->register(TranscriptServiceProvider::class);
+        $this->app->register(MessengerTranscriptServiceProvider::class);
         $this->app->bind(CanonicalJson::class, SdkCanonicalJson::class);
         $this->app->bind(AssistantDirectory::class, TranscriptAssistantDirectory::class);
         $this->app->bind(IncomingSelection::class, TranscriptIncomingSelection::class);
         $this->app->bind(IncomingInbox::class, TranscriptIncomingInbox::class);
+        $this->app->bind(SourceInvalidator::class, TranscriptSourceInvalidator::class);
         $this->app->scoped(TranscriptResponseAuthority::class);
         $this->app->bind(OwnerDeliveryGate::class, fn () => $this->app->make(TranscriptResponseAuthority::class));
         $this->app->bind(ResponseAuthority::class, fn () => $this->app->make(TranscriptResponseAuthority::class));

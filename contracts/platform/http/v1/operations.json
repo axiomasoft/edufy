@@ -198,7 +198,7 @@
       "id": "platform.erasure_review_source.requests",
       "method": "POST",
       "path": "/internal/v1/erasure-review-source/requests",
-      "kind": "command",
+      "kind": "query",
       "idempotent": true,
       "idempotency_retention_days": 7,
       "timeout_class": "default",
@@ -208,7 +208,7 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
+      "status": "implemented",
       "implemented_in": "contract:platform.erasure_review_source.requests",
       "ports": [
         {
@@ -983,6 +983,11 @@
       "operation": "platform.event_outbox_reader.payloads_by_name",
       "change_id": "draft-compatibility:platform.event_outbox_reader.payloads_by_name",
       "reason": "P12 (owner decision 2026-10-11, landed before C1.1): ContentStudio reads its own carrier_outbox for the invariant-66 detector, as on main. The draft operation never had a producer endpoint and no consumer calls it."
+    },
+    {
+      "operation": "platform.erasure_review_source.requests",
+      "change_id": "draft-compatibility:platform.erasure_review_source.requests",
+      "reason": "Publish the existing subject review read as a current query with UUID subject and typed bounded review metadata; this is not erasure authority."
     }
   ]
 }

@@ -7,7 +7,9 @@ namespace Messenger\Infrastructure\Chatom;
 use AgenTools\Chatom\Bridge\BridgeKeys;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\ResponseIdentity;
+use AgenTools\Chatom\Data\SourceInvalidation;
 use AgenTools\Chatom\Data\SourceReference;
+use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use AgenTools\Chatom\Platform\PostgresDeliveryOwner;
 use AgenTools\Chatom\Platform\PostgresInbox;
 use AgenToolsPlatform\Chatom\ByteTokenCounter;
@@ -64,7 +66,7 @@ final readonly class TranscriptTextFactory
 {
     public function __construct(private TranscriptTextSettings $settings, private TenantContext $tenant, private CanonicalJson $json) {}
 
-    public function channel(MessengerChannelRef $channel): TranscriptTextRuntime
+    public function channel(MessengerChannelRef $channel, ?SourceInvalidation $closing = null): TranscriptTextRuntime
     {
         $scope = $this->tenant->key();
         if (config('messenger.chatom.text.enabled') !== true || $scope->type !== 'school' || $scope->id === null) {
@@ -92,8 +94,24 @@ final readonly class TranscriptTextFactory
         $db = new Connection($this->settings->pdo, $this->settings->schema);
         $authority = new TextContextAuthority($db, $host, $history, $profile, $hasher);
         $environment = new RepositoryContext($db, $hasher, $host, $authority);
-        $source = static function (ExecutionContext $c, Ref $ref, string $operation) use ($context, $history, $channel): void {
+        $source = static function (ExecutionContext $c, Ref $ref, string $operation) use ($context, $history, $channel, $closing): void {
             $context($c->purpose);
+            if ($operation === 'close' && $closing !== null && $closing->source->channel === $channel->ref
+                && $closing->origin->value === 'default' && $closing->space->value === 'default'
+                && (new SchoolTranscriptTenantMapping(app(TenantContext::class)))->matches($closing->tenant, $c)
+                && $ref->value === 'chatom:source:'.BridgeKeys::hash(['space' => $closing->space->value,
+                    'source' => $closing->source->toArray()])) {
+                // A deleted/hidden source cannot pass a viewer read. Its actual native no-reopen tombstone
+                // and the current private-channel owner authorize closure only, never disclosure or publish.
+                $state = app(SourceLifecycle::class);
+                $native = $state->rows($closing->origin)->where('source_key',
+                    $state->sourceKey($closing->tenant, $closing->space, $closing->source))->first();
+                if ($native !== null && $native->closed === true && is_int($native->watermark)
+                    && $native->watermark >= $closing->watermark) {
+                    return;
+                }
+                throw new ContractViolation(ErrorCode::StaleContext);
+            }
             $manifest = $history->manifest($c, new Ref($c->session->tenant, $c->session->value), 9007199254740991);
             foreach ($manifest->messages as $message) {
                 $native = SourceReference::fromArray(['owner' => 'chatom',

@@ -51,6 +51,51 @@
                 "x-edufy-timeout-class": "default"
             }
         },
+        "/internal/v1/artifacts/visibility": {
+            "post": {
+                "operationId": "ai.artifacts.visibility",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "artifacts.visibility.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "artifacts.visibility.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
         "/internal/v1/at-risk-students-reader/count-below-threshold": {
             "post": {
                 "operationId": "ai.at_risk_students_reader.count_below_threshold",

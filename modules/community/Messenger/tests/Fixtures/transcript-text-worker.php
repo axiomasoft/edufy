@@ -29,14 +29,16 @@ if (DB::selectOne('SELECT session_user AS login')->login !== 'community_runtime'
 }
 config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true, 'messenger.chatom.text.enabled' => true,
     'messenger.ai.url' => $input['ai_url'], 'messenger.ai.credential' => $input['ai_secret']]);
-$app->instance(TranscriptTextSettings::class, TranscriptTextFixture::settings($input, $input['action'] === 'intake-crash'));
+$settings = TranscriptTextFixture::settings($input, $input['action'] === 'intake-crash');
+$settings->pdo->killAfterSourceClosure = $input['action'] === 'invalidation-crash';
+$app->instance(TranscriptTextSettings::class, $settings);
 $app->register(TranscriptTextServiceProvider::class);
 $app->register(MessengerChatomServiceProvider::class);
 ChatomConfig::override([]);
 $app->make('request')->headers->set('X-Actor-Credential', $input['credential']);
 try {
     $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['school']), function () use ($input): array {
-        if (str_starts_with($input['action'], 'intake')) {
+        if (str_starts_with($input['action'], 'intake') || str_starts_with($input['action'], 'invalidation')) {
             $exit = Artisan::call('chatom:relay', ['--expect-tenant' => 'school:'.$input['school'], '--limit' => 100]);
 
             $table = app(SpaceDefinitions::class)->get(SpaceId::from('default'))->table('outbox_deliveries');

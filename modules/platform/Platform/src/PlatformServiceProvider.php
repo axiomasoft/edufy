@@ -99,6 +99,7 @@ final class PlatformServiceProvider extends ServiceProvider
                 $intents->prepareAcquire(...), $intents->authorize(...));
             $handlers->bind('platform.policy_intents.read', $intents->read(...));
             $handler = $this->app->make(PlatformHandlers::class);
+            $handlers->bind('platform.erasure_review_source.requests', fn ($request) => $this->app->make(Presentation\Internal\ErasureReviewHandlers::class)->requests($request));
             $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
             $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler->snapshotV2($request));
             $handlers->bind('platform.scope_level_registry.active_levels_for', fn ($request) => $handler->activeLevels($request));

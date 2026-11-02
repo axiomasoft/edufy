@@ -9,7 +9,8 @@
         "moderation",
         "files",
         "ai",
-        "commerce"
+        "commerce",
+        "platform"
       ],
       "runtime_apps": [
         "identity",
@@ -17,7 +18,8 @@
         "moderation",
         "files",
         "ai",
-        "commerce"
+        "commerce",
+        "platform"
       ]
     }
   ],

@@ -7,6 +7,7 @@ namespace Messenger\CandidateTests;
 use AgenTools\Chatom\Contracts\OwnerVisibility;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\SourceReference;
+use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use AgenTools\Chatom\Platform\PostgresDeliveryOwner;
 use AgenTools\Chatom\SourceAccess;
 use AgenTools\Chatom\TranscriptProjector;
@@ -47,8 +48,12 @@ use Chatom\Members\Data\ChangeMemberRole;
 use Chatom\Members\Data\FindMember;
 use Chatom\Members\Data\RemoveMember;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
+use Chatom\Messages\Data\DeleteMessage;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -455,6 +460,109 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
             self::assertSame([$outer->ref => ['typed-file' => ['redacted' => true]]], $project(self::PEER));
             self::assertStringNotContainsString($file['id'], json_encode($project(self::PEER), JSON_THROW_ON_ERROR));
             self::assertFalse(Schema::hasTable('att_files'));
+        });
+    }
+
+    public function test_published_student_artifact_projection_uses_current_owner_audience_entitlement_and_erasure(): void
+    {
+        $this->app->register(TranscriptServiceProvider::class);
+        $this->classAdmissionHost('minor', transcript: true);
+        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+        $this->aiHost();
+        $platform = new OwnerApplications;
+        $commerce = new OwnerApplications;
+        $ai = new OwnerApplications;
+        $platformSecret = bin2hex(random_bytes(32));
+        $commerceSecret = bin2hex(random_bytes(32));
+        $platformUrl = $platform->serve('platform', [['caller' => 'ai', 'sha256' => hash('sha256', $platformSecret),
+            'testing' => true, 'operations' => ['platform.erasure_review_source.requests']]]);
+        $commerceUrl = $commerce->serve('commerce', [['caller' => 'ai', 'sha256' => hash('sha256', $commerceSecret),
+            'testing' => true, 'operations' => ['commerce.entitlements.check']]]);
+        $environment = $this->aiEnvironment + ['AI_PLATFORM_URL' => $platformUrl, 'AI_PLATFORM_CREDENTIAL' => $platformSecret,
+            'AI_COMMERCE_URL' => $commerceUrl, 'AI_COMMERCE_CREDENTIAL' => $commerceSecret];
+        $secret = bin2hex(random_bytes(32));
+        $url = $ai->serve('ai', [['caller' => 'community', 'sha256' => hash('sha256', $secret),
+            'testing' => true, 'operations' => ['ai.artifacts.visibility']]], $environment);
+        config(['messenger.ai.url' => $url, 'messenger.ai.credential' => $secret]);
+        $this->app->register(MessengerTranscriptServiceProvider::class);
+        $this->beforeApplicationDestroyed(static function () use ($platform, $commerce, $ai): void {
+            $ai->stop();
+            $commerce->stop();
+            $platform->stop();
+        });
+        $entitlement = static fn (bool $enabled): array => $commerce->run('commerce',
+            'modules/commerce/Billing/tests/Fixtures/transcript-artifact-entitlement.php', ['school' => self::SCHOOL, 'enabled' => $enabled]);
+        $initialEntitlement = $entitlement(true);
+        self::assertSame('commerce_runtime', $initialEntitlement['login']);
+        $reviewId = null;
+        $this->beforeApplicationDestroyed(function () use ($commerce, $platform, $initialEntitlement, &$reviewId): void {
+            $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/transcript-artifact-entitlement.php',
+                ['action' => 'cleanup', 'school' => self::SCHOOL] + $initialEntitlement);
+            if ($reviewId !== null) {
+                $platform->run('platform', 'modules/platform/Platform/tests/Fixtures/transcript-erasure-review.php',
+                    ['action' => 'cleanup', 'school' => null, 'student' => self::CHILD, 'id' => $reviewId]);
+            }
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => false]);
+        });
+        $this->school(self::SCHOOL, function () use ($ai, $platform, $environment, $entitlement, &$reviewId): void {
+            $this->principal(self::CHILD, self::SCHOOL);
+            $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+            $artifact = $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                ['action' => 'create', 'school' => self::SCHOOL, 'student' => self::CHILD], $environment);
+            self::assertSame('ai_runtime', $artifact['login']);
+            $ref = SourceReference::fromArray(['owner' => 'artifacts', 'id' => $artifact['id']]);
+            $port = app(MessengerPort::class);
+            $channel = $port->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
+            $outer = $port->send($channel, self::CHILD, 'SYNTHETIC-ARTIFACT-EGRESS');
+            // Actual projector over a persisted typed reference; this dataset is not P10 artifact generation proof.
+            Message::query()->whereKey($outer->ref)->update(['content' => (new MessageDocument(1, [['type' => 'extension',
+                'attrs' => ['ext' => 'agentools.artifact-ref', 'instanceId' => 'artifact', 'version' => 2,
+                    'fallbackText' => '[Artifact]', 'disclosure' => 'owner', 'data' => ['source' => $ref->toArray()]]]]))->toArray()]);
+            $project = static fn (): array => app(TranscriptProjector::class)->projectForViewer(self::CHILD, [
+                ['space' => 'default', 'actorType' => 'account', 'messageId' => $outer->ref, 'instanceId' => 'artifact'],
+            ]);
+            $allowed = [$outer->ref => ['artifact' => ['source' => $ref->toArray()]]];
+            $denied = [$outer->ref => ['artifact' => ['redacted' => true]]];
+            self::assertSame($allowed, $project());
+            self::assertFalse(Schema::hasTable('ai_lesson_summaries'));
+            $this->school(self::OTHER_SCHOOL, fn () => self::assertSame($denied, $project()));
+            $this->principal(self::CHILD, self::SCHOOL);
+            $entitlement(false);
+            self::assertSame($denied, $project());
+            $entitlement(true);
+            self::assertSame($allowed, $project());
+            $saved = config('messenger.ai.url');
+            config(['messenger.ai.url' => 'http://127.0.0.1:9']);
+            self::assertSame($denied, $project());
+            config(['messenger.ai.url' => $saved]);
+            self::assertSame($allowed, $project());
+            $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                ['action' => 'audience', 'school' => self::SCHOOL, 'id' => $artifact['id'], 'audience' => 'parent'], $environment);
+            self::assertSame($denied, $project());
+            $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                ['action' => 'audience', 'school' => self::SCHOOL, 'id' => $artifact['id'], 'audience' => 'student'], $environment);
+            self::assertSame($allowed, $project());
+            $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                ['action' => 'suppress', 'school' => self::SCHOOL, 'id' => $artifact['id']], $environment);
+            self::assertSame($denied, $project());
+            $second = $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                ['action' => 'create', 'school' => self::SCHOOL, 'student' => self::CHILD], $environment);
+            $newRef = SourceReference::fromArray(['owner' => 'artifacts', 'id' => $second['id']]);
+            Message::query()->whereKey($outer->ref)->update(['content' => (new MessageDocument(1, [['type' => 'extension',
+                'attrs' => ['ext' => 'agentools.artifact-ref', 'instanceId' => 'artifact', 'version' => 2,
+                    'fallbackText' => '[Artifact]', 'disclosure' => 'owner', 'data' => ['source' => $newRef->toArray()]]]]))->toArray()]);
+            self::assertSame([$outer->ref => ['artifact' => ['source' => $newRef->toArray()]]], $project());
+            $review = $platform->run('platform', 'modules/platform/Platform/tests/Fixtures/transcript-erasure-review.php',
+                ['school' => null, 'student' => self::CHILD]);
+            $reviewId = $review['id'];
+            self::assertSame('platform_runtime', $review['login']);
+            $blocked = $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                ['action' => 'assert_write_blocked', 'school' => self::SCHOOL, 'student' => self::CHILD], $environment);
+            self::assertTrue($blocked['blocked']);
+            self::assertTrue($blocked['unchanged']);
+            self::assertSame($denied, $project());
+            self::assertStringNotContainsString($artifact['id'], json_encode($project(), JSON_THROW_ON_ERROR));
+            self::assertStringNotContainsString('SYNTHETIC-PRIVATE-ARTIFACT-BODY', json_encode($project(), JSON_THROW_ON_ERROR));
         });
     }
 
@@ -3193,6 +3301,30 @@ SQL);
             self::assertCount(3, $port->history($channel)->messages);
             $money = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'read', 'account' => $account['account']]);
             self::assertSame([1, 1], [$money['reservations'], $money['captures']]);
+            app(Messages::class)->delete(new DeleteMessage(
+                MessageId::from($source->ref), ActorRef::of('account', self::CHILD), DeleteScope::Everyone,
+                $nativeInput->revision, SpaceId::from('default')));
+            $invalidated = $worker('invalidation-crash');
+            self::assertSame(83, $invalidated->getExitCode(), $invalidated->getErrorOutput().$invalidated->getOutput());
+            self::assertSame(1, $count('source_invalidation_receipts'));
+            self::assertSame(true, $admin->query('SELECT closed FROM "'.$schema.'".source_fences')->fetchColumn());
+            self::assertSame(true, $admin->query('SELECT cancelled FROM "'.$schema.'".delivery_controls')->fetchColumn());
+            self::assertSame('success', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
+            $lifecycleRows = DB::table($deliveries)->where('consumer_key', SourceLifecycle::DELIVERY)
+                ->where('payload->source->id', $source->ref)->get();
+            $sourceRow = $lifecycleRows->first(static fn ($row): bool => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)['dependency'] === 'source');
+            self::assertNotNull($sourceRow);
+            self::assertSame('leased', $sourceRow->status);
+            DB::connection('fixture_admin')->table($deliveries)->where('delivery_id', $sourceRow->delivery_id)
+                ->update(['leased_until' => now()->subSecond()]);
+            $sourceAck = $worker('invalidation');
+            self::assertSame(0, $sourceAck->getExitCode(), $sourceAck->getErrorOutput().$sourceAck->getOutput());
+            self::assertSame('succeeded', DB::table($deliveries)->where('delivery_id', $sourceRow->delivery_id)->value('status'));
+            self::assertSame(1, $count('source_invalidation_receipts'));
+            self::assertSame(7, DB::table($deliveries)->where('consumer_key', SourceLifecycle::DELIVERY)
+                ->where('payload->source->id', $source->ref)->where('delivery_id', '!=', $sourceRow->delivery_id)->where('status', 'pending')->count());
+            self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
+            self::assertSame('success', $admin->query('SELECT outcome FROM "'.$schema.'".delivery_intents')->fetchColumn());
             $before = [$count('runs'), $count('responses'), Message::query()->count()];
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => false]);
             $this->denies(fn () => $port->send($channel, self::CHILD, 'SYNTHETIC-P10-REVOKED', clientMessageId: 'p10-revoked'));
@@ -3209,7 +3341,7 @@ SQL);
             self::assertSame($before, [$count('runs'), $count('responses'), Message::query()->count()]);
             self::assertCount(1, file($options['model_log'], FILE_IGNORE_NEW_LINES));
             $output = implode('', array_map(static fn (Process $process): string => $process->getOutput().$process->getErrorOutput(),
-                [$crashed, $restarted, $response, $sent, $retried, $revoked]));
+                [$crashed, $restarted, $response, $sent, $retried, $invalidated, $sourceAck, $revoked]));
             self::assertStringNotContainsString('SYNTHETIC-P10-', $output);
             foreach ($issuedCredentials as $credential) {
                 self::assertStringNotContainsString($credential, $output);

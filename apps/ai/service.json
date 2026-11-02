@@ -35,6 +35,7 @@
   "provides": {
     "http": [
       "ai.agents.read",
+      "ai.artifacts.visibility",
       "ai.at_risk_students_reader.count_below_threshold",
       "ai.chat_transcript.authority",
       "ai.crisis_detection_parser.parse",

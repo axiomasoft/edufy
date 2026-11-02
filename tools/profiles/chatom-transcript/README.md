@@ -38,6 +38,43 @@ instance is not an authenticated agent principal: `actingAs` and
 `agentPrincipalRef` remain null. Background jobs still need their own owning
 principal contract.
 
+## Current artifact visibility and source closure (2026-11-02)
+
+The explicit text provider now installs the actual current-account owner visibility
+consumer and the native source-closure consumer. Neither is enabled by the ordinary
+application. `ai.artifacts.visibility` permits only a published, unsuppressed,
+student-audience lesson summary for the authenticated current student and school,
+with a completed matching task, current Commerce entitlement and current privacy
+facts. The AiCore owner re-reads its objects after external IO. Principal expiry,
+consent/entitlement revoke, audience changes, suppression, erasure review, owner
+outage and unsupported artifact types deny disclosure. The owner returns only
+reference visibility, with no artifact body or URL. Parent/teacher audiences,
+recommendations and assistant-principal grants remain unsupported.
+
+`platform.erasure_review_source.requests` is now a fresh bounded owner query,
+consumed by the existing AiCore privacy boundary. Explicit `AI_PLATFORM_URL` and
+`AI_PLATFORM_CREDENTIAL` configure that client; missing configuration keeps the
+named unavailable adapter. School and global review facts remain separately
+scoped. This read is not deletion authority or an erasure completion receipt.
+
+The owning P10 journey also deletes its actual source message. The existing native
+invalidation relay delegates the source dependency to `DeliveryRepository` with
+exact school tenant mapping. A committed no-reopen native tombstone and current
+private-channel authority allow closure of a source that is no longer readable.
+Exit 83 after the owner's durable close receipt and before Chatom ACK exercises
+restart/retry of that same operation. Known successful delivery outcomes remain
+successful; all seven unowned derived dependencies remain pending. This route
+requires a current authenticated request and grants no post-revoke job authority.
+
+The typed artifact test persists a synthetic published owner record through the
+real privacy-guarded writer, then exercises the actual Chatom viewer projector.
+This is reference-egress proof, not model-generated artifact or Actions proof.
+P10 remains the checked closed-text route. D4–D7 and full H/A/L/V/I5.3 must be
+assessed against the integration plan, not inferred from this added coverage.
+The isolated runner installs community, moderation, Files, AiCore, Commerce and
+Platform dependencies with Composer mirrors. It continues to use `tools/bin/test`
+and invocation-owned PostgreSQL/storage; ordinary locks/vendors are not changed.
+
 ## Explicit P10 text host
 
 The optional `agentools/platform-chatom` package in the consolidated

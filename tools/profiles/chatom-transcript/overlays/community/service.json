@@ -41,6 +41,7 @@
   },
   "consumes": {
     "http": [
+      "ai.artifacts.visibility",
       "ai.chat_transcript.authority",
       "commerce.reservations.capture",
       "commerce.reservations.release",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore;
 
+use AiCore\Application\ChatTranscript\ArtifactVisibility;
 use AiCore\Application\ChatTranscript\TranscriptAuthority;
 use AiCore\Application\Compliance\CrossBorderInteractiveGate;
 use AiCore\Application\Compliance\CrossBorderReport;
@@ -392,6 +393,9 @@ final class AiCoreServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/chatom.php', 'aicore.chatom');
+        $this->app->bind(ArtifactVisibility::class, fn (Application $app) => new ArtifactVisibility(
+            $app->make(TenantContext::class), $app->make(SchoolMembershipReader::class), $app->make(ConsentService::class),
+            $app->make(EntitlementPort::class), $app->make(ErasureReviewSource::class), $this->identityClient($app)));
         $this->app->bind(TranscriptAuthority::class, fn (Application $app) => new TranscriptAuthority(
             tenant: $app->make(TenantContext::class), memberships: $app->make(SchoolMembershipReader::class),
             consents: $app->make(ConsentService::class), identity: $this->identityClient($app), community: $this->transcriptCommunityClient(),
@@ -420,6 +424,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 revalidate: fn ($request) => $requests->revalidate($request),
             );
             $handlers->bind('ai.runs.read', fn ($request) => $runs->read($request));
+            $handlers->bind('ai.artifacts.visibility', fn ($request) => $this->app->make(Presentation\Internal\ArtifactVisibilityHandlers::class)->read($request));
             $handlers->bind('ai.chat_transcript.authority', fn ($request) => $this->app->make(Presentation\Internal\TranscriptAuthorityHandler::class)->read($request));
             $handlers->bind('ai.agents.read', fn ($request) => $this->app->make(Presentation\Internal\AgentsHandlers::class)->read($request));
             $handlers->bind('ai.crisis_detection_parser.parse', fn ($request) => $this->app->make(Presentation\Internal\CrisisParserHandlers::class)->parse($request));
@@ -468,7 +473,18 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return $client === null ? new IdentityPrivacyReviewAuthority : new HttpPrivacyReviewAuthority($client, $app->make(TenantContext::class));
         });
-        $this->app->bind(ErasureReviewSource::class, PlatformErasureReviewSource::class);
+        $this->app->bind(ErasureReviewSource::class, function (Application $app): ErasureReviewSource {
+            $url = getenv('AI_PLATFORM_URL');
+            $secret = getenv('AI_PLATFORM_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new PlatformErasureReviewSource;
+            }
+
+            return new Infrastructure\Clients\Platform\HttpErasureReviewSource(
+                new WireClient(new ContractCatalog($this->wireContractsDir()),
+                    new OwnerEndpoint('ai', 'platform', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class));
+        });
         $this->app->bind(RetentionHoldFacts::class, PlatformRetentionHoldFacts::class);
         // commerce.ledger.read / reservations.* / entitlements.check over one consolidated Commerce client (AI_COMMERCE_URL/_CREDENTIAL);
         // an unset endpoint binds the named Unavailable adapter, which fails closed before any IO.

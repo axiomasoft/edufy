@@ -67,8 +67,14 @@ def main() -> int:
     commerce_vendor.mkdir(exist_ok=True)
     if commerce_vendor.is_symlink():
         raise ValueError('The Commerce profile vendor must be a regular isolated directory')
+    platform_profile = output / 'platform'
+    platform_profile.mkdir(exist_ok=True)
+    platform_vendor = platform_profile / 'vendor'
+    platform_vendor.mkdir(exist_ok=True)
+    if platform_vendor.is_symlink():
+        raise ValueError('The Platform profile vendor must be a regular isolated directory')
     if args.action != 'prepare':
-        for directory in (output, moderation_profile, files_profile, ai_profile, commerce_profile):
+        for directory in (output, moderation_profile, files_profile, ai_profile, commerce_profile, platform_profile):
             for name in ('composer.json', 'composer.lock'):
                 file = directory / name
                 if not file.is_file() or file.is_symlink():
@@ -96,7 +102,10 @@ def main() -> int:
               '-v', f'{ai_vendor}:/app/apps/ai/vendor',
               '-v', f'{commerce_profile / "composer.json"}:/app/apps/commerce/composer.json',
               '-v', f'{commerce_profile / "composer.lock"}:/app/apps/commerce/composer.lock',
-              '-v', f'{commerce_vendor}:/app/apps/commerce/vendor']
+              '-v', f'{commerce_vendor}:/app/apps/commerce/vendor',
+              '-v', f'{platform_profile / "composer.json"}:/app/apps/platform/composer.json',
+              '-v', f'{platform_profile / "composer.lock"}:/app/apps/platform/composer.lock',
+              '-v', f'{platform_vendor}:/app/apps/platform/vendor']
     token = secrets.token_hex(6)
     # Project files stay ordinary. Assemble only the changed namespace and migration
     # directories in this invocation's owned output, then shadow those existing
@@ -169,7 +178,8 @@ def main() -> int:
         for p in sorted(shadow.rglob('*')) if p.is_file()}, indent=2) + '\n')
     label = "edufy.chatom-transcript=" + token
     common = ["docker", "run", "--label", label, "--user", f"{os.getuid()}:{os.getgid()}",
-              "-e", "APP_ENV=testing", "-e", "COMPOSER_HOME=/tmp/composer-home",
+              "-e", "APP_ENV=testing", "-e", "COMPOSER_MIRROR_PATH_REPOS=1",
+              "-e", "COMPOSER_HOME=/tmp/composer-home",
               "-e", "COMPOSER_CACHE_DIR=/app/storage/hybrid/tools/composer-cache", *mounts]
 
     if args.action == "prepare":
@@ -195,11 +205,17 @@ def main() -> int:
             (moderation_profile / name).write_bytes((ROOT / 'apps/moderation' / name).read_bytes())
             (files_profile / name).write_bytes((ROOT / 'apps/files' / name).read_bytes())
             (ai_profile / name).write_bytes((ROOT / 'apps/ai' / name).read_bytes())
+            (platform_profile / name).write_bytes((ROOT / 'apps/platform' / name).read_bytes())
             (commerce_profile / name).write_bytes((ROOT / 'apps/commerce' / name).read_bytes())
         return 0
 
     try:
         if args.action == "install":
+            run([*common, '--network', 'bridge', '-e', 'COMPOSER_MIRROR_PATH_REPOS=1',
+                 '-w', '/app/apps/platform', '--entrypoint', 'composer', args.image,
+                 'install', '--no-interaction', '--no-scripts', '--no-progress'])
+            run([*common, '--network', 'bridge', '-w', '/app/apps/platform', '--entrypoint', 'composer', args.image,
+                 'reinstall', 'edufy/platform', '--no-interaction', '--no-scripts', '--no-progress'])
             run([*common, '--network', 'bridge', '-e', 'COMPOSER_MIRROR_PATH_REPOS=1',
                  '-w', '/app/apps/commerce', '--entrypoint', 'composer', args.image,
                  'install', '--no-interaction', '--no-scripts', '--no-progress'])
