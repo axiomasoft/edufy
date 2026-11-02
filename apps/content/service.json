@@ -53,11 +53,16 @@
       "commerce.reservations.release",
       "commerce.reservations.reserve",
       "identity.anonymized_actors.first_or_create_by_email",
+      "identity.guardianship.read",
+      "identity.principal.resolve",
+      "identity.principals.validate",
       "moderation.held_prescreen_queue.enqueue",
       "moderation.prescreen.request",
       "moderation.prescreen.status",
       "platform.scope_level_registry.active_levels_for",
       "platform.settings.snapshot_v2",
+      "school.actor_context.resolve",
+      "school.enrollment.verify",
       "school.structure.read"
     ],
     "events": [

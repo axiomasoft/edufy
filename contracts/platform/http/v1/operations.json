@@ -976,6 +976,83 @@
           }
         }
       }
+    },
+    {
+      "id": "platform.transcript_cleanup.authorize",
+      "method": "POST",
+      "path": "/internal/v1/transcript-cleanup/authorize",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "transcript-cleanup.authorize.request.schema.json",
+      "responses": {
+        "200": "transcript-cleanup.authorize.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:platform.transcript_cleanup.authorize",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\TranscriptCleanupGrantReader",
+          "method": "current"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000011",
+            "purpose": "transcript_cleanup.authorize"
+          },
+          "reason": null,
+          "payload": {
+            "grant_id": "01920000-0000-7000-8000-000000000001",
+            "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "job_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001",
+              "job_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "policy": "chatom.technical-retention.v1",
+              "job": {
+                "tenant": "school-01920000-0000-7000-8000-000000000011",
+                "session": "edufy:chatom:channel:01920000-0000-7000-8000-000000000001",
+                "source": "chatom:source:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "watermark": 2,
+                "dependency": "context",
+                "operation": "example-cleanup",
+                "hash": "sha-256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "store": "example.isolated-p10",
+                "payloads": [
+                  {
+                    "id": "example:payload",
+                    "hash": "sha-256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "classification": "private-invocation",
+                    "purpose": "chatom.intake",
+                    "retention_until": "2026-11-01T10:00:00Z",
+                    "copies_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

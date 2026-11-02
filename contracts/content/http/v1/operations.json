@@ -112,16 +112,23 @@
         "200": "visibility.check.response.schema.json",
         "error": "../../../_shared/error.schema.json"
       },
-      "source": "catalog",
-      "status": "draft",
+      "source": "owner_protocol",
+      "status": "active",
       "implemented_in": "contract:content.visibility.check",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Content\\ContentReferenceVisibility",
+          "method": "read"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
           "correlation_id": "01920000-0000-7000-8000-00000000c001",
           "causation_id": null,
-          "actor_credential": null,
+          "actor_credential": "opaque-ephemeral-example",
           "scope": {
             "type": "school",
             "owner": "content",
@@ -130,9 +137,14 @@
           },
           "reason": null,
           "payload": {
-            "object_type": "example",
+            "object_type": "kb_entry",
             "object_id": "01920000-0000-7000-8000-000000000001",
-            "account_id": "01920000-0000-7000-8000-000000000001"
+            "account_id": "01920000-0000-7000-8000-000000000001",
+            "learner_id": "01920000-0000-7000-8000-000000000001",
+            "class_id": "01920000-0000-7000-8000-000000000002",
+            "section_index": 0,
+            "requested_revision": 1,
+            "purpose": "transcript.display"
           }
         },
         "response": {
@@ -141,8 +153,10 @@
           "revision": null,
           "data": {
             "result": {
-              "visible": true,
-              "revision": 1
+              "visible": false,
+              "revision": 0,
+              "section_hash": null,
+              "passage": null
             }
           }
         }

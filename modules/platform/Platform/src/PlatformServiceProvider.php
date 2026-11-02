@@ -76,6 +76,7 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->bind(Contracts\AuditRetention::class, Infrastructure\Erasure\AuditLogRetainHandler::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/settings.php', 'settings');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'platform.wire');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/transcript-cleanup.php', 'platform.transcript_cleanup');
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
         $this->app->singleton(CredentialStore::class, function (): CredentialStore {
             $entries = config('platform.wire.credentials');
@@ -92,6 +93,7 @@ final class PlatformServiceProvider extends ServiceProvider
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'platform');
             $handlers->bind('platform.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)->read($request));
+            $handlers->bind('platform.transcript_cleanup.authorize', fn ($request) => $this->app->make(Presentation\Internal\TranscriptCleanupHandler::class)->current($request));
             $handlers->bind('platform.lifecycle_school_directory.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)
                 ->acknowledgedSchools($request, $this->app->make(LocalLifecycleSchoolDirectory::class)));
             $intents = $this->app->make(Presentation\Internal\PolicyIntentHandlers::class);
@@ -179,7 +181,8 @@ final class PlatformServiceProvider extends ServiceProvider
         // ADR-006: one application per service; every role of the image registers the service's own surface.
         // Routes/migrations/schedules are inert outside their role; commands only exist in the console.
         if ($this->app->runningInConsole()) {
-            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class, RelaySweepCommand::class, CatalogSyncCommand::class]);
+            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class, RelaySweepCommand::class, CatalogSyncCommand::class,
+                Presentation\Console\TranscriptCleanupGrantCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();

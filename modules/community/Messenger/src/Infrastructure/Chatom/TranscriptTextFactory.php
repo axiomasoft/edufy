@@ -14,6 +14,7 @@ use AgenTools\Chatom\Platform\PostgresInbox;
 use AgenTools\Chatom\SourceAccess;
 use AgenToolsPlatform\Chatom\ByteTokenCounter;
 use AgenToolsPlatform\Chatom\NativeHistory;
+use AgenToolsPlatform\Chatom\OwnerReferenceProducer;
 use AgenToolsPlatform\Chatom\TextComposition;
 use AgenToolsPlatform\Chatom\TextContextAuthority;
 use AgenToolsPlatform\Chatom\TextPayloadLineage;
@@ -88,7 +89,11 @@ final readonly class TranscriptTextFactory
             new Correlation('edufy:chatom:text', $channel->ref));
         $context('chatom.intake');
         $hasher = new CanonicalHasher($this->json);
-        $version = $this->settings->profileVersion.($this->settings->citeInputSource ? '+input-source-citation.v1' : '');
+        $version = $this->settings->profileVersion.'+technical-retention.v1'.($this->settings->citeInputSource ? '+input-source-citation.v1' : '');
+
+        if ($this->settings->ownerReferences instanceof OwnerReferenceProducer) {
+            $version .= '+'.$this->settings->ownerReferences->pin();
+        }
         $profile = new TextProfile(new InstanceId($tenant, $binding['assistant_ref']), $version,
             $this->settings->policy, $this->settings->system, $this->settings->deployment,
             $this->settings->credential, $this->settings->target, $hasher);
@@ -168,7 +173,8 @@ final readonly class TranscriptTextFactory
                 if ($answer['state'] !== 'published' || ($answer['published_body'] ?? $text) !== $text) {
                     throw new ContractViolation(ErrorCode::PolicyConflict);
                 }
-            }, $lineage, citationHistory: $this->settings->citeInputSource ? $history : null);
+            }, $lineage, citationHistory: $this->settings->citeInputSource ? $history : null,
+            ownerReferences: $this->settings->ownerReferences);
         $journal = new InvocationRepository($environment, $publisher);
         $budget = new TranscriptCommerceBudget($this->settings->commerce, $journal, $context,
             $this->settings->priceMinor, $this->settings->leaseSeconds);

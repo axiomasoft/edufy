@@ -44,7 +44,7 @@
   {
     "target": "apps/community/service.json",
     "overlay": "overlays/community/service.json",
-    "base_sha256": "09a09eb724a60c19168ce2f042569f008ea4ded661cc2608f14ed6c8a7970496",
-    "candidate_sha256": "63dda8de56ead35c274460584a7980b023a05baa04417394dd526c3c4c38f5f7"
+    "base_sha256": "b494bdf1b07707947abf8187cd13c997a6351ee954cfbaa9164fe5414e1aabbe",
+    "candidate_sha256": "dd1d954b753007b44e2fc4778a4b0b18cf9dd48e8cc174412397d16f38007242"
   }
 ]

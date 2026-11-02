@@ -16,10 +16,15 @@ use Messenger\Contracts\MessengerChannelRef;
 /** Current authenticated request consumer of actual native source tombstones; no derived/erasure ACK or job grant. */
 final readonly class TranscriptSourceInvalidator implements SourceInvalidator
 {
-    public function __construct(private TranscriptTextFactory $factory, private TenantContext $tenant) {}
+    public function __construct(private TranscriptTextFactory $factory, private TenantContext $tenant,
+        private ?TranscriptCleanupJobs $cleanup = null) {}
 
     public function invalidate(SourceInvalidation $invalidation): InvalidationReceipt
     {
+        if ($this->cleanup instanceof TranscriptCleanupJobs) {
+            return $this->cleanup->invalidate($invalidation);
+        }
+
         if ($invalidation->dependency !== 'source' || $invalidation->source->channel === null
             || $invalidation->origin->value !== 'default' || $invalidation->space->value !== 'default') {
             throw new BridgeFailure('OWNER_CLEANUP_UNAVAILABLE');

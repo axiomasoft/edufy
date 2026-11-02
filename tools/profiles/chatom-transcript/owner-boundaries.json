@@ -10,7 +10,8 @@
         "files",
         "ai",
         "commerce",
-        "platform"
+        "platform",
+        "content"
       ],
       "runtime_apps": [
         "identity",
@@ -19,7 +20,8 @@
         "files",
         "ai",
         "commerce",
-        "platform"
+        "platform",
+        "content"
       ]
     }
   ],

@@ -145,6 +145,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/billing.php', 'contentstudio.billing');
         $this->registerUnavailableAdapters();
+        $this->app->register(ContentTranscriptServiceProvider::class);
         $this->app->singleton(KbCacheKey::class);
         $this->app->singleton(KbCacheInvalidator::class);
         $this->app->bind(KbWithdrawalCache::class, fn (Application $app): KbWithdrawalCache => $app->make(KbCacheInvalidator::class));

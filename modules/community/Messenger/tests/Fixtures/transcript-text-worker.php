@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Messenger\CandidateTests\TranscriptTextFixture;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
+use Messenger\Infrastructure\Chatom\MessengerTranscriptServiceProvider;
 use Messenger\Infrastructure\Chatom\TranscriptTextFactory;
 use Messenger\Infrastructure\Chatom\TranscriptTextServiceProvider;
 use Messenger\Infrastructure\Chatom\TranscriptTextSettings;
@@ -31,6 +32,11 @@ if (DB::selectOne('SELECT session_user AS login')->login !== 'community_runtime'
 }
 config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true, 'messenger.chatom.text.enabled' => true,
     'messenger.ai.url' => $input['ai_url'], 'messenger.ai.credential' => $input['ai_secret']]);
+
+if (isset($input['owner_references'])) {
+    config(['messenger.content.url' => $input['content_url'], 'messenger.content.credential' => $input['content_secret']]);
+    $app->register(MessengerTranscriptServiceProvider::class);
+}
 $settings = TranscriptTextFixture::settings($input, $input['action'] === 'intake-crash', $input['action'] === 'lineage-crash');
 $settings->pdo->killAfterSourceClosure = $input['action'] === 'invalidation-crash';
 $settings->pdo->killAfterResponse = $input['action'] === 'response-crash';

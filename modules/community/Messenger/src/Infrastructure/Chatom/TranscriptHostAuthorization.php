@@ -39,7 +39,10 @@ final readonly class TranscriptHostAuthorization implements HostAuthorization
             }
             // The principal guard resolves the current Identity credential on EVERY call.
             $actor = $this->access->actor();
-            $this->access->channel($this->channel);
+            // local() below checks exact school metadata, provisioning, private roster,
+            // native ACL and binding. The actual AiCore preflight then requires current
+            // canonical student membership in that same school plus current consent.
+            // A second general-channel membership RPC would repeat a weaker check.
             $binding = $this->binding();
 
             if (! is_array($binding) || ($binding['subject_ref'] ?? null) !== $actor->id
@@ -71,6 +74,7 @@ final readonly class TranscriptHostAuthorization implements HostAuthorization
                     throw new ContractViolation(ErrorCode::StaleContext);
                 }
             }
+
             // PLAN2 TenantId excludes ':'. Keep the existing owning/Chatom key intact,
             // and use one injective school-only encoding at this explicit host port.
             if ($facts['tenant'] !== 'school:'.$scope->id) {

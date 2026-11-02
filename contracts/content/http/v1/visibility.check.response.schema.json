@@ -27,6 +27,20 @@
             "revision": {
               "type": "integer",
               "minimum": 0
+            },
+            "section_hash": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha-256:[0-9a-f]{64}$"
+            },
+            "passage": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4096
             }
           },
           "additionalProperties": false

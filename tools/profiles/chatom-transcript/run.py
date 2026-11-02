@@ -73,8 +73,14 @@ def main() -> int:
     platform_vendor.mkdir(exist_ok=True)
     if platform_vendor.is_symlink():
         raise ValueError('The Platform profile vendor must be a regular isolated directory')
+    content_profile = output / 'content'
+    content_profile.mkdir(exist_ok=True)
+    content_vendor = content_profile / 'vendor'
+    content_vendor.mkdir(exist_ok=True)
+    if content_vendor.is_symlink():
+        raise ValueError('The Content profile vendor must be a regular isolated directory')
     if args.action != 'prepare':
-        for directory in (output, moderation_profile, files_profile, ai_profile, commerce_profile, platform_profile):
+        for directory in (output, moderation_profile, files_profile, ai_profile, commerce_profile, platform_profile, content_profile):
             for name in ('composer.json', 'composer.lock'):
                 file = directory / name
                 if not file.is_file() or file.is_symlink():
@@ -105,7 +111,10 @@ def main() -> int:
               '-v', f'{commerce_vendor}:/app/apps/commerce/vendor',
               '-v', f'{platform_profile / "composer.json"}:/app/apps/platform/composer.json',
               '-v', f'{platform_profile / "composer.lock"}:/app/apps/platform/composer.lock',
-              '-v', f'{platform_vendor}:/app/apps/platform/vendor']
+              '-v', f'{platform_vendor}:/app/apps/platform/vendor',
+              '-v', f'{content_profile / "composer.json"}:/app/apps/content/composer.json',
+              '-v', f'{content_profile / "composer.lock"}:/app/apps/content/composer.lock',
+              '-v', f'{content_vendor}:/app/apps/content/vendor']
     token = secrets.token_hex(6)
     # Project files stay ordinary. Assemble only the changed namespace and migration
     # directories in this invocation's owned output, then shadow those existing
@@ -155,6 +164,9 @@ def main() -> int:
     for file in (HERE / 'overlays/school/tests/Fixtures').iterdir():
         shutil.copyfile(file, school_fixtures / file.name)
     mounts.extend(['-v', f'{school_fixtures}:/app/modules/school/Contingent/tests/Fixtures:ro'])
+    content_fixtures = shadow / 'content-fixtures'
+    shutil.copytree(ROOT / 'modules/content/ContentStudio/tests/Fixtures', content_fixtures)
+    mounts.extend(['-v', f'{content_fixtures}:/app/modules/content/ContentStudio/tests/Fixtures:ro'])
     moderation_fixtures = shadow / 'moderation-fixtures'
     shutil.copytree(ROOT / 'modules/moderation/Moderation/tests/Fixtures', moderation_fixtures)
     for file in (HERE / 'overlays/moderation/tests/Fixtures').iterdir():
@@ -207,10 +219,15 @@ def main() -> int:
             (ai_profile / name).write_bytes((ROOT / 'apps/ai' / name).read_bytes())
             (platform_profile / name).write_bytes((ROOT / 'apps/platform' / name).read_bytes())
             (commerce_profile / name).write_bytes((ROOT / 'apps/commerce' / name).read_bytes())
+            (content_profile / name).write_bytes((ROOT / 'apps/content' / name).read_bytes())
         return 0
 
     try:
         if args.action == "install":
+            run([*common, '--network', 'bridge', '-w', '/app/apps/content', '--entrypoint', 'composer', args.image,
+                 'install', '--no-interaction', '--no-scripts', '--no-progress'])
+            run([*common, '--network', 'bridge', '-w', '/app/apps/content', '--entrypoint', 'composer', args.image,
+                 'reinstall', 'edufy/content-studio', '--no-interaction', '--no-scripts', '--no-progress'])
             run([*common, '--network', 'bridge', '-e', 'COMPOSER_MIRROR_PATH_REPOS=1',
                  '-w', '/app/apps/platform', '--entrypoint', 'composer', args.image,
                  'install', '--no-interaction', '--no-scripts', '--no-progress'])
@@ -286,6 +303,27 @@ def main() -> int:
             entry.update(available=True, reason="Explicit isolated Chatom candidate composition; actual local code, external owners remain separate")
         (output / "capabilities.json").write_text(json.dumps(capabilities, indent=2) + "\n")
         common.extend(["-v", f"{output / 'capabilities.json'}:/app/apps/community/bootstrap/catalog/capabilities.json:ro"])
+        content_capabilities = json.loads((ROOT / 'apps/content/bootstrap/catalog/capabilities.json').read_text())
+        content_methods = [
+            'content.application.knowledge.kbresolver.resolve',
+            'content.application.knowledge.kbcandidatequery.publishedForTopic',
+            'content.application.knowledge.publication.publishentry.execute',
+            'content.application.knowledge.publication.submitentry.execute',
+            'content.application.knowledge.publication.archiveentry.execute',
+            'content.infrastructure.knowledge.legalpublicationgateimpl.isCleared',
+            'content.infrastructure.knowledge.kbcacheinvalidator.touchTopic',
+            'content.application.knowledge.publication.publicationguards.canPublish',
+            'content.application.knowledge.publication.kbentrypublicationactions.preparePublish',
+            'content.infrastructure.moderation.kbprescreenadapter.screen',
+        ]
+        for method in content_methods:
+            entry = content_capabilities['capabilities'][method]
+            if entry['owner'] != 'content':
+                raise ValueError('Candidate Content method must belong to content')
+            entry.update(available=True, reason='Explicit isolated human Content transcript composition; actual local implementation')
+        content_catalog = output / 'content-capabilities.json'
+        content_catalog.write_text(json.dumps(content_capabilities, indent=2) + "\n")
+        common.extend(['-v', f'{content_catalog}:/app/apps/content/bootstrap/catalog/capabilities.json:ro'])
         network, database = "edufy-chatom-" + token, "edufy-chatom-pg-" + token
         run(["docker", "network", "create", "--label", label, "--subnet", str(subnet), network])
         try:

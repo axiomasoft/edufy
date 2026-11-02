@@ -71,6 +71,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(Application\Ports\Ai\TranscriptAuthority::class, Infrastructure\Clients\Ai\HttpTranscriptAuthority::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/files.php', 'messenger.files');
         $this->app->bind(Application\Ports\Files\FileReferenceVisibility::class, Infrastructure\Clients\Files\HttpFileReferenceVisibility::class);
+        $this->app->register(Infrastructure\Chatom\TranscriptContentServiceProvider::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'messenger.lifecycle_school_directory');
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);

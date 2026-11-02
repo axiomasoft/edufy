@@ -43,6 +43,7 @@
     "http": [
       "ai.artifacts.visibility",
       "ai.chat_transcript.authority",
+      "content.visibility.check",
       "files.references.visibility",
       "identity.consent.read",
       "identity.global_grants.evaluate",
@@ -55,6 +56,7 @@
       "moderation.prescreen_gate.resolve_held",
       "platform.lifecycle_school_directory.read",
       "platform.settings.snapshot_v2",
+      "platform.transcript_cleanup.authorize",
       "school.actor_context.resolve",
       "school.audience.resolve",
       "school.club_membership.read",

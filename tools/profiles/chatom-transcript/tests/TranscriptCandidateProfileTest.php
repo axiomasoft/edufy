@@ -86,6 +86,9 @@ use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\OwnerApplications;
 use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Container\Container;
@@ -100,6 +103,7 @@ use Illuminate\Support\Facades\Schema;
 use Messenger\Application\ChatTranscript\BindTranscript;
 use Messenger\Application\Holding\ReleaseHeldMessage;
 use Messenger\Application\Ports\Ai\TranscriptAuthority;
+use Messenger\Application\Ports\Content\ContentReferenceVisibility;
 use Messenger\Application\Ports\Moderation\HeldMessageReports;
 use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Application\Ports\School\ClassTeachingReader;
@@ -116,6 +120,7 @@ use Messenger\Domain\Enums\MessagePermission;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\MessagePolicy;
+use Messenger\Infrastructure\Chatom\ContentSectionReference;
 use Messenger\Infrastructure\Chatom\HeldMessageIdentity;
 use Messenger\Infrastructure\Chatom\HttpPrincipalDirectory;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
@@ -140,9 +145,13 @@ use RuntimeException;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+require_once __DIR__.'/TranscriptCleanupProfile.php';
+
 /** Explicit candidate profile only. The standard installed community vendor is never changed. */
 final class TranscriptCandidateProfileTest extends ServiceTestCase
 {
+    use TranscriptCleanupProfile;
+
     private const string SCHOOL = '01920000-0000-7000-8000-000000000011';
 
     private const string OTHER_SCHOOL = '01920000-0000-7000-8000-000000000012';
@@ -178,6 +187,12 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
     private string $identityAiSecret;
 
     private string $schoolAiSecret;
+
+    private string $identityContentSecret;
+
+    private string $schoolContentSecret;
+
+    private string $moderationContentSecret;
 
     public function test_installed_tuple_and_actual_messengerport_report_the_open_host_gate(): void
     {
@@ -637,6 +652,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
                 $denied = [$outer->ref => ['artifact' => ['redacted' => true]]];
                 self::assertSame($allowed, $project());
                 self::assertFalse(Schema::hasTable('ai_recommendations'));
+
                 if ($kind === 'summary' && $audience === 'parent') {
                     $collision = $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
                         ['action' => 'create', 'school' => self::SCHOOL, 'student' => self::CHILD,
@@ -647,6 +663,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
                     $collision = null;
                     self::assertSame($allowed, $project());
                 }
+
                 if ($audience === 'parent') {
                     $consent(false);
                     self::assertSame($denied, $project());
@@ -661,6 +678,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
                 self::assertSame($denied, $project());
                 $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
                 self::assertSame($allowed, $project());
+
                 if ($audience === 'parent') {
                     self::assertSame(1, $this->identity('revoke_parent_link', self::PARENT, ['link_id' => $family['link_id']])['changed']);
                 } else {
@@ -683,6 +701,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
                 $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php', ['action' => 'cleanup', 'kind' => 'recommendation',
                     'school' => self::SCHOOL, 'student' => self::CHILD, 'id' => $collision['id']], $environment);
             }
+
             if (is_array($artifact)) {
                 $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php', ['action' => 'cleanup', 'kind' => $kind,
                     'school' => self::SCHOOL, 'student' => self::CHILD, 'id' => $artifact['id']], $environment);
@@ -691,6 +710,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
                 ['action' => 'cleanup', 'school' => self::SCHOOL, 'agent_code' => $agentCode] + $initial);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'type' => 'ai_parent_summary', 'granted' => false]);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => false]);
+
             if ($audience === 'teacher') {
                 $this->schoolOwner('class_active', extra: $family + ['active' => true]);
                 $this->schoolOwner('restore_teaching', extra: $family);
@@ -2948,7 +2968,9 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         $this->moderationOwners = new OwnerApplications;
         $url = $this->moderationOwners->serve('moderation', [['caller' => 'community',
             'sha256' => hash('sha256', $this->moderationCredential), 'testing' => true,
-            'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status', 'moderation.held_message_reports.open']]],
+            'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status', 'moderation.held_message_reports.open']],
+            ['caller' => 'content', 'sha256' => hash('sha256', $this->moderationContentSecret), 'testing' => true,
+                'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status']]],
             ['EDUFY_CHATOM_PRESCREEN_SCENARIO' => $this->prescreenScenario]);
         putenv('COMMUNITY_MODERATION_URL='.$url);
         putenv('COMMUNITY_MODERATION_CREDENTIAL='.$this->moderationCredential);
@@ -2964,6 +2986,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         $this->identitySchoolSecret = bin2hex(random_bytes(32));
         $this->identityFilesSecret = bin2hex(random_bytes(32));
         $this->identityAiSecret = bin2hex(random_bytes(32));
+        $this->identityContentSecret = bin2hex(random_bytes(32));
         $url = $this->owners->serve('identity', [
             ['caller' => 'community', 'sha256' => hash('sha256', $secret), 'testing' => true,
                 'operations' => ['identity.principals.validate', 'identity.principal.resolve', 'identity.guardianship.read']],
@@ -2971,6 +2994,8 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
                 'operations' => ['identity.guardianship.read']],
             ['caller' => 'files', 'sha256' => hash('sha256', $this->identityFilesSecret), 'testing' => true,
                 'operations' => ['identity.principals.validate']],
+            ['caller' => 'content', 'sha256' => hash('sha256', $this->identityContentSecret), 'testing' => true,
+                'operations' => ['identity.principals.validate', 'identity.principal.resolve', 'identity.guardianship.read']],
             ['caller' => 'ai', 'sha256' => hash('sha256', $this->identityAiSecret), 'testing' => true,
                 'operations' => ['identity.principals.validate', 'identity.principal.resolve', 'identity.consent.read', 'identity.guardianship.read']],
         ]);
@@ -2989,8 +3014,11 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         $oldSchoolSecret = getenv('COMMUNITY_SCHOOL_CREDENTIAL');
         $schoolSecret = bin2hex(random_bytes(32));
         $this->schoolAiSecret = bin2hex(random_bytes(32));
+        $this->schoolContentSecret = bin2hex(random_bytes(32));
         $schoolUrl = $this->schoolOwners->serve('school', [['caller' => 'community', 'sha256' => hash('sha256', $schoolSecret),
             'testing' => true, 'operations' => ['school.actor_context.resolve', 'school.structure.read', 'school.enrollment.verify', 'school.club_membership.read']],
+            ['caller' => 'content', 'sha256' => hash('sha256', $this->schoolContentSecret), 'testing' => true,
+                'operations' => ['school.actor_context.resolve', 'school.enrollment.verify', 'school.structure.read']],
             ['caller' => 'ai', 'sha256' => hash('sha256', $this->schoolAiSecret), 'testing' => true, 'operations' => ['school.actor_context.resolve', 'school.enrollment.verify', 'school.structure.read']]],
             ['SCHOOL_IDENTITY_URL' => $url, 'SCHOOL_IDENTITY_CREDENTIAL' => $this->identitySchoolSecret]);
         putenv('COMMUNITY_SCHOOL_URL='.$schoolUrl);
@@ -3009,6 +3037,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         $this->prescreenScenario('published');
         file_put_contents($this->prescreenScenario.'.effects', '');
         $this->moderationCredential = bin2hex(random_bytes(32));
+        $this->moderationContentSecret = bin2hex(random_bytes(32));
         $oldModerationUrl = getenv('COMMUNITY_MODERATION_URL');
         $oldModerationCredential = getenv('COMMUNITY_MODERATION_CREDENTIAL');
         $this->startModeration();
@@ -3322,11 +3351,11 @@ SQL);
     /** @return array<string,array{bool}> */
     public static function textExportProfiles(): array
     {
-        return ['plain-text' => [false], 'source-citation' => [true]];
+        return ['plain-text' => [false], 'source-citation' => [true], 'owner-publications' => [true, true]];
     }
 
     #[DataProvider('textExportProfiles')]
-    public function test_real_p10_text_journey_durable_consumer_ack_restart_retry_and_revoke(bool $citeInputSource): void
+    public function test_real_p10_text_journey_durable_consumer_ack_restart_retry_and_revoke(bool $citeInputSource, bool $ownerPublications = false): void
     {
         require_once dirname(__DIR__).'/Fixtures/transcript-text-fixture.php';
         require_once dirname(base_path(), 2).'/tools/testing/OwnerApplications.php';
@@ -3364,10 +3393,11 @@ SQL);
         config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true, 'messenger.chatom.text.enabled' => true]);
         $this->app->instance(TranscriptTextSettings::class, TranscriptTextFixture::settings($options));
         $provider = $this->app->register(TranscriptTextServiceProvider::class);
-        $this->classAdmissionHost('minor', transcript: true);
+        $class = $this->classAdmissionHost('minor', transcript: true);
         $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
         $this->aiHost();
-        $this->school(self::SCHOOL, function () use ($admin, $schema, $commerce, $account, $moneyBefore, $options, $provider, $citeInputSource): void {
+        $publications = $ownerPublications ? $this->ownerPublicationHost($class) : null;
+        $this->school(self::SCHOOL, function () use ($publications, $admin, $schema, $commerce, $account, $moneyBefore, $options, $provider, $citeInputSource): void {
             $this->principal(self::CHILD, self::SCHOOL);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
             $port = resolve(MessengerPort::class);
@@ -3378,6 +3408,12 @@ SQL);
             $previous = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-HISTORY',
                 clientMessageId: $citeInputSource ? 'p10-history-cited' : 'p10-history');
             resolve(BindTranscript::class)->execute($channel);
+
+            if ($publications !== null) {
+                $options += ['content_url' => config('messenger.content.url'), 'content_secret' => config('messenger.content.credential'),
+                    'owner_references' => [$channel->ref => $publications['references']]];
+                $this->app->instance(TranscriptTextSettings::class, TranscriptTextFixture::settings($options));
+            }
             $provider->enable($channel);
             $source = $port->send($channel, self::CHILD, 'SYNTHETIC-P10-INPUT',
                 clientMessageId: $citeInputSource ? 'p10-input-cited' : 'p10-input');
@@ -3450,6 +3486,7 @@ SQL);
             self::assertSame([1, 1, 1, 1], [$count('inbox'), $count('turns'), $count('runs'), $count('outbox')]);
             self::assertFileDoesNotExist($options['model_log']);
             $responseCrash = null;
+
             if ($citeInputSource) {
                 $responseCrash = $worker('response-crash');
                 self::assertSame(85, $responseCrash->getExitCode(), $responseCrash->getErrorOutput().json_encode($workerTimings, JSON_THROW_ON_ERROR));
@@ -3459,6 +3496,7 @@ SQL);
             }
             $response = $worker('response');
             self::assertSame(0, $response->getExitCode(), $response->getErrorOutput().$response->getOutput().json_encode($workerTimings, JSON_THROW_ON_ERROR));
+
             if ($citeInputSource) {
                 self::assertSame($committedResponse, $admin->query('SELECT payload_ref_id,payload_hash FROM "'.$schema.'".responses')->fetch(PDO::FETCH_ASSOC));
             }
@@ -3489,7 +3527,8 @@ SQL);
             // This document came through the saved encrypted native export, not a typed-node fixture write.
             $content = Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->sole()->content;
             $citations = array_values(array_filter($content['content'] ?? [], static fn (array $node): bool => ($node['attrs']['ext'] ?? null) === 'agentools.ai-citation'));
-            self::assertCount($citeInputSource ? 1 : 0, $citations);
+            self::assertCount(($citeInputSource ? 1 : 0) + ($publications !== null ? 1 : 0), $citations);
+
             if ($citeInputSource) {
                 self::assertSame($nativeInput->source->toArray(), SourceReference::fromArray($citations[0]['attrs']['data']['source'])->toArray());
                 self::assertSame(3, $citations[0]['attrs']['version']);
@@ -3507,9 +3546,28 @@ SQL);
             $replyId = (string) Message::query()->where('sender_type', 'agentools')->where('channel_id', $channel->ref)->sole()->getKey();
             $citationInstances = [['messageId' => $replyId, 'instanceId' => 'input-source',
                 'space' => 'default', 'actorType' => 'account']];
+
             if ($citeInputSource) {
                 self::assertSame(['source' => $nativeInput->source->toArray(), 'source_revision' => $nativeInput->revision],
                     resolve(TranscriptProjector::class)->projectForViewer(self::CHILD, $citationInstances)[$replyId]['input-source']);
+            }
+
+            if ($publications !== null) {
+                $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+                $this->principal(self::CHILD, self::SCHOOL);
+                $instances = array_map(static fn (int $i): array => ['messageId' => $replyId, 'instanceId' => 'owner-reference-'.$i,
+                    'space' => 'default', 'actorType' => 'account'], [0, 1]);
+                $visible = resolve(TranscriptProjector::class)->projectForViewer(self::CHILD, $instances)[$replyId];
+                foreach ($publications['references'] as $i => $ref) {
+                    self::assertSame($ref['source'], $visible['owner-reference-'.$i]['source']);
+                }
+                self::assertSame($publications['references'][0]['revision'], $visible['owner-reference-0']['source_revision']);
+                foreach (['SYNTHETIC-CONTENT-STUDENT-SAFE', 'SYNTHETIC-CONTENT-TEACHER-PRIVATE', 'SYNTHETIC-PRIVATE-ARTIFACT-BODY'] as $private) {
+                    self::assertStringNotContainsString($private, json_encode($content, JSON_THROW_ON_ERROR));
+                }
+                ($publications['edit'])();
+                self::assertSame(['redacted' => true], resolve(TranscriptProjector::class)->projectForViewer(self::CHILD, $instances)[$replyId]['owner-reference-0']);
+                self::assertSame($content, Message::query()->whereKey($replyId)->sole()->content);
             }
             $money = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/ai-reservation.php', ['action' => 'read', 'account' => $account['account']]);
             self::assertSame([$moneyBefore['reservations'] + 1, $moneyBefore['captures'] + 1], [$money['reservations'], $money['captures']]);
@@ -3550,6 +3608,7 @@ SQL);
             self::assertSame(0, $sourceAck->getExitCode(), $sourceAck->getErrorOutput().$sourceAck->getOutput());
             self::assertSame('succeeded', DB::table($deliveries)->where('delivery_id', $sourceRow->delivery_id)->value('status'));
             self::assertSame(2, $count('source_invalidation_receipts'));
+
             if ($citeInputSource) {
                 // The actual producer's saved node loses its display grant after actual source deletion.
                 self::assertSame(['redacted' => true],
@@ -3584,6 +3643,165 @@ SQL);
             foreach ($workerTimings as $timing) {
                 self::assertFalse($timing['credential_expired_at_exit'], json_encode($timing, JSON_THROW_ON_ERROR));
             }
+        });
+    }
+
+    /** Actual owner apps, current human grants and accepted publication custody; all material is synthetic. */
+    private function ownerPublicationHost(array $class): array
+    {
+        $year = $this->schoolOwner('class_year_current', extra: $class + ['current' => true]);
+        $platform = new OwnerApplications;
+        $commerce = new OwnerApplications;
+        $ai = new OwnerApplications;
+        $content = new OwnerApplications;
+        $platformContentSecret = bin2hex(random_bytes(32));
+        $platformAiSecret = bin2hex(random_bytes(32));
+        $commerceSecret = bin2hex(random_bytes(32));
+        $platformUrl = $platform->serve('platform', [
+            ['caller' => 'content', 'sha256' => hash('sha256', $platformContentSecret), 'testing' => true,
+                'operations' => ['platform.scope_level_registry.active_levels_for']],
+            ['caller' => 'ai', 'sha256' => hash('sha256', $platformAiSecret), 'testing' => true,
+                'operations' => ['platform.erasure_review_source.requests']],
+        ]);
+        $platform->run('platform', 'modules/platform/Platform/tests/Fixtures/policy-snapshot.php', ['action' => 'seed']);
+        $commerceUrl = $commerce->serve('commerce', [['caller' => 'ai', 'sha256' => hash('sha256', $commerceSecret),
+            'testing' => true, 'operations' => ['commerce.entitlements.check']]]);
+        $entitlement = $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/transcript-artifact-entitlement.php',
+            ['school' => self::SCHOOL, 'enabled' => true]);
+        $aiEnvironment = $this->aiEnvironment + ['AI_PLATFORM_URL' => $platformUrl, 'AI_PLATFORM_CREDENTIAL' => $platformAiSecret,
+            'AI_COMMERCE_URL' => $commerceUrl, 'AI_COMMERCE_CREDENTIAL' => $commerceSecret];
+        $aiSecret = bin2hex(random_bytes(32));
+        $aiUrl = $ai->serve('ai', [['caller' => 'community', 'sha256' => hash('sha256', $aiSecret),
+            'testing' => true, 'operations' => ['ai.chat_transcript.authority', 'ai.artifacts.visibility']]], $aiEnvironment);
+        config(['messenger.ai.url' => $aiUrl, 'messenger.ai.credential' => $aiSecret]);
+        $contentEnvironment = [
+            'CONTENT_CHAT_TRANSCRIPT_ENABLED' => 'true',
+            'CONTENT_IDENTITY_URL' => getenv('COMMUNITY_IDENTITY_URL'), 'CONTENT_IDENTITY_CREDENTIAL' => $this->identityContentSecret,
+            'CONTENT_SCHOOL_URL' => getenv('COMMUNITY_SCHOOL_URL'), 'CONTENT_SCHOOL_CREDENTIAL' => $this->schoolContentSecret,
+            'CONTENT_PLATFORM_URL' => $platformUrl, 'CONTENT_PLATFORM_CREDENTIAL' => $platformContentSecret,
+            'CONTENT_MODERATION_URL' => getenv('COMMUNITY_MODERATION_URL'), 'CONTENT_MODERATION_CREDENTIAL' => $this->moderationContentSecret,
+            'EDUFY_CHATOM_PRESCREEN_SCENARIO' => $this->prescreenScenario,
+        ];
+        $contentSecret = bin2hex(random_bytes(32));
+        $contentUrl = $content->serve('content', [['caller' => 'community', 'sha256' => hash('sha256', $contentSecret),
+            'testing' => true, 'operations' => ['content.visibility.check']]], $contentEnvironment);
+        config(['messenger.content.url' => $contentUrl, 'messenger.content.credential' => $contentSecret]);
+        $entry = $content->run('content', 'modules/content/ContentStudio/tests/Fixtures/transcript-content.php',
+            ['action' => 'create', 'school' => self::SCHOOL, 'actor' => self::OWNER], $contentEnvironment);
+        self::assertSame('content_runtime', $entry['login']);
+        self::assertFalse($entry['foreign_identity_loaded']);
+        $moderation = $this->moderationOwners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+            ['action' => 'inspect', 'actor' => self::OWNER, 'school' => self::SCHOOL, 'verdict' => $entry['prescreen']]);
+
+        if (($moderation['verdict']['verdict'] ?? null) === 'held') {
+            // If the actual prescreen holds this class, complete its real queue; never invent accepted basis rows.
+            $this->moderationOwners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+                ['action' => 'resolve', 'actor' => self::OWNER, 'school' => self::SCHOOL, 'verdict' => $entry['prescreen']]);
+        }
+        $entry = $content->run('content', 'modules/content/ContentStudio/tests/Fixtures/transcript-content.php',
+            ['action' => 'publish', 'school' => self::SCHOOL, 'actor' => self::OWNER, 'id' => $entry['id']], $contentEnvironment);
+        self::assertSame('published', $entry['state']);
+        self::assertNotNull($entry['verdict']);
+        $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
+        $artifact = $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+            ['action' => 'create', 'school' => self::SCHOOL, 'student' => self::CHILD], $aiEnvironment);
+        self::assertSame('ai_runtime', $artifact['login']);
+        $this->beforeApplicationDestroyed(function () use ($ai, $artifact, $aiEnvironment, $content, $entry, $contentEnvironment,
+            $platform, $commerce, $entitlement, $class, $year): void {
+            try {
+                $ai->run('ai', 'modules/ai/AiCore/tests/Fixtures/transcript-artifact.php',
+                    ['action' => 'cleanup', 'school' => self::SCHOOL, 'student' => self::CHILD, 'id' => $artifact['id']], $aiEnvironment);
+                $content->run('content', 'modules/content/ContentStudio/tests/Fixtures/transcript-content.php',
+                    ['action' => 'cleanup', 'school' => self::SCHOOL, 'actor' => self::OWNER, 'id' => $entry['id']], $contentEnvironment);
+                $commerce->run('commerce', 'modules/commerce/Billing/tests/Fixtures/transcript-artifact-entitlement.php',
+                    ['action' => 'cleanup', 'school' => self::SCHOOL] + $entitlement);
+            } finally {
+                $this->schoolOwner('class_year_current', extra: $class + ['current' => $year['previous']]);
+                $content->stop();
+                $ai->stop();
+                $commerce->stop();
+                $platform->stop();
+            }
+        });
+        $section = new ContentSectionReference($entry['id'], self::CHILD, $class['class_id'], 0);
+
+        return ['references' => [
+            ['source' => ['owner' => 'knowledge', 'id' => $section->id()], 'revision' => $entry['revision']],
+            ['source' => ['owner' => 'artifacts', 'id' => $artifact['id']], 'revision' => null],
+        ], 'entry' => $entry, 'section' => $section,
+            'diagnose' => static fn (string $actor, string $credential): array => $content->run('content',
+                'modules/content/ContentStudio/tests/Fixtures/transcript-content.php', ['action' => 'diagnose',
+                    'school' => self::SCHOOL, 'actor' => $actor, 'learner' => self::CHILD, 'class' => $class['class_id'], 'id' => $entry['id']],
+                $contentEnvironment + ['TEST_CONTENT_ACTOR_CREDENTIAL' => $credential]),
+            'edit' => static fn (): array => $content->run('content', 'modules/content/ContentStudio/tests/Fixtures/transcript-content.php',
+                ['action' => 'archive', 'school' => self::SCHOOL, 'actor' => self::OWNER, 'id' => $entry['id']], $contentEnvironment)];
+    }
+
+    public function test_content_sections_require_current_human_policy_and_explicit_student_safe_classification(): void
+    {
+        $this->app->register(TranscriptServiceProvider::class);
+        $class = $this->classAdmissionHost('minor', transcript: true);
+        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+        $this->aiHost();
+        $published = $this->ownerPublicationHost($class);
+        $this->app->register(MessengerTranscriptServiceProvider::class);
+        $this->school(self::SCHOOL, function () use ($published, $class): void {
+            $read = resolve(ContentReferenceVisibility::class);
+            $safe = $published['section']->id();
+            $private = (new ContentSectionReference($published['entry']['id'], self::CHILD, $class['class_id'], 1))->id();
+            $unknown = (new ContentSectionReference($published['entry']['id'], self::CHILD, $class['class_id'], 2))->id();
+            foreach ([self::CHILD, self::OWNER, self::PARENT] as $actor) {
+                $this->credentials[$actor] = $this->identity('issue', $actor);
+                $this->principal($actor, self::SCHOOL);
+                $rows = $read->read($actor, [$safe, $private, $unknown], 'transcript.export');
+
+                if (! $rows[$safe]['visible']) {
+                    $client = new WireClient(new ContractCatalog(dirname(base_path(), 2).'/contracts'),
+                        new OwnerEndpoint('community', 'content', config('messenger.content.url'), config('messenger.content.credential'), true));
+                    $reply = $client->call('content.visibility.check', ['object_type' => 'kb_entry', 'object_id' => $published['entry']['id'],
+                        'account_id' => $actor, 'learner_id' => self::CHILD, 'class_id' => $class['class_id'], 'section_index' => 0,
+                        'requested_revision' => null, 'purpose' => 'transcript.export'], new CallContext(
+                            CallContext::uuid(), CallContext::uuid(),
+                            ['type' => 'school', 'owner' => 'content', 'id' => self::SCHOOL, 'purpose' => 'visibility.check'],
+                            actorCredential: $this->credentials[$actor]['actor_credential']));
+                    self::fail(json_encode(['wire_error' => $reply->error, 'wire_result' => $reply->data,
+                        'local' => ($published['diagnose'])($actor, $this->credentials[$actor]['actor_credential'])], JSON_THROW_ON_ERROR));
+                }
+                self::assertSame('SYNTHETIC-CONTENT-STUDENT-SAFE', $rows[$safe]['passage']);
+                self::assertFalse($rows[$private]['visible']);
+                self::assertFalse($rows[$unknown]['visible']);
+                self::assertNull($read->read($actor, [$safe])[$safe]['passage']);
+            }
+            $this->principal(self::OWNER, self::SCHOOL);
+            $this->schoolOwner('revoke_teaching', extra: $class);
+            self::assertFalse($read->read(self::OWNER, [$safe])[$safe]['visible']);
+            $this->schoolOwner('restore_teaching', extra: $class);
+            self::assertTrue($read->read(self::OWNER, [$safe])[$safe]['visible']);
+            $this->principal(self::PARENT, self::SCHOOL);
+            $this->identity('revoke_parent_link', self::PARENT, ['link_id' => $class['link_id']]);
+            self::assertFalse($read->read(self::PARENT, [$safe])[$safe]['visible']);
+            $this->identity('prepare_family', self::PARENT, ['student' => self::CHILD, 'other_student' => self::OTHER_CHILD]);
+            self::assertTrue($read->read(self::PARENT, [$safe])[$safe]['visible']);
+            $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+            $this->principal(self::CHILD, self::SCHOOL);
+            self::assertFalse($read->read(self::OWNER, [$safe])[$safe]['visible']);
+            $this->schoolOwner('class_year_current', extra: $class + ['current' => false]);
+            self::assertFalse($read->read(self::CHILD, [$safe])[$safe]['visible']);
+            $this->schoolOwner('class_year_current', extra: $class + ['current' => true]);
+            $this->identity('class_student_age', self::CHILD, ['band' => 'adult']);
+            $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+            $this->principal(self::CHILD, self::SCHOOL);
+            self::assertFalse($read->read(self::CHILD, [$safe])[$safe]['visible']);
+            $this->identity('class_student_age', self::CHILD, ['band' => 'minor']);
+            $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+            $this->principal(self::CHILD, self::SCHOOL);
+            $this->schoolOwner('revoke_class_enrollment', self::CHILD, extra: ['class_id' => $class['class_id']]);
+            self::assertFalse($read->read(self::CHILD, [$safe])[$safe]['visible']);
+            $this->schoolOwner('restore_class_enrollment', self::CHILD, extra: ['class_id' => $class['class_id']]);
+            self::assertTrue($read->read(self::CHILD, [$safe])[$safe]['visible']);
+            ($published['edit'])();
+            self::assertFalse($read->read(self::CHILD, [$safe])[$safe]['visible']);
+            self::assertFalse(resolve(ContentReferenceVisibility::class)->read(self::CHILD, [$safe])[$safe]['visible']);
         });
     }
 

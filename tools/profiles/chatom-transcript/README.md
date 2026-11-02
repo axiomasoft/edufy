@@ -1,5 +1,63 @@
 # Isolated Chatom transcript candidate
 
+Owning policy continuation, 2026-11-02: the approved Content policy exposes only
+explicit `student_safe` string sections of accepted, currently applicable published
+KB entries. `content.visibility.check` authenticates the community credential and
+checks current learner/class/school/age/geo facts; parents require current
+guardianship and teachers a current class assignment. Teacher-only and unclassified
+sections deny for every viewer. Publication basis, withdrawal and material revision
+remain owning Content decisions. `CONTENT_CHAT_TRANSCRIPT_ENABLED` defaults to
+false; its Identity/School/Platform/Moderation endpoints and service credentials
+must be explicitly configured. The legacy visibility request shape remains
+readable and does not acquire a Files or human transcript grant.
+
+The trusted `TranscriptTextSettings::ownerReferences` binding uses the existing
+AgenTools publisher. `TranscriptOwnerReferenceProducer` selects actual published
+section/artifact refs for an exact private native channel and verifies current
+owners before export. Its immutable selection pin joins the profile version.
+The destination checks grants for that channel's sole human outside the SQL
+transaction, then attests only the exact immutable response/reference operation.
+Pinned Content refs are rechecked against the current owner revision at display.
+No owner passage or artifact body enters the stored transcript through this binding.
+Artifact generation and business Action definitions remain separate contracts.
+
+New technical P10 copies use exactly 86400 seconds, pinned by
+`+technical-retention.v1`. Retrying existing registrations preserves their original
+expiry. Native holds, unresolved work, purge reservations, staged-write handling
+and content-free tombstones retain their existing protections.
+
+Post-revoke cleanup has a separate opt-in binding. Platform's operator API
+`TranscriptCleanupGrants::issue` and console command
+`transcript-cleanup:grant <school> <manifest> <new-credential-file>` issue a maximum
+five-minute exact execution credential only when
+`PLATFORM_TRANSCRIPT_CLEANUP_ENABLED=true`. The new file is private and stdout
+contains only grant metadata. The job binds tenant/session/source/watermark,
+dependency, operation/hash, configured store and a nonempty complete inventory of
+at most 1000 registered payloads and their copy hashes. Supported dependencies are
+source closure, context and temporary payloads. No HTTP operation issues grants.
+`platform.transcript_cleanup.authorize` requires both the separately configured
+community service bearer and the current exact execution token; actor credentials
+cannot replace it. Revocation and expiry deny even completed-operation retries
+until a fresh owner grant is supplied.
+
+Trusted deployment code supplies `TranscriptCleanupJobs` with a resolver that
+obtains those credentials outside the queue envelope and constructs
+`TranscriptCleanupAuthority` with the current owning grant reader. Enable
+`messenger.chatom.cleanup.enabled` and register `TranscriptCleanupServiceProvider`
+before Chatom definitions resolve. It consumes the existing native relay and
+`SourceInvalidator`; it installs no scheduler or second lifecycle journal. Current
+native closure metadata authorizes only the exact source fence. Physical cleanup
+uses native bounded scan/purge/cleanup and its exact durable receipt. The copy set
+is checked again after native purge reservation, before filesystem deletion.
+The cleanup store cannot read/decrypt or resolve keys. Holds, unexpired copies,
+unresolved work, unavailable producers and empty coverage never yield cleanup ACK.
+Key/backup deletion and external stores require their own resource authority.
+
+The new cleanup fixture uses naturally expiring legacy carrier data, real native
+encrypted files/materializations and a named unknown-work row. It does not alter
+the current P10 journey's 24-hour expiry or manufacture a business Action. The
+marked disposable runner database owns final removal of retained audit identities.
+
 Current execution policy (2026-11-01): this profile serves the requested integration
 result. Historical per-slice reports below are checkpoints, not a queue requiring
 the owner to launch another session. Follow the current Chatom integration plan
