@@ -72,8 +72,8 @@ Commerce agent entitlement and current privacy facts. Ambiguous cross-type IDs
 deny; no caller audience, source ID or staff title is a grant. The AiCore owner re-reads its objects after external IO. Principal expiry,
 consent/entitlement revoke, audience changes, suppression, erasure review, owner
 outage and unsupported artifact types deny disclosure. The owner returns only
-reference visibility, with no artifact body or URL. Parent/teacher audiences,
-recommendations and assistant-principal grants remain unsupported.
+reference visibility, with no artifact body or URL. Other artifact types and
+assistant-principal grants remain unsupported.
 
 `platform.erasure_review_source.requests` is now a fresh bounded owner query,
 consumed by the existing AiCore privacy boundary. Explicit `AI_PLATFORM_URL` and
@@ -96,11 +96,37 @@ This is reference-egress proof over synthetic persisted owning datasets, not a
 trusted typed producer, model-generated artifact or Actions proof. Fixture teardown
 removes artifact payloads and restores billing/class state; immutable task/consent
 audit identities remain only until the isolated runner drops its marked database.
-P10 remains the checked closed-text route. D4–D7 and full H/A/L/V/I5.3 must be
+Model output remains checked closed text. D4–D7 and full H/A/L/V/I5.3 must be
 assessed against the integration plan, not inferred from this added coverage.
 The isolated runner installs community, moderation, Files, AiCore, Commerce and
 Platform dependencies with Composer mirrors. It continues to use `tools/bin/test`
 and invocation-owned PostgreSQL/storage; ordinary locks/vendors are not changed.
+
+## Trusted input citation export
+
+The explicit `TranscriptTextSettings::citeInputSource` option defaults to false.
+Enabling it pins `+input-source-citation.v1` in the native profile and binds the
+existing `TextResponsePublisher` to `NativeHistory::citation`. The producer reads
+the actual admitted input through current Chatom viewer authority and checks its
+exact tenant, channel, space, assistant and revision. It emits one v3
+`agentools.ai-citation` before the DeliveryIntent hash and encrypted export are
+stored. Model/client JSON and proposals cannot produce trusted nodes.
+
+The citation stores `source_revision`. Send and viewer projection require both
+current source visibility and that exact owning revision; the authorized overlay
+also returns the revision. Edit, hide or deletion redacts the citation. Legacy
+v1/v2 references remain readable with their original unpinned semantics; migration
+does not invent a historical revision.
+
+The real P10 journey runs the ordinary and explicit citation profiles separately.
+The citation case exits 85 after the response/export/intent/checkpoint SQL commit,
+then recovers in a fresh process with a fresh owner-issued credential. The saved
+payload reference/hash, one model invocation and one Commerce capture remain
+unchanged through recovery and strict send retry. Intake/send/source ACK crash
+proofs, retained-history deletion and consent revocation remain in both cases.
+The provider transport and upstream prescreen are named synthetic boundaries;
+the citation producer/export and native send are actual owning code. This does
+not qualify a model-generated business artifact, Content human grant or Action.
 
 ## Explicit P10 text host
 
