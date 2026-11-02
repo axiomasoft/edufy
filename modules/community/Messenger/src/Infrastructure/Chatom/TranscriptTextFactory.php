@@ -103,22 +103,25 @@ final readonly class TranscriptTextFactory
         $sourceAccess = new TranscriptPayloadSources($db, $history, $channel, resolve(SourceAccess::class), resolve(MessageSnapshotReader::class));
         $source = static function (ExecutionContext $c, Ref $ref, string $operation) use ($sourceAccess, $channel, $closing): void {
             if ($operation === 'close' && $closing instanceof SourceInvalidation && $closing->source->channel === $channel->ref
-                && $closing->origin->value === 'default' && $closing->space->value === 'default'
-                && new SchoolTranscriptTenantMapping(resolve(TenantContext::class))->matches($closing->tenant, $c)
-                && $ref->value === 'chatom:source:'.BridgeKeys::hash(['space' => $closing->space->value,
-                    'source' => $closing->source->toArray()])) {
-                // A deleted/hidden source cannot pass a viewer read. Its actual native no-reopen tombstone
-                // and the current private-channel owner authorize closure only, never disclosure or publish.
-                $state = resolve(SourceLifecycle::class);
-                $native = $state->rows($closing->origin)->where('source_key',
-                    $state->sourceKey($closing->tenant, $closing->space, $closing->source))->first();
+                && $closing->origin->value === 'default' && $closing->space->value === 'default') {
+                $mapping = new SchoolTranscriptTenantMapping(resolve(TenantContext::class));
 
-                if ($native !== null && $native->closed === true && is_int($native->watermark)
-                    && $native->watermark >= $closing->watermark) {
-                    return;
+                if ($mapping->matches($closing->tenant, $c)
+                    && $ref->value === 'chatom:source:'.BridgeKeys::hash(['space' => $closing->space->value,
+                        'source' => $closing->source->toArray()])) {
+                    // A deleted/hidden source cannot pass a viewer read. Its actual native no-reopen tombstone
+                    // and the current private-channel owner authorize closure only, never disclosure or publish.
+                    $state = resolve(SourceLifecycle::class);
+                    $native = $state->rows($closing->origin)->where('source_key',
+                        $state->sourceKey($closing->tenant, $closing->space, $closing->source))->first();
+
+                    if ($native !== null && $native->closed === true && is_int($native->watermark)
+                        && $native->watermark >= $closing->watermark) {
+                        return;
+                    }
+
+                    throw new ContractViolation(ErrorCode::StaleContext);
                 }
-
-                throw new ContractViolation(ErrorCode::StaleContext);
             }
 
             $sourceAccess->source($c, $ref);
@@ -213,8 +216,9 @@ final readonly class TranscriptTextFactory
     {
         $channel = new MessengerChannelRef($input->source->channelId());
         $runtime = $this->channel($channel);
+        $mapping = new SchoolTranscriptTenantMapping($this->tenant);
 
-        if (! new SchoolTranscriptTenantMapping($this->tenant)->matches($input->tenant, ($runtime->context)('chatom.intake'))
+        if (! $mapping->matches($input->tenant, ($runtime->context)('chatom.intake'))
             || $input->origin->value !== 'default' || $input->space->value !== 'default') {
             throw new ContractViolation(ErrorCode::AccessDenied);
         }

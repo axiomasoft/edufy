@@ -16,9 +16,14 @@ use Messenger\Application\Moderation\ReviewHistory;
 use Messenger\Application\Policies\AgeGate;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
 use Messenger\Application\Policies\StoreSchoolMessagePolicy;
+use Messenger\Application\Ports\Holding\HeldMessagePublisher;
+use Messenger\Application\Ports\Transcript\AuthenticatedChannelAccess;
+use Messenger\Application\Ports\Transcript\ChannelAuthorization;
 use Messenger\Contracts\MessengerPort;
+use Messenger\Infrastructure\Chatom\ChatomHostAccess;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
 use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
+use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 use Messenger\Infrastructure\Drivers\FakeMessengerDriver;
 use Messenger\Infrastructure\Drivers\MessengerDriverManager;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
@@ -32,6 +37,9 @@ final class MessengerServiceBindings
     {
         $app->singleton(FakeMessengerDriver::class, FakeMessengerDriver::class);
         $app->singleton(ChatomMessengerDriver::class, ChatomMessengerDriver::class);
+        $app->alias(ChatomMessengerDriver::class, HeldMessagePublisher::class);
+        $app->alias(ChatomHostAccess::class, AuthenticatedChannelAccess::class);
+        $app->alias(TranscriptChannelAccess::class, ChannelAuthorization::class);
         $app->singleton(ActorProvider::class, PrincipalActorProvider::class);
         $app->scoped(MessengerPort::class, MessengerDriverManager::class);
         $app->scoped(ConnectionPolicyResolver::class, ConnectionPolicyResolver::class);

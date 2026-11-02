@@ -29,13 +29,14 @@ use Messenger\Application\Ports\School\ClubMembershipReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassReader;
 use Messenger\Application\Ports\School\SchoolMembershipReader;
+use Messenger\Application\Ports\Transcript\AuthenticatedChannelAccess;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 
 /** Current host authority. No Identity ORM, inferred principal or worker-local grant cache. */
-final readonly class ChatomHostAccess
+final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
 {
     public function __construct(private TenantContext $tenant, private SchoolMembershipReader $memberships,
         private SchoolClassReader $classes, private ClassTeachingReader $teaching,

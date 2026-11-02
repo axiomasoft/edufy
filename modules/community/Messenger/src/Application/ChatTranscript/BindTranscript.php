@@ -7,16 +7,16 @@ namespace Messenger\Application\ChatTranscript;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Messenger\Application\Ports\Ai\TranscriptAuthority;
+use Messenger\Application\Ports\Transcript\AuthenticatedChannelAccess;
+use Messenger\Application\Ports\Transcript\ChannelAuthorization;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Domain\Models\ChannelMeta;
-use Messenger\Infrastructure\Chatom\ChatomHostAccess;
-use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 
 /** Explicit headless host opt-in. It creates no PLAN2 session, turn, inbox or delivery state. */
 final readonly class BindTranscript
 {
-    public function __construct(private ChatomHostAccess $access, private TranscriptAuthority $authority,
-        private TranscriptChannelAccess $channels) {}
+    public function __construct(private AuthenticatedChannelAccess $access, private TranscriptAuthority $authority,
+        private ChannelAuthorization $channels) {}
 
     /** @return array<string, mixed> */
     public function execute(MessengerChannelRef $channel): array

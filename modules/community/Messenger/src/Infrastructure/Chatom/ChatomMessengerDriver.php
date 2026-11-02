@@ -38,6 +38,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Messenger\Application\Ports\Files\FileReferenceVisibility;
+use Messenger\Application\Ports\Holding\HeldMessagePublisher;
 use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Application\Ports\Platform\ErasurePortResult;
 use Messenger\Contracts\ChannelKind;
@@ -55,7 +56,7 @@ use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
 use RuntimeException;
 
 /** Owning headless adapter; the ordinary application stays disabled until explicitly composed. */
-final class ChatomMessengerDriver implements MessengerPort
+final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
 {
     public function createChannel(ChannelKind $kind, ?string $schoolId, array $memberUserIds, ?string $title = null,
         ?string $classId = null, ?string $classSubjectId = null, ?string $clubId = null): MessengerChannelRef

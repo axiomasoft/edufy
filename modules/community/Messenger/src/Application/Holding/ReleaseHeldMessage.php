@@ -7,9 +7,9 @@ namespace Messenger\Application\Holding;
 use Edufy\Kernel\Support\ModelSnapshot;
 use InvalidArgumentException;
 use Messenger\Application\Gate\MessengerGate;
+use Messenger\Application\Ports\Holding\HeldMessagePublisher;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Domain\Models\HeldMessage;
-use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
 use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
 
@@ -21,7 +21,7 @@ final readonly class ReleaseHeldMessage
     public function execute(HeldMessage $held): HeldMessage
     {
         if (config('messenger.driver') === 'chatom') {
-            return app(ChatomMessengerDriver::class)->releaseHeld($held->id);
+            return app(HeldMessagePublisher::class)->releaseHeld($held->id);
         }
         // Preserve the existing test-driver composition; production fake effects remain forbidden by its driver.
         $message = OwnerAdmission::resolve($this->gate, MessengerGate::class)->send(

@@ -27,8 +27,10 @@ final readonly class TranscriptSourceInvalidator implements SourceInvalidator
         $runtime = $this->factory->channel(new MessengerChannelRef($invalidation->source->channel), $invalidation);
         $context = ($runtime->context)('chatom.delivery');
 
-        return new PostgresSourceInvalidator($runtime->deliveries,
+        $invalidator = new PostgresSourceInvalidator($runtime->deliveries,
             static fn (SourceInvalidation $input): ExecutionContext => $context,
-            new SchoolTranscriptTenantMapping($this->tenant))->invalidate($invalidation);
+            new SchoolTranscriptTenantMapping($this->tenant));
+
+        return $invalidator->invalidate($invalidation);
     }
 }

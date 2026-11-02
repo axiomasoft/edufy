@@ -19,11 +19,12 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Messenger\Application\Ports\Transcript\ChannelAuthorization;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Domain\Models\ChannelMeta;
 
 /** Channel facts only. AiCore owns consent/assistant authority; PLAN2 owns runtime/session state. */
-final readonly class TranscriptChannelAccess
+final readonly class TranscriptChannelAccess implements ChannelAuthorization
 {
     public function __construct(private TenantContext $tenant) {}
 
