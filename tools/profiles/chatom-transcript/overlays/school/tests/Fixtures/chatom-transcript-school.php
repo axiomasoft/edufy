@@ -86,6 +86,14 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['scho
     if ($action === 'class_active') {
         return ['changed' => SchoolClass::query()->whereKey($input['class_id'])->update(['is_active' => $input['active']])];
     }
+    if ($action === 'class_year_current') {
+        $class = SchoolClass::query()->findOrFail($input['class_id']);
+        $year = AcademicYear::query()->findOrFail($class->academic_year_id);
+        $previous = $year->is_current;
+        $year->update(['is_current' => $input['current']]);
+
+        return ['previous' => $previous];
+    }
     if ($action === 'revoke_class_enrollment') {
         // Use the owner's existing isolated fixture authority, retaining the
         // closed episode. This is a read-boundary stimulus, not lifecycle proof.

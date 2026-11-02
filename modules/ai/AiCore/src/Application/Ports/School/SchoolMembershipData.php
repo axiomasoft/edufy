@@ -10,8 +10,10 @@ final readonly class SchoolMembershipData
     /**
      * @param  list<string>  $positions
      * @param  list<string>  $homeroomClassIds
+     * @param  list<string>  $teachingClassIds
      */
-    public function __construct(public bool $student, public bool $parent, public array $positions, public array $homeroomClassIds) {}
+    public function __construct(public bool $student, public bool $parent, public array $positions, public array $homeroomClassIds,
+        public bool $staffVerified = false, public array $teachingClassIds = []) {}
 
     public function hasMembership(): bool
     {

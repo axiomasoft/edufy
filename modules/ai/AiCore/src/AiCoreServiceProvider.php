@@ -395,7 +395,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(dirname(__DIR__).'/config/chatom.php', 'aicore.chatom');
         $this->app->bind(ArtifactVisibility::class, fn (Application $app) => new ArtifactVisibility(
             $app->make(TenantContext::class), $app->make(SchoolMembershipReader::class), $app->make(ConsentService::class),
-            $app->make(EntitlementPort::class), $app->make(ErasureReviewSource::class), $this->identityClient($app)));
+            $app->make(EntitlementPort::class), $app->make(ErasureReviewSource::class), $this->identityClient($app), $this->schoolClient($app)));
         $this->app->bind(TranscriptAuthority::class, fn (Application $app) => new TranscriptAuthority(
             tenant: $app->make(TenantContext::class), memberships: $app->make(SchoolMembershipReader::class),
             consents: $app->make(ConsentService::class), identity: $this->identityClient($app), community: $this->transcriptCommunityClient(),

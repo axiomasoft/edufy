@@ -3,13 +3,13 @@
     "target": "modules/identity/Identity/tests/Fixtures/chatom-transcript-principal.php",
     "overlay": "overlays/identity/tests/Fixtures/chatom-transcript-principal.php",
     "base_sha256": null,
-    "candidate_sha256": "8ba5a8b4354a30340935fe76ca1d454bd151292b4879b7431b438138ef469aad"
+    "candidate_sha256": "22707444a4f6fe5f95ee09e5b73407bcebd596e70b38204ba787da2ac512c615"
   },
   {
     "target": "modules/school/Contingent/tests/Fixtures/chatom-transcript-school.php",
     "overlay": "overlays/school/tests/Fixtures/chatom-transcript-school.php",
     "base_sha256": null,
-    "candidate_sha256": "bbf14d5a139abdb6dde1f995821be8bcbcf5b81eed676f051da1dce63dd02ed7"
+    "candidate_sha256": "fd9f469acf5d9e288f53a046381333b1ce0ff3ed405a45e6f056a43c24958f29"
   },
   {
     "target": "modules/moderation/Moderation/tests/Fixtures/ChatomPrescreenProvider.php",

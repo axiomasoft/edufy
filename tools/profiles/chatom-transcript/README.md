@@ -61,10 +61,15 @@ The seven derived cleanup dependencies remain pending.
 
 The explicit text provider now installs the actual current-account owner visibility
 consumer and the native source-closure consumer. Neither is enabled by the ordinary
-application. `ai.artifacts.visibility` permits only a published, unsuppressed,
-student-audience lesson summary for the authenticated current student and school,
-with a completed matching task, current Commerce entitlement and current privacy
-facts. The AiCore owner re-reads its objects after external IO. Principal expiry,
+application. `ai.artifacts.visibility` checks actual published lesson summaries
+for student, parent or teacher audiences and published parent recommendations.
+Student summaries require the current subject account. Parent delivery requires
+current guardianship and that parent's positive current `ai_parent_summary`
+consent. Teacher delivery requires verified current staff and a shared teaching
+or homeroom class with current student enrollment, active class and current year
+(Security_Design §3). All cases require a completed matching task, current school
+Commerce agent entitlement and current privacy facts. Ambiguous cross-type IDs
+deny; no caller audience, source ID or staff title is a grant. The AiCore owner re-reads its objects after external IO. Principal expiry,
 consent/entitlement revoke, audience changes, suppression, erasure review, owner
 outage and unsupported artifact types deny disclosure. The owner returns only
 reference visibility, with no artifact body or URL. Parent/teacher audiences,
@@ -87,7 +92,10 @@ requires a current authenticated request and grants no post-revoke job authority
 
 The typed artifact test persists a synthetic published owner record through the
 real privacy-guarded writer, then exercises the actual Chatom viewer projector.
-This is reference-egress proof, not model-generated artifact or Actions proof.
+This is reference-egress proof over synthetic persisted owning datasets, not a
+trusted typed producer, model-generated artifact or Actions proof. Fixture teardown
+removes artifact payloads and restores billing/class state; immutable task/consent
+audit identities remain only until the isolated runner drops its marked database.
 P10 remains the checked closed-text route. D4–D7 and full H/A/L/V/I5.3 must be
 assessed against the integration plan, not inferred from this added coverage.
 The isolated runner installs community, moderation, Files, AiCore, Commerce and
