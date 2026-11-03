@@ -127,11 +127,13 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
+                "x-edufy-status": "active",
                 "x-edufy-timeout-class": "default"
             }
         }

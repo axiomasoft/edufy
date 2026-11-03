@@ -233,6 +233,9 @@ trait TranscriptCleanupProfile
             self::assertSame(0, $grant['cli_exit']);
             self::assertSame(0600, $grant['file_mode']);
             self::assertFalse($grant['token_in_stdout']);
+            self::assertTrue($grant['existing_destination_refused']);
+            self::assertTrue($grant['symlink_destination_refused']);
+            self::assertTrue($grant['staging_clean']);
             $crash = $worker($grant, 'context', true);
             self::assertSame(87, $crash->getExitCode(), $crash->getErrorOutput().$crash->getOutput());
             $completed = $admin->query('SELECT id,payload_hash,source_ref,watermark,erased_count FROM "'.$schema.'".derived_cleanup_receipts WHERE completed_at IS NOT NULL')->fetchAll(PDO::FETCH_ASSOC);

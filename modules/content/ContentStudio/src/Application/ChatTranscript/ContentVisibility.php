@@ -74,7 +74,8 @@ final readonly class ContentVisibility
                 return $this->observed;
             }
         };
-        $effective = new KbResolver($levels, $this->candidates)->resolve($entry->topic_id, $current['context']);
+        $visibilityResolver = new KbResolver($levels, $this->candidates);
+        $effective = $visibilityResolver->resolve($entry->topic_id, $current['context']);
 
         if (! in_array($entryId, array_map(static fn (KbResolvedEntry $row): string => $row->entryId, $effective->entries), true)) {
             return $denied;

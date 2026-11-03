@@ -88,6 +88,12 @@
       "count": 1,
       "from": "community",
       "kind": "http",
+      "to": "content"
+    },
+    {
+      "count": 1,
+      "from": "community",
+      "kind": "http",
       "to": "files"
     },
     {
@@ -109,7 +115,7 @@
       "to": "platform"
     },
     {
-      "count": 2,
+      "count": 3,
       "from": "community",
       "kind": "http",
       "to": "platform"
@@ -133,7 +139,7 @@
       "to": "commerce"
     },
     {
-      "count": 1,
+      "count": 4,
       "from": "content",
       "kind": "http",
       "to": "identity"
@@ -163,7 +169,7 @@
       "to": "platform"
     },
     {
-      "count": 1,
+      "count": 3,
       "from": "content",
       "kind": "http",
       "to": "school"
@@ -1305,6 +1311,12 @@
           "port": "Messenger\\Application\\Ports\\Ai\\TranscriptAuthority"
         },
         {
+          "method": "read",
+          "operation": "content.visibility.check",
+          "owner": "content",
+          "port": "Messenger\\Application\\Ports\\Content\\ContentReferenceVisibility"
+        },
+        {
           "method": "childrenAmong",
           "operation": "identity.guardianship.read",
           "owner": "identity",
@@ -1363,6 +1375,12 @@
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "current",
+          "operation": "platform.transcript_cleanup.authorize",
+          "owner": "platform",
+          "port": "Messenger\\Application\\Ports\\Platform\\TranscriptCleanupGrantReader"
         },
         {
           "method": "teaches",
@@ -1955,6 +1973,9 @@
             "ai.artifacts.visibility",
             "ai.chat_transcript.authority"
           ],
+          "content": [
+            "content.visibility.check"
+          ],
           "files": [
             "files.references.visibility"
           ],
@@ -1973,7 +1994,8 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.read",
-            "platform.settings.snapshot_v2"
+            "platform.settings.snapshot_v2",
+            "platform.transcript_cleanup.authorize"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2019,7 +2041,10 @@
             "commerce.reservations.reserve"
           ],
           "identity": [
-            "identity.anonymized_actors.first_or_create_by_email"
+            "identity.anonymized_actors.first_or_create_by_email",
+            "identity.guardianship.read",
+            "identity.principal.resolve",
+            "identity.principals.validate"
           ],
           "moderation": [
             "moderation.held_prescreen_queue.enqueue",
@@ -2031,6 +2056,8 @@
             "platform.settings.snapshot_v2"
           ],
           "school": [
+            "school.actor_context.resolve",
+            "school.enrollment.verify",
             "school.structure.read"
           ]
         }
@@ -2392,7 +2419,8 @@
           "platform.scope_level_registry.active_levels_for",
           "platform.settings.snapshot",
           "platform.settings.snapshot_v2",
-          "platform.tenants.read"
+          "platform.tenants.read",
+          "platform.transcript_cleanup.authorize"
         ]
       }
     },

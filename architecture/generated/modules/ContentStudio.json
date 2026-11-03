@@ -110,7 +110,9 @@
     }
   ],
   "events_produced": [],
-  "handlers": [],
+  "handlers": [
+    "content.visibility.check"
+  ],
   "module": "ContentStudio",
   "namespace": "ContentStudio\\",
   "owns_tables": [],

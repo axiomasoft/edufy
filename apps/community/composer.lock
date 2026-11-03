@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "54bc8e652e3db4564a92bbce4d0899d5",
+    "content-hash": "7c01982253755e66d744adcb016e1537",
     "packages": [
         {
             "name": "axiomasoft/chatom",
@@ -12,26 +12,27 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/chatom/packages/core",
-                "reference": "e5c39c339a5fd1fe838b0370613a4cd0d6a8747c"
+                "reference": "821abb569d3ce2953d5e4f5f772d815a5d9536d6"
             },
             "require": {
                 "ext-filter": "*",
                 "ext-mbstring": "*",
-                "illuminate/auth": "^12.0|^13.0",
-                "illuminate/bus": "^12.0|^13.0",
-                "illuminate/collections": "^12.0|^13.0",
-                "illuminate/console": "^12.0|^13.0",
-                "illuminate/container": "^12.0|^13.0",
-                "illuminate/contracts": "^12.0|^13.0",
-                "illuminate/database": "^12.0|^13.0",
-                "illuminate/filesystem": "^12.0|^13.0",
-                "illuminate/http": "^12.0|^13.0",
-                "illuminate/pagination": "^12.0|^13.0",
-                "illuminate/routing": "^12.0|^13.0",
-                "illuminate/support": "^12.0|^13.0",
-                "illuminate/validation": "^12.0|^13.0",
-                "laravel/framework": "^12.0|^13.0",
+                "illuminate/auth": "^13.0",
+                "illuminate/bus": "^13.0",
+                "illuminate/collections": "^13.0",
+                "illuminate/console": "^13.0",
+                "illuminate/container": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/filesystem": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/pagination": "^13.0",
+                "illuminate/routing": "^13.0",
+                "illuminate/support": "^13.0",
+                "illuminate/validation": "^13.0",
+                "laravel/framework": "^13.0",
                 "nesbot/carbon": "^3.0",
+                "opis/json-schema": "^2.3",
                 "php": "^8.4",
                 "ramsey/uuid": "^4.9",
                 "symfony/console": "^7.0|^8.0",
@@ -39,17 +40,18 @@
                 "symfony/http-kernel": "^7.0|^8.1"
             },
             "require-dev": {
-                "axiomasoft/chatom-testkit": "self.version",
-                "opis/json-schema": "2.3.0",
-                "orchestra/testbench": "^10.12|^11.3",
-                "orchestra/testbench-core": "^10.12|^11.3",
+                "axiomasoft/chatom-testkit": "^1.0",
+                "mockery/mockery": "^1.6",
+                "orchestra/testbench": "^11.3",
+                "orchestra/testbench-core": "^11.3",
                 "pestphp/pest": "^5.0",
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "symfony/process": "^7.0|^8.0"
             },
             "suggest": {
-                "axiomasoft/chatom-search": "Database message search. Without axiomasoft/chatom-search the search driver stays null.",
-                "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension."
+                "ext-pcntl": "Required by CLI durable-delivery workers for bounded handler timeouts; ordinary core consumers can run without it.",
+                "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
+                "illuminate/redis": "presence/broadcasting redis drivers"
             },
             "type": "library",
             "extra": {
@@ -63,6 +65,16 @@
                         "namespaces": [
                             "Chatom\\"
                         ],
+                        "paths": [
+                            "packages/core/src",
+                            "packages/core/resources",
+                            "packages/core/config",
+                            "packages/core/database",
+                            "packages/core/routes",
+                            "packages/core/stubs",
+                            "packages/core/docs",
+                            "packages/core/js"
+                        ],
                         "tables": [
                             "chatom_audit_records",
                             "chatom_channels",
@@ -72,8 +84,12 @@
                             "chatom_pins",
                             "chatom_reactions",
                             "chatom_receipts",
+                            "chatom_schema_registry",
                             "chatom_space_state",
-                            "chatom_outbox"
+                            "chatom_outbox",
+                            "chatom_outbox_deliveries",
+                            "chatom_agent_reply_slots",
+                            "chatom_agent_reply_changes"
                         ],
                         "config": [
                             "chatom"
@@ -83,7 +99,6 @@
                         ],
                         "commands": [
                             "chatom:install",
-                            "chatom:make-extension",
                             "chatom:make-space",
                             "chatom:nodes:upgrade",
                             "chatom:schema:sync",
@@ -92,10 +107,13 @@
                             "chatom:schema:repair",
                             "chatom:schema:uninstall",
                             "chatom:prune",
+                            "chatom:relay",
                             "chatom:doctor",
+                            "chatom:about",
                             "chatom:repair",
                             "chatom:restore-rehearse",
                             "chatom:optimize",
+                            "chatom:outbox",
                             "chatom:pipelines",
                             "chatom:clear"
                         ],
@@ -115,7 +133,10 @@
                             "chatom.reactions.*",
                             "chatom.nodes.*",
                             "chatom.pins.*",
-                            "chatom.reads.*"
+                            "chatom.reads.*",
+                            "chatom.presence.*",
+                            "chatom.typing.*",
+                            "chatom.channels.search"
                         ],
                         "event-types": [
                             "message.*",
@@ -127,8 +148,18 @@
                             "presence.*",
                             "typing.*"
                         ],
-                        "npm": [
+                        "npm-exports": [
                             "@axiomasoft/chatom"
+                        ],
+                        "plugin-ids": [
+                            "chatom.broadcasting",
+                            "chatom.presence",
+                            "chatom.search"
+                        ],
+                        "schema-components": [
+                            "core",
+                            "audit",
+                            "registry"
                         ]
                     }
                 }
@@ -667,7 +698,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "5e3f1b6a936129090594e37ead74ee30094efbb2"
+                "reference": "2cd1457155fbda44dcecb2113e8c0fd28580551f"
             },
             "require": {
                 "axiomasoft/chatom": "dev-main",
@@ -675,6 +706,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-ctype": "*",
                 "ext-filter": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
@@ -686,7 +718,7 @@
                 "pestphp/pest": "^5.0"
             },
             "suggest": {
-                "agentools/chatom": "Optional typed transcript refs via explicitly registered MessengerTranscriptServiceProvider; requires qualified owner composition."
+                "edufy/messenger-transcript": "Optional transcript integration; install its Composer package and explicitly register its providers in a qualified owner composition."
             },
             "type": "library",
             "extra": {
@@ -10101,6 +10133,7 @@
     "prefer-lowest": false,
     "platform": {
         "php": "~8.5.0",
+        "ext-ctype": "*",
         "ext-filter": "*"
     },
     "platform-dev": {},

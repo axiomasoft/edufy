@@ -4,19 +4,42 @@ declare(strict_types=1);
 
 namespace Messenger\Tests\Unit;
 
+use Chatom\Actors\Data\ActorRef;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Messenger\Application\Ports\Transcript\TranscriptMemberAccess;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
+use Messenger\Domain\Models\ChannelMeta;
+use Messenger\Infrastructure\Chatom\ChatomHostAccess;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
+use Messenger\Infrastructure\Chatom\MessengerChatomPlugin;
 use Messenger\Infrastructure\Drivers\FakeMessengerDriver;
 use Messenger\Infrastructure\Drivers\MessengerDriverManager;
 
 final class ProductionFakeDriverTest extends ServiceTestCase
 {
+    public function test_ordinary_installation_has_no_transcript_runtime_and_flags_grant_no_assistant_access(): void
+    {
+        self::assertFalse(class_exists('Messenger\\Infrastructure\\Chatom\\TranscriptTextFactory'));
+        self::assertFalse(class_exists('AgenTools\\Chatom\\TranscriptServiceProvider'));
+        self::assertFalse($this->app->bound(TranscriptMemberAccess::class));
+        config(['messenger.chatom.text.enabled' => true]);
+        $meta = new ChannelMeta;
+        $meta->forceFill(['school_id' => 'school', 'agentools_binding' => [
+            'subject_ref' => 'account', 'assistant_ref' => 'assistant',
+        ]]);
+        self::assertFalse(app(ChatomHostAccess::class)->transcriptMember($meta,
+            new MessengerChannelRef('channel'), ActorRef::of('account', 'account'),
+            ActorRef::of('agentools', 'assistant')));
+        $manifest = (new MessengerChatomPlugin)->manifest();
+        self::assertSame('edufy.messenger', $manifest->id);
+        self::assertNull($manifest->resourceRoot);
+    }
+
     public function test_production_selection_and_direct_effect_refuse_before_mutation(): void
     {
         $this->app['env'] = 'production';

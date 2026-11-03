@@ -24,7 +24,7 @@ final class MessengerChatomPlugin implements Plugin
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest('edufy.messenger');
+        return new PluginManifest(id: 'edufy.messenger');
     }
 
     public function register(PluginRegistrar $registrar): void

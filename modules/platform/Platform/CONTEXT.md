@@ -72,6 +72,7 @@ Owns `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox`,
 - `platform.settings.snapshot`
 - `platform.settings.snapshot_v2`
 - `platform.tenants.read`
+- `platform.transcript_cleanup.authorize`
 
 ## Published events
 

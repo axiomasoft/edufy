@@ -65,8 +65,43 @@ CUTOVER=contracts/_cutover/adr-007.json
 if [ "$selection" = all ]; then
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
-# ADR-007: 132 - 35 legacy + 4 transcript authority/visibility operations = 101.
-d=$(copy); expect "domain metadata accepted" 0 '"operations":101,.*"errors":0' "$d"
+# ADR-007: 132 - 35 legacy + 4 transcript authority/visibility + 1 cleanup operation = 102.
+d=$(copy); expect "domain metadata accepted" 0 '"operations":102,.*"errors":0' "$d"
+
+# Independent oracle: the existing owner service declarations, never the catalog under test.
+# Compare exact identities as well as cardinality, so an equal-size substitution cannot pass.
+inventory() {
+  php -r '
+    $expected=[]; $actual=[];
+    foreach (glob($argv[1]."/apps/*/service.json") as $file) {
+        $service=json_decode(file_get_contents($file),true,512,JSON_THROW_ON_ERROR);
+        array_push($expected,...$service["provides"]["http"]);
+    }
+    foreach (glob($argv[2]."/contracts/*/http/v1/operations.json") as $file) {
+        $catalog=json_decode(file_get_contents($file),true,512,JSON_THROW_ON_ERROR);
+        array_push($actual,...array_column($catalog["operations"],"id"));
+    }
+    sort($expected); sort($actual);
+    $added=array_values(array_diff($actual,$expected)); $removed=array_values(array_diff($expected,$actual));
+    echo json_encode(["added"=>$added,"removed"=>$removed],JSON_UNESCAPED_SLASHES).PHP_EOL;
+    exit(count($expected)===102 && count(array_unique($expected))===102 && $actual===$expected ? 0 : 1);
+  ' "$ROOT" "$1"
+}
+d=$(copy)
+if out=$(inventory "$d"); then
+  pass=$((pass+1)); echo "PASS exact operation inventory from owner declarations: $out"
+else
+  fail=$((fail+1)); echo "FAIL exact operation inventory from owner declarations: $out"
+fi
+d=$(copy)
+jq_edit "$d/contracts/platform/http/v1/operations.json" '$i=array_search("platform.transcript_cleanup.authorize",array_column($j["operations"],"id"),true); if($i===false)exit(1); $j["operations"][$i]["id"]="platform.transcript_cleanup.substituted";'
+if out=$(inventory "$d"); then
+  fail=$((fail+1)); echo "FAIL inventory accepted an equal-size substituted operation"
+elif [ "$out" = '{"added":["platform.transcript_cleanup.substituted"],"removed":["platform.transcript_cleanup.authorize"]}' ]; then
+  pass=$((pass+1)); echo "PASS inventory rejects equal-size substitution: $out"
+else
+  fail=$((fail+1)); echo "FAIL inventory substitution diagnostics: $out"
+fi
 
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); unset($j["operations"][$i]["implemented_in"]);'
 expect "missing implementation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
@@ -485,7 +520,7 @@ fi
 
 echo "contracts negatives: $pass pass, $fail fail"
 case "$selection" in
-  all) expected_cases=102 ;;
+  all) expected_cases=104 ;; # Original 102 + exact inventory positive + equal-size substitution negative.
   retirement) expected_cases=5 ;;
   cutover-events) expected_cases=11 ;;
   *) exit 64 ;;

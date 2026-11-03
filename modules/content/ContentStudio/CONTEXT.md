@@ -42,9 +42,7 @@ Owns `kb_*`, `cnt_*` and `vid_*` tables.
 
 ## Public queries
 
-—
-
-нет данных на 2026-10-28
+- `content.visibility.check`
 
 ## Published events
 

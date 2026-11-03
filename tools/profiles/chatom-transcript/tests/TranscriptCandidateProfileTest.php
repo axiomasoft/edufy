@@ -112,6 +112,7 @@ use Messenger\Application\Ports\School\ClubMembershipReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassReader;
 use Messenger\Application\Ports\School\SchoolMembershipReader;
+use Messenger\Application\Ports\Transcript\TranscriptMemberAccess;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerPort;
@@ -196,6 +197,10 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
 
     public function test_installed_tuple_and_actual_messengerport_report_the_open_host_gate(): void
     {
+        self::assertTrue(InstalledVersions::isInstalled('edufy/messenger-transcript'));
+        self::assertStringStartsWith(base_path('vendor/edufy/messenger-transcript/src/'),
+            (new ReflectionClass(TranscriptTextFactory::class))->getFileName());
+        self::assertFalse($this->app->bound(TranscriptMemberAccess::class));
         foreach ([DeliveryWriter::class, PostgresDeliveryOwner::class, DeliveryRepository::class] as $class) {
             self::assertStringStartsWith(base_path('vendor/'), (new ReflectionClass($class))->getFileName());
         }
@@ -426,7 +431,7 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
         self::assertInstanceOf(UnavailableOwners::class, app(OwnerVisibility::class));
         $this->app->register(MessengerTranscriptServiceProvider::class);
         self::assertInstanceOf(TranscriptOwnerVisibility::class, app(OwnerVisibility::class));
-        self::assertStringStartsWith(base_path('vendor/edufy/messenger/'), (new ReflectionClass(app(OwnerVisibility::class)))->getFileName());
+        self::assertStringStartsWith(base_path('vendor/edufy/messenger-transcript/'), (new ReflectionClass(app(OwnerVisibility::class)))->getFileName());
         $this->school(self::SCHOOL, function (): void {
             $port = app(MessengerPort::class);
             $channel = $port->createChannel(ChannelKind::Group, self::SCHOOL, [self::OWNER, self::PEER]);
@@ -3186,7 +3191,7 @@ SQL);
             $this->principal(self::CHILD, self::SCHOOL);
             $channel = app(MessengerPort::class)->createChannel(ChannelKind::Group, self::SCHOOL, [self::CHILD]);
             $host = app()->makeWith(TranscriptHostAuthorization::class, ['channel' => $channel]);
-            self::assertStringStartsWith(base_path('vendor/edufy/messenger/'), (new ReflectionClass($host))->getFileName());
+            self::assertStringStartsWith(base_path('vendor/edufy/messenger-transcript/'), (new ReflectionClass($host))->getFileName());
             $session = new SessionId(new TenantId('school-'.self::SCHOOL), 'edufy:chatom:channel:'.$channel->ref);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
             $this->transcriptHostDenied(fn () => $host->authorize($session, 'chatom.intake'));

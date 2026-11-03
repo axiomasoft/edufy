@@ -143,9 +143,12 @@ final readonly class TranscriptCleanup
             $check();
             foreach ($job['payloads'] as $expected) {
                 if ($expected['id'] === $payload->ref->value && $expected['hash'] === $payload->contentHash->value
-                    && $expected['classification'] === $payload->classification && $expected['purpose'] === $payload->purpose
-                    && new DateTimeImmutable($expected['retention_until'])->format('U.u') === new DateTimeImmutable($payload->retentionUntil->value)->format('U.u')) {
-                    return $context->identity->authorizationRef;
+                    && $expected['classification'] === $payload->classification && $expected['purpose'] === $payload->purpose) {
+                    $expectedRetention = new DateTimeImmutable($expected['retention_until']);
+                    $payloadRetention = new DateTimeImmutable($payload->retentionUntil->value);
+                    if ($expectedRetention->format('U.u') === $payloadRetention->format('U.u')) {
+                        return $context->identity->authorizationRef;
+                    }
                 }
             }
 
@@ -260,9 +263,10 @@ final readonly class TranscriptCleanup
                 $matches = array_column($job['payloads'], null, 'id');
                 $copyHash = $matches[$id]['copies_hash'] ?? ''; // Native tombstone proves deletion, never a new copy grant.
             }
+            $retainedUntil = new DateTimeImmutable(Connection::text($row, 'retention_until'));
             $result[$id] = ['id' => $id, 'hash' => 'sha-256:'.Connection::text($row, 'content_hash'),
                 'classification' => Connection::text($row, 'classification'), 'purpose' => Connection::text($row, 'purpose'),
-                'retention_until' => new DateTimeImmutable(Connection::text($row, 'retention_until'))->format('U.u'), 'copies_hash' => $copyHash];
+                'retention_until' => $retainedUntil->format('U.u'), 'copies_hash' => $copyHash];
         }
 
         return $result;
@@ -274,7 +278,8 @@ final readonly class TranscriptCleanup
     {
         $result = [];
         foreach ($job['payloads'] as $payload) {
-            $payload['retention_until'] = new DateTimeImmutable($payload['retention_until'])->format('U.u');
+            $retainedUntil = new DateTimeImmutable($payload['retention_until']);
+            $payload['retention_until'] = $retainedUntil->format('U.u');
             $result[$payload['id']] = $payload;
         }
         ksort($result, SORT_STRING);

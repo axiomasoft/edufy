@@ -13,6 +13,12 @@
       "port": "Messenger\\Application\\Ports\\Ai\\TranscriptAuthority"
     },
     {
+      "method": "read",
+      "operation": "content.visibility.check",
+      "owner": "content",
+      "port": "Messenger\\Application\\Ports\\Content\\ContentReferenceVisibility"
+    },
+    {
       "method": "childrenAmong",
       "operation": "identity.guardianship.read",
       "owner": "identity",
@@ -71,6 +77,12 @@
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
       "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "current",
+      "operation": "platform.transcript_cleanup.authorize",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\TranscriptCleanupGrantReader"
     },
     {
       "method": "teaches",

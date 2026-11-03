@@ -44,9 +44,9 @@
       "aliases": [
         "https://github.com/axioma-studio/chatom.git"
       ],
-      "commit": "8d6b2ac050955ed91696c92b2d364c3a53629eb3",
-      "commit_date": "2026-10-08T17:02:04+03:00",
-      "commit_note": "default-branch HEAD on 2026-10-09; private repository, CHATOM_TOKEN required",
+      "commit": "a55111c6eccabf3eeb180e8bfa058ce65a5b1918",
+      "commit_date": "2026-11-02T15:24:21+03:00",
+      "commit_note": "Package9 targeted immutable core pin for existing native host APIs; only packages/core is ordinary. No transcript package, version alias or runtime activation is promoted.",
       "token_env": "CHATOM_TOKEN",
       "consumers": [
         "community"

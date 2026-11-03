@@ -33,19 +33,35 @@ final class TranscriptCleanupGrantCommand extends Command
         if (! is_array($job)) {
             throw new RuntimeException('Job manifest must be an object.');
         }
-        $mask = umask(0077);
+        $directory = dirname($destination).'/.transcript-cleanup-'.bin2hex(random_bytes(12));
+        if (! mkdir($directory, 0700)) {
+            throw new RuntimeException('Private credential staging directory could not be created.');
+        }
+        $temporary = false;
+        $file = false;
 
         try {
-            $file = fopen($destination, 'x');
-        } finally {
-            umask($mask);
-        }
-
-        if ($file === false) {
-            throw new RuntimeException('Credential destination must not already exist.');
-        }
-
-        try {
+            // Unlike fopen + umask, tempnam creates mode 0600 even under an inherited default ACL.
+            $temporary = tempnam($directory, 'credential-');
+            if ($temporary === false || dirname($temporary) !== realpath($directory)) {
+                throw new RuntimeException('Private credential file could not be created.');
+            }
+            $created = lstat($temporary);
+            $file = fopen($temporary, 'r+');
+            $opened = $file === false ? false : fstat($file);
+            if ($created === false || $opened === false || ($opened['mode'] & 0177777) !== 0100600
+                || $created['dev'] !== $opened['dev'] || $created['ino'] !== $opened['ino']) {
+                throw new RuntimeException('Credential file must be the new private regular inode.');
+            }
+            // Publish exclusively before issuing authority; an existing file or symlink is never replaced.
+            if (! link($temporary, $destination)) {
+                throw new RuntimeException('Credential destination must not already exist.');
+            }
+            clearstatcache(true, $destination);
+            $published = lstat($destination);
+            if ($published === false || $published['dev'] !== $opened['dev'] || $published['ino'] !== $opened['ino']) {
+                throw new RuntimeException('Credential destination must refer to the private inode.');
+            }
             $grant = $tenant->runFor(new TenantKey('school', $school), fn (): array => $grants->issue($job));
             $bytes = json_encode($grant, JSON_THROW_ON_ERROR)."\n";
 
@@ -57,7 +73,13 @@ final class TranscriptCleanupGrantCommand extends Command
             unset($grant['token']);
             $this->line(json_encode($grant, JSON_THROW_ON_ERROR));
         } finally {
-            fclose($file);
+            if (is_resource($file)) {
+                fclose($file);
+            }
+            if (is_string($temporary) && is_file($temporary)) {
+                unlink($temporary);
+            }
+            rmdir($directory);
         }
 
         return self::SUCCESS;

@@ -8,6 +8,7 @@ use Edufy\Tools\Testing\OwnerApplications;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Platform\Application\Lifecycle\TranscriptCleanupGrants;
+use Platform\Domain\Models\TranscriptCleanupGrant;
 
 require dirname(__DIR__, 5).'/tools/testing/OwnerApplications.php';
 OwnerApplications::boot('platform');
@@ -24,17 +25,43 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['scho
         mkdir($directory, 0700);
         $manifest = $directory.'/job.json';
         $credential = $directory.'/credential.json';
+        $target = $directory.'/existing-target';
         file_put_contents($manifest, json_encode($input['job'], JSON_THROW_ON_ERROR));
 
         try {
+            $before = TranscriptCleanupGrant::query()->count();
+            $refusals = [];
+            foreach (['existing', 'symlink'] as $kind) {
+                $sentinel = 'unchanged-'.$kind;
+                file_put_contents($kind === 'existing' ? $credential : $target, $sentinel);
+                if ($kind === 'symlink') {
+                    symlink($target, $credential);
+                }
+                $refused = false;
+                try {
+                    Artisan::call('transcript-cleanup:grant', ['school' => $input['school'], 'manifest' => $manifest, 'credential-file' => $credential]);
+                } catch (Throwable) {
+                    $refused = true;
+                }
+                $refusals[$kind.'_destination_refused'] = $refused
+                    && file_get_contents($credential) === $sentinel && TranscriptCleanupGrant::query()->count() === $before;
+                unlink($credential);
+                if ($kind === 'symlink') {
+                    unlink($target);
+                }
+            }
             $exit = Artisan::call('transcript-cleanup:grant', ['school' => $input['school'], 'manifest' => $manifest, 'credential-file' => $credential]);
             $grant = json_decode(file_get_contents($credential), true, flags: JSON_THROW_ON_ERROR);
 
-            return $grant + ['cli_exit' => $exit, 'file_mode' => fileperms($credential) & 0777,
-                'token_in_stdout' => str_contains(Artisan::output(), $grant['token'])];
+            return $grant + $refusals + ['cli_exit' => $exit, 'file_mode' => fileperms($credential) & 0777,
+                'token_in_stdout' => str_contains(Artisan::output(), $grant['token']),
+                'staging_clean' => glob($directory.'/.transcript-cleanup-*') === []];
         } finally {
             if (is_file($credential)) {
                 unlink($credential);
+            }
+            if (is_file($target)) {
+                unlink($target);
             }
             unlink($manifest);
             rmdir($directory);

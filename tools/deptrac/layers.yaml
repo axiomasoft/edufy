@@ -16,7 +16,7 @@ deptrac:
     - { name: Domain,         collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Domain/.*' }] }
     - { name: Application,    collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Application/.*' }] }
     - { name: Contracts,      collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Contracts/.*' }] }
-    - { name: Infrastructure, collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Infrastructure/.*' }] }
+    - { name: Infrastructure, collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Infrastructure/.*' }, { type: directory, value: 'modules/community/Messenger/integrations/transcript/src/.*' }] }
     - { name: Presentation,   collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/(Presentation|Http|Console|Filament)/.*' }] }
   ruleset:
     Domain:         [Contracts]

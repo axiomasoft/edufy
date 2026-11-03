@@ -54,6 +54,7 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 
 - `ai.artifacts.visibility` (`ai`): `Messenger\Application\Ports\Ai\ArtifactReferenceVisibility::visible`
 - `ai.chat_transcript.authority` (`ai`): `Messenger\Application\Ports\Ai\TranscriptAuthority::current`
+- `content.visibility.check` (`content`): `Messenger\Application\Ports\Content\ContentReferenceVisibility::read`
 - `identity.guardianship.read` (`identity`): `Messenger\Application\Ports\Identity\ParentRelationshipReader::childrenAmong`
 - `identity.guardianship.read` (`identity`): `Messenger\Application\Ports\Identity\ParentRelationshipReader::parentsForStudents`
 - `identity.principal.resolve` (`identity`): `Messenger\Application\Ports\Identity\AccountFacts::ageYears`
@@ -64,6 +65,7 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 - `moderation.prescreen_gate.resolve_held` (`moderation`): `Messenger\Application\Ports\Moderation\PrescreenGate::resolveHeld`
 - `platform.lifecycle_school_directory.read` (`platform`): `Messenger\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
 - `platform.settings.snapshot_v2` (`platform`): `Messenger\Application\Ports\Platform\SettingsPort::resolveMany`
+- `platform.transcript_cleanup.authorize` (`platform`): `Messenger\Application\Ports\Platform\TranscriptCleanupGrantReader::current`
 - `school.actor_context.resolve` (`school`): `Messenger\Application\Ports\School\ClassTeachingReader::teaches`
 - `school.actor_context.resolve` (`school`): `Messenger\Application\Ports\School\SchoolMembershipReader::inSchool`
 - `school.club_membership.read` (`school`): `Messenger\Application\Ports\School\ClubLeadership::canLead`

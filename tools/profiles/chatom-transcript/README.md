@@ -1,5 +1,22 @@
 # Isolated Chatom transcript candidate
 
+Package 9 composition: the optional host implementation is now the Composer
+library `modules/community/Messenger/integrations/transcript`, installed as
+`edufy/messenger-transcript` by this profile. Ordinary Messenger has no AgenTools
+production imports. Installation and explicit provider activation are separate:
+installing the library grants no text, assistant membership or cleanup authority.
+The ordinary Chatom core pin is selected independently for its existing host APIs;
+the profile's AgenTools packages, version alias and Laravel/Opis pins stay opt-in.
+Historical statements below about the transcript implementation belonging to
+ordinary `src/` describe earlier compositions.
+
+The late committed revisioned owner-reference APIs require the separate optional
+tuple Chatom `272b40183fadd3a672eb67573b9e3b813b3c35a7` and AgenTools
+`c22815ad5d123a9986610c12b1512de3dff589d4`. Use clean frozen checkouts at these
+revisions. Chatom core is byte-identical to ordinary `a55111c6`; the additional
+interfaces belong to its optional integration. AgenTools changes only its Chatom
+adapter relative to the prior tuple. Earlier pin/result statements remain history.
+
 Owning policy continuation, 2026-11-02: the approved Content policy exposes only
 explicit `student_safe` string sections of accepted, currently applicable published
 KB entries. `content.visibility.check` authenticates the community credential and

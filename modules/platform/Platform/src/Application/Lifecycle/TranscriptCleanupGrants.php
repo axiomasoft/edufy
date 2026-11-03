@@ -31,8 +31,8 @@ final readonly class TranscriptCleanupGrants
         $school = $this->school();
         $this->validate($job, $school);
         foreach ($job['payloads'] as &$payload) {
-            $payload['retention_until'] = new DateTimeImmutable($payload['retention_until'])
-                ->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z');
+            $retainedUntil = new DateTimeImmutable($payload['retention_until']);
+            $payload['retention_until'] = $retainedUntil->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z');
         }
         unset($payload);
 

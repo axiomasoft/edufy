@@ -204,8 +204,10 @@ def run_profile(args: argparse.Namespace) -> int:
         manifest = json.loads((ROOT / "apps/community/composer.json").read_text())
         manifest["require"].update({"axiomasoft/chatom": "dev-main as 1.0.0", "agentools/chatom": "dev-main",
                                     "agentools/platform-postgres": "dev-main", "agentools/platform-chatom": "dev-main", "laravel/framework": "13.35.0",
-                                    "opis/json-schema": "2.6.0"})
+                                    "opis/json-schema": "2.6.0", "edufy/messenger-transcript": "dev-main"})
         manifest["minimum-stability"] = "dev"
+        manifest["repositories"].append({"type": "path", "url": "../../modules/community/Messenger/integrations/transcript",
+                                         "options": {"reference": "config", "versions": {"edufy/messenger-transcript": "dev-main"}}})
         for relative, package in (("chatom/integrations/agentools-chatom", "agentools/chatom"),
                                   ("agentools/packages/agentools-core", "agentools/platform-core"),
                                   ("agentools/packages/agentools-postgres", "agentools/platform-postgres"),
@@ -252,11 +254,11 @@ def run_profile(args: argparse.Namespace) -> int:
                  '-w', '/app/apps/moderation', '--entrypoint', 'composer', args.image,
                  'install', '--no-interaction', '--no-scripts', '--no-progress'])
             run([*common, "--network", "bridge", "-w", "/app/apps/community", "--entrypoint", "composer", args.image,
-                 "update", "axiomasoft/chatom", "agentools/*", "opis/json-schema", "--with-dependencies",
+                 "update", "axiomasoft/chatom", "agentools/*", "edufy/messenger-transcript", "edufy/messenger", "opis/json-schema", "--with-dependencies",
                  "--no-interaction", "--no-scripts", "--no-progress"])
             # Path mirrors use config refs; refresh changed runtime bytes even when the manifest is unchanged.
             run([*common, "--network", "bridge", "-w", "/app/apps/community", "--entrypoint", "composer", args.image,
-                 "reinstall", "edufy/messenger", "agentools/platform-core", "agentools/platform-postgres",
+                 "reinstall", "edufy/messenger", "edufy/messenger-transcript", "agentools/platform-core", "agentools/platform-postgres",
                  "agentools/platform-chatom", "agentools/chatom", "--no-interaction", "--no-scripts", "--no-progress"])
             return 0
 

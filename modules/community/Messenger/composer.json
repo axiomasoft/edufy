@@ -9,6 +9,7 @@
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
+        "ext-ctype": "*",
         "ext-filter": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
@@ -20,7 +21,7 @@
         "pestphp/pest": "^5.0"
     },
     "suggest": {
-        "agentools/chatom": "Optional typed transcript refs via explicitly registered MessengerTranscriptServiceProvider; requires qualified owner composition."
+        "edufy/messenger-transcript": "Optional transcript integration; install its Composer package and explicitly register its providers in a qualified owner composition."
     },
     "autoload": {
         "psr-4": {
