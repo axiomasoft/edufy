@@ -641,3 +641,21 @@ TARGET-ARCH closure or PLAN6/P6.4.
 Final evidence in Chatom: `var/quality/ai-transcript-edufy-20261031/host-final.log`,
 `profile/host-b06d74c95e6b.json`, `installed-final.json`, `preservation-final.json`,
 `pint-final.log`, `phpstan-final.log`. Commands are in the profile's per-run JSON.
+## Generated output lifetime
+
+Every action now removes its materialized runtime in a top-level `finally`, including
+early preparation and installer failures. This removes root `vendor/`, the copied
+`moderation/`, `files/`, `ai/`, `commerce/`, `platform/`, `content/` trees and `inputs/`.
+Direct output receipts, logs and overlay hashes remain. Owner Composer manifests
+and locks are kept byte-for-byte as root `profile-<owner>-composer.*` files; a cleanup
+receipt records their hashes and the installed Composer metadata hashes before removal.
+
+The existing `prepare`, `install`, `test` commands remain usable. `test` restores
+compact manifests and invokes the same native preparation/installation actions when
+their runtime was cleaned. Output ownership, repository-path and symlink guards
+restrict deletion to the disposable profile. There is no default retained vendor or
+backup archive. These filesystem lifecycle checks use no host or live authority:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/profiles/chatom-transcript -p test_runner_cleanup.py -v
+```

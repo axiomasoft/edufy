@@ -7,6 +7,7 @@ Host assertions are always dispatched through tools/bin/test. This profile does 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import ipaddress
 import json
 import os
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 
 
-def main() -> int:
+def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "install", "test"))
     parser.add_argument("--chatom", type=Path, required=True)
@@ -33,7 +34,10 @@ def main() -> int:
     parser.add_argument("--filter", default="TranscriptCandidateProfileTest")
     parser.add_argument("--suite", choices=("unit", "application", "integration"), default="integration")
     parser.add_argument("--module", choices=("Messenger", "Files"), default="Messenger")
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def run_profile(args: argparse.Namespace) -> int:
     output = args.output.resolve()
     chatom, agentools = args.chatom.resolve(strict=True), args.agentools.resolve(strict=True)
     if output == ROOT or output == ROOT / "apps/community" or any(output == p for p in (chatom, agentools)):
@@ -354,6 +358,138 @@ def main() -> int:
             run(["docker", "network", "remove", network], check=False, capture=True)
     finally:
         run(["docker", "container", "prune", "--force", "--filter", "label=" + label], check=False, capture=True)
+
+
+PROFILE_NAMES = ("", "moderation", "files", "ai", "commerce", "platform", "content")
+OWNER_FILE = ".chatom-transcript-owner.json"
+
+
+def payload_paths(output: Path) -> list[Path]:
+    return [output / "vendor", *[output / name for name in PROFILE_NAMES if name], output / "inputs"]
+
+
+def guard_payload_paths(output: Path) -> None:
+    for path in payload_paths(output):
+        if path.is_symlink() or path.resolve() != path:
+            raise ValueError("Refusing a redirected profile payload: " + str(path))
+
+
+def claim_output(args: argparse.Namespace) -> tuple[Path, dict]:
+    output = args.output.resolve()
+    repositories = {"edufy": ROOT.resolve(), "chatom": args.chatom.resolve(strict=True),
+                    "agentools": args.agentools.resolve(strict=True)}
+    for repository in repositories.values():
+        if output == repository or output in repository.parents:
+            raise ValueError("Refusing canonical repository or its ancestor as profile output")
+        if output.is_relative_to(repository) and not any(
+            output != base and output.is_relative_to(base)
+            for base in (repository / "var/quality", repository / "storage/hybrid")
+        ):
+            raise ValueError("In-repository profile output must be inside a disposable evidence directory")
+    output.mkdir(parents=True, exist_ok=True)
+    guard_payload_paths(output)
+    owner = {"schema": "edufy.chatom-transcript-output/v1", "output": str(output),
+             "runner": str(HERE / "run.py"),
+             "repositories": {key: str(value) for key, value in repositories.items()}}
+    marker = output / OWNER_FILE
+    if marker.is_symlink():
+        raise ValueError("Refusing a redirected profile ownership receipt")
+    if marker.exists():
+        recorded = json.loads(marker.read_text())
+        if any(recorded.get(key) != value for key, value in owner.items()) or not isinstance(recorded.get("nonce"), str):
+            raise ValueError("Profile output belongs to another runner or repository tuple")
+        owner = recorded
+    else:
+        # Compact receipts from a previous cleaned run may remain. Never adopt arbitrary materialized data.
+        for path in payload_paths(output):
+            if path.exists() and (not path.is_dir() or any(path.iterdir())):
+                raise ValueError("Refusing unowned materialized profile payload: " + str(path))
+        owner["nonce"] = secrets.token_hex(16)
+        marker.write_text(json.dumps(owner, indent=2) + "\n")
+    return output, owner
+
+
+def restore_profile_manifests(output: Path) -> None:
+    for name in PROFILE_NAMES:
+        if not name:
+            continue
+        for filename in ("composer.json", "composer.lock"):
+            saved = output / ("profile-" + name + "-" + filename)
+            target = output / name / filename
+            if saved.is_file() and not saved.is_symlink() and not target.exists():
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(saved.read_bytes())
+
+
+def finish_profile(output: Path, owner: dict, phases: list[dict], error: str | None) -> None:
+    marker = output / OWNER_FILE
+    if marker.is_symlink() or json.loads(marker.read_text()) != owner:
+        raise ValueError("Profile ownership changed; refusing payload cleanup")
+    guard_payload_paths(output)
+    receipt = {"schema": "edufy.chatom-transcript-cleanup/v1", "phases": phases,
+               "error": error, "metadata_sha256": {}, "removed": [], "cleanup": "pending"}
+    receipt_path = output / ("cleanup-" + secrets.token_hex(6) + ".json")
+    try:
+        # Capture only compact Composer metadata hashes. Source overlays already have per-run hash receipts.
+        for name in PROFILE_NAMES:
+            for relative in ("composer.json", "composer.lock", "vendor/composer/installed.json"):
+                path = output / name / relative
+                if path.is_file() and not path.is_symlink():
+                    data = path.read_bytes()
+                    receipt["metadata_sha256"][str(path.relative_to(output))] = hashlib.sha256(data).hexdigest()
+                    if name and relative in ("composer.json", "composer.lock"):
+                        (output / ("profile-" + name + "-" + relative)).write_bytes(data)
+        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
+    finally:
+        guard_payload_paths(output)
+        for path in payload_paths(output):
+            if path.is_dir():
+                shutil.rmtree(path)
+                receipt["removed"].append(str(path.relative_to(output)))
+            elif path.exists():
+                path.unlink()
+                receipt["removed"].append(str(path.relative_to(output)))
+        receipt["cleanup"] = "completed"
+        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
+
+
+def main() -> int:
+    args = parse_arguments()
+    output, owner = claim_output(args)
+    lock_path = output / ".chatom-transcript.lock"
+    if lock_path.is_symlink():
+        raise ValueError("Refusing a redirected profile lock")
+    with lock_path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        phases: list[dict] = []
+        error = None
+
+        def invoke(action: str) -> int:
+            phase = {"action": action, "exit": None}
+            phases.append(phase)
+            result = run_profile(argparse.Namespace(**{**vars(args), "action": action}))
+            phase["exit"] = result
+            return result
+
+        try:
+            if args.action != "prepare":
+                restore_profile_manifests(output)
+            if args.action == "test":
+                manifests = [output / name / file for name in PROFILE_NAMES for file in ("composer.json", "composer.lock")]
+                if not all(path.is_file() and not path.is_symlink() for path in manifests):
+                    result = invoke("prepare")
+                    if result != 0:
+                        return result
+                if not all((output / name / "vendor/autoload.php").is_file() for name in PROFILE_NAMES):
+                    result = invoke("install")
+                    if result != 0:
+                        return result
+            return invoke(args.action)
+        except BaseException as failure:
+            error = type(failure).__name__
+            raise
+        finally:
+            finish_profile(output, owner, phases, error)
 
 
 if __name__ == "__main__":
