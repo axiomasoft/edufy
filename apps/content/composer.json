@@ -8,6 +8,7 @@
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-filter": "*",
+        "ext-mbstring": "*",
         "edufy/content-studio": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/library": "dev-main",

@@ -17,7 +17,7 @@ final class ContractsTest extends WireTestCase
     public function test_every_operation_example_validates_against_the_owner_schema(): void
     {
         $catalog = self::catalog();
-        $count = 0;
+        $actual = [];
         foreach ($catalog->owners() as $owner) {
             foreach ($catalog->operations($owner) as $op) {
                 $req = $op->examples['request'];
@@ -26,11 +26,21 @@ final class ContractsTest extends WireTestCase
                 self::assertSame([], $catalog->validator()->validate($res, $op->responseSchemaId), $op->id.' response example');
                 self::assertMatchesRegularExpression('#^/internal/v1/[a-z0-9-]+/[a-z0-9-]+$#', $op->path);
                 self::assertSame('contract:'.$op->id, $op->implementedIn);
-                $count++;
+                $actual[] = $op->id;
             }
         }
-        // C2 retains 97 operations; transcript authority and visibility add four owner operations.
-        self::assertSame(101, $count);
+        // Owner service declarations are independent of the catalog being checked.
+        $expected = [];
+        foreach (glob(dirname(__DIR__, 3).'/apps/*/service.json') as $file) {
+            $service = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+            array_push($expected, ...$service['provides']['http']);
+        }
+        sort($expected);
+        sort($actual);
+        self::assertNotEmpty($expected);
+        self::assertSame(count($expected), count(array_unique($expected)), 'owner declarations must be unique');
+        self::assertSame(count($actual), count(array_unique($actual)), 'catalog operation identities must be unique');
+        self::assertSame($expected, $actual, 'catalog operations must exactly match independent owner declarations');
     }
 
     public function test_catalog_reads_legacy_metadata_without_changing_operation_values(): void

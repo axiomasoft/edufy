@@ -562,12 +562,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "f1bf091a7a97c0059bde7eca2ff40aaef53d5826"
+                "reference": "9b5d15d60a50ddfd642e3528ba87f48d0865b821"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },
@@ -594,17 +595,19 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "6e7b78ae59f5bb3c9943a08ef4744393f4df7340"
+                "reference": "7ad3cf576fe356f40b375a667e55025a8b7344da"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "ext-pdo": "*",
                 "laravel/framework": "^13.8",
-                "php": "^8.4"
+                "monolog/monolog": "^3.0",
+                "php": "^8.4",
+                "symfony/http-foundation": "^8.0"
             },
             "require-dev": {
                 "phpunit/phpunit": "^13.2",
-                "symfony/console": "^8.0",
-                "symfony/http-foundation": "^8.0"
+                "symfony/console": "^8.0"
             },
             "type": "library",
             "autoload": {
@@ -632,9 +635,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/wire",
-                "reference": "ddae82a8ce78f368f89b587aeced1f636f68ad88"
+                "reference": "320d8d9c8dbdf84124c4bd3d956890da8c4e4a07"
             },
             "require": {
+                "ext-ctype": "*",
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "opis/json-schema": "^2.4",
                 "php": "^8.4"
@@ -6469,14 +6473,19 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "48dd6ce47c88650ea9f8362a673bb19863ff7ece"
+                "reference": "543541a329c66605094e391f17d4819df25b7f70"
             },
             "require": {
+                "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
+                "edufy/runtime": "dev-main",
+                "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "orchestra/testbench-core": "^11.0",
                 "php": "^8.4"
             },
             "require-dev": {
+                "edufy/wire": "dev-main",
                 "phpunit/phpunit": "^13.2"
             },
             "type": "library",

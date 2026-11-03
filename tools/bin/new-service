@@ -212,6 +212,16 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     foreach ($declared as $module) {
         $require[$modules[$module]['name']] = INTERNAL_VERSION;
     }
+    // Root stability flags must also cover internal dependencies of dev chassis packages.
+    $pendingChassis = array_keys($requireDev);
+    for ($index = 0; $index < count($pendingChassis); $index++) {
+        foreach (array_keys($chassis[$pendingChassis[$index]]['composer']['require'] ?? []) as $dependency) {
+            if (isset($chassis[$dependency]) && ! isset($require[$dependency]) && ! isset($requireDev[$dependency])) {
+                $requireDev[$dependency] = INTERNAL_VERSION;
+                $pendingChassis[] = $dependency;
+            }
+        }
+    }
     $requireDev = array_diff_key($requireDev, $require);
     ksort($requireDev);
     $require = composerSorted($require);

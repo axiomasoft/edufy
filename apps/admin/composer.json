@@ -10,7 +10,9 @@
         "laravel/framework": "^13.8"
     },
     "require-dev": {
+        "edufy/outbox": "dev-main",
         "edufy/testing": "dev-main",
+        "edufy/wire": "dev-main",
         "fakerphp/faker": "^1.24",
         "mockery/mockery": "^1.6",
         "phpunit/phpunit": "^13.2.6"
