@@ -93,7 +93,9 @@ final readonly class TranscriptCleanup
             return new InvalidationReceipt($invalidation->key(), $invalidation->hash(), $invalidation->watermark,
                 true, true, 'owner:source:'.$invalidation->key());
         }
-        $result = $this->execute();
+        // The exact owner-authorized inventory is bounded to 1000, matching the native scan bound.
+        // Visit every live member so a held first page cannot starve later eligible copies.
+        $result = $this->execute(count($job['payloads']));
 
         return new InvalidationReceipt($invalidation->key(), $invalidation->hash(), $invalidation->watermark,
             true, ! $result['pending'], $result['receipt'] ?? 'owner:pending:'.$invalidation->key());

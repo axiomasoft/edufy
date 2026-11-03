@@ -48,14 +48,26 @@ use Illuminate\Support\Facades\DB;
 use Messenger\Application\ChatTranscript\BindTranscript;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerPort;
+use Messenger\Infrastructure\Chatom\TranscriptCleanup;
 use Messenger\Infrastructure\Chatom\TranscriptHostAuthorization;
 use PDO;
+use ReflectionClass;
 use Symfony\Component\Process\Process;
 
 /** Historical native-carrier dataset, separate from the current P10 journey and its still-unexpired copies. */
 trait TranscriptCleanupProfile
 {
     public function test_exact_post_revoke_cleanup_uses_actual_platform_grant_native_receipts_and_holds(): void
+    {
+        $this->runExactCleanupProfile();
+    }
+
+    public function test_cleanup_makes_progress_past_a_full_page_of_held_payloads(): void
+    {
+        $this->runExactCleanupProfile(true);
+    }
+
+    private function runExactCleanupProfile(bool $heldPage = false): void
     {
         $schema = 'p10_'.bin2hex(random_bytes(8));
         $connection = config('database.connections.pgsql');
@@ -79,7 +91,7 @@ trait TranscriptCleanupProfile
         $url = $platform->serve('platform', [['caller' => 'community', 'sha256' => hash('sha256', $secret),
             'testing' => true, 'operations' => ['platform.transcript_cleanup.authorize']]], $environment);
         $this->beforeApplicationDestroyed(static fn () => $platform->stop());
-        $this->school(self::SCHOOL, function () use ($schema, $admin, $platform, $environment, $url, $secret): void {
+        $this->school(self::SCHOOL, function () use ($schema, $admin, $platform, $environment, $url, $secret, $heldPage): void {
             $this->principal(self::CHILD, self::SCHOOL);
             $this->identity('transcript_consent', self::CHILD, ['school' => self::SCHOOL, 'granted' => true]);
             $port = resolve(MessengerPort::class);
@@ -169,6 +181,28 @@ trait TranscriptCleanupProfile
             self::assertCount(5, $ciphertexts());
             $holds = new PayloadHolds($repository, static fn (ExecutionContext $c): Ref => $c->identity->authorizationRef);
             $holds->place($context, new Ref($session->tenant, 'historical:held'), new Ref($session->tenant, 'hold:fixture'));
+            if ($heldPage) {
+                // Independent liveness fixture: 100 held IDs sort before one eligible due payload.
+                for ($i = 0; $i < 100; $i++) {
+                    if ($i % 10 === 0) {
+                        $this->credentials[self::CHILD] = $this->identity('issue', self::CHILD);
+                        $this->principal(self::CHILD, self::SCHOOL);
+                        $context = ExecutionContext::fromHost($host, $session, 'chatom.intake', new Correlation('fixture:historical', 'copies'));
+                    }
+                    $ref = new Ref($session->tenant, 'historical:before-due:'.sprintf('%03d', $i));
+                    $bytes = 'SYNTHETIC-HELD-LEADING-'.$i;
+                    $hash = new PayloadHash('sha-256:'.hash('sha256', $bytes));
+                    $handle = new PayloadHandle($ref, new Ref($session->tenant, 'encrypted:held:'.$i), new Ref($session->tenant, 'key:historical'));
+                    $heldDue = time() + 30;
+                    $legacyDue = max($legacyDue, $heldDue);
+                    $payloads->register($context, new PayloadDescriptor($ref, $hash, 'private-invocation', 'chatom.intake',
+                        new UtcInstant(gmdate('Y-m-d\\TH:i:s\\Z', $heldDue))), $handle);
+                    $derived->bind($context, $source, 1, 'context', $ref);
+                    $store->put($context, $handle, $bytes);
+                    $holds->place($context, $ref, new Ref($session->tenant, 'hold:leading:'.$i));
+                }
+                self::assertCount(105, $ciphertexts());
+            }
             resolve(Messages::class)->delete(new DeleteMessage(MessageId::from($message->ref), ActorRef::of('account', self::CHILD), DeleteScope::Everyone, 1, SpaceId::from('default')));
             $deliveries = resolve(SpaceDefinitions::class)->get(SpaceId::from('default'))->table('outbox_deliveries');
             $envelopes = [];
@@ -236,6 +270,38 @@ trait TranscriptCleanupProfile
             self::assertTrue($grant['existing_destination_refused']);
             self::assertTrue($grant['symlink_destination_refused']);
             self::assertTrue($grant['staging_clean']);
+            if ($heldPage) {
+                self::assertSame(101, $admin->query('SELECT count(*) FROM "'.$schema.'".derived_payloads WHERE dependency=\'context\'')->fetchColumn());
+                self::assertSame(0, $admin->query('SELECT count(*) FROM "'.$schema.'".payload_refs p JOIN "'.$schema.'".derived_payloads d ON p.tenant_id=d.tenant_id AND p.id=d.payload_id WHERE d.dependency=\'context\' AND p.retention_until>clock_timestamp()')->fetchColumn());
+                $cleanupClass = new ReflectionClass(TranscriptCleanup::class);
+                self::assertStringStartsWith(base_path('vendor/edufy/messenger-transcript/src/'), $cleanupClass->getFileName());
+                self::assertSame(hash_file('sha256', dirname(base_path(), 2).'/modules/community/Messenger/integrations/transcript/src/TranscriptCleanup.php'),
+                    hash_file('sha256', $cleanupClass->getFileName()));
+                $progress = $worker($grant, 'context');
+                self::assertSame(0, $progress->getExitCode(), $progress->getErrorOutput().$progress->getOutput());
+                self::assertTrue(json_decode($progress->getOutput(), true, flags: JSON_THROW_ON_ERROR)['pending']);
+                $due = $admin->query('SELECT purged_at FROM "'.$schema.'".payload_refs WHERE id=\'historical:due\'')->fetchColumn();
+                self::assertNotNull($due);
+                self::assertNotFalse($due);
+                self::assertCount(103, $ciphertexts());
+                self::assertSame(100, $admin->query('SELECT count(*) FROM "'.$schema.'".payload_refs WHERE id LIKE \'historical:before-due:%\' AND purged_at IS NULL')->fetchColumn());
+                self::assertSame(101, $admin->query('SELECT count(*) FROM "'.$schema.'".payload_holds WHERE released_at IS NULL')->fetchColumn());
+                self::assertSame(0, $admin->query('SELECT count(*) FROM "'.$schema.'".derived_cleanup_receipts WHERE completed_at IS NOT NULL')->fetchColumn());
+                // Fresh worker, same immutable operation/grant: holds remain and the purged copy is not repeated.
+                $again = $worker($grant, 'context');
+                self::assertSame(0, $again->getExitCode(), $again->getErrorOutput().$again->getOutput());
+                self::assertTrue(json_decode($again->getOutput(), true, flags: JSON_THROW_ON_ERROR)['pending']);
+                self::assertSame($due, $admin->query('SELECT purged_at FROM "'.$schema.'".payload_refs WHERE id=\'historical:due\'')->fetchColumn());
+                self::assertCount(103, $ciphertexts());
+                self::assertSame(100, $admin->query('SELECT count(*) FROM "'.$schema.'".payload_refs WHERE id LIKE \'historical:before-due:%\' AND purged_at IS NULL')->fetchColumn());
+                $platform->run('platform', 'modules/platform/Platform/tests/Fixtures/transcript-cleanup.php', ['action' => 'revoke', 'school' => self::SCHOOL, 'id' => $grant['id']], $environment);
+                $denied = $worker($grant, 'context');
+                self::assertNotSame(0, $denied->getExitCode());
+                self::assertCount(103, $ciphertexts());
+                self::assertSame(101, $admin->query('SELECT count(*) FROM "'.$schema.'".payload_holds WHERE released_at IS NULL')->fetchColumn());
+
+                return;
+            }
             $crash = $worker($grant, 'context', true);
             self::assertSame(87, $crash->getExitCode(), $crash->getErrorOutput().$crash->getOutput());
             $completed = $admin->query('SELECT id,payload_hash,source_ref,watermark,erased_count FROM "'.$schema.'".derived_cleanup_receipts WHERE completed_at IS NOT NULL')->fetchAll(PDO::FETCH_ASSOC);
