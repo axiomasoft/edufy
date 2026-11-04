@@ -11,6 +11,12 @@
         "platform"
       ],
       "class": "WireDurabilityTest"
+    },
+    {
+      "class": "Platform\\Tests\\Feature\\TranscriptCleanupMigrationResetTest",
+      "owners": [
+        "platform"
+      ]
     }
   ],
   "isolated_tests": [

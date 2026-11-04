@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Messenger\Infrastructure;
 
 use Chatom\Actors\Contracts\ActorProvider;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Contracts\Foundation\Application;
 use Messenger\Application\Bridge\BridgeInbox;
 use Messenger\Application\Gate\MessengerGate;
@@ -22,7 +23,12 @@ use Messenger\Application\Ports\Transcript\ChannelAuthorization;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Infrastructure\Chatom\ChatomHostAccess;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
+use Messenger\Infrastructure\Chatom\FileReferenceProjector;
+use Messenger\Infrastructure\Chatom\HideMessageStage;
+use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
+use Messenger\Infrastructure\Chatom\NativeMessengerEvents;
 use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
+use Messenger\Infrastructure\Chatom\ReleaseHeldStage;
 use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 use Messenger\Infrastructure\Drivers\FakeMessengerDriver;
 use Messenger\Infrastructure\Drivers\MessengerDriverManager;
@@ -35,6 +41,15 @@ final class MessengerServiceBindings
 {
     public static function register(Application $app): void
     {
+        foreach ([FileReferenceProjector::class, HideMessageStage::class, ReleaseHeldStage::class, NativeMessengerEvents::class] as $class) {
+            $app->bind($class, static function (Application $app) use ($class): object {
+                if (config('messenger.chatom.enabled') !== true || $app->getProvider(MessengerChatomServiceProvider::class) === null) {
+                    throw new CapabilityUnavailable('community.chatom.messenger_driver', 'community', 'unavailable:community.realtime.messenger_driver');
+                }
+
+                return $app->build($class);
+            });
+        }
         $app->singleton(FakeMessengerDriver::class, FakeMessengerDriver::class);
         $app->singleton(ChatomMessengerDriver::class, ChatomMessengerDriver::class);
         $app->alias(ChatomMessengerDriver::class, HeldMessagePublisher::class);

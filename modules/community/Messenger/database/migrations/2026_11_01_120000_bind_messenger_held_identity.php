@@ -23,7 +23,7 @@ return new class extends Migration
             $table->uuid('released_by')->nullable();
         });
         DB::unprepared(<<<'SQL'
-CREATE FUNCTION msg_held_binding_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION msg_held_binding_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF OLD.source_key IS NOT NULL AND
        (to_jsonb(OLD) - ARRAY['status','released_message_ref','released_by','updated_at']) IS DISTINCT FROM

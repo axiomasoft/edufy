@@ -31,7 +31,7 @@ ALTER TABLE transcript_cleanup_grants ADD CONSTRAINT transcript_cleanup_grant_sh
     AND policy='chatom.technical-retention.v1' AND jsonb_typeof(job)='object'
     AND expires_at>created_at AND expires_at<=created_at+interval '5 minutes'
 );
-CREATE FUNCTION transcript_cleanup_grant_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION transcript_cleanup_grant_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP='DELETE' OR (TG_OP='UPDATE' AND (
         (to_jsonb(NEW)-'revoked_at') IS DISTINCT FROM (to_jsonb(OLD)-'revoked_at')

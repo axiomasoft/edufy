@@ -1,0 +1,14 @@
+{
+  "tests": [
+    {
+      "class": "Messenger\\Tests\\Feature\\HeldBindingMigrationResetTest",
+      "owners": [
+        "identity",
+        "community"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000a1"
+  ]
+}

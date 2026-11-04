@@ -38,6 +38,7 @@ declare(strict_types=1);
  * executed and are reported as deferred (never as passed). Historical sections do not select current tests.
  *
  * Summary (stdout, and JSON with --out): status passed|failed|skipped|no-tests|skeleton plus counts.
+ * With --out, original JUnit and a run/SHA256 receipt are retained in <out>.raw before guarded cleanup.
  * Exit: 0 passed or skeleton (empty discovery of a skeleton module/service with --allow-empty); 1 failed or skipped;
  * 3 no-tests (every discovered file deferred in the ledger, or the suite is listed in service.json `suites_absent`);
  * 2 environment/guard refusal; 64 usage. A suite that discovers no file and is neither skeleton nor listed is `failed`.
@@ -594,6 +595,53 @@ function classify(?array $result, int $exit): string
     return $result['tests'] > 0 ? 'passed' : 'no-tests';
 }
 
+/** Retain only the original report, never arbitrary application storage or environment secrets. */
+function retainJUnit(string $source, array $opts, ?int $childExit): ?array
+{
+    if (! isset($opts['out']) || ! is_string($opts['out'])) {
+        return null;
+    }
+    $destination = $opts['out'].'.raw';
+    for ($path = $destination; $path !== dirname($path); $path = dirname($path)) {
+        if (is_link($path)) {
+            refuse('report destination contains a symlink: '.$path);
+        }
+    }
+    if (file_exists($destination)) {
+        refuse('report destination already exists: '.$destination);
+    }
+    $parent = dirname($destination);
+    if (! is_dir($parent) && ! mkdir($parent, 0o777, true) && ! is_dir($parent)) {
+        refuse('cannot create report parent: '.$parent);
+    }
+    if (! mkdir($destination, 0o777)) {
+        refuse('cannot claim report destination: '.$destination);
+    }
+    $receipt = ['run_id' => runId(), 'child_exit' => $childExit,
+        'source' => $source, 'status' => 'absent', 'sha256' => null];
+    if (is_link($source)) {
+        refuse('JUnit source is a symlink: '.$source);
+    }
+    if (is_file($source)) {
+        $bytes = file_get_contents($source);
+        if ($bytes === false || file_put_contents($destination.'/junit.xml.tmp', $bytes, LOCK_EX) !== strlen($bytes)
+            || ! rename($destination.'/junit.xml.tmp', $destination.'/junit.xml')) {
+            refuse('cannot retain original JUnit: '.$destination);
+        }
+        $receipt['status'] = 'retained';
+        $receipt['sha256'] = hash('sha256', $bytes);
+    }
+    $receiptBytes = encodeJson($receipt, 2);
+    if (file_put_contents($destination.'/receipt.json', $receiptBytes, LOCK_EX) !== strlen($receiptBytes)) {
+        refuse('cannot persist original JUnit receipt: '.$destination);
+    }
+    if ($receipt['status'] === 'absent' && $childExit === 0) {
+        refuse('successful child produced no retainable JUnit');
+    }
+
+    return ['directory' => $destination] + $receipt;
+}
+
 function finish(array $summary, array $opts): never
 {
     if ($GLOBALS['timingFailed'] ?? false) {
@@ -693,6 +741,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
     prepareTestVendor($service);
     $storage = createStorage($appDir);
     $exit = 1;
+    $childExit = null;
     $result = null;
     $dbCreated = false;
     $ownerStorages = [];
@@ -730,18 +779,23 @@ function moduleCommand(string $module, string $suite, array $opts): never
         }
         $command = [...$command, '--log-junit', $harness.'/junit.xml'];
         $exit = runProcess($command, $harness, $env);
+        $childExit = $exit;
         $result = junit($harness.'/junit.xml', testClassMap($files));
         $summary['trace'] = collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
             array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
     } finally {
-        if (! isset($opts['keep'])) {
-            if ($dbCreated) {
-                dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+        try {
+            $summary['raw_report'] = retainJUnit($storage['root'].'/harness/junit.xml', $opts, $childExit);
+        } finally {
+            if (! isset($opts['keep'])) {
+                if ($dbCreated) {
+                    dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+                }
+                foreach ($ownerStorages as $ownerStorage) {
+                    removeStorage($ownerStorage);
+                }
+                removeStorage($storage);
             }
-            foreach ($ownerStorages as $ownerStorage) {
-                removeStorage($ownerStorage);
-            }
-            removeStorage($storage);
         }
     }
     $summary['runner_exit'] = $exit;
@@ -1008,6 +1062,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
     prepareTestVendor($service);
     $storage = createStorage($appDir);
     $exit = 1;
+    $childExit = null;
     $result = null;
     $server = null;
     $dbCreated = false;
@@ -1075,17 +1130,25 @@ function serviceCommand(string $service, string $suite, array $opts): never
         $command = [PHP_BINARY, $appDir.'/vendor/bin/phpunit', '--configuration', $appDir.'/phpunit.xml', '--testsuite', ucfirst($suite),
             '--log-junit', $storage['root'].'/junit.xml', '--colors=never'];
         $exit = runProcess($command, $appDir, childEnv($env));
+        $childExit = $exit;
         $result = junit($storage['root'].'/junit.xml');
         $summary['trace'] = collectTrace($storage, $db, $withDatabase ? $schema : null, $withDatabase ? $schema.'_runtime' : 'none',
             array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], array_values(serviceModules($service))), ['apps/'.$service, 'packages']));
     } finally {
-        if (! isset($opts['keep'])) {
-            if ($dbCreated) {
-                dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+        try {
+            $summary['raw_report'] = retainJUnit($storage['root'].'/junit.xml', $opts, $childExit);
+        } finally {
+            try {
+                if (! isset($opts['keep'])) {
+                    if ($dbCreated) {
+                        dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+                    }
+                    removeStorage($storage);
+                }
+            } finally {
+                $server?->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
             }
-            removeStorage($storage);
         }
-        $server?->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
     }
     $summary['runner_exit'] = $exit;
     $summary['status'] = classify($result, $exit);
@@ -1107,6 +1170,7 @@ function packageCommand(string $package, string $suite, array $opts): never
     $db = dbSettings();
     $storage = createStorage($dir);
     $exit = 1;
+    $childExit = null;
     $result = null;
     $dbCreated = false;
     try {
@@ -1116,13 +1180,18 @@ function packageCommand(string $package, string $suite, array $opts): never
         $env = childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
             'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']]);
         $exit = runProcess([PHP_BINARY, $dir.'/vendor/bin/phpunit', '-c', $dir.'/'.$config, '--log-junit', $junit, '--colors=never'], $dir, $env);
+        $childExit = $exit;
         $result = junit($junit);
     } finally {
-        if (! isset($opts['keep'])) {
-            if ($dbCreated) {
-                dropDatabase($db);
+        try {
+            $summary['raw_report'] = retainJUnit($storage['root'].'/harness/junit.xml', $opts, $childExit);
+        } finally {
+            if (! isset($opts['keep'])) {
+                if ($dbCreated) {
+                    dropDatabase($db);
+                }
+                removeStorage($storage);
             }
-            removeStorage($storage);
         }
     }
     $summary['runner_exit'] = $exit;

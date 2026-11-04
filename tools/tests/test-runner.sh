@@ -8,7 +8,14 @@ base=${TEST_RUN_ID:?TEST_RUN_ID required}; base=${base:0:16}
 pass=0; failn=0
 check() { # name expected-exit actual-exit [extra-condition 0/1]
   if [ "$2" = "$3" ] && [ "${4:-0}" = 0 ]; then echo "ok   $1 (exit $3)"; pass=$((pass+1)); else echo "FAIL $1 (expected exit $2, got $3, extra=${4:-0})"; failn=$((failn+1)); fi; }
-t() { TEST_RUN_ID=$1 php tools/bin/test "${@:2}" >/tmp/out.$$ 2>&1; echo $?; }
+t() {
+  local rc
+  TEST_RUN_ID=$1 php tools/bin/test "${@:2}" >/tmp/out.$$ 2>&1; rc=$?
+  if [ -n "${report_root:-}" ]; then
+    cp /tmp/out.$$ "$report_root/$1.log" || return 97
+  fi
+  echo "$rc"
+}
 sql() { php -r '$p=new PDO("pgsql:host=pgsql;port=5432;dbname=postgres",getenv("DB_USERNAME"),getenv("DB_PASSWORD"));$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$r=$p->query($argv[1]);echo $r?($r->fetchColumn() ?? ""):"";' "$1"; }
 
 check "N1 TEST_RUN_ID missing" 2 "$(env -u TEST_RUN_ID php tools/bin/test module Journal --suite unit >/dev/null 2>&1; echo $?)"
@@ -74,6 +81,66 @@ rc=$(t ${base}_p3 module Identity --suite integration)
 db=$(sql "SELECT count(*) FROM pg_database WHERE datname='edufy_${base}_p3_test'")
 check "P3 Identity integration passes, own database dropped" 0 "$rc" "$([ "$db" = 0 ] && echo 0 || echo 1)"
 check "P4 service boot" 0 "$(t ${base}_p4 service school --suite boot)"
+# Original reports survive cleanup, including a real failing/terminated child. The temporary package test is
+# run-owned, never installed vendor, and is removed by the existing exit trap even if a check fails.
+report_root="storage/hybrid/test-runner-${base}-reports"
+fixture="packages/testing/tests-pgsql/ReportRetentionChildTest.php"
+[ ! -e "$report_root" ] && [ ! -e "$fixture" ] || { echo 'report fixture already exists'; exit 2; }
+mkdir -p "$report_root"
+trap 'rm -f "$fixture"; rm -rf "$probe" "$w"' EXIT
+cat > "$fixture" <<'PHP'
+<?php
+final class ReportRetentionChildTest extends \PHPUnit\Framework\TestCase
+{
+    public function test_real_child_outcome(): void
+    {
+        if (getenv('EDUFY_REPORT_RETENTION_CASE') === 'abort') {
+            $offset = array_search('--log-junit', $_SERVER['argv'], true);
+            $report = $offset === false ? '' : ($_SERVER['argv'][$offset + 1] ?? '');
+            self::assertStringContainsString('/runs/'.getenv('TEST_RUN_ID').'/', $report);
+            self::assertSame('junit.xml', basename($report));
+            if (is_file($report)) {
+                unlink($report);
+            }
+            exit(23);
+        }
+        self::assertNotSame('fail', getenv('EDUFY_REPORT_RETENTION_CASE'));
+    }
+}
+PHP
+raw() { # summary/report SHA and original child exit, independent of runner classification
+  php -r '
+    $summary=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR);
+    $receipt=json_decode(file_get_contents($argv[1].".raw/receipt.json"),true,flags:JSON_THROW_ON_ERROR);
+    $xml=$argv[1].".raw/junit.xml";
+    $ok=$receipt["run_id"]===$summary["run_id"] && $receipt["child_exit"]===(int)$argv[2]
+        && $summary["runner_exit"]===(int)$argv[2] && $receipt["status"]===$argv[3];
+    if ($argv[3]==="retained") {
+        $doc=new DOMDocument; $doc->load($xml);
+        $ok=$ok && hash_file("sha256",$xml)===$receipt["sha256"]
+            && $doc->getElementsByTagName("testcase")->length===$summary["tests"];
+    } else { $ok=$ok && !file_exists($xml) && $receipt["sha256"]===null; }
+    exit($ok?0:1);
+  ' "$1" "$2" "$3"
+}
+rc=$(t ${base}_r1 module Journal --suite unit --out="$report_root/module.json")
+raw "$report_root/module.json" 0 retained; extra=$?
+check "R1 module original JUnit survives storage cleanup" 0 "$rc" "$([ "$extra" = 0 ] && [ ! -e apps/school/storage/framework/testing/runs/${base}_r1 ] && echo 0 || echo 1)"
+rc=$(t ${base}_r2 service school --suite boot --out="$report_root/service.json")
+raw "$report_root/service.json" 0 retained; extra=$?
+check "R2 service original JUnit survives storage cleanup" 0 "$rc" "$extra"
+rc=$(EDUFY_REPORT_RETENTION_CASE=fail t ${base}_r3 package testing --suite pgsql --out="$report_root/failed.json")
+raw "$report_root/failed.json" 1 retained; extra=$?
+check "R3 failed child keeps its original report and exit, drops own DB/storage" 1 "$rc" "$([ "$extra" = 0 ] && [ -z "$(sql "SELECT datname FROM pg_database WHERE datname='edufy_${base}_r3_test'")" ] && [ ! -e packages/testing/storage/framework/testing/runs/${base}_r3 ] && echo 0 || echo 1)"
+rc=$(EDUFY_REPORT_RETENTION_CASE=abort t ${base}_r4 package testing --suite pgsql --out="$report_root/absent.json")
+# Locked PHPUnit reports premature termination as child exit 2 via its shutdown handler.
+raw "$report_root/absent.json" 2 absent; extra=$?
+check "R4 terminated child keeps actual exit and explicit absent XML" 1 "$rc" "$([ "$extra" = 0 ] && [ -z "$(sql "SELECT datname FROM pg_database WHERE datname='edufy_${base}_r4_test'")" ] && [ ! -e packages/testing/storage/framework/testing/runs/${base}_r4 ] && echo 0 || echo 1)"
+mkdir "$report_root/foreign"; printf 'foreign report marker\n' > "$report_root/foreign/marker"
+ln -s "$PWD/$report_root/foreign" "$report_root/refused.json.raw"
+rc=$(t ${base}_r5 package testing --suite pgsql --out="$report_root/refused.json")
+check "R5 refused report symlink preserves foreign destination and cleans own resources" 2 "$rc" "$([ "$(cat "$report_root/foreign/marker")" = 'foreign report marker' ] && [ "$(find "$report_root/foreign" -type f | wc -l)" = 1 ] && [ -z "$(sql "SELECT datname FROM pg_database WHERE datname='edufy_${base}_r5_test'")" ] && [ ! -e packages/testing/storage/framework/testing/runs/${base}_r5 ] && echo 0 || echo 1)"
+rm -f "$fixture"
 rm -f /tmp/out.$$
 echo "test-runner: $pass passed, $failn failed"
 [ $failn = 0 ]

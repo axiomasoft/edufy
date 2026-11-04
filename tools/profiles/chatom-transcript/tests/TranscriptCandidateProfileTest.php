@@ -122,12 +122,15 @@ use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\MessagePolicy;
 use Messenger\Infrastructure\Chatom\ContentSectionReference;
+use Messenger\Infrastructure\Chatom\FileReferenceProjector;
 use Messenger\Infrastructure\Chatom\HeldMessageIdentity;
+use Messenger\Infrastructure\Chatom\HideMessageStage;
 use Messenger\Infrastructure\Chatom\HttpPrincipalDirectory;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
 use Messenger\Infrastructure\Chatom\MessengerTranscriptServiceProvider;
 use Messenger\Infrastructure\Chatom\NativeMessengerEvents;
 use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
+use Messenger\Infrastructure\Chatom\ReleaseHeldStage;
 use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 use Messenger\Infrastructure\Chatom\TranscriptHostAuthorization;
 use Messenger\Infrastructure\Chatom\TranscriptOwnerVisibility;
@@ -255,6 +258,12 @@ final class TranscriptCandidateProfileTest extends ServiceTestCase
     public function test_actual_port_uses_principal_ids_native_receipts_and_current_school_scope(): void
     {
         $this->nativeHost();
+        foreach ([FileReferenceProjector::class,
+            HideMessageStage::class,
+            ReleaseHeldStage::class,
+            NativeMessengerEvents::class] as $class) {
+            self::assertInstanceOf($class, app($class));
+        }
         $this->school(self::SCHOOL, function (): void {
             $port = app(MessengerPort::class);
             $channel = $port->createChannel(ChannelKind::Group, self::SCHOOL, [self::OWNER, self::PEER]);

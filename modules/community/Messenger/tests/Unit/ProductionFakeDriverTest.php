@@ -16,12 +16,44 @@ use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Infrastructure\Chatom\ChatomHostAccess;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
+use Messenger\Infrastructure\Chatom\FileReferenceProjector;
+use Messenger\Infrastructure\Chatom\HideMessageStage;
 use Messenger\Infrastructure\Chatom\MessengerChatomPlugin;
+use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
+use Messenger\Infrastructure\Chatom\NativeMessengerEvents;
+use Messenger\Infrastructure\Chatom\ReleaseHeldStage;
 use Messenger\Infrastructure\Drivers\FakeMessengerDriver;
 use Messenger\Infrastructure\Drivers\MessengerDriverManager;
 
 final class ProductionFakeDriverTest extends ServiceTestCase
 {
+    public function test_native_adapters_refuse_before_resolution_or_io_without_explicit_composition(): void
+    {
+        Http::preventStrayRequests();
+        $queries = [];
+        DB::listen(static function ($query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+        foreach ([false, true] as $flag) {
+            config(['messenger.chatom.enabled' => $flag, 'messenger.chatom.text.enabled' => true]);
+            foreach ([FileReferenceProjector::class, HideMessageStage::class, ReleaseHeldStage::class, NativeMessengerEvents::class] as $class) {
+                try {
+                    app($class);
+                    self::fail('Native adapter resolved without an explicit provider: '.$class);
+                } catch (CapabilityUnavailable $error) {
+                    self::assertSame(['error' => [
+                        'code' => 'capability_unavailable', 'operation' => 'community.chatom.messenger_driver',
+                        'owner' => 'community', 'reason' => 'unavailable:community.realtime.messenger_driver',
+                    ]], $error->envelope());
+                }
+            }
+            self::assertNull($this->app->getProvider(MessengerChatomServiceProvider::class));
+            self::assertFalse($this->app->bound(TranscriptMemberAccess::class));
+        }
+        self::assertSame([], $queries);
+        Http::assertNothingSent();
+    }
+
     public function test_ordinary_installation_has_no_transcript_runtime_and_flags_grant_no_assistant_access(): void
     {
         self::assertFalse(class_exists('Messenger\\Infrastructure\\Chatom\\TranscriptTextFactory'));
