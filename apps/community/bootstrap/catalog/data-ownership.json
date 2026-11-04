@@ -1655,6 +1655,28 @@
       "status": "attributed_target_not_installed",
       "parent_object": "table:soc_post_promotions",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:msg_held_binding_guard",
+      "name": "msg_held_binding_guard",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_11_01_120000_bind_messenger_held_identity.php",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Messenger/database/migrations/2026_11_01_120000_bind_messenger_held_identity.php",
+        "line": 26,
+        "sha256": "d73e6b8ff0fef2cc99dbb2fb13e6933553c304d316e4beb623345c5e3d62a760"
+      },
+      "ownership_basis": "Messenger local zero-argument trigger function; guards held binding and released identity immutability; owning migration and canonical module/service declarations, never name-prefix inference",
+      "status": "source_declared",
+      "owning_slice": "PLAN2.P8.17",
+      "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
     }
   ],
   "migrations": [

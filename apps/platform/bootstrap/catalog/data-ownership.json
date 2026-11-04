@@ -3687,6 +3687,50 @@
       "availability": "source-declared object; existence/applied migration state not queried",
       "parent_object": "table:retention_policy_intents",
       "constraint_kind": "check"
+    },
+    {
+      "id": "table:transcript_cleanup_grants",
+      "name": "transcript_cleanup_grants",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "line": 16,
+        "sha256": "c0de104f8661a194af5c404c564cbc525a311200472bf4b15fb08a31a3aacc97"
+      },
+      "ownership_basis": "Platform cleanup authority records; local runtime CRUD remains subject to shape check and immutable revocation tombstone trigger; owning migration and canonical module/service declarations, never name-prefix inference",
+      "status": "source_declared",
+      "owning_slice": "PLAN2.P8.17",
+      "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
+    },
+    {
+      "id": "function:transcript_cleanup_grant_guard",
+      "name": "transcript_cleanup_grant_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "line": 34,
+        "sha256": "c0de104f8661a194af5c404c564cbc525a311200472bf4b15fb08a31a3aacc97"
+      },
+      "ownership_basis": "Platform local zero-argument trigger function; immutable cleanup authority with one-way revocation and retained tombstone; owning migration and canonical module/service declarations, never name-prefix inference",
+      "status": "source_declared",
+      "owning_slice": "PLAN2.P8.17",
+      "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
     }
   ],
   "migrations": [
