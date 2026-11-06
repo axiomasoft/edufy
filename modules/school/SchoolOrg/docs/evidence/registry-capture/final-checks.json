@@ -1,0 +1,14 @@
+[
+  {
+    "cmd": "php -l modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+    "exit": 0,
+    "stdout": "No syntax errors detected in modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php\n",
+    "stderr": ""
+  },
+  {
+    "cmd": "git diff --check",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

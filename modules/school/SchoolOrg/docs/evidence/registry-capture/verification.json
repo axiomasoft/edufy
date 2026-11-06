@@ -1,0 +1,191 @@
+{
+  "execution": "edufy-eco-v2-I20-school-capture@d4eec2ef83a1 executor.1",
+  "V1": "withheld; not run by executor",
+  "V2": {
+    "verdict": "pass",
+    "accepted_tests": 72,
+    "accepted_assertions": 648,
+    "method": "Scoped sequential batch; retain all green cases and rerun only onboarding fixture error. Actual PG16 and school_runtime processes in RegistryCaptureOwnerTest. Government runtime transport qualified separately by GovernmentSchoolDeliveryTest. No production data."
+  },
+  "commands": [
+    {
+      "cmd": "tools/bin/suite --batch modules/school/SchoolOrg/docs/evidence/registry-capture/tuples.json",
+      "run_id": "s025821721642",
+      "exit": 137,
+      "result": "preparation interrupted after container DNS/download timeouts; tests=0; own Composer container stopped"
+    },
+    {
+      "cmd": "docker run --rm --name edufy-i20-capture-downloads --network host --user \"$(id -u):$(id -g)\" --volume \"$PWD:/app\" --workdir /app/apps/government --env APP_ENV=testing --env AUTORUN_ENABLED=false --env COMPOSER_HOME=/app/storage/hybrid/tools/composer-home --env COMPOSER_CACHE_DIR=/app/storage/hybrid/tools/composer-cache --env COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint composer edufy/tools:local install --download-only --prefer-dist --no-interaction --no-progress",
+      "exit": 0,
+      "result": "download-only cache population; manifests/locks unchanged; disposable container removed; no tests on host network"
+    },
+    {
+      "cmd": "tools/bin/suite --batch modules/school/SchoolOrg/docs/evidence/registry-capture/tuples.json",
+      "run_id": "s030127736763",
+      "exit": 1,
+      "result": "preparation freshness refusal caused by live output inside mirrored module; tests=0"
+    },
+    {
+      "cmd": "tools/bin/suite --batch modules/school/SchoolOrg/docs/evidence/registry-capture/tuples.json",
+      "run_id": "s030222741511",
+      "exit": 1,
+      "result": "72 tests executed; 71 passed and one onboarding fixture error; successful cases retained"
+    },
+    {
+      "cmd": "tools/bin/suite school SchoolOrg integration --filter='RegistryCaptureOwnerTest::test_onboarding_retry_denial_and_failed_audit_preserve_capture_atomicity'",
+      "run_id": "s030329748731",
+      "exit": 1,
+      "result": "one fixture error retained; declaring Identity owner did not seed canonical_accounts"
+    },
+    {
+      "cmd": "tools/bin/suite school SchoolOrg integration --filter='RegistryCaptureOwnerTest::test_onboarding_retry_denial_and_failed_audit_preserve_capture_atomicity'",
+      "run_id": "s030433754351",
+      "exit": 0,
+      "result": "1 test / 13 assertions passed after using explicit synthetic actor, matching existing SchoolOrg fixture policy"
+    }
+  ],
+  "receipts": [
+    {
+      "receipt": "storage/hybrid/suite/s030222741511/tuple-1.json",
+      "receipt_sha256": "b96ce76cb66ca1a80dc448fd476d4545b5708719b9187c20b3cb4f0466edd68f",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030222741511_1-junit.xml",
+      "junit_sha256": "522ef1ff013f0ab2c27a57b5f4c57a45d3d24be6b79cf3a6bdd02eb343cd1ece",
+      "run_id": "s030222741511_1",
+      "status": "passed",
+      "exit": 0,
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 16,
+      "test_ids_sha256": "6df236c1a130a60a381feff0c606dc7234f7fafe988d047adfbcb16ea6ad910e",
+      "excluded": [],
+      "deferred": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s030222741511/tuple-2.json",
+      "receipt_sha256": "ff9f9ddd41c9456ababf7a5b8845610a97d9b1580a645e7207c2d2f0e1e4e8cb",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030222741511_2-junit.xml",
+      "junit_sha256": "12d15e8de6d2c7370cf39ea5777ae1630985bb71d653438bbe3c561b350709e7",
+      "run_id": "s030222741511_2",
+      "status": "passed",
+      "exit": 0,
+      "tests": 34,
+      "passed": 34,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 131,
+      "test_ids_sha256": "e75f7a01b66c89b80f4a4a7d42ee3ec3370c7bfa2ea890275249e250cf31d708",
+      "excluded": [],
+      "deferred": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s030222741511/tuple-3.json",
+      "receipt_sha256": "ebf8c05c981144be919e0770131b76a513dd26778449fcc849d60e70e588c629",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030222741511_3-junit.xml",
+      "junit_sha256": "05f9bdf7ea85030c20ce2cc44a0f8a4e6597d1004139910b08f880a34a7f2bf4",
+      "run_id": "s030222741511_3",
+      "status": "failed",
+      "exit": 1,
+      "tests": 20,
+      "passed": 19,
+      "failed": 0,
+      "errors": 1,
+      "skipped": 0,
+      "assertions": 340,
+      "test_ids_sha256": "d63979ed399ffbd035c7c1a50e2c0afb9564db36ab2b0f6c90d5baf234f7ae2d",
+      "excluded": [],
+      "deferred": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s030222741511/tuple-4.json",
+      "receipt_sha256": "a6ff24b04b2008a92e7e9d0a239acd26ee42ce659f360fe7d1922fd76f6c24c9",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030222741511_4-junit.xml",
+      "junit_sha256": "dc38142f1fb1ab12c97acee5fd5e72e2f7db4c812fdcb3d15b70dbea415bedaa",
+      "run_id": "s030222741511_4",
+      "status": "passed",
+      "exit": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 118,
+      "test_ids_sha256": "2f146e815e924aaccc475aa025161d86746c899f87775776f2180d7527ad1880",
+      "excluded": [],
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      }
+    },
+    {
+      "receipt": "storage/hybrid/suite/s030222741511/tuple-5.json",
+      "receipt_sha256": "d6e47b2f55ea57640353efde04d903db05d1538cd713fdf3906db788cc59fbf0",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030222741511_5-junit.xml",
+      "junit_sha256": "9d70a97facd4aaea30d4b4a035cbd6334555fae4417a7632bb40843270abe053",
+      "run_id": "s030222741511_5",
+      "status": "passed",
+      "exit": 0,
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 35,
+      "test_ids_sha256": "bd1a8900c410ece02a38201e7312a712f951afc9626664eeb5f00186ea6044f1",
+      "excluded": [],
+      "deferred": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s030329748731.json",
+      "receipt_sha256": "684cab4274b8881b33bdeeda29e3578fc01e24f761eec7ec45869021669a204c",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030329748731-junit.xml",
+      "junit_sha256": "dbb9c3e580185b9bfaa6b1427e873ee4fe89dc322bb3b02319a6cd00ddc9c33a",
+      "run_id": "s030329748731",
+      "status": "failed",
+      "exit": 1,
+      "tests": 1,
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "skipped": 0,
+      "assertions": 5,
+      "test_ids_sha256": "c6cebb74caae80eab64d4859cc947f1149809ace782dd77da8c3e13e7ec8db05",
+      "excluded": [],
+      "deferred": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s030433754351.json",
+      "receipt_sha256": "abcf52d6bce56e2648aa09220497befdd5626f72568d1910d5b01e43bcd1ef21",
+      "junit": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030433754351-junit.xml",
+      "junit_sha256": "c707df1aa56d73c93b27fee7e61b110562e63472748a8b3d7532acd86998a207",
+      "run_id": "s030433754351",
+      "status": "passed",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 13,
+      "test_ids_sha256": "c6cebb74caae80eab64d4859cc947f1149809ace782dd77da8c3e13e7ec8db05",
+      "excluded": [],
+      "deferred": []
+    }
+  ],
+  "qualifications": [
+    "SchoolOrg registry/existence mutation invalidation metadata only",
+    "historical_baseline=unknown and source_coverage=unknown remain enforced",
+    "No source sessions, historical completeness, closure, sensitive history/policy admission, report disclosure, production activation, Contingent/Journal capture or Government publication change",
+    "Government runner retains nine deferred legacy files; these are outside the selected two GovernmentSchoolDeliveryTest cases and are not counted as passed"
+  ]
+}

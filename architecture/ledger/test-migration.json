@@ -19078,6 +19078,23 @@
                         "raw_junit_sha256": "349bd1c086c0c202a3288b3668b1578b10a6cb33aaca419da1e5344f9389f807",
                         "tuple_exit": 0,
                         "note": "Verified coordinator batch; retained RED where present."
+                    },
+                    {
+                        "application": {
+                            "passed": 21,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-2.json",
+                        "receipt_sha256": "ff9f9ddd41c9456ababf7a5b8845610a97d9b1580a645e7207c2d2f0e1e4e8cb",
+                        "junit_sha256": "12d15e8de6d2c7370cf39ea5777ae1630985bb71d653438bbe3c561b350709e7",
+                        "test_ids_sha256": "e75f7a01b66c89b80f4a4a7d42ee3ec3370c7bfa2ea890275249e250cf31d708",
+                        "assertions": 131,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -19118,6 +19135,23 @@
                         },
                         "run_id": "s2006003074803",
                         "filter": "SourceCompletenessCheckpointTest"
+                    },
+                    {
+                        "integration": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_5",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-5.json",
+                        "receipt_sha256": "d6e47b2f55ea57640353efde04d903db05d1538cd713fdf3906db788cc59fbf0",
+                        "junit_sha256": "9d70a97facd4aaea30d4b4a035cbd6334555fae4417a7632bb40843270abe053",
+                        "test_ids_sha256": "bd1a8900c410ece02a38201e7312a712f951afc9626664eeb5f00186ea6044f1",
+                        "assertions": 35,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -26542,6 +26576,23 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 8,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-2.json",
+                        "receipt_sha256": "ff9f9ddd41c9456ababf7a5b8845610a97d9b1580a645e7207c2d2f0e1e4e8cb",
+                        "junit_sha256": "12d15e8de6d2c7370cf39ea5777ae1630985bb71d653438bbe3c561b350709e7",
+                        "test_ids_sha256": "e75f7a01b66c89b80f4a4a7d42ee3ec3370c7bfa2ea890275249e250cf31d708",
+                        "assertions": 131,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -28227,6 +28278,23 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-2.json",
+                        "receipt_sha256": "ff9f9ddd41c9456ababf7a5b8845610a97d9b1580a645e7207c2d2f0e1e4e8cb",
+                        "junit_sha256": "12d15e8de6d2c7370cf39ea5777ae1630985bb71d653438bbe3c561b350709e7",
+                        "test_ids_sha256": "e75f7a01b66c89b80f4a4a7d42ee3ec3370c7bfa2ea890275249e250cf31d708",
+                        "assertions": 131,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -28837,6 +28905,23 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-2.json",
+                        "receipt_sha256": "ff9f9ddd41c9456ababf7a5b8845610a97d9b1580a645e7207c2d2f0e1e4e8cb",
+                        "junit_sha256": "12d15e8de6d2c7370cf39ea5777ae1630985bb71d653438bbe3c561b350709e7",
+                        "test_ids_sha256": "e75f7a01b66c89b80f4a4a7d42ee3ec3370c7bfa2ea890275249e250cf31d708",
+                        "assertions": 131,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -29647,6 +29732,23 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-2.json",
+                        "receipt_sha256": "ff9f9ddd41c9456ababf7a5b8845610a97d9b1580a645e7207c2d2f0e1e4e8cb",
+                        "junit_sha256": "12d15e8de6d2c7370cf39ea5777ae1630985bb71d653438bbe3c561b350709e7",
+                        "test_ids_sha256": "e75f7a01b66c89b80f4a4a7d42ee3ec3370c7bfa2ea890275249e250cf31d708",
+                        "assertions": 131,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -34133,6 +34235,23 @@
                         },
                         "run_id": "s2008493117855",
                         "filter": "TenantCensusWireTest"
+                    },
+                    {
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_3",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-3.json",
+                        "receipt_sha256": "ebf8c05c981144be919e0770131b76a513dd26778449fcc849d60e70e588c629",
+                        "junit_sha256": "05f9bdf7ea85030c20ce2cc44a0f8a4e6597d1004139910b08f880a34a7f2bf4",
+                        "test_ids_sha256": "d63979ed399ffbd035c7c1a50e2c0afb9564db36ab2b0f6c90d5baf234f7ae2d",
+                        "assertions": 340,
+                        "tuple_exit": 1,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "note": "P4.6 owner census: bounded signed continuation, transactional generation, concurrent mutation and retry, complete versus unavailable, explicit machine authority. Registered before its first scoped application run."
@@ -34535,6 +34654,23 @@
                         "raw_junit_sha256": "5c583f72634aae9f1d6d4040d29bf97e05a74e344d42941b6e3e770082b3ef63",
                         "tuple_exit": 0,
                         "note": "Executor correction: owner alignment, valid runtime fixture, actual guarded PG16 LOGIN/processes."
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_4",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-4.json",
+                        "receipt_sha256": "a6ff24b04b2008a92e7e9d0a239acd26ee42ce659f360fe7d1922fd76f6c24c9",
+                        "junit_sha256": "dc38142f1fb1ab12c97acee5fd5e72e2f7db4c812fdcb3d15b70dbea415bedaa",
+                        "test_ids_sha256": "2f146e815e924aaccc475aa025161d86746c899f87775776f2180d7527ad1880",
+                        "assertions": 118,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -38771,6 +38907,128 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "I24 executor.2 named unit/application acceptance selector. Registered before discovery. Unit tests qualify early binding/transaction refusals only; application tests qualify real Moderation runtime PG16 verdict and sanction source facts. Explicit disabled-provider, human-decision and School/Platform authority/policy fixtures; actual foreign membership effects remain covered by the retained School owner-delivery proof."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "suite": "preparation",
+                        "run_id": "s030127736763",
+                        "status": "not_run_setup_failed: live module-local log invalidated vendor freshness; subsequent output captured in memory",
+                        "batch_exit": 1,
+                        "tests": 0,
+                        "assertions": 0,
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030127736763-receipts.json"
+                    },
+                    {
+                        "suite": "preparation",
+                        "run_id": "s025821721642",
+                        "status": "not_run_setup_interrupted: stopped own Composer container after bridge DNS/download timeout; cache later populated via host network",
+                        "batch_exit": 137,
+                        "tests": 0,
+                        "assertions": 0,
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/s025821721642-receipts.json"
+                    },
+                    {
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_1",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-1.json",
+                        "receipt_sha256": "b96ce76cb66ca1a80dc448fd476d4545b5708719b9187c20b3cb4f0466edd68f",
+                        "junit_sha256": "522ef1ff013f0ab2c27a57b5f4c57a45d3d24be6b79cf3a6bdd02eb343cd1ece",
+                        "test_ids_sha256": "6df236c1a130a60a381feff0c606dc7234f7fafe988d047adfbcb16ea6ad910e",
+                        "assertions": 16,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 bounded registry prefix, canonical uint64 and epoch identity. Registered before discovery; no completeness/authority qualification."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "suite": "preparation",
+                        "run_id": "s030127736763",
+                        "status": "not_run_setup_failed: live module-local log invalidated vendor freshness; subsequent output captured in memory",
+                        "batch_exit": 1,
+                        "tests": 0,
+                        "assertions": 0,
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/s030127736763-receipts.json"
+                    },
+                    {
+                        "suite": "preparation",
+                        "run_id": "s025821721642",
+                        "status": "not_run_setup_interrupted: stopped own Composer container after bridge DNS/download timeout; cache later populated via host network",
+                        "batch_exit": 137,
+                        "tests": 0,
+                        "assertions": 0,
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/s025821721642-receipts.json"
+                    },
+                    {
+                        "integration": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s030222741511_3",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030222741511/tuple-3.json",
+                        "receipt_sha256": "ebf8c05c981144be919e0770131b76a513dd26778449fcc849d60e70e588c629",
+                        "junit_sha256": "05f9bdf7ea85030c20ce2cc44a0f8a4e6597d1004139910b08f880a34a7f2bf4",
+                        "test_ids_sha256": "d63979ed399ffbd035c7c1a50e2c0afb9564db36ab2b0f6c90d5baf234f7ae2d",
+                        "assertions": 340,
+                        "tuple_exit": 1,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s030329748731",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030329748731.json",
+                        "receipt_sha256": "684cab4274b8881b33bdeeda29e3578fc01e24f761eec7ec45869021669a204c",
+                        "junit_sha256": "dbb9c3e580185b9bfaa6b1427e873ee4fe89dc322bb3b02319a6cd00ddc9c33a",
+                        "test_ids_sha256": "c6cebb74caae80eab64d4859cc947f1149809ace782dd77da8c3e13e7ec8db05",
+                        "assertions": 5,
+                        "tuple_exit": 1,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s030433754351",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/registry-capture/verification.json",
+                        "receipt": "storage/hybrid/suite/s030433754351.json",
+                        "receipt_sha256": "abcf52d6bce56e2648aa09220497befdd5626f72568d1910d5b01e43bcd1ef21",
+                        "junit_sha256": "c707df1aa56d73c93b27fee7e61b110562e63472748a8b3d7532acd86998a207",
+                        "test_ids_sha256": "c6cebb74caae80eab64d4859cc947f1149809ace782dd77da8c3e13e7ec8db05",
+                        "assertions": 13,
+                        "tuple_exit": 0,
+                        "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 bounded registry capture: all owning DML and FK SET NULL paths, actual runtime LOGIN/processes, atomic counter/marker/census rollback, concurrency, privilege custody and unknown baseline. Synthetic authority/territory fixtures only; registered before discovery."
             }
         ],
         "dependency_scan_exempt_files": [

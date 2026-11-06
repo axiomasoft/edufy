@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s030433754351/harness/phpunit.xml" tests="1" assertions="13" errors="0" failures="0" skipped="0" time="0.409960">
+    <testsuite name="module" tests="1" assertions="13" errors="0" failures="0" skipped="0" time="0.409960">
+      <testsuite name="SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwnerTest" file="Registry Capture Owner (SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwner)" tests="1" assertions="13" errors="0" failures="0" skipped="0" time="0.409960">
+        <testcase name="Onboarding retry denial and failed audit preserve capture atomicity" file="Registry Capture Owner (SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwner)::Onboarding retry denial and failed audit preserve capture atomicity" class="SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwnerTest" classname="SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest" assertions="13" time="0.409960"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

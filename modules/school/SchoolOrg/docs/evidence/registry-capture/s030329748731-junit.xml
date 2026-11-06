@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s030329748731/harness/phpunit.xml" tests="1" assertions="5" errors="1" failures="0" skipped="0" time="0.504057">
+    <testsuite name="module" tests="1" assertions="5" errors="1" failures="0" skipped="0" time="0.504057">
+      <testsuite name="SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwnerTest" file="Registry Capture Owner (SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwner)" tests="1" assertions="5" errors="1" failures="0" skipped="0" time="0.504057">
+        <testcase name="Onboarding retry denial and failed audit preserve capture atomicity" file="Registry Capture Owner (SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwner)::Onboarding retry denial and failed audit preserve capture atomicity" class="SchoolOrg\Tests\Feature\Boundary\RegistryCaptureOwnerTest" classname="SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest" assertions="5" time="0.504057">
+          <error type="ErrorException">Onboarding retry denial and failed audit preserve capture atomicityErrorException: Undefined array key 0
+at vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php:265
+at /app/modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php:114</error>
+        </testcase>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

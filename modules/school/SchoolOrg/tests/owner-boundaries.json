@@ -1,6 +1,12 @@
 {
   "tests": [
     {
+      "class": "RegistryCaptureOwnerTest",
+      "owners": [
+        "school"
+      ]
+    },
+    {
       "class": "PreparedPlatformCensusWireTest",
       "owners": [
         "school"

@@ -10154,6 +10154,507 @@
       "owning_slice": "P4",
       "availability": "source-declared object; existence/applied migration state not queried",
       "parent_object": "table:org_school_census_generation"
+    },
+    {
+      "id": "table:org_school_capture_epoch",
+      "name": "org_school_capture_epoch",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      }
+    },
+    {
+      "id": "table:org_school_capture_changes",
+      "name": "org_school_capture_changes",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 26,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      }
+    },
+    {
+      "id": "function:org_school_capture_begin",
+      "name": "org_school_capture_begin",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 39,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      }
+    },
+    {
+      "id": "function:org_school_capture_row",
+      "name": "org_school_capture_row",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 62,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      }
+    },
+    {
+      "id": "function:org_school_capture_custody",
+      "name": "org_school_capture_custody",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 81,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      }
+    },
+    {
+      "id": "trigger:org_schools.org_school_capture_begin",
+      "name": "org_schools.org_school_capture_begin",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 115,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_schools"
+    },
+    {
+      "id": "trigger:org_school_networks.org_school_capture_network_delete",
+      "name": "org_school_networks.org_school_capture_network_delete",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 118,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_networks"
+    },
+    {
+      "id": "trigger:org_schools.org_school_capture_row",
+      "name": "org_schools.org_school_capture_row",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 121,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_schools"
+    },
+    {
+      "id": "trigger:org_school_capture_epoch.org_school_capture_epoch_custody",
+      "name": "org_school_capture_epoch.org_school_capture_epoch_custody",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 124,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "trigger:org_school_capture_epoch.org_school_capture_epoch_truncate",
+      "name": "org_school_capture_epoch.org_school_capture_epoch_truncate",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 127,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "trigger:org_school_capture_changes.org_school_capture_changes_custody",
+      "name": "org_school_capture_changes.org_school_capture_changes_custody",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 130,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "trigger:org_school_capture_changes.org_school_capture_changes_truncate",
+      "name": "org_school_capture_changes.org_school_capture_changes_truncate",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 133,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "constraint:org_school_capture_epoch_pkey",
+      "name": "org_school_capture_epoch_pkey",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "constraint:org_school_capture_epoch_singleton_check",
+      "name": "org_school_capture_epoch_singleton_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "constraint:org_school_capture_epoch_cursor_check",
+      "name": "org_school_capture_epoch_cursor_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "constraint:org_school_capture_epoch_last_ordinal_check",
+      "name": "org_school_capture_epoch_last_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "constraint:org_school_capture_epoch_historical_baseline_check",
+      "name": "org_school_capture_epoch_historical_baseline_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "constraint:org_school_capture_epoch_source_coverage_check",
+      "name": "org_school_capture_epoch_source_coverage_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 15,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_epoch"
+    },
+    {
+      "id": "constraint:org_school_capture_changes_pkey",
+      "name": "org_school_capture_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 26,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "constraint:org_school_capture_changes_cursor_check",
+      "name": "org_school_capture_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 26,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "constraint:org_school_capture_changes_ordinal_check",
+      "name": "org_school_capture_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 26,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "constraint:org_school_capture_changes_operation_check",
+      "name": "org_school_capture_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 26,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "constraint:org_school_capture_changes_check",
+      "name": "org_school_capture_changes_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php"
+      },
+      "ownership_basis": "SchoolOrg-owned bounded registry capture migration; technical invalidation metadata only, historical baseline and broader source coverage unknown",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no historical installation, completeness, policy or production admission implied",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+        "line": 26,
+        "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
+      },
+      "parent_object": "table:org_school_capture_changes"
     }
   ],
   "migrations": [
@@ -12349,6 +12850,52 @@
       "alters": [],
       "references": [
         "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+      "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:org_school_capture_epoch",
+        "table:org_school_capture_changes",
+        "function:org_school_capture_begin",
+        "function:org_school_capture_row",
+        "function:org_school_capture_custody",
+        "trigger:org_schools.org_school_capture_begin",
+        "trigger:org_school_networks.org_school_capture_network_delete",
+        "trigger:org_schools.org_school_capture_row",
+        "trigger:org_school_capture_epoch.org_school_capture_epoch_custody",
+        "trigger:org_school_capture_epoch.org_school_capture_epoch_truncate",
+        "trigger:org_school_capture_changes.org_school_capture_changes_custody",
+        "trigger:org_school_capture_changes.org_school_capture_changes_truncate",
+        "constraint:org_school_capture_epoch_pkey",
+        "constraint:org_school_capture_epoch_singleton_check",
+        "constraint:org_school_capture_epoch_cursor_check",
+        "constraint:org_school_capture_epoch_last_ordinal_check",
+        "constraint:org_school_capture_epoch_historical_baseline_check",
+        "constraint:org_school_capture_epoch_source_coverage_check",
+        "constraint:org_school_capture_changes_pkey",
+        "constraint:org_school_capture_changes_cursor_check",
+        "constraint:org_school_capture_changes_ordinal_check",
+        "constraint:org_school_capture_changes_operation_check",
+        "constraint:org_school_capture_changes_check"
+      ],
+      "alters": [
+        "table:org_schools",
+        "table:org_school_networks"
+      ],
+      "references": [
+        "table:org_schools",
+        "table:org_school_networks"
       ],
       "candidates": [],
       "up_reachable_methods": [

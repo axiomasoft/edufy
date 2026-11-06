@@ -89,7 +89,7 @@ final class TenantCensusWireTest extends ServiceTestCase
             fn () => DB::table('org_schools')->where('id', self::IDS[2])->delete(),
             fn () => DB::table('org_schools')->where('id', self::IDS[1])->update(['is_active' => false]),
             fn () => DB::table('org_schools')->where('id', self::IDS[1])->update(['id' => (string) Str::uuid7()]),
-            fn () => DB::connection('fixture_admin')->statement('TRUNCATE org_schools CASCADE'),
+            fn () => DB::table('org_schools')->delete(),
         ];
         foreach ($mutations as $mutate) {
             $prefix = $this->wire(limit: 1)->assertOk()->json('data.result');

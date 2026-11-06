@@ -1,0 +1,12 @@
+{
+  "cmd": "bounded Python ownership/ledger prefix, JSON, source hash and write-fence checks",
+  "exit": 0,
+  "checks": {
+    "architecture/manifests/data-ownership.json": "old declarations/evidence unchanged; new objects and migration appended",
+    "apps/school/bootstrap/catalog/data-ownership.json": "old declarations/evidence unchanged; new objects and migration appended",
+    "school_slice": "exact canonical objects/migrations projection",
+    "ledger": "historical snapshot and all old result prefixes preserved; exactly two pre-discovery registrations added",
+    "write_fence": "all changed paths authorized; no plan/Composer/Government product edits",
+    "new_file_json": "all evidence JSON parsed successfully"
+  }
+}

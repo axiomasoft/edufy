@@ -1,0 +1,50 @@
+{
+  "run": "s030127736763",
+  "batch": {
+    "status": "failed",
+    "exit": 1,
+    "tuples": [
+      {
+        "service": "school",
+        "module": "SchoolOrg",
+        "suite": "unit",
+        "filter": "RegistryCaptureCutTest",
+        "run_id": "s030127736763_1",
+        "status": "pending"
+      },
+      {
+        "service": "school",
+        "module": "SchoolOrg",
+        "suite": "application",
+        "filter": "OnboardSchoolCommandTest|JurisdictionChangedTest|JurisdictionProjectionTest|SchoolOrgSchemaTest|TerritoryAncestryGuardTest",
+        "run_id": "s030127736763_2",
+        "status": "pending"
+      },
+      {
+        "service": "school",
+        "module": "SchoolOrg",
+        "suite": "integration",
+        "filter": "RegistryCaptureOwnerTest|TenantCensusWireTest",
+        "run_id": "s030127736763_3",
+        "status": "pending"
+      },
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "GovernmentSchoolDeliveryTest",
+        "run_id": "s030127736763_4",
+        "status": "pending"
+      },
+      {
+        "service": "school",
+        "module": "Analytics",
+        "suite": "integration",
+        "filter": "SourceCompletenessCheckpointTest",
+        "run_id": "s030127736763_5",
+        "status": "pending"
+      }
+    ]
+  },
+  "tuples": []
+}

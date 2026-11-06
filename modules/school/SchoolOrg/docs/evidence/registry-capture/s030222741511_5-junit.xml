@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s030222741511_5/harness/phpunit.xml" tests="4" assertions="35" errors="0" failures="0" skipped="0" time="0.365319">
+    <testsuite name="module" tests="4" assertions="35" errors="0" failures="0" skipped="0" time="0.365319">
+      <testsuite name="App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest" file="/app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php" tests="4" assertions="35" errors="0" failures="0" skipped="0" time="0.365319">
+        <testcase name="it collects explicit source checkpoints without publication or changing missing and partial feeds" file="/app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php::it collects explicit source checkpoints without publication or changing missing and partial feeds" class="App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest" classname="App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest" assertions="10" time="0.317129"/>
+        <testcase name="it uses only owner contracts and value arrays for exact source observation CLI output" file="/app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php::it uses only owner contracts and value arrays for exact source observation CLI output" class="App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest" classname="App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest" assertions="9" time="0.014405"/>
+        <testcase name="it rejects invalid source observation CLI options before invoking owner contracts" file="/app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php::it rejects invalid source observation CLI options before invoking owner contracts" class="App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest" classname="App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest" assertions="12" time="0.017323"/>
+        <testcase name="it preserves owner source observation failures as exact CLI errors" file="/app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php::it preserves owner source observation failures as exact CLI errors" class="App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest" classname="App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest" assertions="4" time="0.016462"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>
