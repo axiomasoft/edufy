@@ -1,5 +1,11 @@
 # Edufy: текущая работа
 
+> Актуализация 2026-11-06: владелец разрешил baseline и доработку SKM. Baseline
+> `129442d5c`; в SKM `fce72271d` добавлен отдельный opt-in для AGY reviewer с явно
+> неограниченными сетью/IPC и чтением хоста. Невключённый режим остаётся закрытым.
+> Native `foreign_untracked=keep` сохраняет audit evidence; итоговые допуски и
+> результаты проверяются по текущему run, а не по историческому состоянию ниже.
+
 Работаем в существующем [ECOSYSTEM-EVOLUTION](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/plan.md).
 **Начинать с [полного остатка](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/remaining.md).**
 Там разделены старый TARGET-ARCH,32 новые карточки и13 legacy HYBRID outcomes; видны
