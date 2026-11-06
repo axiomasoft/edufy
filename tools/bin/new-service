@@ -170,6 +170,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         fail("new-service: apps/{$id}/service.json modules [".implode(', ', $declared).'] != modules/'.$id.'/* ['.implode(', ', $own).']');
     }
 
+    // BFF presentation providers are app-local, explicit and have no module ownership.
+    $appProviders = $service['app_providers'] ?? [];
+
     // composer.json
     $require = ['php' => '~8.5.0'];
     // Module tests run in the app (tools/bin/test) and use factories (fake()) and Laravel's mock helpers.
@@ -262,6 +265,10 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         'prefer-stable' => true,
     ];
 
+    if ($appProviders !== []) {
+        $composer['autoload'] = ['psr-4' => ['App\\' => 'src/']];
+    }
+
     // Providers: chassis kernel (owner services) and outbox (owner services with a schema), third-party providers of pinned private packages, modules in service.json order.
     $providers = [];
     if ($service['kind'] === 'owner') {
@@ -284,6 +291,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
             $providers[] = $provider;
         }
     }
+    $providers = [...$providers, ...$appProviders];
     // Pint-clean output (laravel preset, root pint.json): imported short names, imports sorted case-insensitively.
     $imports = $providers;
     usort($imports, static fn (string $a, string $b): int => strcasecmp($a, $b));

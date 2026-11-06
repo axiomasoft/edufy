@@ -37,6 +37,19 @@ authorization adapter for school/platform roles.
 - Role authority follows active membership and explicit school context.
 - Parent access is proven by an active relationship, never by guessed identity fields.
 
+### Login session and actor credentials
+
+Login retires the previous durable Identity session before rotating the Laravel cookie session.
+This also applies when a password attempt fails and the framework invalidates that browser
+context. Old actor credentials fail the existing online session/revision check; a new login
+uses its own actor. Credentials remain opaque, audience-bound and unscoped unless the existing
+School source policy explicitly grants scope. Identity proof supplies no School authorization.
+
+Cookie session authentication expires at the same boundary as credential issuance/validation:
+`expires_at <= now()` denies. Auth HTTP replies, including CSRF/service-grant denials, carry
+`Cache-Control: no-store, private` and `Pragma: no-cache` through `IdentityAuthResponse`.
+These headers supplement current validation/revoke and do not erase earlier client copies.
+
 ### Consent read boundary
 
 `consent_service.current/current_scoped/is_granted` and `consent_history.revocations` are owner HTTP reads. Credential allowlists admit the caller; the payload cannot select a different school from the envelope. Responses omit IP/user-agent/evidence fields. Consent writes and cross-service revocation delivery remain separate work.

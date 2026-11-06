@@ -13,6 +13,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /** Стирает person-level производные сессии и сохраняет агрегат расхода в ai_tasks (D108). */
@@ -54,6 +55,12 @@ final readonly class InteractiveErasureHandler implements ErasureHandler
                 ->update([
                     'attention_avg' => null,
                 ]);
+
+            // Advance the same context revision so a pre-erasure edit cannot restore private text.
+            AiSession::query()->where('student_id', $subjectUserId)
+                ->where('school_id', app(TenantContext::class)->key()->storedId())
+                ->whereNotNull('learning_context')->update(['learning_context' => null,
+                    'learning_context_revision' => DB::raw('learning_context_revision + 1')]);
 
             if ($sessionIds->isNotEmpty()) {
                 $counts['vlm_derivatives_anonymized'] += AiVlmResult::query()

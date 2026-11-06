@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge;
 
+use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
@@ -34,7 +35,8 @@ final class KbCandidateQuery
                 });
             })
             ->get()
-            ->filter(fn (KbEntry $entry): bool => app(KbReadAuthority::class)->allows($entry, $schoolId))
+            ->filter(fn (KbEntry $entry): bool => app(KbReadAuthority::class)->allows($entry, $schoolId)
+                && app(LegalPublicationGate::class)->isCleared($entry->id)->cleared)
             ->values();
     }
 }

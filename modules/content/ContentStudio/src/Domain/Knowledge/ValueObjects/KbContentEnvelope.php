@@ -8,6 +8,10 @@ use InvalidArgumentException;
 
 final readonly class KbContentEnvelope
 {
+    public const MAX_STUDENT_SECTION_INDEX = 255;
+
+    public const MAX_STUDENT_PASSAGE_BYTES = 4096;
+
     /**
      * @param  list<array{kind: string, body: mixed}>  $sections
      */
@@ -45,6 +49,24 @@ final readonly class KbContentEnvelope
         }
 
         return new self(schemaVersion: $value['schema_version'], sections: $sections);
+    }
+
+    /** Select one explicitly student-safe section without changing its locator or text. */
+    public function studentPassage(int $sectionIndex): ?string
+    {
+        if ($this->schemaVersion !== 1 || $sectionIndex < 0 || $sectionIndex > self::MAX_STUDENT_SECTION_INDEX) {
+            return null;
+        }
+
+        $section = $this->sections[$sectionIndex] ?? null;
+        $body = is_array($section) ? ($section['body'] ?? null) : null;
+
+        if (($section['kind'] ?? null) !== 'student_safe' || ! is_string($body) || trim($body) === ''
+            || strlen($body) > self::MAX_STUDENT_PASSAGE_BYTES || ! mb_check_encoding($body, 'UTF-8')) {
+            return null;
+        }
+
+        return $body;
     }
 
     /** @return array{schema_version: int, sections: list<array{kind: string, body: mixed}>} */

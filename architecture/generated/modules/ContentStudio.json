@@ -111,6 +111,7 @@
   ],
   "events_produced": [],
   "handlers": [
+    "content.passages.read",
     "content.visibility.check"
   ],
   "module": "ContentStudio",
@@ -124,8 +125,8 @@
   },
   "service": "content",
   "tests": {
-    "Feature": 44,
+    "Feature": 46,
     "Integration": 0,
-    "Unit": 8
+    "Unit": 10
   }
 }

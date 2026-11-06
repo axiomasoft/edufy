@@ -15,6 +15,12 @@
     {
       "count": 1,
       "from": "ai",
+      "kind": "http",
+      "to": "content"
+    },
+    {
+      "count": 1,
+      "from": "ai",
       "kind": "event",
       "to": "identity"
     },
@@ -97,7 +103,7 @@
       "to": "files"
     },
     {
-      "count": 4,
+      "count": 5,
       "from": "community",
       "kind": "http",
       "to": "identity"
@@ -473,6 +479,12 @@
       "from": "school",
       "kind": "http",
       "to": "public"
+    },
+    {
+      "count": 2,
+      "from": "student",
+      "kind": "http",
+      "to": "identity"
     }
   ],
   "modules": {
@@ -520,6 +532,12 @@
           "operation": "commerce.reservations.status",
           "owner": "commerce",
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "read",
+          "operation": "content.passages.read",
+          "owner": "content",
+          "port": "AiCore\\Contracts\\MaterialPassageReader"
         },
         {
           "method": "revocations",
@@ -1395,6 +1413,12 @@
           "port": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader"
         },
         {
+          "method": "studentIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\ClassStudentReader"
+        },
+        {
           "method": "canLead",
           "operation": "school.club_membership.read",
           "owner": "school",
@@ -1861,6 +1885,9 @@
           "community": [
             "community.visibility.check"
           ],
+          "content": [
+            "content.passages.read"
+          ],
           "identity": [
             "identity.consent.read",
             "identity.global_grants.evaluate",
@@ -1983,7 +2010,8 @@
             "identity.consent.read",
             "identity.global_grants.evaluate",
             "identity.guardianship.read",
-            "identity.principal.resolve"
+            "identity.principal.resolve",
+            "identity.principals.validate"
           ],
           "moderation": [
             "moderation.case_status.read",
@@ -2070,6 +2098,7 @@
       "provides": {
         "events": [],
         "http": [
+          "content.passages.read",
           "content.publications.status",
           "content.versions.read",
           "content.visibility.check"
@@ -2572,6 +2601,22 @@
           "school.tenants.read",
           "school.visibility.check"
         ]
+      }
+    },
+    "student": {
+      "consumes": {
+        "events": {},
+        "http": {
+          "identity": [
+            "identity.principals.exchange",
+            "identity.principals.validate"
+          ]
+        }
+      },
+      "modules": [],
+      "provides": {
+        "events": [],
+        "http": []
       }
     }
   }

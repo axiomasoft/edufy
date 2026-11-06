@@ -53,19 +53,12 @@ final readonly class KbReadAuthority
 
     public function allows(KbEntry $entry, ?string $schoolId): bool
     {
-        if ($entry->published_basis_id === null) {
-            return false;
-        }
-        $school = match ($entry->scope_type) {
-            'org_schools' => $entry->scope_id,
-            'org_classes' => $schoolId,
-            default => null,
-        };
-        if ($entry->scope_type === 'org_classes' && $school === null) {
+        $scope = $this->entryScope($entry, $schoolId);
+        if ($entry->published_basis_id === null || $scope === null) {
             return false;
         }
 
-        return $this->tenant->runFor($school === null ? TenantKey::platform() : new TenantKey('school', $school), function () use ($entry): bool {
+        return $this->tenant->runFor($scope, function () use ($entry): bool {
             $basis = KbPublicationBasis::query()->find($entry->published_basis_id);
             if ($basis === null || ! self::matchesEntry($basis, $entry)) {
                 return false;
@@ -73,5 +66,30 @@ final readonly class KbReadAuthority
 
             return ! KbRevisionWithdrawal::query()->where('basis_id', $basis->id)->exists();
         });
+    }
+
+    public function withdrawn(KbEntry $entry, ?string $schoolId): bool
+    {
+        $scope = $this->entryScope($entry, $schoolId);
+        if ($entry->published_basis_id === null || $scope === null) {
+            return false;
+        }
+
+        return $this->tenant->runFor($scope, fn (): bool => KbRevisionWithdrawal::query()
+            ->where('basis_id', $entry->published_basis_id)->exists());
+    }
+
+    private function entryScope(KbEntry $entry, ?string $schoolId): ?TenantKey
+    {
+        $school = match ($entry->scope_type) {
+            'org_schools' => $entry->scope_id,
+            'org_classes' => $schoolId,
+            default => null,
+        };
+        if ($entry->scope_type === 'org_classes' && $school === null) {
+            return null;
+        }
+
+        return $school === null ? TenantKey::platform() : new TenantKey('school', $school);
     }
 }

@@ -114,8 +114,15 @@ final class OwnerApplications
         return $address;
     }
 
-    public function serve(string $service, array $credentials, array $extraEnv = [], ?string $address = null): string
+    public function serve(string $service, array $credentials, array $extraEnv = [], ?string $address = null, ?string $router = null): string
     {
+        $root = dirname(__DIR__, 2);
+        if ($router !== null) {
+            $router = realpath($root.'/'.$router);
+            if ($router === false || ! str_starts_with($router, $root.'/modules/'.$service.'/') || ! str_contains($router, '/tests/Fixtures/')) {
+                throw new RuntimeException('HTTP fixture router must belong to the selected owner tests.');
+            }
+        }
         $env = $this->environment($service, $extraEnv + ['EDUFY_TEST_WIRE_CREDENTIALS' => json_encode($credentials, JSON_THROW_ON_ERROR),
             'EDUFY_TEST_SERVICE' => $service, 'PHP_CLI_SERVER_WORKERS' => '4']);
         $address ??= self::address();
@@ -123,7 +130,7 @@ final class OwnerApplications
         // Every request boots the app; the image's installed OPcache is off for the CLI. Timestamps stay validated on each
         // request so edited sources and fixtures are never served stale. Only these server children are affected.
         $proc = proc_open([PHP_BINARY, '-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1', '-d', 'opcache.validate_timestamps=1', '-d', 'opcache.revalidate_freq=0',
-            '-S', $address, __DIR__.'/owner-app-router.php'],
+            '-S', $address, $router ?? __DIR__.'/owner-app-router.php'],
             [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes, dirname(__DIR__, 2), $env);
         if (! is_resource($proc)) {
             throw new RuntimeException('Cannot start owner HTTP fixture.');

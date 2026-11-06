@@ -47,6 +47,14 @@ final readonly class SettleRunExecution
 
                 return [null, false];
             }
+            if (! RunIntentBinding::matchesExecution($execution, $task, $intent)) {
+                AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($intent->id)->update([
+                    'reason' => 'operator_needed', 'reconcile_enabled' => false,
+                    'reconcile_error' => 'settlement_binding_mismatch', 'updated_at' => now(),
+                ]);
+
+                return [$intent, false];
+            }
             if ($intent->reason === 'operator_needed' || ($intent->reconcile_error === 'local_finalization_failed' && $intent->reconcile_after?->isFuture())) {
                 return [$intent, false];
             }
@@ -118,6 +126,7 @@ final readonly class SettleRunExecution
             if ($execution->state === AiRunExecution::READY && $task->status === AiTaskStatus::Running
                 && $task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)
                 && ($intent === null || $intent->settlement_outcome === 'confirmed')
+                && ($intent === null || RunIntentBinding::matchesExecution($execution, $task, $intent))
                 && $intent?->reason !== 'operator_needed'
                 && ! ($intent?->reconcile_error === 'local_finalization_failed' && $intent->reconcile_after?->isFuture())) {
                 return app(PersonalArtifactWriter::class)->write($task->student_id, $task->school_id, $transaction);

@@ -62,6 +62,7 @@
       "commerce.reservations.reserve",
       "commerce.reservations.status",
       "community.visibility.check",
+      "content.passages.read",
       "identity.consent.read",
       "identity.global_grants.evaluate",
       "identity.principal.resolve",

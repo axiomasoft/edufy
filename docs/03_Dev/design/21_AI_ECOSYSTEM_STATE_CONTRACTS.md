@@ -102,6 +102,13 @@ Late provider result после lease expiry/unknown направляется в
 автоматические повтор/release/новый backend запрещены. Пока новый recovery adapter не квалифицирован,
 package admission закрыт, даже если обычный model call уже работает.
 
+Дополнение legacy N1.5 от2026-11-04: реализованный `RunIntentBinding` сверяет существующие
+task/intent/execution refs, exact quote и native operation/body перед provider/payment IO и
+captured-output disclosure. Drift удерживает исходную financial custody с operator_needed,
+без нового ledger или auth. Этот helper не реализует проектируемый RuntimeBinding/backend/
+epoch/outcome inbox выше и не разрешает package admission. Qualification — текущий N1.5
+[validation map](../../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md#n1-5).
+
 ### Два разных решения человека
 
 Host `ConfirmAgentRun` подтверждает полный AI proposal: initiator/consent/capture → task.confirm →
@@ -282,3 +289,60 @@ slice сообщает no_material и остаётся неготовым к gro
 Сравнение проводится по решениям admission, сохранённым refs/state, реальным owner effect count,
 usage и удержанию резервов. Package component, isolated consumer, host E2E, live provider и pilot
 фиксируются отдельно; найденный test file не считается выполненной проверкой.
+
+## M.1: текущий material rights/lifecycle contract, 2026-11-05
+
+Этот контракт фиксирует доступный native source-review slice. Он не вводит загрузку книги,
+право AI-processing или новый File/Knowledge binding. `legal_status=approved` означает
+только существующее решение правового review у Content; строка основания не является
+машинно проверенным разрешением на OCR, model/provider IO, обучение или cross-border transfer.
+
+| Факт | Единственный owner / существующий writer | Текущий client и ограничение |
+|:--|:--|:--|
+| Source/edition, attribution, extraction checklist, legal review и основания | ContentStudio `kb_sources`; `SubmitForLegalReview`, `ApproveSource`, `RejectSource`, `ReopenSource` через native FSM | `LegalPublicationGate`; внешний authenticated reviewer ingress не квалифицирован этим slice. |
+| KB content, age/scope, material revision, exact publication basis | ContentStudio `kb_entries`, `kb_publication_bases`; named submit/publish/archive и immutable withdrawal | `KbCandidateQuery`/`CachedKbResolver`, bounded `ReadKbPassage`; AiCore installed `HttpMaterialPassageReader`. Actor/School проверки остаются текущими owner API. |
+| Module QA/material/policy/review/publication и withdrawal | ContentStudio `cnt_*`/`vid_*`; existing material/QA/prescreen/publisher | `ModuleReadAuthority` проверяет локальный exact snapshot. Snapshot включает source policy; source update меняет dependency revision. Shared legal gate проверяется перед publication. |
+| Upload/version/declared MIME/size/sha256 и bytes custody | Files `att_upload_intents`/`att_files`; `CreateUpload`/`AcceptBytes` | Existing upload API проверяет declared size/hash и предел32MiB. `content_type` хранится как declaration; sniffing/allowlist не доказаны. Source→original/version ref у Library/Content отсутствует. |
+| Prepared exact file set и atomic binding | Files prepare + `files.commit_binding_v1`, owner роли `files_k2` | Только `school_runtime`/`government_runtime` имеют K2 EXECUTE. `content_runtime` не получает ни K2, ни Files SQL. |
+| Download permission/receipt/version/hash/revoke | Files `DownloadAuthorization`/`ServeReceipt`, текущие Identity actor и object-owner callback | Public visibility и machine bearer не создают пользовательское право; сохранённый receipt повторно проверяется. Content-specific callback сейчас отсутствует. |
+| Bytes hold/retention/purge | Files Hold/ReleaseHold и existing lifecycle handlers | Hold сохраняет bytes; он не предоставляет publication, disclosure или AI-processing права. |
+
+Native legal basis update сохраняет пропущенные `public_domain_basis`/`license_basis`.
+Явный `null`, пустая или whitespace-only строка очищает поле и не использует старое значение
+при проверке approval. Для protected textbook/hybrid после transition остаётся хотя бы одно
+непустое основание; отказ оставляет source и successful transition неизменными, с штатным
+`kb_source.approve.denied` audit и без outbox effect. Gate также закрывает legacy approved row
+без основания: seed такой строки не является owning approval.
+
+Для `extracted_methodology` сохраняется существующее правило original synthesis с полным
+checklist в `unreviewed`, а также разрешённое `approved`. `legal_review_pending` и `rejected`
+закрывают публикацию и текущую выдачу. Candidate query повторно проверяет current legal gate,
+включая cache hit; пустой результат после временного отказа не сохраняется и не используется
+как cache hit. Новое approval не меняет прежние KB material revision/publication basis и
+не переписывает historical evidence; это повторная текущая проверка допустимости того же текста.
+
+### Отсутствующий вход полного M.1
+
+Library остаётся skeleton без producer original/file-version custody. `KbSource` не хранит
+native original file/hash binding, отдельные AI-processing permissions, rights revision,
+territory/region, effective/expiry или derivative lineage. Age/scope существуют у KB entry;
+legal status, edition lineage и entry publication revision не заменяют отсутствующие факты.
+При неизвестном обязательном праве новый ingestion не начинается.
+
+Files consumer `HttpObjectPermission` умеет вызвать `content.visibility.check`, но текущая
+Content schema/handler обслуживает только Community `kb_entry` transcript с actor credential,
+learner/class/section/purpose. Запрос Files с resolved account не создаёт такой provenance и
+не имеет подходящего material object callback. K2 allowlist отдельно исключает Content.
+Добавлять Content к K2, придумывать callback по machine bearer или копировать Files custody
+в Content/AiCore/BFF в этом slice нельзя.
+
+Antivirus/scan удалены текущим Files contract по решению владельца Q05 от2026-10-17:
+`contracts/files/http/v1/operations.json` содержит retirement `files.scans.status` и `scan_status`.
+Старое описание scan/quarantine в `integrations/vaulter.requirements.md` не доказывает текущую
+capability. Будущий этап уточняет требования scan/quarantine вместе с фактической поставкой;
+этот slice не восстанавливает их и не объявляет upload как safe ingestion.
+
+Полный M.1 требует отдельного owner-approved original/version + rights purpose/region/time
+контракта, текущего Content object callback и явно согласованного atomic binding, затем
+доказательства native producer/consumer на PG16. Vaulter/Knowledge/extraction/OCR/corpus/profile
+bindings и derivative invalidation остаются в завершающем этапе ECOSYSTEM-EVOLUTION.

@@ -80,8 +80,11 @@ final readonly class ReconcileRunPayments
             }
         }
 
+        // Confirmation is itself the durable continuation. A process can die before finish() or its failure
+        // marker, including on the last financial attempt. Local failure backoff/operator limits still apply
+        // through reconcile_enabled/reconcile_after; unlinked compensated orphans have no local work.
         $local = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereIn('state', ['captured', 'released'])
-            ->where('reconcile_enabled', true)->where('reconcile_error', 'local_finalization_failed')->where('reconcile_attempts', '<', self::MAX_ATTEMPTS)
+            ->where('settlement_outcome', 'confirmed')->whereNotNull('task_id')->where('reconcile_enabled', true)
             ->where('reconcile_after', '<=', now())->orderBy('updated_at')->limit(100)->get();
         foreach ($local as $intent) {
             $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->where('task_id', $intent->task_id)->first();
@@ -102,6 +105,13 @@ final readonly class ReconcileRunPayments
             $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId)->firstOrFail();
             $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $execution->task_id)->firstOrFail();
             $report[$intent->reason === 'operator_needed' ? 'operator_needed' : 'deferred']++;
+
+            return;
+        }
+        // A confirmed payment may be held before local finalization without throwing or repeating owner IO.
+        if (AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('reason', 'operator_needed')
+            ->whereIn('task_id', AiRunExecution::query()->select('task_id')->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId))->exists()) {
+            $report['operator_needed']++;
         }
     }
 
@@ -117,6 +127,13 @@ final readonly class ReconcileRunPayments
             if ($row->task_id !== $initial->task_id || $row->state !== AiRunIntent::RESERVED || ! $row->reconcile_enabled || $row->reason === 'operator_needed' || $row->reconcile_attempts >= self::MAX_ATTEMPTS
                 || ($row->reconcile_after !== null && $row->reconcile_after->isFuture())) {
                 return null;
+            }
+            if ($row->task_id !== null && ($execution === null || ! RunIntentBinding::matchesExecution($execution, $task, $row))) {
+                $scoped()->update(['reason' => 'operator_needed', 'reconcile_enabled' => false,
+                    'reconcile_error' => 'settlement_binding_mismatch', 'updated_at' => now()]);
+                $row->reason = 'operator_needed';
+
+                return $row;
             }
             $action = $row->settlement_action;
             if ($action === null) {

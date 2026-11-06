@@ -8,6 +8,7 @@ use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
+use Messenger\Application\Ports\School\ClassStudentReader;
 use Messenger\Application\Ports\School\ClassTeachingReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassData;
@@ -16,7 +17,7 @@ use Messenger\Application\Ports\School\SchoolMembershipData;
 use Messenger\Application\Ports\School\SchoolMembershipReader;
 
 /** School facts in the authoritative gate context. Each read asks the owner once, without caching or relays. */
-final readonly class HttpSchoolCoreReaders implements ClassTeachingReader, JournalStudentReader, SchoolClassReader, SchoolMembershipReader
+final readonly class HttpSchoolCoreReaders implements ClassStudentReader, ClassTeachingReader, JournalStudentReader, SchoolClassReader, SchoolMembershipReader
 {
     /** @param Closure(string, ?string): CallContext $context */
     public function __construct(private WireClient $client, private Closure $context) {}
@@ -73,6 +74,19 @@ final readonly class HttpSchoolCoreReaders implements ClassTeachingReader, Journ
         return new SchoolClassData($class['id'], $class['school_id'], $class['academic_year_id'], $class['grade'], $class['is_active']);
     }
 
+    public function studentIds(string $classId, string $schoolId): array
+    {
+        $purpose = 'class_student_reader.student_ids';
+        $facts = $this->read('school.audience.resolve', [
+            'school_id' => $schoolId, 'selector' => 'class_students', 'class_id' => $classId, 'include_historical' => false,
+        ], $purpose, $schoolId);
+        if ($facts['complete'] !== true || count($facts['actor_ids']) > 200) {
+            throw $this->unavailable($purpose, 'incomplete_or_oversized_class');
+        }
+
+        return array_values(array_unique($facts['actor_ids']));
+    }
+
     /** @return array<string, mixed>|null */
     private function actor(string $userId, string $schoolId, string $purpose): ?array
     {
@@ -101,7 +115,7 @@ final readonly class HttpSchoolCoreReaders implements ClassTeachingReader, Journ
             throw $this->unavailable($purpose, 'school_scope_required');
         }
         $reply = $this->client->call($operation, $payload, $context);
-        if (! $reply->ok() || ! is_array($reply->data['result'] ?? null)) {
+        if (! $reply->ok() || $reply->pending() || ! is_array($reply->data['result'] ?? null)) {
             throw $this->unavailable($purpose, ($reply->error->value ?? 'contract_violation').':'.$reply->outcome->value);
         }
 

@@ -12,15 +12,33 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Str;
+use SensitiveParameter;
 
-/** Current human transcript policy. Agent KB applicability and caller IDs grant nothing. */
+/** Current human audience facts. Agent KB applicability and caller IDs grant nothing. */
 final readonly class HumanAudience
 {
     public function __construct(private WireClient $identity, private WireClient $school,
         private WireClient $platform) {}
 
     /** @return array{context:KbContext,levels:list<ScopeLevelDescriptor>,proof:string} */
-    public function current(string $actor, string $learner, string $school, string $class, string $credential): array
+    public function current(string $actor, string $learner, string $school, string $class, #[SensitiveParameter] string $credential): array
+    {
+        return $this->resolve($actor, $learner, $school, $class, $credential, 'community', 'content.transcript.visibility');
+    }
+
+    /** @return array{context:KbContext,levels:list<ScopeLevelDescriptor>,proof:string} */
+    public function student(string $actor, string $learner, string $school, string $class, #[SensitiveParameter] string $credential): array
+    {
+        if ($actor !== $learner) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        return $this->resolve($actor, $learner, $school, $class, $credential, 'ai', 'content.passages.read');
+    }
+
+    /** @return array{context:KbContext,levels:list<ScopeLevelDescriptor>,proof:string} */
+    private function resolve(string $actor, string $learner, string $school, string $class, #[SensitiveParameter] string $credential,
+        string $audience, string $purpose): array
     {
         foreach ([$actor, $learner, $school, $class] as $id) {
             if (! Str::isUuid($id)) {
@@ -31,7 +49,7 @@ final readonly class HumanAudience
         if ($credential === '') {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $principal = $this->call($this->identity, 'identity.principals.validate', ['audience' => 'community'],
+        $principal = $this->call($this->identity, 'identity.principals.validate', ['audience' => $audience],
             null, 'identity', 'principals.validate', $credential);
         $expires = $principal['expires_at'] ?? null;
 
@@ -64,8 +82,8 @@ final readonly class HumanAudience
         if (! is_int($age) || $age < 0) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $viewer = $this->membership($actor, $school);
-        $subject = $actor === $learner ? $viewer : $this->membership($learner, $school);
+        $viewer = $this->membership($actor, $school, $purpose);
+        $subject = $actor === $learner ? $viewer : $this->membership($learner, $school, $purpose);
 
         if (($subject['student'] ?? null) !== true) {
             throw new WireException(ErrorCode::Forbidden);
@@ -162,14 +180,14 @@ final readonly class HumanAudience
 
         return ['context' => new KbContext($scopes, $age), 'levels' => $levels,
             'proof' => hash('sha256', json_encode([$checked, $viewer, $subject, $relationship, $student,
-                $schoolFacts, $classFacts, $levels, $expires], JSON_THROW_ON_ERROR))];
+                $schoolFacts, $classFacts, $levels, $principal, $audience, $purpose], JSON_THROW_ON_ERROR))];
     }
 
     /** @return array<array-key,mixed> */
-    private function membership(string $actor, string $school): array
+    private function membership(string $actor, string $school, string $purpose): array
     {
         $result = $this->call($this->school, 'school.actor_context.resolve',
-            ['actor_id' => $actor, 'school_id' => $school, 'permissions' => [], 'purpose' => 'content.transcript.visibility'],
+            ['actor_id' => $actor, 'school_id' => $school, 'permissions' => [], 'purpose' => $purpose],
             $school, 'school', 'school.actor_context.resolve');
         $rows = $result['memberships'] ?? null;
         $row = is_array($rows) && count($rows) === 1 ? $rows[0] : null;
@@ -184,7 +202,7 @@ final readonly class HumanAudience
     /** @param array<string,mixed> $payload
      * @return array<array-key,mixed> */
     private function call(WireClient $client, string $operation, array $payload, ?string $school,
-        string $owner, string $purpose, ?string $credential = null): array
+        string $owner, string $purpose, #[SensitiveParameter] ?string $credential = null): array
     {
         $reply = $client->call($operation, $payload, new CallContext(CallContext::uuid(), CallContext::uuid(),
             ['type' => $school === null ? 'platform' : 'school', 'owner' => $owner, 'id' => $school, 'purpose' => $purpose],
@@ -192,7 +210,8 @@ final readonly class HumanAudience
         $body = is_array($reply->data) ? ($reply->data['result'] ?? null) : null;
 
         if (! $reply->ok() || $reply->pending() || ! is_array($body)) {
-            throw new WireException(ErrorCode::Forbidden);
+            throw new WireException(in_array($reply->error, [ErrorCode::Forbidden, ErrorCode::Unauthenticated], true)
+                ? ErrorCode::Forbidden : ErrorCode::Unavailable);
         }
 
         return $body;

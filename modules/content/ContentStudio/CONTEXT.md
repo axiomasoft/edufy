@@ -42,6 +42,7 @@ Owns `kb_*`, `cnt_*` and `vid_*` tables.
 
 ## Public queries
 
+- `content.passages.read`
 - `content.visibility.check`
 
 ## Published events
@@ -76,9 +77,17 @@ Owns `kb_*`, `cnt_*` and `vid_*` tables.
 
 ## Authorization
 
-—
-
-нет данных на 2026-10-28
+`content.passages.read` accepts only authenticated AiCore calls for the current student.
+The real HTTP host chain is covered by AiCore's `KbPassageHostTest`: Content uses actual
+Identity/School/Platform responses under separate runtime LOGINs. Withdrawal reads local
+accepted custody directly and does not construct the outbound publication coordinator.
+Identity supplies the audience-`ai` principal and age; School supplies current enrollment
+and active class/school; Platform supplies KB scope levels. The repeated audience observation
+must agree before an owner-local read-only snapshot selects the effective entry. Publication
+basis, material revision, durable withdrawal and current source legal clearance are required.
+Only a nonblank version-1 `student_safe` section of at most 4096 UTF-8 bytes is returned,
+with original locator and provenance. Teacher-only/unknown sections and unavailable facts
+never supply text. The route defaults off; configuration is documented in `contracts/README.md`.
 
 ## Failure modes
 

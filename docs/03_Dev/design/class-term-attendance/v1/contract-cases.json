@@ -1,0 +1,327 @@
+{
+  "contract": "schoolorg.class-term-attendance/1",
+  "level": "DOC scenario review; static structural mutations are separately reported",
+  "runtime": "NOT_RUN",
+  "cases": [
+    {
+      "id": "scope_calendar_quarter",
+      "trigger": "Календарный Q вместо org_term или несовпадающий class/year/school",
+      "section": "Период и разрешение scope",
+      "required_resolution": "Reject binding; do not replace requested IDs or use current year",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "term_overlap",
+      "trigger": "Нет applicable term, несколько terms, grade вне range",
+      "section": "Период и разрешение scope",
+      "required_resolution": "Reject ambiguous/foreign period; SchoolOrg context snapshot required",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "timezone",
+      "trigger": "Timezone отсутствует или invalid, end-day UTC обрезан",
+      "section": "Период и разрешение scope",
+      "required_resolution": "Use owner IANA timezone and inclusive local dates; no server fallback",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "daily_average",
+      "trigger": "Среднее school/day ratios как term attendance",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Reject; use exact summed opportunity counts and N/D",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "excused",
+      "trigger": "Excused ошибочно объявлен present по legacy daily semantics",
+      "section": "Арифметика и полнота",
+      "required_resolution": "v1 excused stays in D and outside N; do not change legacy metric",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "zero_unknown",
+      "trigger": "Пустой source ответ превращён в 0% или n/a",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Null/incomplete; n/a only on complete closure with D=0",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "partial_row",
+      "trigger": "Projection row/closed term выдаётся за complete history",
+      "section": "Source mapping и фактические ограничения",
+      "required_resolution": "Reject completeness promotion; Journal/Contingent checkpoints remain partial",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "truncated",
+      "trigger": "Bounded scan с row limit или missing deletion frontier",
+      "section": "Source mapping и фактические ограничения",
+      "required_resolution": "Explicit error/gap; no complete truncated success",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "transfer_roster",
+      "trigger": "Ученик выбыл после term либо transfer/leave изменил roster",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Date-specific enrollment and group eligibility, exclusive left_at; no current roster substitution",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "session_inventory",
+      "trigger": "Planned sessions missing materialization или cancelled lesson в D",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Only held eligible opportunities; unresolved history blocks closure",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "unmarked",
+      "trigger": "Нет attendance row или orphan/duplicate/status/date mismatch",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Missing is unmarked; integrity gaps prevent approval, no absent default",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "unit",
+      "trigger": "Student-days, minutes или delivery_mode смешаны с attendance status",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Exact student_session metric, session counters have separate unit",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "source_unavailable",
+      "trigger": "Source unavailable после прежнего positive snapshot",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Deny sensitive cached disclosure; keep typed unknown/partial and block effect",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "source_scope",
+      "trigger": "Foreign class/term returned by source или смешанные revisions",
+      "section": "Source mapping и фактические ограничения",
+      "required_resolution": "Reject returned_scope mismatch/incoherent generation; exact binding",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "manual_number",
+      "trigger": "Автор исправил AI number или count в тексте",
+      "section": "Human authority и audit",
+      "required_resolution": "Record assertion/correction request; Journal owner fact unchanged; unresolved correction blocks approval",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "optional_ai",
+      "trigger": "Нет AI или author narrative",
+      "section": "Арифметика и полнота",
+      "required_resolution": "Empty optional arrays allowed; manual complete report permitted",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "role_body",
+      "trigger": "Teacher/Director из body, actor_id или Contingent grant как report permission",
+      "section": "Human authority и audit",
+      "required_resolution": "No authority; current canonical principal plus exact report action/object assignment needed",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "unregistered_object",
+      "trigger": "Новый report type предъявлен school.visibility.check",
+      "section": "Отдельный Files export и disclosure",
+      "required_resolution": "Current dispatcher invisible revision0; export/disclosure disabled until owning resolver",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "self_approve",
+      "trigger": "Автор/editor сам подтверждает школу",
+      "section": "Human authority и audit",
+      "required_resolution": "Different account for school approval; author confirmation distinct",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "review_drift",
+      "trigger": "Edit после review, changed template/policy/source/audience",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "New revision/hash/review/preview and author/school decisions required",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "expired_preview",
+      "trigger": "Истёк preview или сменился approver/acting_as",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "Fresh exact preview/confirmation; v1 self only; policy TTL input required",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "revoke_race",
+      "trigger": "Assignment/source/Identity revoked до local commit",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "Reauthorize before effect, local exact revision fence; unavailable freshness denies",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "same_replay",
+      "trigger": "Same operation/input повторяется после потерянного ответа",
+      "section": "Operation identity, replay и recovery",
+      "required_resolution": "Current authorization then same retained version/outcome, one effect",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "changed_replay",
+      "trigger": "Same operation changed actor/input/hash",
+      "section": "Operation identity, replay и recovery",
+      "required_resolution": "Conflict/deny; old outcome not overwritten/disclosed",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "parallel_approval",
+      "trigger": "Два operation IDs подтверждают одну revision",
+      "section": "Operation identity, replay и recovery",
+      "required_resolution": "Local unique approval/version fence, one effect; loser conflict/already decided",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "unknown_commit",
+      "trigger": "Timeout/crash до или после commit",
+      "section": "Operation identity, replay и recovery",
+      "required_resolution": "Unknown until owning fenced status/reconcile; no new ID or blind retry",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "status_denied",
+      "trigger": "403/unavailable/busy status трактуется как absent",
+      "section": "Operation identity, replay и recovery",
+      "required_resolution": "Denied/busy != absent; no-effect absence needs quiescence/admission fence",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "cancel",
+      "trigger": "Cancel/voice interruption после approval commit",
+      "section": "Operation identity, replay и recovery",
+      "required_resolution": "Already applied; explicit supersede/reopen, do not erase effect/history",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "reopen",
+      "trigger": "Reopen наследует approval старой версии",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "New revision/predecessor; old version immutable, new confirmations",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "source_revoke",
+      "trigger": "Correction/revoke после school approval или перед reuse",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "Append invalidation; block new disclosure/reuse pending current check, no historical rewrite",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "effect_scope",
+      "trigger": "School confirmation меняет Journal или шлёт parent/Government export",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "Only one local SchoolOrg version; all other effects require separate exact contracts",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "files_partial",
+      "trigger": "Files upload/bytes accepted, binding lost/revoked",
+      "section": "Отдельный Files export и disclosure",
+      "required_resolution": "Private unbound/unknown; no ready/disclosed claim, preserve exact intent for reconciliation",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "files_hash",
+      "trigger": "File ID есть, но bytes hash/version/renderer/audience изменились",
+      "section": "Отдельный Files export и disclosure",
+      "required_resolution": "Reject binding; new export preview/confirmation and current visibility",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "government_status",
+      "trigger": "Government files.attachments.status использован для School report",
+      "section": "Отдельный Files export и disclosure",
+      "required_resolution": "Not compatible; require school-qualified owning status, never foreign object/credential substitution",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "hold",
+      "trigger": "Held bytes предъявлены как право скачать",
+      "section": "Subject map, retention, erasure и hold",
+      "required_resolution": "Hold preserves bytes only; current disclosure may deny; lookup unavailable fails closed",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "retention",
+      "trigger": "org_archive retain или отсутствие schedule объявлено вечным хранением",
+      "section": "Subject map, retention, erasure и hold",
+      "required_resolution": "New purpose/revisioned policy mandatory before sensitive persistence, no invented durations",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "erasure",
+      "trigger": "Удаление contributor или source исправление не затронуло derived artifact/cache",
+      "section": "Subject map, retention, erasure и hold",
+      "required_resolution": "SchoolOrg subject mapping/invalidations + Files byte disposition; privacy restriction without silent history edit",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "aicore_final",
+      "trigger": "Historical TchReport final автоматически school-approved/imported",
+      "section": "Следующий доступный T.2 / N3.1 slice",
+      "required_resolution": "Keep AiCore author-confirmation writer/status; no source-authorized import or raw transcript grant",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "io_transaction",
+      "trigger": "Source/Identity/Files HTTP вызван под owner SQL lock",
+      "section": "Revision, preview и точный локальный effect",
+      "required_resolution": "Remote IO before short local transaction; local revision fences, no network under locks",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "policy_missing",
+      "trigger": "Нет processing/retention/subject-map/preview policy revisions",
+      "section": "Subject map, retention, erasure и hold",
+      "required_resolution": "No sensitive draft persistence, approval or export; structure-only example possible",
+      "review": "covered_by_contract",
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

@@ -658,6 +658,7 @@ TARGET-ARCH closure or PLAN6/P6.4.
 Final evidence in Chatom: `var/quality/ai-transcript-edufy-20261031/host-final.log`,
 `profile/host-b06d74c95e6b.json`, `installed-final.json`, `preservation-final.json`,
 `pint-final.log`, `phpstan-final.log`. Commands are in the profile's per-run JSON.
+
 ## Generated output lifetime
 
 Every action now removes its materialized runtime in a top-level `finally`, including

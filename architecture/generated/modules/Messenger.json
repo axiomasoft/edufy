@@ -97,6 +97,12 @@
       "port": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader"
     },
     {
+      "method": "studentIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\ClassStudentReader"
+    },
+    {
       "method": "canLead",
       "operation": "school.club_membership.read",
       "owner": "school",
@@ -142,7 +148,7 @@
   },
   "service": "community",
   "tests": {
-    "Feature": 13,
+    "Feature": 16,
     "Integration": 0,
     "Unit": 6
   }

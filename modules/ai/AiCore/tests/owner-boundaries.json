@@ -1,11 +1,66 @@
 {
   "tests": [
-    {"class": "CrisisParserWireTest", "owners": ["identity", "ai"]},
-    {"class": "JournalActorCredentialBoundaryTest", "owners": ["identity", "ai"], "runtime_apps": ["identity"]},
-    {"class": "RunRequestWireTest", "owners": ["identity", "ai"]},
-    {"class": "RunsWireTest", "owners": ["identity", "ai"]},
-    {"class": "AgentsWireTest", "owners": ["identity", "ai"]},
-    {"class": "RunCompletedTest", "owners": ["identity", "ai"]},
+    {
+      "class": "KbPassageHostTest",
+      "owners": [
+        "identity",
+        "ai",
+        "content",
+        "school",
+        "platform"
+      ],
+      "runtime_apps": [
+        "identity",
+        "content",
+        "school",
+        "platform"
+      ]
+    },
+    {
+      "class": "CrisisParserWireTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "JournalActorCredentialBoundaryTest",
+      "owners": [
+        "identity",
+        "ai"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
+    },
+    {
+      "class": "RunRequestWireTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "RunsWireTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "AgentsWireTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "RunCompletedTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
     {
       "class": "InteractiveEndToEndTest",
       "owners": [
@@ -95,6 +150,39 @@
     },
     {
       "class": "RunLeaseMigrationTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "TranscriptConsentHostTest",
+      "owners": [
+        "ai",
+        "identity",
+        "school",
+        "community"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "community"
+      ]
+    },
+    {
+      "class": "SessionLearningContextHostTest",
+      "owners": [
+        "identity",
+        "school",
+        "ai"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school"
+      ]
+    },
+    {
+      "class": "SessionLearningContextMigrationTest",
       "owners": [
         "identity",
         "ai"

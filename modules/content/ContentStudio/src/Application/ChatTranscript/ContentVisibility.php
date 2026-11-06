@@ -7,8 +7,7 @@ namespace ContentStudio\Application\ChatTranscript;
 use ContentStudio\Application\Knowledge\KbCandidateQuery;
 use ContentStudio\Application\Knowledge\KbReadAuthority;
 use ContentStudio\Application\Knowledge\KbResolver;
-use ContentStudio\Application\Ports\Platform\ScopeLevelDescriptor;
-use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
+use ContentStudio\Application\Knowledge\ObservedKbScopeLevels;
 use ContentStudio\Contracts\KbResolvedEntry;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
@@ -33,7 +32,8 @@ final readonly class ContentVisibility
         $scope = $this->tenant->key();
 
         if (config('content.transcript.enabled') !== true || DB::transactionLevel() !== 0
-            || $scope->type !== 'school' || $scope->id === null || $section < 0 || $section > 255
+            || $scope->type !== 'school' || $scope->id === null
+            || $section < 0 || $section > KbContentEnvelope::MAX_STUDENT_SECTION_INDEX
             || ! Str::isUuid($entryId)
             || ! in_array($purpose, ['transcript.export', 'transcript.display'], true)) {
             throw new WireException(ErrorCode::Forbidden);
@@ -47,11 +47,9 @@ final readonly class ContentVisibility
         }
         $snapshot = $entry->getRawOriginal();
         $envelope = KbContentEnvelope::fromArray($entry->content);
-        $selected = $envelope->sections[$section] ?? null;
-        $body = is_array($selected) ? $selected['body'] : null;
+        $body = $envelope->studentPassage($section);
 
-        if ($envelope->schemaVersion !== 1 || ($selected['kind'] ?? null) !== 'student_safe'
-            || ! is_string($body) || trim($body) === '' || strlen($body) > 4096 || ! mb_check_encoding($body, 'UTF-8')) {
+        if ($body === null) {
             return $denied;
         }
         // Complete external owner IO, then perform only local current selection/publication reads.
@@ -60,20 +58,7 @@ final readonly class ContentVisibility
         if ($current['proof'] !== $before['proof']) {
             return $denied;
         }
-        $levels = new class($current['levels']) implements ScopeLevelRegistry
-        {
-            /** @param list<ScopeLevelDescriptor> $observed */
-            public function __construct(private readonly array $observed) {}
-
-            public function activeLevelsFor(string $resolver): array
-            {
-                if ($resolver !== 'kb') {
-                    throw new WireException(ErrorCode::Forbidden);
-                }
-
-                return $this->observed;
-            }
-        };
+        $levels = new ObservedKbScopeLevels($current['levels']);
         $visibilityResolver = new KbResolver($levels, $this->candidates);
         $effective = $visibilityResolver->resolve($entry->topic_id, $current['context']);
 

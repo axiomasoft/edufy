@@ -60,7 +60,8 @@ final readonly class CachedKbResolver implements KbResolverPort
             }
         }
         // SQL authority failures must propagate, never be swallowed as cache misses or stale-cache permission.
-        if ($hydrated !== null && $this->authority($topicId, $context, $hydrated) === $cached['authority']) {
+        if ($hydrated !== null && $hydrated->entries !== []
+            && $this->authority($topicId, $context, $hydrated) === $cached['authority']) {
             return $hydrated;
         }
 
@@ -75,7 +76,8 @@ final readonly class CachedKbResolver implements KbResolverPort
             }
         }
 
-        if ($cacheKey !== null) {
+        // A temporarily denied source can become eligible again without a new entry publication.
+        if ($cacheKey !== null && $resolution->entries !== []) {
             try {
                 OwnerAdmission::resolve($this->cache, Repository::class)->put(key: $cacheKey, value: $this->dehydrate($resolution, $authority), ttl: KbCacheKey::TTL);
             } catch (Throwable) {

@@ -108,6 +108,7 @@ use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
 use Journal\Presentation\Internal\VisibilityWireHandlers;
+use SchoolOrg\Contracts\ClassTermSessionInventoryReader;
 use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
 use SchoolOrg\SchoolOrgServiceProvider;
 
@@ -127,6 +128,7 @@ final class JournalServiceProvider extends ServiceProvider
             $dispatcher->register('submission', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityWireHandlers::class)->check($r));
         });
         $this->registerUnavailableAdapters();
+        $this->app->bind(ClassTermSessionInventoryReader::class, Infrastructure\Reporting\ClassTermSessionInventoryEloquentReader::class);
         $this->app->bind(Contracts\JournalSourceCheckpoints::class, Infrastructure\Reporting\JournalSourceCheckpoints::class);
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);

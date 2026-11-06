@@ -28,9 +28,10 @@ final readonly class ReconcileRunIntents
         $ids = AiRunIntent::query()
             ->where('ai_run_intents.school_id', $schoolId)
             ->whereIn('state', [AiRunIntent::PENDING, AiRunIntent::UNKNOWN])
+            // Parked obligations retain custody but must not occupy the bounded automatic queue.
+            ->whereRaw('ai_run_intents.reason IS DISTINCT FROM ?', ['operator_needed'])
             ->where('updated_at', '<=', now()->subSeconds(self::STALE_SECONDS))
-            ->orderBy('updated_at')->limit(100)->get(['id', 'reason'])
-            ->reject(fn (AiRunIntent $row): bool => $row->reason === 'operator_needed')->pluck('id');
+            ->orderBy('updated_at')->limit(100)->pluck('id');
         foreach ($ids as $id) {
             $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($id)->firstOrFail();
             if ($intent->attempts >= self::MAX_ATTEMPTS) {

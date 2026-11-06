@@ -255,6 +255,12 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\School\\ManualCrisisStaffAudience",
           "method": "currentAdminIds"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\School\\ClassStudentReader",
+          "method": "studentIds"
         }
       ],
       "examples": {

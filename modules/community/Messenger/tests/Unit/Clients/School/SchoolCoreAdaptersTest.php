@@ -42,6 +42,7 @@ beforeEach(function (): void {
     $this->school = MESSENGER_CORE_SCHOOL;
     $this->answer = messengerCoreActorFacts();
     $this->failure = null;
+    $this->responseStatus = 'done';
     $handler = function (RequestInterface $request): Response {
         $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
         $this->requests[] = ['path' => $request->getUri()->getPath(), ...$body];
@@ -56,7 +57,7 @@ beforeEach(function (): void {
         }
 
         return new Response(200, [], json_encode([
-            'operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => null, 'data' => ['result' => $this->answer],
+            'operation_id' => $body['operation_id'], 'status' => $this->responseStatus, 'revision' => null, 'data' => ['result' => $this->answer],
         ], JSON_THROW_ON_ERROR));
     };
     $this->client = new WireClient(new ContractCatalog($dir.'/contracts'),
@@ -88,6 +89,42 @@ it('maps membership and teaching from separate fresh school actor context reads'
             ->and($request['payload'])->toBe(['actor_id' => MESSENGER_CORE_ACTOR, 'school_id' => MESSENGER_CORE_SCHOOL, 'permissions' => [], 'purpose' => $purpose]);
     }
 });
+
+it('reads a complete current class roster without retaining a previous audience', function (): void {
+    $this->answer = ['actor_ids' => [MESSENGER_CORE_ACTOR], 'complete' => true];
+    expect($this->readers->studentIds(MESSENGER_CORE_CLASS, MESSENGER_CORE_SCHOOL))->toBe([MESSENGER_CORE_ACTOR]);
+    $this->answer = ['actor_ids' => [], 'complete' => true];
+    expect($this->readers->studentIds(MESSENGER_CORE_CLASS, MESSENGER_CORE_SCHOOL))->toBe([])
+        ->and($this->requests)->toHaveCount(2);
+    foreach ($this->requests as $request) {
+        expect($request['path'])->toBe('/internal/v1/audience/resolve')
+            ->and($request['scope'])->toBe(['type' => 'school', 'owner' => 'school', 'id' => MESSENGER_CORE_SCHOOL, 'purpose' => 'class_student_reader.student_ids'])
+            ->and($request['payload'])->toBe(['school_id' => MESSENGER_CORE_SCHOOL, 'selector' => 'class_students',
+                'class_id' => MESSENGER_CORE_CLASS, 'include_historical' => false]);
+    }
+});
+
+it('refuses incomplete or oversized class audiences instead of using partial parent proof', function (bool $oversized): void {
+    $this->answer = ['actor_ids' => $oversized ? array_map(static fn (): string => CallContext::uuid(), range(1, 201)) : [MESSENGER_CORE_ACTOR],
+        'complete' => $oversized];
+    expect(fn () => $this->readers->studentIds(MESSENGER_CORE_CLASS, MESSENGER_CORE_SCHOOL))->toThrow(CapabilityUnavailable::class)
+        ->and($this->requests)->toHaveCount(1);
+})->with([false, true]);
+
+it('refuses pending school facts before treating them as current authority', function (string $method, array $args, ?array $answer): void {
+    $this->responseStatus = 'pending';
+    $this->answer = $answer ?? messengerCoreActorFacts();
+    expect(fn () => $this->readers->{$method}(...$args))->toThrow(CapabilityUnavailable::class)
+        ->and($this->requests)->toHaveCount(1);
+})->with([
+    'membership' => ['inSchool', [MESSENGER_CORE_ACTOR, MESSENGER_CORE_SCHOOL], null],
+    'teaching' => ['teaches', [MESSENGER_CORE_ACTOR, MESSENGER_CORE_CLASS, MESSENGER_CORE_SCHOOL], null],
+    'enrollment' => ['enrolled', [MESSENGER_CORE_ACTOR, '2026-10-21', MESSENGER_CORE_SCHOOL, MESSENGER_CORE_CLASS],
+        ['students' => [['student_id' => MESSENGER_CORE_ACTOR, 'enrolled' => true, 'class_ids' => [MESSENGER_CORE_CLASS]]]]],
+    'structure' => ['get', [MESSENGER_CORE_CLASS, MESSENGER_CORE_SCHOOL],
+        ['school' => null, 'classes' => [], 'academic_year' => null, 'max_active_grade' => null]],
+    'roster' => ['studentIds', [MESSENGER_CORE_CLASS, MESSENGER_CORE_SCHOOL], ['actor_ids' => [MESSENGER_CORE_ACTOR], 'complete' => true]],
+]);
 
 it('refuses foreign actor or school facts for membership and teaching', function (string $foreign): void {
     $this->answer = $foreign === 'actor' ? messengerCoreActorFacts(['actor_id' => MESSENGER_CORE_FOREIGN])

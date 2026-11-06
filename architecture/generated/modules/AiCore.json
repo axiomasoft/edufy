@@ -43,6 +43,12 @@
       "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
     },
     {
+      "method": "read",
+      "operation": "content.passages.read",
+      "owner": "content",
+      "port": "AiCore\\Contracts\\MaterialPassageReader"
+    },
+    {
       "method": "revocations",
       "operation": "identity.consent.read",
       "owner": "identity",
@@ -169,8 +175,8 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 94,
+    "Feature": 98,
     "Integration": 0,
-    "Unit": 7
+    "Unit": 14
   }
 }

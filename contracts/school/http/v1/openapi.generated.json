@@ -137,6 +137,7 @@
                 },
                 "x-edufy-consumers": [
                     "ai/AiCore",
+                    "community/Messenger",
                     "community/Social",
                     "moderation/Moderation",
                     "notifications/Notifications"

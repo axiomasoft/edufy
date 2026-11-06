@@ -1,231 +1,44 @@
-# Что делать дальше — по порядку
+# Edufy: текущая работа
 
-**Локальная консолидация 2026-11-02:** по поручению владельца C2 и исходная история disk threshold влиты в текущую `feat/target-architecture` вместе с уже находящейся здесь интеграцией Chatom/AgenTools. Рабочий каталог — `/home/vostrikov/projects/edufy`; девять перечисленных временных каталогов удалены. Код и актуальные отчёты сохранены в основном репозитории; после повторной проверки слияния резервные архивы и временные Git-ссылки удалены по поручению владельца. Результаты приёмки ниже относятся к указанным историческим SHA; они не квалифицируют объединённое дерево. C2/C3 остаются открытыми.
+Работаем в существующем [ECOSYSTEM-EVOLUTION](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/plan.md).
+**Начинать с [полного остатка](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/remaining.md).**
+Там разделены старый TARGET-ARCH,32 новые карточки и13 legacy HYBRID outcomes; видны
+готовые части, незакрытые результаты, внешние зависимости и конечные7 outcomes текущего T.2.
+[История](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/progress-history.md) и
+[проверки](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md) сохраняются вне очереди.
 
-**TARGET-ARCH: required CI выполнен в новом зеркале; C2/C3 NOT CLOSED по historical data boundary.** [Аудит AC1–AC13](audits/target-architecture/final-audit.md), [новый mirror raw/hashes](audits/target-architecture/c2-new-mirror-20261102/README.md), [native continuation](plans/2026.10.19-№1-TARGET-ARCH/closure-orch/continuation-2026-11-01-current.md). Handoff не proof.
+## Подготовленный запуск через SKM orch
 
-Кандидат `14dd8b5fee23ffa8d80c8810323d19cd8dd5d819`, tree `fd30523e585034f970e26b31aa018195e0145294`, [PR #1 нового зеркала](https://github.com/corestructor/edufy-mirror/pull/1). Текущее зеркало по поручению владельца — **corestructor/edufy-mirror**, remote `target-arch-mirror`; existing mirror/ci-mirror/origin не перенастраивались. [Tests CI 41396228134](https://github.com/corestructor/edufy-mirror/actions/runs/41396228134) — **50/50 SUCCESS**, ci-gate **OK (12 blocking jobs)**; PR metadata workflow отдельно2/2 SUCCESS. Actual checkout `009147a33d871b650a47ac7da92f54725b87e855` имеет tree кандидата. Dependency-review сознательно paused/absent, не skipped/PASS; восстановить job+needs+REQUIRED+B9 вместе после появления Code Security.
+[Промпт координатора](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/orchestration/START-ORCH.md) ·
+[пакет и условия запуска](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/orchestration/README.md) ·
+[47 итераций](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/orchestration/ITERATIONS.md).
+Используется штатный `swissknifeman orch conduct run --input`, без нового native плана/controller.
+Ревизия 2026-11-06: `inputs-v2/` + `options-*-v2.json` + scenario `full`.
+Основная сессия `gpt-6.1-terra` управляет conductor; executor/corrections — `gpt-6.1-sol/xhigh`,
+обязательный reviewer — `antigravity/gemini-4-argon-high/high` (Argon 4 через agy).
+Текущий SKM отказывает AGY reviewer (`LAUNCH_REFUSED`); нужна готовая native reviewer/model
+admission у владельца SKM. Также остаётся WORKTREE_DIRTY: текущий dirty код должен попасть
+в разрешённый clean baseline; после no-commit run нужен clean handoff. До снятия обоих blockers
+только validation/dry-run. Fallback reviewer и staging/commit/stash/reset этим поручением не разрешены.
 
-Final local qualification уже завершена на этом же SHA: full **g073822734605 PASS**, release **46/46**, **5 strict builds +5 fresh runtime boots +5 inventories**, oracle17, обе compat-базы, context9 nonempty outputs. Из-за смены зеркала source не менялся и эти проверки не повторялись.103 passed /5 no-tests /4 skeleton,72 deferred сохраняют разные статусы.
+## Ближайший блок
 
-AC7 нормативные13-service thresholds и конкретные semantic/service/container holes доказаны. Old Learning выбирал80 chassis types; executable sweep отличается только комментарием. School68 retained types, Content80 chassis types и19 concrete replacements реально проверены; binding/unloadable failures0.36 removed declarations имеют source/current-test disposition; старый executed inventory не восстановлен и не выдуман.
+**T.2 — SchoolOrg retained dated class/group membership intervals snapshot.**
+Сначала прочитать текущие карточку T.2, её validation selection и
+[последний Journal source contract](docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
+Готовые draft core/context/roster/session inventory не реализовывать и не проверять заново
+без изменённого поведения. Inventory остаётся partial; production report admission закрыт,
+counts null, preview nonconfirmable. Следующий reader не закрывает policy/authority/closure.
 
-**Исходный Government RED не воспроизведён с его outcome.** Clock sampling witness даёт `unavailable/not_applied`, исходный d52c87f3 — `unavailable/unknown`; ошибочное прежнее приравнивание исправлено по raw. Новый browser→Identity relay witness подтвердил not_applied. Один оригинальный browser-метод со старым admission, native clocks и safe tracing прошёл1/1,105 assertions;477 owner events сохранены, это не attribution старого RED. [Диагностика/errata](audits/target-architecture/c2-browser-relay-20261102/README.md). Временные source/test overlays полностью сняты; кандидат14dd/treefd305, full/release/images и CI50/50 остаются прежними. C2/C3 NOT CLOSED. По отдельному разрешению владельца завершён диагностический цикл16/16,1680 assertions,7632 safe events: нужный unknown не пойман. Это не PASS исходного RED;17-й попытки нет, source/vendor восстановлены. Дополнительные повторы без нового основания не запускать.
+## Порядок работы
 
-Старое Cordbox зеркало — история: PR42/CI41387924765 billing refusal0 steps; featureb00d5defa и main4f5f89c3 не двигались. В новом зеркале default/base c2-base-b00d5defa-20261102=b00, head c2-target-arch-14dd8b5fe-20261102=14dd, main отсутствует. Одноразовый transport workflow41396041880 перенёс Git objects; это не qualification CI, helper не входит в candidate/base и отсутствует в default. Tests для14dd запрошен один раз, rerun не было.
+Самостоятельная Edufy разработка идёт первой; внешние
+[package integrations](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/package-integrations.md) — в финале.
+Работать по исходным DoD; фиксировать, какой оставшийся outcome завершён. При реальном blocked
+input брать независимый результат из remaining.md. Новый master plan/controller не создавать.
+Scoped checks — по Test_Strategy и affected consumers; unchanged GREEN не повторять.
+Сохранять чужой worktree; без upstream edits, pin/lock updates, staging/commit/merge/deploy.
 
-Native P8.3 todo/result=null; recovery3/3→4/4→5/5, counters/limits и254 existing conductor states сохранены. Historical development/qualification worktrees were consolidated into `/home/vostrikov/projects/edufy` on 2026-11-02; the temporary consolidation backups were subsequently removed at the owner’s request after merged ancestry and retained current receipts were verified. Чужой main checkout read-only, без stash/reset/mixing/foreign commit. Все проверки/observers завершены. Новый master plan, исторические очереди, repeated independent review, Commerce restoration, merge, deployment, upstream writes, force-push и stage3 не запускать. Disk floor5GiB; Docker/DB serial, own resources only. Старые R/publication scripts не запускать повторно: они фиксируют прежний Cordbox target.
-
-Ниже сохранены исходные промпты и история этапов. Они не возобновляют старую очередь; текущее состояние задают сводка выше и P8.3.
-
-**Этап 1 завершён; следующий — этап 2 через оркестрацию.** Открой новую сессию агента в Edufy, скопируй промпт этого этапа
-и дождись результата. Затем вернись сюда и переходи к следующему этапу.
-Если сессия закончилась раньше работы — используй промпт продолжения внизу.
-
-Здесь «автопилот» означает: агент сам выполняет указанный объём с субагентами и проверками,
-без твоего участия в каждом пункте. Это не название CLI-команды. Старый TARGET-ARCH
-продолжается по FAST-LANE; новый план пока представлен Markdown-документами.
-Этап 1 выполняется обычной сессией; для этапа 2 владелец выбрал штатную
-оркестрацию Planner + orch. Новый master plan для closure не создаётся.
-
-**Создание или чтение этого файла ничего не запускает.** Разрешение на исполнение этапа
-даёт его промпт, когда ты отправишь его агенту как поручение. Этап 1 завершён 2026-10-30;
-этап 2 возобновлён в объёме C0–C3; C2 остаётся открыт по точной атрибуции исторического Government 503; AC7 нормативные/source predicates и required CI доказаны. Актуальная сверка и один следующий шаг для каждого пробела — [final-audit.md](audits/target-architecture/final-audit.md). Исторический лимит 4/4 был ранее расширен до 5/5, история и counters не сброшены. Этап 3 не начинать.
-Chatom, AgenTools и другие пакеты разрабатываются отдельно; здесь выполняется только Edufy.
-
-| Этап | Что запускаем | Когда возвращаться сюда |
-|---|---|---|
-| 1 | Оптимизацию проверок в обычной сессии, без отдельного автопилот-плана | Есть изменения, измерения и отчёт о результате |
-| 2 | Закрытие остатка TARGET-ARCH через штатный Planner + orch | Есть подтверждённая финальная приёмка и итоговый аудит |
-| 3 | Новый план до первого работающего текстового сценария | N2.3 принят либо назван конкретный внешний blocker |
-| 4 | Ограниченный пилот первого сценария | N2.4 выполнен и записан результат пилота |
-| 5 | Следующие возможности по одному завершённому набору | После каждого набора снова сюда; повторять этап 5 |
-
-## 1. Сначала ускорить проверки
-
-Это отдельная задача по инструментам разработки. Полный старый план здесь не запускать.
-
-**Скопировать в новую сессию:**
-
-```text
-Работаем в /home/vostrikov/projects/edufy. Выполни этап 1 из START-HERE.md.
-Это разрешение на реализацию оптимизаций tooling Edufy, не только на анализ.
-
-Прочитай и выполни:
-audits/2026-10-30-validation-performance/IMPLEMENTATION-PROMPT.md
-
-Работай обычной сессией с субагентами, без создания отдельного master plan или orch.
-Сначала измерения O0, затем безопасный выбор O1 и общий setup O2.
-O3/O5 внедряй только при подтверждённой пользе; O4 — после доказательства корректности.
-Не жди реализации всех возможных оптимизаций ради перехода дальше.
-Не меняй upstream-пакеты. Не возобновляй F1, full/image/release здесь не запускать.
-
-Доведи выбранные улучшения до кода, адресных проверок и независимого ревью.
-Сохрани implementation-results.md в той же папке аудита: что изменено, время до/после,
-какие гарантии сохранены, что осталось и можно ли переходить к closure TARGET-ARCH.
-Если измерения не подтверждают пользу оптимизации, зафиксируй это, не ослабляй проверки.
-Обнови журнал этапов в START-HERE.md и вернись ко мне с результатом; этап 2 не начинай.
-```
-
-**Переход к этапу 2:** инструменты пригодны для работы, их затронутое поведение проверено,
-нет известного дефекта, делающего результаты недостоверными. Необязательный cache/parallel
-можно отложить с причиной. Одного повторного аналитического отчёта без исполнения недостаточно.
-
-## 2. Закрыть старый TARGET-ARCH
-
-Выполняем **только оставшиеся исправления и приёмку через штатную оркестрацию**.
-Сделанные W0–W8 не повторяем. [Полный промпт](plans/2026.10.19-№1-TARGET-ARCH/CLOSURE-ORCHESTRATION-PROMPT.md).
-Этот промпт явно возобновляет остановленную финальную проверку, иначе прежний запрет останется.
-
-**Скопировать в новую сессию:**
-
-```text
-Работаем в /home/vostrikov/projects/edufy. Выполни этап 2 из START-HERE.md
-в режиме штатной оркестрации SwissKnifeMan Planner + orch conduct.
-
-Прочитай и выполни блок «Скопировать в новую сессию»:
-plans/2026.10.19-№1-TARGET-ARCH/CLOSURE-ORCHESTRATION-PROMPT.md
-
-Подтверждаю указанные в нём разрешения: возобновить F1 только для C0–C3,
-провести необходимые full/image/boot/release/CI проверки, зафиксировать свои
-изменения и push рабочей ветки. Разрешаю необходимую штатную локальную привязку
-оркестратора к Edufy. Merge, deployment, upstream writes и этап 3 не входят в scope.
-Работай до closure либо конкретного неустранимого blocker, затем вернись ко мне.
-```
-
-**Переход к этапу 3:** final-audit подтверждает closure на конкретном кандидате,
-обязательные результаты и CI получены. Просто завершившаяся сессия или написанный отчёт
-без evidence не означают, что этап закончен.
-
-## 3. Выполнить начало нового плана — до работающего текста
-
-Первый объём нового плана: актуализировать N0, выполнить N1 и N2.1–N2.3.
-Это один текстовый сценарий ученика с teacher AI, материалом, правами и восстановлением.
-
-**Скопировать в новую сессию:**
-
-```text
-Работаем в /home/vostrikov/projects/edufy. Выполни этап 3 из START-HERE.md.
-Перевожу готовые пакеты нового плана из design-only в реализацию и квалификацию:
-plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION — только N0, N1, N2.1–N2.3.
-В начале запиши этот режим и scope в plans/ACTIVE.md и журнале START-HERE.md.
-
-Прочитай plan.md, organization.md, delivery-packets.md и validation-map.md.
-Убедись, что TARGET-ARCH закрыт, и сверь актуальные версии внешних зависимостей.
-Дизайн N0 уже подготовлен: актуализируй его по новым фактам, не проектируй всё заново.
-Подготовь краткое состояние исполнения в execution-status.md этой папки плана:
-пакет, статус, зависимость/blocker, результат, проверки, следующий готовый пакет.
-Это учёт исполнения существующего плана, не новая система orchestration.
-
-Продолжай автономно по зависимостям и DoR/DoD, используй субагентов и независимую проверку.
-Применяй результаты оптимизации и validation-map: адресные проверки при разработке,
-предусмотренные integration/full/CI проверки на контрольном этапе N2.3.
-Разрешаю коммиты своих изменений и push рабочей ветки для CI.
-Недостающий механизм Chatom/AgenTools не реализуй вместо внешней команды:
-запиши blocked dependency, выполни независимую готовую работу и вернись с остатком.
-Для live qualification используй только явно разрешённый deployment и тестовые данные;
-если необходимых входов нет, укажи точный список, не подменяй проверку fake результатом.
-
-Заверши на принятом N2.3 либо после исчерпания готовой работы при внешнем blocker.
-Пилот N2.4, следующие возможности и production deployment здесь не запускай.
-Обнови execution-status.md, plans/ACTIVE.md и журнал START-HERE.md; вернись с результатом.
-```
-
-**Переход к этапу 4:** N2.3 принят с требуемыми host/live evidence.
-Если пакет ещё не готов, после его поставки продолжить этот же этап; старый план не переигрывать.
-
-## 4. Провести ограниченный пилот
-
-Здесь понадобятся реальные входы пилота: разрешённая среда, участники/тестовые аккаунты
-и лимит расходов. Агент берёт уже согласованные значения, недостающие уточняет.
-
-**Скопировать в новую сессию:**
-
-```text
-Работаем в /home/vostrikov/projects/edufy. Выполни этап 4 из START-HERE.md:
-только N2.4 плана plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION.
-Проверь принятие N2.3 и актуальность его evidence для кандидата пилота.
-Подготовь и проведи ограниченный пилот по карточке N2.4: измерение пользы,
-стоимости, задержек, safety/handoff и проверенный disable/reconcile.
-Используй согласованные среду, участников, deployment и лимиты. Если их нет,
-сначала подготовь всё независимое и запроси только недостающие входы;
-не выбирай реальные аккаунты или production target по догадке.
-За пределы согласованного пилота rollout не расширяй.
-Сохрани результат и решение о дальнейшем включении в execution-status.md,
-обнови plans/ACTIVE.md и журнал START-HERE.md. Следующие возможности не запускай.
-Вернись ко мне с результатами пилота и оставшимися ограничениями.
-```
-
-**Переход к этапу 5:** результат пилота зафиксирован, нет нерешённого дефекта,
-блокирующего выбранную следующую возможность. Недостающую пользу нельзя заменить зелёными тестами.
-
-## 5. Добавлять следующие возможности — по одному набору
-
-Повторяй этот этап в новых сессиях. Удобный последовательный порядок:
-
-1. N3.1–N3.2 — одно подтверждаемое действие.
-2. L.1–L.2 — профили и полноценная учебная сессия.
-3. M.1–M.3 — книга, материалы и публикация корпуса.
-4. P.1 — несколько model deployments.
-5. V.1–V.2 — голос.
-6. S.1, T.1–T.2 — владельцы школьных процессов и первый отчёт.
-7. F.1 — родительские инсайты.
-8. S.2 — школьные задачи и согласования.
-9. Q.1 — social foundation.
-10. B.1–B.2 — отдельный переход учёта денег.
-
-Это порядок сессий для удобства; реальные зависимости и готовность берутся из карточек.
-Если набор заблокирован внешней поставкой, агент может выполнить следующий независимый готовый.
-
-**Скопировать в каждую следующую сессию:**
-
-```text
-Работаем в /home/vostrikov/projects/edufy. Выполни один следующий готовый набор
-этапа 5 из START-HERE.md по плану plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION.
-Прочитай execution-status.md и выбери первый ещё не завершённый готовый набор
-в указанном порядке; при внешнем blocker проверь следующий независимый.
-В начале назови выбранный набор. Разрешаю его реализацию и квалификацию по
-delivery-packets.md и validation-map.md, с субагентами и независимой проверкой.
-Разрешаю коммиты своих изменений и push рабочей ветки для требуемого CI.
-DoD не сокращать; широкие проверки запускать по изменённому риску и checkpoint,
-а не после каждого пункта. Внешние пакеты не разрабатывать в этой программе.
-Пользовательское включение новой возможности и money cutover не проводить
-без конкретно согласованных среды, объёма и условий этой поставки.
-Остановись после одного набора либо если готовых наборов нет.
-Обнови execution-status.md, plans/ACTIVE.md и журнал START-HERE.md;
-отдельно укажи implemented, qualified и ещё не выполненное включение.
-Вернись с результатом и названием следующего готового набора.
-```
-
-## Если сессия оборвалась
-
-Открой новую сессию и скопируй:
-
-```text
-Работаем в /home/vostrikov/projects/edufy. Продолжи начатый незавершённый этап
-из журнала START-HERE.md в его прежнем объёме. Прочитай handoff/отчёт и
-plans/ACTIVE.md, проверь фактические изменения и evidence.
-Не начинай этап заново, не повторяй пригодные зелёные проверки и не переходи
-автоматически к следующему этапу. Продолжение не снимает более позднюю явную
-паузу владельца: при такой паузе сообщи, что именно остаётся остановленным.
-Если начатого этапа нет или их несколько и выбор неоднозначен — назови это,
-не запускай случайный план. По завершении обнови журнал и вернись с результатом.
-```
-
-## Журнал этапов
-
-Исполнитель обновляет строку **при начале и завершении** своей сессии: статус,
-текущий пакет/следующее действие, путь к handoff или отчёту. `blocked` не означает `done`.
-Этот журнал — навигация; подробные результаты остаются в указанных отчётах/статусе плана.
-
-| Этап | Статус | Текущий пакет / следующий шаг | Результат или handoff |
-|---|---|---|---|
-| 1. Оптимизация | Завершён, включая дополнение (2026-10-30) | O0/O1/O2 + V3 reproducible benchmark, реальный cross-owner comparator и строгий parent sync; scoped checks/review PASS. Можно переходить к этапу 2 по отдельному поручению; F1 остановлен | [Результат](audits/2026-10-30-validation-performance/implementation-results.md), [дополнение](audits/2026-10-30-validation-performance/followup-results.md), [review дополнения](audits/2026-10-30-validation-performance/followup-review.md) |
-| 2. TARGET-ARCH closure | Final14dd local qualification complete; C2/C3 NOT CLOSED | AC7 predicates/thresholds proved; original-code503 reproduced/fix verified. Full g073822734605,release46,five build/boot/inventory done. CI41387924765 billing/zero steps; historical unique attribution UNKNOWN | [Audit](audits/target-architecture/final-audit.md), [raw](audits/target-architecture/c2-resolution-20261102/README.md), [handoff](plans/2026.10.19-№1-TARGET-ARCH/closure-orch/continuation-2026-11-01-current.md) |
-| 3. Новый текстовый сценарий | Не начат | После closure | — |
-| 4. Пилот | Не начат | После N2.3 | — |
-| 5. Следующие возможности | Не начат | После пилота, по одному набору | — |
-
-Подробные основания: [аудит скорости](audits/2026-10-30-validation-performance/README.md),
-[стратегия](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/plan.md),
-[карта проверок](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md).
+TARGET-ARCH не текущая очередь: P8.3/C2 blocked/unaccepted, P8.4/C3 todo/result=null.
+Исторические результаты, бюджеты и запреты cleanup сохранены; поиск originals/backups,
+полные closure/images/release campaigns и повтор очистки isolation cache не возобновлять.

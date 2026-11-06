@@ -55,7 +55,9 @@ consumer-specific policy и adapters находятся в Edufy.
 unscoped principal proof + отдельная актуальная owner authorization; новые handlers поддерживают
 этот путь явно. Машина не назначает actor вместо Identity и не выпускает scoped grant без provenance.
 
-Этот BFF реализуется только следующей программой после C3; целевой состав её student поставки —
+По поручению владельца 2026-11-05 изолированная реализация auth/session BFF доступна в
+ECOSYSTEM-EVOLUTION до C3. Включение в staging/rollout по-прежнему требует C3 и последующих
+продуктовых gates; их закрытие этой реализацией не заявляется. Состав student поставки —
 14 apps = 12 owners + 2 BFF, по-прежнему 21 context. Исходная приёмка TARGET-ARCH сохраняет
 13 apps. Новый service manifest/структурная спецификация меняются вместе с N2.2, без переписывания
 исторического baseline. SchoolOperations, ещё четыре BFF или дополнительные owner-cells не создаются.
@@ -71,6 +73,11 @@ Library/Content владеют материалом, правами и публ�
 Journal — оценкой; Identity/School — соответствующими правами и связями;
 Commerce/Billing — действующими финансовыми фактами. Summary и model output — предложения,
 а не новый авторитетный источник успеваемости, прав или денег.
+
+S.1 уточняет владельца внутренних школьных процессов в
+[ADR-009](ADR-009_school_process_ownership.md): существующий SchoolOrg, без нового context
+или runtime. Existing AiCore author-confirmed reports сохраняют своего writer и историю;
+school approval не выводится из AiCore `final`.
 
 ### D3. Единственный writer и миграция
 

@@ -20,6 +20,8 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
 use Messenger\Application\Gate\GateConnectionContext;
 use Messenger\Application\Gate\MessengerGate;
+use Messenger\Application\Ports\Identity\ParentRelationshipReader;
+use Messenger\Application\Ports\School\ClassStudentReader;
 use Messenger\Application\Ports\School\ClassTeachingReader;
 use Messenger\Application\Ports\School\ClubLeadership;
 use Messenger\Application\Ports\School\ClubMembershipReader;
@@ -40,7 +42,8 @@ final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
         private SchoolClassReader $classes, private ClassTeachingReader $teaching,
         private JournalStudentReader $students,
         private ClubLeadership $leaders, private ClubMembershipReader $clubs,
-        private MessengerGate $gate, private ChannelMetaStoreRepository $metadata) {}
+        private MessengerGate $gate, private ChannelMetaStoreRepository $metadata,
+        private ClassStudentReader $classStudents, private ParentRelationshipReader $parentLinks) {}
 
     public function actor(): ActorRef
     {
@@ -67,7 +70,10 @@ final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
             throw new AuthorizationException('MESSENGER_CHANNEL_UNAVAILABLE');
         }
         TenantKey::assertColumn($this->tenant, $meta->school_id);
-        $this->roles($actor->id, $meta->school_id);
+        $roles = $this->roles($actor->id, $meta->school_id);
+        if ($meta->kind === ChannelKind::ClassChannel) {
+            $this->classAudience($actor->id, $meta->school_id, $meta->class_id, $roles);
+        }
 
         if ($meta->kind === ChannelKind::Club) {
             $this->clubMember($actor->id, $meta->club_id, $meta->school_id);
@@ -91,7 +97,10 @@ final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
             throw new AuthorizationException('MESSENGER_CHANNEL_UNAVAILABLE');
         }
         TenantKey::assertColumn($this->tenant, $meta->school_id);
-        $this->roles($accountId, $meta->school_id);
+        $roles = $this->roles($accountId, $meta->school_id);
+        if ($meta->kind === ChannelKind::ClassChannel) {
+            $this->classAudience($accountId, $meta->school_id, $meta->class_id, $roles);
+        }
 
         if ($meta->kind === ChannelKind::Club) {
             $this->clubMember($accountId, $meta->club_id, $meta->school_id);
@@ -212,10 +221,33 @@ final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
             throw new AuthorizationException('MESSENGER_CLASS_UNAVAILABLE');
         }
 
-        if ($this->memberships->inSchool($target, $school)->student
-            && ! $this->students->enrolled($target, now()->toDateString(), $school, $class)) {
-            throw new AuthorizationException('MESSENGER_CLASS_ENROLLMENT_REQUIRED');
+        $this->classAudience($target, $school, $class, $this->roles($target, $school));
+    }
+
+    /** A native membership never replaces current class authority, including for a parent observer. */
+    private function classAudience(string $account, ?string $school, ?string $class, array $roles): void
+    {
+        if ($school === null || $class === null) {
+            throw new AuthorizationException('MESSENGER_CLASS_REQUIRED');
         }
+        $record = $this->classes->get($class, $school);
+        if ($record === null || $record->schoolId !== $school || ! $record->isActive) {
+            throw new AuthorizationException('MESSENGER_CLASS_UNAVAILABLE');
+        }
+        if (array_intersect($roles, ['admin', 'director']) !== []
+            || (in_array('student', $roles, true) && $this->students->enrolled($account, now()->toDateString(), $school, $class))
+            || (in_array('teacher', $roles, true) && $this->teaching->teaches($account, $class, $school))
+            || (in_array('homeroom', $roles, true) && in_array($class, $this->memberships->inSchool($account, $school)->homeroomClassIds, true))) {
+            return;
+        }
+        if (in_array('parent', $roles, true)) {
+            $students = $this->classStudents->studentIds($class, $school);
+            if ($students !== [] && $this->parentLinks->childrenAmong($account, $students) !== []) {
+                return;
+            }
+        }
+
+        throw new AuthorizationException('MESSENGER_CLASS_AUDIENCE_REQUIRED');
     }
 
     private function connection(string $actor, string $target, ?string $school, ChannelKind $kind, ?string $class, ?string $club): void

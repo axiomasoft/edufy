@@ -28,6 +28,7 @@ use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Messenger\Application\Ports\Platform\SettingsPort;
 use Messenger\Application\Ports\Platform\TombstoneRetention;
+use Messenger\Application\Ports\School\ClassStudentReader;
 use Messenger\Application\Ports\School\ClassTeachingReader;
 use Messenger\Application\Ports\School\ClubLeadership;
 use Messenger\Application\Ports\School\ClubMembershipReader;
@@ -163,6 +164,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
         $this->app->bind(ClassTeachingReader::class, fn (): ClassTeachingReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(ClassStudentReader::class, fn (): ClassStudentReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SchoolClassReader::class, fn (): SchoolClassReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(PrescreenGate::class, fn (): PrescreenGate => new HttpPrescreenGate($this->moderationClient(), $this->moderationContext()));

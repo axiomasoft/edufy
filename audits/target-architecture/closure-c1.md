@@ -1,3 +1,23 @@
+# Пакет8: owning correction завершён
+
+P8.11done,Candidate`524b27e48eb61463c4185f455ea725351403a7ca`/tree`b1a61cd212394731a2b2bd10e1d1fe6429e60e3c`:толькоcomment/exactpositivecontrol97→101. Actualfullnegatives102PASS0FAILиcontracts/export/workspace/manifest0. ОдинprecommitnativeC1reviewerGREEN0;triagerdeliveryROLE_OUTPUT_INVALID,unchangedreceiptbridge0,no replay. [Полный packet8](c2-contracts-repair8-20261102/README.md),[receipt](c2-contracts-repair8-20261102/c1-native/review-receipt.json). Последующий fullRED и C2blocked не закрывают общий closure.
+
+Сохранённая история C1:
+
+# C1 — package7 completed, 2026-11-02
+
+P8.10: one-line Messenger builder equality at `d6df8acc307a15f941e2438739422d6c9c237d2e`, tree `bc57eded66e99806c91d14b7612e64ff892aebb0`. Scoped Pint/static-arch45/0/0/workspace/manifest/contracts PASS; real native owner/consumer profile **2PASS/46assertions**,0failures/errors/skips,11ordinarydeferred remain. Independent native C1 `cnd-20261102T135652Z-b189ed` GREEN0findings. [Current packet](c2-messenger-repair7-20261102/README.md), [immutable C1 receipt](c2-messenger-repair7-20261102/c1-native/review-receipt.json), [registration limitations](c2-messenger-repair7-20261102/c1-registration-binding.json). Native P8.10 done; this is scoped correction acceptance, C2/C3 remain open. Prior counters/stops and evidence remain unchanged.
+
+---
+
+# C1 — пакет6, 2026-11-02
+
+P8.9 завершён штатным API на `213c98abbb6e0a8ca61f675b6f751715b8232f2e`:3 narrow application ports/aliases и2 analyzer-compatible выражения. Actual scoped static checks PASS; native profile23tests/878assertions/0failures/errors/skips, real owner consumers; независимый read-only C1 GREEN0findings, receipt/session в [packet](c2-messenger-repair6-20261102/README.md). Прежние5/5 сохранены, дополнительный пакет6/6 использован. Subject-delivery discrepancy полного имени плана против PLAN2 сохранена; неизменный receipt зарегистрирован поддерживаемым register-review bridge, без повторного review/ослабления policy.
+
+Последующий final full g1546313507366 остановился на другом, существовавшем ранее whereRaw в ChatomMessengerDriver:96. C2/C3 не закрыты; [current C2](closure-c2.md), [следующий неприменённый patch](c2-messenger-repair6-20261102/next-repair-proposal.md). Следующего repair/full разрешения нет.
+
+Ниже сохранён исторический no-op P8.2 от31октября; это не описание нынешнего состояния продукта.
+
 # C1 — no confirmed correction
 
 Date: 2026-10-31. Item: P8.2/C1, executor.1. Scope: this report only.

@@ -6,7 +6,7 @@ declare(strict_types=1);
 // manifest (apps/<service>/service.json), never from the report: the report is only evidence to check against it.
 // Fails unless the report is named after its service, covers exactly the manifest modules, analysed at least one
 // PHP file, has 0 unknown class references and 0 other PHPStan errors, and composer-dependency-analyser exits 0 for
-// every module. A service without modules (bff, e.g. admin) needs no PHPStan run.
+// every module. A service without modules or app presentation providers (e.g. admin) needs no PHPStan run.
 // Limit (review r2 R-2): "analysed at least one PHP file" is checked via scanned_php_files, which counts the *.php
 // files under the paths handed to PHPStan, not the files PHPStan actually parsed (its JSON output lists only files
 // with findings). An excludePaths/ignore that drops every input file is therefore not detected by this gate.
@@ -38,12 +38,12 @@ if ($expected !== $reported) {
     $failures[] = 'report modules '.json_encode($reported).' differ from service.json '.json_encode($expected);
 }
 $phpstan = $report['phpstan'] ?? null;
-if ($expected === []) {
+if ($expected === [] && ($manifest['app_providers'] ?? []) === []) {
     if ($phpstan !== null) {
         $failures[] = 'phpstan result present for a service without modules';
     }
 } elseif (! is_array($phpstan)) {
-    $failures[] = 'phpstan did not run although the service has modules';
+    $failures[] = 'phpstan did not run although the service has production modules/presentation';
 } else {
     if (($phpstan['exit'] ?? 1) !== 0) {
         $failures[] = 'phpstan exit '.json_encode($phpstan['exit'] ?? null);

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/content/http/v1/passages.read.request.schema.json",
+  "title": "content.passages.read request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "scope": {
+      "properties": {
+        "type": {
+          "const": "school"
+        },
+        "owner": {
+          "const": "content"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "purpose": {
+          "const": "passages.read"
+        }
+      }
+    },
+    "actor_credential": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "actor_id",
+        "learner_id",
+        "class_id",
+        "topic_id",
+        "entry_id",
+        "section_index",
+        "requested_revision",
+        "purpose"
+      ],
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "learner_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "class_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "topic_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "entry_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "section_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "requested_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "purpose": {
+          "const": "lesson.read"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

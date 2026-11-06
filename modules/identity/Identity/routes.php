@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
+use Identity\Presentation\Http\IdentityAuthResponse;
 use Identity\Presentation\Http\IdentityLoginController;
 use Identity\Presentation\Http\IdentityLoginCsrf;
 use Identity\Presentation\Http\ReviewerRelayController;
 use Identity\Presentation\Internal\IdentityWireController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware([ReviewerRelayController::class, 'web', IdentityLoginCsrf::class])->group(function (): void {
+Route::middleware([IdentityAuthResponse::class, ReviewerRelayController::class, 'web', IdentityLoginCsrf::class])->group(function (): void {
     Route::get('/identity/csrf', [IdentityLoginController::class, 'csrf']);
     Route::post('/identity/login', [IdentityLoginController::class, 'login']);
     Route::post('/identity/logout', [IdentityLoginController::class, 'logout']);
@@ -20,9 +21,9 @@ Route::middleware([ReviewerRelayController::class, 'web', IdentityLoginCsrf::cla
     Route::post('/identity/government/vetting/approval-status', [ReviewerRelayController::class, 'status'])->block(30, 10);
 });
 
-Route::middleware(['web', IdentityLoginCsrf::class])->post('/internal/v1/principals/exchange', IdentityWireController::class);
+Route::middleware([IdentityAuthResponse::class, 'web', IdentityLoginCsrf::class])->post('/internal/v1/principals/exchange', IdentityWireController::class);
 
-Route::post('/internal/v1/principals/validate', IdentityWireController::class);
+Route::middleware(IdentityAuthResponse::class)->post('/internal/v1/principals/validate', IdentityWireController::class);
 Route::post('/internal/v1/contacts/resolve', IdentityWireController::class);
 
 // PLAN2.P4.3 consolidated identity operations (legacy consumer mirrors retired in U10, ADR-007).

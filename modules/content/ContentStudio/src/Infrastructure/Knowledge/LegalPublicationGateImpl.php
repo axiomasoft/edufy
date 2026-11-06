@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Knowledge;
 
+use ContentStudio\Application\Knowledge\Legal\KbSourceLegalPolicy;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Contracts\LegalPublicationVerdict;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
@@ -14,6 +15,8 @@ use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class LegalPublicationGateImpl implements LegalPublicationGate
 {
+    public function __construct(private KbSourceLegalPolicy $policy) {}
+
     public function isCleared(string $kbEntryId): LegalPublicationVerdict
     {
         OwnerAdmission::require('content.infrastructure.knowledge.legalpublicationgateimpl.isCleared');
@@ -31,16 +34,18 @@ final readonly class LegalPublicationGateImpl implements LegalPublicationGate
             return LegalPublicationVerdict::blocked(reason: 'kb_source_missing');
         }
 
-        if ($source->source_type === KbSourceType::ExtractedMethodology) {
-            return LegalPublicationVerdict::cleared();
-        }
-
-        if (! in_array($source->source_type, [KbSourceType::SovietTextbook, KbSourceType::ModernTextbook, KbSourceType::Hybrid], true)) {
+        // The existing methodology exception covers unreviewed original synthesis, never a pending or rejected review.
+        if ($source->source_type === KbSourceType::ExtractedMethodology
+            && in_array($source->legal_status, [KbLegalStatus::Unreviewed, KbLegalStatus::Approved], true)) {
             return LegalPublicationVerdict::cleared();
         }
 
         if ($source->legal_status !== KbLegalStatus::Approved) {
             return LegalPublicationVerdict::blocked(reason: 'legal_status_not_approved');
+        }
+
+        if (! $this->policy->hasRightsBasis($source->getAttributes())) {
+            return LegalPublicationVerdict::blocked(reason: 'legal_rights_basis_missing');
         }
 
         return LegalPublicationVerdict::cleared();

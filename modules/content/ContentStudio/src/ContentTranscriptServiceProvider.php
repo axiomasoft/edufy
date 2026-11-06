@@ -7,6 +7,7 @@ namespace ContentStudio;
 use ContentStudio\Application\ChatTranscript\HumanAudience;
 use ContentStudio\Presentation\Internal\ContentVisibilityHandler;
 use ContentStudio\Presentation\Internal\ContentWireController;
+use ContentStudio\Presentation\Internal\KbPassageHandler;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -20,7 +21,7 @@ use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
 use Illuminate\Support\ServiceProvider;
 
-/** Explicit human transcript query only; no Content command handler or human grant from agent KB. */
+/** Configured Content read endpoints; no command custody or human grant from agent KB. */
 final class ContentTranscriptServiceProvider extends ServiceProvider
 {
     public function boot(): void
@@ -29,11 +30,15 @@ final class ContentTranscriptServiceProvider extends ServiceProvider
             $this->app->make('router')->post('/internal/v1/visibility/check',
                 ContentWireController::class);
         }
+        if (config('content.material.enabled') === true) {
+            $this->app->make('router')->post('/internal/v1/passages/read', ContentWireController::class);
+        }
     }
 
     public function register(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/transcript.php', 'content.transcript');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/material.php', 'content.material');
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog(dirname(base_path(), 2).'/contracts'));
         $this->app->bind(HumanAudience::class, fn (): HumanAudience => new HumanAudience(
             $this->client('identity'), $this->client('school'), $this->client('platform')));
@@ -41,6 +46,7 @@ final class ContentTranscriptServiceProvider extends ServiceProvider
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'content');
             $handlers->bind('content.visibility.check', fn (OperationRequest $request) => $this->app->make(ContentVisibilityHandler::class)->read($request));
+            $handlers->bind('content.passages.read', fn (OperationRequest $request) => $this->app->make(KbPassageHandler::class)->read($request));
             // Queries never use command custody. Unexpected command use refuses;
             // there is no in-memory command success or fabricated replay receipt.
             $readonly = new class implements IdempotencyRegistry

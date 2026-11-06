@@ -85,15 +85,17 @@ final readonly class TranscriptAuthority
         $data = $channelGrant->data;
         $grant = is_array($data) ? ($data['result'] ?? null) : null;
 
-        if (! $channelGrant->ok() || $channelGrant->pending() || ! is_array($grant) || ($grant['visible'] ?? null) !== true) {
+        if (! $channelGrant->ok() || $channelGrant->pending() || ! is_array($grant) || ($grant['visible'] ?? null) !== true
+            || ! is_int($grant['revision'] ?? null) || $grant['revision'] < 1) {
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/payload/channel_ref', 'reason' => 'ai.transcript.private_channel_required']]);
         }
         $revision = hash('sha256', json_encode(['ai.chat_transcript.v1', $scope->id, $account, $channel, $assistant,
             $consent->id, $consent->policyVersion, self::DISCLOSURE], JSON_THROW_ON_ERROR));
+        $authorization = hash('sha256', json_encode(['ai.chat_transcript.authority.v1', $revision, $purpose, $grant['revision']], JSON_THROW_ON_ERROR));
 
         return ['version' => 1, 'tenant' => 'school:'.$scope->id, 'channel_ref' => $channel, 'subject_ref' => $account,
             'assistant_ref' => $assistant, 'session_ref' => 'edufy:chatom:channel:'.$channel,
-            'policy_revision' => 'ai-v1:'.$revision, 'authorization_ref' => 'ai:chat-transcript:'.$revision,
+            'policy_revision' => 'ai-v1:'.$revision, 'authorization_ref' => 'ai:chat-transcript:'.$authorization,
             'consent_ref' => 'identity:consent:'.$consent->id, 'disclosure_required' => true,
             'disclosure_policy_ref' => self::DISCLOSURE];
     }

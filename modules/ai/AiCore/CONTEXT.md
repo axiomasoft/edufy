@@ -13,6 +13,10 @@ and person-level knowledge aggregates.
 
 - Agent task is a governed lifecycle with explicit confirmation and metering.
 - Knowledge map is person-level derived learning state, not content ownership.
+- Author-confirmed report is the author's accepted report from the dictation flow.
+  Author confirmation does not grant school approval, ministry submission or disclosure
+  to parents. The separate school-approved internal document is defined by
+  [SchoolOrg](../../school/SchoolOrg/CONTEXT.md#ubiquitous-language).
 
 ## Owner
 
@@ -54,6 +58,26 @@ Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that
 ### Identity reads
 
 `AI_IDENTITY_URL` and `AI_IDENTITY_CREDENTIAL` select consumer-owned consent, revocation-history and age-fact wire readers. Missing configuration, owner refusal/outage and a response for a different subject/purpose/school fail closed; an empty history is distinct from a failed read. Each protected decision uses a current owner read. AI has no consent mutation port after the relay removal. Membership schoolIds/inSchool now use the existing Identity facade, backed by School facts. AI validates opaque subjects and the explicit school before IO; no positive membership cache. Unused staff-directory methods were removed from the AI port. Privacy authority uses the current Identity granting-role query; denied authority and unavailable facts stay distinct. This fact does not authenticate an end user before an AI effect. Crisis recipient facts also use the current Identity facade backed by School. School confines the subject to its current enrollment; AI accepts only typed UUID lists. Missing or unanswered reads remain unavailable. Live owner delivery is separate acceptance.
+
+N1.6 current personal-data consent (2026-11-05): the installed AiCore HTTP read binding
+is qualified against real Identity grant/revoke/read commands and separate runtime LOGINs on
+PostgreSQL16. The same live consumer observes append-only revoke/regrant; original grant bytes
+remain unchanged. Exact school/student/type/grouping, caller credentials/grants, outage and
+SQL-before-HTTP refusal are covered. IdentityConsents accepts exactly one requested current row
+and validates UUID/policy/time evidence for current and revocation records; malformed or pending
+replies never become disclosure authority.5 distinct owner/client cases129 successful assertions,
+unit17/17 covered and affected consent/history15/27 PASS; all RED/fixture errors are retained in N1.6
+validation map and the test ledger. Positive native private authority and subsequent BindTranscript are now qualified by the
+owning Community scenario2/62 (s0728181130549): actual native migrations/writers and separate
+Ai/Identity/School/Community HTTP/runtime LOGINs. TranscriptAuthority keeps policy_revision as
+policy identity; authorization_ref binds that policy, purpose and native channel revision.
+The actual purpose collision RED1/23 is retained. Native human-only private channel, grant/
+revoke/regrant, archive/foreign refs, binding replay/assistant conflict and retained binding
+are covered. Earlier42P01 was a non-native fixture limitation, not an external package blocker.
+Exactly3 local metadata/event capability approvals and family/enrollment/config are explicit
+fixtures. No assistant membership/message/Turn/runtime/browser or production qualification;
+synchronous callback is not ADR-007 user-ingress acceptance. Next is async source/runtime
+custody through the incoming managed capability, not repeating these completed slices.
 
 `PersonalArtifactLock` is an AI-local Contract implemented by `SerializePersonalArtifacts`. Models use the Contract; the Application implementation owns the local transaction and subject lock. No PHP callback, common transaction or lock crosses into Identity. Current consent is rechecked for each protected operation; local artifact mutation/rollback stay atomic. This does not promise instantaneous cross-service revocation or atomic co-commit with Identity.
 
@@ -275,6 +299,7 @@ admission custody.
 - `commerce.reservations.renew` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::renew`
 - `commerce.reservations.reserve` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::reserve`
 - `commerce.reservations.status` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::status`
+- `content.passages.read` (`content`): `AiCore\Contracts\MaterialPassageReader::read`
 - `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentHistory::revocations`
 - `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentService::current`
 - `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentService::isGranted`
@@ -295,9 +320,55 @@ admission custody.
 
 ## Authorization
 
-—
+`MaterialPassageReader` requires an explicit school/content `CallContext` with the current
+student actor credential and configured `AI_CONTENT_URL/CREDENTIAL`. Content owns material
+authorization and publication. The HTTP adapter checks entry/topic/revision/section and
+actor/school/class/purpose bindings, text hash, UTF-8 and the 4096-byte bound. It preserves exact
+nonavailability statuses and fails closed on wire errors; positive authority is never cached.
+Legacy `SessionKnowledgePort` remains separately unavailable. Lesson Pack selection and
+student journey integration are subsequent host work, not implied by this reader binding.
 
-нет данных на 2026-10-28
+`Domain/Lessons/LessonIntent` owns the independent N2.1 preparation intent: a nonempty UTF-8
+goal of at most 4000 Unicode code points and one of `explain`, `guide`, `check`, `practice`.
+The goal stays user data. Mode instructions are fixed by Edufy and always include the existing
+`SocraticPromptContract` floor; `full_solution` and unknown modes are rejected. This validates
+deterministic preparation, not model output safety or an approved package profile/Lesson Pack.
+
+`Application/Lessons/PrepareLesson` takes an explicitly actor-bound `MaterialPassageReader`
+(resolve the existing binding with its current `CallContext`) and returns `PreparedLesson`.
+It refuses a caller SQL transaction before owner IO, reads Content on every call, preserves
+exact material status/provenance and propagates outage/authority failures. A prior preparation
+is a read-time value, not a reusable disclosure grant; a later sensitive use needs current owner
+checks. It writes no EducationSession, Turn/Run, inbox, provider or financial state and adds no
+public route/admission. Package profile/runtime and student integration are deferred to the
+existing plan's final package stage; legacy `BuildSessionContext` is unchanged.
+
+`SessionLearningContext` owns the independent L.2 school self-study context on existing
+`ai_sessions`: current user-declared goal/mode/checkpoint/next step and an expected revision.
+It requires online unscoped Identity `ai` proof, actor=student=saved initiator, current School
+membership and school `personal_data` consent on every read/update. It accepts no actor ID as
+authentication and does not repurpose `ai.runs.*` delegation. Platform, staff/guardian acting-as
+and unproven legacy null initiators are outside this slice. Session class/topic/module refs
+remain immutable associations, not grants to read those owners' data.
+
+Authorization preflight selects binding metadata only; private learning text is read after
+current membership/consent authorization. Owner HTTP runs before the local row lock;
+the locked write rechecks tenant/binding/credential
+expiry, active status, absence of closure and exact expected revision. Same-value writes at the
+current revision are no-ops; stale edits conflict and must read current state. Native JSONB shape,
+revision and binding guards reject direct drift; used or erased revisions prevent schema rollback.
+The existing interactive erasure clears learning text and advances revision while preserving
+closure/financial custody. Data stays with the existing personal model and retention policy.
+Checkpoint text is a user's statement, not mastery evidence, summary or automatic learner memory.
+
+Persistence exceptions return a safe unavailable reason without SQL bindings/previous exception;
+an unavailable reply requires a current read rather than an unconditional overwrite. Three
+current owner reads are component preflight, not qualified ADR-007 synchronous/browser ingress.
+No distributed atomic revoke guarantee is claimed across those reads. There is no new route,
+session start, technical runtime, model call or package admission. Native session/enrollment/family
+rows, exactly three closure/erasure capability approvals and erasure traversal are explicit test
+fixtures; current owner replies/credentials/grants and Ai writes are real. L.2 validation evidence
+is in the existing ECOSYSTEM-EVOLUTION plan; observations/handoff and full journeys remain open.
 
 ## Failure modes
 
@@ -432,13 +503,35 @@ voice/tutoring services and crisis handlers.
 
 ## Tests
 
+N1.4 actual owner chain: `tools/bin/suite ai AiCore integration --filter='KbPassageHostTest'`.
+The installed `MaterialPassageReader` binding calls Content HTTP and actual Identity/School/Platform
+apps with separate runtime LOGINs. Grants/enrollment case passed1/14 in `s1811272260998`;
+the remaining withdrawal/session-revoke case passed1/24 in `s1813372271681` using
+`--filter='KbPassageHostTest.*real_owner_and_bound_consumer'`.
+KB approvals and Moderation publication/revocation producer are explicit test fixtures.
+Browser relay and a model journey remain outside this evidence.
+
+N1.3 compatible core/compiler subset pins `agentools/platform-core` and `agentools/sdk`
+at `c35c2762ee693eb75f29208806cb5e4665c97413` in the private-package manifest, Ai module/app
+dependencies and Ai lock. `Infrastructure/AgenTools/SdkCanonicalJson` uses the SDK encoder;
+`ContentPassageBlock` maps fresh passage evidence with untrusted/restricted provenance.
+The actual compiler binding refuses unless current `ContextAccess` and `DeploymentAccess`
+are explicitly installed; it supplies no default grants. No package model loop/provider is registered.
+`tools/bin/suite ai AiCore unit --filter='AgenToolsContextTest'` passed5/25 in
+`s1831432376599`; the changed Ai-only UID7.4.21 graph retains native immutable operation
+binding on PostgreSQL (1/8, `s1833532385837`). Separate no-dev compiler qualification:
+`tests/Fixtures/agentools-no-dev.php`, receipt `storage/hybrid/agentools-n13-no-dev/result.json`.
+Compiler-policy/deployment/counting fixtures do not qualify a deployment or owner authorization.
+Managed `platform-laravel` at this pin requires framework12; host13 compatibility and N1.3
+backend dispatch/recovery remain unaccepted. W7 UID exception has an explicit removal condition.
+
 Run `php tools/bin/test ai [filter]` from the host; it syncs owning path packages and uses a run-owned disposable database.
 
 ## ADRs
 
-—
-
-нет данных на 2026-10-28
+[ADR-009](../../../docs/03_Dev/ADR/ADR-009_school_process_ownership.md) keeps existing
+AiCore reports and their writer unchanged. A future source-authorized import into
+SchoolOrg does not reinterpret historical `final` reports or transfer school approval to AiCore.
 
 ## Non-goals
 
@@ -451,3 +544,30 @@ Run `php tools/bin/test ai [filter]` from the host; it syncs owning path package
 —
 
 нет данных на 2026-10-28
+
+Current Content disclosure for compiler (2026-11-04): `Infrastructure/AgenTools/ContentPassageAccess`
+implements the pinned production `ContextAccess` SPI as a scoped decorator for one passage.
+Callers supply the trusted base host policy, current MaterialPassageReader, original read and class;
+there is no default permit policy or runtime cutover. Each build/finalize/reuse reads the owner again
+and pins source bytes/revision/publication basis/audience proof, ignoring only observation time.
+No-text denies the passage; unavailable owner propagates refusal. Metadata/identity mismatches
+refuse before IO. SDK JCS/CanonicalHasher supplies canonical comparison.
+Unit26/57 PASS (`s2000132720525` tuple-1 and `s2001592730487`); new real owner/compiler host4/43
+PASS (`s2000132720525` tuple-2), including snapshot reuse and revoke during counting. Other
+host/deployment/counting/snapshot policies are explicit fixtures; no full runtime or model proof.
+
+Legacy run custody (N1.5, 2026-11-04): `Application/Run/RunIntentBinding` shares the existing
+lease execution/task/intent checks with provider dispatch, settlement/reconciliation and captured
+output proof. School/task/reservation/agent/account, exact credits and native operation/body
+must agree; legacy null operation identity is preserved. A mismatch holds original custody for
+operator attention before IO or local output; it never frees unknown money or repeats an effect.
+This is a legacy invariant helper, not the future backend/epoch RuntimeBinding or a new ledger.
+New8 actual Commerce/PG16 host cases, affected10 recovery host and10 application cases, pure
+unit17 cases passed; source/input/receipt references are in the current plan validation map.
+
+Reserve reconciliation (N1.5, 2026-11-04): parked `operator_needed` pending/unknown intents
+are excluded in SQL before the100-row automatic queue limit. PostgreSQL `IS DISTINCT FROM`
+preserves NULL reason eligibility without weakening the tenant SQL guard. Existing attempt
+and29-day replay bounds remain; operator-held custody is untouched. Real Commerce lost-reply
+recovery keeps the same operation/body/reservation behind100 parked fixtures (host1/30,
+application3/21, `s2212203204316`). Initial starvation RED and rejected OR predicate are retained.

@@ -50,7 +50,10 @@ foreach ($modules as $m) {
     }
 }
 uksort($owners, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
-$ownerOf = static function (string $class) use ($owners): string {
+$ownerOf = static function (string $class) use ($owners, $service, $id): string {
+    if (($service['app_providers'] ?? []) !== [] && str_starts_with(ltrim($class, '\\'), 'App\\')) {
+        return $id;
+    }
     $class = ltrim($class, '\\');
     foreach ($owners as $ns => $svc) {
         if (str_starts_with($class, $ns)) {
@@ -86,6 +89,10 @@ foreach ($service['modules'] as $module) {
             }
         }
     }
+}
+// An explicit BFF presentation provider is production code too; modules=[] must not mean an empty probe.
+if (($service['app_providers'] ?? []) !== [] && is_dir($app.'/src')) {
+    $paths[] = $app.'/src';
 }
 if ($paths !== []) {
     // Module code is analysed statically only (scanDirectories): executing it would fatal at include time when it

@@ -8,6 +8,8 @@
         "ext-bcmath": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "agentools/platform-core": "dev-main",
+        "agentools/sdk": "dev-main",
         "edufy/ai-core": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
@@ -51,6 +53,26 @@
                 "reference": "config",
                 "versions": {
                     "edufy/ai-core": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/agentools-platform/packages/agentools-core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "agentools/platform-core": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/agentools-platform/php",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "agentools/sdk": "dev-main"
                 }
             }
         }

@@ -65,6 +65,12 @@ docs/ plans/ audits/
 Корень репозитория — workspace, а не приложение: в нём нет `app/`,
 `bootstrap/`, `routes/` и общего `vendor/` продукта.
 
+Для BFF с локальной presentation-логикой `service.json.app_providers` явно перечисляет
+`App\…ServiceProvider`. Штатный `new-service` генерирует production PSR-4 `App\` → `src/`
+и provider list; бизнес-модули/модели остаются у owners. Owning boot/component и isolation
+включают эту presentation-логику. Schema-less component может объявить companion owner
+fixtures в `tests/owner-boundaries.json`; SQL самого BFF при этом остаётся disabled.
+
 ## 3. Правила зависимостей
 
 | Кто | Может требовать | Не может |

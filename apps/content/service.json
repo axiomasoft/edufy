@@ -37,6 +37,7 @@
   },
   "provides": {
     "http": [
+      "content.passages.read",
       "content.publications.status",
       "content.versions.read",
       "content.visibility.check"

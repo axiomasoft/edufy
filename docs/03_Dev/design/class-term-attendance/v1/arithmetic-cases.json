@@ -1,0 +1,158 @@
+{
+  "evidence_kind": "illustrative_arithmetic_only",
+  "runtime": "NOT_RUN",
+  "cases": [
+    {
+      "id": "normal",
+      "counts": {
+        "expected": 100,
+        "present": 80,
+        "late": 5,
+        "remote": 5,
+        "absent": 6,
+        "excused": 4,
+        "unmarked": 0
+      },
+      "complete": true,
+      "expected_status": "calculated",
+      "percent": "90.00"
+    },
+    {
+      "id": "excused_is_absence",
+      "counts": {
+        "expected": 10,
+        "present": 0,
+        "late": 0,
+        "remote": 0,
+        "absent": 0,
+        "excused": 10,
+        "unmarked": 0
+      },
+      "complete": true,
+      "expected_status": "calculated",
+      "percent": "0.00"
+    },
+    {
+      "id": "round_half_up",
+      "counts": {
+        "expected": 32,
+        "present": 1,
+        "late": 0,
+        "remote": 0,
+        "absent": 31,
+        "excused": 0,
+        "unmarked": 0
+      },
+      "complete": true,
+      "expected_status": "calculated",
+      "percent": "3.13"
+    },
+    {
+      "id": "zero_complete",
+      "counts": {
+        "expected": 0,
+        "present": 0,
+        "late": 0,
+        "remote": 0,
+        "absent": 0,
+        "excused": 0,
+        "unmarked": 0
+      },
+      "complete": true,
+      "expected_status": "not_applicable",
+      "percent": null
+    },
+    {
+      "id": "empty_unknown",
+      "counts": {
+        "expected": null,
+        "present": null,
+        "late": null,
+        "remote": null,
+        "absent": null,
+        "excused": null,
+        "unmarked": null
+      },
+      "complete": false,
+      "expected_status": "incomplete",
+      "percent": null
+    },
+    {
+      "id": "partial_known_counts",
+      "counts": {
+        "expected": 100,
+        "present": 80,
+        "late": 5,
+        "remote": 5,
+        "absent": 6,
+        "excused": 4,
+        "unmarked": 0
+      },
+      "complete": false,
+      "expected_status": "incomplete",
+      "percent": null
+    },
+    {
+      "id": "unmarked",
+      "counts": {
+        "expected": 100,
+        "present": 80,
+        "late": 5,
+        "remote": 5,
+        "absent": 5,
+        "excused": 4,
+        "unmarked": 1
+      },
+      "complete": true,
+      "expected_status": "incomplete",
+      "percent": null
+    },
+    {
+      "id": "bad_total",
+      "counts": {
+        "expected": 99,
+        "present": 80,
+        "late": 5,
+        "remote": 5,
+        "absent": 6,
+        "excused": 4,
+        "unmarked": 0
+      },
+      "complete": true,
+      "expected_status": "invalid",
+      "percent": null
+    },
+    {
+      "id": "negative",
+      "counts": {
+        "expected": 100,
+        "present": -1,
+        "late": 5,
+        "remote": 5,
+        "absent": 87,
+        "excused": 4,
+        "unmarked": 0
+      },
+      "complete": true,
+      "expected_status": "invalid",
+      "percent": null
+    },
+    {
+      "id": "unequal_day_denominators",
+      "daily_counts": [
+        {
+          "present": 1,
+          "expected": 1
+        },
+        {
+          "present": 0,
+          "expected": 9
+        }
+      ],
+      "complete": true,
+      "expected_status": "calculated",
+      "percent": "10.00",
+      "forbidden_average": "50.00"
+    }
+  ]
+}

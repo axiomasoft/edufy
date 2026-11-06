@@ -88,6 +88,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(Contracts\AttendanceSessionReadAdmission::class, Application\Reports\UnavailableAttendanceSessionReadAdmission::class);
+        $this->app->bind(Contracts\ClassTermTeachingReader::class, Infrastructure\ClassTermTeachingEloquentReader::class);
         $this->registerUnavailableAdapters();
         $this->registerWire();
         foreach ([SchoolPermissionReader::class => MembershipPermissionReader::class, MembershipRoleSource::class => MembershipRoleSource::class] as $abstract => $concrete) {
@@ -116,6 +118,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(JurisdictionChangedConsumer::class, fn () => new JurisdictionChangedConsumer(
             new InboxDeduplicator, $this->app->make(ApplyJurisdictionChanged::class), $this->app->make(TenantContext::class)));
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
+        $this->app->bind(Contracts\ClassTermContextReader::class, Infrastructure\ClassTermContextEloquentReader::class);
+        $this->app->bind(Contracts\AttendanceRosterReadAdmission::class, Application\Reports\UnavailableAttendanceRosterReadAdmission::class);
     }
 
     public function boot(): void

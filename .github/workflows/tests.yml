@@ -94,9 +94,10 @@ jobs:
       - name: Fetch pinned AzGuard and Chatom
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
         run: |
-          php tools/bin/fetch-private --only=azguard-private,chatom
-          php tools/bin/fetch-private --check --only=azguard-private,chatom
+          php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
+          php tools/bin/fetch-private --check --only=azguard-private,chatom,agentools-platform
 
       - name: workspace check (W1-W11, incl. new-service --check)
         run: php tools/bin/workspace check
@@ -163,10 +164,12 @@ jobs:
       - name: Fetch pinned private packages of this service
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
         run: |
           case "${{ matrix.service }}" in
             identity|school|government) php tools/bin/fetch-private --only=azguard-private ;;
             community) php tools/bin/fetch-private --only=chatom ;;
+            ai) php tools/bin/fetch-private --only=agentools-platform ;;
             *) echo "no private packages" ;;
           esac
 
@@ -226,7 +229,8 @@ jobs:
       - name: Fetch pinned AzGuard and Chatom
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
-        run: php tools/bin/fetch-private --only=azguard-private,chatom
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
 
       - name: Install every app with an owner schema (mirrored path repos, own locks)
         env:
@@ -285,7 +289,8 @@ jobs:
       - name: Fetch pinned AzGuard and Chatom
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
-        run: php tools/bin/fetch-private --only=azguard-private,chatom
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -426,9 +431,13 @@ jobs:
       - name: Fetch pinned private packages for the service fixtures
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
         run: |
           php tools/bin/fetch-private --only=azguard-private
           if [ "${{ matrix.service }}" = community ]; then php tools/bin/fetch-private --only=chatom; fi
+          if [ "${{ matrix.service }}" = ai ] || [[ " $(php tools/tests/owner-fixture-apps.php '${{ matrix.service }}') " = *" ai "* ]]; then
+            php tools/bin/fetch-private --only=agentools-platform
+          fi
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4

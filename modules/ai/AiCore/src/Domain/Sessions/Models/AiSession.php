@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $id
  * @property string|null $initiated_by
+ * @property array<string, mixed>|null $learning_context
+ * @property int $learning_context_revision
  * @property string|null $closure_claim_id
  * @property string|null $closure_operation_id
  * @property string $closure_state
@@ -69,6 +71,8 @@ final class AiSession extends Model
         return [
             'realtime_media_mode' => RealtimeMediaMode::class,
             'status' => AiSessionStatus::class,
+            'learning_context' => 'array',
+            'learning_context_revision' => 'integer',
             'attention_avg' => 'decimal:4',
             'tasks_total' => 'integer',
             'tasks_completed' => 'integer',

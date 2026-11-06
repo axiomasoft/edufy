@@ -240,6 +240,14 @@
           }
         }
       }
+    },
+    "app_providers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^App\\\\[A-Za-z][A-Za-z0-9\\\\]*ServiceProvider$"
+      }
     }
   }
 }

@@ -1,63 +1,53 @@
-# C2 — blocked after release recovery and G-DET failure
+# C2 — пакет8 RED, обязательства открыты
 
-> Historical snapshot2026-10-31. Current [final-audit.md](final-audit.md): candidate14dd, full/release/images and CI50/50 complete; original unknown RED unresolved. New browser diagnostics ruled out the clock witness as matching evidence (not_applied vs unknown). Recovery5/5/counters unchanged; dated text below is not a queue.
+Candidate `524b27e48eb61463c4185f455ea725351403a7ca`, tree `b1a61cd212394731a2b2bd10e1d1fe6429e60e3c`. NativeP8.3blocked,P8.11done,P8.4todo/resultnull. [Exactcommand/exit/raw](c2-contracts-repair8-20261102/final-checkpoint/receipt.json),[полныйpacket](c2-contracts-repair8-20261102/README.md),[coverage](c2-contracts-repair8-20261102/execution-summary.json).
 
-Date: 2026-10-31. Candidate: `784da92f53a04a0cd472cecb5a8b03b8870c3a01`.
-**C2 is blocked, not closed.** The owner-approved C2 recovery allowance is
-exhausted at **4 of 4** (three original corrections plus one additional
-correction approved by the owner). Further correction is blocked by the exhausted allowance. The owner has authorized CI testing; its local qualification prerequisite remains incomplete. This record does not qualify the candidate for merge,
-deployment or stage 3; stage 3 has not started.
+Один unfiltered `tools/bin/gate 14e08c3ddbd626de2fb4b4a5abc6ff0ddaa1a3c6 --full`: **g190006830877exit1**,900.84s. Доisolation-communitypassedworkspace/contracts/export/frozencompat/ledger/Pint1144/Deptrac0/static45/locks26/allnegatives(contracts102/0),isolationadmin/ai/commerce. CommunityPHPStan327errors,326unknownrefs,1arguments.count;CDA107unknownclasses,1shadowext-pdo. Rawполныйнеизменныйвpacket.
 
-## Current candidate and completed checks
+Actual13-appcoverage:admin/ai/commerceisolationPASS;communityFAIL;content/files/government/identity/moderation/notifications/platform/public/schoolNOT_RUN. Всеservice/application/DBsuitesNOT_RUN;release46/8contours,regressionmappingcurrentthresholds,cleanDB/K2,5strictimages/freshboots/inventories,currentoracle/contextнеполучены. Impact13неcoverage. Original09e7cfea compatibility прежнийactualraw+unchangedGitinputapplicability;frozenmain14e08c3dотдельноactualPASSвcurrentfull. Это не semanticAC7equivalence.
 
-The earlier release case 22 `no-tests` failure was fixed and independently
-reviewed. Actual release acceptance on this candidate passed **46 of 46**
-scenarios, including case 22 with two selected tests. The release result is
-recorded in [`release/stdout.txt`](../../storage/hybrid/c2/c2_20261031161912_retry/raw/release/stdout.txt)
-and [`release/exit.txt`](../../storage/hybrid/c2/c2_20261031161912_retry/raw/release/exit.txt).
-The former 45/46 release result is history, not the current blocker.
+C2непринят;fullREDостанавливаетпакет8. [Следующийscope](c2-contracts-repair8-20261102/next-repair-proposal.md) не применён. NewC3NOT_RUN(latestgrantconditionalonfullPASS);предыдущийC3RED2Blocker0Major2confirmedнаd6df8acc3сохранён. CIcount0,dependencyreview403/PAUSED/ABSENT;push/newCIнет. OriginalGovernmentd52unknown/unavailableи original09executedinventoryincluding s1949581547609обязательныинедоступны. No waiver/17thdiag/search/stage3.
 
-Full gate `g1919124109628` passed: all 13 service isolation validations
-completed and the DB clean install recorded 78 passed, 0 failed. See the
-[`full-gate` receipt](../../storage/hybrid/c2/c2_20261031161912_retry/raw/full-gate/exit.txt),
-[`isolation-verification` receipt](../../storage/hybrid/c2/c2_20261031161912_retry/raw/isolation-verification/exit.txt)
-and [`db.log`](../../storage/hybrid/gate/g1919124109628/db.log).
-Five strict boot images and their inventories passed, bound to this candidate:
-content, identity, notifications, platform and school. Their image build,
-digest, disk image and inventory records are under the
-[`raw` evidence directory](../../storage/hybrid/c2/c2_20261031161912_retry/raw/).
-A context-qualified capture also passed; see its
-[`V13-qualified` receipt](../../storage/hybrid/c2/c2_20261031161912_retry/raw/V13-qualified/exit.txt).
+Old5/5,6/6,retries2/2,Government16/16,package7full1/1REDg1703333904469сохранены;package8собственныйfull1/1RED. Чужиеdirtysourceнепопаливcandidate,сохранены.
 
-## Remaining G-DET blocker
+Сохранённая история C2:
 
-The exhaustive G-DET batch [`s203208740693`](../../storage/hybrid/suite/s203208740693/batch.json)
-ran three passing `ReviewerPreparationOwnerTest` tuples before tuple 4 failed.
-Tuple 4 recorded **17 passed, 1 failed** with an actual HTTP 503 response
-reported as `unavailable` / `unknown`; its
-[`tuple-4.json`](../../storage/hybrid/suite/s203208740693/tuple-4.json)
-is bound to the candidate above. Tuple 5 then passed. The bounded batch was
-interrupted by TERM, exit **143**: its final record has **4 passed, 1 failed,
-11 pending** tuples and status `interrupted`. The interrupted batch is not a
-passing G-DET qualification.
+# C2 — candidate d6df8acc3, full RED; closure open
 
-The exact cause of the HTTP 503 is **unknown**. The
-[G-DET failure diagnosis](../../plans/2026.10.19-№1-TARGET-ARCH/closure-orch/gdet-failure-diagnosis.md)
-and [observability note](../../plans/2026.10.19-№1-TARGET-ARCH/closure-orch/gdet-observability.md)
-identify that the existing WireKernel consumes errors without a reporter.
-Further diagnosis needs a safe diagnostic source or harness change; the test
-or gate must not be weakened to manufacture a pass. An owner decision and
-genuine qualification are required before C2 can advance.
+Candidate `d6df8acc307a15f941e2438739422d6c9c237d2e`, tree `bc57eded66e99806c91d14b7612e64ff892aebb0`. Native **P8.10 done**, **P8.3 blocked**; P8.4 has no closure acceptance. Prior documents are retained in c2-messenger-repair7-20261102/prior-*. Historical C3 on213c98abb remains history; fresh independent C3 cnd-20261102T142324Z-52e170 completed RED2Blocker/0Major,2confirmed; the unchanged receipt is published in c3-native/.
 
-## Historical checks and handoff
+[Current packet](c2-messenger-repair7-20261102/README.md), [machine evidence summary](c2-messenger-repair7-20261102/c2-evidence-summary.json), [full receipt](c2-messenger-repair7-20261102/final-checkpoint/receipt.json).
 
-Original V6 was **RED** and repair6 **NOT RUN**. The Marketplace fail-closed
-scenario itself has since been proven on the candidate; see the
-[C2 V6 scenario note](../../plans/2026.10.19-№1-TARGET-ARCH/closure-orch/c2-v6-scenario.md).
-This does not turn the original V6 receipt green. The previous
-[`c2_20261031140855_fourth` raw records](../../storage/hybrid/c2/c2_20261031140855_fourth/raw/)
-and [case-22 diagnosis](release-red-diagnosis.md) document the superseded
-release failure and 3/3 handoff.
+| Outcome | Actual command/exit | Evidence and scope |
+|---|---|---|
+| AC1/AC11/AC12 structural | php8.4 tools/tests/target-architecture.php;0 | final-structure/oracle.*,17sectionsPASS; host launcher only, not app or CI proof |
+| AC2 | workspace check/manifest --check;0/0 | scoped receipts plus current full workspace.log; no generated drift |
+| AC3 | contracts check/export --check;0/0 | current full contracts.log:101operations/12owners/57events/198ports;0errors |
+| AC4 original | prior compat exit0 applies through identical committed contract/tool inputs | compat-input-equivalence.json and prior current input-equivalence chain; original09e7cfea remains distinct |
+| AC4 frozen main | current full compat;0 | current full contracts.log/exported contracts-base, literal14e08c3d;0breaking/0errors/174existingcutoverwaivers |
+| AC5 | tools/bin/gate 14e08c3ddbd626de2fb4b4a5abc6ff0ddaa1a3c6 --full;**1** | g1703333904469. Pint1144/Deptrac0/static-arch45/0/0/locks26probes PASS. negatives FAIL: contracts101PASS/1FAIL, exact97-vs101 control |
+| AC6 | release-acceptance;NOT_RUN | Full RED stopped runtime package;46scenarios/8contours unqualified |
+| AC7 | current suite regression comparison;NOT_RUN; historical equivalenceUNKNOWN | Current service suites absent.13normative thresholds/36source dispositions do not recover baseline09e7cfea executed inventory, including s1949581547609. No waiver |
+| AC8 | cleanDB;NOT_RUN | No12owner+integration/K2/rollback current outcome |
+| AC9 | isolation;NOT_RUN | Impact selected13apps; actual isolation report count0 |
+| AC10 | five strict image build/freshboot/inventory;NOT_RUN | No candidate image outcome |
+| AC13 | php8.4 tools/bin/context-pack Journal --task=final --out=storage/hybrid/repair7-final-context;0 | final-structure/context.*,9outputs with hashes, including six required nonempty files |
+| Required CI | candidate Actions GET via CLI;0/count0; connector404unavailable | current-ci-cli.* / current-ci-plugin.json. Dependency-review API403; jobPAUSED/ABSENT. No CI publication afterRED |
 
-Four stopped Compose containers owned by this run were cleaned up. No global
-prune was performed. This documentation update does not extend the correction allowance. The authorized CI checkpoint remains pending until local qualification is complete.
+All relative evidence names above are under [c2-messenger-repair7-20261102/](c2-messenger-repair7-20261102/). Full raw is final-checkpoint/raw/g1703333904469/. impact base/head null is supplied by the outer immutable candidate/base receipt. Selected apps: admin,ai,commerce,community,content,files,government,identity,moderation,notifications,platform,public,school. Selection is not executed coverage. CleanDB/isolation/service suites have no outputs; all remain NOT_RUN.
+
+Scoped owning proof: actual native transcript profile2PASS/46assertions/0failures/errors/skips with real Identity/School/native/Platform boundaries on PostgreSQL17, synthetic fixtures;11ordinarydeferred files remain separate. toolsPHP8.5.8; hostPHP8.4 launcher. profile trace.revision=null is preserved, bound through host wrapper/source SHA256 and committed candidate. Opt-in Chatoma55111c6/AgenTools780920a8 and ordinary full Chatom8d6b2ac/AzGuardfb89b1b3 remain distinct. Older23/878 profile results are retained at their candidate/selection, not repeated or renamed.
+
+Independent C1 cnd-20261102T135652Z-b189ed GREEN0findings, read-only session01a19c8c-b5ab-7fc1-bf08-d5c3095629c8. Receipt unchanged. Strict finish delivery refused caller attempt, then outside dirty/untracked paths; supported bridge registration and actual V1/V2/V3 finish succeeded under unchanged optional receipt policy. Strict delivery is not PASS. No review replay.
+
+Regression thresholds, in passed-suite verdicts: admin3,ai6,commerce8,community7,content8=(6+5−3),files7,government7,identity5,moderation5,notifications8,platform8,public3,school22=(19+6−3). All current values NOT_RUN. All15baseline rows retain103passed/1failed/10no-tests/4skeleton.36source dispositions=27Clubs declarations+9retiredTutoring skeleton declarations. P4.5V6RED, repair6V6NOT_RUN, exhaustiveG-DET and19Contentdeferred remain unsatisfied or retain their original named dispositions; current scoped2cases do not close them.
+
+Government original d52c87f3/s203208740693_4 on784da92f remains unavailable/unknown without operation-correlated owner/Wire exception+phase. Clock witness unavailable/not_applied is distinct;16/16diagnostics captured no matching original RED. No17th attempt or new green campaign/search was run. External archives unknown. Owner rejected both historical exceptions.
+
+The next scope is a concrete [unapplied two-line positive-control patch](c2-messenger-repair7-20261102/next-repair-proposal.patch) with [rationale and checks](c2-messenger-repair7-20261102/next-repair-proposal.md). Four committed authority/visibility operations explain97+4=101; no operation was removed. This file lies outside package7 single-file scope. No repair/full retry is authorized now. Old5/5 and6/6, retries2/2, Government16/16 retained; package7 final checkpoint1/1RED. C2/C3 are open; no historical queues, stage3, merge/deploy/force-push/upstream or CI publication afterRED.
+
+Параллельные source-правки, появившиеся при финальной сверке, сохранены и исключены из qualification d6df8acc3/treebc57eded. [Path/hash receipt](/home/vostrikov/projects/edufy/audits/target-architecture/c2-messenger-repair7-20261102/concurrent-source-status.json). Новых runtime checks для них не было.
+
+Пакет8 final: 11 параллельных source-файлов изменились за время qualification, сохранены и исключены из candidate. [Entry/current hashes](c2-contracts-repair8-20261102/concurrent-source-status.json). Старые manifests и 227 native states неизменны; текущий dirty tree не квалифицирован.
+
+**Фактический HEAD при завершении:** `4950e4ef585e631178a7037b53aa2078cc55b9d6`, tree `8eea60f65ff7edc163b186d7b6306333ef630a8d` — поздний параллельный commit, не candidate этой qualification. Проверенный full относится только к `524b27e48eb61463c4185f455ea725351403a7ca` / `b1a61cd212394731a2b2bd10e1d1fe6429e60e3c`. В новом committed inventory 102 операций вместо101; число в control автоматически не менялось, новых checks/repairs не было. [Exact drift](c2-contracts-repair8-20261102/concurrent-head-status.json).

@@ -8,6 +8,58 @@
 
 ## Уровни доказательств
 
+### Дополнение N1.3 — 2026-11-04
+
+Исторический срез 2026-10-30 ниже сохранён. Текущий выбранный incoming pin:
+`c35c2762ee693eb75f29208806cb5e4665c97413`, чистый `.private/agentools-platform`,
+по `architecture/manifests/private-packages.json`. Установлены только Ai dependencies
+`agentools/platform-core` и `agentools/sdk`; Composer path references — не Git commit.
+Core содержит production `ReadContextCompiler` и runtime ports. SDK поставляет используемый
+JCS encoder. Готовый managed adapter находится в `packages/agentools-laravel`, package
+`agentools/platform-laravel`, и требует `laravel/framework ^12.0`; текущий host требует `^13.8`.
+
+Квалифицирован compatible core/compiler subset: actual installed compiler/mapper/current
+access/budget/JCS U5/25 PASS (`s1831432376599`); native operation-binding PG1/8 PASS
+(`s1833532385837`); отдельный no-dev install/actual compiler PASS.84 production packages
+совпадают с итоговым Ai lock; compiler SHA совпадает с чистым pin. Context/deployment/counting
+ports — явные fixtures; model IO, managed entry, RuntimeBinding/outcome inbox/recovery не приняты.
+Ai-only `symfony/uid 7.4.21` нужен из-за SDK `^7.4`; штатный W7 exception требует его удаления
+после совместимой SDK-поставки и Ai consumer qualification. Другие app locks не менялись.
+
+Повторная подготовка источника: `php tools/bin/fetch-private --only=agentools-platform`
+с read-only `AGENTOOLS_TOKEN` в окружении; проверка pin — `--check --only=agentools-platform`.
+CI wiring использует secret reference с этим именем; наличие/работа remote secret здесь не проверены.
+Ни один production secret не задаётся в репозитории. Receipt no-dev:
+`storage/hybrid/agentools-n13-no-dev/result.json`, команды/hashes/setup failures — active test ledger.
+Дополнение compatible core: scoped `ContentPassageAccess` теперь реализует production ContextAccess
+SPI с current Content HTTP recheck, в дополнение к обязательной base host policy. Unit26/57
+и новые owner/compiler host4/43 PASS (`s2000132720525` tuple-1/2, `s2001592730487`). Withdrawal
+before finalize/reuse/during counting и enrollment/session revoke проверены на actual PG16 owner
+chain; base host/deployment/counting/snapshot custody и внешний Moderation producer — fixtures.
+Source bytes/revision/basis/audience proof pinned, no positive cache/fallback/default grants.
+Это не no-dev qualification нового adapter, managed entry или model deployment acceptance.
+
+Full N1.3 остаётся blocked_external до совместимого managed-entry subset и host recovery.
+N1.5 existing legacy Commerce boundary завершена; package recovery/usage всё ещё ждёт N1.3.
+
+### Дополнение N1.6 — 2026-11-04
+
+Community principal consumer квалифицирован: actual Community HTTP/request guard/actor adapter
+→ installed HttpPrincipalDirectory → Identity HTTP под community_runtime/identity_runtime на
+PG16.11 new cases/167 successful assertions и affected actor API1/8 PASS; раздельные receipts,
+fixture failures и пределы — текущая [N1.6 validation map](../../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md#n1-6).
+W6 устранён синхронизацией clean `.private/chatom` на уже зарегистрированный manifest pin
+`a55111c6eccabf3eeb180e8bfa058ce65a5b1918`; exact commit получен из связанного локального
+source repo. Require/autoload/extra совпадают с Community lock; pin/locks/upstream не менялись.
+Это не полная Chatom message DB/PG16 capability qualification, BFF или rollout. Default routes
+выключены. Current ClassChannel School/guardian authority теперь проверяется на channel/viewer
+и target admission: host9/68, unit8/23 и affected live2/15 PASS, детали — N1.6 validation map.
+Новый consumer использует existing school.audience.resolve; no HTTP schema/role changes.
+Personal transcript consent/disclosure остаётся следующим existing AiCore→Identity шагом N1.6;
+legacy ParentLink consent_given semantics и production capabilities не менялись.
+
+### Термины уровней
+
 `source-present` означает найденный код; `declared` — обещание README/manifest;
 `not-found-in-scope` — символ не найден в проверенных production paths, а не доказательство отсутствия во всём мире.
 Component, isolated-consumer, Edufy-host-E2E, live-provider и pilot — отдельные уровни.

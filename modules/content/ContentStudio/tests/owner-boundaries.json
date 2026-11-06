@@ -2,8 +2,14 @@
   "tests": [
     {
       "class": "AiCatalogOwnerWireTest",
-      "owners": ["identity", "content", "ai"],
-      "runtime_apps": ["ai"]
+      "owners": [
+        "identity",
+        "content",
+        "ai"
+      ],
+      "runtime_apps": [
+        "ai"
+      ]
     },
     {
       "class": "KbProducerDeliveryTest",
@@ -106,6 +112,20 @@
     },
     {
       "class": "GenerationIntentTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbPassageWireTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbSourceRightsLifecycleTest",
       "owners": [
         "identity",
         "content"

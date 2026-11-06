@@ -46,7 +46,8 @@ Teacher — назначение AI-профиля, а не роль польз�
 После отдельной реализации в новой программе: **14 apps = 12 owners + admin + student, 21 context**.
 TARGET-ARCH закрывает свои 13 apps; его исходная приёмка не переписывается ради нового клиента.
 Новый service catalog/compose/image/boot/isolation profile и ожидаемый набор apps обновляются
-в поставке N2.2 с ADR-008, после C3, а не скрытым изменением старого baseline.
+в изолированной auth/session поставке N1.6/N2.2 по поручению владельца 2026-11-05;
+C3 остаётся gate для staging/rollout, старый baseline не меняется.
 Другие BFF, новый owner schema и SchoolOperations этим решением не создаются.
 
 ## Аутентификация браузера и доверенная граница
@@ -66,6 +67,40 @@ Identity уже имеет `Presentation/Http/IdentityLoginController`, `Identit
 machine bearer без проверенной пользовательской provenance не являются identity proof.
 N1.6 квалифицирует relay, allowlisted audiences, новые handler adapters и отрицательные случаи;
 до этого защищённые routes закрыты. N2.2 зависит от N1.6, а не только от готового HTML.
+
+Owner slice N1.6 проверен 2026-11-04 на actual Identity HTTP/PG16/runtime LOGIN: cookie/CSRF,
+unscoped community proof, expiry/revisions/logout и successful/failed reauthentication.
+`IdentityLoginController` отзывает прежнюю durable Identity session перед Laravel session rotation;
+старые actor credentials больше не переживают смену или потерю browser context. Это блокирует
+следующую validation, без обещания отменить уже принятое внешнее действие. School authority
+из этого proof не возникает. Community principal consumer дополнительно квалифицирован через
+actual Community HTTP/request guard → Identity HTTP:11 cases/167 successful assertions.
+W6 снят синхронизацией clean checkout с уже зарегистрированным Chatom pin a55111c..., без
+изменения pin/locks/upstream. Current ClassChannel audience дополнительно квалифицирован:
+active class/enrollment/teaching и current parent link проверяются в channel/viewer/target
+admission; real owner host9 cases/68 successful assertions, unit8/23 и affected live2/15 PASS.
+Local component approvals/policy rows и retained metadata — fixtures; native history/send не приняты.
+Current personal-data consent slice дополнительно квалифицирован 2026-11-05: installed AiCore
+read → actual Identity HTTP grant/read/append-only revoke/regrant,5 distinct owner/client cases129
+successful assertions; fault unit17/17 и affected consent/history15/27 covered PASS. Ambiguous
+и malformed evidence fail closed, исходный grant не переписывается. Positive private transcript/
+returned refs и следующий BindTranscript дополнительно квалифицированы native Community
+component2/62 PASS `s0728181130549`: normal migrations/writers/metadata/events и actual отдельные
+Ai/Identity/School/Community HTTP. Authorization ref теперь binds purpose/native revision,
+policy identity сохранена. Replay/conflicting assistant/revoke/retained binding/regrant закрыты.
+42P01 прежнего contour не внешний blocker; one-human pre-assistant channel не требует ещё не
+принятого TranscriptMemberAccess. Три local approvals и family/enrollment/config — explicit
+fixtures. Это не full journey: нет assistant/message/Turn/runtime/browser qualification;
+Community→Ai→Community callback не ADR-007 ingress acceptance. Следующий async source/current
+authority/runtime блок ждёт managed capability; student relay/BFF имеет прежние входы.
+Receipts и пределы доказательства — [N1.6 validation map](../../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md#n1-6).
+
+Auth lifecycle N1.6 дополнен 2026-11-04: session gate, issuer и validator отказывают при
+`expires_at <= now()`. Cookie/CSRF/session и principal exchange/validate HTTP replies используют
+`Cache-Control: no-store, private` и `Pragma: no-cache`, включая CSRF/caller/grant denials.
+Header policy дополняет current validation/revoke; она не удаляет прежние client copies.
+Actual owner HTTP12/144 и exact-expiry/affected reviewer3/96 PASS (`s2013492794723` tuple-1/2).
+Student relay/BFF, Community consumer и rollout этими проверками не принимаются.
 
 Первый клиент использует один student origin. Его `/identity/*` proxy — строгий allowlist
 существующих auth routes Identity, без публикации `/internal/*`. Identity остаётся владельцем
@@ -150,6 +185,11 @@ source/provenance ref, permitted text, rights/audience decision и observed_at; 
 
 ## Browser façade и UI contract
 
+Auth/session subset уже реализован отдельно: `/identity/{csrf,login,session,logout}`,
+`POST /student-api/v1/auth/{community,ai}/exchange` и `GET /student-api/v1/auth/{community,ai}`.
+Маршрут определяет audience; browser видит только state/identity facts/expiry. Каждый запрос имеет
+один либо ноль owner-hop, без вызовов message/Turn/runtime. [Контракт relay](../../../apps/student/README.md).
+
 Ниже **выбранная проектная** внешняя поверхность `apps/student`, а не существующие routes.
 Внутренние новые operation IDs/schema регистрируются у AiCore/Messenger/Content до реализации.
 Фасад не публикует generic «вызвать owner operation» и не принимает произвольные endpoint/audience.
@@ -211,4 +251,7 @@ reservation/usage/delivery refs и негативные исходы. Component,
 а нарушение tenant/disclosure/recovery invariant останавливает допуск независимо от средних метрик.
 
 Первый rollout требует C3, квалифицированных PK-01–PK-05, N2.3 и проверенного disable/reconcile runbook.
-Ни student app, ни его routes/credentials, ни новое число apps этой проектной работой не создавались.
+Проектная работа сама не создавала student app. Изолированный auth/session slice N1.6/N2.2
+реализован 2026-11-05: [граница/команды](../../../apps/student/README.md),
+[evidence и пределы](../../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md#student-auth-relay).
+Полный workspace/Turn/runtime и staging/rollout по-прежнему не приняты.

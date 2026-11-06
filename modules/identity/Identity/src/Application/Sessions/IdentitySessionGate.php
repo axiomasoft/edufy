@@ -51,7 +51,7 @@ final class IdentitySessionGate
         if ($session === null || $session->account_id !== $accountId || $session->audience !== IdentityAudience::NAME) {
             return null;
         }
-        if ($session->revoked_at !== null || $session->expires_at->isPast()) {
+        if ($session->revoked_at !== null || $session->expires_at->lessThanOrEqualTo(now())) {
             return null;
         }
         $user = User::query()->find($accountId);

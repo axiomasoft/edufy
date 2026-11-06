@@ -49,6 +49,7 @@
       "identity.global_grants.evaluate",
       "identity.guardianship.read",
       "identity.principal.resolve",
+      "identity.principals.validate",
       "moderation.case_status.read",
       "moderation.held_message_reports.open",
       "moderation.prescreen.request",

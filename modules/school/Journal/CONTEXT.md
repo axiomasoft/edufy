@@ -135,3 +135,15 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=Journal`; use
 —
 
 нет данных на 2026-10-28
+
+## T.2 retained class/org_term session inventory
+
+[Owning contract/revision/authority limits](../../../docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
+SchoolOrg local ClassTermSessionInventoryReader/DTO → Journal owning adapter/binding;
+SchoolOrg ClassTermTeachingReader owns current structural group/teaching dependencies.
+Separate AttendanceSessionReadAdmission defaults unavailable, independent of roster admission.
+Actual native AttendanceReportSessionDrafts binds envelope only; inventory partial, no counts/closure.
+Scoped commands: `tools/bin/suite school Journal unit --filter=ClassTermSessionInventoryTest`,
+`tools/bin/suite school SchoolOrg unit --filter=AttendanceReportSessionTest`,
+`tools/bin/suite school Journal application --filter='ClassTermSessionInventoryReaderTest|AttendanceReportSessionConsumerTest'`.
+Positive SessionAdmissionFixture is explicit, not production report authority qualification.

@@ -127,14 +127,20 @@ Run `php tools/bin/test school SchoolCommandRuntimeTest`.
 
 **Публичные порты.** `modules/school/Contingent/src/Contracts/`; key ports: `EnrollmentService`,
 `TransferProcess`, `TransferNotifier`, transition processes and school/student readers.
+`ClassRosterIntervalsReader` enumerates retained dated class participation with exact current
+context/rowset revision. It includes departed students, validates school episode coverage and
+historical overlaps, and always reports partial history with unknown opening baseline/frontier.
+The trusted SchoolOrg `AttendanceRosterReadAdmission` defaults unavailable before any sensitive
+source SQL; positive owning tests use an explicit fixture. It does not grant report permissions.
 
 **Точки входа.** `modules/school/Contingent/src/ContingentServiceProvider.php`, enrollment/transition
 application services, detectors and event publication.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Contingent`. For contract impact use
-`INCLUDE_CONSUMERS=1`; it includes the documented Notifications transfer contract once.
+Run `tools/bin/suite school Contingent <unit|application|integration> --filter=<case>`.
+Interval source: unit `ClassRosterIntervalsTest`, application `ClassRosterIntervalsReaderTest`.
+SchoolOrg actual consumer: application `AttendanceReportRosterConsumerTest`.
 
 ## ADRs
 
@@ -150,6 +156,6 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=Contingent`. For contract impact u
 
 ## Open risks
 
-—
-
-нет данных на 2026-10-28
+[Retained interval source and its limits](../../../docs/03_Dev/design/27_CONTINGENT_CLASS_TERM_ROSTER_INTERVALS.md):
+current projection equality is not a monotonic frontier, historical baseline or concurrent
+approval fence. Production report-specific authority/policy and historical closure remain missing.

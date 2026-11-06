@@ -555,6 +555,22 @@ services:
       redis: { condition: service_healthy }
     networks:
       - edufy_network
+  svc-student:
+    working_dir: /repo/apps/student
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["student", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
   # END generated service profiles
 
   # Government's owner-local durable intents use SQL custody, independently of queue delivery.

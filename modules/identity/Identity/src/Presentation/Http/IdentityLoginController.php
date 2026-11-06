@@ -21,13 +21,16 @@ final class IdentityLoginController extends Controller
         return new JsonResponse(['csrf_token' => $request->session()->token()]);
     }
 
-    public function login(Request $request, LoginWithPassword $login): JsonResponse
+    public function login(Request $request, LoginWithPassword $login, IdentitySessionGate $sessions): JsonResponse
     {
         $email = $request->input('email');
         $password = $request->input('password');
         if (! is_string($email) || ! is_string($password) || $email === '' || $password === '') {
             return new JsonResponse(['message' => 'invalid'], 422);
         }
+        // Regenerating Laravel's cookie does not retire the durable Identity session that issued actor credentials.
+        // A login attempt replaces that browser context even when authentication fails and invalidates its cookie.
+        $sessions->revoke($request->session()->getId());
         $request->session()->regenerate();
         $opened = $login->execute(
             email: $email,

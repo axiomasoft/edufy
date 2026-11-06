@@ -9,10 +9,23 @@
 School organization core: schools, buildings, rooms, classes, groups, academic
 years/terms, calendars, subjects and homeroom structure.
 
+The S.1 designed extension assigns the three internal school processes to this
+context: class term report, student characterization and parent meeting preparation.
+The ownership contract does not implement their document/approval workflow or grant access.
+
 ## Ubiquitous language
 
 - School is the tenant organization; class and group are academic structures inside it.
 - Academic period is a school-owned calendar boundary used by schedules and journals.
+- School process is an organizational case for one class term report, one student's
+  characterization or one parent meeting, with an initiator, responsible staff and a defined result.
+- Process template is an approved, versioned description of one of those three results
+  and its required information; it is distinct from an educational content template.
+- Process work item is assigned school work with an expected result and deadline;
+  completing it does not imply document approval or an external action.
+- School-approved internal document is a specific document version approved by the
+  authorized school approver for its subject, purpose and audience. It is distinct
+  from an author's report, a ministry report and primary educational facts.
 
 ## Owner
 
@@ -110,6 +123,15 @@ implementation from the registry. DDL proof uses a separate application class:
 
 **Публичные порты.** `modules/school/SchoolOrg/src/Contracts/`; key readers include `SchoolReader`,
 `SchoolClassReader`, `ScheduleSource`, `ClassTeachingReader` and `TerritoryReader`.
+`ClassTermContextReader` returns exact current class/year/org_term metadata and applicable
+calendar rows in one PostgreSQL repeatable-read snapshot. Its content revision supports fresh
+exact comparison; it is not a historical frontier, report permission or concurrent effect fence.
+`AttendanceReportContextDrafts` consumes it internally, preserving selected intent separately;
+whole report context stays partial and diagnostic preview nonconfirmable.
+`AttendanceReportRosterDrafts` consumes Contingent Contracts through the existing module boundary,
+checks exact context binding and copies only the partial source envelope. Student IDs and individual
+intervals stay out of the draft. `AttendanceRosterReadAdmission` defaults unavailable; existing
+Contingent roles/body refs do not authorize this sensitive source read.
 The owner HTTP query `school.tenants.census` pages the school directory with a
 generation-bound proof. A census proof does not authorize lifecycle effects.
 
@@ -118,13 +140,24 @@ calendar/schedule sources and organization readers.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=SchoolOrg`.
+Run `tools/bin/suite school SchoolOrg <unit|application|integration> --filter=<case>`.
+Current context slice: unit `ClassTermContextTest`, application `ClassTermContextReaderTest`;
+affected pure draft regression `AttendanceReportDraftTest`. Roster consumer: unit
+`AttendanceReportRosterTest`, application `AttendanceReportRosterConsumerTest`.
 
 ## ADRs
 
-—
-
-нет данных на 2026-10-28
+[ADR-009: internal school processes](../../../docs/03_Dev/ADR/ADR-009_school_process_ownership.md)
+chooses this existing context for the S.1 extension. The
+[process contract](../../../docs/03_Dev/design/23_SCHOOL_PROCESS_OWNERSHIP.md)
+records existing writers and future process boundaries. The completed T.1
+[class/term attendance contract](../../../docs/03_Dev/design/24_CLASS_TERM_ATTENDANCE_REPORT.md)
+defines template/schema, sources, exact preview/local approval and separate Files export.
+The [T.2-A pure native draft core](../../../docs/03_Dev/design/25_CLASS_TERM_ATTENDANCE_DRAFT_CORE.md)
+now implements packaged schema/template validation, candidate revisions and nonconfirmable preview.
+The [current context snapshot](../../../docs/03_Dev/design/26_SCHOOLORG_CLASS_TERM_CONTEXT_SNAPSHOT.md)
+adds actual owner metadata reads and the native diagnostic consumer, with separate unit/PG16 evidence.
+Report permissions/admission, policy-backed storage, historical source closure and runtime delivery remain open.
 
 ## Non-goals
 
@@ -137,3 +170,15 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=SchoolOrg`.
 —
 
 нет данных на 2026-10-28
+
+## T.2 retained class/org_term session inventory
+
+[Owning contract/revision/authority limits](../../../docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
+SchoolOrg local ClassTermSessionInventoryReader/DTO → Journal owning adapter/binding;
+SchoolOrg ClassTermTeachingReader owns current structural group/teaching dependencies.
+Separate AttendanceSessionReadAdmission defaults unavailable, independent of roster admission.
+Actual native AttendanceReportSessionDrafts binds envelope only; inventory partial, no counts/closure.
+Scoped commands: `tools/bin/suite school Journal unit --filter=ClassTermSessionInventoryTest`,
+`tools/bin/suite school SchoolOrg unit --filter=AttendanceReportSessionTest`,
+`tools/bin/suite school Journal application --filter='ClassTermSessionInventoryReaderTest|AttendanceReportSessionConsumerTest'`.
+Positive SessionAdmissionFixture is explicit, not production report authority qualification.

@@ -67,11 +67,12 @@ final readonly class KbSourceLegalPolicy
      * @param  array<string, mixed>  $snapshot
      * @param  array<string, mixed>  $payload
      */
-    private function hasRightsBasis(array $snapshot, array $payload): bool
+    public function hasRightsBasis(array $snapshot, array $payload = []): bool
     {
         foreach (['public_domain_basis', 'license_basis'] as $field) {
-            $value = $payload[$field] ?? $snapshot[$field] ?? null;
-            if (is_string($value) && $value !== '') {
+            // Omission retains the stored basis. An explicit clear must never fall back to it.
+            $value = array_key_exists($field, $payload) ? $payload[$field] : ($snapshot[$field] ?? null);
+            if (is_string($value) && trim($value) !== '') {
                 return true;
             }
         }

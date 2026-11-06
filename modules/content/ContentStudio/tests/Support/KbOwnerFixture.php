@@ -46,13 +46,13 @@ trait KbOwnerFixture
     }
 
     /** Explicit component configuration, never publication authority or a production catalog mutation. */
-    protected function enableKbComponentCapabilities(): void
+    protected function enableKbComponentCapabilities(array $additionalIds = []): void
     {
         if ($this->kbProductionBasePath !== null) {
             throw new LogicException('KB component capabilities are already configured.');
         }
         $catalog = ServiceCatalog::read('capabilities.json');
-        foreach (KbComponentCapabilities::IDS as $id) {
+        foreach ([...KbComponentCapabilities::IDS, ...$additionalIds] as $id) {
             $catalog['capabilities'][$id]['available'] = true;
             $catalog['capabilities'][$id]['reason'] = 'Named KB component fixture only; revision-withdrawal acceptance and production authority remain open.';
         }
@@ -112,6 +112,13 @@ final readonly class KbClassDirectoryFixture implements ClassDirectory
 /** Exact component admissions under test; unrelated service capabilities retain their production values. */
 final class KbComponentCapabilities
 {
+    public const array SOURCE_LEGAL_IDS = [
+        'content.application.knowledge.legal.approvesource.execute',
+        'content.application.knowledge.legal.rejectsource.execute',
+        'content.application.knowledge.legal.reopensource.execute',
+        'content.application.knowledge.legal.submitforlegalreview.execute',
+    ];
+
     public const array IDS = [
         'content.infrastructure.moderation.kbprescreenadapter.screen',
         'content.application.knowledge.kbresolver.resolve',

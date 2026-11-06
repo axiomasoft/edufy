@@ -16,10 +16,15 @@ final readonly class RunPaymentGuard
             return true;
         }
 
-        return $task->reservation_id !== null && AiRunIntent::query()
+        if ($task->reservation_id === null) {
+            return false;
+        }
+        $intent = AiRunIntent::query()
             ->where('ai_run_intents.school_id', $task->school_id)->where('task_id', $task->id)
             ->where('reservation_id', $task->reservation_id)->where('state', 'captured')
-            ->where('settlement_action', 'capture')->where('settlement_outcome', 'confirmed')->exists();
+            ->where('settlement_action', 'capture')->where('settlement_outcome', 'confirmed')->first();
+
+        return $intent !== null && RunIntentBinding::matchesTask($task, $intent);
     }
 
     public function assertCaptured(AiTask $task): void

@@ -23,6 +23,7 @@ use GuzzleHttp\Psr7\Response;
 use Identity\Application\Principals\ExchangeActorCredential;
 use Identity\Application\Principals\ValidateActorCredential;
 use Identity\Application\Sessions\IdentityAudience;
+use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\ActorCredential;
@@ -82,6 +83,32 @@ final class PrincipalProtocolTest extends TestCase
         $deleted = User::factory()->create();
         $deleted->delete();
         $this->loginAttempt($deleted->email, 'password')->assertStatus(401);
+    }
+
+    public function test_cookie_session_and_actor_credential_deny_at_the_same_exact_expiry_boundary(): void
+    {
+        $user = User::factory()->create();
+        $login = $this->loginAttempt($user->email, 'password')->assertOk();
+        foreach ($login->headers->getCookies() as $cookie) {
+            $this->withUnencryptedCookies([$cookie->getName() => $cookie->getValue()]);
+        }
+        $session = LoginSession::query()->where('account_id', $user->id)->sole();
+        // Keep Laravel's browser-session lifetime outside this owner-session boundary test.
+        $session->forceFill(['expires_at' => now()->addSeconds(10)->startOfSecond()])->save();
+        $deadline = $session->expires_at;
+        $credential = null;
+        $this->travelTo($deadline->subMicrosecond(), function () use ($user, $session, &$credential): void {
+            $this->assertNotNull(app(IdentitySessionGate::class)->current($session->id, $user->id));
+            $this->get('/identity/session')->assertOk()->assertJsonPath('account_id', $user->id);
+            $credential = $this->exchange('community')['actor_credential'];
+            $this->assertSame(200, $this->validateCredential($credential, 'community'));
+        });
+        $this->travelTo($deadline, function () use ($user, $session, &$credential): void {
+            $this->assertNull(app(IdentitySessionGate::class)->current($session->id, $user->id));
+            $this->get('/identity/session')->assertStatus(401);
+            $this->assertNull(app(ExchangeActorCredential::class)->execute($session, 'community'));
+            $this->assertSame(403, $this->validateCredential($credential, 'community'));
+        });
     }
 
     public function test_exchange_and_validate_deny_forged_caller_actor_audience_and_stale_sessions(): void

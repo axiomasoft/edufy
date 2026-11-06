@@ -27,7 +27,6 @@ final readonly class WithdrawKbRevision
     public const CONSUMER = 'content.kb_revision_withdrawal';
 
     public function __construct(
-        private KbPublicationBinding $binding,
         private TenantContext $tenant,
         private AuditPort $audit,
         private StateMachinePort $machines,
@@ -54,7 +53,10 @@ final readonly class WithdrawKbRevision
 
             return;
         }
-        $basis = $this->binding->accepted('content', $payload['verdict_id'], $payload['object_revision'], $event->schoolId);
+        // Withdrawal needs only committed local custody. Resolving the publication coordinator here
+        // would also construct outbound Moderation/School clients, even with their configuration offline.
+        $basis = KbPublicationBasis::query()->where('owner', 'content')->where('verdict_id', $payload['verdict_id'])
+            ->where('object_revision', $payload['object_revision'])->where('school_id', $event->schoolId)->first();
         $modules = $this->modules->accepted($event);
         // Response replays and a new QA of identical bytes retain one exact object/material binding.
         $identities = CntModulePrescreenRequest::query()->whereIn('id', $modules->pluck('request_id'))

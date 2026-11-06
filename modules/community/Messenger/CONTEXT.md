@@ -68,6 +68,7 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 - `platform.transcript_cleanup.authorize` (`platform`): `Messenger\Application\Ports\Platform\TranscriptCleanupGrantReader::current`
 - `school.actor_context.resolve` (`school`): `Messenger\Application\Ports\School\ClassTeachingReader::teaches`
 - `school.actor_context.resolve` (`school`): `Messenger\Application\Ports\School\SchoolMembershipReader::inSchool`
+- `school.audience.resolve` (`school`): `Messenger\Application\Ports\School\ClassStudentReader::studentIds`
 - `school.club_membership.read` (`school`): `Messenger\Application\Ports\School\ClubLeadership::canLead`
 - `school.club_membership.read` (`school`): `Messenger\Application\Ports\School\ClubMembershipReader::belongsToSchool`
 - `school.club_membership.read` (`school`): `Messenger\Application\Ports\School\ClubMembershipReader::isActiveMember`
@@ -124,3 +125,39 @@ this refusal does not certify delivery.
 —
 
 нет данных на 2026-10-28
+
+N1.6 principal consumer (2026-11-04): explicit MessengerChatomServiceProvider composition
+is qualified through real Community HTTP/request guard and Identity HTTP under separate
+runtime LOGINs on guarded PostgreSQL16.11 new cases/167 successful assertions cover current
+owner revisions/revoke/expiry, audience, forged headers, service authentication/grants,
+SQL refusal and outage; actor API1/8 also passes. The existing manifest pin a55111c... was
+restored in the clean private checkout without lock/repin/upstream changes. Default Chatom
+routes remain disabled. Identity proof supplies no School grant; current School/consent/object
+policy and student relay/message custody remain the next required host qualification.
+
+N1.6 current ClassChannel audience (2026-11-04): HostAccess checks active School class and
+current enrollment/teaching/homeroom or existing admin/director authority on channel/viewer
+and target admission. Parent observers need a current Identity parent link to a student in
+that class's complete current roster. ClassStudentReader reuses school.audience.resolve
+with no historical rows/cache, complete=true and <=200 IDs. Pending School facts fail closed
+on all core readers. Actual separate owner HTTP/PG16 host9 cases/68 successful assertions,
+new unit8/23 and affected live2/15 PASS; exact receipts/RED are in N1.6 validation map.
+Local component capability approvals, MessagePolicy rows, retained metadata and owner state
+mutations are explicit fixtures; production activation/native storage are not qualified.
+Identity guardianship legacy consent_given semantics are unchanged; personal transcript
+personal-data consent/disclosure remains a distinct AiCore→Identity owner responsibility.
+
+N1.6 personal-data consent owner/client and native private authority are qualified. The owning
+Community TranscriptAuthorityHostTest runs normal native migrations, creates actual channel/
+member/metadata/events through ChatomMessengerDriver and reads installed Ai authority through
+real Identity/School/Community HTTP.2/62 PASS s0728181130549 includes the next BindTranscript
+writer: persistence/repeat bind, real alternate assistant conflict, current revoke/retained
+binding/regrant, all4 purposes, native revision and exact refs. Authorization refs bind purpose
+and native channel revision while policy_revision stays policy identity; RED1/23 retained.
+Earlier42P01 was only a contour without native migrations. One-human pre-assistant bind does
+not require TranscriptMemberAccess, whose assistant/runtime integration remains unaccepted.
+Three local metadata/event approvals and family/enrollment/config remain explicit fixtures;
+no mock positive authority, native message/Turn/model/browser or production acceptance. Default
+routes/admission remain disabled. Synchronous Community→Ai→Community callback is not the future
+ADR-007 ingress; async source/current authority/runtime custody awaits managed N1.3/package N1.5.
+Exact raw receipts, input hashes and all fixture diagnostics are in N1.6 validation map/ledger.

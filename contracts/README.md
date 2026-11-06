@@ -99,6 +99,59 @@ disappear as owners bind real endpoints.
 
 Each caller→owner pair uses a separate service bearer of at least 32 bytes, kept in secret environment/store configuration. Production requires HTTPS and refuses test/fake credentials. Service authentication does not confer user, object, tenant, consent or financial authority. The owning handler checks the current canonical principal and permission, including permission to receive a stored result on replay. Credentials are ephemeral; durable command bindings and outcomes contain no credential.
 
+### Student material passage
+
+`content.passages.read` is an additive query at `POST /internal/v1/passages/read`, consumed by
+AiCore's `MaterialPassageReader`. Its scope is `school/content/<school-id>/passages.read`;
+payload purpose is `lesson.read`. The payload names actor, learner, class, topic, entry,
+section index and requested material revision. The authenticated service must be `ai` and
+the actor must be the learner, with a current Identity credential for audience `ai`.
+The proof is issued by the existing `identity.principals.exchange` from a current Identity
+login session, with audience `ai` and without `school_id` or `permissions`. Content validates
+that unscoped proof without requesting new scoped AI grants. It separately resolves
+canonical identity, age, active school/class and current enrollment from
+their owners twice, refusing a changed audience observation. A service bearer or a supplied
+class/topic ID does not supply these facts.
+
+Only an effective published entry in the current KB inheritance scope can supply text.
+Content checks its exact publication basis, durable withdrawal and current source legal
+clearance. External IO finishes before the final owner-local repeatable-read, read-only SQL
+transaction. A version-1 `student_safe` section must contain nonblank valid UTF-8 text of
+at most 4096 bytes; oversized text is refused without truncation. Private/unknown sections
+never become passages. The response carries source, version, material revision, publication
+basis, original section index, text hash, observation time and the actor/school/class/purpose
+binding. `audience_proof` identifies observed facts for comparison; it is not a reusable grant.
+
+`available` contains the passage. `missing`, `unpublished`, `withdrawn`, `stale`, `denied` and
+`empty` always contain `passage: null`. Authentication failures and owner outages remain wire
+errors. The AiCore client verifies returned content/audience bindings and the byte limit;
+it does not cache a positive result, retry automatically or substitute another content port.
+
+The route defaults off (`CONTENT_MATERIAL_READ_ENABLED`). Activation requires an `ai` service
+credential granted this operation in `content.wire.credentials`, configured
+`CONTENT_IDENTITY_URL/CREDENTIAL`, `CONTENT_SCHOOL_URL/CREDENTIAL` and
+`CONTENT_PLATFORM_URL/CREDENTIAL` with their required operation grants, plus the existing KB
+component capability approvals. AiCore needs `AI_CONTENT_URL/CREDENTIAL` and an explicit
+`CallContext` supplied through `makeWith(MaterialPassageReader::class, ['context' => $context])`.
+That context carries the school/content scope and current actor credential. Missing context
+or configuration refuses before HTTP. The required service grants are:
+
+| Caller → owner | Operations |
+|---|---|
+| AiCore → Content | `content.passages.read` |
+| Content → Identity | `identity.principals.validate`, `identity.principal.resolve` |
+| Content → School | `school.actor_context.resolve`, `school.enrollment.verify`, `school.structure.read` |
+| Content → Platform | `platform.scope_level_registry.active_levels_for` |
+
+`KbPassageHostTest` exercises the installed AiCore binding through actual Content, Identity,
+School and Platform HTTP apps on guarded PostgreSQL16 with separate runtime LOGINs.
+Only run-owned KB capability approvals, publication prescreen and the remote Moderation
+revocation event are fixtures. Withdrawal uses the real fenced relay and committed local
+custody, without constructing outbound publication clients. Identity issuance uses its actual
+session/exchange handler; browser cookie/CSRF relay and a model call are outside this test.
+Lesson Pack/timetable selection and the student dialogue remain N2.1 work; this query does
+not activate them or replace the legacy `SessionKnowledgePort` binding.
+
 A command keeps one operation ID and immutable input binding across retries. Another actor or changed input cannot adopt it. The owner registry commits the outcome with its local domain effect, audit and outbox. Owner IO/preparation happens before SQL locks; a network handler must not be wrapped in a registry transaction. Local rollback does not undo another owner commit. Missing providers and unknown authority fail closed.
 
 Connect failure is not_applied; a timeout or lost/malformed reply is unknown. The client does not retry automatically. Reconcile the same operation before repeating an effect; unknown does not release custody or authorize a new operation. The [error catalogue](_shared/errors.json) defines HTTP/outcome/retryability; client-only errors are never asserted as an owner response.

@@ -86,3 +86,4 @@ __pycache__/
 .claude/maind-*.sh
 /.grok/hooks/lifecycle.py
 /.grok/hooks/swissknifeman.json
+.claude/settings.json

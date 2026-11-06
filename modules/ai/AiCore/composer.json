@@ -13,7 +13,9 @@
         "ext-mbstring": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "php": "^8.4"
+        "php": "^8.4",
+        "agentools/platform-core": "dev-main",
+        "agentools/sdk": "dev-main"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

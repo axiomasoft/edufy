@@ -24,8 +24,11 @@ final readonly class KbSourceLegalStateChanges
         }
 
         if ($target === KbLegalStatus::Approved->value) {
-            $changes['public_domain_basis'] = $this->nullableString($payload['public_domain_basis'] ?? null);
-            $changes['license_basis'] = $this->nullableString($payload['license_basis'] ?? null);
+            foreach (['public_domain_basis', 'license_basis'] as $field) {
+                if (array_key_exists($field, $payload)) {
+                    $changes[$field] = $this->nullableString($payload[$field]);
+                }
+            }
         }
 
         if ($target === KbLegalStatus::LegalReviewPending->value && isset($payload['legal_review_notes']) && is_string($payload['legal_review_notes'])) {
@@ -42,7 +45,7 @@ final readonly class KbSourceLegalStateChanges
 
     private function nullableString(mixed $value): ?string
     {
-        return is_string($value) && $value !== '' ? $value : null;
+        return is_string($value) && trim($value) !== '' ? $value : null;
     }
 
     /** @param array<string, mixed> $values */

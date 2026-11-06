@@ -13,6 +13,30 @@
   },
   "repositories": [
     {
+      "id": "agentools-platform",
+      "url": "https://github.com/axiomasoft/agentools.git",
+      "commit": "c35c2762ee693eb75f29208806cb5e4665c97413",
+      "commit_note": "N1.3 isolated core/compiler subset from clean immutable checkout; no managed runtime, provider or deployment activation.",
+      "token_env": "AGENTOOLS_TOKEN",
+      "consumers": [
+        "ai"
+      ],
+      "packages": [
+        {
+          "name": "agentools/platform-core",
+          "subdir": "packages/agentools-core",
+          "branch_alias": null
+        },
+        {
+          "name": "agentools/sdk",
+          "subdir": "php",
+          "branch_alias": null
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
       "id": "azguard-private",
       "url": "https://github.com/axiomasoft/azguard-private.git",
       "aliases": [

@@ -4,8 +4,135 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e9db07c84e543498489411a18b3beed2",
+    "content-hash": "5a67cf91e2087db62a2f00db6b9c6248",
     "packages": [
+        {
+            "name": "agentools/platform-core",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/agentools-platform/packages/agentools-core",
+                "reference": "2286caec913aaf3dca8e45bda0a52f469beb804c"
+            },
+            "require": {
+                "php": ">=8.3"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.2"
+            },
+            "type": "library",
+            "extra": {
+                "agentools": {
+                    "private": true,
+                    "evidence_tier": "unit"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AgenToolsPlatform\\Core\\": "src/"
+                }
+            },
+            "archive": {
+                "exclude": [
+                    "/tests",
+                    "/vendor",
+                    "/phpstan.neon",
+                    "/composer.lock"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "@php tests/smoke.php",
+                    "@php tests/Common/run.php",
+                    "@php tests/Runtime/run.php",
+                    "@php tests/Models/run.php",
+                    "@php tests/Runtime/advance.php"
+                ],
+                "analyse": [
+                    "phpstan analyse -c phpstan.neon --no-progress"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Private pure values and ports for the additive AgenTools platform.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "agentools/sdk",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/agentools-platform/php",
+                "reference": "5141730091f38b3af799c7f76233f6680a5067ad"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "mmccook/php-json-canonicalization-scheme": "^1.0",
+                "opis/json-schema": "^2.6",
+                "php": ">=8.3",
+                "symfony/uid": "^7.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35.4",
+                "phpstan/phpstan": "^2.2",
+                "phpunit/phpunit": "^12"
+            },
+            "suggest": {
+                "ext-pdo_pgsql": "Required for PdoPostgresConfirmationTokenStore, PdoPostgresIdempotencyStore and PdoPostgresEventStore"
+            },
+            "type": "library",
+            "extra": {
+                "agentools": {
+                    "spec_rev": "2026-09",
+                    "declared_level": "L3"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AgenTools\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "AgenTools\\Reference\\": "reference/",
+                    "AgenTools\\TestKit\\": "testkit/",
+                    "AgenTools\\Tests\\": "tests/"
+                }
+            },
+            "archive": {
+                "exclude": [
+                    "/conformance",
+                    "/reference",
+                    "/testkit",
+                    "/tests",
+                    "/vendor",
+                    "/tmp",
+                    "/.cursor",
+                    "/.phpunit.result.cache"
+                ]
+            },
+            "scripts": {
+                "analyse": [
+                    "phpstan analyse -c phpstan.neon --no-progress --memory-limit=1G"
+                ],
+                "test": [
+                    "phpunit"
+                ],
+                "infection": [
+                    "infection --threads=max --ignore-msi-with-no-mutations"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "PHP contracts and validators for the AgenTools protocol.",
+            "transport-options": {
+                "relative": true
+            }
+        },
         {
             "name": "brick/math",
             "version": "1.0.0",
@@ -450,9 +577,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/ai/AiCore",
-                "reference": "54e821fecda1530f616b988933044e314c33a1e0"
+                "reference": "dd8065c428a6184b11def6feae96da2d09a7e2c4"
             },
             "require": {
+                "agentools/platform-core": "dev-main",
+                "agentools/sdk": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
@@ -2187,6 +2316,64 @@
                 }
             ],
             "time": "2026-03-08T20:05:35+00:00"
+        },
+        {
+            "name": "mmccook/php-json-canonicalization-scheme",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mmccook/php-json-canonicalization-scheme.git",
+                "reference": "cd6d3e7645a2c1e62574a9a2437d68e9e74e799f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mmccook/php-json-canonicalization-scheme/zipball/cd6d3e7645a2c1e62574a9a2437d68e9e74e799f",
+                "reference": "cd6d3e7645a2c1e62574a9a2437d68e9e74e799f",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.13",
+                "pestphp/pest": "^1.20",
+                "phpstan/phpstan": "^1.10",
+                "spatie/ray": "^1.28"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Mmccook\\JsonCanonicalizator\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Mark M. McCook",
+                    "email": "mark.mccook@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "This is my package php-json-canonicalization-scheme",
+            "homepage": "https://github.com/mmccook/php-json-canonicalization-scheme",
+            "keywords": [
+                "mmccook",
+                "php-json-canonicalization-scheme"
+            ],
+            "support": {
+                "issues": "https://github.com/mmccook/php-json-canonicalization-scheme/issues",
+                "source": "https://github.com/mmccook/php-json-canonicalization-scheme/tree/1.0.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/mmccook",
+                    "type": "github"
+                }
+            ],
+            "time": "2023-08-07T18:12:27+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -5871,24 +6058,24 @@
         },
         {
             "name": "symfony/uid",
-            "version": "v8.1.8",
+            "version": "v7.4.21",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "f412a0b5edd75eb3104a93bd0d11fd2ea3da34e4"
+                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/f412a0b5edd75eb3104a93bd0d11fd2ea3da34e4",
-                "reference": "f412a0b5edd75eb3104a93bd0d11fd2ea3da34e4",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/3e706a245b5343ea93be9cafe84525bfb54e60fc",
+                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.4.1",
+                "php": ">=8.2",
                 "symfony/polyfill-uuid": "^1.15"
             },
             "require-dev": {
-                "symfony/console": "^7.4|^8.0"
+                "symfony/console": "^6.4|^7.0|^8.0"
             },
             "type": "library",
             "autoload": {
@@ -5925,7 +6112,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v8.1.8"
+                "source": "https://github.com/symfony/uid/tree/v7.4.21"
             },
             "funding": [
                 {
@@ -5945,7 +6132,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T17:45:45+00:00"
+            "time": "2026-10-12T14:31:36+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -9856,6 +10043,8 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "agentools/platform-core": 20,
+        "agentools/sdk": 20,
         "edufy/ai-core": 20,
         "edufy/kernel": 20,
         "edufy/outbox": 20,

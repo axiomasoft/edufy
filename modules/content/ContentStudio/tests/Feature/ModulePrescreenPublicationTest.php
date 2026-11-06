@@ -194,14 +194,18 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
                 $cases[$type->value.' '.$status->value] = [$type, $status];
             }
         }
+        foreach ([KbLegalStatus::LegalReviewPending, KbLegalStatus::Rejected] as $status) {
+            $cases['methodology '.$status->value] = [KbSourceType::ExtractedMethodology, $status];
+        }
+        $cases['legacy approved without rights basis'] = [KbSourceType::ModernTextbook, KbLegalStatus::Approved, 'legal_rights_basis_missing'];
 
         return $cases;
     }
 
     #[DataProvider('unclearedLegalSources')]
-    public function test_current_qa_and_allowed_prescreen_cannot_replace_source_legal_approval(KbSourceType $type, KbLegalStatus $status): void
+    public function test_current_qa_and_allowed_prescreen_cannot_replace_source_legal_approval(KbSourceType $type, KbLegalStatus $status, string $reason = 'legal_status_not_approved'): void
     {
-        $this->scope(function () use ($type, $status): void {
+        $this->scope(function () use ($type, $status, $reason): void {
             $this->enableModulePublicationComponent();
             $module = $this->moduleQaMaterial(self::ACTOR);
             $source = KbSource::factory()->create(['source_type' => $type->value, 'legal_status' => $status->value, 'created_by' => self::ACTOR]);
@@ -217,7 +221,7 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
 
             $report = app(ModulePublicationContext::class)->report;
             self::assertSame('legal', $report->blockingGuard);
-            self::assertSame('blocked: legal_status_not_approved', $report->legalOutcome);
+            self::assertSame('blocked: '.$reason, $report->legalOutcome);
             self::assertNotEmpty($this->prescreen->calls);
             self::assertSame($status, $source->fresh()->legal_status);
             self::assertSame($policy, $basis->fresh()->policy);

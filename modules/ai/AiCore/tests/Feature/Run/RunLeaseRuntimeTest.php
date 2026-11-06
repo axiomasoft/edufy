@@ -6,19 +6,21 @@ namespace AiCore\Tests\Feature\Run;
 
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Run\MaintainRunLeases;
+use AiCore\Application\Run\RecordRunIntent;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentRunRequest;
+use AiCore\Contracts\AgentTaskReader;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
+use AiCore\Infrastructure\Clients\Commerce\HttpBillingClient;
 use AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
 use AiCore\Tests\Support\AiPolicy;
-use AiCore\Tests\Support\CommerceEntitlements;
 use AiCore\Tests\Support\LocalAuditRow;
 use AiCore\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -35,13 +37,14 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 
 require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 
-/** Real AI runtime processes and Commerce runtime HTTP; grants/provider are explicitly named test facts. */
+/** Real AI runtime processes, installed Commerce bindings and owner HTTP; test-owned policy/funding and model fixtures. */
 final class RunLeaseRuntimeTest extends ServiceTestCase
 {
     use CommittedDatabase;
@@ -64,13 +67,14 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
 
     private string $provider;
 
-    private HttpCommerceReservations $port;
+    private CommerceReservations $port;
+
+    private array $savedEnv = [];
 
     protected function setUp(): void
     {
         parent::setUp();
         AiPolicy::forPlatform();
-        CommerceEntitlements::bind();
         $this->seed(AiAgentsSeeder::class);
         app(EnsureTaskPartitions::class)->execute();
         $this->school = SchoolRef::create()->id;
@@ -81,11 +85,19 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         OwnerRuntimeFixture::connect();
         self::assertSame('ai_runtime', DB::selectOne('SELECT session_user AS login')->login);
         $this->secret = bin2hex(random_bytes(24));
-        $this->url = $this->owners->serve('commerce', [['caller' => 'ai', 'sha256' => hash('sha256', $this->secret), 'testing' => true,
-            'operations' => ['commerce.reservations.reserve', 'commerce.reservations.renew', 'commerce.reservations.status', 'commerce.reservations.capture', 'commerce.reservations.release']]]);
-        $this->port = new HttpCommerceReservations(new WireClient(new ContractCatalog(dirname(__DIR__, 6).'/contracts'),
-            new OwnerEndpoint('ai', 'commerce', $this->url, $this->secret, testing: true)));
-        app()->instance(CommerceReservations::class, $this->port);
+        $this->url = $this->owners->serve('commerce', [
+            ['caller' => 'ai', 'sha256' => hash('sha256', $this->secret), 'testing' => true,
+                'operations' => ['commerce.entitlements.check', 'commerce.reservations.reserve', 'commerce.reservations.renew', 'commerce.reservations.status', 'commerce.reservations.capture', 'commerce.reservations.release']],
+            ['caller' => 'ai', 'sha256' => hash('sha256', $this->secret.'ungranted'), 'testing' => true,
+                'operations' => ['commerce.reservations.status']],
+        ]);
+        foreach (['AI_COMMERCE_URL' => $this->url, 'AI_COMMERCE_CREDENTIAL' => $this->secret] as $name => $value) {
+            $this->savedEnv[$name] = getenv($name);
+            putenv($name.'='.$value);
+        }
+        $this->port = app(CommerceReservations::class);
+        self::assertInstanceOf(HttpBillingClient::class, $this->port);
+        self::assertInstanceOf(HttpBillingClient::class, app(EntitlementPort::class));
         $this->scope(function (): void {
             AiAgent::query()->where('code', 'lesson_summary')->update(['credit_price' => '10.0000']);
             $handle = app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $this->school, ['prompt' => 'lease fixture'],
@@ -111,6 +123,9 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
             copy($this->trace, $evidence.'/runtime-'.getenv('TEST_RUN_ID').'-'.$this->name().'-'.substr(hash('sha256', $this->nameWithDataSet()), 0, 8).'.jsonl');
         }
         app(TenantContext::class)->clear();
+        foreach ($this->savedEnv as $name => $value) {
+            putenv($value === false ? $name : $name.'='.$value);
+        }
         OwnerRuntimeFixture::restore();
         parent::tearDown();
     }
@@ -311,6 +326,142 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         self::assertCount(1, $this->calls('release'));
     }
 
+    public static function confirmationCrashes(): array
+    {
+        return ['worker capture' => ['capture', false], 'worker release' => ['release', false],
+            'reconciler capture' => ['capture', true], 'reconciler release' => ['release', true]];
+    }
+
+    #[DataProvider('confirmationCrashes')]
+    public function test_sigkill_after_confirmation_commit_recovers_local_finalization_without_a_failure_marker(string $action, bool $reconciler): void
+    {
+        $extra = $reconciler ? ['lose_'.$action.'_reply' => true] : ['kill_after_confirmation_commit' => true];
+        if ($action === 'capture') {
+            $process = $this->startProvider($extra);
+            file_put_contents($this->provider, 'success');
+        } else {
+            $process = $this->worker(['action' => 'settle', 'settlement' => 'release'] + $extra);
+            $process->start();
+        }
+        try {
+            $process->wait();
+        } catch (ProcessSignaledException) {
+            // The actual child is killed immediately after its confirmation transaction commits.
+        }
+        if ($reconciler) {
+            self::assertTrue($process->isSuccessful(), $process->getErrorOutput());
+            self::assertSame('unknown', $this->intent()->settlement_outcome);
+            $this->scope(function (): void {
+                // Confirmation on the last financial attempt must still allow the first local attempt.
+                AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->update([
+                    'updated_at' => now()->subMinutes(2), 'reconcile_after' => now()->subMinute(), 'reconcile_attempts' => 4]);
+            });
+            $process = $this->worker(['action' => 'reconcile', 'kill_after_confirmation_commit' => true]);
+            try {
+                $process->run();
+            } catch (ProcessSignaledException) {
+                // Same durable window, reached through status reconciliation of a lost owner reply.
+            }
+        }
+        self::assertTrue($process->hasBeenSignaled());
+        self::assertSame(SIGKILL, $process->getTermSignal());
+        $intent = $this->intent();
+        self::assertSame($action === 'capture' ? 'captured' : 'released', $intent->state);
+        self::assertSame('confirmed', $intent->settlement_outcome);
+        self::assertNull($intent->reconcile_error);
+        self::assertTrue($intent->reconcile_enabled);
+        self::assertSame($action === 'capture' ? 'result_ready' : 'queued', $this->execution()->state);
+        $this->scope(fn () => self::assertNull(app(AgentTaskReader::class)->output($intent->task_id)));
+        self::assertSame($action === 'capture' ? 1 : 0, $this->commerce(['action' => 'inspect', 'account' => $this->account])['captures']);
+        $calls = count($this->calls($action));
+        $statuses = count($this->calls('status'));
+        $this->runWorker(['action' => 'reconcile', 'now' => now()->addMinutes(20)->toIso8601String()]);
+        $this->runWorker(['action' => 'reconcile', 'now' => now()->addMinutes(40)->toIso8601String()]);
+        self::assertSame($action === 'capture' ? 'published' : 'released', $this->execution()->state);
+        self::assertFalse($this->intent()->reconcile_enabled);
+        self::assertNull($this->intent()->reconcile_error);
+        self::assertSame($intent->settlement_operation_id, $this->intent()->settlement_operation_id);
+        self::assertCount($calls, $this->calls($action));
+        self::assertCount($statuses, $this->calls('status'));
+        self::assertCount($action === 'capture' ? 1 : 0, $this->calls('provider'));
+        $this->scope(function () use ($action, $intent): void {
+            $task = AiTask::query()->whereKey($intent->task_id)->sole();
+            self::assertSame($action === 'capture' ? 'completed' : 'cancelled', $task->status->value);
+            if ($action === 'capture') {
+                self::assertSame(2, $task->tokens_in);
+                self::assertSame(3, $task->tokens_out);
+                self::assertSame(['preview' => 'controlled completion'], app(AgentTaskReader::class)->output($task->id));
+            }
+        });
+        $this->assertOutsideIo();
+    }
+
+    public function test_current_owner_entitlement_and_service_grants_guard_admission_dispatch_and_paid_disclosure(): void
+    {
+        $this->scope(function (): void {
+            foreach ([$this->secret.'wrong' => 'wire:unauthenticated', $this->secret.'ungranted' => 'wire:forbidden'] as $secret => $reason) {
+                putenv('AI_COMMERCE_CREDENTIAL='.$secret);
+                try {
+                    app(EntitlementPort::class)->isAgentEnabled($this->school, 'lesson_summary');
+                    self::fail('Commerce must reject an unqualified service credential.');
+                } catch (CapabilityUnavailable $error) {
+                    self::assertSame($reason, $error->reason);
+                }
+            }
+            putenv('AI_COMMERCE_CREDENTIAL='.$this->secret);
+            self::assertTrue(app(EntitlementPort::class)->isAgentEnabled($this->school, 'lesson_summary'));
+        });
+        $this->commerce(['action' => 'entitlement', 'account' => $this->account, 'enabled' => false]);
+        $this->scope(function (): void {
+            self::assertFalse(app(EntitlementPort::class)->isAgentEnabled($this->school, 'lesson_summary'));
+            try {
+                $this->admitAnother();
+                self::fail('Revoked entitlement must reject new admission.');
+            } catch (ValidationException) {
+                self::assertSame(1, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->count());
+            }
+        });
+        self::assertSame(['dispatch' => 'denied', 'fields' => ['agent_code']], $this->runWorker(['action' => 'work', 'expect_dispatch_denied' => true]));
+        self::assertSame('queued', $this->execution()->state);
+        self::assertSame([], $this->calls('provider'));
+        self::assertSame([], $this->calls('capture'));
+        self::assertSame('reserved', $this->commerce(['action' => 'inspect', 'account' => $this->account])['state']);
+        $this->commerce(['action' => 'entitlement', 'account' => $this->account, 'enabled' => true]);
+        $process = $this->startProvider();
+        file_put_contents($this->provider, 'success');
+        $process->wait();
+        self::assertTrue($process->isSuccessful(), $process->getErrorOutput());
+        self::assertSame('published', $this->execution()->state);
+        $this->scope(fn () => self::assertSame(['preview' => 'controlled completion'], app(AgentTaskReader::class)->output($this->intent()->task_id)));
+        $this->commerce(['action' => 'entitlement', 'account' => $this->account, 'enabled' => false]);
+        $this->scope(function (): void {
+            self::assertNull(app(AgentTaskReader::class)->output($this->intent()->task_id));
+            self::assertFalse(app(AgentTaskReader::class)->isAttested($this->intent()->task_id));
+        });
+        $this->commerce(['action' => 'entitlement', 'account' => $this->account, 'enabled' => true]);
+        $this->scope(function (): void {
+            self::assertSame(['preview' => 'controlled completion'], app(AgentTaskReader::class)->output($this->intent()->task_id));
+            try {
+                $this->admitAnother();
+                self::fail('Exhausted owner balance must reject new admission.');
+            } catch (ValidationException) {
+                self::assertSame(1, AiTask::query()->where('ai_tasks.school_id', $this->school)->count());
+                self::assertSame('rejected', AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->whereNull('task_id')->sole()->state);
+            }
+        });
+        self::assertSame('0.0000', $this->commerce(['action' => 'inspect', 'account' => $this->account])['balance']);
+        self::assertCount(1, $this->calls('provider'));
+        self::assertCount(1, $this->calls('capture'));
+        self::assertSame([], $this->calls('release'));
+        $this->assertOutsideIo();
+    }
+
+    private function admitAnother(): void
+    {
+        app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $this->school, ['prompt' => 'another operation'],
+            subjectType: 'lsn_lessons', subjectId: (string) Str::uuid7(), initiatedBy: '01920000-0000-7000-8000-0000000000b1', operationId: (string) Str::uuid7()));
+    }
+
     public function test_recovery_is_bounded_and_cli_has_an_independent_background_schedule(): void
     {
         $this->leaseUntil(now()->addSeconds(120)->toIso8601String());
@@ -470,6 +621,153 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         self::assertSame([], $this->calls('renew'));
     }
 
+    public function test_parked_reserve_intents_do_not_starve_a_lost_reply_and_keep_the_same_owner_reservation(): void
+    {
+        $school = SchoolRef::create()->id;
+        $account = $this->commerce(['action' => 'seed', 'school' => $school])['account'];
+        $scope = fn (callable $operation) => app(TenantContext::class)->runFor(new TenantKey('school', $school), $operation);
+        $intent = $scope(fn () => app(RecordRunIntent::class)->execute($school, 'lesson_summary', 'school:'.$school, 100000));
+        self::assertSame(AiRunIntent::UNKNOWN, $this->runWorker([
+            'action' => 'reserve', 'school' => $school, 'intent' => $intent->id, 'lose_reserve_reply' => true,
+        ])['state']);
+        $before = $this->commerce(['action' => 'inspect', 'school' => $school, 'account' => $account, 'operation' => $intent->operation_id]);
+        self::assertSame('reserved', $before['state']);
+        self::assertSame('10.0000', $before['balance']);
+        $held = $scope(function () use ($school, $intent): array {
+            $rows = [];
+            for ($i = 0; $i < 100; $i++) {
+                $rows[] = ['id' => (string) Str::uuid7(), 'operation_id' => (string) Str::uuid7(), 'school_id' => $school,
+                    'agent_code' => 'lesson_summary', 'account_ref' => 'school:'.$school, 'amount_minor' => 100000,
+                    'state' => $i % 2 === 0 ? AiRunIntent::PENDING : AiRunIntent::UNKNOWN, 'attempts' => 5,
+                    'reason' => 'operator_needed', 'created_at' => now()->subHour(), 'updated_at' => now()->subHour()];
+            }
+            AiRunIntent::query()->insert($rows);
+            AiRunIntent::query()->where('ai_run_intents.school_id', $school)->whereKey($intent->id)
+                ->update(['updated_at' => now()->subMinutes(2)]);
+
+            return AiRunIntent::query()->where('ai_run_intents.school_id', $school)->where('reason', 'operator_needed')->orderBy('id')->get()->toArray();
+        });
+        self::assertSame(['retried' => 1, 'operator_needed' => 0], $this->runWorker(['action' => 'intents', 'school' => $school])['report']);
+        $scope(function () use ($school, $intent, $held, $before): void {
+            $fresh = AiRunIntent::query()->where('ai_run_intents.school_id', $school)->whereKey($intent->id)->sole();
+            self::assertSame(AiRunIntent::RESERVED, $fresh->state);
+            self::assertSame($intent->operation_id, $fresh->operation_id);
+            self::assertSame($before['reservation'], $fresh->reservation_id);
+            self::assertSame(2, $fresh->attempts);
+            self::assertNull($fresh->task_id);
+            self::assertNull($fresh->reason);
+            self::assertSame($held, AiRunIntent::query()->where('ai_run_intents.school_id', $school)->where('reason', 'operator_needed')->orderBy('id')->get()->toArray());
+            self::assertSame(0, AiTask::query()->where('ai_tasks.school_id', $school)->count());
+            self::assertSame(0, AiRunExecution::query()->where('ai_run_executions.school_id', $school)->count());
+        });
+        self::assertSame(['retried' => 0, 'operator_needed' => 0], $this->runWorker(['action' => 'intents', 'school' => $school])['report']);
+        $after = $this->commerce(['action' => 'inspect', 'school' => $school, 'account' => $account, 'operation' => $intent->operation_id]);
+        self::assertSame($before, $after);
+        self::assertSame([$intent->operation_id, $intent->operation_id], array_column($this->calls('reserve'), 'operation_id'));
+        self::assertSame([100000, 100000], array_column($this->calls('reserve'), 'amount_minor'));
+        foreach (['provider', 'status', 'renew', 'capture', 'release'] as $call) {
+            self::assertSame([], $this->calls($call));
+        }
+        $this->assertOutsideIo();
+    }
+
+    public static function settlementBindingDrifts(): array
+    {
+        return ['worker capture amount' => ['settle', 'capture', 'amount_minor', false],
+            'reconciler capture amount' => ['reconcile', 'capture', 'amount_minor', false],
+            'worker release reservation' => ['settle', 'release', 'reservation_id', false],
+            'reconciler release reservation' => ['reconcile', 'release', 'reservation_id', false],
+            'confirmed local capture amount' => ['settle', 'capture', 'amount_minor', true],
+            'confirmed reconciler capture amount' => ['reconcile', 'capture', 'amount_minor', true]];
+    }
+
+    #[DataProvider('settlementBindingDrifts')]
+    public function test_settlement_binding_drift_is_held_before_owner_io_and_private_output(string $worker, string $action, string $field, bool $confirmed): void
+    {
+        if ($action === 'capture') {
+            $this->readyBeforeSettlement($confirmed);
+        }
+        $before = $this->intent();
+        $this->scope(fn () => AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->update([
+            $field => $field === 'amount_minor' ? 50000 : (string) Str::uuid7(),
+            'updated_at' => now()->subMinutes(2), 'reconcile_after' => now()->subMinute()]));
+        $reply = $this->runWorker(['action' => $worker, 'settlement' => $action]);
+        $owner = $this->commerce(['action' => 'inspect', 'account' => $this->account]);
+        self::assertSame('operator_needed', $this->intent()->reason, json_encode($owner, JSON_THROW_ON_ERROR));
+        self::assertSame('settlement_binding_mismatch', $this->intent()->reconcile_error);
+        if ($worker === 'reconcile') {
+            self::assertSame(1, $reply['report']['payments']['operator_needed']);
+        }
+        self::assertFalse($this->intent()->reconcile_enabled);
+        self::assertSame($before->state, $this->intent()->state);
+        self::assertSame($before->settlement_operation_id, $this->intent()->settlement_operation_id);
+        self::assertSame($confirmed ? 'captured' : 'reserved', $owner['state']);
+        self::assertSame($confirmed ? '0.0000' : '10.0000', $owner['balance']);
+        self::assertSame($confirmed ? 1 : 0, $owner['captures']);
+        self::assertSame($action === 'capture' ? 'result_ready' : 'queued', $this->execution()->state);
+        $this->scope(fn () => self::assertNull(app(AgentTaskReader::class)->output($before->task_id)));
+        $this->runWorker(['action' => 'reconcile']);
+        $this->runWorker(['action' => 'work']);
+        self::assertCount($confirmed ? 1 : 0, $this->calls('capture'));
+        self::assertSame([], $this->calls('release'));
+        self::assertSame([], $this->calls('status'));
+        self::assertCount($action === 'capture' ? 1 : 0, $this->calls('provider'));
+        $this->assertOutsideIo();
+    }
+
+    public function test_binding_drift_after_terminal_capture_blocks_read_without_recapture(): void
+    {
+        $process = $this->startProvider();
+        file_put_contents($this->provider, 'success');
+        $process->wait();
+        self::assertTrue($process->isSuccessful(), $process->getErrorOutput());
+        $before = $this->intent();
+        $this->scope(function () use ($before): void {
+            self::assertNotNull(app(AgentTaskReader::class)->output($before->task_id));
+            AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->update(['amount_minor' => 50000]);
+            self::assertNull(app(AgentTaskReader::class)->output($before->task_id));
+            self::assertFalse(app(AgentTaskReader::class)->isAttested($before->task_id));
+            AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->update(['amount_minor' => $before->amount_minor]);
+            self::assertNotNull(app(AgentTaskReader::class)->output($before->task_id));
+        });
+        self::assertSame($before->settlement_operation_id, $this->intent()->settlement_operation_id);
+        self::assertCount(1, $this->calls('capture'));
+        self::assertCount(1, $this->calls('provider'));
+        self::assertSame([], $this->calls('release'));
+        self::assertSame(1, $this->commerce(['action' => 'inspect', 'account' => $this->account])['captures']);
+    }
+
+    public function test_provider_dispatch_rejects_a_changed_intent_quote_and_retains_the_owner_hold(): void
+    {
+        $this->scope(fn () => AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->update(['amount_minor' => 50000]));
+        file_put_contents($this->provider, 'success');
+        $this->runWorker(['action' => 'work']);
+        self::assertSame([], $this->calls('provider'));
+        self::assertSame([], $this->calls('capture'));
+        self::assertSame('uncertain', $this->execution()->state);
+        $this->runWorker(['action' => 'reconcile', 'now' => now()->addMinutes(2)->toIso8601String()]);
+        self::assertSame('operator_needed', $this->intent()->reason);
+        self::assertSame('settlement_binding_mismatch', $this->intent()->reconcile_error);
+        self::assertSame('reserved', $this->commerce(['action' => 'inspect', 'account' => $this->account])['state']);
+        self::assertSame([], $this->calls('status'));
+        self::assertSame([], $this->calls('release'));
+    }
+
+    private function readyBeforeSettlement(bool $confirmed): void
+    {
+        $process = $this->startProvider([$confirmed ? 'kill_after_confirmation_commit' : 'kill_after_result_commit' => true]);
+        file_put_contents($this->provider, 'success');
+        try {
+            $process->wait();
+        } catch (ProcessSignaledException) {
+            // Exact committed provider result or owner confirmation boundary, before local settlement/finalization.
+        }
+        self::assertTrue($process->hasBeenSignaled());
+        self::assertSame(SIGKILL, $process->getTermSignal());
+        self::assertSame('result_ready', $this->execution()->state);
+        self::assertSame($confirmed ? 'confirmed' : null, $this->intent()->settlement_outcome);
+    }
+
     private function startProvider(array $extra = []): Process
     {
         $process = $this->worker(['action' => 'work'] + $extra);
@@ -622,7 +920,7 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
 
     private function assertOutsideIo(): void
     {
-        foreach (['provider', 'status', 'renew', 'capture', 'release'] as $name) {
+        foreach (['provider', 'status', 'renew', 'capture', 'release', 'reserve'] as $name) {
             foreach ($this->calls($name) as $entry) {
                 self::assertSame(0, $entry['transaction_level']);
                 self::assertSame('ai_runtime', $entry['login']);

@@ -192,13 +192,7 @@ final readonly class MaintainRunLeases
 
     private function bound(AiRunExecution $execution, ?AiTask $task, AiRunIntent $intent): bool
     {
-        return $task !== null && $task->id === $intent->task_id && $execution->task_id === $task->id
-            && $task->reservation_id === $intent->reservation_id && $intent->reservation_id !== null
-            && $task->credit_account_id === null && $intent->account_ref === 'school:'.$intent->school_id
-            && $task->agent_code === $intent->agent_code && $execution->agent_code === $task->agent_code
-            && (int) bcmul($task->credits_cost, '10000', 0) === $intent->amount_minor
-            && ($task->operation_id === null || $task->operation_id === $intent->operation_id)
-            && ($task->request_hash === null || $task->request_hash === $intent->data_ref);
+        return RunIntentBinding::matchesExecution($execution, $task, $intent);
     }
 
     private function operator(AiRunExecution $execution, AiRunIntent $intent, string $error): void

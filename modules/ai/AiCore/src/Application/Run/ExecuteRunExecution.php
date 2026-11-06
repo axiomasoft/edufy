@@ -76,7 +76,7 @@ final readonly class ExecuteRunExecution
             }
             if ((bccomp($task->credits_cost, '0', 4) > 0 || $task->reservation_id !== null || $task->credit_account_id !== null)
                 && ($task->credit_account_id !== null || $intent?->state !== AiRunIntent::RESERVED
-                    || $task->reservation_id === null || $task->reservation_id !== $intent?->reservation_id)) {
+                    || ! RunIntentBinding::matchesExecution($row, $task, $intent))) {
                 $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'payment_not_reserved_operator_needed', 'updated_at' => now()]);
 
                 return [null, null];

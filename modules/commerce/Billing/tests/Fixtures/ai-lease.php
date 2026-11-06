@@ -42,11 +42,18 @@ $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () u
         $account = CreditAccount::query()->create(['holder_type' => 'SchoolOrg\\Domain\\Models\\School', 'holder_id' => $input['school'], 'balance' => '0.0000']);
         app(CreditLedger::class)->grant($account->id, '10.0000', '2026-08');
         Entitlement::query()->create(['account_id' => $account->id, 'feature_code' => 'ai_credits', 'enabled' => true, 'value' => '1.0000', 'reset_interval' => 'month']);
+        Entitlement::query()->create(['account_id' => $account->id, 'feature_code' => 'agent:lesson_summary', 'enabled' => true]);
 
         return ['account' => $account->id, 'login' => $login];
     }
     if ($input['action'] === 'lease') {
         Reservation::query()->whereKey($input['reservation'])->update(['lease_until' => $input['until']]);
+
+        return ['login' => $login];
+    }
+    if ($input['action'] === 'entitlement') {
+        Entitlement::query()->where('account_id', $input['account'])->where('feature_code', 'agent:lesson_summary')
+            ->update(['enabled' => $input['enabled']]);
 
         return ['login' => $login];
     }
@@ -77,7 +84,7 @@ $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () u
     $account = CreditAccount::query()->findOrFail($input['account']);
     $reservation = Reservation::query()->where('account_ref', $account->id)->sole();
 
-    return ['login' => $login, 'balance' => $account->balance, 'state' => $reservation->state,
+    return ['login' => $login, 'balance' => $account->balance, 'state' => $reservation->state, 'reservation' => $reservation->id,
         'until' => $reservation->lease_until->toIso8601String(), 'revision' => $reservation->revision,
         'captures' => CreditEntry::query()->where('account_id', $account->id)->where('reference_type', 'bil_reservation')->count(),
         'expiry' => CreditEntry::query()->where('account_id', $account->id)->where('entry_type', 'expiry')->count(),

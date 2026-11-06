@@ -161,6 +161,86 @@
           }
         }
       }
+    },
+    {
+      "id": "content.passages.read",
+      "method": "POST",
+      "path": "/internal/v1/passages/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "passages.read.request.schema.json",
+      "responses": {
+        "200": "passages.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:content.passages.read",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Contracts\\MaterialPassageReader",
+          "method": "read"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "content",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "passages.read"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "learner_id": "01920000-0000-7000-8000-000000000001",
+            "class_id": "01920000-0000-7000-8000-000000000001",
+            "topic_id": "01920000-0000-7000-8000-000000000001",
+            "entry_id": "01920000-0000-7000-8000-000000000001",
+            "section_index": 0,
+            "requested_revision": 1,
+            "purpose": "lesson.read"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "status": "available",
+              "passage": {
+                "entry_id": "01920000-0000-7000-8000-000000000001",
+                "topic_id": "01920000-0000-7000-8000-000000000001",
+                "version": 1,
+                "material_revision": 1,
+                "publication_basis_id": "01920000-0000-7000-8000-000000000002",
+                "source_id": null,
+                "section_index": 0,
+                "text": "Student-safe lesson passage.",
+                "section_hash": "sha-256:dac3a26429cb6ff8575a377e7dd37ae4c36d9f6a8e0f4148cda528be41b818e4",
+                "observed_at": "2026-11-04T00:00:00Z",
+                "rights": {
+                  "decision": "allowed",
+                  "actor_id": "01920000-0000-7000-8000-000000000001",
+                  "school_id": "01920000-0000-7000-8000-000000000001",
+                  "class_id": "01920000-0000-7000-8000-000000000001",
+                  "purpose": "lesson.read",
+                  "audience_proof": "sha-256:0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

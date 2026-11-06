@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/ConsentRecord (owner: identity); owner protocol integration pending. */
+/** Identity-owned evidence returned by identity.consent.read; this consumer never writes consent. */
 final readonly class ConsentRecord
 {
     public function __construct(

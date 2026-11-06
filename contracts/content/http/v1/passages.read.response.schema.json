@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/content/http/v1/passages.read.response.schema.json",
+  "title": "content.passages.read response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "passage"
+              ],
+              "properties": {
+                "status": {
+                  "const": "available"
+                },
+                "passage": {
+                  "type": "object",
+                  "required": [
+                    "entry_id",
+                    "topic_id",
+                    "version",
+                    "material_revision",
+                    "publication_basis_id",
+                    "source_id",
+                    "section_index",
+                    "text",
+                    "section_hash",
+                    "observed_at",
+                    "rights"
+                  ],
+                  "properties": {
+                    "entry_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "topic_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "material_revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "publication_basis_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "source_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "section_index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "section_hash": {
+                      "type": "string",
+                      "pattern": "^sha-256:[0-9a-f]{64}$"
+                    },
+                    "observed_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "rights": {
+                      "type": "object",
+                      "required": [
+                        "decision",
+                        "actor_id",
+                        "school_id",
+                        "class_id",
+                        "purpose",
+                        "audience_proof"
+                      ],
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        },
+                        "actor_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "school_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "class_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "purpose": {
+                          "const": "lesson.read"
+                        },
+                        "audience_proof": {
+                          "type": "string",
+                          "pattern": "^sha-256:[0-9a-f]{64}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "passage"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "missing",
+                    "unpublished",
+                    "withdrawn",
+                    "stale",
+                    "denied",
+                    "empty"
+                  ]
+                },
+                "passage": {
+                  "type": "null"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

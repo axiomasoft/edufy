@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore;
 
+use AgenToolsPlatform\Core\Common\CanonicalHasher;
+use AgenToolsPlatform\Core\Common\CanonicalJson;
+use AgenToolsPlatform\Core\Context\ContextAccess;
+use AgenToolsPlatform\Core\Context\DeploymentAccess;
+use AgenToolsPlatform\Core\Context\ReadContextCompiler;
 use AiCore\Application\ChatTranscript\ArtifactVisibility;
 use AiCore\Application\ChatTranscript\TranscriptAuthority;
 use AiCore\Application\Compliance\CrossBorderInteractiveGate;
@@ -20,6 +25,7 @@ use AiCore\Application\Dictation\RouteDictationDraft;
 use AiCore\Application\Dictation\StartDictation;
 use AiCore\Application\Jobs\SweepIdleSessionsJob;
 use AiCore\Application\Jobs\SweepStaleRunsJob;
+use AiCore\Application\Lessons\SessionLearningContext;
 use AiCore\Application\Lifecycle\ComplianceRetentionHandler;
 use AiCore\Application\Lifecycle\InteractiveErasureHandler;
 use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
@@ -181,6 +187,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\PrincipalClient;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
@@ -442,6 +449,13 @@ final class AiCoreServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
+        $this->app->bind(SessionLearningContext::class, function (Application $app): SessionLearningContext {
+            $identity = $this->identityClient($app);
+
+            return new SessionLearningContext($app->make(TenantContext::class),
+                $app->make(SchoolMembershipReader::class), $app->make(ConsentService::class),
+                $identity === null ? null : new PrincipalClient($identity));
+        });
         $this->app->bind(ConsentService::class, function (Application $app): ConsentService {
             $client = $this->identityClient($app);
 
@@ -503,9 +517,39 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
             $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class)));
         // Content-owned reads use named unavailable adapters when no owning Content binding is configured.
+        $this->app->bind(Contracts\MaterialPassageReader::class, function (Application $app, array $parameters): Contracts\MaterialPassageReader {
+            $context = $parameters['context'] ?? null;
+            if (! $context instanceof CallContext) {
+                throw new CapabilityUnavailable('ai.content.material_passage.read', 'content', 'actor_context_required');
+            }
+            $url = getenv('AI_CONTENT_URL');
+            $secret = getenv('AI_CONTENT_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                throw new CapabilityUnavailable('ai.content.material_passage.read', 'content', 'owning_protocol_not_configured');
+            }
+
+            return new Infrastructure\Clients\Content\HttpMaterialPassageReader(
+                new WireClient(new ContractCatalog($this->wireContractsDir()),
+                    new OwnerEndpoint('ai', 'content', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class), $context);
+        });
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
+        $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
+        $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
+            foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {
+                if (! $app->bound($port)) {
+                    throw new CapabilityUnavailable('ai.agentools.context', 'ai', 'current_host_policy_not_configured');
+                }
+            }
+
+            return new ReadContextCompiler(
+                $app->make(ContextAccess::class),
+                $app->make(CanonicalHasher::class),
+                $app->make(DeploymentAccess::class),
+            );
+        });
     }
 
     /** Dedicated ACK read credential; no inventory or deletion authority. */

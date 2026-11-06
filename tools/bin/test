@@ -900,7 +900,8 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
         }
         $accounts = $manifest['canonical_accounts'] ?? [];
         seedCanonicalFixtures($accounts, $db, $passwords);
-        $runtime = services()[$service]['db']['schema'].'_runtime';
+        $ownSchema = services()[$service]['db']['schema'] ?? null;
+        $runtime = is_string($ownSchema) ? $ownSchema.'_runtime' : null;
         $runtimeApps = [];
         foreach ($selected as $test) {
             foreach ($test['runtime_apps'] ?? [] as $owner) {
@@ -917,13 +918,13 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
             }
         }
 
-        return ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
-            'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)],
-            'EDUFY_TEST_RUNTIME_APPS' => json_encode($runtimeApps, JSON_THROW_ON_ERROR),
-            'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR),
-            // Schemas this run installed for declared owner fixtures (and provision's technical schema): the run-isolation
-            // check accepts exactly these besides the service's own schema.
-            'EDUFY_TEST_FIXTURE_SCHEMAS' => json_encode(['integration', ...array_map(static fn (string $owner): string => services()[$owner]['db']['schema'], array_keys($owners))], JSON_THROW_ON_ERROR)];
+        return array_merge($runtime === null ? [] : ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
+            'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)]], [
+                'EDUFY_TEST_RUNTIME_APPS' => json_encode($runtimeApps, JSON_THROW_ON_ERROR),
+                'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR),
+                // Schemas this run installed for declared owner fixtures (and provision's technical schema): the run-isolation
+                // check accepts exactly these besides the service's own schema.
+                'EDUFY_TEST_FIXTURE_SCHEMAS' => json_encode(['integration', ...array_map(static fn (string $owner): string => services()[$owner]['db']['schema'], array_keys($owners))], JSON_THROW_ON_ERROR)]);
     } finally {
         $server->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
     }
@@ -1058,7 +1059,11 @@ function serviceCommand(string $service, string $suite, array $opts): never
         emptyDiscovery($summary, $skeleton, $opts, in_array('service:'.$suite, $serviceJson['suites_absent'] ?? [], true));
     }
     $withDatabase = $suite === 'component' && is_string($schema) && $schema !== '';
-    $db = $withDatabase ? dbSettings() : null;
+    $fixtureFile = $appDir.'/tests/owner-boundaries.json';
+    $fixture = $suite === 'component' && is_file($fixtureFile) ? readJson($fixtureFile) : [];
+    $fixtureOnly = ! $withDatabase && $suite === 'component' && ($fixture['tests'] ?? []) !== [];
+    $db = $withDatabase || $fixtureOnly ? dbSettings() : null;
+    $ownerStorages = [];
     prepareTestVendor($service);
     $storage = createStorage($appDir);
     $exit = 1;
@@ -1075,7 +1080,16 @@ function serviceCommand(string $service, string $suite, array $opts): never
             'APP_ROUTES_CACHE' => 'routes-v7.php', 'APP_EVENTS_CACHE' => 'events.php'] as $key => $file) {
             $env[$key] = $storage['root'].'/bootstrap/cache/'.$file;
         }
-        if ($db !== null) {
+        if ($fixtureOnly) {
+            // A schema-less BFF keeps SQL disabled. Only declared companion owners get real PG runtime LOGINs.
+            $cluster = pdo($db, 'postgres');
+            assertTestOnlyCluster($cluster);
+            $cluster = null;
+            createDatabase($db, $service, $service, false);
+            $dbCreated = true;
+            $env = array_merge($env, ownerBoundaryFixtures($fixture, $fixture['tests'], $db, $storage, $service, $ownerStorages));
+        }
+        if ($withDatabase) {
             $server = pdo($db, 'postgres');
             assertTestOnlyCluster($server);
             timingSpan('lock.advisory', static fn () => $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')'));
@@ -1132,7 +1146,12 @@ function serviceCommand(string $service, string $suite, array $opts): never
         $exit = runProcess($command, $appDir, childEnv($env));
         $childExit = $exit;
         $result = junit($storage['root'].'/junit.xml');
-        $summary['trace'] = collectTrace($storage, $db, $withDatabase ? $schema : null, $withDatabase ? $schema.'_runtime' : 'none',
+        if ($fixtureOnly) {
+            $summary['companion_owners'] = ['database' => databaseName(),
+                'runtime_apps' => array_keys(json_decode($env['EDUFY_TEST_RUNTIME_APPS'], true, flags: JSON_THROW_ON_ERROR)),
+                'consumer_database' => 'disabled'];
+        }
+        $summary['trace'] = collectTrace($storage, $withDatabase ? $db : null, $withDatabase ? $schema : null, $withDatabase ? $schema.'_runtime' : 'none',
             array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], array_values(serviceModules($service))), ['apps/'.$service, 'packages']));
     } finally {
         try {
@@ -1142,6 +1161,9 @@ function serviceCommand(string $service, string $suite, array $opts): never
                 if (! isset($opts['keep'])) {
                     if ($dbCreated) {
                         dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+                    }
+                    foreach ($ownerStorages as $ownerStorage) {
+                        removeStorage($ownerStorage);
                     }
                     removeStorage($storage);
                 }
