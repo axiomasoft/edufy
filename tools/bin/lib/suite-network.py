@@ -53,12 +53,24 @@ def prefix(value):
 
 def route_prefixes(own_bridge=None):
     routes = json_command(["ip", "-j", "-4", "route", "show", "table", "all"])
+    # Some VPNs express a default route as two complementary /1 routes. Treat
+    # only a matched pair with the same forwarding attributes like /0; a lone
+    # half or a pair on different interfaces/tables remains an occupied route.
+    split = {}
+    for route in routes:
+        if route.get("dst") in ("0.0.0.0/1", "128.0.0.0/1") and isinstance(route.get("dev"), str):
+            key = tuple(route.get(field) for field in ("dev", "table", "metric", "gateway", "protocol", "type"))
+            split.setdefault(key, set()).add(route["dst"])
+    defaults = {key for key, halves in split.items() if halves == {"0.0.0.0/1", "128.0.0.0/1"}}
     result = []
     for route in routes:
         if route.get("dev") == own_bridge and own_bridge is not None:
             continue
         destination = route.get("dst")
         if destination == "default":
+            continue
+        key = tuple(route.get(field) for field in ("dev", "table", "metric", "gateway", "protocol", "type"))
+        if destination in ("0.0.0.0/1", "128.0.0.0/1") and key in defaults:
             continue
         network = prefix(destination)
         if network.version != 4:

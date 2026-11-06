@@ -124,6 +124,24 @@ class AllocatorTest(unittest.TestCase):
             self.reserve()
         self.assertEqual(self.daemon.creates, 0)
 
+    def test_split_default_allows_pool_but_specific_routes_still_exclude(self):
+        self.daemon.routes += [{"dst": "0.0.0.0/1", "dev": "vpn0", "metric": 1},
+                               {"dst": "128.0.0.0/1", "dev": "vpn0", "metric": 1},
+                               {"dst": "10.244.0.0/24", "dev": "vpn0"}]
+        self.reserve()
+        self.assertEqual(json.loads(self.receipt.read_text())["subnet"], "10.244.1.0/24")
+        self.release()
+
+    def test_unmatched_split_route_is_not_a_default(self):
+        for second in (None, {"dst": "128.0.0.0/1", "dev": "other"},
+                       {"dst": "128.0.0.0/1", "dev": "vpn0", "table": 123}):
+            with self.subTest(second=second):
+                self.daemon.routes = [{"dst": "0.0.0.0/1", "dev": "vpn0"}] + ([second] if second else [])
+                with self.assertRaisesRegex(network.NetworkError, "no free"):
+                    self.reserve()
+                self.receipt.unlink()
+        self.assertEqual(self.daemon.creates, 0)
+
     def test_invalid_host_inventory_is_not_treated_as_empty(self):
         self.daemon.mode = "invalid-routes"
         with self.assertRaisesRegex(network.NetworkError, "invalid JSON"):
