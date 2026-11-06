@@ -1,0 +1,1186 @@
+preflight: government vendor=missing lock=drift/missing-marker install=needed tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+preflight: school vendor=missing lock=drift/missing-marker install=needed tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+ Container edufy-suite-s021321516184-tools-run-55a86e292aba Creating 
+ Container edufy-suite-s021321516184-tools-run-55a86e292aba Created 
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+Package operations: 133 installs, 0 updates, 0 removals
+  - Downloading pestphp/pest-plugin (v5.0.0)
+  - Downloading composer/semver (3.5.1)
+  - Downloading doctrine/lexer (3.0.3)
+  - Downloading opis/string (2.1.0)
+  - Downloading opis/uri (1.1.0)
+  - Downloading opis/json-schema (2.6.0)
+  - Downloading symfony/translation-contracts (v3.7.1)
+  - Downloading symfony/polyfill-mbstring (v1.43.3)
+  - Downloading symfony/translation (v8.1.5)
+  - Downloading psr/clock (1.0.0)
+  - Downloading symfony/clock (v8.1.0)
+  - Downloading carbonphp/carbon-doctrine-types (3.2.1)
+  - Downloading nesbot/carbon (3.14.2)
+  - Downloading voku/portable-ascii (2.1.1)
+  - Downloading symfony/polyfill-php80 (v1.43.0)
+  - Downloading symfony/polyfill-ctype (v1.37.0)
+  - Downloading phpoption/phpoption (1.10.0)
+  - Downloading graham-campbell/result-type (v1.2.0)
+  - Downloading vlucas/phpdotenv (v5.7.0)
+  - Downloading symfony/css-selector (v8.1.6)
+  - Downloading tijsverkoyen/css-to-inline-styles (v2.4.0)
+  - Downloading symfony/var-dumper (v8.1.7)
+  - Downloading symfony/polyfill-uuid (v1.43.0)
+  - Downloading symfony/uid (v8.1.8)
+  - Downloading symfony/deprecation-contracts (v3.7.1)
+  - Downloading symfony/routing (v8.1.8)
+  - Downloading symfony/process (v8.1.10)
+  - Downloading symfony/polyfill-php86 (v1.43.0)
+  - Downloading symfony/polyfill-php85 (v1.43.0)
+  - Downloading symfony/polyfill-php84 (v1.43.0)
+  - Downloading symfony/polyfill-intl-normalizer (v1.43.0)
+  - Downloading symfony/polyfill-intl-idn (v1.43.0)
+  - Downloading symfony/mime (v8.1.10)
+  - Downloading psr/container (2.0.2)
+  - Downloading symfony/service-contracts (v3.7.3)
+  - Downloading psr/event-dispatcher (1.0.0)
+  - Downloading symfony/event-dispatcher-contracts (v3.7.1)
+  - Downloading symfony/event-dispatcher (v8.1.5)
+  - Downloading psr/log (3.0.2)
+  - Downloading egulias/email-validator (4.0.4)
+  - Downloading symfony/mailer (v8.1.7)
+  - Downloading symfony/http-foundation (v8.1.8)
+  - Downloading symfony/error-handler (v8.1.8)
+  - Downloading symfony/http-kernel (v8.1.8)
+  - Downloading symfony/finder (v8.1.10)
+  - Downloading symfony/polyfill-intl-grapheme (v1.43.3)
+  - Downloading symfony/string (v8.1.10)
+  - Downloading symfony/console (v8.1.10)
+  - Downloading ramsey/collection (2.1.1)
+  - Downloading brick/math (1.0.0)
+  - Downloading ramsey/uuid (4.9.4)
+  - Downloading psr/simple-cache (3.0.0)
+  - Downloading psr/http-message (2.0)
+  - Downloading nunomaduro/termwind (v2.4.0)
+  - Downloading monolog/monolog (3.12.1)
+  - Downloading league/uri-interfaces (7.8.1)
+  - Downloading league/uri (7.8.1)
+  - Downloading league/mime-type-detection (1.17.0)
+  - Downloading league/flysystem-local (3.35.3)
+  - Downloading league/flysystem (3.36.0)
+  - Downloading nette/utils (v4.1.5)
+  - Downloading nette/schema (v1.3.6)
+  - Downloading dflydev/dot-access-data (v3.0.3)
+  - Downloading league/config (v1.2.0)
+  - Downloading league/commonmark (2.10.3)
+  - Downloading laravel/serializable-closure (v2.1.0)
+  - Downloading laravel/prompts (v0.3.25)
+  - Downloading guzzlehttp/uri-template (v2.0.1)
+  - Downloading symfony/polyfill-php82 (v1.43.0)
+  - Downloading guzzlehttp/psr7 (3.1.0)
+  - Downloading guzzlehttp/promises (3.0.2)
+  - Downloading psr/http-client (1.0.3)
+  - Downloading guzzlehttp/guzzle (8.2.0)
+  - Downloading fruitcake/php-cors (v1.4.0)
+  - Downloading dragonmantank/cron-expression (v3.6.0)
+  - Downloading doctrine/inflector (2.1.0)
+  - Downloading laravel/framework (v13.35.0)
+    Failed to download pestphp/pest-plugin from dist: curl error 28 while downloading https://api.github.com/repos/pestphp/pest-plugin/zipball/87283f41aafa2561b7618be53eab00f2d06f4140: Connection timed out after 12817 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:10 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/pestphp/pest-plugin/zipball/87283f41aafa2561b7618be53eab00f2d06f4140: Connection timed out after 12817 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download composer/semver from dist: curl error 28 while downloading https://api.github.com/repos/composer/semver/zipball/528948210cc46f967a4b98e83b19e76f2b504993: Connection timed out after 12264 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:10 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/composer/semver/zipball/528948210cc46f967a4b98e83b19e76f2b504993: Connection timed out after 12264 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download doctrine/lexer from dist: curl error 28 while downloading https://api.github.com/repos/doctrine/lexer/zipball/71d305eaa6480d3d3460c7d053d1da7749fa9cca: Connection timed out after 10552 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:10 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/doctrine/lexer/zipball/71d305eaa6480d3d3460c7d053d1da7749fa9cca: Connection timed out after 10552 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download opis/string from dist: curl error 28 while downloading https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e: Connection timed out after 10005 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e: Connection timed out after 10005 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download opis/uri from dist: curl error 28 while downloading https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a: Connection timed out after 10009 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a: Connection timed out after 10009 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download opis/json-schema from dist: curl error 28 while downloading https://api.github.com/repos/opis/json-schema/zipball/8458763e0dd0b6baa310e04f1829fc73da4e8c8a: Connection timed out after 10004 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/opis/json-schema/zipball/8458763e0dd0b6baa310e04f1829fc73da4e8c8a: Connection timed out after 10004 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/translation-contracts from dist: curl error 28 while downloading https://api.github.com/repos/symfony/translation-contracts/zipball/ccb206b98faccc511ebae8e5fad50f2dc0b30621: Connection timed out after 10001 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/translation-contracts/zipball/ccb206b98faccc511ebae8e5fad50f2dc0b30621: Connection timed out after 10001 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-mbstring from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a: Failed to connect to api.github.com port 443 after 10001 ms: Timeout was reached
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a: Failed to connect to api.github.com port 443 after 10001 ms: Timeout was reached in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/translation from dist: curl error 28 while downloading https://api.github.com/repos/symfony/translation/zipball/d9e1caba0d6b6f9a26710af8a2f88d37f001215a: Connection timed out after 10010 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/translation/zipball/d9e1caba0d6b6f9a26710af8a2f88d37f001215a: Connection timed out after 10010 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download psr/clock from dist: curl error 28 while downloading https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d: Connection timed out after 10007 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d: Connection timed out after 10007 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/clock from dist: curl error 28 while downloading https://api.github.com/repos/symfony/clock/zipball/701ef4de9705d6c32292ebee5e8044094a09fbf6: Connection timed out after 10003 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/clock/zipball/701ef4de9705d6c32292ebee5e8044094a09fbf6: Connection timed out after 10003 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download carbonphp/carbon-doctrine-types from dist: curl error 28 while downloading https://api.github.com/repos/CarbonPHP/carbon-doctrine-types/zipball/5fa5eacafd9ef47c8c6ab9143fc901ba0194d3dc: Connection timed out after 10000 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/CarbonPHP/carbon-doctrine-types/zipball/5fa5eacafd9ef47c8c6ab9143fc901ba0194d3dc: Connection timed out after 10000 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download nesbot/carbon from dist: curl error 28 while downloading https://api.github.com/repos/CarbonPHP/carbon/zipball/94cfc34887f07ab5c0efa07914c8f527544e3224: Connection timed out after 10000 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/CarbonPHP/carbon/zipball/94cfc34887f07ab5c0efa07914c8f527544e3224: Connection timed out after 10000 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download voku/portable-ascii from dist: curl error 28 while downloading https://api.github.com/repos/voku/portable-ascii/zipball/8e1051fe39379367aecf014f41744ce7539a856f: Connection timed out after 10000 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/voku/portable-ascii/zipball/8e1051fe39379367aecf014f41744ce7539a856f: Connection timed out after 10000 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-php80 from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php80/zipball/9c6a5d6b01ca51d486c813e9a9c0ed55f208bb74: Connection timed out after 10000 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php80/zipball/9c6a5d6b01ca51d486c813e9a9c0ed55f208bb74: Connection timed out after 10000 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-ctype from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-ctype/zipball/141046a8f9477948ff284fa65be2095baafb94f2: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-ctype/zipball/141046a8f9477948ff284fa65be2095baafb94f2: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download phpoption/phpoption from dist: curl error 28 while downloading https://api.github.com/repos/schmittjoh/php-option/zipball/67b192b6a42ec03944b972d6e633ddec78ad2c6d: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/schmittjoh/php-option/zipball/67b192b6a42ec03944b972d6e633ddec78ad2c6d: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download graham-campbell/result-type from dist: curl error 28 while downloading https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/adccca3324eece92ca35463648c12b9e6293c05b: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/adccca3324eece92ca35463648c12b9e6293c05b: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download vlucas/phpdotenv from dist: curl error 28 while downloading https://api.github.com/repos/phpdotenv/phpdotenv/zipball/301c07936b16d88628b126b01d082ba153cf4c40: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/phpdotenv/phpdotenv/zipball/301c07936b16d88628b126b01d082ba153cf4c40: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/css-selector from dist: curl error 28 while downloading https://api.github.com/repos/symfony/css-selector/zipball/08e2905152a39cf3fd1745d83f8c483e258887d9: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/css-selector/zipball/08e2905152a39cf3fd1745d83f8c483e258887d9: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download tijsverkoyen/css-to-inline-styles from dist: curl error 28 while downloading https://api.github.com/repos/tijsverkoyen/CssToInlineStyles/zipball/f0292ccf0ec75843d65027214426b6b163b48b41: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/tijsverkoyen/CssToInlineStyles/zipball/f0292ccf0ec75843d65027214426b6b163b48b41: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/var-dumper from dist: curl error 28 while downloading https://api.github.com/repos/symfony/var-dumper/zipball/741a8c4c948b0bb9bd3653daacd3644c73c40ea5: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/var-dumper/zipball/741a8c4c948b0bb9bd3653daacd3644c73c40ea5: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-uuid from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-uuid/zipball/b23ff8245cc5c4479ea2be3d0132d2e6dd433993: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-uuid/zipball/b23ff8245cc5c4479ea2be3d0132d2e6dd433993: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/uid from dist: curl error 28 while downloading https://api.github.com/repos/symfony/uid/zipball/f412a0b5edd75eb3104a93bd0d11fd2ea3da34e4: Operation timed out after 10000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:20 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/uid/zipball/f412a0b5edd75eb3104a93bd0d11fd2ea3da34e4: Operation timed out after 10000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/process from dist: curl error 28 while downloading https://api.github.com/repos/symfony/process/zipball/08aa69fa0998bb65a089f9e148a2c0f8b391398e: Connection timed out after 10003 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:14:54 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/process/zipball/08aa69fa0998bb65a089f9e148a2c0f8b391398e: Connection timed out after 10003 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/deprecation-contracts from dist: curl error 28 while downloading https://api.github.com/repos/symfony/deprecation-contracts/zipball/f3202fa1b5097b0af062dc978b32ecf63404e31d: Operation timed out after 10004 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:03 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/deprecation-contracts/zipball/f3202fa1b5097b0af062dc978b32ecf63404e31d: Operation timed out after 10004 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/routing from dist: curl error 28 while downloading https://api.github.com/repos/symfony/routing/zipball/e46d741c56485441f37104a3e7eace4e17ed91f9: Operation timed out after 10004 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:03 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/routing/zipball/e46d741c56485441f37104a3e7eace4e17ed91f9: Operation timed out after 10004 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-php86 from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php86/zipball/8840df45b24f33a49dc419fa18dc0057231ae1d8: Connection timed out after 11604 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:03 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php86/zipball/8840df45b24f33a49dc419fa18dc0057231ae1d8: Connection timed out after 11604 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-php85 from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php85/zipball/86a42cbcc07adc331481a5ab310a4024bfc227f6: Connection timed out after 10085 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:03 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php85/zipball/86a42cbcc07adc331481a5ab310a4024bfc227f6: Connection timed out after 10085 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-php84 from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php84/zipball/22c6548499cbe5c5bb072fc0c42312dff062a015: Connection timed out after 10085 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:03 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-php84/zipball/22c6548499cbe5c5bb072fc0c42312dff062a015: Connection timed out after 10085 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-intl-normalizer from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-intl-normalizer/zipball/ebd57ccc7edb93d632e184efbe7693d2517bab3b: Connection timed out after 10085 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:03 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-intl-normalizer/zipball/ebd57ccc7edb93d632e184efbe7693d2517bab3b: Connection timed out after 10085 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-intl-idn from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-intl-idn/zipball/533d68cf99c8f8ee2e8893c59ed59192e92cfd74: Connection timed out after 10002 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-intl-idn/zipball/533d68cf99c8f8ee2e8893c59ed59192e92cfd74: Connection timed out after 10002 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/mime from dist: curl error 28 while downloading https://api.github.com/repos/symfony/mime/zipball/8d1232052c9cdef170ed9608b3147bca4f61ff69: Connection timed out after 10000 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/mime/zipball/8d1232052c9cdef170ed9608b3147bca4f61ff69: Connection timed out after 10000 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/mailer from dist: curl error 28 while downloading https://api.github.com/repos/symfony/mailer/zipball/8783380ecdafa23d36fc90c5873fd44b635c6e10: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/mailer/zipball/8783380ecdafa23d36fc90c5873fd44b635c6e10: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/http-foundation from dist: curl error 28 while downloading https://api.github.com/repos/symfony/http-foundation/zipball/662f5257658d4f60deff1bc790e9f2c68cb391bf: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/http-foundation/zipball/662f5257658d4f60deff1bc790e9f2c68cb391bf: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/error-handler from dist: curl error 28 while downloading https://api.github.com/repos/symfony/error-handler/zipball/c146daceccd5d4f864c051b233c276641cec527b: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/error-handler/zipball/c146daceccd5d4f864c051b233c276641cec527b: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/http-kernel from dist: curl error 28 while downloading https://api.github.com/repos/symfony/http-kernel/zipball/51c014e881d8b4ce61e56c0d4105f65b50df786a: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/http-kernel/zipball/51c014e881d8b4ce61e56c0d4105f65b50df786a: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/finder from dist: curl error 28 while downloading https://api.github.com/repos/symfony/finder/zipball/2f4c0f26106520d82e1b71759d2fb8d32d8b7a43: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/finder/zipball/2f4c0f26106520d82e1b71759d2fb8d32d8b7a43: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/polyfill-intl-grapheme from dist: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5a8f33c87aeecffce24e721b5064fab05f4becf8: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5a8f33c87aeecffce24e721b5064fab05f4becf8: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/string from dist: curl error 28 while downloading https://api.github.com/repos/symfony/string/zipball/6c6110979c0150393bbb336170e286d51ab4d76c: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/string/zipball/6c6110979c0150393bbb336170e286d51ab4d76c: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/console from dist: curl error 28 while downloading https://api.github.com/repos/symfony/console/zipball/5b6d9b127ec27bc6db59bf65e2e37b6fe5b00083: Failed to resolve host 'api.github.com' with timeout after 10000 ms
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/console/zipball/5b6d9b127ec27bc6db59bf65e2e37b6fe5b00083: Failed to resolve host 'api.github.com' with timeout after 10000 ms in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download psr/container from dist: curl error 28 while downloading https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963: Failed to connect to api.github.com port 443 after 10001 ms: Timeout was reached
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963: Failed to connect to api.github.com port 443 after 10001 ms: Timeout was reached in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/service-contracts from dist: curl error 28 while downloading https://api.github.com/repos/symfony/service-contracts/zipball/15e6a07ec2a2c75ceb1b21dd98105ee8456d2257: Connection timed out after 10047 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/service-contracts/zipball/15e6a07ec2a2c75ceb1b21dd98105ee8456d2257: Connection timed out after 10047 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download psr/event-dispatcher from dist: curl error 28 while downloading https://api.github.com/repos/php-fig/event-dispatcher/zipball/dbefd12671e8a14ec7f180cab83036ed26714bb0: Connection timed out after 10043 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/php-fig/event-dispatcher/zipball/dbefd12671e8a14ec7f180cab83036ed26714bb0: Connection timed out after 10043 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/event-dispatcher-contracts from dist: curl error 28 while downloading https://api.github.com/repos/symfony/event-dispatcher-contracts/zipball/c7de7a00ffb67842132da02ea92988a39ccd9f4e: Connection timed out after 10040 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/event-dispatcher-contracts/zipball/c7de7a00ffb67842132da02ea92988a39ccd9f4e: Connection timed out after 10040 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download symfony/event-dispatcher from dist: curl error 28 while downloading https://api.github.com/repos/symfony/event-dispatcher/zipball/7458da64220376b2e0dc2d8451bf43382c1ad297: Connection timed out after 10037 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/symfony/event-dispatcher/zipball/7458da64220376b2e0dc2d8451bf43382c1ad297: Connection timed out after 10037 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download psr/log from dist: curl error 28 while downloading https://api.github.com/repos/php-fig/log/zipball/f16e1d5863e37f8d8c2a01719f5b34baa2b714d3: Connection timed out after 10033 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/php-fig/log/zipball/f16e1d5863e37f8d8c2a01719f5b34baa2b714d3: Connection timed out after 10033 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download egulias/email-validator from dist: curl error 28 while downloading https://api.github.com/repos/egulias/EmailValidator/zipball/d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa: Connection timed out after 10033 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:13 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/egulias/EmailValidator/zipball/d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa: Connection timed out after 10033 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download ramsey/collection from dist: curl error 28 while downloading https://api.github.com/repos/ramsey/collection/zipball/344572933ad0181accbf4ba763e85a0306a8c5e2: Resolving timed out after 12841 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:38 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://api.github.com/repos/ramsey/collection/zipball/344572933ad0181accbf4ba763e85a0306a8c5e2: Resolving timed out after 12841 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download brick/math from dist: curl error 28 while downloading https://codeload.github.com/brick/math/legacy.zip/2effe05d2177c451b86c6a073196a4034c02f211: Connection timed out after 10004 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:48 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://codeload.github.com/brick/math/legacy.zip/2effe05d2177c451b86c6a073196a4034c02f211: Connection timed out after 10004 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download ramsey/uuid from dist: curl error 28 while downloading https://codeload.github.com/ramsey/uuid/legacy.zip/75d73f48d02797c2c285a7e9f348fadc0102ffe2: Connection timed out after 11359 milliseconds
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:51 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://codeload.github.com/ramsey/uuid/legacy.zip/75d73f48d02797c2c285a7e9f348fadc0102ffe2: Connection timed out after 11359 milliseconds in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download psr/simple-cache from dist: curl error 28 while downloading https://codeload.github.com/php-fig/simple-cache/legacy.zip/764e0b3939f5ca87cb904f570ef9be2d78a07865: Operation timed out after 11125 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:52 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://codeload.github.com/php-fig/simple-cache/legacy.zip/764e0b3939f5ca87cb904f570ef9be2d78a07865: Operation timed out after 11125 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download psr/http-message from dist: curl error 28 while downloading https://codeload.github.com/php-fig/http-message/legacy.zip/402d35bcb92c70c026d1a6a9883f06b2ead23d71: Operation timed out after 11008 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:53 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://codeload.github.com/php-fig/http-message/legacy.zip/402d35bcb92c70c026d1a6a9883f06b2ead23d71: Operation timed out after 11008 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download nunomaduro/termwind from dist: curl error 28 while downloading https://codeload.github.com/nunomaduro/termwind/legacy.zip/712a31b768f5daea284c2169a7d227031001b9a8: Operation timed out after 11000 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:53 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://codeload.github.com/nunomaduro/termwind/legacy.zip/712a31b768f5daea284c2169a7d227031001b9a8: Operation timed out after 11000 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+    Failed to download monolog/monolog from dist: curl error 28 while downloading https://codeload.github.com/Seldaek/monolog/legacy.zip/d7059e4c691d05ea1222b5124bed0f961be46e15: Operation timed out after 10989 milliseconds with 0 bytes received
+    Source fallback is disabled. Not trying alternative sources.
+[06-Nov-2026 22:15:53 UTC] Unhandled promise rejection with Composer\Downloader\TransportException: curl error 28 while downloading https://codeload.github.com/Seldaek/monolog/legacy.zip/d7059e4c691d05ea1222b5124bed0f961be46e15: Operation timed out after 10989 milliseconds with 0 bytes received in phar:///usr/bin/composer/src/Composer/Util/Http/CurlDownloader.php:407
+Stack trace:
+#0 phar:///usr/bin/composer/src/Composer/Util/HttpDownloader.php(395): Composer\Util\Http\CurlDownloader->tick()
+#1 phar:///usr/bin/composer/src/Composer/Util/Loop.php(86): Composer\Util\HttpDownloader->countActiveJobs()
+#2 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(670): Composer\Util\Loop->wait()
+#3 phar:///usr/bin/composer/src/Composer/Installer/InstallationManager.php(224): Composer\Installer\InstallationManager->runCleanup()
+#4 phar:///usr/bin/composer/src/Composer/Installer.php(876): Composer\Installer\InstallationManager->execute()
+#5 phar:///usr/bin/composer/src/Composer/Installer.php(327): Composer\Installer->doInstall()
+#6 phar:///usr/bin/composer/src/Composer/Command/InstallCommand.php(152): Composer\Installer->run()
+#7 phar:///usr/bin/composer/vendor/symfony/console/Command/Command.php(298): Composer\Command\InstallCommand->execute()
+#8 phar:///usr/bin/composer/vendor/symfony/console/Application.php(1040): Symfony\Component\Console\Command\Command->run()
+#9 phar:///usr/bin/composer/vendor/symfony/console/Application.php(301): Symfony\Component\Console\Application->doRunCommand()
+#10 phar:///usr/bin/composer/src/Composer/Console/Application.php(457): Symfony\Component\Console\Application->doRun()
+#11 phar:///usr/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#12 phar:///usr/bin/composer/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#13 phar:///usr/bin/composer/bin/composer(112): Composer\Console\Application->run()
+#14 /usr/bin/composer(29): require('...')
+#15 {main}
+
+suite batch: failed; storage/hybrid/suite/s021321516184/batch.json

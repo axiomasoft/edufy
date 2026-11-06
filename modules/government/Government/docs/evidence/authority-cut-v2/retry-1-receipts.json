@@ -1,0 +1,496 @@
+{
+  "piece": "edufy-eco-v2-I20-authority-cut-v2@838bba222ac3",
+  "operator_note_sha256": "5e1e50cdac7c43f4a7d00c4dce565938183eb7320397b21cec49ec6ae86d79b3",
+  "operator_batch": {
+    "status": "failed",
+    "exit": 1,
+    "tuples": [
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "unit",
+        "filter": "JurisdictionAuthorityCutTest",
+        "run_id": "s022433568895_1",
+        "status": "passed",
+        "raw_exit": 0,
+        "result": "storage/hybrid/suite/s022433568895/tuple-1.json",
+        "runner_status": "passed"
+      },
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest|ReferenceWireTest",
+        "run_id": "s022433568895_2",
+        "status": "failed",
+        "raw_exit": 1,
+        "result": "storage/hybrid/suite/s022433568895/tuple-2.json",
+        "runner_status": "failed"
+      },
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes",
+        "run_id": "s022433568895_3",
+        "status": "failed",
+        "raw_exit": 1,
+        "result": "storage/hybrid/suite/s022433568895/tuple-3.json",
+        "runner_status": "failed"
+      },
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill",
+        "run_id": "s022433568895_4",
+        "status": "failed",
+        "raw_exit": 1,
+        "result": "storage/hybrid/suite/s022433568895/tuple-4.json",
+        "runner_status": "failed"
+      },
+      {
+        "service": "school",
+        "module": "SchoolOrg",
+        "suite": "application",
+        "filter": "JurisdictionChangedTest",
+        "run_id": "s022433568895_5",
+        "status": "passed",
+        "raw_exit": 0,
+        "result": "storage/hybrid/suite/s022433568895/tuple-5.json",
+        "runner_status": "passed"
+      }
+    ]
+  },
+  "corrected_batch": {
+    "status": "passed",
+    "exit": 0,
+    "tuples": [
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest",
+        "run_id": "s022808586655_1",
+        "status": "passed",
+        "raw_exit": 0,
+        "result": "storage/hybrid/suite/s022808586655/tuple-1.json",
+        "runner_status": "passed"
+      },
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes",
+        "run_id": "s022808586655_2",
+        "status": "passed",
+        "raw_exit": 0,
+        "result": "storage/hybrid/suite/s022808586655/tuple-2.json",
+        "runner_status": "passed"
+      },
+      {
+        "service": "government",
+        "module": "Government",
+        "suite": "integration",
+        "filter": "GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill",
+        "run_id": "s022808586655_3",
+        "status": "passed",
+        "raw_exit": 0,
+        "result": "storage/hybrid/suite/s022808586655/tuple-3.json",
+        "runner_status": "passed"
+      }
+    ]
+  },
+  "tuples": [
+    {
+      "receipt": "storage/hybrid/suite/s022433568895/tuple-1.json",
+      "receipt_sha256": "25672ce2210049b98cd283b98e7bafa9b8bb3ba7f3736fff7e82c8e84b832fe7",
+      "run_id": "s022433568895_1",
+      "suite": "unit",
+      "status": "passed",
+      "exit": 0,
+      "tests": 14,
+      "assertions": 34,
+      "passed": 14,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "raw_junit_sha256": "c9932ec929fc33bc3139168779b76fcbc9112c99519085474562d442ef59dfa6",
+      "inputs": {
+        "sha256": "424c97758f50c0b0cf94bbf92a4f17efee5786f12582622321116c88f53a997d",
+        "files": 469,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Unit/Ministry/JurisdictionAuthorityCutTest.php": {
+          "passed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 14,
+          "assertions": 34
+        }
+      },
+      "deferred": [],
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022433568895/tuple-2.json",
+      "receipt_sha256": "526f3f47cd6e186637edda51cf78f34bc21b5dfa59dc4d84f4f73b36bab310f8",
+      "run_id": "s022433568895_2",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 16,
+      "assertions": 98,
+      "passed": 3,
+      "failed": 2,
+      "errors": 11,
+      "skipped": 0,
+      "raw_junit_sha256": "83af1c08c617781194b31fa745b1c9502fa8272b372eff863579a31dcb776154",
+      "inputs": {
+        "sha256": "424c97758f50c0b0cf94bbf92a4f17efee5786f12582622321116c88f53a997d",
+        "files": 469,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 1,
+          "skipped": 0,
+          "tests": 2,
+          "assertions": 4
+        },
+        "modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 10,
+          "skipped": 0,
+          "tests": 12,
+          "assertions": 84
+        },
+        "modules/government/Government/tests/Feature/Wire/ReferenceWireTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 2,
+          "assertions": 10
+        }
+      },
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022433568895/tuple-3.json",
+      "receipt_sha256": "8906168b30211f001909186385a3a3f9f6b0fa6cd2a33e8b89e914d1e1b7f605",
+      "run_id": "s022433568895_3",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 3,
+      "assertions": 6,
+      "passed": 0,
+      "failed": 0,
+      "errors": 3,
+      "skipped": 0,
+      "raw_junit_sha256": "d8685e90dc8ccaa8b3399fe870d3b7c4ca4ac74a96de6eabdbf65afd6179902b",
+      "inputs": {
+        "sha256": "424c97758f50c0b0cf94bbf92a4f17efee5786f12582622321116c88f53a997d",
+        "files": 469,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 3,
+          "skipped": 0,
+          "tests": 3,
+          "assertions": 6
+        }
+      },
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022433568895/tuple-4.json",
+      "receipt_sha256": "dd0bef8f5ea580bc2e2dcf7dfac22bd55c75b1017949eb07daf97e1b99574b50",
+      "run_id": "s022433568895_4",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 1,
+      "assertions": 17,
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "skipped": 0,
+      "raw_junit_sha256": "018fbbd1230066124d66775295e6b29d65bf548867ffdf6931b835a4b7459608",
+      "inputs": {
+        "sha256": "424c97758f50c0b0cf94bbf92a4f17efee5786f12582622321116c88f53a997d",
+        "files": 469,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "skipped": 0,
+          "tests": 1,
+          "assertions": 17
+        }
+      },
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022433568895/tuple-5.json",
+      "receipt_sha256": "f8ce46829c9231f2f3d0fbdee30252ef8e204a0f3adcec24bb9b268701ecba63",
+      "run_id": "s022433568895_5",
+      "suite": "application",
+      "status": "passed",
+      "exit": 0,
+      "tests": 21,
+      "assertions": 73,
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "raw_junit_sha256": "349bd1c086c0c202a3288b3668b1578b10a6cb33aaca419da1e5344f9389f807",
+      "inputs": {
+        "sha256": "05c1a3b034fa646d876ef663a2b9151e7f200a597131bdba47a893d04b7adeae",
+        "files": 766,
+        "dirs": [
+          "modules/school/SchoolOrg",
+          "modules/school/Contingent",
+          "apps/school",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionChangedTest.php": {
+          "passed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 21,
+          "assertions": 73
+        }
+      },
+      "deferred": [],
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022808586655/tuple-1.json",
+      "receipt_sha256": "93d899dd2f31f98c445b1fb45f07b7b9c7d11c0670263601c27c8a9af9f3112d",
+      "run_id": "s022808586655_1",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 15,
+      "assertions": 243,
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "raw_junit_sha256": "6024f23ddbf4e9ae6d4807110c11bb6b35c025c18331ee280a11751e49dcf648",
+      "inputs": {
+        "sha256": "924f083348a0b1c0b8a6e493347158c23656dce9aa2e19284a5170806bd57b48",
+        "files": 470,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 2,
+          "assertions": 10
+        },
+        "modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php": {
+          "passed": 13,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 13,
+          "assertions": 233
+        }
+      },
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022808586655/tuple-2.json",
+      "receipt_sha256": "4dc500509402a0e0f1f3aab350683424cfca28f196c5494a67b1136529d4e557",
+      "run_id": "s022808586655_2",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 3,
+      "assertions": 78,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "raw_junit_sha256": "06a4a13b2c49d332eebd99f64acc63d7dfb298985d72a650d9828f53b93efb6d",
+      "inputs": {
+        "sha256": "924f083348a0b1c0b8a6e493347158c23656dce9aa2e19284a5170806bd57b48",
+        "files": 470,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 3,
+          "assertions": 78
+        }
+      },
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": []
+    },
+    {
+      "receipt": "storage/hybrid/suite/s022808586655/tuple-3.json",
+      "receipt_sha256": "b1d89f5a83511532c7eb8a33b33a0a3932c1fdbb4d9ce3448da30d0c24421848",
+      "run_id": "s022808586655_3",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 1,
+      "assertions": 38,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "raw_junit_sha256": "5c583f72634aae9f1d6d4040d29bf97e05a74e344d42941b6e3e770082b3ef63",
+      "inputs": {
+        "sha256": "924f083348a0b1c0b8a6e493347158c23656dce9aa2e19284a5170806bd57b48",
+        "files": 470,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "classes": {
+        "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "tests": 1,
+          "assertions": 38
+        }
+      },
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": []
+    }
+  ],
+  "correction": {
+    "cause": "CREATE OR REPLACE retained stale function owners when custody tables were recreated; legacy-row fixture separately wrote with a K1-denied administrator LOGIN.",
+    "fix": "Bind functions to the custody-table creator; insert the legacy fixture through government_runtime. No added grants or changed K1 allowlist.",
+    "new_checks": {
+      "tests": 19,
+      "assertions": 359,
+      "status": "passed",
+      "command": "tools/bin/suite --batch modules/government/Government/docs/evidence/authority-cut-v2/retry-1-tuples.json"
+    },
+    "unchanged_green_not_rerun": [
+      "JurisdictionAuthorityCutTest: 14 tests / 34 assertions",
+      "JurisdictionChangedTest: 21 tests / 73 assertions",
+      "ReferenceWireTest: 2 tests; verified operator receipt"
+    ],
+    "V1": "withheld; not run",
+    "V2": "passed for bounded local primitive; verified unchanged GREEN evidence reused, current affected PG16 scenarios executed"
+  }
+}

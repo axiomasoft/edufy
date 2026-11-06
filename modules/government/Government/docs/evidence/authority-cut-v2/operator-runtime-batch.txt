@@ -1,0 +1,908 @@
+preflight: government vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+preflight: school vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+test: government: synced edufy/government
+install_app government: vendor synced (fresh PHP verification)
+install_app school: vendor synced (fresh PHP verification)
+install_app files: vendor synced (fresh PHP verification)
+install_app identity: vendor synced (fresh PHP verification)
+install_app moderation: vendor synced (fresh PHP verification)
+install_app platform: vendor synced (fresh PHP verification)
+ Container edufy-suite-s022433568895-pgsql-1 Creating 
+ Container edufy-suite-s022433568895-pgsql-1 Created 
+ Container edufy-suite-s022433568895-pgsql-1 Starting 
+ Container edufy-suite-s022433568895-pgsql-1 Started 
+ Container edufy-suite-s022433568895-pgsql-1 Waiting 
+ Container edufy-suite-s022433568895-pgsql-1 Healthy 
+ Container edufy-suite-s022433568895-tools-run-fa44f5027a31 Creating 
+ Container edufy-suite-s022433568895-tools-run-fa44f5027a31 Created 
+
+   PASS  Government\Tests\Unit\Ministry\JurisdictionAuthorityCutTest
+  ✓ uint64 cursors remain exact strings and equality requires the epoch
+  ✓ invalid or lossy cut encodings are refused with data set #0
+  ✓ invalid or lossy cut encodings are refused with data set #1
+  ✓ invalid or lossy cut encodings are refused with data set #2
+  ✓ invalid or lossy cut encodings are refused with data set #3
+  ✓ invalid or lossy cut encodings are refused with data set #4
+  ✓ invalid or lossy cut encodings are refused with data set #5
+  ✓ invalid or lossy cut encodings are refused with data set #6
+  ✓ invalid or lossy cut encodings are refused with data set #7
+  ✓ invalid or lossy cut encodings are refused with data set #8
+  ✓ invalid or lossy cut encodings are refused with data set #9
+  ✓ invalid or lossy cut encodings are refused with data set "missing epoch"
+  ✓ invalid or lossy cut encodings are refused with data set "non u u i d epoch"
+  ✓ invalid or lossy cut encodings are refused with data set "noncanonical epoch"
+
+  Tests:    14 passed (34 assertions)
+  Duration: 0.04s
+
+test module Government --suite unit: passed (tests 14, passed 14, failed 0, errors 0, skipped 0, deferred 0) exit=0
+ Container edufy-suite-s022433568895-test-run-f8f48f100e5b Creating 
+ Container edufy-suite-s022433568895-test-run-f8f48f100e5b Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/s022433568895_2/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.14ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.16ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.08ms DONE
+  2026_09_13_020090_create_users_table ........................... 2.09ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 1.66ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 1.79ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 1.98ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 7.58ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.29ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.02ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  2.15ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.47ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.13ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.31ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 1.08ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.35ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.27ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.18ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 0.47ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 3.56ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 2.06ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 3.21ms DONE
+  2026_09_14_051010_create_settings_territories .................. 3.96ms DONE
+  2026_09_19_130110_create_org_ministries_table .................. 2.08ms DONE
+  2026_09_19_130120_add_ministry_fk_to_org_regions_table ......... 1.00ms DONE
+  2026_09_19_130130_create_org_school_ministry_history_table ..... 4.16ms DONE
+  2026_09_19_130140_create_idt_ministry_staff_table .............. 2.24ms DONE
+  2026_09_19_130150_create_gov_ministry_school_stats_daily_table . 2.73ms DONE
+  2026_09_19_130160_create_gov_school_contingent_snapshots_table . 2.79ms DONE
+  2026_09_19_130190_add_students_active_by_class_to_gov_stats .... 1.18ms DONE
+  2026_09_19_130200_seed_gov_settings ............................ 0.11ms DONE
+  2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots  1.11ms DONE
+  2026_09_21_100020_seed_gov_reporting_settings .................. 0.05ms DONE
+  2026_09_21_100030_seed_gov_retention_settings .................. 0.05ms DONE
+  2026_09_26_170000_create_ministry_staff_verifications .......... 4.03ms DONE
+  2026_09_27_150010_add_contingent_report_counters ............... 0.47ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 7.33ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 3.19ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.21ms DONE
+  2026_10_11_120000_k1_canonical_reference_government ............ 0.32ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.51ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.13ms DONE
+  2026_10_14_230000_add_provenance_to_gov_contingent_snapshots ... 0.28ms DONE
+  2026_10_14_231000_create_gov_projection_generations ............ 1.61ms DONE
+  2026_10_14_232000_create_gov_contingent_exports ................ 0.73ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.33ms DONE
+  2026_10_16_180000_preserve_daily_source_provenance ............. 0.18ms DONE
+  2026_10_16_200000_version_vetting_basis ........................ 0.44ms DONE
+  2026_10_16_210000_lease_daily_projection_generations ........... 0.23ms DONE
+  2026_10_16_220000_snapshot_daily_generation_schools ............ 0.16ms DONE
+  2026_10_16_230000_admit_daily_rebuild_requests ................. 0.36ms DONE
+  2026_10_17_000000_durable_contingent_exports ................... 1.16ms DONE
+  2026_10_17_000000_publish_daily_projection_snapshots ........... 1.23ms DONE
+  2026_10_17_000200_bind_export_upload_receipts .................. 0.27ms DONE
+  2026_10_17_010000_preserve_annual_generation_custody ........... 0.48ms DONE
+  2026_10_17_020000_create_vetting_approval_intents .............. 2.08ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.37ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.22ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.20ms DONE
+  2026_10_28_000000_create_gov_school_fact_inputs ................ 1.46ms DONE
+  2026_11_07_000000_create_jurisdiction_authority_cut ............ 1.53ms DONE
+
+db: migrate government exit=0
+Identity fixtures: 2 canonical accounts under identity_runtime
+
+   FAIL  Government\Tests\Feature\Invariants\Inv83JurisdictionHistoryTest
+  ⨯ transfer closes and opens history with a revisioned event in one co… 0.40s  
+  ✓ a failed publish rolls back history                                  0.12s  
+
+   FAIL  Government\Tests\Feature\Invariants\JurisdictionAuthorityOwnerTest
+  ⨯ global cursor and local markers are atomic while v1 revisions stay…  0.20s  
+  ⨯ public service transfer is transactional even without the action     0.16s  
+  ⨯ orm bulk pdo upsert cte copy and delete paths all capture changes    0.12s  
+  ⨯ outer rollback publish failure and canonical guard failure undo all… 0.15s  
+  ⨯ runtime crud regrants cannot forge reset remove or bypass the fence  0.21s  
+  ⨯ writers cannot overtake an uncommitted transaction with data set "c… 0.17s  
+  ⨯ writers cannot overtake an uncommitted transaction with data set "r… 0.17s  
+  ⨯ definer functions cannot capture a different relation even with an…  0.19s  
+  ⨯ concurrent first assignments lock before the empty service read      0.25s  
+  ⨯ cut fence blocks writers and rejects stale and foreign epoch cuts    0.39s  
+  ⨯ reentrant mutation and savepoint rollback cannot escape a cut fence  0.15s  
+  ⨯ install preserves legacy rows without inventing history and used cu… 0.14s  
+
+   PASS  Government\Tests\Feature\Wire\ReferenceWireTest
+  ✓ resolves only an active territory pair                               0.20s  
+  ✓ reads the current authority and revision for that school only        0.26s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\Inv83Jurisdic…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-cdc0-71e0-a071-a787cbd1547e, 01a1b2f6-cddd-734b-81c5-cc7ad4b0c0db, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-cde1-70ba-b346-c8e9e1433354, 2026-11-06 22:24:41, 2026-11-06 22:24:41))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php:83
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php:88
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-cf2f-71a1-858e-899574b916a6, 01a1b2f6-cf36-7084-b6d3-17b39ddd127f, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-cf3a-7313-854a-e82aea00769e, 2026-11-06 22:24:41, 2026-11-06 22:24:41))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-cfcd-7081-a550-fb01957d374a, 01a1b2f6-cfd1-7270-a5d5-64a9874ce862, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-cfd6-7326-b765-9123d70f7aed, 2026-11-06 22:24:41, 2026-11-06 22:24:41))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("id", "school_id", "ministry_id", "valid_from", "created_by", "updated_at", "created_at") values (01a1b2f6-d04e-72c2-b45c-a12bd993aa50, 01a1b2f6-d04b-7091-8ba3-47545a825559, 01a1b2f6-d04e-72c2-b45c-a12bd85d4139, 2026-01-01, 01920000-0000-7000-8000-0000000000c1, 2026-11-06 22:24:42, 2026-11-06 22:24:42))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+13 vendor frames [22m
+  14  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:126
+      [2m+1 vendor frames [22m
+  16  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionAuthorityOwnerTes…   
+  Failed asserting that two strings are identical.
+  -'rollback fixture'
+  +'SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+  +CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+  +PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d0de-727c-9ea5-6fefcd9bab04, 01a1b2f6-d0e1-71dd-9184-397cf0e59a79, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d0e5-7318-ab8e-f2530fff9005, 2026-11-06 22:24:42, 2026-11-06 22:24:42))'
+  
+
+  at /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:161
+    157▕                 }
+    158▕                 throw new RuntimeException('rollback fixture');
+    159▕             });
+    160▕         } catch (RuntimeException $e) {
+  ➜ 161▕             self::assertSame('rollback fixture', $e->getMessage());
+    162▕         }
+    163▕         try {
+    164▕             $this->tenant(fn () => (new ChangeSchoolJurisdiction(events: static fn () => throw new RuntimeException('publish fixture')))
+    165▕                 ->execute($this->school, $this->ministry, $this->actor, '2026-01-01'));
+
+  1   /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:161
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d1b0-7039-9b31-a2b6890532a9, 01a1b2f6-d1b6-7031-8be5-f6001f39b297, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d1bd-72a7-993c-7a6c6fc91624, 2026-11-06 22:24:42, 2026-11-06 22:24:42))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d266-73fc-9e29-e4084b980e88, 01a1b2f6-d269-7228-98f7-e3c68818496d, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d26c-71f7-9ca4-d51d1cb41f58, 2026-11-06 22:24:42, 2026-11-06 22:24:42))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d30d-71e2-bee5-dd99c4a5e05b, 01a1b2f6-d310-734c-9060-98fc170b7839, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d313-710f-a466-4061a42d14be, 2026-11-06 22:24:42, 2026-11-06 22:24:42))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d3bf-7250-bcd2-1511dd1a4525, 01a1b2f6-d3c4-7143-9076-e19a973335cf, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d3cb-7249-9571-c066b175edce, 2026-11-06 22:24:42, 2026-11-06 22:24:42))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionAuthorityOwnerTes…   
+  Illuminate\Database\QueryException: jurisdiction authority worker failed (42501)
+Failed asserting that false is true.
+
+  at /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:443
+    439▕     {
+    440▕         $deadline = microtime(true) + 20;
+    441▕         while (! $condition()) {
+    442▕             $worker->checkTimeout();
+  ➜ 443▕             self::assertTrue($worker->isRunning(), $worker->getErrorOutput());
+    444▕             self::assertLessThan($deadline, microtime(true), 'Authority worker barrier timed out');
+    445▕             usleep(10000);
+    446▕         }
+    447▕     }
+
+  1   /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:443
+  2   /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:274
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d631-712e-820e-09996a592c75, 01a1b2f6-d63f-73d5-aa82-8265b0ebb076, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d64a-7164-baea-c030345a9bb6, 2026-11-06 22:24:43, 2026-11-06 22:24:43))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionA…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_2_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-d6dc-72d9-a7ac-902a6d4656db, 01a1b2f6-d6df-7157-af9c-6c6344dc8419, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-d6e2-70d5-8f85-3ca238e1c1cb, 2026-11-06 22:24:43, 2026-11-06 22:24:43))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:399
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:404
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Invariants\JurisdictionAut…  PDOException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  canonical reference denied
+CONTEXT:  PL/pgSQL function identity.assert_canonical_reference_v1(uuid) line 7 at RAISE
+SQL statement "SELECT identity.assert_canonical_reference_v1(ref)"
+PL/pgSQL function k1_guard_canonical_reference() line 26 at PERFORM
+
+  at /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:345
+    341▕         $migration = require dirname(__DIR__, 3).'/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php';
+    342▕         DB::transaction(fn () => $migration->down());
+    343▕         // A pre-install row has no captured versions and must remain distinguishable from future capture.
+    344▕         $row = $this->row();
+  ➜ 345▕         DB::connection()->getPdo()->prepare('INSERT INTO government.org_school_ministry_history (id,school_id,ministry_id,valid_from,created_by) VALUES (?,?,?,?,?)')->execute(array_values($row));
+    346▕         DB::transaction(fn () => $migration->up());
+    347▕         OwnerRuntimeFixture::connect();
+    348▕         $fresh = $this->authority()->capture();
+    349▕         self::assertNotSame($old->epoch, $fresh->epoch);
+
+  1   /app/modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php:345
+
+
+  Tests:    13 failed, 3 passed (98 assertions)
+  Duration: 3.34s
+
+test module Government --suite integration: failed (tests 16, passed 3, failed 2, errors 11, skipped 0, deferred 9) exit=1
+
+ Container edufy-suite-s022433568895-test-run-3cd55fedb07a Creating 
+ Container edufy-suite-s022433568895-test-run-3cd55fedb07a Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/s022433568895_3/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.05ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.16ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 1.90ms DONE
+  2026_09_13_020090_create_users_table ........................... 2.21ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 1.56ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 1.77ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 1.87ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 6.74ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.27ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.04ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  2.12ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.49ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.13ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.33ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 1.07ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.35ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.22ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.17ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 0.45ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 3.52ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.31ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 1.95ms DONE
+  2026_09_14_051010_create_settings_territories .................. 1.88ms DONE
+  2026_09_19_130110_create_org_ministries_table .................. 1.04ms DONE
+  2026_09_19_130120_add_ministry_fk_to_org_regions_table ......... 1.60ms DONE
+  2026_09_19_130130_create_org_school_ministry_history_table ..... 3.91ms DONE
+  2026_09_19_130140_create_idt_ministry_staff_table .............. 2.24ms DONE
+  2026_09_19_130150_create_gov_ministry_school_stats_daily_table . 1.47ms DONE
+  2026_09_19_130160_create_gov_school_contingent_snapshots_table . 1.49ms DONE
+  2026_09_19_130190_add_students_active_by_class_to_gov_stats .... 0.47ms DONE
+  2026_09_19_130200_seed_gov_settings ............................ 0.05ms DONE
+  2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots  1.01ms DONE
+  2026_09_21_100020_seed_gov_reporting_settings .................. 0.05ms DONE
+  2026_09_21_100030_seed_gov_retention_settings .................. 0.04ms DONE
+  2026_09_26_170000_create_ministry_staff_verifications .......... 3.84ms DONE
+  2026_09_27_150010_add_contingent_report_counters ............... 0.46ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 7.20ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.29ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.05ms DONE
+  2026_10_11_120000_k1_canonical_reference_government ............ 0.26ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.45ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.12ms DONE
+  2026_10_14_230000_add_provenance_to_gov_contingent_snapshots ... 0.25ms DONE
+  2026_10_14_231000_create_gov_projection_generations ............ 1.49ms DONE
+  2026_10_14_232000_create_gov_contingent_exports ................ 0.70ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.33ms DONE
+  2026_10_16_180000_preserve_daily_source_provenance ............. 0.18ms DONE
+  2026_10_16_200000_version_vetting_basis ........................ 0.48ms DONE
+  2026_10_16_210000_lease_daily_projection_generations ........... 0.24ms DONE
+  2026_10_16_220000_snapshot_daily_generation_schools ............ 0.16ms DONE
+  2026_10_16_230000_admit_daily_rebuild_requests ................. 0.30ms DONE
+  2026_10_17_000000_durable_contingent_exports ................... 1.15ms DONE
+  2026_10_17_000000_publish_daily_projection_snapshots ........... 1.26ms DONE
+  2026_10_17_000200_bind_export_upload_receipts .................. 0.27ms DONE
+  2026_10_17_010000_preserve_annual_generation_custody ........... 0.51ms DONE
+  2026_10_17_020000_create_vetting_approval_intents .............. 2.06ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.36ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.23ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.20ms DONE
+  2026_10_28_000000_create_gov_school_fact_inputs ................ 1.47ms DONE
+  2026_11_07_000000_create_jurisdiction_authority_cut ............ 1.51ms DONE
+
+db: migrate government exit=0
+Identity fixtures: 2 canonical accounts under identity_runtime
+
+   FAIL  Government\Tests\Feature\Reporting\AnnualDurableWorkerTest
+  ⨯ first official row is immutable on resume and new intent and incomp… 0.19s  
+  ⨯ captured school cannot be silently skipped when dated jurisdiction…  0.10s  
+  ⨯ membership read exemption cannot grant other tables frames or write… 0.10s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Reporting\AnnualDurableW…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_3_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-dfdb-7007-990a-2c41fb6a84c1, 01a1b2f6-dfeb-726c-9324-e31cabfbe928, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-dfee-734b-9608-5ff459963963, 2026-11-06 22:24:46, 2026-11-06 22:24:46))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php:470
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php:581
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Reporting\AnnualDurableW…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_3_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-e054-7361-9c4d-a16674f4af47, 01a1b2f6-e056-7200-8c30-817c9b5ff32a, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-e059-7369-8bb9-3a680b55cf2b, 2026-11-06 22:24:46, 2026-11-06 22:24:46))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php:470
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php:581
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Reporting\AnnualDurableW…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_3_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-e0bc-7184-99bf-89a0ce0c3de5, 01a1b2f6-e0bf-71ba-9e50-7aa907bdc5e6, 2026-01-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-e0c1-70f3-8128-de527c2c6316, 2026-11-06 22:24:46, 2026-11-06 22:24:46))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php:470
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php:581
+
+
+  Tests:    3 failed (6 assertions)
+  Duration: 0.44s
+
+test module Government --suite integration: failed (tests 3, passed 0, failed 0, errors 3, skipped 0, deferred 9) exit=1
+
+ Container edufy-suite-s022433568895-test-run-30e3f25576b4 Creating 
+ Container edufy-suite-s022433568895-test-run-30e3f25576b4 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/s022433568895_4/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.90ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.37ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 1.92ms DONE
+  2026_09_13_020090_create_users_table ........................... 2.07ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 2.94ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 3.19ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 2.32ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 6.73ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.30ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.02ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  2.15ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.59ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.16ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.34ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 1.11ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.37ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.23ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.17ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 0.47ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.98ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.16ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 1.92ms DONE
+  2026_09_14_051010_create_settings_territories .................. 2.05ms DONE
+  2026_09_19_130110_create_org_ministries_table .................. 1.03ms DONE
+  2026_09_19_130120_add_ministry_fk_to_org_regions_table ......... 0.48ms DONE
+  2026_09_19_130130_create_org_school_ministry_history_table ..... 2.22ms DONE
+  2026_09_19_130140_create_idt_ministry_staff_table .............. 1.17ms DONE
+  2026_09_19_130150_create_gov_ministry_school_stats_daily_table . 1.41ms DONE
+  2026_09_19_130160_create_gov_school_contingent_snapshots_table . 1.46ms DONE
+  2026_09_19_130190_add_students_active_by_class_to_gov_stats .... 0.47ms DONE
+  2026_09_19_130200_seed_gov_settings ............................ 0.04ms DONE
+  2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots  1.02ms DONE
+  2026_09_21_100020_seed_gov_reporting_settings .................. 0.05ms DONE
+  2026_09_21_100030_seed_gov_retention_settings .................. 0.04ms DONE
+  2026_09_26_170000_create_ministry_staff_verifications .......... 3.82ms DONE
+  2026_09_27_150010_add_contingent_report_counters ............... 0.54ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 6.95ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.28ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.06ms DONE
+  2026_10_11_120000_k1_canonical_reference_government ............ 0.26ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.47ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.13ms DONE
+  2026_10_14_230000_add_provenance_to_gov_contingent_snapshots ... 0.28ms DONE
+  2026_10_14_231000_create_gov_projection_generations ............ 1.52ms DONE
+  2026_10_14_232000_create_gov_contingent_exports ................ 0.73ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.33ms DONE
+  2026_10_16_180000_preserve_daily_source_provenance ............. 0.18ms DONE
+  2026_10_16_200000_version_vetting_basis ........................ 0.44ms DONE
+  2026_10_16_210000_lease_daily_projection_generations ........... 0.23ms DONE
+  2026_10_16_220000_snapshot_daily_generation_schools ............ 0.15ms DONE
+  2026_10_16_230000_admit_daily_rebuild_requests ................. 0.30ms DONE
+  2026_10_17_000000_durable_contingent_exports ................... 1.14ms DONE
+  2026_10_17_000000_publish_daily_projection_snapshots ........... 1.17ms DONE
+  2026_10_17_000200_bind_export_upload_receipts .................. 0.25ms DONE
+  2026_10_17_010000_preserve_annual_generation_custody ........... 0.50ms DONE
+  2026_10_17_020000_create_vetting_approval_intents .............. 2.07ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.34ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.22ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.18ms DONE
+  2026_10_28_000000_create_gov_school_fact_inputs ................ 1.50ms DONE
+  2026_11_07_000000_create_jurisdiction_authority_cut ............ 1.50ms DONE
+
+db: migrate government exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.35ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.33ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.03ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 0.91ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 0.76ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 2.03ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.41ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 1.15ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 1.68ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 1.84ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 3.05ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 2.43ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 1.17ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 1.78ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 1.52ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 2.10ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 1.27ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 2.49ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 1.34ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.30ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.39ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.23ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 2.41ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 1.69ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 2.36ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 1.07ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 1.52ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table ........... 4.81ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table .............. 3.25ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table .............. 3.63ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 1.18ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 0.78ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 2.36ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 1.94ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 3.87ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 1.50ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 1.77ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 1.53ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 0.73ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.39ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 0.64ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  2.79ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 4.42ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 0.64ms DONE
+  2026_09_14_051020_add_school_territory ......................... 0.66ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 1.86ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 1.90ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 2.22ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  1.07ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 1.72ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 2.58ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 1.25ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 2.78ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.48ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 3.84ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 2.42ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.28ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.77ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.89ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 3.12ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 2.68ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 1.77ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.06ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.33ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 2.02ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.52ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.45ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.02ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.29ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 0.90ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.68ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.44ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.14ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 2.18ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 1.35ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.35ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 3.38ms DONE
+  2026_09_27_100010_add_class_enrollment_orders .................. 1.01ms DONE
+  2026_09_27_150000_add_staff_reporting_attributes ............... 0.87ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 7.35ms DONE
+  2026_10_09_000100_bind_statement_purge_to_maintenance_role ..... 0.16ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.38ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.13ms DONE
+  2026_10_11_120000_k1_canonical_reference_analytics ............. 0.21ms DONE
+  2026_10_11_120000_k1_canonical_reference_clubs ................. 0.27ms DONE
+  2026_10_11_120000_k1_canonical_reference_contingent ............ 0.42ms DONE
+  2026_10_11_120000_k1_canonical_reference_journal ............... 0.50ms DONE
+  2026_10_11_120000_k1_canonical_reference_schoolorg ............. 0.24ms DONE
+  2026_10_11_120000_k1_canonical_reference_timetable ............. 0.18ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.61ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.17ms DONE
+  2026_10_14_200000_add_ministry_revision_to_org_schools ......... 0.26ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.34ms DONE
+  2026_10_17_020000_create_org_wire_commands ..................... 1.00ms DONE
+  2026_10_21_100000_add_revision_to_org_club_staff_verifications . 0.37ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.36ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.24ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.19ms DONE
+  2026_10_27_210000_create_idt_staff_sanctions_table ............. 1.18ms DONE
+  2026_10_27_220000_add_staff_sanction_restore_token ............. 0.30ms DONE
+  2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates  0.17ms DONE
+  2026_10_28_000000_add_ai_check_intent_to_jrn_submissions ....... 0.17ms DONE
+  2026_10_28_010000_create_jrn_school_fact_publications .......... 1.12ms DONE
+  2026_10_28_010000_create_staff_sanction_projection_bootstrap ... 2.22ms DONE
+  2026_10_28_020000_create_jrn_reporting_source_observations ..... 1.18ms DONE
+  2026_10_28_020001_create_idt_reporting_source_observations ..... 1.27ms DONE
+  2026_10_28_030000_create_org_school_census_generation .......... 0.61ms DONE
+  2026_10_28_040000_add_sanction_reconciliation_progress ......... 0.66ms DONE
+
+db: migrate school exit=0
+Identity fixtures: 2 canonical accounts under identity_runtime
+
+   FAIL  Government\Tests\Feature\Boundary\GovernmentSchoolDeliveryTest
+  ⨯ real school and government deliver dedupe retry and preserve incomp… 0.34s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Government\Tests\Feature\Boundary\GovernmentSchoo…  QueryException   
+  SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied for table gov_jurisdiction_authority_epoch
+CONTEXT:  SQL statement "SELECT last_transaction                                   FROM government.gov_jurisdiction_authority_epoch WHERE singleton FOR UPDATE"
+PL/pgSQL function government.gov_jurisdiction_authority_begin() line 10 at SQL statement (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s022433568895_4_test, SQL: insert into "org_school_ministry_history" ("school_id", "ministry_id", "valid_from", "valid_to", "reason", "created_by", "id", "updated_at", "created_at") values (01a1b2f6-e902-718c-81cb-52efafe0a8d0, 01a1b2f6-e99f-70b0-ba00-a030fe9f757b, 2026-09-01, ?, ?, 01920000-0000-7000-8000-0000000000c1, 01a1b2f6-e9a4-736c-9a6b-016ebfa90b58, 2026-11-06 22:24:48, 2026-11-06 22:24:48))
+
+  at /app/apps/government/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+23 vendor frames [22m
+  24  /app/modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php:92
+      [2m+1 vendor frames [22m
+  26  /app/modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php:295
+
+
+  Tests:    1 failed (17 assertions)
+  Duration: 0.39s
+
+test module Government --suite integration: failed (tests 1, passed 0, failed 0, errors 1, skipped 0, deferred 9) exit=1
+
+ Container edufy-suite-s022433568895-test-run-f82ad9aa87de Creating 
+ Container edufy-suite-s022433568895-test-run-f82ad9aa87de Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s022433568895_5/harness/owner-fixture-tests.xml.
+
+
+   PASS  SchoolOrg\Tests\Feature\Government\JurisdictionChangedTest
+  ✓ duplicate delivery claims one durable receipt and executes one upda… 0.21s  
+  ✓ stale and equal revisions do not replace the current jurisdiction    0.02s  
+  ✓ failed projection rolls back its update and inbox claim for retry    0.01s  
+  ✓ outer rollback releases custody and projection together              0.02s  
+  ✓ malformed facts are refused before inbox custody with data set "wro… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "inv… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "nul… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "inv… 0.02s  
+  ✓ malformed facts are refused before inbox custody with data set "nul… 0.02s  
+  ✓ malformed facts are refused before inbox custody with data set "zer… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "neg… 0.02s  
+  ✓ malformed facts are refused before inbox custody with data set "str… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "flo… 0.02s  
+  ✓ malformed facts are refused before inbox custody with data set "inv… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "non… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "nul… 0.01s  
+  ✓ malformed facts are refused before inbox custody with data set "ext… 0.01s  
+  ✓ missing fields invalid event ids and envelope scope are refused      0.01s  
+  ✓ missing platform and other school contexts cannot apply or claim an… 0.02s  
+  ✓ unknown events and versions are ignored without claiming custody     0.01s  
+  ✓ jurisdiction projection does not grant school permissions            0.03s  
+
+  Tests:    21 passed (73 assertions)
+  Duration: 0.55s
+
+test module SchoolOrg --suite application: passed (tests 21, passed 21, failed 0, errors 0, skipped 0, deferred 0) exit=0
+suite batch: failed; storage/hybrid/suite/s022433568895/batch.json

@@ -18796,6 +18796,112 @@
         },
         "files": [
             {
+                "file": "modules/government/Government/tests/Unit/Ministry/JurisdictionAuthorityCutTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "not_run_setup_failed",
+                        "batch_run_id": "s020938498657",
+                        "batch_exit": 137,
+                        "tests": 0,
+                        "assertions": 0,
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/setup-receipts.json",
+                        "note": "Batch preparation failed before tuple execution; no test pass/fail inferred."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "not_run_setup_failed",
+                        "batch_run_id": "s021321516184",
+                        "batch_exit": 137,
+                        "tests": 0,
+                        "assertions": 0,
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/setup-receipts.json",
+                        "note": "Batch preparation failed before tuple execution; no test pass/fail inferred."
+                    },
+                    {
+                        "unit": {
+                            "passed": 14,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_1",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionAuthorityCutTest",
+                        "tests": 14,
+                        "assertions": 34,
+                        "raw_junit_sha256": "c9932ec929fc33bc3139168779b76fcbc9112c99519085474562d442ef59dfa6",
+                        "tuple_exit": 0,
+                        "note": "Verified coordinator batch; retained RED where present."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 bounded prerequisite: exact canonical uint64/epoch cut encoding; registered before discovery. No principal or historical completeness qualification."
+            },
+            {
+                "file": "modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "suite": "integration",
+                        "status": "not_run_setup_failed",
+                        "batch_run_id": "s020938498657",
+                        "batch_exit": 137,
+                        "tests": 0,
+                        "assertions": 0,
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/setup-receipts.json",
+                        "note": "Batch preparation failed before tuple execution; no test pass/fail inferred."
+                    },
+                    {
+                        "suite": "integration",
+                        "status": "not_run_setup_failed",
+                        "batch_run_id": "s021321516184",
+                        "batch_exit": 137,
+                        "tests": 0,
+                        "assertions": 0,
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/setup-receipts.json",
+                        "note": "Batch preparation failed before tuple execution; no test pass/fail inferred."
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 2,
+                            "errors": 10,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_2",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest|ReferenceWireTest",
+                        "tests": 12,
+                        "assertions": 84,
+                        "raw_junit_sha256": "83af1c08c617781194b31fa745b1c9502fa8272b372eff863579a31dcb776154",
+                        "tuple_exit": 1,
+                        "note": "Verified coordinator batch; retained RED where present."
+                    },
+                    {
+                        "integration": {
+                            "passed": 13,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022808586655_1",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest",
+                        "tests": 13,
+                        "assertions": 233,
+                        "raw_junit_sha256": "6024f23ddbf4e9ae6d4807110c11bb6b35c025c18331ee280a11751e49dcf648",
+                        "tuple_exit": 0,
+                        "note": "Executor correction: owner alignment, valid runtime fixture, actual guarded PG16 LOGIN/processes."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 bounded prerequisite/Q1 local: Government global counter, trigger-owned audit/change markers, all DML paths, rollback, concurrent runtime writers, first assignment and stale-cut commit fences. Registered before discovery; synthetic jurisdiction fixtures only."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Unit/BillingWiringTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -18956,6 +19062,22 @@
                         },
                         "run_id": "s2009123123951",
                         "filter": "JurisdictionChangedTest"
+                    },
+                    {
+                        "application": {
+                            "passed": 21,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_5",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionChangedTest",
+                        "tests": 21,
+                        "assertions": 73,
+                        "raw_junit_sha256": "349bd1c086c0c202a3288b3668b1578b10a6cb33aaca419da1e5344f9389f807",
+                        "tuple_exit": 0,
+                        "note": "Verified coordinator batch; retained RED where present."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -23640,6 +23762,38 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_2",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest|ReferenceWireTest",
+                        "tests": 2,
+                        "assertions": 4,
+                        "raw_junit_sha256": "83af1c08c617781194b31fa745b1c9502fa8272b372eff863579a31dcb776154",
+                        "tuple_exit": 1,
+                        "note": "Verified coordinator batch; retained RED where present."
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022808586655_1",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest",
+                        "tests": 2,
+                        "assertions": 10,
+                        "raw_junit_sha256": "6024f23ddbf4e9ae6d4807110c11bb6b35c025c18331ee280a11751e49dcf648",
+                        "tuple_exit": 0,
+                        "note": "Executor correction: owner alignment, valid runtime fixture, actual guarded PG16 LOGIN/processes."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -29533,6 +29687,22 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_2",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest|ReferenceWireTest",
+                        "tests": 2,
+                        "assertions": 10,
+                        "raw_junit_sha256": "83af1c08c617781194b31fa745b1c9502fa8272b372eff863579a31dcb776154",
+                        "tuple_exit": 1,
+                        "note": "Verified coordinator batch; retained RED where present."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -29678,6 +29848,38 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 3,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_3",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes",
+                        "tests": 3,
+                        "assertions": 6,
+                        "raw_junit_sha256": "d8685e90dc8ccaa8b3399fe870d3b7c4ca4ac74a96de6eabdbf65afd6179902b",
+                        "tuple_exit": 1,
+                        "note": "Verified coordinator batch; retained RED where present."
+                    },
+                    {
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022808586655_2",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes",
+                        "tests": 3,
+                        "assertions": 78,
+                        "raw_junit_sha256": "06a4a13b2c49d332eebd99f64acc63d7dfb298985d72a650d9828f53b93efb6d",
+                        "tuple_exit": 0,
+                        "note": "Executor correction: owner alignment, valid runtime fixture, actual guarded PG16 LOGIN/processes."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -34301,6 +34503,38 @@
                         },
                         "run_id": "s1955592943900",
                         "filter": "GovernmentSchoolDeliveryTest"
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s022433568895_4",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill",
+                        "tests": 1,
+                        "assertions": 17,
+                        "raw_junit_sha256": "018fbbd1230066124d66775295e6b29d65bf548867ffdf6931b835a4b7459608",
+                        "tuple_exit": 1,
+                        "note": "Verified coordinator batch; retained RED where present."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s022808586655_3",
+                        "receipt": "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json",
+                        "filter": "GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill",
+                        "tests": 1,
+                        "assertions": 38,
+                        "raw_junit_sha256": "5c583f72634aae9f1d6d4040d29bf97e05a74e344d42941b6e3e770082b3ef63",
+                        "tuple_exit": 0,
+                        "note": "Executor correction: owner alignment, valid runtime fixture, actual guarded PG16 LOGIN/processes."
                     }
                 ],
                 "dependency_scan_exempt": false,

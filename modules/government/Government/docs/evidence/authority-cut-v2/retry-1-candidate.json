@@ -1,0 +1,62 @@
+{
+  "piece": "edufy-eco-v2-I20-authority-cut-v2@838bba222ac3",
+  "round": "operator-context/1 correction",
+  "source_sha256": {
+    "apps/government/bootstrap/catalog/data-ownership.json": "c67e67ef6135a69e9e707bcf6fbf35e5833ffacc4c053177dfbc6172f9b04031",
+    "architecture/ledger/test-migration.json": "3d3eb1a81acea225907803924f05d1422cc11200b95eab1e5f3b701cb68d69a9",
+    "architecture/manifests/data-ownership.json": "f2679e181b06c330b0c9f1ca90f27d318de8b9e5c911483f7e22ea19c94ddf71",
+    "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb",
+    "modules/government/Government/docs/jurisdiction-authority-cut.md": "c28ab98beda20e58c8de12a0b9ed427d9c39547e3116cc66823776080cbc0a71",
+    "modules/government/Government/src/Domain/Ministry/Services/JurisdictionAuthority.php": "600a00f6e597fb469699e3942876d6a1bd1c64ea6a114890e0021c6f17ee6bd1",
+    "modules/government/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php": "9f8b3d646ea86b475a58c5bc87c5fd85d9ba01170476dc9d569be0626d8faf35",
+    "modules/government/Government/src/Domain/Ministry/ValueObjects/JurisdictionAuthorityCut.php": "0832b80d71a3c6cb3defb324ae3a5154a988032a4d7a07008f78055663153d6a",
+    "modules/government/Government/tests/Feature/Invariants/Fixtures/jurisdiction-authority-worker.php": "6df7b6aa6137dabbe555e1d762cdf39c2b2cdbe578317428ccaa311d30d7ea3a",
+    "modules/government/Government/tests/Feature/Invariants/JurisdictionAuthorityOwnerTest.php": "7627933ff5f25c73b56b9693f964d2498ed416162c2711ea3de1cdd185922bae",
+    "modules/government/Government/tests/Unit/Ministry/JurisdictionAuthorityCutTest.php": "a958def1a593fb5a32b90c255a12c5c74f678db800c2754ea5264212877c5085",
+    "modules/government/Government/tests/owner-boundaries.json": "efe3cd239d616312263182c68bccfd78fe6736dedfd604cc194e914eb387665a"
+  },
+  "evidence_sha256": {
+    "modules/government/Government/docs/evidence/authority-cut-v2/batch.txt": "ef52a7e4bc99fc98b54db4c454484fc69ff76158483e03f18086a882944da19a",
+    "modules/government/Government/docs/evidence/authority-cut-v2/candidate.json": "20f817cd6f5d7b0b38edb803b299964fec0a5c265919557df5ff27fbc8e2cee1",
+    "modules/government/Government/docs/evidence/authority-cut-v2/host-prefetch-archives.txt": "769bf677c5b85871fa306e30f320bd79bb4212317bd4c53e21f4a56039e73411",
+    "modules/government/Government/docs/evidence/authority-cut-v2/host-prefetch.txt": "b53a5cbda805a907a7873de0ddb9c7fd84886775c049c454372e4cb883b26b1d",
+    "modules/government/Government/docs/evidence/authority-cut-v2/local-vendor-batch-2.log": "195b64fd6474f2a7d5593a6573191539107bde50c85736fc40c23f326b3795fb",
+    "modules/government/Government/docs/evidence/authority-cut-v2/local-vendor-batch-3.log": "8d9b74f0cfa173f8a71368425a23211daef0d5fac32a7faaf3109388f3b6327a",
+    "modules/government/Government/docs/evidence/authority-cut-v2/local-vendor-batch.log": "cace0e68b9f4b07834421a85cc3c45fec51a893da436e12514f84e87584e237e",
+    "modules/government/Government/docs/evidence/authority-cut-v2/operator-runtime-batch.txt": "c0dde5e6e52cee0c149c6429d345c5ee1ae5dd3a448e6c4cfbab9f1fbcec84dc",
+    "modules/government/Government/docs/evidence/authority-cut-v2/recovered-batch.txt": "e7db5da7da91e9d3e6d7ab571941e1cc3975ad387a07d64dba88092a1e2e15d0",
+    "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-receipts.json": "a9204d173b1ce58f15e32f832cee20798f5127e06b54b89b5d804305b60047f4",
+    "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-runtime-batch.txt": "d3de5c9e42956323a17c607658e9f6bd60a279d3a0884bce870f3113b285de35",
+    "modules/government/Government/docs/evidence/authority-cut-v2/retry-1-tuples.json": "278e5b930a1b1849d1050de3fbeb85e9d788dacc0bc1461643fe74c0f7796086",
+    "modules/government/Government/docs/evidence/authority-cut-v2/setup-receipts.json": "e8bd9f5665d0e543ecf8076627dc1def2e9812bfa930bab31fb1614c7f4ed6a5",
+    "modules/government/Government/docs/evidence/authority-cut-v2/static-validation.txt": "96f14bfb2741724c9f189abe0404225b4eeb111780a963d5e0317f7ab983130d",
+    "modules/government/Government/docs/evidence/authority-cut-v2/tuples.json": "82fb65aeebb5e053fc4dff665675ebe948f2ff40446e5ac14ab6b08b7fe12251"
+  },
+  "verification": {
+    "command": "tools/bin/suite --batch modules/government/Government/docs/evidence/authority-cut-v2/retry-1-tuples.json",
+    "exit": 0,
+    "new_guarded_pg16_tests": 19,
+    "new_assertions": 359,
+    "reused_unchanged_verified": {
+      "Government unit": "14 passed / 34 assertions",
+      "Government reference wire": "2 passed / 10 assertions",
+      "SchoolOrg application": "21 passed / 73 assertions"
+    },
+    "V2": "pass for bounded local primitive; unchanged GREEN receipts reused explicitly",
+    "V1": "withheld; not run",
+    "php_lint": "two changed PHP files passed",
+    "whitespace": "git diff --check passed",
+    "ledger": "decoder passed; old receipts and historical sections preserved",
+    "ownership": "source hashes/catalog consistency and old object prefixes verified",
+    "write_fence": "pass"
+  },
+  "correction": "Explicit function ownership follows the installed custody relations; canonical legacy fixture uses the real Government runtime LOGIN, without broadening grants.",
+  "limits": [
+    "No production principal or historical/source completeness claim",
+    "No retention/erasure policy",
+    "No annual publication activation or official row changes",
+    "Nine deferred Government legacy integration files outside selected scope",
+    "Prior cnd-20261106T214024Z-484386 escalation retained; no gate pass asserted",
+    "Mandatory independent AGY review remains conductor-owned"
+  ]
+}

@@ -30094,6 +30094,441 @@
       "status": "source_declared",
       "owning_slice": "PLAN2.P8.17",
       "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
+    },
+    {
+      "id": "table:gov_jurisdiction_authority_epoch",
+      "name": "gov_jurisdiction_authority_epoch",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 15,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence"
+    },
+    {
+      "id": "table:gov_jurisdiction_authority_changes",
+      "name": "gov_jurisdiction_authority_changes",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 23,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence"
+    },
+    {
+      "id": "function:gov_jurisdiction_authority_begin",
+      "name": "gov_jurisdiction_authority_begin",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 40,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence"
+    },
+    {
+      "id": "function:gov_jurisdiction_authority_capture",
+      "name": "gov_jurisdiction_authority_capture",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 61,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence"
+    },
+    {
+      "id": "function:gov_jurisdiction_authority_custody",
+      "name": "gov_jurisdiction_authority_custody",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 92,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence"
+    },
+    {
+      "id": "trigger:org_school_ministry_history.gov_jurisdiction_authority_begin",
+      "name": "org_school_ministry_history.gov_jurisdiction_authority_begin",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 126,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:org_school_ministry_history"
+    },
+    {
+      "id": "trigger:org_school_ministry_history.gov_jurisdiction_authority_capture",
+      "name": "org_school_ministry_history.gov_jurisdiction_authority_capture",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 129,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:org_school_ministry_history"
+    },
+    {
+      "id": "trigger:gov_jurisdiction_authority_epoch.gov_jurisdiction_epoch_custody",
+      "name": "gov_jurisdiction_authority_epoch.gov_jurisdiction_epoch_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 132,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_epoch"
+    },
+    {
+      "id": "trigger:gov_jurisdiction_authority_epoch.gov_jurisdiction_epoch_truncate",
+      "name": "gov_jurisdiction_authority_epoch.gov_jurisdiction_epoch_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 135,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_epoch"
+    },
+    {
+      "id": "trigger:gov_jurisdiction_authority_changes.gov_jurisdiction_changes_custody",
+      "name": "gov_jurisdiction_authority_changes.gov_jurisdiction_changes_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 138,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "trigger:gov_jurisdiction_authority_changes.gov_jurisdiction_changes_truncate",
+      "name": "gov_jurisdiction_authority_changes.gov_jurisdiction_changes_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 141,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_epoch_pkey",
+      "name": "gov_jurisdiction_authority_epoch_pkey",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 15,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_epoch"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_epoch_singleton_check",
+      "name": "gov_jurisdiction_authority_epoch_singleton_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 15,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_epoch"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_epoch_cursor_check",
+      "name": "gov_jurisdiction_authority_epoch_cursor_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 15,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_epoch"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_epoch_last_ordinal_check",
+      "name": "gov_jurisdiction_authority_epoch_last_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 15,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_epoch"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_changes_pkey",
+      "name": "gov_jurisdiction_authority_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 23,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_changes_cursor_check",
+      "name": "gov_jurisdiction_authority_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 23,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_changes_ordinal_check",
+      "name": "gov_jurisdiction_authority_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 23,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_changes_operation_check",
+      "name": "gov_jurisdiction_authority_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 23,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "constraint:gov_jurisdiction_authority_changes_check",
+      "name": "gov_jurisdiction_authority_changes_check",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+        "line": 23,
+        "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb"
+      },
+      "ownership_basis": "Government-owned jurisdiction authority cut migration; execution-input Q1 local audit/change-marker protocol",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; does not upgrade historical installation or gate evidence",
+      "parent_object": "table:gov_jurisdiction_authority_changes"
     }
   ],
   "migrations": [
@@ -36842,6 +37277,47 @@
         "table:ai_tasks"
       ],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+      "sha256": "a0b8111b6b86586b6e93f707768f9559e9a6ffaa0ee921c3167f10574c1e05bb",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:gov_jurisdiction_authority_epoch",
+        "table:gov_jurisdiction_authority_changes",
+        "function:gov_jurisdiction_authority_begin",
+        "function:gov_jurisdiction_authority_capture",
+        "function:gov_jurisdiction_authority_custody",
+        "trigger:org_school_ministry_history.gov_jurisdiction_authority_begin",
+        "trigger:org_school_ministry_history.gov_jurisdiction_authority_capture",
+        "trigger:gov_jurisdiction_authority_epoch.gov_jurisdiction_epoch_custody",
+        "trigger:gov_jurisdiction_authority_epoch.gov_jurisdiction_epoch_truncate",
+        "trigger:gov_jurisdiction_authority_changes.gov_jurisdiction_changes_custody",
+        "trigger:gov_jurisdiction_authority_changes.gov_jurisdiction_changes_truncate",
+        "constraint:gov_jurisdiction_authority_epoch_pkey",
+        "constraint:gov_jurisdiction_authority_epoch_singleton_check",
+        "constraint:gov_jurisdiction_authority_epoch_cursor_check",
+        "constraint:gov_jurisdiction_authority_epoch_last_ordinal_check",
+        "constraint:gov_jurisdiction_authority_changes_pkey",
+        "constraint:gov_jurisdiction_authority_changes_cursor_check",
+        "constraint:gov_jurisdiction_authority_changes_ordinal_check",
+        "constraint:gov_jurisdiction_authority_changes_operation_check",
+        "constraint:gov_jurisdiction_authority_changes_check"
+      ],
+      "alters": [
+        "table:org_school_ministry_history"
+      ],
+      "references": [
+        "table:org_school_ministry_history"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

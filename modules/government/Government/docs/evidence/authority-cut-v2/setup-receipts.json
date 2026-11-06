@@ -1,0 +1,146 @@
+{
+  "suite_attempts": [
+    {
+      "cmd": "tools/bin/suite --batch modules/government/Government/docs/evidence/authority-cut-v2/tuples.json",
+      "exit": 137,
+      "log": "batch.txt",
+      "receipt": {
+        "status": "failed",
+        "exit": 137,
+        "tuples": [
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "unit",
+            "filter": "JurisdictionAuthorityCutTest",
+            "run_id": "s020938498657_1",
+            "status": "pending"
+          },
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest|ReferenceWireTest",
+            "run_id": "s020938498657_2",
+            "status": "pending"
+          },
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes",
+            "run_id": "s020938498657_3",
+            "status": "pending"
+          },
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill",
+            "run_id": "s020938498657_4",
+            "status": "pending"
+          },
+          {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "application",
+            "filter": "JurisdictionChangedTest",
+            "run_id": "s020938498657_5",
+            "status": "pending"
+          }
+        ]
+      },
+      "termination": "Stopped run-owned Composer container after network download failures stalled setup; no tuple executed."
+    },
+    {
+      "cmd": "tools/bin/suite --batch modules/government/Government/docs/evidence/authority-cut-v2/tuples.json",
+      "exit": 137,
+      "log": "recovered-batch.txt",
+      "receipt": {
+        "status": "failed",
+        "exit": 137,
+        "tuples": [
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "unit",
+            "filter": "JurisdictionAuthorityCutTest",
+            "run_id": "s021321516184_1",
+            "status": "pending"
+          },
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest|ReferenceWireTest",
+            "run_id": "s021321516184_2",
+            "status": "pending"
+          },
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes",
+            "run_id": "s021321516184_3",
+            "status": "pending"
+          },
+          {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill",
+            "run_id": "s021321516184_4",
+            "status": "pending"
+          },
+          {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "application",
+            "filter": "JurisdictionChangedTest",
+            "run_id": "s021321516184_5",
+            "status": "pending"
+          }
+        ]
+      },
+      "termination": "Repeated archive-body timeout; stopped only the run-owned Composer container; no tuple executed."
+    }
+  ],
+  "host_setup_attempts": [
+    {
+      "cmd": "COMPOSER_CACHE_DIR=\"$PWD/storage/hybrid/tools/composer-cache\" COMPOSER_MAX_PARALLEL_HTTP=4 composer --working-dir=apps/government install --download-only --no-interaction --no-progress --no-scripts",
+      "exit": 2,
+      "log": "host-prefetch.txt",
+      "reason": "Host PHP 8.4.1 does not satisfy PHP ~8.5.0; no tests attempted."
+    },
+    {
+      "cmd": "COMPOSER_CACHE_DIR=\"$PWD/storage/hybrid/tools/composer-cache\" COMPOSER_MAX_PARALLEL_HTTP=4 composer --working-dir=apps/government install --download-only --no-interaction --no-progress --no-scripts --ignore-platform-req=php",
+      "exit": 1,
+      "log": "host-prefetch-archives.txt",
+      "reason": "Download-only cache preparation, not test execution. PHP constraint ignored only to fetch archives; locked azguard source path is missing."
+    }
+  ],
+  "missing_locked_source_paths": [
+    {
+      "service": "government",
+      "package": "axiomasoft/azguard",
+      "source_path": "apps/government/../../.private/azguard-private/packages/core",
+      "locked_reference": "95a14066a220caba7ef201fa963fec31d3c29f4c"
+    },
+    {
+      "service": "school",
+      "package": "axiomasoft/azguard",
+      "source_path": "apps/school/../../.private/azguard-private/packages/core",
+      "locked_reference": "95a14066a220caba7ef201fa963fec31d3c29f4c"
+    },
+    {
+      "service": "identity",
+      "package": "axiomasoft/azguard",
+      "source_path": "apps/identity/../../.private/azguard-private/packages/core",
+      "locked_reference": "95a14066a220caba7ef201fa963fec31d3c29f4c"
+    }
+  ],
+  "tests_executed": 0,
+  "assertions_executed": 0,
+  "V2": "pending; no runtime qualification",
+  "V1": "withheld; not run"
+}
