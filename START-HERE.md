@@ -28,12 +28,11 @@ Baseline создан, чужие untracked audit evidence сохраняютс�
 
 ## Ближайший блок
 
-**T.2 — SchoolOrg retained dated class/group membership intervals snapshot.**
-Сначала прочитать текущие карточку T.2, её validation selection и
-[последний Journal source contract](docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
-Готовые draft core/context/roster/session inventory не реализовывать и не проверять заново
-без изменённого поведения. Inventory остаётся partial; production report admission закрыт,
-counts null, preview nonconfirmable. Следующий reader не закрывает policy/authority/closure.
+**T.2 — следующий готовый outcome после I01.** SchoolOrg retained group membership принят
+в ограниченном scope и сохранён в `e65873b10`; см. validation-map. По DAG сначала проверить
+реальные inputs и выбрать следующий независимый domain outcome. Готовые draft core/context/
+roster/session/membership повторно не реализовывать без изменённого поведения. Inventory
+остаётся partial; production report admission закрыт, counts null, preview nonconfirmable.
 
 ## Порядок работы
 
