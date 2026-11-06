@@ -28,7 +28,9 @@ Baseline создан, чужие untracked audit evidence сохраняютс�
 
 ## Ближайший блок
 
-**T.2 — следующий готовый outcome после I01.** SchoolOrg retained group membership принят
+**T.2 / следующий независимый outcome — I05 authority/policy design.**
+I02 source-completeness design принят в `6d7ab93e9`, run `cnd-20261106T081003Z-970ef1`,
+independent AGY GREEN. I01/I02 не повторять. I03 требует реальных исторических inputs M1–M6. SchoolOrg retained group membership принят
 в ограниченном scope и сохранён в `e65873b10`; см. validation-map. По DAG сначала проверить
 реальные inputs и выбрать следующий независимый domain outcome. Готовые draft core/context/
 roster/session/membership повторно не реализовывать без изменённого поведения. Inventory
