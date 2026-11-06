@@ -8,6 +8,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
+use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 
 final readonly class HttpSchoolStaffDirectory implements SchoolStaffDirectory
@@ -19,6 +20,9 @@ final readonly class HttpSchoolStaffDirectory implements SchoolStaffDirectory
         $key = $this->tenant->key();
         if ($key->type !== 'school') {
             throw new CapabilityUnavailable('moderation.school.school_staff_directory.isStaff', 'school', 'explicit_school_required');
+        }
+        if (DB::transactionLevel() !== 0) {
+            throw new CapabilityUnavailable('moderation.school.school_staff_directory.isStaff', 'school', 'owner_io_requires_no_transaction');
         }
         $school = $key->storedId();
         $result = $this->client->call('school.actor_context.resolve', [

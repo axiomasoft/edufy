@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Processes\AppealProcess;
 use Moderation\Application\Processes\ComplaintProcess;
@@ -21,7 +21,7 @@ use Tests\TestCase;
  */
 final class NotificationRoutingTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     public function test_complaint_sanction_and_appeal_route_once_to_their_authorized_audiences(): void
     {

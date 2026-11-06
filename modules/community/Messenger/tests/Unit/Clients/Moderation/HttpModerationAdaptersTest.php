@@ -11,6 +11,10 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
+use Illuminate\Support\Facades\DB;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
@@ -27,6 +31,23 @@ function messengerModerationContracts(): string
 }
 
 beforeEach(function (): void {
+    $this->previousDatabase = DB::getFacadeRoot();
+    // Component fixture only; the owning boundary uses real PG transactions.
+    $this->database = new class
+    {
+        public int $level = 0;
+
+        public function transactionLevel(): int
+        {
+            return $this->level;
+        }
+
+        public function getConnections(): array
+        {
+            return [];
+        }
+    };
+    DB::swap($this->database);
     $run = getenv('TEST_RUN_ID') ?: 'local';
     $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
     $this->catalog = new ContractCatalog(messengerModerationContracts());
@@ -45,6 +66,11 @@ beforeEach(function (): void {
 
 afterEach(function (): void {
     $this->double->stop();
+    if ($this->previousDatabase === null) {
+        DB::clearResolvedInstance('db');
+    } else {
+        DB::swap($this->previousDatabase);
+    }
 });
 
 function messengerVerdict(string $verdict, array $extra = []): array
@@ -106,9 +132,9 @@ it('denies a successful prescreen response without current revision and policy a
     'newer allowed object' => ['allowed', ['object_revision' => 2]],
     'newer held object' => ['held', ['object_revision' => 2]],
     'newer rejected object' => ['rejected', ['object_revision' => 2]],
-    'wrong allowed policy' => ['allowed', ['policy_version' => 2]],
-    'wrong held policy' => ['held', ['policy_version' => 2]],
-    'wrong rejected policy' => ['rejected', ['policy_version' => 2]],
+    'noncurrent allowed policy' => ['allowed', ['policy_version' => 2, 'current' => false]],
+    'noncurrent held policy' => ['held', ['policy_version' => 2, 'current' => false]],
+    'noncurrent rejected policy' => ['rejected', ['policy_version' => 2, 'current' => false]],
     'incomplete allowed' => ['allowed', ['complete' => false]],
     'incomplete rejected' => ['rejected', ['complete' => false]],
     'complete held' => ['held', ['complete' => true]],
@@ -136,7 +162,44 @@ it('denies a prescreen response outside the frozen verdict contract', function (
     'missing verdict revision' => ['revision', null, true],
     'nonboolean current' => ['current', 'true', false],
     'nonboolean complete' => ['complete', 1, false],
+    'nonpositive policy' => ['policy_version', 0, false],
+    'noninteger policy' => ['policy_version', '2', false],
 ]);
+
+it('lets the owner choose its current policy for the immutable proposal and checks the exact held identity', function (): void {
+    $history = [];
+    $stack = HandlerStack::create();
+    $stack->push(Middleware::history($history));
+    $client = new WireClient($this->catalog, $this->double->endpoint(), [], new Client(['handler' => $stack]));
+    $gate = new HttpPrescreenGate($client, $this->context);
+    // Explicit response-contract fixture, not an approved production policy version.
+    $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => 'success', 'data' => messengerVerdict('allowed', ['policy_version' => 7])]]);
+    expect($gate->screen(messengerPrescreenRequest())['state'])->toBe('published');
+    $payload = json_decode((string) $history[0]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR)['payload'];
+    expect($payload)->not->toHaveKey('policy_version')->and($payload['object_revision'])->toBe(1)
+        ->and($payload['content_hash'])->toBe(hash('sha256', 'Hi all'));
+    $id = '01920000-0000-7000-8000-0000000000d1';
+    $this->double->plan(['moderation.prescreen.status' => ['scenario' => 'success', 'data' => messengerVerdict('held', ['policy_version' => 7])]]);
+    $gate->assertCurrentHeld($id, messengerPrescreenRequest()['school_id']);
+    $this->double->plan(['moderation.prescreen.status' => ['scenario' => 'success', 'data' => messengerVerdict('held', [
+        'prescreen_id' => '01920000-0000-7000-8000-0000000000d2', 'policy_version' => 7])]]);
+    expect(fn () => $gate->assertCurrentHeld($id, messengerPrescreenRequest()['school_id']))->toThrow(CapabilityUnavailable::class);
+});
+
+it('refuses moderation HTTP from transactions and refuses revised proposal inputs before IO', function (): void {
+    $gate = new HttpPrescreenGate($this->client, $this->context);
+    foreach ([1, 2] as $depth) {
+        $this->database->level = $depth;
+        foreach ([fn () => $gate->screen(messengerPrescreenRequest()), fn () => $gate->resolveHeld([]),
+            fn () => $gate->assertCurrentHeld('01920000-0000-7000-8000-0000000000d1', null)] as $operation) {
+            expect($operation)->toThrow(CapabilityUnavailable::class, 'owner_io_requires_no_transaction');
+        }
+    }
+    $this->database->level = 0;
+    expect(fn () => $gate->screen([...messengerPrescreenRequest(), 'object_revision' => 2]))
+        ->toThrow(CapabilityUnavailable::class, 'immutable_proposal_revision_required');
+    expect($this->scopes)->toBe([]);
+});
 
 it('denies a prescreen response without an owner result', function (array $data): void {
     $this->double->plan([HttpPrescreenGate::OPERATION => ['scenario' => 'success', 'data' => $data]]);

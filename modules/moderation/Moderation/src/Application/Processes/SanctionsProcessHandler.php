@@ -112,10 +112,7 @@ final readonly class SanctionsProcessHandler
             'resolution' => ReportResolution::Sanction,
         ]);
 
-        $sanctionId = OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
-            edge: 'sanctions.issue',
-            subjectType: 'mod_sanction',
-            payload: [
+        $issuePayload = [
                 'report_id' => $this->stringField(data: $subject, key: 'id'),
                 'school_id' => $this->optionalString(data: $subject, key: 'school_id') ?? $this->optionalString(data: $payload, key: 'school_id'),
                 'user_id' => $this->optionalString(data: $payload, key: 'user_id') ?? $this->optionalString(data: $subject, key: 'reportable_id'),
@@ -124,9 +121,10 @@ final readonly class SanctionsProcessHandler
                 'issued_by' => $this->optionalActorId(payload: $payload),
                 'starts_at' => is_string($payload['starts_at'] ?? null) ? $payload['starts_at'] : now('UTC')->toIso8601String(),
                 'ends_at' => $payload['ends_at'] ?? null,
-            ],
-            actorId: $this->optionalActorId(payload: $payload),
-        );
+            ];
+        $sanctionId = app(SchoolSanctionAdmission::class)->issueFromComplaint($issuePayload, $this->optionalActorId($payload),
+            fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
+                edge: 'sanctions.issue', subjectType: 'mod_sanction', payload: $issuePayload, actorId: $this->optionalActorId($payload)));
         $this->maybeEscalateCrisis(subject: $subject, payload: $payload);
 
         return $sanctionId;

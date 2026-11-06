@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Moderation\Application\Processes\ComplaintProcess;
@@ -20,7 +20,7 @@ use Tests\TestCase;
  */
 final class Fsm21SanctionTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     private string $schoolA;
 

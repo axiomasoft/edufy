@@ -143,6 +143,9 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
         ?string $clientMessageId = null): MessengerMessageRef
     {
         $this->requireEnabled('send');
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('MESSENGER_SEND_REQUIRES_NO_TRANSACTION');
+        }
         $meta = $this->host()->channel($channelRef);
         $actor = $this->host()->actor();
 
@@ -247,7 +250,8 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
 
         try {
             $result = app(Operations::class)->run(MessengerChatomPlugin::RELEASE, $this->space(), $reviewer,
-                new ReleaseHeldCommand($held->id, $channel, $reviewer, $held->source_hash ?? '', $meta->school_id, $files));
+                new ReleaseHeldCommand($held->id, $channel, $reviewer, $held->source_hash ?? '', $meta->school_id, $files,
+                    prescreenId: $held->prescreen_id));
         } catch (QueryException) {
             throw new RuntimeException('MESSENGER_RELEASE_UNKNOWN');
         }

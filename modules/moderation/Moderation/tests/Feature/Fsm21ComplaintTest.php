@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
 use LogicException;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Domain\Enums\ReportStatus;
@@ -15,7 +15,7 @@ use Tests\TestCase;
 /** SchoolStaff rows are the scripted School owner (staff directory); assertions unchanged. */
 final class Fsm21ComplaintTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     private string $schoolId;
 

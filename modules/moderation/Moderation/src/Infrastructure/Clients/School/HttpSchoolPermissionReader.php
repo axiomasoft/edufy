@@ -8,6 +8,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
+use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\School\SchoolPermissionReader;
 
 final readonly class HttpSchoolPermissionReader implements SchoolPermissionReader
@@ -55,6 +56,11 @@ final readonly class HttpSchoolPermissionReader implements SchoolPermissionReade
         $key = $this->tenant->key();
         if ($key->type !== 'school') {
             throw new CapabilityUnavailable('moderation.school.school_permission_reader.school', 'school', 'explicit_school_required');
+        }
+        // FSM policies run inside the owning transaction. They must not turn a
+        // remote observation into HTTP under that transaction's subject locks.
+        if (DB::transactionLevel() !== 0) {
+            throw new CapabilityUnavailable('moderation.school.school_permission_reader.school', 'school', 'owner_io_requires_no_transaction');
         }
 
         return $key->storedId();

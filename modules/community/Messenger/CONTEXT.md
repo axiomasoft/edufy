@@ -86,9 +86,23 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 
 ## Failure modes
 
-—
+HttpPrescreenGate omits an expected policy version: Moderation selects its current
+policy and returns the authoritative active/current verdict. A new immutable
+Messenger proposal is revision 1; a different supplied revision is refused rather
+than treated as an edit. Malformed/noncurrent/revoked verdicts and owner outages
+remain unavailable. Adapter HTTP and native send/release refuse caller SQL
+transactions. Held release checks the exact stored prescreen ID before SQL and
+carries that observed ID into the locked native release command. Existing immutable
+source fingerprints retain body/attachment binding and reject changed retries.
 
-нет данных на 2026-10-28
+CurrentPrescreenVerdictTest covers actual owner request/replay/status, noncurrent
+policy/supersession/revoke, lost replies and native send/held release. The provider
+unconfigured alert retains the request contract's school_messenger surface.
+Conversation policy, capability opt-ins, Files grants and trusted human-completion
+mutations are explicit test fixtures.
+This qualifies neither a revised-proposal producer nor withdrawal of an already
+published message; cross-service revocation can race the local commit. Production
+activation and general Platform/appeal moderation authority remain separate.
 
 ## Entry points
 

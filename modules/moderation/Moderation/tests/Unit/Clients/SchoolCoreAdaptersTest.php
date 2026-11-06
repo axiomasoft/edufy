@@ -14,6 +14,7 @@ use Edufy\Wire\Testing\DoubleServer;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Moderation\Infrastructure\Clients\School\HttpSchoolPermissionReader;
 use Moderation\Infrastructure\Clients\School\HttpSchoolStaffDirectory;
@@ -43,9 +44,25 @@ final class SchoolCoreAdaptersTest extends TestCase
 
     private array $history = [];
 
+    private mixed $previousDatabase;
+
+    private object $database;
+
     protected function setUp(): void
     {
         parent::setUp();
+        $this->previousDatabase = DB::getFacadeRoot();
+        // Component fixture only; real transaction refusal is exercised on PG16.
+        $this->database = new class
+        {
+            public int $level = 0;
+
+            public function transactionLevel(): int
+            {
+                return $this->level;
+            }
+        };
+        DB::swap($this->database);
         for ($dir = __DIR__; ! is_dir($dir.'/contracts/_shared'); $dir = dirname($dir)) {
             if ($dir === dirname($dir)) {
                 throw new RuntimeException('contracts not found');
@@ -66,7 +83,32 @@ final class SchoolCoreAdaptersTest extends TestCase
     protected function tearDown(): void
     {
         $this->double->stop();
+        if ($this->previousDatabase === null) {
+            DB::clearResolvedInstance('db');
+        } else {
+            DB::swap($this->previousDatabase);
+        }
         parent::tearDown();
+    }
+
+    #[DataProvider('ports')]
+    public function test_transactions_refuse_owner_io_before_any_http_request(string $port): void
+    {
+        $this->answer($port, $this->facts($port));
+        foreach ([1, 2] as $level) {
+            $this->database->level = $level;
+            try {
+                $this->read($port);
+                self::fail('Expected owner IO to refuse the transaction');
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame('school', $error->owner);
+                self::assertSame('owner_io_requires_no_transaction', $error->reason);
+            }
+        }
+        self::assertSame([], $this->history);
+        $this->database->level = 0;
+        $this->read($port);
+        self::assertCount(1, $this->history);
     }
 
     public function test_permission_role_keeps_the_actual_grant_and_explicit_null_denial_without_caching(): void

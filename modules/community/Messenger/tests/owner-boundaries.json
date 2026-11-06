@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "CurrentPrescreenVerdictTest",
+      "owners": ["identity", "moderation", "school", "community"],
+      "runtime_apps": ["identity", "moderation", "school"]
+    },
+    {
       "class": "Messenger\\Tests\\Feature\\HeldBindingMigrationResetTest",
       "owners": [
         "identity",

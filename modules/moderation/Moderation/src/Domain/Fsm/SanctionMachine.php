@@ -29,7 +29,7 @@ final readonly class SanctionMachine
     public function transitions(): array
     {
         return [
-            new NamedTransition(name: 'sanctions.expire', from: ['active'], to: 'expired', guard: $this->guardExpire(...), policy: fn (?string $a): bool => app(SanctionsPolicy::class)->system(actorId: $a, subject: []), action: $this->actionExpire(...), after: $this->afterExpire(...)),
+            new NamedTransition(name: 'sanctions.expire', from: ['active'], to: 'expired', guard: $this->guardExpire(...), policy: fn (?string $a, array $s, array $p): bool => app(SanctionsPolicy::class)->system(actorId: $a, subject: $s, payload: $p), action: $this->actionExpire(...), after: $this->afterExpire(...)),
             new NamedTransition(name: 'sanctions.revoke', from: ['active'], to: 'revoked', guard: fn (): bool => true, policy: $this->policyAdmin(...), action: $this->actionRevoke(...), after: $this->afterRevoke(...)),
         ];
     }
@@ -64,8 +64,8 @@ final readonly class SanctionMachine
      */
     private function policyAdmin(?string $actorId, array $subject, array $payload = []): bool
     {
-        return app(SanctionsPolicy::class)->schoolReviewer(actorId: $actorId, subject: $subject)
-            || app(SanctionsPolicy::class)->platformModerator(actorId: $actorId, subject: $subject, payload: $payload);
+        return app(SanctionsPolicy::class)->schoolReviewer(actorId: $actorId, subject: $subject, edge: 'sanctions.revoke', payload: $payload)
+            || app(SanctionsPolicy::class)->platformModerator(actorId: $actorId, subject: $subject, payload: $payload, edge: 'sanctions.revoke');
     }
 
     /**

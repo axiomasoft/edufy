@@ -28,10 +28,10 @@ final readonly class ComplaintMachine
     public function transitions(): array
     {
         return [
-            new NamedTransition(name: 'sanctions.take_in_review', from: ['open'], to: 'in_review', guard: fn (): bool => true, policy: $this->policyReviewer(...), action: fn (): null => null),
-            new NamedTransition(name: 'sanctions.dismiss', from: ['in_review'], to: 'dismissed', guard: fn (): bool => true, policy: $this->policyReviewer(...), action: $this->actionDismiss(...)),
-            new NamedTransition(name: 'sanctions.resolve_no_sanction', from: ['in_review'], to: 'resolved', guard: fn (): bool => true, policy: $this->policyReviewer(...), action: $this->actionResolveNoSanction(...)),
-            new NamedTransition(name: 'sanctions.resolve_with_sanction', from: ['in_review'], to: 'resolved', guard: fn (): bool => true, policy: $this->policyReviewer(...), action: $this->actionResolveWithSanction(...)),
+            new NamedTransition(name: 'sanctions.take_in_review', from: ['open'], to: 'in_review', guard: fn (): bool => true, policy: fn ($a, $s, $p): bool => $this->policyReviewer('sanctions.take_in_review', $a, $s, $p), action: fn (): null => null),
+            new NamedTransition(name: 'sanctions.dismiss', from: ['in_review'], to: 'dismissed', guard: fn (): bool => true, policy: fn ($a, $s, $p): bool => $this->policyReviewer('sanctions.dismiss', $a, $s, $p), action: $this->actionDismiss(...)),
+            new NamedTransition(name: 'sanctions.resolve_no_sanction', from: ['in_review'], to: 'resolved', guard: fn (): bool => true, policy: fn ($a, $s, $p): bool => $this->policyReviewer('sanctions.resolve_no_sanction', $a, $s, $p), action: $this->actionResolveNoSanction(...)),
+            new NamedTransition(name: 'sanctions.resolve_with_sanction', from: ['in_review'], to: 'resolved', guard: fn (): bool => true, policy: fn ($a, $s, $p): bool => $this->policyReviewer('sanctions.resolve_with_sanction', $a, $s, $p), action: $this->actionResolveWithSanction(...)),
         ];
     }
 
@@ -57,10 +57,10 @@ final readonly class ComplaintMachine
      * @param  array<string, mixed>  $subject
      * @param  array<string, mixed>  $payload
      */
-    private function policyReviewer(?string $actorId, array $subject, array $payload = []): bool
+    private function policyReviewer(string $edge, ?string $actorId, array $subject, array $payload = []): bool
     {
-        return app(SanctionsPolicy::class)->schoolReviewer(actorId: $actorId, subject: $subject)
-            || app(SanctionsPolicy::class)->platformModerator(actorId: $actorId, subject: $subject, payload: $payload);
+        return app(SanctionsPolicy::class)->schoolReviewer(actorId: $actorId, subject: $subject, edge: $edge, payload: $payload)
+            || app(SanctionsPolicy::class)->platformModerator(actorId: $actorId, subject: $subject, payload: $payload, edge: $edge);
     }
 
     /**

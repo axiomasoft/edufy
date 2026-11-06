@@ -48,6 +48,7 @@ final readonly class ReleaseHeldStage implements Stage
             HeldMessageIdentity::assertBound($held);
 
             if ($held->chatom_channel_ref !== $command->channel->value || $held->school_id !== $command->school
+                || $command->prescreenId === null || $held->prescreen_id !== $command->prescreenId
                 || ! hash_equals($held->source_hash ?? '', $command->sourceHash)
                 || ! ChannelMeta::query()->where('chatom_channel_ref', $command->channel->value)->exists()
                 || ! in_array($held->status, [HeldMessageStatus::Held, HeldMessageStatus::Released], true)

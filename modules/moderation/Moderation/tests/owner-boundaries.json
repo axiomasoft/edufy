@@ -1,6 +1,19 @@
 {
   "tests": [
     {
+      "class": "Moderation\\Tests\\Feature\\CurrentPrescreenVerdictTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
+      "class": "Moderation\\Tests\\Feature\\SanctionMembershipEffectTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
+      "class": "SchoolAuthorityIoBoundaryTest",
+      "owners": ["identity", "school", "moderation"],
+      "runtime_apps": ["school"]
+    },
+    {
       "class": "ModerationCommandRuntimeTest",
       "owners": [
         "identity",

@@ -329,7 +329,7 @@ final class SanctionProjectionWireTest extends TestCase
     private function issue(): string
     {
         return $this->inSchool($this->schoolA, function (): string {
-            $report = Report::factory()->create(['school_id' => $this->schoolA, 'resolution' => 'sanction']);
+            $report = Report::factory()->create(['school_id' => $this->schoolA, 'reportable_id' => $this->teacher, 'resolution' => 'sanction']);
 
             return app(SanctionProcess::class)->issue([
                 'report_id' => $report->id, 'school_id' => $this->schoolA, 'user_id' => $this->teacher,

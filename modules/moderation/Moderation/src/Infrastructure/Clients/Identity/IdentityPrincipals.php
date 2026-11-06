@@ -26,10 +26,10 @@ final class IdentityPrincipals
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
-    public function call(string $operation, array $payload, string $purpose, ?string $schoolId = null): array
+    public function call(string $operation, array $payload, string $purpose, ?string $schoolId = null, bool $fresh = false): array
     {
         $key = hash('sha256', $operation."\0".json_encode([$payload, func_get_args()[3] ?? null]));
-        if (isset($this->answers[$key])) {
+        if (! $fresh && isset($this->answers[$key])) {
             return $this->answers[$key];
         }
         if (DB::transactionLevel() > 0) {
@@ -43,6 +43,6 @@ final class IdentityPrincipals
             throw new CapabilityUnavailable('moderation.identity.'.$purpose, 'identity', 'wire:'.$operation.'_unavailable');
         }
 
-        return $this->answers[$key] = $data;
+        return $fresh ? $data : $this->answers[$key] = $data;
     }
 }

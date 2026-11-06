@@ -9,7 +9,7 @@
             "payload_fields": [
                 {"name": "held_id", "type": "uuid", "required": true},
                 {"name": "school_id", "type": "uuid", "required": false},
-                {"name": "surface", "type": "enum", "required": true, "values": ["tenant_default", "class_community", "school_community", "club", "subject", "school_public", "platform_announcements", "unknown"]}
+                {"name": "surface", "type": "enum", "required": true, "values": ["tenant_default", "class_community", "school_community", "club", "subject", "school_public", "platform_announcements", "school_messenger", "unknown"]}
             ],
             "emitters": ["Moderation"],
             "subscribers": ["notify.route_event"],

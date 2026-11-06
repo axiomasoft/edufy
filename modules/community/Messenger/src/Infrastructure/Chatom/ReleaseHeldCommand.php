@@ -11,5 +11,6 @@ use Chatom\Channels\Data\ChannelId;
 final readonly class ReleaseHeldCommand
 {
     public function __construct(public string $heldId, public ChannelId $channel, public ActorRef $reviewer,
-        public string $sourceHash, public ?string $school, public ?ApprovedHeldFiles $files = null) {}
+        public string $sourceHash, public ?string $school, public ?ApprovedHeldFiles $files = null,
+        public ?string $prescreenId = null) {}
 }

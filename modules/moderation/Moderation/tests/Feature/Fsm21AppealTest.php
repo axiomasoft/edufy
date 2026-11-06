@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
 use LogicException;
 use Moderation\Application\Processes\AppealProcess;
 use Moderation\Application\Processes\ComplaintProcess;
@@ -19,7 +19,7 @@ use Tests\TestCase;
 /** staff and moderator facts come from scripted School/Identity owners; settings from the policy snapshot. */
 final class Fsm21AppealTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     private string $schoolId;
 

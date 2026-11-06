@@ -95,9 +95,30 @@ and `mod_sanction_snapshots` for the owner sanction projection ledger.
 
 ## Failure modes
 
-—
+School permission and staff HTTP readers refuse every ambient SQL transaction,
+including nested transactions, before network IO (`owner_io_requires_no_transaction`).
+ComplaintProcess and SanctionProcess now prepare current owner facts outside SQL on
+every invocation. SchoolSanctionAdmission holds those facts only for that exact
+tenant, actor, target, operation and payload, then checks the local report/sanction
+binding, status and revision under lock. A complaint resolution can delegate only
+its planned nested issue, without another owner request. Finally clears the facts
+on success or failure; no payload proof or shared permission cache is accepted.
+Unexpected caller transactions, missing preparations and changed local bindings
+fail closed. Direct FSM use with the real HTTP readers remains unavailable.
 
-нет данных на 2026-10-28
+These are point-in-time owner observations, not a distributed atomic revoke
+guarantee. Revocation after the last owner response can race the local commit;
+there is no invented observation TTL or permanent authority. School facts do not
+grant Platform authority. The existing Platform club-vetting reader is observed
+separately without its generic request cache; this does not settle the independent
+general human-moderator policy. Appeal authority/issuer independence are unchanged;
+the actual outside-SQL appeal preparation path is not qualified here.
+SchoolAuthorityIoBoundaryTest covers actual School HTTP current facts, positive
+complaint/issue/revoke, binding changes, nested transactions and rollback/replay.
+SanctionOwnerDeliveryTest adds real School reviewer preflight through owner outbox,
+consumer delivery, demotion denial and provenance-owned membership restoration.
+Seeded memberships/service credentials and trusted actor IDs remain test fixtures;
+these checks do not qualify a production end-user principal or activate delivery.
 
 ## Entry points
 
@@ -108,6 +129,14 @@ and `mod_sanction_snapshots` for the owner sanction projection ledger.
 complaint/sanction application services and queue handlers.
 
 ## Tests
+
+CurrentPrescreenVerdictTest and SanctionMembershipEffectTest are registered in
+both Unit and Feature for the I24 unit/application selectors. Unit cases cover
+binding and transaction admission without SQL. Application cases use the actual
+Moderation runtime on PG16 for current-policy/revision/revoke observations and
+the persisted sanction facts School consumes. Disabled provider, trusted human
+decisions, School/Platform authority and policy remain explicit fixtures; actual
+membership delivery is qualified by the separate owning School consumer tests.
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Moderation`.
 

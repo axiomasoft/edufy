@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature;
 
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
@@ -23,7 +23,7 @@ use Tests\TestCase;
  */
 final class CrisisWithoutAiTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     public function test_danger_report_stays_on_the_human_path_with_audit_when_ai_and_commerce_are_off(): void
     {

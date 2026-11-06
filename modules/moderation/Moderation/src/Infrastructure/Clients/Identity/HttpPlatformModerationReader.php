@@ -15,6 +15,6 @@ final readonly class HttpPlatformModerationReader implements PlatformModerationR
 
     public function canReviewClubVetting(string $userId): bool
     {
-        return ($this->identity->call('identity.global_grants.evaluate', ['actor_id' => $userId, 'permission' => self::PERMISSION, 'panel_id' => null, 'context' => null], 'platform_moderation_reader.can_review_club_vetting')['allowed'] ?? false) === true;
+        return ($this->identity->call('identity.global_grants.evaluate', ['actor_id' => $userId, 'permission' => self::PERMISSION, 'panel_id' => null, 'context' => null], 'platform_moderation_reader.can_review_club_vetting', fresh: true)['allowed'] ?? false) === true;
     }
 }

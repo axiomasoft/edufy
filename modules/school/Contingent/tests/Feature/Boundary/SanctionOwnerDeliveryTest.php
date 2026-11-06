@@ -49,6 +49,8 @@ final class SanctionOwnerDeliveryTest extends ServiceTestCase
 
     private string $bystander;
 
+    private ?string $savedRuntimeApps = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -83,6 +85,9 @@ final class SanctionOwnerDeliveryTest extends ServiceTestCase
     protected function tearDown(): void
     {
         $this->owners?->stop();
+        if ($this->savedRuntimeApps !== null) {
+            putenv('EDUFY_TEST_RUNTIME_APPS='.$this->savedRuntimeApps);
+        }
         OwnerRuntimeFixture::restore();
         parent::tearDown();
     }
@@ -170,6 +175,64 @@ final class SanctionOwnerDeliveryTest extends ServiceTestCase
         self::assertSame($restored, $this->staff($this->school));
         self::assertSame($manual, $this->staff($this->manual));
         self::assertSame(2, $this->inboxCount());
+        $this->receipt($issue, $terminal);
+    }
+
+    public function test_current_school_reviewer_preflight_drives_real_issue_revoke_delivery_and_demoted_reviewer_cannot_restore(): void
+    {
+        $this->scope($this->school, fn () => SchoolStaff::query()->where('user_id', $this->bystander)->update(['position' => 'director']));
+        $this->savedRuntimeApps = getenv('EDUFY_TEST_RUNTIME_APPS');
+        $runtimes = json_decode($this->savedRuntimeApps, true, flags: JSON_THROW_ON_ERROR);
+        $runtimes['school'] = ['username' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'password' => getenv('EDUFY_TEST_OWNER_PASSWORD'),
+            'database_owner' => getenv('DB_USERNAME')];
+        putenv('EDUFY_TEST_RUNTIME_APPS='.json_encode($runtimes, JSON_THROW_ON_ERROR));
+        $secret = bin2hex(random_bytes(24));
+        $url = $this->owners->serve('school', [['caller' => 'moderation', 'sha256' => hash('sha256', $secret), 'testing' => true,
+            'operations' => ['school.actor_context.resolve', 'school.audience.resolve']]]);
+        $produce = function (string $operation, ?string $sanction = null) use ($url, $secret): array {
+            $result = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/school-sanction-producer.php',
+                ['operation' => $operation, 'school' => $this->school, 'user' => $this->user, 'actor' => $this->bystander, 'sanction' => $sanction],
+                ['MODERATION_SCHOOL_URL' => $url, 'MODERATION_SCHOOL_CREDENTIAL' => $secret]);
+            self::assertSame('moderation_runtime', $result['login']);
+            self::assertSame(0, $result['transaction_level']);
+
+            return $result;
+        };
+        $other = $this->staff($this->other);
+        $manual = $this->staff($this->manual);
+        $issue = $produce('issue');
+        self::assertFalse($issue['rejected']);
+        self::assertSame(1, $issue['revision']);
+        $this->consume($issue['event_id'], 'deactivated');
+        $inactive = $this->staff($this->school);
+        self::assertFalse($inactive['is_active']);
+        self::assertNotNull($inactive['sanction_restore_token']);
+        $this->replay($issue['event_id']);
+        self::assertSame($inactive, $this->staff($this->school));
+
+        $this->scope($this->school, fn () => SchoolStaff::query()->where('user_id', $this->bystander)->update(['position' => 'teacher']));
+        $denied = $produce('revoke', $issue['sanction']);
+        self::assertTrue($denied['rejected']);
+        self::assertSame(1, $denied['revision']);
+        self::assertSame(1, $this->inboxCount());
+        self::assertSame($inactive, $this->staff($this->school));
+        $this->scope($this->school, fn () => SchoolStaff::query()->where('user_id', $this->bystander)->update(['position' => 'admin']));
+        $terminal = $produce('revoke', $issue['sanction']);
+        self::assertFalse($terminal['rejected']);
+        self::assertSame(2, $terminal['revision']);
+        self::assertSame(1, app(Relay::class)->consumeLocal(SanctionEventsConsumer::CONSUMER_KEY));
+        self::assertSame('pending', $this->delivery($terminal['event_id'])->state);
+        self::assertSame($inactive, $this->staff($this->school));
+        $this->catchUp([$this->school, null]);
+        OwnerRuntimeFixture::due($terminal['event_id']);
+        $this->consume($terminal['event_id'], 'restored');
+        $restored = $this->staff($this->school);
+        self::assertTrue($restored['is_active']);
+        self::assertNull($restored['sanction_restore_token']);
+        $this->replay($terminal['event_id']);
+        self::assertSame($restored, $this->staff($this->school));
+        self::assertSame($other, $this->staff($this->other));
+        self::assertSame($manual, $this->staff($this->manual));
         $this->receipt($issue, $terminal);
     }
 

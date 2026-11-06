@@ -49,6 +49,7 @@
             "subject",
             "school_public",
             "platform_announcements",
+            "school_messenger",
             "unknown"
           ]
         }

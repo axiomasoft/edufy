@@ -25267,6 +25267,28 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_3",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-3.json",
+                        "receipt_sha256": "54caab202f8991ef7506bfb1acba51d06abe7ec5347f2ef1f7a949e0f666dab0",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "62af8e69fa535fcc0804a3aaa49212920abf578926ca170c2bcc2a2c405c6a5d",
+                        "junit_sha256": "bde49d641ef14169bb6894a3c3835bc691c142490bc12b980851172450b96990",
+                        "receipt_tests": 14,
+                        "receipt_assertions": 53,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -25297,6 +25319,28 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_3",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-3.json",
+                        "receipt_sha256": "54caab202f8991ef7506bfb1acba51d06abe7ec5347f2ef1f7a949e0f666dab0",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "62af8e69fa535fcc0804a3aaa49212920abf578926ca170c2bcc2a2c405c6a5d",
+                        "junit_sha256": "bde49d641ef14169bb6894a3c3835bc691c142490bc12b980851172450b96990",
+                        "receipt_tests": 14,
+                        "receipt_assertions": 53,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -25327,6 +25371,28 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_3",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-3.json",
+                        "receipt_sha256": "54caab202f8991ef7506bfb1acba51d06abe7ec5347f2ef1f7a949e0f666dab0",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "62af8e69fa535fcc0804a3aaa49212920abf578926ca170c2bcc2a2c405c6a5d",
+                        "junit_sha256": "bde49d641ef14169bb6894a3c3835bc691c142490bc12b980851172450b96990",
+                        "receipt_tests": 14,
+                        "receipt_assertions": 53,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -25357,6 +25423,27 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 5,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1938211923706",
+                        "evidence": "storage/hybrid/suite/s1938211923706.json",
+                        "receipt_sha256": "e8d3820ebbf1dc05cb903bc34728a9966a5594e35ee3e440503ff4a4386fcae3",
+                        "inputs_sha256": "11250f55068c47fc534da99956fd5639c571755379f9433e3ea9c071a4df5a60",
+                        "test_ids_sha256": "b1681661f7f9dd059be1dc74220fa8ce7a90050d487782f9b504670d8b28de5d",
+                        "junit_sha256": "aff9e05881942c1dfc064e21d0bbab8516d0f6a44d502ae3f28af327b0b3f5a5",
+                        "receipt_tests": 35,
+                        "receipt_assertions": 371,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -25417,6 +25504,49 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_3",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-3.json",
+                        "receipt_sha256": "54caab202f8991ef7506bfb1acba51d06abe7ec5347f2ef1f7a949e0f666dab0",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "62af8e69fa535fcc0804a3aaa49212920abf578926ca170c2bcc2a2c405c6a5d",
+                        "junit_sha256": "bde49d641ef14169bb6894a3c3835bc691c142490bc12b980851172450b96990",
+                        "receipt_tests": 14,
+                        "receipt_assertions": 53,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1938211923706",
+                        "evidence": "storage/hybrid/suite/s1938211923706.json",
+                        "receipt_sha256": "e8d3820ebbf1dc05cb903bc34728a9966a5594e35ee3e440503ff4a4386fcae3",
+                        "inputs_sha256": "11250f55068c47fc534da99956fd5639c571755379f9433e3ea9c071a4df5a60",
+                        "test_ids_sha256": "b1681661f7f9dd059be1dc74220fa8ce7a90050d487782f9b504670d8b28de5d",
+                        "junit_sha256": "aff9e05881942c1dfc064e21d0bbab8516d0f6a44d502ae3f28af327b0b3f5a5",
+                        "receipt_tests": 35,
+                        "receipt_assertions": 371,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -28681,6 +28811,28 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_3",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-3.json",
+                        "receipt_sha256": "54caab202f8991ef7506bfb1acba51d06abe7ec5347f2ef1f7a949e0f666dab0",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "62af8e69fa535fcc0804a3aaa49212920abf578926ca170c2bcc2a2c405c6a5d",
+                        "junit_sha256": "bde49d641ef14169bb6894a3c3835bc691c142490bc12b980851172450b96990",
+                        "receipt_tests": 14,
+                        "receipt_assertions": 53,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -28729,6 +28881,48 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "unit": {
+                            "passed": 1,
+                            "failed": 16,
+                            "errors": 22,
+                            "skipped": 0
+                        },
+                        "run_id": "s1920511833344_1",
+                        "evidence": "storage/hybrid/suite/s1920511833344/tuple-1.json",
+                        "receipt_sha256": "fa48bcd72b8c71d0b8be83f2aed2dfbc45c4083e99e5443e8fdf5de8b1f70aa8",
+                        "inputs_sha256": "7d82f2458b6e981b0aeb6e397f41cf5ea4162d8878a1781b9e432d6ea29abe4b",
+                        "test_ids_sha256": "088cc1c8a5b9e85274e99f79c40bea279b6c15012758fc6f14044167a756a89b",
+                        "junit_sha256": "c61221a95b492aee75c4ec29de88bf0c3e131bc5f7405e32faf833a8a90d1520",
+                        "receipt_tests": 39,
+                        "receipt_assertions": 31,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    },
+                    {
+                        "unit": {
+                            "passed": 39,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1930571883199_1",
+                        "evidence": "storage/hybrid/suite/s1930571883199/tuple-1.json",
+                        "receipt_sha256": "c1c23dc69eae60bcf99942377538a6c2821503308253e507b5b95146faa29bd3",
+                        "inputs_sha256": "2a317e2e7f2a2290b535a26c9aed16548f4169328e2e0c70ab64ec7b3a765b28",
+                        "test_ids_sha256": "088cc1c8a5b9e85274e99f79c40bea279b6c15012758fc6f14044167a756a89b",
+                        "junit_sha256": "8d7cc47b7371e6a11e1809086df109a710140c27c72540ba8cf1501748eff9c9",
+                        "receipt_tests": 39,
+                        "receipt_assertions": 128,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -31576,6 +31770,27 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 20,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1938211923706",
+                        "evidence": "storage/hybrid/suite/s1938211923706.json",
+                        "receipt_sha256": "e8d3820ebbf1dc05cb903bc34728a9966a5594e35ee3e440503ff4a4386fcae3",
+                        "inputs_sha256": "11250f55068c47fc534da99956fd5639c571755379f9433e3ea9c071a4df5a60",
+                        "test_ids_sha256": "b1681661f7f9dd059be1dc74220fa8ce7a90050d487782f9b504670d8b28de5d",
+                        "junit_sha256": "aff9e05881942c1dfc064e21d0bbab8516d0f6a44d502ae3f28af327b0b3f5a5",
+                        "receipt_tests": 35,
+                        "receipt_assertions": 371,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -31624,6 +31839,27 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1938211923706",
+                        "evidence": "storage/hybrid/suite/s1938211923706.json",
+                        "receipt_sha256": "e8d3820ebbf1dc05cb903bc34728a9966a5594e35ee3e440503ff4a4386fcae3",
+                        "inputs_sha256": "11250f55068c47fc534da99956fd5639c571755379f9433e3ea9c071a4df5a60",
+                        "test_ids_sha256": "b1681661f7f9dd059be1dc74220fa8ce7a90050d487782f9b504670d8b28de5d",
+                        "junit_sha256": "aff9e05881942c1dfc064e21d0bbab8516d0f6a44d502ae3f28af327b0b3f5a5",
+                        "receipt_tests": 35,
+                        "receipt_assertions": 371,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -32885,6 +33121,25 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "unit": {
+                            "passed": 48,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1814241452825_1",
+                        "filter": "SchoolCoreAdaptersTest",
+                        "evidence": "storage/hybrid/suite/s1814241452825/tuple-1.json",
+                        "receipt_sha256": "d6b22004153ca1c7858a3f9b7833f6535900d01fb286f1cccd92590e9b53f178",
+                        "inputs_sha256": "0df1564aec2ffae13a4da1133906be66e4222f3e122c1b8010c19ed9fd7b2eb3",
+                        "test_ids_sha256": "396fdf080a2e06e027ec49b373b7d3bc097af8084b2bacf372b2efd12e9c80c2",
+                        "junit_sha256": "3b0e3f5831448525e4f7ff01bdfccf08429b347a0903625695cdf61289d1f618",
+                        "assertions": 154,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 bounded fail-closed correction. Actual scoped result; explicit unit transaction/transport fixtures and seeded School memberships/service credentials. No production principal/policy, successful sanction admission, distributed atomic revoke, activation or full H09 acceptance."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -33865,6 +34120,28 @@
                         "receipt": "audits/target-architecture/p48-revision-20261027/s195808497740.json",
                         "filter": "SanctionEventsV2Test::test_(?!named_issue)",
                         "note": "Persisted owner revision and direct terminal events. Initial 1 pass/14 errors exposed migration CREATE FUNCTION incompatible with repeated migrate:fresh; fixed CREATE OR REPLACE. Remaining 14 cases passed; initial green issue case reused. No delivery/cutover/parent acceptance."
+                    },
+                    {
+                        "integration": {
+                            "passed": 15,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_4",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-4.json",
+                        "receipt_sha256": "8a8b566148795ae4a4ac199041f9d16e6bdcb8f3003681c80ceb1e24ea9c3466",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "cd3cd1db42ab8c0e350e18d872dc80754b6232e85dddd50d06c418f98f4db5b6",
+                        "junit_sha256": "3ad3e29fd6c9087d6291b933056a472eee7d020d2c7906e94a93daa46fa17f2f",
+                        "receipt_tests": 25,
+                        "receipt_assertions": 346,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
                     }
                 ]
             },
@@ -34235,6 +34512,29 @@
                         },
                         "run_id": "s2006103077506",
                         "filter": "SanctionProductionWiringTest"
+                    },
+                    {
+                        "integration": {
+                            "passed": 7,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1947241966804",
+                        "evidence": "storage/hybrid/suite/s1947241966804.json",
+                        "receipt_sha256": "343af869e27d42f5810bced9f633bbc1a74161551a1dd8734e63d4c6cb42312c",
+                        "inputs_sha256": "e0e8c4f4ef08ef820c9bfe6f843c7353a754643729473d938ce7273cc0132a8d",
+                        "test_ids_sha256": "023b0cc0f14712b0172329ed982dc4b3f6eb17bff912e763dfee9ade5c317aa9",
+                        "junit_sha256": "e2910462200f25e227715174b954007b6c9c1b8d1559ee1a8499f7dbcb279839",
+                        "receipt_tests": 9,
+                        "receipt_assertions": 348,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": {
+                            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 esc-4 current-candidate reconciliation: selected two legacy delivery cases and seven production-wiring cases after changed Moderation admission. 9 tests/348 assertions pass; actual owner HTTP/outbox and guarded PG16 School membership effects, including expiry/appeal/reorder. School/Platform authority in the legacy sanction producer remains an explicit fixture; the separate current-School reviewer proof is retained without rerun. One unrelated document test deferred, zero selected skips. Per-file counts reflect this selector, not whole-class counts."
                     }
                 ]
             },
@@ -34253,6 +34553,53 @@
                         "assertions": 131,
                         "evidence": "audits/target-architecture/p48-wire-proof-20261028/focused-autoload.json",
                         "note": "Real Moderation runtime producer/outbox to School runtime relay/Contingent consumer, with a test-only subscription overlay. Real owner HTTP projection snapshot/replay permits terminal retry and restoration. Duplicate/stale deliveries, transport revision-gap retry, school/user isolation and legacy manual-ban preservation. Authority and legacy synchronous membership collaborators are explicit producer-side doubles; no production subscription or cutover acceptance."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_5",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-5.json",
+                        "receipt_sha256": "62c2d9caffa1d81ae61a86208230dadf368b97da3c6ce07b31183c079e3248c8",
+                        "inputs_sha256": "e0e8c4f4ef08ef820c9bfe6f843c7353a754643729473d938ce7273cc0132a8d",
+                        "test_ids_sha256": "f032a3dcc80245f40efdf1260c530a14a3dfa12d330c4bf1a46b06c6448dd82a",
+                        "junit_sha256": "ad27275f3bfc5fc3cfb0c6e0b4f8ce55bc4ee464dc2e180c7053e6b81df9f7ac",
+                        "receipt_tests": 1,
+                        "receipt_assertions": 48,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": {
+                            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+                        },
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1947241966804",
+                        "evidence": "storage/hybrid/suite/s1947241966804.json",
+                        "receipt_sha256": "343af869e27d42f5810bced9f633bbc1a74161551a1dd8734e63d4c6cb42312c",
+                        "inputs_sha256": "e0e8c4f4ef08ef820c9bfe6f843c7353a754643729473d938ce7273cc0132a8d",
+                        "test_ids_sha256": "023b0cc0f14712b0172329ed982dc4b3f6eb17bff912e763dfee9ade5c317aa9",
+                        "junit_sha256": "e2910462200f25e227715174b954007b6c9c1b8d1559ee1a8499f7dbcb279839",
+                        "receipt_tests": 9,
+                        "receipt_assertions": 348,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": {
+                            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 esc-4 current-candidate reconciliation: selected two legacy delivery cases and seven production-wiring cases after changed Moderation admission. 9 tests/348 assertions pass; actual owner HTTP/outbox and guarded PG16 School membership effects, including expiry/appeal/reorder. School/Platform authority in the legacy sanction producer remains an explicit fixture; the separate current-School reviewer proof is retained without rerun. One unrelated document test deferred, zero selected skips. Per-file counts reflect this selector, not whole-class counts."
                     }
                 ]
             },
@@ -34289,6 +34636,28 @@
                         },
                         "run_id": "s1952432895191",
                         "filter": "SanctionProjectionWireTest"
+                    },
+                    {
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_4",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-4.json",
+                        "receipt_sha256": "8a8b566148795ae4a4ac199041f9d16e6bdcb8f3003681c80ceb1e24ea9c3466",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "cd3cd1db42ab8c0e350e18d872dc80754b6232e85dddd50d06c418f98f4db5b6",
+                        "junit_sha256": "3ad3e29fd6c9087d6291b933056a472eee7d020d2c7906e94a93daa46fa17f2f",
+                        "receipt_tests": 25,
+                        "receipt_assertions": 346,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
                     }
                 ]
             },
@@ -37662,6 +38031,512 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "I01 actual container-bound SchoolOrg source/native consumer. Independent default-denied admission, partial document and private IDs excluded. Registered before discovery."
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Feature/Boundary/SchoolAuthorityIoBoundaryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1814241452825_2",
+                        "filter": "SchoolAuthorityIoBoundaryTest",
+                        "evidence": "storage/hybrid/suite/s1814241452825/tuple-2.json",
+                        "receipt_sha256": "f504feccf69774b9a776db8176a65b550552f462b0b20a90816c69c7128445fe",
+                        "inputs_sha256": "0df1564aec2ffae13a4da1133906be66e4222f3e122c1b8010c19ed9fd7b2eb3",
+                        "test_ids_sha256": "f58093bec2c63fa5c832db1e9f4d0840d6103565d11c1215bda9aa64c64ba7c8",
+                        "junit_sha256": "6e62ec066558b6745ce2f33ca2f5c8804e00b8c8efa4f02c573f0e5a557d6a0f",
+                        "assertions": 87,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 bounded fail-closed correction. Actual scoped result; explicit unit transaction/transport fixtures and seeded School memberships/service credentials. No production principal/policy, successful sanction admission, distributed atomic revoke, activation or full H09 acceptance."
+                    },
+                    {
+                        "integration": {
+                            "passed": 5,
+                            "failed": 2,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_2",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-2.json",
+                        "receipt_sha256": "c4e563fd70c638466bde09ac7f7ee4c0bbd37bd7efce1f5c80af3fb8687ecf37",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "00e6f9136843373d0b8718959bbdd83741ed184f3ede658e00667162d5109929",
+                        "junit_sha256": "10646730e08c1492c010689d3d4b850be0cc4f3101cf8027c064c73088e329d4",
+                        "receipt_tests": 9,
+                        "receipt_assertions": 187,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": {
+                            "modules/moderation/Moderation/tests/Feature/Boundary/SchoolAuthorityIoBoundaryTest.php": {
+                                "PHPUnit\\Framework\\ExpectationFailedException: Prepared complaint nested issue revoke and replay use current owner factsFailed asserting that two arrays are identical.": 1,
+                                "PHPUnit\\Framework\\ExpectationFailedException: Issue denies wrong school target actor demoted revoked and unavailable factsFailed asserting that two arrays are identical.": 1,
+                                "Actor payload and operation changes after preflight cannot reuse authorityLogicException: Прямой UPDATE status вне именованного ребра запрещён.": 1,
+                                "Nested issue outbox failure rolls back report sanction and audit then retries freshLogicException: Статус изменяется только через именованное ребро StateMachinePort.": 1
+                            }
+                        },
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    },
+                    {
+                        "integration": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1843521587220_2",
+                        "evidence": "storage/hybrid/suite/s1843521587220/tuple-2.json",
+                        "receipt_sha256": "0cc9aa372aaf0e650b8bbecc89763c02acc299763292497d5fb1b23b35ba3281",
+                        "inputs_sha256": "c91bc09d49731a0102f1b9a80a18360bcb7f07dde4b78acb608be557c7441f52",
+                        "test_ids_sha256": "00e6f9136843373d0b8718959bbdd83741ed184f3ede658e00667162d5109929",
+                        "junit_sha256": "839952f9173ae9043e856da6cae39653eb40c4431ef7f85555d2cf87ad06d4a7",
+                        "receipt_tests": 9,
+                        "receipt_assertions": 200,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    },
+                    {
+                        "integration": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1858071723601",
+                        "evidence": "storage/hybrid/suite/s1858071723601.json",
+                        "receipt_sha256": "8025b473bce6bcbab1b8691973f152e73ea5e27b448a71462ed111dc2f6c5578",
+                        "inputs_sha256": "6db604fac43de42d788486194fed2f48019efaa1a279cf8a45421687bfeeab44",
+                        "test_ids_sha256": "00e6f9136843373d0b8718959bbdd83741ed184f3ede658e00667162d5109929",
+                        "junit_sha256": "0d21b55422dc7c48fcdc9eeeb9d28c1732ae8dab7a31bd94a25f7c4301d45d1a",
+                        "receipt_tests": 9,
+                        "receipt_assertions": 203,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "Final I24 owning admission proof after requiring explicit school binding and a matching nonempty issue target before owner IO. 9 tests/203 assertions, no failures/errors/skips. Earlier failed and passing attempts retained; unrelated GREEN not rerun."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 bounded fail-closed correction: real School current permission/staff HTTP and Moderation FSM transaction refusal. Explicit seeded memberships and test service credentials; no production principal/policy, successful sanction authorization, distributed atomic revoke or activation claim. Registered before discovery."
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Unit/Clients/PlatformModerationObservationTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1841381575103_1",
+                        "evidence": "storage/hybrid/suite/s1841381575103/tuple-1.json",
+                        "receipt_sha256": "641fdebabe5654c9628117925cfbc1f2b1552138b71aa1d589b081f48a8e7a74",
+                        "inputs_sha256": "23266689dd928cc836091f25f41a11ceb5147252416c2bbfe90afe16b7b872cd",
+                        "test_ids_sha256": "bfb1ee985fb587319e46ead5fd5d6d86427f752ae09245a7fc3092b58291e1f4",
+                        "junit_sha256": "dab36e0b5de56f283f4a112e00819cda507257d77bcd8a4e6e9d6d99a32dbb74",
+                        "receipt_tests": 1,
+                        "receipt_assertions": 7,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    },
+                    {
+                        "unit": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s1843521587220_1",
+                        "evidence": "storage/hybrid/suite/s1843521587220/tuple-1.json",
+                        "receipt_sha256": "199d728c4281b849adb1fced4cd90bb1d8259c90fc1a0bc3f848cdf0a2514dd9",
+                        "inputs_sha256": "c91bc09d49731a0102f1b9a80a18360bcb7f07dde4b78acb608be557c7441f52",
+                        "test_ids_sha256": "bfb1ee985fb587319e46ead5fd5d6d86427f752ae09245a7fc3092b58291e1f4",
+                        "junit_sha256": "1f735aa076fe7efdd87497c15079d2fcbc128271cde2e186fa4b7752caf1ae41",
+                        "receipt_tests": 1,
+                        "receipt_assertions": 0,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": {
+                            "modules/moderation/Moderation/tests/Unit/Clients/PlatformModerationObservationTest.php": {
+                                "Each platform observation is fresh and a cached positive never permits sql ioEdufy\\Wire\\WireConfigurationError: service credential moderation→identity is shorter than 32 bytes": 1
+                            }
+                        },
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    },
+                    {
+                        "unit": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1845471603449",
+                        "evidence": "storage/hybrid/suite/s1845471603449.json",
+                        "receipt_sha256": "34eee843dc48c53b389b013310414da7d89cfcf298997fe88db216a5d3af77b7",
+                        "inputs_sha256": "a991fe597f3dad48f60e8d041970c8e216a1350a15d5e0bc422ba3e069745e5f",
+                        "test_ids_sha256": "bfb1ee985fb587319e46ead5fd5d6d86427f752ae09245a7fc3092b58291e1f4",
+                        "junit_sha256": "1177c92c9b6585f570c8943863242a11fb637cc9719f379252dddf301d442f79",
+                        "receipt_tests": 1,
+                        "receipt_assertions": 7,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "messages": [],
+                        "note": "I24 current owner preflight/local binding correction. Actual per-file counts; receipt_tests/assertions cover the whole selected tuple. All attempts retained. Explicit role/service-credential, component authority/SQL, and transport/fault fixtures qualify only their named boundary, not production principal/policy, activation, atomic distributed revoke or full H09. Initial boundary assertion/status-fixture failures and the unit readiness warning/short-credential failure were repaired in tests; unchanged GREEN tuples were not rerun."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 fresh Platform observation and cached-positive SQL refusal; explicit Identity contract and transaction doubles only, no general human-moderator policy qualification. Registered before discovery."
+            },
+            {
+                "file": "modules/community/Messenger/tests/Feature/Boundary/CurrentPrescreenVerdictTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 5,
+                            "skipped": 0
+                        },
+                        "run_id": "s1920511833344_2",
+                        "evidence": "storage/hybrid/suite/s1920511833344/tuple-2.json",
+                        "receipt_sha256": "3f95ac2cfcd12097cec713150a825ec85afc0e185e120334fa4b622fa240b4c0",
+                        "inputs_sha256": "147dcb348728fe1586f3f205dc7e789d4f2f9221fb421d05f25c8e417237d859",
+                        "test_ids_sha256": "d221ba9a6d967d75bc373a8f3848bd589fb5c3406ea1275716379dce7d87e37d",
+                        "junit_sha256": "8a5babe26260acc760379d8660603629c901e105a55942ddf1ba272c3d4051ce",
+                        "receipt_tests": 5,
+                        "receipt_assertions": 20,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": {
+                            "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/BridgeInboxTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ChatomDriverTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/DenyByDefaultTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/HoldingQueueTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/MessengerGateTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ModeratorHideProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PackageRoutesClosedTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php": "pending:community.communication-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s1926081860419",
+                        "evidence": "storage/hybrid/suite/s1926081860419.json",
+                        "receipt_sha256": "6a810a8a5a51cd4f71fb035e21a02a1f7d17e5238ced683caa512394bc430f65",
+                        "inputs_sha256": "0f402c0fe4fd72dc1f1f8033f1c47c3a4056a8c01ff20bd1b1ee24f9eb2f3f98",
+                        "test_ids_sha256": "094eb84165793e204c7e98c4657a94e0861fdf79d3af253dbed271843d0a0972",
+                        "junit_sha256": "00920752e7c5b56d532ab14541402adbb9123e92c0d4ca1fdcb86da2579f32d2",
+                        "receipt_tests": 1,
+                        "receipt_assertions": 4,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": {
+                            "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/BridgeInboxTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ChatomDriverTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/DenyByDefaultTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/HoldingQueueTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/MessengerGateTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ModeratorHideProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PackageRoutesClosedTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php": "pending:community.communication-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 5,
+                            "skipped": 0
+                        },
+                        "run_id": "s1930571883199_2",
+                        "evidence": "storage/hybrid/suite/s1930571883199/tuple-2.json",
+                        "receipt_sha256": "e7d0f0628a44f82f999dd81b1da5383a87201d87e83c34e1b5b17a1328a2c71a",
+                        "inputs_sha256": "3559db441f84797481d4491aff24f61f1e3665e90eefa15687e00d3036d93c7a",
+                        "test_ids_sha256": "18f4b671e112ca7300714f9731443e1aefe316d6ef24765aee106af96d4486a8",
+                        "junit_sha256": "015a00e9c1b8b1b58a6797df26892988a379bc6a6e64b67d41df71e24bee7465",
+                        "receipt_tests": 6,
+                        "receipt_assertions": 34,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": {
+                            "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/BridgeInboxTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ChatomDriverTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/DenyByDefaultTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/HoldingQueueTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/MessengerGateTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ModeratorHideProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PackageRoutesClosedTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php": "pending:community.communication-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s1936111909462",
+                        "evidence": "storage/hybrid/suite/s1936111909462.json",
+                        "receipt_sha256": "81ebf9d70fabac81a1732297d8d6bf50950ec9ed166281963192a449fdf6cd08",
+                        "inputs_sha256": "493bfa0d97de7b57d1d05a326762154abc3c13dbf61f222b26a6128637a77484",
+                        "test_ids_sha256": "094eb84165793e204c7e98c4657a94e0861fdf79d3af253dbed271843d0a0972",
+                        "junit_sha256": "3ee830ef4fbf3420ae8feddb6433cfa63f0a2f8be17e047c905886b86bee2201",
+                        "receipt_tests": 1,
+                        "receipt_assertions": 5,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": {
+                            "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/BridgeInboxTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ChatomDriverTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/DenyByDefaultTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/HoldingQueueTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/MessengerGateTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ModeratorHideProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PackageRoutesClosedTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php": "pending:community.communication-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    },
+                    {
+                        "integration": {
+                            "passed": 4,
+                            "failed": 1,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s1936541913807",
+                        "evidence": "storage/hybrid/suite/s1936541913807.json",
+                        "receipt_sha256": "46a9e9875fe7cbeae3854d04debe551db55cfe40859277a2e276b360512e12da",
+                        "inputs_sha256": "3559db441f84797481d4491aff24f61f1e3665e90eefa15687e00d3036d93c7a",
+                        "test_ids_sha256": "18f4b671e112ca7300714f9731443e1aefe316d6ef24765aee106af96d4486a8",
+                        "junit_sha256": "63d988c7a459263d76bd76972f35fc09231fb26ac1562f097c2c59b6d85c00c3",
+                        "receipt_tests": 6,
+                        "receipt_assertions": 103,
+                        "exit": 1,
+                        "runner_exit": 2,
+                        "deferred": {
+                            "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/BridgeInboxTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ChatomDriverTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/DenyByDefaultTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/HoldingQueueTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/MessengerGateTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ModeratorHideProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PackageRoutesClosedTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php": "pending:community.communication-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    },
+                    {
+                        "integration": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1937411918824",
+                        "evidence": "storage/hybrid/suite/s1937411918824.json",
+                        "receipt_sha256": "f7e52a329d726e8112684bea11b570cb4f81c79ede5722ad567b64973f11874d",
+                        "inputs_sha256": "ebabe9f15daa1731b2893201791b44d58b2c3a52d814b89aafa27adf5dd16c10",
+                        "test_ids_sha256": "c435c8c996ed82e1c22daa674d67dc7307d701b17e3ec5334705daf63b8b0c5f",
+                        "junit_sha256": "37f29f484a6e6dfb5578abc9af5f45b0a7bd12d12f32b7e1a52a7d6847b1f06b",
+                        "receipt_tests": 6,
+                        "receipt_assertions": 118,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": {
+                            "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/BridgeInboxTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ChatomDriverTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/DenyByDefaultTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/HoldingQueueTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/MessengerGateTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/ModeratorHideProjectionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PackageRoutesClosedTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php": "pending:community.communication-acceptance",
+                            "modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php": "pending:community.communication-acceptance"
+                        },
+                        "excluded": [],
+                        "note": "I24 immutable proposal/current owner policy correction. Per-file counts; assertions/tests describe the selected tuple. Actual Moderation/Identity/School HTTP and native Community PG16 consumer qualification is separate from explicit conversation/capability/Files/human-decision fixtures. Earlier DB unit-fixture, lost-reply constructor, real school_messenger event-enum mismatch and incorrect platform/revoke expectations are retained as failed attempts. No revised-proposal, published withdrawal, production principal/policy/provider or atomic distributed-revoke claim."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 immutable Messenger proposal/current owner policy boundary: actual Moderation/Identity HTTP and native Community writers on PG16. Conversation policy, local capability opt-ins, Files grants and human/noncurrent-policy mutations are explicit fixtures; no production policy/provider, edited proposal or published-message withdrawal qualification. Registered before discovery."
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Unit/CurrentPrescreenVerdictTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1957482015384_1",
+                        "evidence": "storage/hybrid/suite/s1957482015384/tuple-1.json",
+                        "receipt_sha256": "6ede6903603fc02de3417f852f6cb0520657e2be01c33a4dabe0984bfb8033b2",
+                        "inputs_sha256": "ebdf71af4cddaa6868fbd77dd6a6fda9c879cc3ee1b37acddc32325e7a61eae0",
+                        "test_ids_sha256": "c73306abcf7d05531b4d5e7a98a5174d9e3afc64509ce8c76baefb5cee3161e7",
+                        "junit_sha256": "39c03f070985962a5cb3b2fa619d581a8211a3c2ca6f7d40956402fad6681376",
+                        "receipt_tests": 19,
+                        "receipt_assertions": 47,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 executor.2 correction for empty named selectors: focused method filters, actual nonempty execution, zero skips. Unit binding/transaction negatives are separate from real moderation_runtime PG16 application facts. Authority/provider/policy/human decisions are explicit fixtures; retained real School consumer delivery proof is not replaced. Conductor acceptance commands were not rerun."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 executor.2 named unit/application acceptance selector. Registered before discovery. Unit tests qualify early binding/transaction refusals only; application tests qualify real Moderation runtime PG16 verdict and sanction source facts. Explicit disabled-provider, human-decision and School/Platform authority/policy fixtures; actual foreign membership effects remain covered by the retained School owner-delivery proof."
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Unit/SanctionMembershipEffectTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1957482015384_1",
+                        "evidence": "storage/hybrid/suite/s1957482015384/tuple-1.json",
+                        "receipt_sha256": "6ede6903603fc02de3417f852f6cb0520657e2be01c33a4dabe0984bfb8033b2",
+                        "inputs_sha256": "ebdf71af4cddaa6868fbd77dd6a6fda9c879cc3ee1b37acddc32325e7a61eae0",
+                        "test_ids_sha256": "c73306abcf7d05531b4d5e7a98a5174d9e3afc64509ce8c76baefb5cee3161e7",
+                        "junit_sha256": "39c03f070985962a5cb3b2fa619d581a8211a3c2ca6f7d40956402fad6681376",
+                        "receipt_tests": 19,
+                        "receipt_assertions": 47,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 executor.2 correction for empty named selectors: focused method filters, actual nonempty execution, zero skips. Unit binding/transaction negatives are separate from real moderation_runtime PG16 application facts. Authority/provider/policy/human decisions are explicit fixtures; retained real School consumer delivery proof is not replaced. Conductor acceptance commands were not rerun."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 executor.2 named unit/application acceptance selector. Registered before discovery. Unit tests qualify early binding/transaction refusals only; application tests qualify real Moderation runtime PG16 verdict and sanction source facts. Explicit disabled-provider, human-decision and School/Platform authority/policy fixtures; actual foreign membership effects remain covered by the retained School owner-delivery proof."
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Feature/CurrentPrescreenVerdictTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1957482015384_2",
+                        "evidence": "storage/hybrid/suite/s1957482015384/tuple-2.json",
+                        "receipt_sha256": "ec1cf9bdc65b5e461619c3f182e073130b0d5d9b0fc98087652fe08bb6b2f8d4",
+                        "inputs_sha256": "ebdf71af4cddaa6868fbd77dd6a6fda9c879cc3ee1b37acddc32325e7a61eae0",
+                        "test_ids_sha256": "4fc8e7a9012e7903751c7bdbb7d2f7abdf97d05ce52ed6e34cc147aa0394cb84",
+                        "junit_sha256": "8cc85bb43434a524d09f4ed01e372c2cdc3da8fc211b995856c6b4bb7a5352fb",
+                        "receipt_tests": 6,
+                        "receipt_assertions": 60,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 executor.2 correction for empty named selectors: focused method filters, actual nonempty execution, zero skips. Unit binding/transaction negatives are separate from real moderation_runtime PG16 application facts. Authority/provider/policy/human decisions are explicit fixtures; retained real School consumer delivery proof is not replaced. Conductor acceptance commands were not rerun."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 executor.2 named unit/application acceptance selector. Registered before discovery. Unit tests qualify early binding/transaction refusals only; application tests qualify real Moderation runtime PG16 verdict and sanction source facts. Explicit disabled-provider, human-decision and School/Platform authority/policy fixtures; actual foreign membership effects remain covered by the retained School owner-delivery proof."
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Feature/SanctionMembershipEffectTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1957482015384_2",
+                        "evidence": "storage/hybrid/suite/s1957482015384/tuple-2.json",
+                        "receipt_sha256": "ec1cf9bdc65b5e461619c3f182e073130b0d5d9b0fc98087652fe08bb6b2f8d4",
+                        "inputs_sha256": "ebdf71af4cddaa6868fbd77dd6a6fda9c879cc3ee1b37acddc32325e7a61eae0",
+                        "test_ids_sha256": "4fc8e7a9012e7903751c7bdbb7d2f7abdf97d05ce52ed6e34cc147aa0394cb84",
+                        "junit_sha256": "8cc85bb43434a524d09f4ed01e372c2cdc3da8fc211b995856c6b4bb7a5352fb",
+                        "receipt_tests": 6,
+                        "receipt_assertions": 60,
+                        "exit": 0,
+                        "runner_exit": 0,
+                        "deferred": [],
+                        "excluded": [],
+                        "note": "I24 executor.2 correction for empty named selectors: focused method filters, actual nonempty execution, zero skips. Unit binding/transaction negatives are separate from real moderation_runtime PG16 application facts. Authority/provider/policy/human decisions are explicit fixtures; retained real School consumer delivery proof is not replaced. Conductor acceptance commands were not rerun."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I24 executor.2 named unit/application acceptance selector. Registered before discovery. Unit tests qualify early binding/transaction refusals only; application tests qualify real Moderation runtime PG16 verdict and sanction source facts. Explicit disabled-provider, human-decision and School/Platform authority/policy fixtures; actual foreign membership effects remain covered by the retained School owner-delivery proof."
             }
         ],
         "dependency_scan_exempt_files": [

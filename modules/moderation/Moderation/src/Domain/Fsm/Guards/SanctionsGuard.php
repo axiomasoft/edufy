@@ -8,6 +8,7 @@ use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Carbon;
 use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
+use Moderation\Application\Processes\SchoolSanctionAdmission;
 use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
@@ -28,6 +29,11 @@ final readonly class SanctionsGuard
             return false;
         }
         $targetId = $payload['reportable_id'] ?? null;
+
+        $prepared = app(SchoolSanctionAdmission::class)->reportTarget($payload);
+        if ($prepared !== null) {
+            return $prepared;
+        }
 
         return is_string($targetId)
             && app(SchoolStaffDirectory::class)->isStaff(userId: $targetId);

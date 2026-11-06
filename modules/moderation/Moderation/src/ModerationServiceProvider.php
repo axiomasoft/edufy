@@ -89,6 +89,7 @@ final class ModerationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(Application\Processes\SchoolSanctionAdmission::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'moderation.wire');
         $this->registerUnavailableAdapters();
         $this->registerWire();
