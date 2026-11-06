@@ -22,10 +22,9 @@
 Ревизия 2026-11-06: `inputs-v2/` + `options-*-v2.json` + scenario `full`.
 Основная сессия `gpt-6.1-terra` управляет conductor; executor/corrections — `gpt-6.1-sol/xhigh`,
 обязательный reviewer — `antigravity/gemini-4-argon-high/high` (Argon 4 через agy).
-Текущий SKM отказывает AGY reviewer (`LAUNCH_REFUSED`); нужна готовая native reviewer/model
-admission у владельца SKM. Также остаётся WORKTREE_DIRTY: текущий dirty код должен попасть
-в разрешённый clean baseline; после no-commit run нужен clean handoff. До снятия обоих blockers
-только validation/dry-run. Fallback reviewer и staging/commit/stash/reset этим поручением не разрешены.
+AGY reviewer доступен с явно разрешённым owner opt-in; сеть, IPC и чтение хоста не изолированы.
+Baseline создан, чужие untracked audit evidence сохраняются штатным `foreign_untracked=keep`.
+Перед каждым новым input проверяются actual preflight и clean handoff; fallback reviewer не используется.
 
 ## Ближайший блок
 
