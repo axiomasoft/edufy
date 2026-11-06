@@ -8,7 +8,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/repo/tools/bin/lib" "$TMP/repo/tools/tests" "$TMP/repo/apps/school" \
   "$TMP/repo/apps/identity" "$TMP/repo/modules/school/Journal" "$TMP/repo/modules/identity/Identity" "$TMP/mock"
 cp "$ROOT/tools/bin/suite" "$TMP/repo/tools/bin/suite"
-for library in heavy-run.sh timing.php timing.sh suite-batch.php; do
+for library in heavy-run.sh timing.php timing.sh suite-batch.php suite-network.py; do
   cp "$ROOT/tools/bin/lib/$library" "$TMP/repo/tools/bin/lib/$library"
 done
 printf '%s\n' '{"modules":["Journal"]}' > "$TMP/repo/apps/school/service.json"
@@ -32,6 +32,16 @@ cat > "$TMP/mock/docker" <<'PHP'
 #!/usr/bin/env php
 <?php
 $args = array_slice($argv, 1);
+if (($args[0] ?? '') === 'network') {
+    passthru('python3 '.escapeshellarg(getenv('MOCK_NETWORK_HELPER')).' docker '.implode(' ', array_map('escapeshellarg', $args)), $exit);
+    exit($exit);
+}
+if (array_slice($args, 5, 2) !== ['-f', 'docker/compose.suite-network.yaml']) exit(96);
+array_splice($args, 5, 2);
+if (array_slice($args, 5) === ['config', '--quiet']) exit(0);
+if (!preg_match('/^[a-f0-9]{64}$/D', getenv('EDUFY_SUITE_NETWORK_ID'))) exit(95);
+$networks = json_decode(file_get_contents(getenv('MOCK_NETWORK_STATE')), true, flags: JSON_THROW_ON_ERROR);
+if (($networks[getenv('EDUFY_SUITE_NETWORK_ID')]['Labels']['net.edufy.test-run'] ?? '') !== getenv('TEST_RUN_ID')) exit(94);
 file_put_contents(getenv('MOCK_DOCKER_LOG'), json_encode($args)."\n", FILE_APPEND);
 if (array_slice($args, 0, 4) !== ['compose', '-f', 'docker/compose.tools.yaml', '-p']
     || ($args[4] ?? '') !== 'edufy-suite-'.getenv('TEST_RUN_ID')) {
@@ -99,7 +109,10 @@ file_put_contents($out, json_encode($result));
 exit($rc);
 PHP
 chmod +x "$TMP/mock/docker"
+printf '%s\n' '#!/usr/bin/env bash' 'exec python3 "$MOCK_NETWORK_HELPER" ip "$@"' > "$TMP/mock/ip"
+chmod +x "$TMP/mock/ip"
 export PATH="$TMP/mock:$PATH" MOCK_DOCKER_LOG="$TMP/docker.jsonl" MOCK_EVENT_LOG="$TMP/events.jsonl"
+export MOCK_NETWORK_HELPER="$ROOT/tools/tests/support/suite-network-mock.py" MOCK_NETWORK_STATE="$TMP/network.json"
 export EDUFY_HEAVY_LOCK="$TMP/heavy.lock" EDUFY_HEAVY_LOCK_TIMEOUT=0 EDUFY_TIMING_PARENT=
 export MOCK_FILTER=$'(?=owner=value)[[:space:]] named[data]\nsecond=line\n'
 export MOCK_PLAN="$TMP/plan.json" MOCK_REPO="$TMP/repo"
@@ -162,6 +175,7 @@ run_case() {
     if ($argv[4] === "interrupted" || (int)$argv[3] === 0) need(array_column($batch["tuples"],"status") === ["pending","pending"], "unexecuted tuples remain pending");
     if ((int)$argv[3] === 2 && $argv[5] !== "pass") need(array_column($batch["tuples"],"status") === ["failed","passed"], "failure retained while next tuple executes");
   ' "$expected_exit" "$expected_up" "$expected_children" "$expected_status" "$mode" || { cat "$TMP/output"; return 1; }
+  python3 -c 'import json,os; assert list(json.load(open(os.environ["MOCK_NETWORK_STATE"])))==["f"*64]'
   pass=$((pass+1))
   printf 'PASS %s (exit %s)\n' "$name" "$rc"
 }

@@ -10,6 +10,7 @@ mkdir -p "$TMP/repo/tools/bin/lib" "$TMP/repo/tools/tests" "$TMP/repo/apps/schoo
   "$TMP/repo/modules/school/Journal" "$TMP/mock"
 cp "$ROOT/tools/bin/suite" "$TMP/repo/tools/bin/suite"
 cp "$ROOT/tools/bin/lib/heavy-run.sh" "$TMP/repo/tools/bin/lib/heavy-run.sh"
+cp "$ROOT/tools/bin/lib/suite-network.py" "$TMP/repo/tools/bin/lib/suite-network.py"
 cp "$ROOT/tools/bin/lib/timing."{php,sh} "$TMP/repo/tools/bin/lib/"
 printf '<?php exit(0);\n' > "$TMP/repo/tools/bin/lib/suite-preflight.php"
 printf '%s\n' '{"modules":["Journal"]}' > "$TMP/repo/apps/school/service.json"
@@ -31,6 +32,12 @@ PHP
 cat > "$TMP/mock/docker" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "$1" = network ]]; then exec python3 "$MOCK_NETWORK_HELPER" docker "$@"; fi
+[[ "${6:-} ${7:-}" = '-f docker/compose.suite-network.yaml' ]]
+set -- "${@:1:5}" "${@:8}"
+if [[ "${6:-} ${7:-}" = 'config --quiet' ]]; then exit "${MOCK_CONFIG_EXIT:-0}"; fi
+[[ "$EDUFY_SUITE_NETWORK_ID" =~ ^[a-f0-9]{64}$ ]]
+python3 -c 'import json,os; n=json.load(open(os.environ["MOCK_NETWORK_STATE"]))[os.environ["EDUFY_SUITE_NETWORK_ID"]]; assert n["Labels"]["net.edufy.test-run"]==os.environ["TEST_RUN_ID"]'
 printf '%s\t' "$@" >> "$MOCK_LOG"
 printf '\n' >> "$MOCK_LOG"
 [[ "$1" = compose && "$2" = -f && "$3" = docker/compose.tools.yaml && "$4" = -p ]]
@@ -52,7 +59,10 @@ fi
 exit 99
 MOCK
 chmod +x "$TMP/mock/docker"
+printf '%s\n' '#!/usr/bin/env bash' 'exec python3 "$MOCK_NETWORK_HELPER" ip "$@"' > "$TMP/mock/ip"
+chmod +x "$TMP/mock/ip"
 export PATH="$TMP/mock:$PATH" MOCK_LOG="$TMP/docker.log" MOCK_VENDOR_LOG="$TMP/vendor.log"
+export MOCK_NETWORK_HELPER="$ROOT/tools/tests/support/suite-network-mock.py" MOCK_NETWORK_STATE="$TMP/network.json"
 # Keep this fixture independent of an operator's real heavy run or inherited admission.
 export EDUFY_HEAVY_LOCK="$TMP/heavy.lock"
 pass=0
@@ -101,6 +111,7 @@ run_case() {
     }
     if ($down !== 1 || !in_array("down", $rows[count($rows)-1], true)) exit(1);
   ' "$MOCK_LOG" "$calls" "$contour" "$TMP/projects"
+  python3 -c 'import json,os,sys; s=json.load(open(os.environ["MOCK_NETWORK_STATE"])); assert "f"*64 in s; assert len(s)==(2 if "MOCK_NETWORK_REMOVE_EXIT=1" in sys.argv else 1)' "$@"
   pass=$((pass+1)); printf 'PASS %s (exit %s, project cleanup once)\n' "$name" "$rc"
 }
 run_case success 0 4 application
@@ -141,6 +152,20 @@ run_case 'unit TERM' 143 3 unit MOCK_SIGNAL=TERM
 run_case 'DB contours still prepare and check owner vendors' 0 5 application MOCK_OWNERS=identity
 diff -u <(printf '%s\n' owners 'sync school' 'mark school' 'sync school' 'sync identity' 'mark identity' 'sync identity' 'check school' 'check identity') "$MOCK_VENDOR_LOG"
 run_case 'missing owner fixture plan refuses before DB and install' 2 1 application MOCK_OWNERS_EXIT=2
+for refusal in config public-pool exhausted-pool create-denied; do
+  : > "$MOCK_LOG"; : > "$MOCK_VENDOR_LOG"; rc=0; expected=2
+  case "$refusal" in
+    config) settings=(MOCK_CONFIG_EXIT=23); expected=23 ;;
+    public-pool) settings=(EDUFY_SUITE_NETWORK_POOL=8.8.0.0/16) ;;
+    exhausted-pool) settings=(EDUFY_SUITE_NETWORK_POOL=10.244.1.0/24) ;;
+    create-denied) settings=(MOCK_NETWORK_CREATE_EXIT=1) ;;
+  esac
+  env "${settings[@]}" bash "$TMP/repo/tools/bin/suite" school Journal unit > "$TMP/output" 2>&1 || rc=$?
+  [[ "$rc" = "$expected" && ! -s "$MOCK_LOG" && ! -s "$MOCK_VENDOR_LOG" ]] || { cat "$TMP/output"; exit 1; }
+  python3 -c 'import json,os; assert list(json.load(open(os.environ["MOCK_NETWORK_STATE"])))==["f"*64]'
+  pass=$((pass+1)); printf 'PASS network refusal before vendor/PG/test: %s (exit %s)\n' "$refusal" "$rc"
+done
+run_case 'unit network removal failure fails closed' 2 3 unit MOCK_NETWORK_REMOVE_EXIT=1
 for args in 'school Missing unit' 'school Journal missing' 'missing' 'school Journal unit --unknown'; do
   : > "$MOCK_LOG"; : > "$MOCK_VENDOR_LOG"; rc=0
   read -r -a argv <<<"$args"

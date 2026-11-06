@@ -89,6 +89,22 @@ Preflight сообщает images/vendor/lock metadata, UID и host write access
 container write failures остаются отказом. `EDUFY_HEAVY_LOCK_TIMEOUT` задаёт ограничение ожидания
 heavy/vendor lock в секундах (по умолчанию 60); отказ heavy admission — exit 75, чужой run сохраняется.
 
+Каждый `suite` резервирует собственную Docker bridge сеть с явным свободным `/24`, поэтому
+исчерпание стандартных address pools не требует удаления существующих сетей. Host нужны
+Python 3.8+ и `ip` (iproute2); Compose — от 2.24.4. Pool по умолчанию `10.244.0.0/16` можно заменить
+через `EDUFY_SUITE_NETWORK_POOL` (канонический RFC1918 IPv4 `/16`–`/24`). Перед выделением
+проверяются Docker IPAM и все host IPv4 route tables, кроме default `/0`; недоступный inventory,
+исчерпание pool и неизвестные ошибки приводят к отказу. Docker атомарно резервирует subnet;
+конфликт выделения допускает до восьми попыток с новым inventory. Проверка не резервирует
+адреса в отключённых VPN и не исключает последующее изменение host routes.
+
+Сеть применяется одинаково к Composer, unit, PG и всем batch children. Receipt
+`storage/hybrid/suite/<run>/network.json` сохраняет ID, случайный token и subnet. После обычного
+завершения, ошибки или HUP/INT/TERM удаляются Compose project и только сеть с этим ID/token;
+чужие сети не принимаются и не очищаются. Cleanup failure сохраняет отказ и receipt.
+SIGKILL/отказ Docker может оставить собственные ресурсы: это требует проверки receipt,
+а не глобального `network prune`. Ни `.env`, ни настройки Docker daemon не меняются.
+
 Воспроизводимый audit benchmark: `benchmark.py <new-series> paired --batch-file <tuples.json> --rounds 3`
 в `audits/2026-10-30-validation-performance/`. Пары выполняются AB/BA/AB, host caches не очищаются;
 полный wall canonical команды и накладные расходы самого audit сохраняются отдельно.

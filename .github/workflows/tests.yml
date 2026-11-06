@@ -115,7 +115,9 @@ jobs:
       - name: Disposable workspace copies and suite cleanup (mock Docker)
         run: |
           bash tools/tests/workspace-copy.sh
+          python3 tools/tests/suite-network.py
           bash tools/tests/suite-cleanup.sh
+          bash tools/tests/suite-batch.sh
           bash tools/tests/gate-vendor-freshness.sh
 
       - name: Gate selection and native ledger impact (controlled immutable CLI fixtures)

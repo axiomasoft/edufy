@@ -64,13 +64,20 @@ export EDUFY_TIMING_PARENT
 suite_span=$EDUFY_TIMING_PARENT
 DC=(docker compose -f docker/compose.tools.yaml -p "edufy-suite-$RUN")
 admitted=0
+network_receipt=
+network_token=
 cleanup() {
-  local rc=$? clean_rc=0
+  local rc=$? clean_rc=0 network_rc=0
   trap - EXIT
+  trap '' HUP INT TERM
   if [ "$admitted" = 1 ]; then
     timed cleanup.compose "${DC[@]}" "${db_profile[@]}" down -v --remove-orphans >/dev/null 2>&1 || clean_rc=$?
   fi
+  if [ -n "$network_receipt" ]; then
+    timed cleanup.network python3 "$ROOT/tools/bin/lib/suite-network.py" release "$network_receipt" "$RUN" "$network_token" || network_rc=$?
+  fi
   [ "$clean_rc" = 0 ] || { echo 'suite: project cleanup failed' >&2; [ "$rc" != 0 ] || rc=$clean_rc; }
+  [ "$network_rc" = 0 ] || { echo 'suite: owned network cleanup failed; receipt retained' >&2; [ "$rc" != 0 ] || rc=$network_rc; }
   if [ -n "$batch_result" ]; then
     php tools/bin/lib/suite-batch.php finish "$batch_result" "$rc" || rc=$?
   fi
@@ -90,7 +97,6 @@ lock_rc=0
 heavy_lock || lock_rc=$?
 timing_end "$lock_span" "$lock_rc"
 [ "$lock_rc" = 0 ] || exit "$lock_rc"
-admitted=1
 if [ "$batch" = 1 ]; then
   mkdir -p "storage/hybrid/suite/$RUN"
   batch_result="storage/hybrid/suite/$RUN/batch.json"
@@ -100,6 +106,18 @@ fi
 for prepare_service in "${prepare_services[@]}"; do
   timed preflight php tools/bin/lib/suite-preflight.php "$prepare_service" "$with_database"
 done
+
+# Reserve before Composer/PG so every contour uses the same run-owned network.
+# Validate Compose support before creating resources (requires !override, Compose >=2.24.4).
+DC+=(-f docker/compose.suite-network.yaml)
+export EDUFY_SUITE_NETWORK_ID=edufy-suite-config-check
+timed preflight.network-config "${DC[@]}" config --quiet
+mkdir -p "storage/hybrid/suite/$RUN"
+network_token=$(php -r 'echo bin2hex(random_bytes(16));')
+network_receipt="storage/hybrid/suite/$RUN/network.json"
+EDUFY_SUITE_NETWORK_ID=$(timed network.reserve python3 "$ROOT/tools/bin/lib/suite-network.py" reserve "$network_receipt" "$RUN" "$network_token")
+export EDUFY_SUITE_NETWORK_ID
+admitted=1
 
 # Sync existing mirrors; only the explicit install-needed status (2) authorizes installation.
 install_app() {
