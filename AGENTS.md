@@ -20,4 +20,5 @@
 - Follow `docs/03_Dev/Test_Strategy.md` and the active plan's validation map: choose
   module/scenario checks before running them, include affected consumers, and run
   full/image/release checks at their designated checkpoints, not after each task.
+- For active execution, continue after each result: verify it, select the next authorized step, and act without waiting for another “continue”. A failed or blocked step calls for diagnosis, recovery, or independent work; recheck stale blockers. Report only key events. Stop only when the requested result is complete or no authorized meaningful work remains, and state the actual remaining blocker.
 <!-- edufy:agent-entrypoint:end -->
