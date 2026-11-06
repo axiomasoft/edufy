@@ -1,0 +1,18 @@
+$ php -l modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php
+No syntax errors detected in modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php
+exit=0
+$ php -l modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php
+No syntax errors detected in modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php
+exit=0
+$ php -l modules/school/SchoolOrg/src/Domain/Registry/RegistryCapture.php
+No syntax errors detected in modules/school/SchoolOrg/src/Domain/Registry/RegistryCapture.php
+exit=0
+$ php -r require "tools/bin/lib/test-ledger.php"; EdufyTools\decodeTestLedger(json_decode(file_get_contents("architecture/ledger/test-migration.json"), true, flags: JSON_THROW_ON_ERROR)); echo "Active test ledger: valid\n";
+Active test ledger: valid
+exit=0
+Ownership: all 16 new objects/source lines/hashes agree in both catalogs; every old object/migration is unchanged.
+Ledger: historical sections and every previous runner-result prefix are unchanged.
+Candidate bindings and ten exact retained receipt/JUnit hashes: valid; 92 distinct passing cases / 977 assertions.
+Write fence: every changed/untracked repository file is authorized; all added text is free of trailing whitespace.
+$ git diff --check
+exit=0

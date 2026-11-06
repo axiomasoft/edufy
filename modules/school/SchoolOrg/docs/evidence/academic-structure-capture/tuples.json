@@ -1,0 +1,7 @@
+[
+  {"service":"school","module":"SchoolOrg","suite":"unit","filter":"RegistryCaptureCutTest"},
+  {"service":"school","module":"SchoolOrg","suite":"application","filter":"SchoolOrgSchemaTest|RawSchoolSqlGuardTest|ClassTermContextReaderTest"},
+  {"service":"school","module":"SchoolOrg","suite":"integration","filter":"AcademicStructureCaptureOwnerTest|RegistryCaptureOwnerTest|StructureWireTest|TenantCensusWireTest"},
+  {"service":"school","module":"Analytics","suite":"integration","filter":"GovernmentHistoricalFactsTest|SourceCompletenessCheckpointTest"},
+  {"service":"government","module":"Government","suite":"integration","filter":"GovernmentSchoolDeliveryTest"}
+]

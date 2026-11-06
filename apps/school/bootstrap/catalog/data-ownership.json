@@ -10156,6 +10156,360 @@
       "parent_object": "table:org_school_census_generation"
     },
     {
+      "id": "table:org_structure_capture_changes",
+      "name": "org_structure_capture_changes",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 17,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      }
+    },
+    {
+      "id": "function:org_structure_capture_begin",
+      "name": "org_structure_capture_begin",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 31,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      }
+    },
+    {
+      "id": "function:org_structure_capture_row",
+      "name": "org_structure_capture_row",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 51,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      }
+    },
+    {
+      "id": "function:org_structure_capture_custody",
+      "name": "org_structure_capture_custody",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 72,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      }
+    },
+    {
+      "id": "trigger:org_academic_years.org_structure_capture_begin",
+      "name": "org_academic_years.org_structure_capture_begin",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 104,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_academic_years"
+    },
+    {
+      "id": "trigger:org_academic_years.org_structure_capture_row",
+      "name": "org_academic_years.org_structure_capture_row",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 107,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_academic_years"
+    },
+    {
+      "id": "trigger:org_classes.org_structure_capture_begin",
+      "name": "org_classes.org_structure_capture_begin",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 110,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_classes"
+    },
+    {
+      "id": "trigger:org_classes.org_structure_capture_row",
+      "name": "org_classes.org_structure_capture_row",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 113,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_classes"
+    },
+    {
+      "id": "trigger:org_structure_capture_changes.org_structure_capture_custody",
+      "name": "org_structure_capture_changes.org_structure_capture_custody",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 116,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes"
+    },
+    {
+      "id": "trigger:org_structure_capture_changes.org_structure_capture_truncate",
+      "name": "org_structure_capture_changes.org_structure_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 119,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes"
+    },
+    {
+      "id": "constraint:org_structure_capture_changes_cursor_check",
+      "name": "org_structure_capture_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 19,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:org_structure_capture_changes_ordinal_check",
+      "name": "org_structure_capture_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 20,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:org_structure_capture_changes_dataset_check",
+      "name": "org_structure_capture_changes_dataset_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 21,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:org_structure_capture_changes_operation_check",
+      "name": "org_structure_capture_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 22,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:org_structure_capture_changes_pkey",
+      "name": "org_structure_capture_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 25,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes",
+      "constraint_kind": "primary_key"
+    },
+    {
+      "id": "constraint:org_structure_capture_changes_check",
+      "name": "org_structure_capture_changes_check",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php"
+      },
+      "ownership_basis": "SchoolOrg bounded academic source-field invalidation; shared existing epoch/cursor; no personal values or historical coverage",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+        "line": 26,
+        "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0"
+      },
+      "parent_object": "table:org_structure_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
       "id": "table:org_school_capture_epoch",
       "name": "org_school_capture_epoch",
       "kind": "table",
@@ -12850,6 +13204,46 @@
       "alters": [],
       "references": [
         "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+      "sha256": "80033073e5b318d5fb725b6917ee33f069f6513e72dc274e9f4ecd5ff1e14bc0",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:org_structure_capture_changes",
+        "function:org_structure_capture_begin",
+        "function:org_structure_capture_row",
+        "function:org_structure_capture_custody",
+        "trigger:org_academic_years.org_structure_capture_begin",
+        "trigger:org_academic_years.org_structure_capture_row",
+        "trigger:org_classes.org_structure_capture_begin",
+        "trigger:org_classes.org_structure_capture_row",
+        "trigger:org_structure_capture_changes.org_structure_capture_custody",
+        "trigger:org_structure_capture_changes.org_structure_capture_truncate",
+        "constraint:org_structure_capture_changes_cursor_check",
+        "constraint:org_structure_capture_changes_ordinal_check",
+        "constraint:org_structure_capture_changes_dataset_check",
+        "constraint:org_structure_capture_changes_operation_check",
+        "constraint:org_structure_capture_changes_pkey",
+        "constraint:org_structure_capture_changes_check"
+      ],
+      "alters": [
+        "table:org_academic_years",
+        "table:org_classes"
+      ],
+      "references": [
+        "table:org_academic_years",
+        "table:org_classes",
+        "table:org_school_capture_epoch"
       ],
       "candidates": [],
       "up_reachable_methods": [

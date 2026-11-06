@@ -1,0 +1,4 @@
+[
+  {"service":"school","module":"SchoolOrg","suite":"application","filter":"SchoolOrgSchemaTest|RawSchoolSqlGuardTest|ClassTermContextReaderTest"},
+  {"service":"school","module":"SchoolOrg","suite":"integration","filter":"AcademicStructureCaptureOwnerTest|RegistryCaptureOwnerTest|StructureWireTest|TenantCensusWireTest"}
+]

@@ -4,7 +4,9 @@ This I20 prerequisite supplies an internal SchoolOrg transactional mutation pref
 for `school.org_schools`. It grants no source completeness, historical reconstruction,
 source session, report processing/disclosure rights or production activation.
 Government's authority epoch and official publications are independent and unchanged.
-Contingent, Journal, academic structure and coverage/closure witnesses are not captured.
+Contingent, Journal and coverage/closure witnesses are not captured. The additive
+[academic source-field extension](academic-structure-capture.md) shares this existing
+epoch/cursor and ordinals, with its own minimal marker table and explicit exclusions.
 
 `RegistryCapture::capture()` returns an epoch UUID and canonical decimal uint64 cursor.
 It refuses provisional mutations in the caller's transaction. This is an observed

@@ -7,7 +7,7 @@ namespace SchoolOrg\Domain\Registry;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
-/** SchoolOrg internal primitive. No source session, historical read API or new permission. */
+/** Shared registry/selected academic mutation prefix. No history, coverage, session or permission. */
 final readonly class RegistryCapture
 {
     public function capture(): RegistryCaptureCut

@@ -1,6 +1,14 @@
 {
   "tests": [
     {
+      "class": "AcademicStructureCaptureOwnerTest",
+      "owners": [
+        "school",
+        "identity"
+      ],
+      "runtime_apps": ["identity"]
+    },
+    {
       "class": "RegistryCaptureOwnerTest",
       "owners": [
         "school"

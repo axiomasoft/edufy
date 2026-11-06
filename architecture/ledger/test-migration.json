@@ -19152,6 +19152,25 @@
                         "assertions": 35,
                         "tuple_exit": 0,
                         "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "integration": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_4",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_4-receipt.json",
+                        "receipt_sha256": "84513ac62c41509f564dad0870b470fe8eb9188777b46f38b2849e7160f42471",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_4-junit.xml",
+                        "junit_sha256": "62d9326c2f986a90d691ff855ae2772174f88f8585ff8e4e474250078ae65e8b",
+                        "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c",
+                        "assertions": 35,
+                        "tuple_assertions": 45,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -26593,6 +26612,44 @@
                         "assertions": 131,
                         "tuple_exit": 0,
                         "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 8,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_2-receipt.json",
+                        "receipt_sha256": "7af41c44e224762edd0024ed45ef2c25373160fffb62c1666ae41778de8fcc61",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_2-junit.xml",
+                        "junit_sha256": "a5289e55a0660c756042df5482ec1cc9710bfc64538809d80c511aab1fe4a58a",
+                        "test_ids_sha256": "2220822be8b82dca5123ed69000b2cfd0a7208296af782e6ed9d6cdae2e4f753",
+                        "assertions": 40,
+                        "tuple_assertions": 58,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "application": {
+                            "passed": 8,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_1",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_1-receipt.json",
+                        "receipt_sha256": "9d02820d4a83498094064db4052f1e3c8bcf5dca9c4911a3f5657ddd66e15b1a",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_1-junit.xml",
+                        "junit_sha256": "ecf8a3c50cb0f4bda661526d6a20324c01ba906569029d17ab3a82580cf0d338",
+                        "test_ids_sha256": "2220822be8b82dca5123ed69000b2cfd0a7208296af782e6ed9d6cdae2e4f753",
+                        "assertions": 40,
+                        "tuple_assertions": 152,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -28440,6 +28497,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 3,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_2-receipt.json",
+                        "receipt_sha256": "7af41c44e224762edd0024ed45ef2c25373160fffb62c1666ae41778de8fcc61",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_2-junit.xml",
+                        "junit_sha256": "a5289e55a0660c756042df5482ec1cc9710bfc64538809d80c511aab1fe4a58a",
+                        "test_ids_sha256": "2220822be8b82dca5123ed69000b2cfd0a7208296af782e6ed9d6cdae2e4f753",
+                        "assertions": 0,
+                        "tuple_assertions": 58,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "application": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_1",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_1-receipt.json",
+                        "receipt_sha256": "9d02820d4a83498094064db4052f1e3c8bcf5dca9c4911a3f5657ddd66e15b1a",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_1-junit.xml",
+                        "junit_sha256": "ecf8a3c50cb0f4bda661526d6a20324c01ba906569029d17ab3a82580cf0d338",
+                        "test_ids_sha256": "2220822be8b82dca5123ed69000b2cfd0a7208296af782e6ed9d6cdae2e4f753",
+                        "assertions": 4,
+                        "tuple_assertions": 152,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -32002,6 +32097,25 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_4",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_4-receipt.json",
+                        "receipt_sha256": "84513ac62c41509f564dad0870b470fe8eb9188777b46f38b2849e7160f42471",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_4-junit.xml",
+                        "junit_sha256": "62d9326c2f986a90d691ff855ae2772174f88f8585ff8e4e474250078ae65e8b",
+                        "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c",
+                        "assertions": 10,
+                        "tuple_assertions": 45,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -33270,6 +33384,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 6,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_3",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-receipt.json",
+                        "receipt_sha256": "dddfca1af37090339446dc7b3791b64948071b0f566e4e7e7a0489303dc8f1e5",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-junit.xml",
+                        "junit_sha256": "00fb0553481cda82cf9f2a9ac970f7d2ee26411a041cb0daa73da8fe6b310c6a",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-receipt.json",
+                        "receipt_sha256": "a754b0e04d03bf2989dbef6be40d006d3f440f795408fed94a5cc7b78d32897c",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-junit.xml",
+                        "junit_sha256": "03cf357f7bffeb1c5d46bf0151135e122fcd675ac31e959f36ddb0f0cd7bd131",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 25,
+                        "tuple_assertions": 624,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -34252,6 +34404,44 @@
                         "assertions": 340,
                         "tuple_exit": 1,
                         "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 10,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_3",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-receipt.json",
+                        "receipt_sha256": "dddfca1af37090339446dc7b3791b64948071b0f566e4e7e7a0489303dc8f1e5",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-junit.xml",
+                        "junit_sha256": "00fb0553481cda82cf9f2a9ac970f7d2ee26411a041cb0daa73da8fe6b310c6a",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-receipt.json",
+                        "receipt_sha256": "a754b0e04d03bf2989dbef6be40d006d3f440f795408fed94a5cc7b78d32897c",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-junit.xml",
+                        "junit_sha256": "03cf357f7bffeb1c5d46bf0151135e122fcd675ac31e959f36ddb0f0cd7bd131",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 152,
+                        "tuple_assertions": 624,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "note": "P4.6 owner census: bounded signed continuation, transactional generation, concurrent mutation and retry, complete versus unavailable, explicit machine authority. Registered before its first scoped application run."
@@ -34671,6 +34861,25 @@
                         "assertions": 118,
                         "tuple_exit": 0,
                         "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_5",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_5-receipt.json",
+                        "receipt_sha256": "3a08d75c27b1f8cc4c8f9e271e34000106fa12229dc43a892642162aef63aee5",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_5-junit.xml",
+                        "junit_sha256": "befcefe103c79372c400f84098414e05e46f92c96b9f1550ff86f1bdcc15182c",
+                        "test_ids_sha256": "2f146e815e924aaccc475aa025161d86746c899f87775776f2180d7527ad1880",
+                        "assertions": 118,
+                        "tuple_assertions": 118,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -37883,6 +38092,44 @@
                         "receipt_sha256": "ef07e3e0fde397039a86ae59888036a2d452a803c50d6d0c23663e87a76d9922",
                         "inputs_sha256": "f7e6752e25214c5ec6373bd80a4385875536f71b3259b4310b118ac9161257a6",
                         "note": "Actual owning runner receipt; unit synthetic projections vs application PG16 rows, no report authorization/history/persistence acceptance."
+                    },
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 21,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_2-receipt.json",
+                        "receipt_sha256": "7af41c44e224762edd0024ed45ef2c25373160fffb62c1666ae41778de8fcc61",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_2-junit.xml",
+                        "junit_sha256": "a5289e55a0660c756042df5482ec1cc9710bfc64538809d80c511aab1fe4a58a",
+                        "test_ids_sha256": "2220822be8b82dca5123ed69000b2cfd0a7208296af782e6ed9d6cdae2e4f753",
+                        "assertions": 18,
+                        "tuple_assertions": 58,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "application": {
+                            "passed": 22,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_1",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_1-receipt.json",
+                        "receipt_sha256": "9d02820d4a83498094064db4052f1e3c8bcf5dca9c4911a3f5657ddd66e15b1a",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_1-junit.xml",
+                        "junit_sha256": "ecf8a3c50cb0f4bda661526d6a20324c01ba906569029d17ab3a82580cf0d338",
+                        "test_ids_sha256": "2220822be8b82dca5123ed69000b2cfd0a7208296af782e6ed9d6cdae2e4f753",
+                        "assertions": 108,
+                        "tuple_assertions": 152,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -38909,6 +39156,110 @@
                 "note": "I24 executor.2 named unit/application acceptance selector. Registered before discovery. Unit tests qualify early binding/transaction refusals only; application tests qualify real Moderation runtime PG16 verdict and sanction source facts. Explicit disabled-provider, human-decision and School/Platform authority/policy fixtures; actual foreign membership effects remain covered by the retained School owner-delivery proof."
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 13,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_3",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-receipt.json",
+                        "receipt_sha256": "dddfca1af37090339446dc7b3791b64948071b0f566e4e7e7a0489303dc8f1e5",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-junit.xml",
+                        "junit_sha256": "00fb0553481cda82cf9f2a9ac970f7d2ee26411a041cb0daa73da8fe6b310c6a",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 11,
+                            "failed": 0,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-receipt.json",
+                        "receipt_sha256": "a754b0e04d03bf2989dbef6be40d006d3f440f795408fed94a5cc7b78d32897c",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-junit.xml",
+                        "junit_sha256": "03cf357f7bffeb1c5d46bf0151135e122fcd675ac31e959f36ddb0f0cd7bd131",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 250,
+                        "tuple_assertions": 624,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s033124876393",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033124876393-receipt.json",
+                        "receipt_sha256": "e4d7cb72814b1ae3bc37936d99ede67ba555026671fca88c159eee762323e358",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033124876393-junit.xml",
+                        "junit_sha256": "f6bece1613bedbbdbbd26b8f16b9d356820d2658c4009ecaa1c6c46c04079234",
+                        "test_ids_sha256": "901ac069a629390256f466e0906c68a7beffee1f41de6f3b51ff46a4061043ba",
+                        "assertions": 263,
+                        "tuple_assertions": 263,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033204880459",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033204880459-receipt.json",
+                        "receipt_sha256": "35fedc97aa5de03cbddafb2f0b4ce56b16c479fa347136941090b7ac22f8263e",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033204880459-junit.xml",
+                        "junit_sha256": "4f47e881894421cc49f0bdb6025eff35544cd1ce479de6516bea05d2efe5fefc",
+                        "test_ids_sha256": "54edef49c8311b68719537144c7dfbf621938d99ce01ca2825efbd6c8ec1bd2e",
+                        "assertions": 17,
+                        "tuple_assertions": 17,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033320886764",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033320886764-receipt.json",
+                        "receipt_sha256": "5771a5037a24b2a653eb94ccd995048519850a977b2c4d3e93276b034cb49638",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033320886764-junit.xml",
+                        "junit_sha256": "c9fcc9f9ce0442fed033cb247b50ad12cae971402319d16b040908fe41f6d30e",
+                        "test_ids_sha256": "530d37fec448e2e5c914a3ca912c9295b65946e791f3ac816c25964d695e1e88",
+                        "assertions": 26,
+                        "tuple_assertions": 26,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 academic source-field capture, registered before discovery: actual school_runtime/PG16, raw DML, shared cursor/ordinals, rollback, lock order, excluded room/staff FK paths, immutable nonpersonal metadata and legacy unknown. No production policy or completeness qualification."
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -38946,6 +39297,25 @@
                         "assertions": 16,
                         "tuple_exit": 0,
                         "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_1",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_1-receipt.json",
+                        "receipt_sha256": "75c16c8a83371d5b9f81295033c25ee4aedf4fd3ae755d9ee0ccb91ebc157ce0",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_1-junit.xml",
+                        "junit_sha256": "c96bd452efc508be4aba7ed5a8913ac68d700a95c34e83a2a8ba2d4bd4f9fd0c",
+                        "test_ids_sha256": "6df236c1a130a60a381feff0c606dc7234f7fafe988d047adfbcb16ea6ad910e",
+                        "assertions": 16,
+                        "tuple_assertions": 16,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -39024,6 +39394,44 @@
                         "assertions": 13,
                         "tuple_exit": 0,
                         "note": "I20 School registry prerequisite. Actual scoped PG16/runtime proof where applicable; synthetic authority/territory/actor fixtures only. Retained errors are not passes; final onboarding fixture retry supersedes only its failed case. No historical/source/production policy qualification."
+                    },
+                    {
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 10,
+                            "skipped": 0
+                        },
+                        "run_id": "s032905861798_3",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-receipt.json",
+                        "receipt_sha256": "dddfca1af37090339446dc7b3791b64948071b0f566e4e7e7a0489303dc8f1e5",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s032905861798_3-junit.xml",
+                        "junit_sha256": "00fb0553481cda82cf9f2a9ac970f7d2ee26411a041cb0daa73da8fe6b310c6a",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s033001868586_2",
+                        "evidence": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/verification.json",
+                        "receipt": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-receipt.json",
+                        "receipt_sha256": "a754b0e04d03bf2989dbef6be40d006d3f440f795408fed94a5cc7b78d32897c",
+                        "junit": "modules/school/SchoolOrg/docs/evidence/academic-structure-capture/s033001868586_2-junit.xml",
+                        "junit_sha256": "03cf357f7bffeb1c5d46bf0151135e122fcd675ac31e959f36ddb0f0cd7bd131",
+                        "test_ids_sha256": "2927f7aba2a162160c36f2f6a2aada1a1f140222551d1f14ab934f34e3226cf4",
+                        "assertions": 197,
+                        "tuple_assertions": 624,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
                     }
                 ],
                 "dependency_scan_exempt": false,
