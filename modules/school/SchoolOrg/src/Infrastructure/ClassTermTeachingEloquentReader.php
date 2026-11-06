@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -19,12 +18,10 @@ use SchoolOrg\Contracts\ClassTermContextReader;
 use SchoolOrg\Contracts\ClassTermTeachingReader;
 use SchoolOrg\Contracts\ClassTermTeachingSnapshot;
 use SchoolOrg\Contracts\SessionInventoryUnavailable;
-use SchoolOrg\Domain\Models\ClassGroup;
-use SchoolOrg\Domain\Models\ClassSubject;
 
 final readonly class ClassTermTeachingEloquentReader implements ClassTermTeachingReader
 {
-    public function __construct(private TenantContext $tenant, private ClassTermContextReader $contexts, private AttendanceSessionReadAdmission $admission) {}
+    public function __construct(private TenantContext $tenant, private ClassTermContextReader $contexts, private AttendanceSessionReadAdmission $admission, private ClassTermTeachingProjection $projection) {}
 
     public function read(ClassTermContext $context, string $actorId, ?string $expectedRevision = null, int $rowLimit = 10000): ClassTermTeachingSnapshot
     {
@@ -42,27 +39,7 @@ final readonly class ClassTermTeachingEloquentReader implements ClassTermTeachin
             [$groups, $subjects, $observed] = $db->transaction(function () use ($db, $context, $rowLimit): array {
                 $db->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
                 $observed = $db->selectOne('SELECT statement_timestamp() AS observed_at', [], false)->observed_at;
-                $groupQuery = ClassGroup::query()->useWritePdo()->where('school_id', $context->selection->schoolId)
-                    ->select(['id', 'school_id', 'academic_year_id', 'class_id', 'kind', 'is_active', 'created_at', 'updated_at']);
-                $groups = $this->rows((clone $groupQuery)->where('class_id', $context->selection->classId), $rowLimit);
-                $streams = $this->rows((clone $groupQuery)->whereNull('class_id')->where('academic_year_id', $context->selection->academicYearId), $rowLimit);
-                $groups = [...$groups, ...$streams];
-                if (count($groups) > $rowLimit) {
-                    throw new SessionInventoryUnavailable('teaching_scan_limit');
-                }
-                $subjectQuery = ClassSubject::query()->useWritePdo()->where('school_id', $context->selection->schoolId)
-                    ->select(['id', 'school_id', 'class_id', 'group_id', 'discipline_id', 'created_at', 'updated_at']);
-                $subjects = $this->rows((clone $subjectQuery)->where('class_id', $context->selection->classId), $rowLimit);
-                $subjects = array_column($subjects, null, 'id');
-                foreach (array_chunk(array_column($groups, 'id'), 200) as $batch) {
-                    foreach ($this->rows((clone $subjectQuery)->whereIn('group_id', $batch), $rowLimit) as $row) {
-                        $subjects[$row['id']] = $row;
-                    }
-                    if (count($subjects) > $rowLimit) {
-                        throw new SessionInventoryUnavailable('teaching_scan_limit');
-                    }
-                }
-                $subjects = array_values($subjects);
+                [$groups, $subjects] = $this->projection->collect($context, $rowLimit);
 
                 return [$groups, $subjects, $this->instant($observed)];
             });
@@ -81,28 +58,6 @@ final readonly class ClassTermTeachingEloquentReader implements ClassTermTeachin
         $this->admission->assertCurrent($actorId, $context);
 
         return $result;
-    }
-
-    private function rows(Builder $query, int $limit): array
-    {
-        $rows = [];
-        foreach ($query->orderBy('id')->limit($limit + 1)->get() as $row) {
-            $projection = $row->getAttributes();
-            foreach ($projection as $key => $value) {
-                $projection[$key] = match (true) {
-                    $value === null => null,
-                    $key === 'is_active' => (bool) $value,
-                    in_array($key, ['created_at', 'updated_at'], true) => $this->instant($value),
-                    default => (string) $value,
-                };
-            }
-            $rows[] = $projection;
-        }
-        if (count($rows) > $limit) {
-            throw new SessionInventoryUnavailable('teaching_scan_limit');
-        }
-
-        return $rows;
     }
 
     private function instant(string $value): string

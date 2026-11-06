@@ -11,6 +11,7 @@ use Edufy\Wire\Contracts\SchemaValidator;
 use JsonException;
 use LogicException;
 use SchoolOrg\Contracts\ClassTermContext;
+use SchoolOrg\Contracts\ClassTermGroupMembershipIntervals;
 use SchoolOrg\Contracts\ClassTermSessionInventory;
 
 /**
@@ -104,6 +105,21 @@ final class AttendanceReportDrafts
         }
         $document = $this->prepareObservedContext($context, $documentId, $authorId);
         $document['sources']['roster'] = $roster->reportSource();
+        $document = $this->seal($document);
+        $this->assertDocument($document);
+
+        return $document;
+    }
+
+    /** Pure composite context binding; no individual memberships enter the document. */
+    public function prepareObservedGroupMemberships(ClassTermContext $context, ClassTermGroupMembershipIntervals $memberships, string $documentId, string $authorId): array
+    {
+        if ($memberships->teaching->context->selection->ids() !== $context->selection->ids()
+            || $memberships->teaching->context->revision !== $context->revision) {
+            $this->reject('/sources/context', 'membership_context_binding_mismatch');
+        }
+        $document = $this->prepareObservedContext($context, $documentId, $authorId);
+        $document['sources']['context'] = $memberships->reportSource();
         $document = $this->seal($document);
         $this->assertDocument($document);
 

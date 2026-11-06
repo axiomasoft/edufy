@@ -1,0 +1,8 @@
+[
+  {"service":"school","module":"SchoolOrg","suite":"unit","filter":"ClassTermGroupMembershipIntervalsTest"},
+  {"service":"school","module":"SchoolOrg","suite":"unit","filter":"AttendanceReportGroupMembershipTest"},
+  {"service":"school","module":"SchoolOrg","suite":"application","filter":"ClassTermGroupMembershipIntervalsTest"},
+  {"service":"school","module":"SchoolOrg","suite":"application","filter":"AttendanceReportGroupMembershipTest"},
+  {"service":"school","module":"Journal","suite":"application","filter":"ClassTermSessionInventoryReaderTest"},
+  {"service":"school","module":"Journal","suite":"application","filter":"AttendanceReportSessionConsumerTest"}
+]

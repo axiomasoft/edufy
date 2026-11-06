@@ -37348,6 +37348,38 @@
                         "run_id": "s213903523432_1",
                         "evidence": "storage/hybrid/suite/s213903523432/tuple-1.json",
                         "sha256": "3acc50bcdac7e78fbc11f9e2247d4149be83aa751511e1517642b5308b770a75"
+                    },
+                    {
+                        "application": {
+                            "passed": 24,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0950471539500_5",
+                        "filter": "ClassTermSessionInventoryReaderTest",
+                        "evidence": "storage/hybrid/suite/s0950471539500/tuple-5.json",
+                        "receipt_sha256": "c886434ccc3cf492b428d50fae4e494ec3066b9a0fa9dd5de12ea9562aaecaf9",
+                        "test_ids_sha256": "f4e366a7772b160dd89ff3308e20594edfc65733626640eb2cf653e6ef73aa70",
+                        "assertions": 59,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 24,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1003561722698_5",
+                        "filter": "ClassTermSessionInventoryReaderTest",
+                        "evidence": "storage/hybrid/suite/s1003561722698/tuple-5.json",
+                        "receipt_sha256": "40122cba910e28542a08694f050788fcc1921b8bd535dd4ce1b306df96000831",
+                        "test_ids_sha256": "f4e366a7772b160dd89ff3308e20594edfc65733626640eb2cf653e6ef73aa70",
+                        "junit_sha256": "e909a183fe092c1f02138cce489f2e5053c9546a0c765c68be732540aae37b75",
+                        "assertions": 59,
+                        "environment_evidence": "storage/hybrid/suite/edufy-i01-correction2-network-baftdrbt/environment.json",
+                        "note": "I01 executor.2: actual scoped proof after checks.1 Docker default-address-pool exhaustion. Only run-owned network IPAM overridden; commands/guards/assertions unchanged. Explicit synthetic source admissions and Identity references do not qualify production principal/policy/provider. No-tests/skips/errors rejected."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -37399,11 +37431,237 @@
                         "run_id": "s213512491026_2",
                         "evidence": "storage/hybrid/suite/s213512491026/tuple-2.json",
                         "sha256": "93be7d1921e19f529cf97ef7f3fc3f3b8cb395bcead1095a5962b948a8c4c11a"
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0950471539500_6",
+                        "filter": "AttendanceReportSessionConsumerTest",
+                        "evidence": "storage/hybrid/suite/s0950471539500/tuple-6.json",
+                        "receipt_sha256": "b9cd00d4896159611e3a8bad7760522c37d22a4629056e5a9c0867a1e461cf54",
+                        "test_ids_sha256": "ab1c1712d4e836acc718596ef36816533f81c8a75e0b947ec375c81ce9345027",
+                        "assertions": 12,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1003561722698_6",
+                        "filter": "AttendanceReportSessionConsumerTest",
+                        "evidence": "storage/hybrid/suite/s1003561722698/tuple-6.json",
+                        "receipt_sha256": "531521f5f5fe7b8557b171eaeb83852203b022b08c6f8d4ec7d6fa2358f87700",
+                        "test_ids_sha256": "ab1c1712d4e836acc718596ef36816533f81c8a75e0b947ec375c81ce9345027",
+                        "junit_sha256": "3dd5bb89abbba4a3c69aeb8b0862fac71c0be1de7174a899be5f98c8eaafedec",
+                        "assertions": 12,
+                        "environment_evidence": "storage/hybrid/suite/edufy-i01-correction2-network-baftdrbt/environment.json",
+                        "note": "I01 executor.2: actual scoped proof after checks.1 Docker default-address-pool exhaustion. Only run-owned network IPAM overridden; commands/guards/assertions unchanged. Explicit synthetic source admissions and Identity references do not qualify production principal/policy/provider. No-tests/skips/errors rejected."
                     }
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "T.2 Journal retained class/org_term inventory: registered before discovery. Explicit SessionAdmissionFixture positives; actual default unavailable, no report authority or historical closure qualification. Actual consumer scenario hosted at Journal owning composition (SchoolOrg has no Journal Composer dependency); original discovery failure retained in run evidence."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/ClassTermGroupMembershipIntervalsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0950471539500_1",
+                        "filter": "ClassTermGroupMembershipIntervalsTest",
+                        "evidence": "storage/hybrid/suite/s0950471539500/tuple-1.json",
+                        "receipt_sha256": "6817786cf2cdb875482dba51a5e7bcb132c2cdc1d7c20ea4984bf145c715a1a0",
+                        "test_ids_sha256": "584b6acb2dc44f2a58073371eaf39d84eb4961c76538aca50060be9dfe887732",
+                        "assertions": 29,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1003561722698_1",
+                        "filter": "ClassTermGroupMembershipIntervalsTest",
+                        "evidence": "storage/hybrid/suite/s1003561722698/tuple-1.json",
+                        "receipt_sha256": "31bdd716a94f2364970866823ac14df5506580a8dc513c3ef4c327681ee6cd7a",
+                        "test_ids_sha256": "584b6acb2dc44f2a58073371eaf39d84eb4961c76538aca50060be9dfe887732",
+                        "junit_sha256": "e90b63185b70c22da61b136157ccb0eac45b636abd10757e9981038ff946a6d7",
+                        "assertions": 29,
+                        "environment_evidence": "storage/hybrid/suite/edufy-i01-correction2-network-baftdrbt/environment.json",
+                        "note": "I01 executor.2: actual scoped proof after checks.1 Docker default-address-pool exhaustion. Only run-owned network IPAM overridden; commands/guards/assertions unchanged. Explicit synthetic source admissions and Identity references do not qualify production principal/policy/provider. No-tests/skips/errors rejected."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I01 retained dated group intervals. Registered before discovery. Explicit synthetic projections; no historical completeness or production authority qualification. Q1 pair-only overlap; Q2 composite context envelope."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportGroupMembershipTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0950471539500_2",
+                        "filter": "AttendanceReportGroupMembershipTest",
+                        "evidence": "storage/hybrid/suite/s0950471539500/tuple-2.json",
+                        "receipt_sha256": "a388f681c6638a1b2c62f7d985fdb1d383104494a3aa9eb9ad52fec210165452",
+                        "test_ids_sha256": "9ccfc7be43831998e9761f3dee718c5bde8bd3bd7d14287d7a117bc699002ffa",
+                        "assertions": 25,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "unit": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1003561722698_2",
+                        "filter": "AttendanceReportGroupMembershipTest",
+                        "evidence": "storage/hybrid/suite/s1003561722698/tuple-2.json",
+                        "receipt_sha256": "b063e49fa7b75636aef1097a39a1a4331c274589516562a25c19bcc97ceb16ab",
+                        "test_ids_sha256": "9ccfc7be43831998e9761f3dee718c5bde8bd3bd7d14287d7a117bc699002ffa",
+                        "junit_sha256": "be3fa82fa6ec890401baf1b5126c253cd8cd9a1073a908637b617b95f21535ac",
+                        "assertions": 25,
+                        "environment_evidence": "storage/hybrid/suite/edufy-i01-correction2-network-baftdrbt/environment.json",
+                        "note": "I01 executor.2: actual scoped proof after checks.1 Docker default-address-pool exhaustion. Only run-owned network IPAM overridden; commands/guards/assertions unchanged. Explicit synthetic source admissions and Identity references do not qualify production principal/policy/provider. No-tests/skips/errors rejected."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I01 native pure envelope binding, selected intent and individual-ID exclusion; no report approval or persistence qualification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/ClassTermGroupMembershipIntervalsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 16,
+                            "failed": 0,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "run_id": "s0950471539500_3",
+                        "filter": "ClassTermGroupMembershipIntervalsTest",
+                        "evidence": "storage/hybrid/suite/s0950471539500/tuple-3.json",
+                        "receipt_sha256": "7adc7bf61b3f1c8d67783e6b1f49e393d6daed0dd956e152b045a392002f0365",
+                        "test_ids_sha256": "89a0c7f77fc01b1668fc25a0501215df5c8113804fef728a03511e86487dc4f1",
+                        "assertions": 50,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 18,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0952041573682",
+                        "filter": "ClassTermGroupMembershipIntervalsTest",
+                        "evidence": "storage/hybrid/suite/s0952041573682.json",
+                        "receipt_sha256": "2e5128d5cea4ba6d1cd5f881a87b625ac19f9169ce75b8aefd0cb7ed32912711",
+                        "test_ids_sha256": "89a0c7f77fc01b1668fc25a0501215df5c8113804fef728a03511e86487dc4f1",
+                        "assertions": 52,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0953211585744",
+                        "filter": "ClassTermGroupMembershipIntervalsTest::test_(invalid_actor|revocation_during_final)",
+                        "evidence": "storage/hybrid/suite/s0953211585744.json",
+                        "receipt_sha256": "bfd61abea85b88fb2ad5190fefc19da32b269550b3771b23829d594d303a8489",
+                        "test_ids_sha256": "c8c46bf76532fdde0a0f6e264adb1c2b2d79eb73b031e9ffa35a982db8f7e291",
+                        "assertions": 3,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 20,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1003561722698_3",
+                        "filter": "ClassTermGroupMembershipIntervalsTest",
+                        "evidence": "storage/hybrid/suite/s1003561722698/tuple-3.json",
+                        "receipt_sha256": "3adcea98f7e4ee680fa34eebf0ba9ef7de5fdb8632e1907380c3859bae0cc578",
+                        "test_ids_sha256": "765a01d96e8a9cd95b30364626df03ac821666836d220c370b3863ee4d410f3f",
+                        "junit_sha256": "7368a419bc29579f21b04e7e15ed7d6693c7a04c01053a51ca28337e87288577",
+                        "assertions": 55,
+                        "environment_evidence": "storage/hybrid/suite/edufy-i01-correction2-network-baftdrbt/environment.json",
+                        "note": "I01 executor.2: actual scoped proof after checks.1 Docker default-address-pool exhaustion. Only run-owned network IPAM overridden; commands/guards/assertions unchanged. Explicit synthetic source admissions and Identity references do not qualify production principal/policy/provider. No-tests/skips/errors rejected."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I01 actual guarded PG16 tenant/revision/snapshot/bounds/correction/delete/revocation cases. Synthetic GroupMembershipAdmissionFixture is not production principal/policy qualification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportGroupMembershipTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0950471539500_4",
+                        "filter": "AttendanceReportGroupMembershipTest",
+                        "evidence": "storage/hybrid/suite/s0950471539500/tuple-4.json",
+                        "receipt_sha256": "9537d75c08b5fa4d538310f37c7ecc680b6510dce63a2ca001f1cf305127581b",
+                        "test_ids_sha256": "e43dc0c5b45daa60c05c75ffc3faf99f43b291ff80f9c9ab9b2dbd1b5b4a76d9",
+                        "assertions": 16,
+                        "note": "Actual scoped proof only. Synthetic admission/Identity fixtures; not production principal/policy, historical completeness, report approval or persistence qualification."
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1003561722698_4",
+                        "filter": "AttendanceReportGroupMembershipTest",
+                        "evidence": "storage/hybrid/suite/s1003561722698/tuple-4.json",
+                        "receipt_sha256": "63f4a0cdff25cbdbc96e19d8d5fa639925a2e73f569fd9a1d209b336dae08781",
+                        "test_ids_sha256": "e43dc0c5b45daa60c05c75ffc3faf99f43b291ff80f9c9ab9b2dbd1b5b4a76d9",
+                        "junit_sha256": "421c5ed0d6b5a4a72a2b72aef5fccd3c25249951553f860bee483cef54da4402",
+                        "assertions": 16,
+                        "environment_evidence": "storage/hybrid/suite/edufy-i01-correction2-network-baftdrbt/environment.json",
+                        "note": "I01 executor.2: actual scoped proof after checks.1 Docker default-address-pool exhaustion. Only run-owned network IPAM overridden; commands/guards/assertions unchanged. Explicit synthetic source admissions and Identity references do not qualify production principal/policy/provider. No-tests/skips/errors rejected."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I01 actual container-bound SchoolOrg source/native consumer. Independent default-denied admission, partial document and private IDs excluded. Registered before discovery."
             }
         ],
         "dependency_scan_exempt_files": [

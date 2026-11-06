@@ -182,3 +182,38 @@ Scoped commands: `tools/bin/suite school Journal unit --filter=ClassTermSessionI
 `tools/bin/suite school SchoolOrg unit --filter=AttendanceReportSessionTest`,
 `tools/bin/suite school Journal application --filter='ClassTermSessionInventoryReaderTest|AttendanceReportSessionConsumerTest'`.
 Positive SessionAdmissionFixture is explicit, not production report authority qualification.
+
+## I01 retained dated group membership intervals
+
+`ClassTermGroupMembershipIntervalsReader` resolves to the SchoolOrg owning adapter.
+It reads retained `[joined_at,left_at)` episodes for selected-class and school/year
+cross-class candidate groups, including inactive groups, in one top-level PostgreSQL
+repeatable-read/read-only snapshot with the exact teaching projection. It freshly
+compares optional membership/teaching revisions and brackets dependency checks.
+This is equality across snapshots, not an atomic cross-source fence or ABA proof.
+The shared internal teaching collector preserves the existing session reader's
+projection and admission; membership has its own independent
+`AttendanceGroupMembershipReadAdmission`, unavailable by default, checked before
+sensitive SQL and before disclosure outside transactions.
+
+Per the I01 owner answers, overlap ambiguity is per student/group only; distinct
+groups remain candidates, including matching kinds and classless streams. No
+roster intersection, exclusivity or obligation policy is inferred. Exact retained
+dates, row identities and correction/deletion-sensitive projection revisions stay
+in the transient DTO. Observation times are separate from content revisions.
+
+`AttendanceReportGroupMembershipDrafts` is the actual native consumer. Its document
+uses the existing `sources.context` slot with a composite context/teaching/membership
+revision and envelope only; individual student/membership/group/teaching IDs stay
+outside the document. Frozen v1 schema/template bytes are preserved. Empty and
+nonempty results remain partial, checkpoint null, counts null, preview nonconfirmable.
+Verified opening baselines/frontiers, historical teaching/calendar applicability,
+complete opportunities/attendance, production authority/policy, persistence,
+approval and Files delivery remain open.
+
+Scoped tests: `tools/bin/suite school SchoolOrg unit --filter=ClassTermGroupMembershipIntervalsTest`,
+`tools/bin/suite school SchoolOrg unit --filter=AttendanceReportGroupMembershipTest`,
+and the same two class filters in `application`. The shared teaching collector
+also affects Journal application `ClassTermSessionInventoryReaderTest` and
+`AttendanceReportSessionConsumerTest`. Positive admission and canonical Identity
+references in these tests are explicit synthetic fixtures, not production grants.
