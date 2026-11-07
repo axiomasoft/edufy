@@ -5,26 +5,39 @@ const logout = document.querySelector('#logout');
 const retry = document.querySelector('#retry');
 let csrf = null;
 let busy = false;
+let inMemoryDraft = { goal: '', mode: 'explain', checkpoint: '', nextStep: '', selectionRevision: null, expectedRevision: 0 };
+
+function clearSensitiveWorkspaceState() {
+    inMemoryDraft = { goal: '', mode: 'explain', checkpoint: '', nextStep: '', selectionRevision: null, expectedRevision: 0 };
+    ['#goal-input', '#checkpoint-input', '#next-step-input', '#handoff-summary'].forEach((sel) => {
+        const el = document.querySelector(sel);
+        if (el) el.value = '';
+    });
+}
 
 function display(state, confirmed = false) {
     const messages = {
         authenticated: confirmed ? 'Вход подтверждён. Учебное пространство готовится.' : 'Вы вошли. Подтвердите вход для пространства.',
         expired: 'Сессия завершена. Войдите снова.',
         denied: 'Вход не подтверждён. Проверьте данные или повторите вход.',
+        consent_revoked: 'Согласие на обработку данных отозвано. Доступ к сессии закрыт.',
         unavailable: 'Проверка входа недоступна. Попробуйте позже.',
     };
-    status.textContent = messages[state] || messages.unavailable;
-    exchange.hidden = state !== 'authenticated';
-    logout.hidden = !['authenticated', 'unavailable'].includes(state);
-    retry.hidden = state !== 'unavailable';
-    form.hidden = state === 'authenticated';
+    if (['expired', 'denied', 'consent_revoked'].includes(state)) {
+        clearSensitiveWorkspaceState();
+    }
+    if (status) status.textContent = messages[state] || messages.unavailable;
+    if (exchange) exchange.hidden = state !== 'authenticated';
+    if (logout) logout.hidden = !['authenticated', 'unavailable'].includes(state);
+    if (retry) retry.hidden = state !== 'unavailable';
+    if (form) form.hidden = state === 'authenticated';
 }
 
 async function request(path, method = 'GET', body) {
     try {
         const response = await fetch(path, {
             method, credentials: 'same-origin', cache: 'no-store', redirect: 'error',
-            headers: { Accept: 'application/json', ...(method === 'POST' ? { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf || '' } : {}) },
+            headers: { Accept: 'application/json', ...(method === 'POST' || method === 'PATCH' ? { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf || '' } : {}) },
             ...(body ? { body: JSON.stringify(body) } : {}),
         });
         return await response.json();
@@ -49,27 +62,38 @@ async function action(run) {
     }
 }
 
-form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    action(async () => {
-        if (!(await token())) return display('unavailable');
-        const password = form.elements.password.value;
-        const reply = await request('/identity/login', 'POST', { email: form.elements.email.value, password });
-        form.elements.password.value = '';
-        csrf = null;
-        display(reply.state);
+if (form) {
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        action(async () => {
+            if (!(await token())) return display('unavailable');
+            const password = form.elements.password.value;
+            const reply = await request('/identity/login', 'POST', { email: form.elements.email.value, password });
+            form.elements.password.value = '';
+            csrf = null;
+            display(reply.state);
+        });
     });
-});
-exchange.addEventListener('click', () => action(async () => {
-    if (!(await token())) return display('unavailable');
-    const reply = await request('/student-api/v1/auth/community/exchange', 'POST');
-    display(reply.state, reply.state === 'authenticated');
-}));
-logout.addEventListener('click', () => action(async () => {
-    if (!(await token())) return display('unavailable');
-    const reply = await request('/identity/logout', 'POST');
-    csrf = null;
-    display(reply.state);
-}));
-retry.addEventListener('click', () => action(async () => display((await request('/identity/session')).state)));
-action(async () => display((await request('/identity/session')).state));
+}
+if (exchange) {
+    exchange.addEventListener('click', () => action(async () => {
+        if (!(await token())) return display('unavailable');
+        const reply = await request('/student-api/v1/auth/community/exchange', 'POST');
+        display(reply.state, reply.state === 'authenticated');
+    }));
+}
+if (logout) {
+    logout.addEventListener('click', () => action(async () => {
+        if (!(await token())) return display('unavailable');
+        const reply = await request('/identity/logout', 'POST');
+        csrf = null;
+        clearSensitiveWorkspaceState();
+        display(reply.state);
+    }));
+}
+if (retry) {
+    retry.addEventListener('click', () => action(async () => display((await request('/identity/session')).state)));
+}
+if (form) {
+    action(async () => display((await request('/identity/session')).state));
+}
