@@ -6,9 +6,15 @@ namespace Government\Domain\Reporting\Jobs;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Government\Domain\Ministry\Services\JurisdictionAuthority;
+use Government\Domain\Ministry\ValueObjects\JurisdictionAuthorityCut;
+use Government\Domain\Models\GovAnnualMember;
+use Government\Domain\Models\GovAnnualStaging;
 use Government\Domain\Models\GovProjectionGeneration;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\SchoolMinistryHistory;
+use Government\Domain\Reporting\AnnualReportProof;
+use Government\Domain\Reporting\AnnualReportSource;
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Infrastructure\Composition\GovernmentAdmission;
@@ -64,41 +70,85 @@ final readonly class BuildAnnualContingentSnapshotJob
         }
 
         return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($requestId): ?int {
+            $release = DB::table('gov_annual_runs')->where('phase', 'published')->where('released', false)->first();
+            if ($release !== null) {
+                $this->source()->release($this->decode($release->manifest), $this->decode($release->receipt));
+                DB::table('gov_annual_runs')->where('generation_id', $release->generation_id)->update(['released' => true]);
+            }
             $generation = $this->claim($requestId);
             if ($generation === null) {
                 return null;
             }
             try {
                 $schools = $this->schoolSnapshot($generation);
-                $after = $generation->checkpoint['last_school'] ?? null;
-                if ($after !== null && ! in_array($after, $schools, true)) {
-                    throw new \LogicException('Annual checkpoint is outside its persisted membership. Retain generation custody.');
+                $run = DB::table('gov_annual_runs')->where('generation_id', $generation->id)->first();
+                $cut = new JurisdictionAuthorityCut($run->authority_epoch, $run->authority_cursor);
+                $manifest = $run->manifest === null ? $this->source()->manifest($generation, $cut, $generation->annual_jurisdictions_snapshot)
+                    : $this->decode($run->manifest);
+                AnnualReportProof::manifest($manifest, $generation, $cut, $generation->annual_jurisdictions_snapshot);
+                $this->source()->assertCurrent($manifest);
+                if ($run->phase === 'manifest') {
+                    $this->fenced($generation, $cut, function () use ($generation, $manifest): void {
+                        DB::table('gov_annual_runs')->where('generation_id', $generation->id)->update([
+                            'manifest' => json_encode($manifest, JSON_THROW_ON_ERROR), 'phase' => 'staging',
+                        ]);
+                    });
+
+                    return $this->yieldLease($generation, 0);
                 }
+                if ($run->phase === 'staging') {
+                    foreach ($schools as $schoolId) {
+                        if ($this->inSchool($schoolId, fn () => GovAnnualStaging::query()->where('generation_id', $generation->id)->where('gov_annual_staging.school_id', $schoolId)->exists())) {
+                            continue;
+                        }
+                        $snapshot = $this->source()->snapshot($manifest, $schoolId);
+                        AnnualReportProof::snapshot($snapshot, $manifest, $schoolId, $generation->annual_jurisdictions_snapshot[$schoolId]);
+                        $this->source()->assertCurrent($manifest);
+                        $this->fenced($generation, $cut, function () use ($generation, $snapshot, $schoolId): void {
+                            $this->inSchool($schoolId, fn () => GovAnnualStaging::query()->insert([
+                                'generation_id' => $generation->id, 'school_id' => $schoolId,
+                                'snapshot' => json_encode($snapshot->attributesToArray(), JSON_THROW_ON_ERROR),
+                                'basis_digest' => AnnualReportProof::digest(AnnualReportProof::basis($snapshot)),
+                            ]));
+                            $this->renew($generation, ['phase' => 'staging', 'last_school' => $schoolId]);
+                        });
+
+                        return $this->yieldLease($generation, 1);
+                    }
+                    [$digest, $count] = $this->output($generation, $schools);
+                    // Same session and digest on retry: a lost producer reply cannot move the cut.
+                    $receipt = $this->source()->reconcile($manifest, $digest, $count);
+                    AnnualReportProof::receipt($receipt, $manifest, $digest, $count);
+                    $this->source()->assertCurrent($manifest);
+                    $this->fenced($generation, $cut, function () use ($generation, $receipt): void {
+                        DB::table('gov_annual_runs')->where('generation_id', $generation->id)->update([
+                            'receipt' => json_encode($receipt, JSON_THROW_ON_ERROR), 'phase' => 'official',
+                        ]);
+                    });
+
+                    return $this->yieldLease($generation, 0);
+                }
+                if ($run->phase !== 'official') {
+                    throw new \LogicException('Annual phase is unknown. Retain custody.');
+                }
+                [$digest, $count] = $this->output($generation, $schools);
+                AnnualReportProof::receipt($this->decode($run->receipt), $manifest, $digest, $count);
                 foreach ($schools as $schoolId) {
-                    if ($after !== null && strcmp($schoolId, $after) <= 0) {
+                    if ($this->inSchool($schoolId, fn () => GovAnnualMember::query()->where('generation_id', $generation->id)->where('gov_annual_members.school_id', $schoolId)->exists())) {
                         continue;
                     }
-                    $this->renew($generation);
-                    $ministry = $generation->annual_jurisdictions_snapshot[$schoolId];
-                    // The builder reads School, attestation and Platform before any local delivery/generation lock.
-                    $snapshot = $this->builder()->prepareAnnual($schoolId, $generation->window_from->toDateString(), ministryId: $ministry);
-                    $this->assertComplete($snapshot, $ministry);
-                    DB::transaction(function () use ($generation, $snapshot, $schoolId, $ministry): void {
-                        $this->lockLease($generation);
-                        $stored = $this->builder()->storePreparedAnnual($snapshot);
-                        $this->assertComplete($stored, $ministry);
-                        // Even a slow insert/unique-key wait must still own a live token at the end of this transaction.
-                        $this->renew($generation, ['last_school' => $schoolId]);
+                    $stage = $this->inSchool($schoolId, fn () => GovAnnualStaging::query()->where('generation_id', $generation->id)->where('gov_annual_staging.school_id', $schoolId)->sole());
+                    $snapshot = new GovSchoolContingentSnapshot($this->decode($stage->snapshot));
+                    $this->fenced($generation, $cut, function () use ($generation, $snapshot, $stage, $schoolId): void {
+                        $stored = $this->builder()->storePreparedAnnual($snapshot, $generation->id);
+                        $this->inSchool($schoolId, fn () => GovAnnualMember::query()->insert(['generation_id' => $generation->id, 'school_id' => $schoolId,
+                            'snapshot_id' => $stored->id, 'basis_digest' => $stage->basis_digest]));
+                        $this->renew($generation, ['phase' => 'official', 'last_school' => $schoolId]);
                     });
-                    if ($schoolId === $schools[array_key_last($schools)]) {
-                        $this->finalize($generation, $schools);
-                    } elseif ($this->leaseQuery($generation)->update(['lease_expires_at' => null]) !== 1) {
-                        throw new AnnualGenerationLeaseLost('Annual generation yield lost its lease.');
-                    }
 
-                    return 1;
+                    return $this->yieldLease($generation, 1);
                 }
-                $this->finalize($generation, $schools);
+                $this->finalize($generation, $schools, $cut, $manifest, $run);
 
                 return 0;
             } catch (Throwable $e) {
@@ -135,12 +185,17 @@ final readonly class BuildAnnualContingentSnapshotJob
     private function schoolSnapshot(GovProjectionGeneration $generation): array
     {
         if ($generation->school_ids_snapshot !== null && $generation->annual_jurisdictions_snapshot !== null) {
+            if (! DB::table('gov_annual_runs')->where('generation_id', $generation->id)->exists()) {
+                throw new \LogicException('Legacy annual progress has no proven authority cut. Retain custody.');
+            }
+
             return $generation->school_ids_snapshot;
         }
         if ($generation->checkpoint !== null || $generation->school_ids_snapshot !== null || $generation->annual_jurisdictions_snapshot !== null) {
             throw new \LogicException('Annual progress has no intact jurisdiction snapshot. Retain generation custody; original membership requires owner resolution.');
         }
         $this->renew($generation);
+        $cut = app(JurisdictionAuthority::class)->capture();
         // One owner-local SQL read gives the complete applicable Government jurisdiction set at capture time.
         $date = $generation->window_from->toDateString();
         $rows = DB::table((new SchoolMinistryHistory)->getTable())->where('valid_from', '<=', $date)
@@ -154,7 +209,7 @@ final readonly class BuildAnnualContingentSnapshotJob
             $jurisdictions[$row->school_id] = $row->ministry_id;
         }
         $schools = array_keys($jurisdictions);
-        DB::transaction(function () use ($generation, $schools, $jurisdictions): void {
+        app(JurisdictionAuthority::class)->withCurrentCut($cut, function () use ($generation, $schools, $jurisdictions, $cut): void {
             $this->lockLease($generation);
             if ($this->leaseQuery($generation)->whereNull('school_ids_snapshot')->whereNull('annual_jurisdictions_snapshot')->update([
                 'school_ids_snapshot' => json_encode($schools, JSON_THROW_ON_ERROR),
@@ -163,6 +218,11 @@ final readonly class BuildAnnualContingentSnapshotJob
             ]) !== 1) {
                 throw new AnnualGenerationLeaseLost('Annual membership snapshot lost its lease.');
             }
+            $date = $generation->window_from->toDateString();
+            DB::table('gov_annual_publications')->insertOrIgnore(['snapshot_date' => $date]);
+            $head = DB::table('gov_annual_publications')->where('snapshot_date', $date)->value('generation_id');
+            DB::table('gov_annual_runs')->insert(['generation_id' => $generation->id, 'snapshot_date' => $date,
+                'authority_epoch' => $cut->epoch, 'authority_cursor' => $cut->cursor, 'base_generation_id' => $head]);
         });
         // Keep the originally claimed token even if a successor takes over just after this commit.
         $generation->school_ids_snapshot = $schools;
@@ -171,28 +231,84 @@ final readonly class BuildAnnualContingentSnapshotJob
         return $schools;
     }
 
-    private function assertComplete(GovSchoolContingentSnapshot $snapshot, string $ministry): void
-    {
-        if ($snapshot->ministry_id !== $ministry || $snapshot->completeness !== 'complete'
-            || ($snapshot->source_provenance['contingent_counts']['completeness'] ?? null) !== 'complete'
-            || ($snapshot->source_provenance['report_counts']['completeness'] ?? null) !== 'complete') {
-            throw new \LogicException('Annual checkpoint requires complete source facts and the captured jurisdiction. Existing official snapshots are immutable; retain intent custody.');
-        }
-    }
-
     /** @param list<string> $schools */
-    private function finalize(GovProjectionGeneration $generation, array $schools): void
+    private function finalize(GovProjectionGeneration $generation, array $schools, JurisdictionAuthorityCut $cut, array $manifest, object $run): void
     {
-        DB::transaction(function () use ($generation, $schools): void {
+        $this->source()->assertCurrent($manifest);
+        app(JurisdictionAuthority::class)->withCurrentCut($cut, function () use ($generation, $schools, $run): void {
             $this->lockLease($generation);
-            $expected = $schools === [] ? null : ['last_school' => $schools[array_key_last($schools)]];
-            if ($generation->fresh()->checkpoint !== $expected) {
-                throw new \LogicException('Annual completion requires its entire intended membership checkpoint.');
+            $members = DB::table('gov_annual_members')->where('generation_id', $generation->id)->orderBy('school_id')->pluck('school_id')->all();
+            if ($members !== $schools) {
+                throw new \LogicException('Annual publication requires the exact entire manifest membership.');
             }
-            if ($this->leaseQuery($generation)->update(['status' => 'complete', 'completed_at' => now('UTC'), 'last_error' => null, 'lease_expires_at' => null]) !== 1) {
+            $head = DB::table('gov_annual_publications')->where('snapshot_date', $run->snapshot_date)->lockForUpdate()->sole();
+            if ($head->generation_id !== $run->base_generation_id) {
+                throw new \LogicException('Annual publication head changed; retain reconciled custody.');
+            }
+            DB::table('gov_annual_runs')->where('generation_id', $generation->id)->update(['phase' => 'published']);
+            if ($this->leaseQuery($generation)->update(['status' => 'complete', 'completed_at' => now('UTC'), 'published_at' => now('UTC'), 'last_error' => null]) !== 1) {
                 throw new AnnualGenerationLeaseLost('Annual finalize lost its lease.');
             }
+            DB::table('gov_annual_publications')->where('snapshot_date', $run->snapshot_date)->update(['generation_id' => $generation->id]);
+            // Expiry can pass during head/unique-key waits. Roll back the entire head/complete transaction.
+            if (DB::table('gov_projection_generations')->where('id', $generation->id)
+                ->where('lease_token', $generation->lease_token)->where('lease_expires_at', '>', DB::raw('clock_timestamp()'))->count() !== 1) {
+                throw new AnnualGenerationLeaseLost('Annual publication lease expired.');
+            }
         });
+    }
+
+    private function output(GovProjectionGeneration $generation, array $schools): array
+    {
+        $hash = hash_init('sha256');
+        $seen = [];
+        foreach (DB::table('gov_annual_staging')->where('generation_id', $generation->id)->orderBy('school_id')->cursor() as $row) {
+            $snapshot = new GovSchoolContingentSnapshot($this->decode($row->snapshot));
+            $digest = AnnualReportProof::digest(AnnualReportProof::basis($snapshot));
+            if ($digest !== $row->basis_digest) {
+                throw new \LogicException('Annual staged content digest mismatch.');
+            }
+            $seen[] = $row->school_id;
+            hash_update($hash, AnnualReportProof::canonical(['school_id' => $row->school_id, 'basis_digest' => $digest])."\n");
+        }
+        if ($seen !== $schools) {
+            throw new \LogicException('Annual reconciliation requires exact scope with no missing/extra staged schools.');
+        }
+
+        return ['sha256:'.hash_final($hash), count($seen)];
+    }
+
+    private function fenced(GovProjectionGeneration $generation, JurisdictionAuthorityCut $cut, \Closure $write): void
+    {
+        app(JurisdictionAuthority::class)->withCurrentCut($cut, function () use ($generation, $write): void {
+            $this->lockLease($generation);
+            $write();
+            $this->renew($generation);
+        });
+    }
+
+    private function yieldLease(GovProjectionGeneration $generation, int $count): int
+    {
+        if ($this->leaseQuery($generation)->update(['lease_expires_at' => null]) !== 1) {
+            throw new AnnualGenerationLeaseLost('Annual generation yield lost its lease.');
+        }
+
+        return $count;
+    }
+
+    private function decode(?string $json): array
+    {
+        return json_decode($json ?? 'null', true, flags: JSON_THROW_ON_ERROR) ?? throw new \LogicException('Annual proof is unknown.');
+    }
+
+    private function source(): AnnualReportSource
+    {
+        return app(AnnualReportSource::class);
+    }
+
+    private function inSchool(string $schoolId, \Closure $read): mixed
+    {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), $read);
     }
 
     private function leaseQuery(GovProjectionGeneration $generation): Builder

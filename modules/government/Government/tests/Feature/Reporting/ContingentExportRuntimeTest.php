@@ -23,6 +23,8 @@ use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Tests\Fixtures\ExportSettings;
+use Government\Tests\Fixtures\SyntheticAnnualSource;
+use Government\Tests\Fixtures\SyntheticAnnualSourceProvider;
 use GuzzleHttp\Client;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -73,13 +75,8 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->ministry = $verification->ministry_id;
         MinistryStaff::factory()->create(['user_id' => $this->account, 'verification_id' => $verification->id, 'ministry_id' => $this->ministry]);
         $this->inSchool(fn () => app(ChangeSchoolJurisdiction::class)->execute($this->school, $this->ministry, $this->account, '2026-01-01'));
-        // Explicit already-approved immutable source fixture, not an assertion about availability of School producers.
-        $meta = ['completeness' => 'complete', 'revision' => 'sha256:'.str_repeat('a', 64),
-            'as_of' => '2026-06-30T00:00:00.000+00:00', 'computed_at' => '2026-06-30T01:00:00.000+00:00', 'generation' => 1];
-        $this->inSchool(fn () => GovSchoolContingentSnapshot::factory()->create([
-            'school_id' => $this->school, 'ministry_id' => $this->ministry, 'snapshot_date' => '2026-06-30',
-            'completeness' => 'complete', 'source_provenance' => ['contingent_counts' => $meta, 'report_counts' => $meta],
-        ]));
+        // Explicit synthetic complete session/head, not qualification of School history or production policy.
+        SyntheticAnnualSource::publish([$this->school => SyntheticAnnualSource::bundle($this->school, $this->ministry)]);
         $this->owners = new OwnerApplications;
         // The runner already issued this process's Government runtime LOGIN; use the same one in a separate HTTP app.
         $runtimes = json_decode(getenv('EDUFY_TEST_RUNTIME_APPS'), true, flags: JSON_THROW_ON_ERROR);
@@ -87,7 +84,9 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->env('EDUFY_TEST_RUNTIME_APPS', json_encode($runtimes, JSON_THROW_ON_ERROR));
         $callbackSecret = bin2hex(random_bytes(24));
         $government = $this->owners->serve('government', [['caller' => 'files', 'sha256' => hash('sha256', $callbackSecret),
-            'testing' => true, 'operations' => ['government.visibility.check']]]);
+            'testing' => true, 'operations' => ['government.visibility.check']]], [
+                'EDUFY_TEST_PROVIDERS' => (new \ReflectionClass(SyntheticAnnualSourceProvider::class))->getFileName(),
+            ]);
         $identitySecret = bin2hex(random_bytes(24));
         $identity = $this->owners->serve('identity', [['caller' => 'files', 'sha256' => hash('sha256', $identitySecret),
             'testing' => true, 'operations' => ['identity.principals.validate']]]);
@@ -502,12 +501,15 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         ]));
         $resumed = $this->publish('basis');
         $this->assertSame([$export->id, $export->sha256, [$original->id]], [$resumed->id, $resumed->sha256, $resumed->basis_ids]);
-        // Adversarial source fixture mutation: even if a source were changed outside the official annual builder,
-        // it must never cause the existing intent to send different bytes under its stable upload ID.
-        $this->inSchool(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->school)
-            ->whereKey($original->id)->update(['students_total' => $original->students_total + 1]));
-        $this->expectExceptionMessage('Export request content conflict');
-        $this->publish('basis');
+        // Even direct runtime SQL cannot amend the frozen official basis.
+        try {
+            $this->inSchool(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->school)
+                ->whereKey($original->id)->update(['students_total' => $original->students_total + 1]));
+            $this->fail('Official source mutation was accepted.');
+        } catch (QueryException $error) {
+            $this->assertStringContainsString('immutable', $error->getMessage());
+        }
+        $this->assertSame($export->sha256, $this->publish('basis')->sha256);
     }
 
     private function publish(string $key): GovContingentExport

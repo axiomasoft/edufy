@@ -13,7 +13,9 @@ use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
+use Government\Domain\Models\GovAnnualMember;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
+use Government\Domain\Reporting\AnnualReportSource;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -41,13 +43,13 @@ final readonly class ContingentSnapshotExporter
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         /** @var list<array<string, mixed>> $rows */
-        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId, $basisIds, $includeIds): array {
+        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId, $basisIds): array {
             if (! $this->jurisdiction()->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
                 throw new AuthorizationException('School is outside ministry jurisdiction.');
             }
 
             /** @var list<array<string, mixed>> $authorizedRows */
-            $authorizedRows = $this->context()->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId, $basisIds, $includeIds): array {
+            $authorizedRows = $this->context()->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId, $basisIds): array {
                 if (! $this->permissions()->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
                     throw new AuthorizationException('Ministry export permission required.');
                 }
@@ -59,7 +61,7 @@ final readonly class ContingentSnapshotExporter
                     panel: 'gov', schoolId: $schoolId, accessKind: 'read',
                     objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
                     scopeType: 'ministry', scopeId: $ministryId,
-                ), read: function () use ($schoolId, $rolloutDate, $ministryId, $basisIds, $includeIds): array {
+                ), read: function () use ($schoolId, $rolloutDate, $ministryId, $basisIds): array {
                     $snapshotModel = new GovSchoolContingentSnapshot;
 
                     return array_values(GovSchoolContingentSnapshot::query()
@@ -70,7 +72,8 @@ final readonly class ContingentSnapshotExporter
                         ->orderBy('id')
                         ->get()
                         ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
-                        ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row) + ($includeIds ? ['_snapshot_id' => $row->id] : []))
+                        ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->publishedManifest($schoolId, $row->id) !== null)
+                        ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row) + ['_snapshot_id' => $row->id])
                         ->all());
                 });
 
@@ -79,6 +82,19 @@ final readonly class ContingentSnapshotExporter
 
             return $authorizedRows;
         });
+        if ($rows === []) {
+            throw new \LogicException('Annual report unavailable: no complete reconciled publication for this school.');
+        }
+        $this->assertStillAuthorized($schoolId, $officialUserId, $ministryId);
+        if (! $this->isPublishedBasis($schoolId, array_column($rows, '_snapshot_id'))) {
+            throw new \LogicException('Annual report publication/source status changed before disclosure.');
+        }
+        if (! $includeIds) {
+            foreach ($rows as &$row) {
+                unset($row['_snapshot_id']);
+            }
+            unset($row);
+        }
 
         return $rows;
     }
@@ -117,6 +133,9 @@ final readonly class ContingentSnapshotExporter
         // A long export is authorized again right before release; a transfer or a revoked grant that happened
         // while it was being built yields nothing (the authority is Government history, never the school projection).
         $this->assertStillAuthorized(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
+        if (! $this->isPublishedBasis($schoolId, $ids)) {
+            throw new \LogicException('Annual report publication/source status changed before release.');
+        }
 
         return ['bytes' => $document, 'format' => $format, 'basis_ids' => $ids];
     }
@@ -140,6 +159,45 @@ final readonly class ContingentSnapshotExporter
         } catch (AuthorizationException) {
             return false;
         }
+    }
+
+    /** Frozen Files exports require a current complete report basis as well as current account authority. */
+    public function isPublishedBasis(string $schoolId, array $ids): bool
+    {
+        try {
+            if ($ids === []) {
+                return false;
+            }
+
+            return $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $ids): bool {
+                foreach ($ids as $id) {
+                    if ($this->publishedManifest($schoolId, $id) === null) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function publishedManifest(string $schoolId, string $snapshotId): ?array
+    {
+        $row = GovAnnualMember::query()->from('gov_annual_members as m')->join('gov_annual_publications as p', 'p.generation_id', '=', 'm.generation_id')
+            ->join('gov_annual_runs as r', 'r.generation_id', '=', 'm.generation_id')
+            ->join('gov_projection_generations as g', 'g.id', '=', 'm.generation_id')
+            ->where('m.school_id', $schoolId)->where('m.snapshot_id', $snapshotId)
+            ->where('g.kind', 'annual_contingent')->where('g.status', 'complete')->where('r.phase', 'published')
+            ->whereNotNull('r.receipt')->first(['r.manifest']);
+        if ($row === null) {
+            return null;
+        }
+        $manifest = json_decode($row->manifest, true, flags: JSON_THROW_ON_ERROR);
+        app(AnnualReportSource::class)->assertCurrent($manifest);
+
+        return $manifest;
     }
 
     private function assertStillAuthorized(string $schoolId, string $officialUserId, string $ministryId): void

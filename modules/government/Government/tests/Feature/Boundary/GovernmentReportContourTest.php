@@ -689,12 +689,18 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $ministry = Ministry::factory()->federal()->create()->id;
             SchoolMinistryHistory::factory()->create(['school_id' => self::SCHOOL, 'ministry_id' => $ministry, 'valid_from' => '2026-09-01']);
             $builder = new ContingentSnapshotBuilder(settings: $settings, schoolFacts: $reader);
-            $snapshot = $builder->buildAnnual(self::SCHOOL, self::DAY);
+            $snapshot = $builder->prepareAnnual(self::SCHOOL, self::DAY);
             self::assertSame(12, $snapshot->gia_participants_count);
             self::assertSame(11, $snapshot->gia_passed_count);
             self::assertSame('complete', $snapshot->completeness);
             self::assertEquals($this->withSourceCoverage($this->factsEnvelope('report_counts'))['meta'], $snapshot->source_provenance['report_counts']);
-            self::assertTrue($snapshot->is($builder->buildAnnual(self::SCHOOL, self::DAY)));
+            self::assertFalse($snapshot->exists, 'Delivered per-form proofs alone cannot create an official annual row.');
+            try {
+                $builder->buildAnnual(self::SCHOOL, self::DAY);
+                self::fail('Standalone annual persistence bypassed complete manifest reconciliation.');
+            } catch (LogicException $e) {
+                self::assertStringContainsString('reconciled generation', $e->getMessage());
+            }
         });
     }
 

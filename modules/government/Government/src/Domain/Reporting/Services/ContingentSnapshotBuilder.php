@@ -9,7 +9,9 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Domain\Models\GovAnnualStaging;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
+use Government\Domain\Reporting\AnnualReportProof;
 use Government\Domain\Reporting\ContingentFormRevision;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
@@ -37,10 +39,10 @@ final readonly class ContingentSnapshotBuilder
         ?ContingentFormRevision $revision = null,
         array $payload = [],
     ): GovSchoolContingentSnapshot {
-        return $this->storePreparedAnnual($this->prepareAnnual($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload));
+        throw new \LogicException('Annual official persistence requires a reconciled generation; use annual dispatch/worker.');
     }
 
-    /** Collect owner IO before the worker opens its fenced write transaction. Existing official rows are reused. */
+    /** Diagnostic preparation only. It grants no complete-source qualification or official persistence. */
     public function prepareAnnual(
         string $schoolId,
         string $snapshotDate,
@@ -52,16 +54,6 @@ final readonly class ContingentSnapshotBuilder
         GovernmentAdmission::require('government.school.contingent_projection');
 
         return $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
-            $snapshotModel = new GovSchoolContingentSnapshot;
-            $existing = GovSchoolContingentSnapshot::query()
-                ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                ->where(column: $snapshotModel->qualifyColumn('snapshot_date'), operator: '=', value: $snapshotDate)
-                ->first();
-
-            if ($existing !== null) {
-                return $existing;
-            }
-
             if (DB::transactionLevel() !== 0) {
                 throw new \LogicException('Annual source collection must run outside a SQL transaction.');
             }
@@ -123,14 +115,32 @@ final readonly class ContingentSnapshotBuilder
     }
 
     /** Local SQL only. The unique school/date key arbitrates concurrent builders without changing the first row. */
-    public function storePreparedAnnual(GovSchoolContingentSnapshot $snapshot): GovSchoolContingentSnapshot
+    public function storePreparedAnnual(GovSchoolContingentSnapshot $snapshot, ?string $generationId = null): GovSchoolContingentSnapshot
     {
         GovernmentAdmission::require('government.school.contingent_projection');
+        if ($generationId === null || DB::transactionLevel() === 0) {
+            throw new \LogicException('Annual official persistence requires fenced reconciled staging.');
+        }
 
-        return $this->tenant()->runFor(new TenantKey('school', $snapshot->school_id), fn (): GovSchoolContingentSnapshot => GovSchoolContingentSnapshot::query()->where($snapshot->qualifyColumn('school_id'), $snapshot->school_id)->firstOrCreate(
-            ['school_id' => $snapshot->school_id, 'snapshot_date' => $snapshot->snapshot_date->toDateString()],
-            $snapshot->attributesToArray(),
-        ));
+        return $this->tenant()->runFor(new TenantKey('school', $snapshot->school_id), function () use ($snapshot, $generationId): GovSchoolContingentSnapshot {
+            $stage = GovAnnualStaging::query()->from('gov_annual_staging as s')->join('gov_annual_runs as r', 'r.generation_id', '=', 's.generation_id')
+                ->where('s.generation_id', $generationId)->where('s.school_id', $snapshot->school_id)
+                ->where('r.phase', 'official')->whereNotNull('r.receipt')->first(['s.basis_digest']);
+            $digest = AnnualReportProof::digest(AnnualReportProof::basis($snapshot));
+            if ($stage === null || $stage->basis_digest !== $digest) {
+                throw new \LogicException('Annual official persistence has no exact reconciled basis.');
+            }
+
+            $stored = GovSchoolContingentSnapshot::query()->where($snapshot->qualifyColumn('school_id'), $snapshot->school_id)->firstOrCreate(
+                ['school_id' => $snapshot->school_id, 'snapshot_date' => $snapshot->snapshot_date->toDateString()],
+                $snapshot->attributesToArray(),
+            );
+            if (AnnualReportProof::digest(AnnualReportProof::basis($stored)) !== $digest) {
+                throw new \LogicException('official_basis_conflict: retain first official values/submission and block annual publication.');
+            }
+
+            return $stored;
+        });
     }
 
     private function resolveMinistryId(string $schoolId, string $date): ?string

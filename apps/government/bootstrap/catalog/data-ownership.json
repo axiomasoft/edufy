@@ -2242,6 +2242,386 @@
       "owning_slice": "I20",
       "availability": "source declaration only; does not upgrade historical installation or gate evidence",
       "parent_object": "table:gov_jurisdiction_authority_changes"
+    },
+    {
+      "id": "table:gov_annual_runs",
+      "name": "gov_annual_runs",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 14,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ]
+    },
+    {
+      "id": "table:gov_annual_staging",
+      "name": "gov_annual_staging",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 26,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ]
+    },
+    {
+      "id": "table:gov_annual_members",
+      "name": "gov_annual_members",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 34,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ]
+    },
+    {
+      "id": "table:gov_annual_publications",
+      "name": "gov_annual_publications",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 43,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ]
+    },
+    {
+      "id": "function:gov_annual_custody",
+      "name": "gov_annual_custody",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 50,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ]
+    },
+    {
+      "id": "trigger:gov_annual_runs.gov_annual_runs_custody",
+      "name": "gov_annual_runs.gov_annual_runs_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 113,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_runs",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_runs.gov_annual_runs_truncate",
+      "name": "gov_annual_runs.gov_annual_runs_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 114,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_runs",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_staging.gov_annual_staging_custody",
+      "name": "gov_annual_staging.gov_annual_staging_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 113,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_staging",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_staging.gov_annual_staging_truncate",
+      "name": "gov_annual_staging.gov_annual_staging_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 114,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_staging",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_members.gov_annual_members_custody",
+      "name": "gov_annual_members.gov_annual_members_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 113,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_members",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_members.gov_annual_members_truncate",
+      "name": "gov_annual_members.gov_annual_members_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 114,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_members",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_publications.gov_annual_publications_custody",
+      "name": "gov_annual_publications.gov_annual_publications_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 113,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_publications",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_annual_publications.gov_annual_publications_truncate",
+      "name": "gov_annual_publications.gov_annual_publications_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 114,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_annual_publications",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_school_contingent_snapshots.gov_annual_official_immutable",
+      "name": "gov_school_contingent_snapshots.gov_annual_official_immutable",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 118,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_school_contingent_snapshots",
+      "function_object": "function:gov_annual_custody"
+    },
+    {
+      "id": "trigger:gov_school_contingent_snapshots.gov_annual_official_truncate",
+      "name": "gov_school_contingent_snapshots.gov_annual_official_truncate",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+        "line": 119,
+        "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f"
+      },
+      "ownership_basis": "I20 D5 Government private annual staging, immutable official custody and complete-manifest atomic publication; no real source admission",
+      "status": "source_declared",
+      "owning_slice": "I20-D5",
+      "verification": [
+        "scoped synthetic Government runtime publication tests; not production source completeness"
+      ],
+      "parent_object": "table:gov_school_contingent_snapshots",
+      "function_object": "function:gov_annual_custody"
     }
   ],
   "migrations": [
@@ -2760,6 +3140,41 @@
       ],
       "references": [
         "table:org_school_ministry_history"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+      "sha256": "563ca2aee8533ce8fc2713c354e2d9c2b7c659bd9d3702c16984277202d6ac0f",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:gov_annual_runs",
+        "table:gov_annual_staging",
+        "table:gov_annual_members",
+        "table:gov_annual_publications",
+        "function:gov_annual_custody",
+        "trigger:gov_annual_runs.gov_annual_runs_custody",
+        "trigger:gov_annual_runs.gov_annual_runs_truncate",
+        "trigger:gov_annual_staging.gov_annual_staging_custody",
+        "trigger:gov_annual_staging.gov_annual_staging_truncate",
+        "trigger:gov_annual_members.gov_annual_members_custody",
+        "trigger:gov_annual_members.gov_annual_members_truncate",
+        "trigger:gov_annual_publications.gov_annual_publications_custody",
+        "trigger:gov_annual_publications.gov_annual_publications_truncate",
+        "trigger:gov_school_contingent_snapshots.gov_annual_official_immutable",
+        "trigger:gov_school_contingent_snapshots.gov_annual_official_truncate"
+      ],
+      "references": [
+        "table:gov_projection_generations",
+        "table:gov_school_contingent_snapshots",
+        "table:gov_jurisdiction_authority_epoch"
       ],
       "candidates": [],
       "up_reachable_methods": [

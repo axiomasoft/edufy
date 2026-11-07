@@ -16,11 +16,13 @@ use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
+use Government\Domain\Reporting\AnnualReportSource;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
 use Government\Domain\Showcase\GovColumnAllowlist;
 use Government\Domain\Showcase\GovContingentColumnAllowlist;
+use Government\Tests\Fixtures\SyntheticAnnualSource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -68,9 +70,13 @@ final class ContingentProvenanceTest extends ServiceTestCase
     {
         [$school, $ministry] = $this->world();
         $build = fn (string $at): GovSchoolContingentSnapshot => app(TenantContext::class)->runFor(new TenantKey('school', $school),
-            fn () => app(ContingentSnapshotBuilder::class)->buildAnnual(schoolId: $school, snapshotDate: '2026-06-30', submittedAt: new DateTimeImmutable($at), ministryId: $ministry));
-        $first = $build('2026-07-01T12:00:00Z');
-        $second = $build('2026-07-10T12:00:00Z');
+            fn () => app(ContingentSnapshotBuilder::class)->prepareAnnual(schoolId: $school, snapshotDate: '2026-06-30', submittedAt: new DateTimeImmutable($at), ministryId: $ministry));
+        SyntheticAnnualSource::publish([$school => $build('2026-07-01T12:00:00Z')], 'synthetic-first');
+        $read = fn () => app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => GovSchoolContingentSnapshot::query()
+            ->where('gov_school_contingent_snapshots.school_id', $school)->sole());
+        $first = $read();
+        SyntheticAnnualSource::publish([$school => $build('2026-07-10T12:00:00Z')], 'synthetic-replay');
+        $second = $read();
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame('2026-06-30', $second->snapshot_date->toDateString());
@@ -98,7 +104,7 @@ final class ContingentProvenanceTest extends ServiceTestCase
         $loose->assertValid(['student_full_name' => 'Иванов']);
     }
 
-    /** Replaces legacy ContingentSnapshotTest d: backfill rows never leave; an incomplete period closes the document. */
+    /** Standalone/backfill/unknown rows never become a complete published form; current source status fences disclosure. */
     public function test_export_skips_backfill_and_is_closed_while_a_period_is_incomplete(): void
     {
         [$school, $ministry] = $this->world();
@@ -120,7 +126,9 @@ final class ContingentProvenanceTest extends ServiceTestCase
                 return $operation();
             }
         });
-        $complete = $this->build($school, '2026-06-30');
+        SyntheticAnnualSource::publish([$school => $this->build($school, '2026-06-30')]);
+        $complete = app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => GovSchoolContingentSnapshot::query()
+            ->where('gov_school_contingent_snapshots.school_id', $school)->sole());
         app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => $complete->replicate()
             ->fill(['snapshot_date' => '2026-05-31', 'is_backfill' => true])->save());
         $exporter = app(ContingentSnapshotExporter::class);
@@ -138,30 +146,49 @@ final class ContingentProvenanceTest extends ServiceTestCase
         $this->assertStringContainsString($complete->source_provenance['report_counts']['revision'], $csv);
         $this->exportFormat = 'json';
 
-        // A legacy or inconsistent aggregate flag cannot certify either underlying source.
-        $sourceProvenance = $complete->source_provenance;
-        $replaceProvenance = fn (array $provenance): int => app(TenantContext::class)->runFor(new TenantKey('school', $school),
-            fn (): int => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $school)
-                ->whereKey($complete->id)->update(['source_provenance' => json_encode($provenance, JSON_THROW_ON_ERROR)]));
+        // Retained legacy rows cannot be promoted by a complete aggregate flag or by selecting their IDs.
+        $day = 1;
         foreach (['contingent_counts', 'report_counts'] as $source) {
             foreach (['partial', 'missing', 'unknown', null] as $completeness) {
-                $provenance = $sourceProvenance;
+                $provenance = $complete->source_provenance;
                 $provenance[$source]['completeness'] = $completeness;
-                $replaceProvenance($provenance);
+                $date = sprintf('2026-07-%02d', $day++);
+                $legacy = app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($complete, $provenance, $date) {
+                    $row = $complete->replicate()->fill(['snapshot_date' => $date, 'source_provenance' => $provenance]);
+                    $row->save();
+
+                    return $row;
+                });
                 try {
-                    $exporter->exportDocument($school, $official, $ministry);
-                    $this->fail('Incomplete source must close the document even with a complete snapshot flag.');
+                    $exporter->exportPackage($school, $official, $ministry, [$legacy->id]);
+                    $this->fail('An unknown official basis was disclosed.');
                 } catch (\LogicException $e) {
-                    $this->assertStringContainsString('incomplete', $e->getMessage());
+                    $this->assertStringContainsString('unavailable', $e->getMessage());
                 }
             }
         }
-        $replaceProvenance($sourceProvenance);
-
-        $this->reportCompleteness = 'partial';
-        $this->build($school, '2026-07-31');
+        $this->assertCount(1, $exporter->exportRows($school, $official, $ministry));
+        app(AnnualReportSource::class)->available = false;
         $this->expectException(\LogicException::class);
         $exporter->exportDocument(schoolId: $school, officialUserId: $official, ministryId: $ministry);
+    }
+
+    public function test_diagnostic_preparation_cannot_bypass_reconciled_official_persistence(): void
+    {
+        [$school] = $this->world();
+        $prepared = $this->build($school, '2026-06-30');
+        $this->assertFalse($prepared->exists);
+        foreach ([fn () => app(ContingentSnapshotBuilder::class)->buildAnnual($school, '2026-06-30'),
+            fn () => app(ContingentSnapshotBuilder::class)->storePreparedAnnual($prepared)] as $persist) {
+            try {
+                $persist();
+                $this->fail('Standalone official persistence accepted.');
+            } catch (\LogicException $e) {
+                $this->assertStringContainsString('reconciled', $e->getMessage());
+            }
+        }
+        $this->assertSame(0, app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => GovSchoolContingentSnapshot::query()
+            ->where('gov_school_contingent_snapshots.school_id', $school)->count()));
     }
 
     /** Replaces legacy Inv82NoPiiTest (columns): every column of both vitrine tables, source provenance columns included, is allowlisted. */
@@ -248,6 +275,6 @@ final class ContingentProvenanceTest extends ServiceTestCase
 
     private function build(string $school, string $date): GovSchoolContingentSnapshot
     {
-        return app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ContingentSnapshotBuilder::class)->buildAnnual(schoolId: $school, snapshotDate: $date));
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ContingentSnapshotBuilder::class)->prepareAnnual(schoolId: $school, snapshotDate: $date));
     }
 }

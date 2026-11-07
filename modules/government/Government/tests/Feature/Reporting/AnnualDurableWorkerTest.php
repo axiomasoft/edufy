@@ -9,6 +9,8 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
+use Government\Domain\Models\GovAnnualMember;
+use Government\Domain\Models\GovAnnualStaging;
 use Government\Domain\Models\GovProjectionGeneration;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
@@ -18,7 +20,6 @@ use Government\Domain\Reporting\Jobs\DispatchAnnualContingentSnapshot;
 use Government\Infrastructure\Tenancy\AnnualJurisdictionSqlExemption;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
@@ -52,399 +53,301 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         parent::tearDown();
     }
 
-    public function test_production_admission_is_durable_idempotent_and_keeps_distinct_pending_requests(): void
+    public function test_admission_is_durable_namespaced_idempotent_and_conflicting_input_fails(): void
     {
         $this->world();
         $this->finished($this->console('admit', ['government:annual-contingent:dispatch', 'first', '2026-06-30']));
-        $a = GovProjectionGeneration::query()->sole();
-        $this->assertSame(['pending', 0, null, null], [$a->status, $a->attempts, $a->school_ids_snapshot, $a->checkpoint]);
-        $b = $this->dispatch('second', '2026-07-31');
-        $this->finished($this->console('duplicate', ['government:annual-contingent:dispatch', 'first', '2026-06-30']), 0, $a->id);
-        $this->assertSame(0, $this->rows());
-        $this->finished($this->console('one', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame(['building', ['last_school' => $this->schools[0]]], [$a->refresh()->status, $a->checkpoint]);
-        $this->assertSame('pending', $b->refresh()->status);
-        $this->finished($this->console('two', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame('complete', $a->refresh()->status);
-        $this->assertSame($a->id, $this->dispatch('first')->id);
-        $this->finished($this->console('three', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->finished($this->console('four', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame('complete', $b->refresh()->status);
-        $this->finished($this->console('idle', ['government:annual-contingent:work', '--once']), 0, 'idle');
-        $this->assertSame(2, GovProjectionGeneration::query()->count());
-        $this->assertSame(4, $this->rows());
-    }
-
-    public function test_annual_and_daily_admission_with_the_same_key_and_date_remain_distinct(): void
-    {
-        $this->world();
-        $annual = $this->dispatch('shared');
-        $this->assertNull($annual->request_key);
-        $this->assertSame('shared', $annual->annual_request_key);
-        $this->finished($this->console('daily', ['government:daily-stats:dispatch', 'shared', '--from=2026-06-30', '--to=2026-06-30']));
-        $daily = GovProjectionGeneration::query()->where('kind', 'daily_stats')->sole();
-        $this->assertNotSame($annual->id, $daily->id);
-        $this->assertSame('shared', $daily->request_key);
-        $this->assertNull($daily->annual_request_key);
-        $this->assertSame($annual->id, $this->dispatch('shared')->id);
-        $this->finished($this->console('daily-retry', ['government:daily-stats:dispatch', 'shared', '--from=2026-06-30', '--to=2026-06-30']), 0, $daily->id);
-        $this->finished($this->console('annual-worker', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame(['pending', 0], [$daily->refresh()->status, $daily->attempts]);
-        $this->assertSame('building', $annual->refresh()->status);
-        $this->assertSame(2, GovProjectionGeneration::query()->count());
-    }
-
-    public function test_concurrent_production_dispatchers_deduplicate_and_do_not_drop_distinct_intents(): void
-    {
-        $this->world();
-        $workers = [];
-        DB::beginTransaction();
-        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['government:annual_contingent:claim']);
-        try {
-            foreach (['a' => 'same', 'b' => 'same', 'c' => 'different'] as $slot => $key) {
-                $workers[$slot] = $this->console($slot, ['government:annual-contingent:dispatch', $key, '2026-06-30']);
-            }
-            foreach ($workers as $slot => $process) {
-                $this->waiting($slot, $process);
-            }
-        } finally {
-            DB::commit();
-        }
-        foreach ($workers as $process) {
-            $this->finished($process);
-        }
-        $this->assertSame(trim($workers['a']->getOutput()), trim($workers['b']->getOutput()));
-        $this->assertNotSame(trim($workers['a']->getOutput()), trim($workers['c']->getOutput()));
-        $this->assertSame(2, GovProjectionGeneration::query()->where('status', 'pending')->count());
-        $this->assertSame(0, $this->rows());
-    }
-
-    public function test_concurrent_production_workers_have_one_live_claim_and_keep_busy_admission(): void
-    {
-        $this->world();
         $a = $this->dispatch('first');
-        $b = $this->dispatch('second');
-        DB::beginTransaction();
-        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['government:annual_contingent:claim']);
-        try {
-            $one = $this->console('one', ['government:annual-contingent:work', '--once'], ['pause' => 'membership']);
-            $two = $this->console('two', ['government:annual-contingent:work', '--once'], ['pause' => 'membership']);
-            $this->waiting('one', $one);
-            $this->waiting('two', $two);
-        } finally {
-            DB::commit();
-        }
-        $this->await(fn (): bool => is_file($this->barrier.'/one.paused') || is_file($this->barrier.'/two.paused'), $one, $two);
-        $winner = is_file($this->barrier.'/one.paused') ? 'one' : 'two';
-        $this->finished($winner === 'one' ? $two : $one, 0, 'idle');
-        $this->assertSame(['building', 1], [$a->refresh()->status, $a->attempts]);
-        $this->assertSame(['pending', 0], [$b->refresh()->status, $b->attempts]);
-        $this->unlocked();
-        $this->finished($this->console('busy-admit', ['government:annual-contingent:dispatch', 'third', '2026-06-30']));
-        $this->assertSame(2, GovProjectionGeneration::query()->where('status', 'pending')->count());
-        touch($this->barrier.'/'.$winner.'.release');
-        $this->finished($winner === 'one' ? $one : $two, 0, '1 school(s) committed');
-    }
-
-    public function test_sigkill_of_admitting_process_retains_committed_pending_intent(): void
-    {
-        $this->world();
-        $old = $this->console('admitted', ['government:annual-contingent:dispatch', 'kill', '2026-06-30'], ['pause' => 'admitted']);
-        $this->paused('admitted', $old);
-        $a = GovProjectionGeneration::query()->sole();
-        $this->assertSame('pending', $a->status);
-        $old->signal(9);
-        $old->wait();
-        $this->assertSame(9, $old->getTermSignal());
-        fwrite(STDOUT, "Annual contingent dispatcher SIGKILL signal=9; pending intent retained.\n");
-        $this->finished($this->console('retry', ['government:annual-contingent:dispatch', 'kill', '2026-06-30']), 0, $a->id);
-        $this->finished($this->console('work', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame(1, GovProjectionGeneration::query()->count());
-    }
-
-    public function test_sigkill_after_atomic_school_checkpoint_and_natural_lease_restart_keeps_membership(): void
-    {
-        $this->world();
-        $a = $this->dispatch('kill');
-        $old = $this->console('killed', ['government:annual-contingent:work'], ['pause' => 'checkpoint'], ['GOVERNMENT_REPORTING_LEASE_SECONDS' => (string) self::KILL_LEASE_SECONDS]);
-        $this->paused('killed', $old);
-        $this->assertSame(['last_school' => $this->schools[0]], $a->refresh()->checkpoint);
-        $this->assertSame($this->schools, $a->school_ids_snapshot);
-        $this->assertSame(array_fill_keys($this->schools, $this->ministry), $a->annual_jurisdictions_snapshot);
-        $this->assertSame(1, $this->rows());
-        $this->unlocked();
-        $old->signal(9);
-        $old->wait();
-        $this->assertSame(9, $old->getTermSignal());
-        $newSchool = (string) Str::uuid7();
-        $this->addSchool($newSchool);
-        $this->finished($this->console('busy', ['government:annual-contingent:work', '--once']), 0, 'idle');
-        $token = $a->lease_token;
-        $until = microtime(true) + self::KILL_LEASE_SECONDS + 5;
-        while (! DB::selectOne('SELECT lease_expires_at <= clock_timestamp() AS expired FROM gov_projection_generations WHERE id = ?', [$a->id])->expired) {
-            if (microtime(true) > $until) {
-                $this->fail('Annual production lease did not expire in 65 seconds.');
-            }
-            usleep(100_000);
-        }
-        fwrite(STDOUT, "Annual contingent worker SIGKILL signal=9; real (short, env) lease expired naturally.\n");
-        $this->finished($this->console('restart', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame(['complete', 2, ['last_school' => $this->schools[1]]], [$a->refresh()->status, $a->attempts, $a->checkpoint]);
-        $this->assertSame($this->schools, $a->school_ids_snapshot);
-        $this->assertNotSame($token, $a->lease_token);
-        $this->assertSame(2, $this->rows());
-        $this->assertSame(0, $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $newSchool)->count(), $newSchool));
-        $events = (string) file_get_contents($this->barrier.'/restart.events');
-        $this->assertStringNotContainsString('facts:'.$this->schools[0], $events);
-    }
-
-    public function test_stale_membership_snapshot_write_is_denied_after_takeover(): void
-    {
-        $this->world();
-        $a = $this->dispatch('membership');
-        $old = $this->console('old', ['government:annual-contingent:work', '--once'], ['pause' => 'membership']);
-        $this->paused('old', $old);
-        $this->unlocked();
-        $this->expire();
-        $newSchool = (string) Str::uuid7();
-        $this->addSchool($newSchool);
-        $this->finished($this->console('next', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $before = $a->refresh()->getAttributes();
-        touch($this->barrier.'/old.release');
-        $this->finished($old, 1, 'live building lease');
-        $this->assertSame($before, $a->refresh()->getAttributes());
-        $this->assertContains($newSchool, $a->school_ids_snapshot);
-        $this->assertSame(1, $this->rows());
-    }
-
-    public function test_takeover_after_membership_commit_cannot_lend_the_successor_token_to_the_old_worker(): void
-    {
-        $this->world();
-        $a = $this->dispatch('captured');
-        $old = $this->console('old', ['government:annual-contingent:work', '--once'], ['pause' => 'membership-committed']);
-        $this->paused('old', $old);
-        $oldToken = $a->refresh()->lease_token;
-        $this->assertSame($this->schools, $a->school_ids_snapshot);
-        $this->expire();
-        $next = $this->console('next', ['government:annual-contingent:work', '--once'], ['pause' => 'facts:'.$this->schools[0]]);
-        $this->paused('next', $next);
-        $this->assertNotSame($oldToken, $a->refresh()->lease_token);
-        $before = $a->getAttributes();
-        touch($this->barrier.'/old.release');
-        $this->finished($old, 1, 'checkpoint lost its lease');
-        $this->assertSame($before, $a->refresh()->getAttributes());
+        $this->assertSame(['pending', 0, null], [$a->status, $a->attempts, $a->checkpoint]);
+        $this->finished($this->console('duplicate', ['government:annual-contingent:dispatch', 'first', '2026-06-30']), 0, $a->id);
+        $this->finished($this->console('conflict', ['government:annual-contingent:dispatch', 'first', '2026-07-31']), 1, 'different intent');
+        $this->finished($this->console('date', ['government:annual-contingent:dispatch', 'bad', '2026-02-30']), 1, 'YYYY-MM-DD');
+        $this->finished($this->console('daily', ['government:daily-stats:dispatch', 'first', '--from=2026-06-30', '--to=2026-06-30']));
+        $this->assertSame(2, GovProjectionGeneration::query()->count());
         $this->assertSame(0, $this->rows());
-        touch($this->barrier.'/next.release');
-        $this->finished($next, 0, '1 school(s) committed');
     }
 
-    public function test_stale_source_cannot_write_snapshot_checkpoint_or_error_after_takeover_and_completion(): void
+    public function test_private_staging_full_reconcile_bounded_official_inserts_and_atomic_head(): void
     {
         $this->world();
-        $a = $this->dispatch('stale');
-        $old = $this->console('old', ['government:annual-contingent:work', '--once'], ['pause' => 'facts:'.$this->schools[0]]);
-        $this->paused('old', $old);
-        $this->unlocked();
-        $this->expire();
-        $next = $this->console('next', ['government:annual-contingent:work', '--once'], ['pause' => 'facts:'.$this->schools[0], 'students' => 19]);
-        $this->paused('next', $next);
-        $before = $a->refresh()->getAttributes();
-        touch($this->barrier.'/old.release');
-        $this->finished($old, 1, 'live building lease');
-        $this->assertSame($before, $a->refresh()->getAttributes());
+        $a = $this->dispatch('whole');
+        $this->step('manifest');
+        $this->assertNull($this->annualHead());
+        $this->step('stage-one');
+        $this->assertSame(1, $this->stageCount());
         $this->assertSame(0, $this->rows());
-        touch($this->barrier.'/next.release');
-        $this->finished($next, 0, '1 school(s) committed');
-        $staleError = $this->console('stale-error', ['government:annual-contingent:work', '--once'], ['pause' => 'facts:'.$this->schools[1], 'fail' => true]);
-        $this->paused('stale-error', $staleError);
-        $this->expire();
-        $this->finished($this->console('finish', ['government:annual-contingent:work', '--once'], ['students' => 19]), 0, '1 school(s) committed');
-        $before = $a->refresh()->getAttributes();
-        touch($this->barrier.'/stale-error.release');
-        $this->finished($staleError, 1, 'Fixture annual source unavailable');
-        $this->assertSame($before, $a->refresh()->getAttributes());
-        $this->assertSame('complete', $a->status);
-        foreach ($this->schools as $school) {
-            $this->assertSame(19, $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $school)->sole()->students_total, $school));
-        }
+        $this->assertNull($this->annualHead());
+        $this->step('stage-two');
+        $this->assertSame(0, $this->rows());
+        $this->step('reconcile');
+        $this->assertSame('official', DB::table('gov_annual_runs')->value('phase'));
+        $this->assertNotNull(DB::table('gov_annual_runs')->value('receipt'));
+        $this->step('official-one');
+        $this->assertSame(1, $this->rows());
+        $this->assertNull($this->annualHead(), 'An isolated official row is custody, not a report.');
+        $this->step('official-two');
+        $this->assertSame('building', $a->refresh()->status);
+        $this->assertNull($this->annualHead());
+        $this->step('publish');
+        $this->assertSame([$a->id, 'complete', 2], [$this->annualHead(), $a->refresh()->status, $this->memberCount()]);
+        $this->step('release');
+        $this->assertTrue(DB::table('gov_annual_runs')->value('released'));
     }
 
-    public function test_stale_finalize_cannot_change_a_completed_empty_local_scope(): void
+    public function test_unknown_manifest_and_partial_bundle_never_publish_or_insert_official_rows(): void
+    {
+        $this->world();
+        $this->dispatch('unknown');
+        foreach (['coverage', 'roster', 'authority_reconciliation'] as $key) {
+            $this->finished($this->console('unknown-'.$key, ['government:annual-contingent:work', '--once'], ['manifest_overrides' => [$key => 'unknown']]), 1, 'unavailable');
+            $this->assertSame(0, $this->stageCount());
+        }
+        $this->step('manifest');
+        $this->finished($this->console('partial', ['government:annual-contingent:work', '--once'], ['report_completeness' => 'partial']), 1, 'coverage');
+        $this->assertSame(0, $this->rows());
+        $this->assertNull($this->annualHead());
+    }
+
+    public function test_default_real_source_is_unavailable_even_for_empty_local_membership(): void
     {
         $this->world(false);
-        $a = $this->dispatch('empty');
-        $old = $this->console('old', ['government:annual-contingent:work', '--once'], ['pause' => 'finalize']);
-        $this->paused('old', $old);
-        $this->unlocked();
-        $this->expire();
-        $this->finished($this->console('finish', ['government:annual-contingent:work', '--once']), 0, '0 school(s) committed');
-        $before = $a->refresh()->getAttributes();
-        touch($this->barrier.'/old.release');
-        $this->finished($old, 1, 'live building lease');
-        $this->assertSame($before, $a->refresh()->getAttributes());
-        $this->assertSame(['complete', [], []], [$a->status, $a->school_ids_snapshot, $a->annual_jurisdictions_snapshot]);
-    }
-
-    public function test_expiry_during_snapshot_insert_rolls_back_snapshot_and_checkpoint_together(): void
-    {
-        $this->world();
-        $a = $this->dispatch('rollback');
-        $this->finished($this->console('expire', ['government:annual-contingent:work', '--once'], ['expire_on_insert' => true]), 1, 'checkpoint lost its lease');
-        $this->assertSame(0, $this->rows());
-        $this->assertNull($a->refresh()->checkpoint);
-        $this->assertSame('building', $a->status);
-        $this->finished($this->console('retry', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
-        $this->assertSame(1, $this->rows());
-    }
-
-    public function test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints(): void
-    {
-        $this->world();
-        $a = $this->dispatch('source');
-        foreach ([['report_completeness' => 'partial'], ['contingent_completeness' => 'missing'], ['report_completeness' => 'unknown'],
-            ['missing_year' => true], ['pause' => 'contingent', 'fail' => true]] as $i => $options) {
-            $process = $this->console('bad-'.$i, ['government:annual-contingent:work', '--once'], $options);
-            if (isset($options['pause'])) {
-                $this->paused('bad-'.$i, $process);
-                $this->unlocked();
-                touch($this->barrier.'/bad-'.$i.'.release');
-            }
-            $this->finished($process, 1);
-            $this->assertSame(['building', null, null], [$a->refresh()->status, $a->checkpoint, $a->lease_expires_at]);
-            $this->assertNotNull($a->last_error);
-            $this->assertSame(0, $this->rows());
+        $g = $this->dispatch('empty');
+        try {
+            app(BuildAnnualContingentSnapshotJob::class)->workNext();
+            $this->fail('Local empty history is not source completeness.');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('M4/M5/M6/M8', $e->getMessage());
         }
-        $this->finished($this->console('recover', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
+        $this->assertSame('building', $g->refresh()->status);
+        $this->assertNull($this->annualHead());
+        $this->assertSame(0, $this->rows());
     }
 
-    public function test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks(): void
+    public function test_synthetic_witnessed_empty_can_publish_but_does_not_qualify_real_source(): void
+    {
+        $this->world(false);
+        $g = $this->dispatch('synthetic-empty');
+        $this->drain('empty', $g);
+        $this->assertSame($g->id, $this->annualHead());
+        $this->assertSame(0, $this->memberCount());
+        $manifest = json_decode(DB::table('gov_annual_runs')->value('manifest'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertTrue($manifest['synthetic']);
+    }
+
+    public function test_complete_reconciliation_rejects_changed_content_or_missing_staged_school(): void
+    {
+        $this->world();
+        $g = $this->dispatch('root');
+        $this->step('manifest');
+        $this->finished($this->console('wrong', ['government:annual-contingent:work', '--once'], ['students' => 99]));
+        $this->step('stage-other');
+        $this->finished($this->console('mismatch', ['government:annual-contingent:work', '--once']), 1, 'reconciliation');
+        $this->assertSame(0, $this->rows());
+        $this->assertNull($this->annualHead());
+        $this->assertSame('building', $g->refresh()->status);
+    }
+
+    public function test_identical_official_rows_keep_first_values_and_submission_but_conflicting_rows_block(): void
     {
         $this->world();
         $a = $this->dispatch('first');
-        $this->finished($this->console('first-1', ['government:annual-contingent:work', '--once']));
-        $this->finished($this->console('first-2', ['government:annual-contingent:work', '--once']));
-        $original = array_map(fn (string $school): array => $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $school)->sole()->getAttributes(), $school), $this->schools);
-        $b = $this->dispatch('again');
-        $this->finished($this->console('again-1', ['government:annual-contingent:work', '--once'], ['students' => 99, 'missing_year' => true]));
-        $this->finished($this->console('again-2', ['government:annual-contingent:work', '--once'], ['students' => 99, 'missing_year' => true]));
-        $this->assertSame('complete', $b->refresh()->status);
-        foreach ($this->schools as $i => $school) {
-            $this->assertSame($original[$i], $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $school)->sole()->getAttributes(), $school));
+        $this->drain('first', $a);
+        $original = $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->sole()->getAttributes(), $this->schools[0]);
+        $b = $this->dispatch('identical');
+        $this->drain('identical', $b);
+        $this->assertSame(2, $this->rows());
+        $this->assertSame($original, $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->sole()->getAttributes(), $this->schools[0]));
+        $c = $this->dispatch('conflict');
+        for ($i = 0; $i < 4; $i++) {
+            $this->step('changed-'.$i, ['students' => 99]);
         }
-        $this->assertStringNotContainsString('facts:', (string) file_get_contents($this->barrier.'/again-1.events'));
-        $date = '2026-07-31';
-        $row = $this->school(fn () => GovSchoolContingentSnapshot::factory()->create(['school_id' => $this->schools[0], 'ministry_id' => $this->ministry,
-            'snapshot_date' => $date, 'completeness' => null]), $this->schools[0]);
-        $c = $this->dispatch('legacy', $date);
-        $row = $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->whereKey($row->id)->sole(), $this->schools[0]);
-        $before = $row->getAttributes();
-        $this->finished($this->console('legacy', ['government:annual-contingent:work', '--once']), 1, 'Existing official snapshots are immutable');
-        $this->assertNull($c->refresh()->checkpoint);
+        $this->finished($this->console('official-conflict', ['government:annual-contingent:work', '--once'], ['students' => 99]), 1, 'official_basis_conflict');
+        $this->assertSame($b->id, $this->annualHead());
+        $this->assertSame('building', $c->refresh()->status);
+        $this->assertSame($original, $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->sole()->getAttributes(), $this->schools[0]));
+    }
+
+    public function test_legacy_unknown_official_proof_is_preserved_and_blocks_reuse(): void
+    {
+        $this->world();
+        $row = $this->school(fn () => GovSchoolContingentSnapshot::factory()->create(['school_id' => $this->schools[0], 'ministry_id' => $this->ministry, 'snapshot_date' => '2026-06-30', 'completeness' => null]), $this->schools[0]);
+        $before = $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->whereKey($row->id)->sole()->getAttributes(), $this->schools[0]);
+        $this->dispatch('legacy');
+        for ($i = 0; $i < 4; $i++) {
+            $this->step('legacy-'.$i);
+        }
+        $this->finished($this->console('legacy-conflict', ['government:annual-contingent:work', '--once']), 1, 'official_basis_conflict');
         $this->assertSame($before, $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->whereKey($row->id)->sole()->getAttributes(), $this->schools[0]));
-        $this->assertSame('complete', $a->refresh()->status);
+        $this->assertNull($this->annualHead());
     }
 
-    public function test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears(): void
+    public function test_source_revocation_and_stale_authority_fence_leave_no_head(): void
     {
         $this->world();
-        $a = $this->dispatch('jurisdiction');
-        $this->finished($this->console('one', ['government:annual-contingent:work', '--once']));
-        $school = $this->schools[1];
-        $this->school(fn () => SchoolMinistryHistory::query()->where('school_id', $school)->update(['valid_to' => '2026-06-01']), $school);
-        $this->finished($this->console('missing', ['government:annual-contingent:work', '--once']), 1, 'outside the school jurisdiction');
-        $this->assertSame(['building', ['last_school' => $this->schools[0]]], [$a->refresh()->status, $a->checkpoint]);
-        $this->assertSame($this->schools, $a->school_ids_snapshot);
-        $this->assertSame(1, $this->rows());
+        $g = $this->dispatch('fence');
+        $this->step('manifest');
+        $worker = $this->console('source', ['government:annual-contingent:work', '--once'], ['pause' => 'status', 'fail' => true]);
+        $this->paused('source', $worker);
+        $this->unlocked();
+        touch($this->barrier.'/source.release');
+        $this->finished($worker, 1, 'unavailable');
+        $this->school(fn () => SchoolMinistryHistory::query()->where('school_id', $this->schools[0])->update(['valid_to' => '2026-06-01']), $this->schools[0]);
+        $this->finished($this->console('stale', ['government:annual-contingent:work', '--once']), 1, 'cut is stale');
+        $this->assertSame(0, $this->stageCount());
+        $this->assertNull($this->annualHead());
+        $this->assertSame('building', $g->refresh()->status);
     }
 
-    public function test_unused_migration_rolls_back_but_pending_and_used_annual_custody_and_membership_are_protected(): void
+    public function test_kill_lost_reconcile_reply_and_restart_keep_same_session_and_staging(): void
     {
         $this->world();
-        $function = DB::selectOne("SELECT n.nspname AS schema, pg_get_userbyid(p.proowner) AS owner FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'government' AND p.proname = 'gov_annual_preserve_generation'");
-        $this->assertSame(['government', 'government_owner'], [$function->schema, $function->owner]);
-        $trigger = DB::selectOne("SELECT c.relname AS parent FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'government' AND t.tgname = 'gov_annual_generation_immutable'");
-        $this->assertSame('gov_projection_generations', $trigger->parent);
-        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php';
-        OwnerRuntimeFixture::restore();
-        DB::transaction(fn () => $migration->down());
-        $this->assertFalse(Schema::hasColumn('gov_projection_generations', 'annual_jurisdictions_snapshot'));
-        $this->assertFalse(Schema::hasColumn('gov_projection_generations', 'annual_request_key'));
-        DB::transaction(fn () => $migration->up());
-        OwnerRuntimeFixture::connect();
-        $a = $this->dispatch('custody');
-        foreach (['pending', 'complete'] as $state) {
-            $this->assertSame($state, $a->refresh()->status);
-            OwnerRuntimeFixture::restore();
-            try {
-                DB::transaction(fn () => $migration->down());
-                $this->fail('Annual intent custody must survive rollback.');
-            } catch (\LogicException $e) {
-                $this->assertStringContainsString('Retain generation custody', $e->getMessage());
-            }
-            $this->assertTrue(Schema::hasColumn('gov_projection_generations', 'annual_jurisdictions_snapshot'));
-            $this->assertTrue(Schema::hasColumn('gov_projection_generations', 'annual_request_key'));
-            OwnerRuntimeFixture::connect();
-            if ($state === 'pending') {
-                $this->finished($this->console('one', ['government:annual-contingent:work', '--once']));
-                $this->deny(fn () => $a->refresh()->update(['school_ids_snapshot' => []]), 'membership is immutable');
-                $this->finished($this->console('two', ['government:annual-contingent:work', '--once']));
-            }
-        }
-        $this->deny(fn () => $a->update(['checkpoint' => null]), 'Complete annual generation is immutable');
-        $this->deny(fn () => $a->delete(), 'custody cannot be deleted');
-    }
-
-    public function test_invalid_admission_and_legacy_checkpoint_fail_closed(): void
-    {
-        $this->world();
-        $a = $this->dispatch('same');
-        $this->finished($this->console('conflict', ['government:annual-contingent:dispatch', 'same', '2026-07-31']), 1, 'different intent');
-        $this->finished($this->console('bad-date', ['government:annual-contingent:dispatch', 'invalid', '2026-02-30']), 1, 'YYYY-MM-DD');
-        try {
-            DB::transaction(fn () => $this->dispatch('uncommitted'));
-            $this->fail('Admission must commit its own intent.');
-        } catch (\LogicException $e) {
-            $this->assertStringContainsString('outside a SQL transaction', $e->getMessage());
-        }
-        $a->update(['status' => 'building', 'checkpoint' => ['last_school' => $this->schools[0]]]);
-        $this->finished($this->console('legacy', ['government:annual-contingent:work', '--once']), 1, 'original membership requires owner resolution');
-        $this->assertSame(0, $this->rows());
-        $this->assertNull($a->refresh()->school_ids_snapshot);
-        $this->assertSame(1, GovProjectionGeneration::query()->count());
-    }
-
-    public function test_continuous_production_worker_drains_committed_intents_without_live_dispatchers(): void
-    {
-        $this->world();
-        $a = $this->dispatch('continuous-a');
-        $b = $this->dispatch('continuous-b');
-        $worker = $this->console('continuous', ['government:annual-contingent:work']);
-        $this->await(fn (): bool => $b->refresh()->status === 'complete' && substr_count($worker->getOutput(), '1 school(s) committed') === 4, $worker);
-        $this->assertSame('complete', $a->refresh()->status);
-        $this->assertSame(2, $this->rows(), 'A distinct intent must reuse the immutable official school/date rows.');
-        $this->assertTrue($worker->isRunning());
+        $g = $this->dispatch('crash');
+        $this->step('manifest');
+        $this->step('stage-one');
+        $this->step('stage-two');
+        $worker = $this->console('lost', ['government:annual-contingent:work', '--once'], ['pause' => 'reconcile'], ['GOVERNMENT_REPORTING_LEASE_SECONDS' => '2']);
+        $this->paused('lost', $worker);
+        $manifest = DB::table('gov_annual_runs')->value('manifest');
         $worker->signal(9);
         $worker->wait();
         $this->assertSame(9, $worker->getTermSignal());
-        fwrite(STDOUT, "Annual contingent continuous worker drained two intents in four bounded steps; stopped with signal=9.\n");
+        $this->assertNull($this->annualHead());
+        $this->waitForLeaseExpiry();
+        $this->drain('resume', $g);
+        $this->assertSame($manifest, DB::table('gov_annual_runs')->value('manifest'));
+        $this->assertSame(2, $this->rows());
+        $this->assertSame(2, $this->stageCount());
     }
 
-    public function test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes(): void
+    public function test_kill_after_first_official_commit_resumes_custody_then_retries_lost_release(): void
+    {
+        $this->world();
+        $g = $this->dispatch('official-crash');
+        foreach (['manifest', 'first', 'second', 'reconcile'] as $phase) {
+            $this->step($phase);
+        }
+        $worker = $this->console('committed', ['government:annual-contingent:work', '--once'], ['pause' => 'official-checkpoint'], ['GOVERNMENT_REPORTING_LEASE_SECONDS' => '2']);
+        $this->paused('committed', $worker);
+        $before = $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->sole()->getAttributes(), $this->schools[0]);
+        $worker->signal(9);
+        $worker->wait();
+        $this->assertSame(1, $this->rows());
+        $this->assertNull($this->annualHead());
+        $this->waitForLeaseExpiry();
+        $this->drain('official-resume', $g);
+        $this->assertSame($before, $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->sole()->getAttributes(), $this->schools[0]));
+        $release = $this->console('release-lost', ['government:annual-contingent:work', '--once'], ['pause' => 'release', 'fail' => true]);
+        $this->paused('release-lost', $release);
+        touch($this->barrier.'/release-lost.release');
+        $this->finished($release, 1, 'unavailable');
+        $this->assertSame($g->id, $this->annualHead());
+        $this->assertFalse(DB::table('gov_annual_runs')->value('released'));
+        $this->step('release-retry');
+        $this->step('duplicate-release');
+        $this->assertTrue(DB::table('gov_annual_runs')->value('released'));
+        $this->assertSame(2, $this->rows());
+    }
+
+    public function test_stale_worker_cannot_write_after_takeover_and_official_insert_rolls_back_on_expiry(): void
+    {
+        $this->world();
+        $g = $this->dispatch('lease');
+        $this->step('manifest');
+        $old = $this->console('old', ['government:annual-contingent:work', '--once'], ['pause' => 'snapshot:'.$this->schools[0]]);
+        $this->paused('old', $old);
+        $this->expire();
+        $this->step('successor');
+        touch($this->barrier.'/old.release');
+        $this->finished($old, 1, 'lease');
+        $this->assertSame(1, $this->stageCount());
+        $this->step('second');
+        $this->step('reconcile');
+        $this->finished($this->console('expired', ['government:annual-contingent:work', '--once'], ['expire_on_insert' => true]), 1, 'lease');
+        $this->assertSame(0, $this->rows());
+        $this->assertSame(0, $this->memberCount());
+        $this->drain('recover', $g);
+        $this->assertSame($g->id, $this->annualHead());
+    }
+
+    public function test_sql_custody_rejects_unreconciled_head_and_official_amendment_and_used_downgrade(): void
+    {
+        $this->world();
+        $g = $this->dispatch('custody');
+        $this->step('manifest');
+        $this->deny(fn () => DB::table('gov_annual_publications')->update(['generation_id' => $g->id]), 'complete reconciled manifest');
+        $this->deny(fn () => DB::table('gov_annual_runs')->delete(), 'custody');
+        $this->drain('custody', $g);
+        $this->deny(fn () => $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $this->schools[0])->update(['students_total' => 99]), $this->schools[0]), 'immutable');
+        $this->deny(fn () => $this->school(fn () => GovAnnualStaging::query()->where('gov_annual_staging.school_id', $this->schools[0])->update(['basis_digest' => 'sha256:'.str_repeat('0', 64)]), $this->schools[0]), 'lease');
+        OwnerRuntimeFixture::restore();
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_11_07_100000_publish_annual_report_heads.php';
+        try {
+            DB::transaction(fn () => $migration->down());
+            $this->fail('Used custody downgrade');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('custody', $e->getMessage());
+        }
+    }
+
+    public function test_reader_keeps_the_previous_entire_head_while_final_publication_waits_for_its_lock(): void
+    {
+        $this->world();
+        $first = $this->dispatch('previous');
+        $this->drain('previous', $first);
+        $next = $this->dispatch('next');
+        foreach (['manifest', 'stage-first', 'stage-second', 'reconcile', 'official-first', 'official-second'] as $phase) {
+            $this->step('next-'.$phase);
+        }
+        $worker = null;
+        DB::transaction(function () use ($first, $next, &$worker): void {
+            DB::table('gov_annual_publications')->where('snapshot_date', '2026-06-30')->lockForUpdate()->sole();
+            $worker = $this->console('head-lock', ['government:annual-contingent:work', '--once']);
+            $this->waiting('head-lock', $worker);
+            $this->assertSame($first->id, $this->annualHead());
+            $this->assertSame('building', $next->refresh()->status);
+            $this->assertSame(4, $this->memberCount(), 'Both manifests have all members; only the previous head is visible.');
+        });
+        $this->finished($worker);
+        $this->assertSame([$next->id, 'complete'], [$this->annualHead(), $next->refresh()->status]);
+        $this->assertSame(2, $this->rows(), 'Atomic head replacement reuses the identical immutable official rows.');
+    }
+
+    public function test_generation_select_exemption_cannot_grant_other_tables_frames_or_writes(): void
     {
         $this->world();
         $exemption = new AnnualJurisdictionSqlExemption;
-        $frame = ['class' => BuildAnnualContingentSnapshotJob::class, 'function' => 'schoolSnapshot'];
-        $this->assertTrue($exemption->bypassesSelect('org_school_ministry_history', [$frame]));
-        $this->assertFalse($exemption->bypassesSelect('gov_school_contingent_snapshots', [$frame]));
-        $this->assertFalse($exemption->bypassesSelect('org_school_ministry_history', [['class' => $frame['class'], 'function' => 'workNext']]));
-        $this->assertFalse($exemption->bypassesSelect('org_school_ministry_history', [['class' => self::class, 'function' => 'schoolSnapshot']]));
-        $this->assertFalse($exemption->bypassesSchoolCarrier('update org_school_ministry_history set valid_to = ?', ['2026-06-30'], 'org_school_ministry_history', [$frame], DB::connection()));
-        try {
-            app(TenantContext::class)->runFor(TenantKey::platform(), fn () => DB::table('org_school_ministry_history')->get());
-            $this->fail('Ordinary owner code cannot read cross-school history through the annual exemption.');
-        } catch (\LogicException $e) {
-            $this->assertStringContainsString('Raw-', $e->getMessage());
+        foreach (['org_school_ministry_history' => 'schoolSnapshot', 'gov_annual_staging' => 'output', 'gov_annual_members' => 'finalize'] as $table => $method) {
+            $frame = ['class' => BuildAnnualContingentSnapshotJob::class, 'function' => $method];
+            $this->assertTrue($exemption->bypassesSelect($table, [$frame]));
+            $this->assertFalse($exemption->bypassesSelect('gov_school_contingent_snapshots', [$frame]));
+            $this->assertFalse($exemption->bypassesSelect($table, [['class' => $frame['class'], 'function' => 'workNext']]));
+            $this->assertFalse($exemption->bypassesSelect($table, [['class' => self::class, 'function' => $method]]));
+            $this->assertFalse($exemption->bypassesSchoolCarrier('delete from '.$table, [], $table, [$frame], DB::connection()));
+            try {
+                app(TenantContext::class)->runFor(TenantKey::platform(), fn () => DB::table($table)->get());
+                $this->fail('Ordinary owner code read across schools through the generation exemption.');
+            } catch (\LogicException $e) {
+                $this->assertStringContainsString('Raw-', $e->getMessage());
+            }
         }
+    }
+
+    private function step(string $slot, array $options = []): void
+    {
+        $this->finished($this->console($slot, ['government:annual-contingent:work', '--once'], $options));
+    }
+
+    private function drain(string $slot, GovProjectionGeneration $g): void
+    {
+        for ($i = 0; $i < 12 && $g->refresh()->status !== 'complete'; $i++) {
+            $this->step($slot.'-'.$i);
+        }
+        $this->assertSame('complete', $g->refresh()->status);
+    }
+
+    private function annualHead(): ?string
+    {
+        return DB::table('gov_annual_publications')->where('snapshot_date', '2026-06-30')->value('generation_id');
     }
 
     private function world(bool $jurisdiction = true): void
@@ -497,7 +400,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
     private function console(string $slot, array $arguments, array $options = [], array $env = []): Process
     {
         $fixture = $this->barrier.'/'.$slot.'.json';
-        file_put_contents($fixture, json_encode($options + ['slot' => $slot, 'barrier' => $this->barrier, 'schools' => $this->schools], JSON_THROW_ON_ERROR));
+        file_put_contents($fixture, json_encode($options + ['slot' => $slot, 'barrier' => $this->barrier, 'schools' => $this->schools, 'ministry' => $this->ministry], JSON_THROW_ON_ERROR));
         $app = getenv('EDUFY_TEST_APP');
         $process = new Process([PHP_BINARY, '-d', 'auto_prepend_file='.__DIR__.'/Fixtures/annual-console-bootstrap.php', $app.'/artisan', ...$arguments], $app,
             ['ANNUAL_CONSOLE_FIXTURE' => $fixture, ...$env], timeout: 180);
@@ -564,6 +467,15 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         GovProjectionGeneration::query()->where('status', 'building')->update(['lease_expires_at' => DB::raw("clock_timestamp() - interval '1 second'")]);
     }
 
+    private function waitForLeaseExpiry(): void
+    {
+        $deadline = microtime(true) + 10;
+        while (GovProjectionGeneration::query()->where('status', 'building')->where('lease_expires_at', '>', DB::raw('clock_timestamp()'))->exists()) {
+            $this->assertLessThan($deadline, microtime(true), 'Killed short lease did not expire.');
+            usleep(20_000);
+        }
+    }
+
     private function unlocked(): void
     {
         DB::transaction(function (): void {
@@ -574,6 +486,16 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
     private function rows(): int
     {
         return array_sum(array_map(fn (string $school): int => $this->school(fn () => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $school)->count(), $school), $this->schools));
+    }
+
+    private function stageCount(): int
+    {
+        return array_sum(array_map(fn (string $school): int => $this->school(fn () => GovAnnualStaging::query()->where('gov_annual_staging.school_id', $school)->count(), $school), $this->schools));
+    }
+
+    private function memberCount(): int
+    {
+        return array_sum(array_map(fn (string $school): int => $this->school(fn () => GovAnnualMember::query()->where('gov_annual_members.school_id', $school)->count(), $school), $this->schools));
     }
 
     private function school(\Closure $operation, string $school): mixed

@@ -16,6 +16,8 @@ use Government\Application\Reporting\ContingentExportPublisher;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovContingentExport;
 use Government\Domain\Models\Ministry;
+use Government\Domain\Reporting\AnnualReportSource;
+use Government\Tests\Fixtures\SyntheticAnnualSource;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -73,6 +75,11 @@ final class ContingentExportFilesTest extends ServiceTestCase
         $this->assertFalse($this->visible($school, 'contingent_export', $export->id, $official), 'permission revoked after release');
         $this->allow = true;
         $this->assertTrue($this->visible($school, 'contingent_export', $export->id, $official));
+
+        $source = app(AnnualReportSource::class);
+        $source->available = false;
+        $this->assertFalse($this->visible($school, 'contingent_export', $export->id, $official), 'unknown or revoked source receipt closes existing Files disclosure');
+        $source->available = true;
 
         app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ChangeSchoolJurisdiction::class)
             ->execute(schoolId: $school, newMinistryId: $other, actorId: $actor, effectiveFrom: now('UTC')->toDateString()));
@@ -151,6 +158,8 @@ final class ContingentExportFilesTest extends ServiceTestCase
                     'sha256' => $this->test->stored['sha256'], 'content_type' => $this->test->stored['content_type'], 'file' => $fileId];
             }
         });
+
+        SyntheticAnnualSource::publish([$school => SyntheticAnnualSource::bundle($school, $ministry)]);
 
         return [$school, $official, $actor, $ministry, $other];
     }

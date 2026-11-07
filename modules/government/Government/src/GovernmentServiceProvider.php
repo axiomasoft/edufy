@@ -115,6 +115,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->scoped(ContingentSnapshotBuilder::class);
         $this->app->scoped(ContingentSnapshotExporter::class);
         $this->app->scoped(BuildAnnualContingentSnapshotJob::class);
+        $this->app->bind(Domain\Reporting\AnnualReportSource::class, Domain\Reporting\UnavailableAnnualReportSource::class);
     }
 
     public function boot(): void

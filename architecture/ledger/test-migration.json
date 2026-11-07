@@ -20,7 +20,8 @@
         "L.2 s1059382013371 normal native migration setup RED42723: retained function on repeated migrate:fresh. All18 affected cases errored before assertions; owning new function definition changed to CREATE OR REPLACE without cleanup or weakened guards. Unit14/20 GREEN remains applicable.",
         "L.2 s1103312043384: host8 successful cases in mixed12 (4 setup errors caused by retained synthetic Identity blocked flag), native schema3 PASS; affected closure3/35 and erasure1/41 PASS. Add test-owned unblock cleanup through Identity fixture; repeat only blocked dataset and the four unexecuted host cases. Raw receipts retained.",
         "L.2 s1112032093247 raw5/48 PASS has diagnostic partial qualification: only persistence-failure case needed own pg_cancel_backend after mixed fixture PDO role-switch lock. Do not accept that case until unassisted new run. Close race itself1.37s PASS; no FSM production change. Sanitized graph and cancellation saved in storage/hybrid/edufy-domain-l2/20261105T063936Z.",
-        "L.2 host persistence now verified unassisted1/9 s1125532156293. All12 distinct owner/client cases and native3 schema cases covered by exact accepted JUnit IDs in storage/hybrid/edufy-domain-l2/20261105T063936Z/accepted-cases.json. Unit14/20 and affected closure3/35/erasure1/41 reused unchanged. New context stays on ai_sessions; package integration/production admission not enabled."
+        "L.2 host persistence now verified unassisted1/9 s1125532156293. All12 distinct owner/client cases and native3 schema cases covered by exact accepted JUnit IDs in storage/hybrid/edufy-domain-l2/20261105T063936Z/accepted-cases.json. Unit14/20 and affected closure3/35/erasure1/41 reused unchanged. New context stays on ai_sessions; package integration/production admission not enabled.",
+        "I20 D5 annual-approved: selected Government annual worker, provenance/contour and Files export consumers. AnnualReportProofTest registered before discovery. Synthetic complete witnesses qualify bounded publication mechanics only; M4/M5/M6/M8 real inputs, source lifecycle, production admission and parent I20 remain open. Historical runner receipts retained."
     ],
     "summary": {
         "moved": 345,
@@ -30997,6 +30998,26 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0843462360692_3",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0843462360692/tuple-3.json",
+                        "source_receipt_sha256": "4014b5a6c45438ccc87a01c26ab77429d2a6f921dc2f2265209c911617e881f1",
+                        "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2",
+                        "test_ids_sha256": "1a1fe1d9cee8c80ba98d6ebbf2e0de0890ca29699a9fb52974263446815c2637",
+                        "tests": 6,
+                        "assertions": 42,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -31117,6 +31138,86 @@
                         "tuple_assertions": 81,
                         "tuple_exit": 0,
                         "note": "I20 bounded EducationDocument capture. Actual guarded local PG16/runtime SQL with explicit synthetic canonical accounts/source/policy fixtures. Original failed batch retained; successful cases selected individually in verification.json. No foreign runtime app, production authority or historical completeness."
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 10,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s0840042338269",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0840042338269.json",
+                        "source_receipt_sha256": "02dcd31fee6bad23d1fa9fea5d53f06920d21a02d8360d4a27176df7f69ca8a3",
+                        "raw_junit_sha256": "85f7a5d3fd6e8eb29cf7dc1b459e681ff26261c35b783583d2aabaf28ae3eb56",
+                        "test_ids_sha256": "6e81146e66040ad30ef94a1bcd0d61596e1c00a729440281d392a3b80c676b75",
+                        "tests": 13,
+                        "assertions": 167,
+                        "tuple_exit": 1,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    },
+                    {
+                        "application": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 4,
+                            "skipped": 0
+                        },
+                        "run_id": "s0842432354163",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0842432354163.json",
+                        "source_receipt_sha256": "bf3b34c439feb1ebc17ddcbb1fbed737ffe1ed5ac05c352e24e2ba42ee28f53c",
+                        "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80",
+                        "test_ids_sha256": "79879ea4615b893c47a794de6e68a4071539a8a7254557093778ab0f842e4bfb",
+                        "tests": 14,
+                        "assertions": 766,
+                        "tuple_exit": 1,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    },
+                    {
+                        "application": {
+                            "passed": 3,
+                            "failed": 1,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0843462360692_2",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0843462360692/tuple-2.json",
+                        "source_receipt_sha256": "63efb5bff589c2290af981f811b0f5a9537b8c8db992b344143459cca6ba3c87",
+                        "raw_junit_sha256": "d88b399b06e8123bda31caa99a20e1367002cb9b31a7f45ac344f868073c9b9d",
+                        "test_ids_sha256": "9760b0abfeedc77110639d1719dc3619df305ec3f9be5022df56b927077a48e4",
+                        "tests": 4,
+                        "assertions": 459,
+                        "tuple_exit": 1,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    },
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0845472373169_1",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0845472373169/tuple-1.json",
+                        "source_receipt_sha256": "78b72be8e10b376c2aa748be02fcbc972daec52f848ca8d21ebcc58da778b46a",
+                        "raw_junit_sha256": "75b4ec42e45780d4446cd9edc714773601feb4a354d4eba3714ff5b7f6bd7112",
+                        "test_ids_sha256": "cb7d6801b80042e31098859bcdcd747e9ef8dcac6389381cdfbdbcb6aa938885",
+                        "tests": 2,
+                        "assertions": 175,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -31149,6 +31250,26 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0843462360692_5",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0843462360692/tuple-5.json",
+                        "source_receipt_sha256": "b019429465328a4ba2fd95d86c11a88497d34399c9a4ff77b0d7d61009154504",
+                        "raw_junit_sha256": "253e13967bfec8f3170d9fa7aee9861ab3fd3c392a55b11c382c29b83a2b623e",
+                        "test_ids_sha256": "fa9e874415a5fd99fb9a91b5ca1441ea2405b6445f0acd088da50799bbc5cd98",
+                        "tests": 1,
+                        "assertions": 26,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -33309,6 +33430,66 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 2,
+                            "errors": 7,
+                            "skipped": 0
+                        },
+                        "run_id": "s0843462360692_6",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0843462360692/tuple-6.json",
+                        "source_receipt_sha256": "33158e1c4436eae6f780d683d7b38500026729aa81dfd452ebea5a10f1f79e15",
+                        "raw_junit_sha256": "998bea5bb234cf962a1ab1a4046409ffe760036c698ab424f21bf9ff9727c10e",
+                        "test_ids_sha256": "cb2dd3c8bc0797beff09a1762a3f2530b82206e39179bb5545227c8ad8d79eb0",
+                        "tests": 11,
+                        "assertions": 141,
+                        "tuple_exit": 1,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    },
+                    {
+                        "integration": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0845472373169_2",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0845472373169/tuple-2.json",
+                        "source_receipt_sha256": "7d2b6b69162372d57adf384ed1b893cb2a84c38969b3a91d8ac643fe33c39c46",
+                        "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1",
+                        "test_ids_sha256": "1dc02a629e66ea71464ccc363c1748697e7f072828a1bb76747784e1556fcf57",
+                        "tests": 9,
+                        "assertions": 160,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    },
+                    {
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0847512384990",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0847512384990.json",
+                        "source_receipt_sha256": "96bc51dab288dc9b79af24f62cf6b1ba7d64c47bdb6c96aff6cd7db7fec82dd8",
+                        "raw_junit_sha256": "22c89422086445ff0b0236860113f84192d8064fb260759279e2aaba01a1c7f6",
+                        "test_ids_sha256": "6f523fff4e95dd06f9116dda7ef95770895903d89684f1cac09c2a84e1e77d33",
+                        "tests": 2,
+                        "assertions": 71,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -35965,6 +36146,26 @@
                         },
                         "run_id": "s1955272936024",
                         "filter": "GovernmentReportContourTest"
+                    },
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0843462360692_4",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0843462360692/tuple-4.json",
+                        "source_receipt_sha256": "0a2aca87a8edf364d3b81daa59e6a26cec4d3e32ed37adeb8fad88caf0d026a0",
+                        "raw_junit_sha256": "15d84b5b58f5a8c9fceae768cdcc00028ba94b509cf17b1caad164035cb6551e",
+                        "test_ids_sha256": "3ee4522514118bb42a865e96190605c5fd6bdf2b8e25ee745760bdd506c0b157",
+                        "tests": 1,
+                        "assertions": 7,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -41694,6 +41895,54 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "I20 bounded Contingent EducationDocument SQL capture: explicit synthetic canonical accounts; actual school_runtime/PG16 writers, rollback, shared prefix, restrictive FK graph, custody and unknown baseline. Registered before discovery; no production authority, complete history or real foreign IO."
+            },
+            {
+                "file": "modules/government/Government/tests/Unit/Reporting/AnnualReportProofTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "run_id": "s0834312312172",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0834312312172.json",
+                        "source_receipt_sha256": "fd139aea5fa59601a5e76da6f203040f8b2e1995dd46b15f8a0617722c7d6339",
+                        "raw_junit_sha256": "4da55b4ad93a8f9a0fe0adc0e872dedb268a2306c0db5dd59ee40dced9f96190",
+                        "test_ids_sha256": "59ddf00cb37c85e61c3f2f97b874daf84e12c13487666f80f3933d9004e79212",
+                        "tests": 3,
+                        "assertions": 8,
+                        "tuple_exit": 1,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    },
+                    {
+                        "unit": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s0843462360692_1",
+                        "receipt": "modules/government/Government/docs/evidence/annual-d5/receipts.json",
+                        "receipt_sha256": "8b7808f7a85c55c556260a955683ff2a08fa6ec17958c7f539afd34d0dd1cd36",
+                        "receipt_source": "storage/hybrid/suite/s0843462360692/tuple-1.json",
+                        "source_receipt_sha256": "618993b4b6239ca7060d60266f0b1d215af35e59f6dcf4fa36cad75cf16b5fe6",
+                        "raw_junit_sha256": "883b578607e1e31a19c95082cd839a1cd4675e412ba3d8f72d178a8a166c34d0",
+                        "test_ids_sha256": "57678eca3f6e46e09f24e836f8c0ef534557da19948956e1b6d322c626b91f28",
+                        "tests": 4,
+                        "assertions": 22,
+                        "tuple_exit": 0,
+                        "evidence": "modules/government/Government/docs/evidence/annual-d5/verification.json",
+                        "note": "I20 D5 bounded Government publication. Actual result retained, including RED; accepted cases selected in accepted-cases.json. Complete source/authority/policy witnesses are synthetic. Parent/source protocol/production remain unqualified."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
             }
         ],
         "dependency_scan_exempt_files": [

@@ -10,8 +10,10 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Files\StoreGeneratedFile;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Reporting\ContingentExportPublisher;
+use Government\Domain\Reporting\AnnualReportSource;
 use Government\Infrastructure\Clients\Files\HttpFilesStoreGeneratedFile;
 use Government\Tests\Fixtures\ExportSettings;
+use Government\Tests\Fixtures\SyntheticAnnualSource;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\HandlerStack;
@@ -24,6 +26,7 @@ if (DB::selectOne('SELECT session_user AS login')->login !== 'government_runtime
     throw new RuntimeException('Export worker requires government_runtime.');
 }
 app()->instance(SettingsPort::class, new ExportSettings);
+app()->instance(AnnualReportSource::class, new SyntheticAnnualSource);
 $input = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
 $real = app(StoreGeneratedFile::class);
 $cut = $input['cut'] ?? null;

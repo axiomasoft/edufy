@@ -141,7 +141,8 @@ final readonly class ContingentExportPublisher
 
         return $export !== null && in_array($export->phase, ['attach', 'ready'], true)
             && $export->requested_by === $accountId && $export->file_id === $fileId && hash_equals($export->sha256, $sha256)
-            && $this->exporter->isAuthorized($schoolId, $accountId, $export->ministry_id);
+            && $this->exporter->isAuthorized($schoolId, $accountId, $export->ministry_id)
+            && $this->exporter->isPublishedBasis($schoolId, $export->basis_ids ?? []);
     }
 
     public function mayDownload(string $schoolId, string $exportId, string $accountId, string $fileId, string $sha256): bool
@@ -150,12 +151,14 @@ final readonly class ContingentExportPublisher
         $export = $this->inSchool($schoolId, fn () => $this->query($schoolId)->whereKey($exportId)->first());
 
         return $export !== null && in_array($export->phase, ['ready', 'legacy'], true) && $export->file_id === $fileId && hash_equals($export->sha256, $sha256)
-            && $this->exporter->isAuthorized($schoolId, $accountId, $export->ministry_id);
+            && $this->exporter->isAuthorized($schoolId, $accountId, $export->ministry_id)
+            && $this->exporter->isPublishedBasis($schoolId, $export->basis_ids ?? []);
     }
 
     private function authorize(GovContingentExport $export): void
     {
-        if (! $this->exporter->isAuthorized($export->school_id, $export->requested_by, $export->ministry_id)) {
+        if (! $this->exporter->isAuthorized($export->school_id, $export->requested_by, $export->ministry_id)
+            || ! $this->exporter->isPublishedBasis($export->school_id, $export->basis_ids ?? [])) {
             throw new AuthorizationException('Current export authority required.');
         }
     }

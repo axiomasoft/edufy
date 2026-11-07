@@ -1,0 +1,319 @@
+{
+    "qualification": "Synthetic source evidence; actual guarded PG16 Government/Files/Identity boundaries only. No live historical completeness or production authority/policy.",
+    "counts_by_class": {
+        "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest": 15,
+        "Government\\Tests\\Unit\\Reporting\\AnnualReportProofTest": 4,
+        "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest": 6,
+        "Government\\Tests\\Feature\\Boundary\\GovernmentReportContourTest": 1,
+        "Government\\Tests\\Feature\\Reporting\\ContingentExportFilesTest": 1,
+        "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest": 11
+    },
+    "tests": 38,
+    "assertions": 1467,
+    "cases": [
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Admission is durable namespaced idempotent and conflicting input fails",
+            "assertions": 28,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Private staging full reconcile bounded official inserts and atomic head",
+            "assertions": 79,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Unknown manifest and partial bundle never publish or insert official rows",
+            "assertions": 45,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Default real source is unavailable even for empty local membership",
+            "assertions": 6,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Synthetic witnessed empty can publish but does not qualify real source",
+            "assertions": 32,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Complete reconciliation rejects changed content or missing staged school",
+            "assertions": 42,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Source revocation and stale authority fence leave no head",
+            "assertions": 34,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Kill lost reconcile reply and restart keep same session and staging",
+            "assertions": 182,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Stale worker cannot write after takeover and official insert rolls back on expiry",
+            "assertions": 85,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Generation select exemption cannot grant other tables frames or writes",
+            "assertions": 20,
+            "status": "pass",
+            "receipt_id": "s0842432354163",
+            "raw_junit_sha256": "fdb4cfd93d571855f3266bee6497b16beb47a99691e096336c45b5f705bb3a80"
+        },
+        {
+            "class": "Government\\Tests\\Unit\\Reporting\\AnnualReportProofTest",
+            "name": "Content and coverage are bound but submission and observation times are separate",
+            "assertions": 3,
+            "status": "pass",
+            "receipt_id": "s0843462360692_1",
+            "raw_junit_sha256": "883b578607e1e31a19c95082cd839a1cd4675e412ba3d8f72d178a8a166c34d0"
+        },
+        {
+            "class": "Government\\Tests\\Unit\\Reporting\\AnnualReportProofTest",
+            "name": "Canonical object order is stable and list order is significant",
+            "assertions": 2,
+            "status": "pass",
+            "receipt_id": "s0843462360692_1",
+            "raw_junit_sha256": "883b578607e1e31a19c95082cd839a1cd4675e412ba3d8f72d178a8a166c34d0"
+        },
+        {
+            "class": "Government\\Tests\\Unit\\Reporting\\AnnualReportProofTest",
+            "name": "A self consistent receipt for another output or session is refused",
+            "assertions": 6,
+            "status": "pass",
+            "receipt_id": "s0843462360692_1",
+            "raw_junit_sha256": "883b578607e1e31a19c95082cd839a1cd4675e412ba3d8f72d178a8a166c34d0"
+        },
+        {
+            "class": "Government\\Tests\\Unit\\Reporting\\AnnualReportProofTest",
+            "name": "Unknown coverage foreign cuts and incomplete scan cannot qualify a manifest",
+            "assertions": 11,
+            "status": "pass",
+            "receipt_id": "s0843462360692_1",
+            "raw_junit_sha256": "883b578607e1e31a19c95082cd839a1cd4675e412ba3d8f72d178a8a166c34d0"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Identical official rows keep first values and submission but conflicting rows block",
+            "assertions": 174,
+            "status": "pass",
+            "receipt_id": "s0843462360692_2",
+            "raw_junit_sha256": "d88b399b06e8123bda31caa99a20e1367002cb9b31a7f45ac344f868073c9b9d"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Kill after first official commit resumes custody then retries lost release",
+            "assertions": 171,
+            "status": "pass",
+            "receipt_id": "s0843462360692_2",
+            "raw_junit_sha256": "d88b399b06e8123bda31caa99a20e1367002cb9b31a7f45ac344f868073c9b9d"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Sql custody rejects unreconciled head and official amendment and used downgrade",
+            "assertions": 66,
+            "status": "pass",
+            "receipt_id": "s0843462360692_2",
+            "raw_junit_sha256": "d88b399b06e8123bda31caa99a20e1367002cb9b31a7f45ac344f868073c9b9d"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest",
+            "name": "Snapshot keeps school provenance and weakest completeness",
+            "assertions": 9,
+            "status": "pass",
+            "receipt_id": "s0843462360692_3",
+            "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest",
+            "name": "Build is idempotent and keeps snapshot date apart from submission",
+            "assertions": 5,
+            "status": "pass",
+            "receipt_id": "s0843462360692_3",
+            "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest",
+            "name": "Payload schema rejects extra properties and pii",
+            "assertions": 2,
+            "status": "pass",
+            "receipt_id": "s0843462360692_3",
+            "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest",
+            "name": "Export skips backfill and is closed while a period is incomplete",
+            "assertions": 18,
+            "status": "pass",
+            "receipt_id": "s0843462360692_3",
+            "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest",
+            "name": "Diagnostic preparation cannot bypass reconciled official persistence",
+            "assertions": 5,
+            "status": "pass",
+            "receipt_id": "s0843462360692_3",
+            "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentProvenanceTest",
+            "name": "Vitrine tables expose only allowlisted columns",
+            "assertions": 3,
+            "status": "pass",
+            "receipt_id": "s0843462360692_3",
+            "raw_junit_sha256": "3ff2b00e5384e85ee7349b2c443ca2712db10b63d87c4d86a85dc5ef18da82f2"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Boundary\\GovernmentReportContourTest",
+            "name": "Offline annual build uses delivered gia without resolving school clients",
+            "assertions": 7,
+            "status": "pass",
+            "receipt_id": "s0843462360692_4",
+            "raw_junit_sha256": "15d84b5b58f5a8c9fceae768cdcc00028ba94b509cf17b1caad164035cb6551e"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportFilesTest",
+            "name": "Download visibility follows current government authorization",
+            "assertions": 26,
+            "status": "pass",
+            "receipt_id": "s0843462360692_5",
+            "raw_junit_sha256": "253e13967bfec8f3170d9fa7aee9861ab3fd3c392a55b11c382c29b83a2b623e"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Upload operation is scoped to authenticated caller across kernels and processes",
+            "assertions": 50,
+            "status": "pass",
+            "receipt_id": "s0847512384990",
+            "raw_junit_sha256": "22c89422086445ff0b0236860113f84192d8064fb260759279e2aaba01a1c7f6"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Killed create resumes after upload expiry as durable non success without replacement",
+            "assertions": 21,
+            "status": "pass",
+            "receipt_id": "s0847512384990",
+            "raw_junit_sha256": "22c89422086445ff0b0236860113f84192d8064fb260759279e2aaba01a1c7f6"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Legacy unknown official proof is preserved and blocks reuse",
+            "assertions": 49,
+            "status": "pass",
+            "receipt_id": "s0845472373169_1",
+            "raw_junit_sha256": "75b4ec42e45780d4446cd9edc714773601feb4a354d4eba3714ff5b7f6bd7112"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+            "name": "Reader keeps the previous entire head while final publication waits for its lock",
+            "assertions": 126,
+            "status": "pass",
+            "receipt_id": "s0845472373169_1",
+            "raw_junit_sha256": "75b4ec42e45780d4446cd9edc714773601feb4a354d4eba3714ff5b7f6bd7112"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Real byte acceptance callback exact binding and current revocation",
+            "assertions": 25,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Jurisdiction revoke denies existing receipt and new download",
+            "assertions": 9,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Kill after each external stage resumes the same intent and operation ids",
+            "assertions": 39,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Byte retry recovers file commit before http reply without a queue dependency",
+            "assertions": 22,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Receipt binding requires the live upload transition and cannot be replaced",
+            "assertions": 15,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Ambient transaction changed body and pending used rollback custody",
+            "assertions": 15,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Lost response after each real external stage reuses ids without another upload",
+            "assertions": 16,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Concurrent publish and stale worker cannot overwrite a takeover",
+            "assertions": 12,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        },
+        {
+            "class": "Government\\Tests\\Feature\\Reporting\\ContingentExportRuntimeTest",
+            "name": "Fixed snapshot basis excludes later rows and detects changed original content",
+            "assertions": 7,
+            "status": "pass",
+            "receipt_id": "s0845472373169_2",
+            "raw_junit_sha256": "da2fa1c625f5403a38149ab583d9eadffc6cc1f84d01fe71ac097be079276cb1"
+        }
+    ]
+}

@@ -8,6 +8,8 @@ use Edufy\Testing\TestResourceGuard;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Domain\Reporting\AnnualReportSource;
+use Government\Tests\Fixtures\SyntheticAnnualSource;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -93,6 +95,20 @@ final class AnnualConsoleFixtureProvider extends ServiceProvider
                     'meta' => $meta($fixture['report_completeness'] ?? 'complete')];
             });
             $this->app->instance(GovernmentSchoolFacts::class, $facts);
+            require_once dirname(__DIR__, 3).'/Fixtures/SyntheticAnnualSource.php';
+            $date = DB::table('gov_projection_generations')->where('kind', 'annual_contingent')->whereIn('status', ['pending', 'building'])
+                ->orderByRaw("CASE WHEN status='building' THEN 0 ELSE 1 END")->orderBy('id')->value('window_from') ?? '2026-06-30';
+            $rows = [];
+            foreach ($fixture['schools'] as $school) {
+                $row = SyntheticAnnualSource::bundle($school, $fixture['ministry'], $date, $fixture['students'] ?? 12);
+                if (isset($fixture['report_completeness'])) {
+                    $row->completeness = $fixture['report_completeness'];
+                }
+                $rows[$school] = $row;
+            }
+            $source = new SyntheticAnnualSource($rows, $pause);
+            $source->overrides = $fixture['manifest_overrides'] ?? [];
+            $this->app->instance(AnnualReportSource::class, $source);
             if (($fixture['pause'] ?? null) === 'membership') {
                 DB::listen(static function ($query) use ($pause): void {
                     if (str_starts_with($query->sql, 'select "school_id", "ministry_id" from "org_school_ministry_history"')) {
@@ -100,7 +116,7 @@ final class AnnualConsoleFixtureProvider extends ServiceProvider
                     }
                 });
             }
-            if (in_array($fixture['pause'] ?? null, ['checkpoint', 'admitted', 'finalize', 'membership-committed'], true)) {
+            if (in_array($fixture['pause'] ?? null, ['checkpoint', 'admitted', 'finalize', 'membership-committed', 'official-checkpoint'], true)) {
                 DB::connection()->getEventDispatcher()->listen(TransactionCommitted::class, static function () use ($pause, $fixture): void {
                     if (DB::transactionLevel() !== 0) {
                         return;
@@ -111,6 +127,7 @@ final class AnnualConsoleFixtureProvider extends ServiceProvider
                         'membership-committed' => $query->where('status', 'building')->whereNotNull('school_ids_snapshot')->whereNull('checkpoint')->exists(),
                         'admitted' => $query->where('status', 'pending')->exists(),
                         'checkpoint' => $query->where('status', 'building')->whereNotNull('checkpoint')->exists(),
+                        'official-checkpoint' => $query->where('checkpoint->phase', 'official')->exists(),
                         'finalize' => $query->where('status', 'building')->where('school_ids_snapshot', '[]')->exists(),
                     };
                     if ($ready) {
