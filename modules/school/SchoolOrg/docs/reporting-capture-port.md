@@ -21,7 +21,7 @@ The SchoolOrg migration `2026_11_07_030000` supplies four SQL participation rout
 
 | Routine | Purpose |
 | --- | --- |
-| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff relation in schema `school`. Catalog registration does not read Contingent business rows. |
+| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff or Journal attendance/mark relation in schema `school`. Catalog registration does not read producer business rows. |
 | `org_reporting_capture_begin(regclass)` | Lock the existing counter and advance once per transaction, sharing registry/academic cursors and ordinals. |
 | `org_reporting_capture_next(regclass)` | Require this transaction's fence, increment the global ordinal and return epoch/cursor/ordinal. |
 | `org_reporting_capture_current(regclass)` | Return the current transaction's epoch/cursor/ordinal for immutable marker custody validation. |
@@ -29,14 +29,14 @@ The SchoolOrg migration `2026_11_07_030000` supplies four SQL participation rout
 All four are **SECURITY INVOKER**, schema-qualified and use `pg_catalog` search
 path. They never elevate a runtime caller, including one invoking them from an
 untrusted trigger with a forged registered relation argument. Only the trusted,
-relation-validating Contingent definer triggers run under the aligned custody
+relation-validating producer definer triggers run under the aligned custody
 owner. Direct runtime calls remain denied after blanket EXECUTE regrants. The
 original registry/academic routines remain restricted to their own relations.
 SchoolOrg writes no Contingent source or marker rows. Contingent uses these SQL
 routines and the PHP Contract; it does not mutate the counter directly.
 
 Installation preserves the existing epoch/prefix and creates no baseline or
-history. Port downgrade refuses while the dependent enrollment capture functions
+history. Port downgrade refuses while dependent enrollment, staff or Journal capture functions
 remain installed. Used enrollment custody has its own downgrade refusal. Trusted
 owner/migrator DDL remains an administrative boundary: bypass/import/partial
 restore cannot certify an intact epoch. Coordinated restore must preserve every
@@ -54,6 +54,17 @@ refuses while staff capture is installed; the port refuses either dependent owne
 capture. Restore includes staff source and custody as well as enrollment.
 Baseline and coverage remain unknown. Government's independent authority epoch,
 report processing/disclosure policy and publication custody remain separate.
+
+Journal migration `2026_11_07_080000` owns attendance/mark registrations and
+institution-only marker custody through the additive SchoolOrg allowlist in
+`2026_11_07_070000`. The [Journal contract](../../Journal/docs/reporting-capture.md)
+records Q1's approved SQL-only qualification boundary, writer prelocks and
+configured foreign-path rollback limits. SchoolOrg reads/writes no Journal
+business or marker rows and acquires no dependency on Journal PHP. Journal
+registration removal refuses while its capture function is installed; the older
+staff allowlist preserves Journal during staff removal/reinstallation. Restore
+includes both Journal sources and marker custody. There is no Journal historical
+baseline, closure, source session or report grant from this extension.
 
 Verification: `ReportingCaptureCutTest`, existing `RegistryCaptureCutTest`,
 PG16 `EnrollmentCaptureOwnerTest`, existing registry/academic/census regressions

@@ -4,7 +4,10 @@ This I20 prerequisite supplies an internal SchoolOrg transactional mutation pref
 for `school.org_schools`. It grants no source completeness, historical reconstruction,
 source session, report processing/disclosure rights or production activation.
 Government's authority epoch and official publications are independent and unchanged.
-Journal and coverage/closure witnesses are not captured. The additive
+Coverage/closure witnesses are not captured. Journal now contributes bounded
+[attendance/mark invalidation](../../Journal/docs/reporting-capture.md) through
+the same local reporting port, with Journal-owned registrations and custody.
+The additive
 [academic source-field extension](academic-structure-capture.md) shares this existing
 epoch/cursor and ordinals, with its own minimal marker table and explicit exclusions.
 The approved [local reporting port](reporting-capture-port.md) now also supports

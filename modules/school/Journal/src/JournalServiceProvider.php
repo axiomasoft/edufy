@@ -161,9 +161,13 @@ final class JournalServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $bind = function (Connection $connection): void {
+            $connection->beforeExecuting(fn (string $sql, array $bindings, Connection $executing) => $this->app->make(Infrastructure\Reporting\JournalCaptureLock::class)->check($sql, $bindings, $executing));
             $connection->beforeExecuting(fn (string $sql) => $this->app->make(StatementWriteGuard::class)->check($sql));
         };
         Event::listen(ConnectionEstablished::class, fn (ConnectionEstablished $event) => $bind($event->connection));
+        foreach ($this->app->make('db')->getConnections() as $connection) {
+            $bind($connection);
+        }
         $this->app->make(LifecycleRegistrar::class)->register(model: FinalizedStatement::class, policy: StatementRetentionPolicy::class);
         $this->app->make(LifecycleRegistrar::class)->register(model: Mark::class, policy: JournalRowRetention::class);
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'jrn_archive', handler: JournalRetainHandler::class, models: [FinalizedStatement::class, FinalizedStatementEntry::class, Mark::class, Attendance::class, AbsenceEpisode::class, AttendanceEpisodeEffect::class, BehaviorNote::class, MarkDispute::class, Submission::class, Assignment::class, ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');

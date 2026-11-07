@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s0549481506616/harness/phpunit.xml" tests="1" assertions="11" errors="0" failures="0" skipped="0" time="0.967894">
+    <testsuite name="module" tests="1" assertions="11" errors="0" failures="0" skipped="0" time="0.967894">
+      <testsuite name="Journal\Tests\Feature\Boundary\JournalReportingCaptureOwnerTest" file="Journal Reporting Capture Owner (Journal\Tests\Feature\Boundary\JournalReportingCaptureOwner)" tests="1" assertions="11" errors="0" failures="0" skipped="0" time="0.967894">
+        <testcase name="Legacy install keeps prefix unknown baseline and guards registration and used downgrade" file="Journal Reporting Capture Owner (Journal\Tests\Feature\Boundary\JournalReportingCaptureOwner)::Legacy install keeps prefix unknown baseline and guards registration and used downgrade" class="Journal\Tests\Feature\Boundary\JournalReportingCaptureOwnerTest" classname="Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest" assertions="11" time="0.967894"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

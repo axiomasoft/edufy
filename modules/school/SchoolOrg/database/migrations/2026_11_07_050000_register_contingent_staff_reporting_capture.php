@@ -27,6 +27,10 @@ return new class extends Migration
         $relations = $staff
             ? "'idt_school_enrollments', 'idt_student_enrollments', 'idt_school_staff'"
             : "'idt_school_enrollments', 'idt_student_enrollments'";
+        // Legacy staff reinstall must preserve the later Journal participant.
+        if (DB::selectOne("SELECT to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL AS installed")->installed) {
+            $relations .= ", 'jrn_attendance', 'jrn_marks'";
+        }
         DB::unprepared(<<<SQL
 CREATE OR REPLACE FUNCTION school.org_reporting_capture_assert(writer regclass) RETURNS void
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog AS \$\$

@@ -31396,14 +31396,14 @@
         "migration_owner": "SchoolOrg",
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php"
       },
-      "ownership_basis": "I20 SchoolOrg-owned reporting registration for enrollment and staff; owner-only invoker participation, no new runtime grants",
+      "ownership_basis": "I20 SchoolOrg-owned reporting registration for enrollment, staff and Journal; owner-only invoker participation, no new runtime grants",
       "status": "source_declared",
       "owning_slice": "I20",
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
-        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php",
-        "line": 31,
-        "sha256": "26816b326acf2f07c31e3cc2c01b89b725dede4435308b8818f37198ee52fdbb"
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
+        "line": 33,
+        "sha256": "1e13c8cd873adaf9e4c73c2875de23ed9be2fe165c32bdab3f7746b327c96d06"
       }
     },
     {
@@ -31423,8 +31423,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 28,
-        "sha256": "44a2585f9edc6cdeb7269bcce791b1678891154b2b3ec12d54c1beb9acbf032f"
+        "line": 32,
+        "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
       }
     },
     {
@@ -31444,8 +31444,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 43,
-        "sha256": "44a2585f9edc6cdeb7269bcce791b1678891154b2b3ec12d54c1beb9acbf032f"
+        "line": 47,
+        "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
       }
     },
     {
@@ -31465,8 +31465,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 54,
-        "sha256": "44a2585f9edc6cdeb7269bcce791b1678891154b2b3ec12d54c1beb9acbf032f"
+        "line": 58,
+        "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
       }
     },
     {
@@ -32108,6 +32108,360 @@
         "sha256": "5b6d5a3fb485fc10d77d1e73f17693e1afd43af0856c830a2e0247efee062d53"
       },
       "parent_object": "table:idt_staff_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:jrn_reporting_capture_changes",
+      "name": "jrn_reporting_capture_changes",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      }
+    },
+    {
+      "id": "function:jrn_reporting_capture_begin",
+      "name": "jrn_reporting_capture_begin",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 31,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      }
+    },
+    {
+      "id": "function:jrn_reporting_capture_row",
+      "name": "jrn_reporting_capture_row",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 43,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      }
+    },
+    {
+      "id": "function:jrn_reporting_capture_custody",
+      "name": "jrn_reporting_capture_custody",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 62,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      }
+    },
+    {
+      "id": "trigger:jrn_attendance.jrn_reporting_capture_begin",
+      "name": "jrn_reporting_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 92,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_attendance"
+    },
+    {
+      "id": "trigger:jrn_attendance.jrn_reporting_capture_row",
+      "name": "jrn_reporting_capture_row",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 94,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_attendance"
+    },
+    {
+      "id": "trigger:jrn_marks.jrn_reporting_capture_begin",
+      "name": "jrn_reporting_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 92,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_marks"
+    },
+    {
+      "id": "trigger:jrn_marks.jrn_reporting_capture_row",
+      "name": "jrn_reporting_capture_row",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 94,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_marks"
+    },
+    {
+      "id": "trigger:jrn_reporting_capture_changes.jrn_reporting_capture_custody",
+      "name": "jrn_reporting_capture_custody",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 100,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes"
+    },
+    {
+      "id": "trigger:jrn_reporting_capture_changes.jrn_reporting_capture_truncate",
+      "name": "jrn_reporting_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 102,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes"
+    },
+    {
+      "id": "constraint:jrn_reporting_capture_changes_cursor_check",
+      "name": "jrn_reporting_capture_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_reporting_capture_changes_ordinal_check",
+      "name": "jrn_reporting_capture_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_reporting_capture_changes_dataset_check",
+      "name": "jrn_reporting_capture_changes_dataset_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_reporting_capture_changes_operation_check",
+      "name": "jrn_reporting_capture_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_reporting_capture_changes_pkey",
+      "name": "jrn_reporting_capture_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes",
+      "constraint_kind": "primary_key"
+    },
+    {
+      "id": "constraint:jrn_reporting_capture_changes_check",
+      "name": "jrn_reporting_capture_changes_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only attendance/mark invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+        "line": 17,
+        "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+      },
+      "parent_object": "table:jrn_reporting_capture_changes",
       "constraint_kind": "check"
     }
   ],
@@ -38992,7 +39346,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-      "sha256": "44a2585f9edc6cdeb7269bcce791b1678891154b2b3ec12d54c1beb9acbf032f",
+      "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -39057,7 +39411,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php",
-      "sha256": "26816b326acf2f07c31e3cc2c01b89b725dede4435308b8818f37198ee52fdbb",
+      "sha256": "ca98e6d491e4119bfe17bd921584d3b94f4ad611d11cc8c4772993a3532ad68a",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -39104,6 +39458,70 @@
       ],
       "references": [
         "table:idt_school_staff",
+        "function:org_reporting_capture_begin",
+        "function:org_reporting_capture_next",
+        "function:org_reporting_capture_current"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
+      "sha256": "1e13c8cd873adaf9e4c73c2875de23ed9be2fe165c32bdab3f7746b327c96d06",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "function:org_reporting_capture_assert"
+      ],
+      "references": [
+        "table:org_school_capture_epoch",
+        "function:org_reporting_capture_assert"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "registration"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+      "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_reporting_capture_changes",
+        "function:jrn_reporting_capture_begin",
+        "function:jrn_reporting_capture_row",
+        "function:jrn_reporting_capture_custody",
+        "trigger:jrn_attendance.jrn_reporting_capture_begin",
+        "trigger:jrn_attendance.jrn_reporting_capture_row",
+        "trigger:jrn_marks.jrn_reporting_capture_begin",
+        "trigger:jrn_marks.jrn_reporting_capture_row",
+        "trigger:jrn_reporting_capture_changes.jrn_reporting_capture_custody",
+        "trigger:jrn_reporting_capture_changes.jrn_reporting_capture_truncate",
+        "constraint:jrn_reporting_capture_changes_cursor_check",
+        "constraint:jrn_reporting_capture_changes_ordinal_check",
+        "constraint:jrn_reporting_capture_changes_dataset_check",
+        "constraint:jrn_reporting_capture_changes_operation_check",
+        "constraint:jrn_reporting_capture_changes_pkey",
+        "constraint:jrn_reporting_capture_changes_check"
+      ],
+      "alters": [
+        "table:jrn_attendance",
+        "table:jrn_marks"
+      ],
+      "references": [
+        "table:jrn_attendance",
+        "table:jrn_marks",
         "function:org_reporting_capture_begin",
         "function:org_reporting_capture_next",
         "function:org_reporting_capture_current"

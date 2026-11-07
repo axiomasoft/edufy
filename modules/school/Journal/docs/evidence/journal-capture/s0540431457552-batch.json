@@ -1,0 +1,86 @@
+{
+    "status": "failed",
+    "exit": 1,
+    "tuples": [
+        {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "unit",
+            "filter": "ReportingCaptureCutTest|RegistryCaptureCutTest",
+            "run_id": "s0540431457552_1",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Journal",
+            "suite": "unit",
+            "filter": "JournalCaptureLockTest",
+            "run_id": "s0540431457552_2",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Journal",
+            "suite": "integration",
+            "filter": "JournalReportingCaptureOwnerTest",
+            "run_id": "s0540431457552_3",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "integration",
+            "filter": "RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest",
+            "run_id": "s0540431457552_4",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "EnrollmentCaptureOwnerTest|StaffCaptureOwnerTest",
+            "run_id": "s0540431457552_5",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Journal",
+            "suite": "application",
+            "filter": "AttendanceTest|JournalWorkflowTest|FinalizeTermTest|FinalMarkBoundaryTest|HomeworkWorkflowTest|JournalSchemaTest|AiAssessmentConfirmContourTest",
+            "run_id": "s0540431457552_6",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Journal",
+            "suite": "integration",
+            "filter": "SourceCompletenessCheckpointTest|FinalizedStatementTest",
+            "run_id": "s0540431457552_7",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Analytics",
+            "suite": "integration",
+            "filter": "SourceCompletenessCheckpointTest|GovernmentHistoricalFactsTest",
+            "run_id": "s0540431457552_8",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Analytics",
+            "suite": "application",
+            "filter": "GovernmentSchoolFactsWireTest",
+            "run_id": "s0540431457552_9",
+            "status": "pending"
+        },
+        {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "AnnualDurableWorkerTest::test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints",
+            "run_id": "s0540431457552_10",
+            "status": "pending"
+        }
+    ]
+}

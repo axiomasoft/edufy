@@ -1,0 +1,2443 @@
+preflight: school vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+preflight: government vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+test: school: synced edufy/journal
+test: school: synced edufy/school-org
+ Container edufy-suite-s0541181460416-tools-run-1eb5166aaab2 Creating 
+ Container edufy-suite-s0541181460416-tools-run-1eb5166aaab2 Created 
+install_app school: vendor synced (fresh PHP verification)
+install_app government: vendor synced (fresh PHP verification)
+install_app identity: vendor synced (fresh PHP verification)
+install_app moderation: vendor synced (fresh PHP verification)
+install_app files: vendor synced (fresh PHP verification)
+install_app platform: vendor synced (fresh PHP verification)
+ Container edufy-suite-s0541181460416-pgsql-1 Creating 
+ Container edufy-suite-s0541181460416-pgsql-1 Created 
+ Container edufy-suite-s0541181460416-pgsql-1 Starting 
+ Container edufy-suite-s0541181460416-pgsql-1 Started 
+ Container edufy-suite-s0541181460416-pgsql-1 Waiting 
+ Container edufy-suite-s0541181460416-pgsql-1 Healthy 
+ Container edufy-suite-s0541181460416-tools-run-cef6d6a275cd Creating 
+ Container edufy-suite-s0541181460416-tools-run-cef6d6a275cd Created 
+
+   PASS  SchoolOrg\Tests\Unit\RegistryCaptureCutTest
+  ✓ cursor preserves uint64 precision and equality includes epoch
+  ✓ invalid or noncanonical cuts are rejected with data set #0
+  ✓ invalid or noncanonical cuts are rejected with data set #1
+  ✓ invalid or noncanonical cuts are rejected with data set #2
+  ✓ invalid or noncanonical cuts are rejected with data set #3
+  ✓ invalid or noncanonical cuts are rejected with data set #4
+  ✓ invalid or noncanonical cuts are rejected with data set #5
+  ✓ invalid or noncanonical cuts are rejected with data set #6
+  ✓ invalid or noncanonical cuts are rejected with data set #7
+  ✓ invalid or noncanonical cuts are rejected with data set #8
+  ✓ invalid or noncanonical cuts are rejected with data set #9
+  ✓ invalid or noncanonical cuts are rejected with data set #10
+
+   PASS  SchoolOrg\Tests\Unit\ReportingCaptureCutTest
+  ✓ public cut preserves uint64 precision and requires the same epoch
+  ✓ noncanonical or out of range cuts are denied with data set #0
+  ✓ noncanonical or out of range cuts are denied with data set #1
+  ✓ noncanonical or out of range cuts are denied with data set #2
+  ✓ noncanonical or out of range cuts are denied with data set #3
+  ✓ noncanonical or out of range cuts are denied with data set #4
+  ✓ noncanonical or out of range cuts are denied with data set #5
+  ✓ noncanonical or out of range cuts are denied with data set #6
+  ✓ noncanonical or out of range cuts are denied with data set #7
+  ✓ noncanonical or out of range cuts are denied with data set #8
+  ✓ noncanonical or out of range cuts are denied with data set #9
+  ✓ noncanonical or out of range cuts are denied with data set #10
+
+  Tests:    24 passed (32 assertions)
+  Duration: 0.04s
+
+test module SchoolOrg --suite unit: passed (tests 24, passed 24, failed 0, errors 0, skipped 0, deferred 0) exit=0
+ Container edufy-suite-s0541181460416-tools-run-e6a309495344 Creating 
+ Container edufy-suite-s0541181460416-tools-run-e6a309495344 Created 
+
+   PASS  Journal\Tests\Unit\JournalCaptureLockTest
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn marks u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn marks n o k e y u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn marks s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn marks k e y s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn attendance u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn attendance n o k e y u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn attendance s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn attendance k e y s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn submissions u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn submissions n o k e y u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn submissions s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn submissions k e y s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "lsn assignments u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "lsn assignments n o k e y u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "lsn assignments s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "lsn assignments k e y s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn finalized statements u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn finalized statements n o k e y u p d a t e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn finalized statements s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "jrn finalized statements k e y s h a r e"
+  ✓ classifies actual writer predecessors and excludes reads with data set "school:attendance:student"
+  ✓ classifies actual writer predecessors and excludes reads with data set "statement:school:key"
+  ✓ classifies actual writer predecessors and excludes reads with data set "final-mark:student:subject:period:term"
+  ✓ classifies actual writer predecessors and excludes reads with data set "statement-corrections:school"
+  ✓ classifies actual writer predecessors and excludes reads with data set "read"
+  ✓ classifies actual writer predecessors and excludes reads with data set "counter recursion"
+  ✓ classifies actual writer predecessors and excludes reads with data set "other owner"
+  ✓ classifies actual writer predecessors and excludes reads with data set "other journal"
+  ✓ classifies actual writer predecessors and excludes reads with data set "comment"
+  ✓ classifies actual writer predecessors and excludes reads with data set "line comment"
+  ✓ classifies actual writer predecessors and excludes reads with data set "unrelated advisory"
+  ✓ classifies actual writer predecessors and excludes reads with data set "missing advisory key"
+
+  Tests:    32 passed (32 assertions)
+  Duration: 0.04s
+
+test module Journal --suite unit: passed (tests 32, passed 32, failed 0, errors 0, skipped 0, deferred 0) exit=0
+ Container edufy-suite-s0541181460416-test-run-88a3664a4405 Creating 
+ Container edufy-suite-s0541181460416-test-run-88a3664a4405 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0541181460416_3/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.08ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.18ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.11ms DONE
+  2026_09_13_020090_create_users_table ........................... 3.05ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 2.75ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 3.57ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 3.67ms DONE
+  2026_10_01_000000_create_azguard_storage ...................... 14.26ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 3.68ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.43ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  2.94ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 2.27ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.26ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.63ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 2.37ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.85ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.52ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.37ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 1.09ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.37ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.45ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.14ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 1.02ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 1.64ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 3.95ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 3.13ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 3.38ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 6.18ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 6.70ms DONE
+  2026_09_13_020070_create_org_terms_table ...................... 13.23ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 8.98ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 3.43ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 6.69ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 6.08ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table .... 12.82ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 7.37ms DONE
+  2026_09_13_020120_create_org_school_events_table .............. 11.37ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 4.64ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.93ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 1.19ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 5.52ms DONE
+  2026_09_13_030010_create_org_class_groups_table ............... 15.46ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 7.71ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 8.68ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 2.69ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 3.76ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table .......... 15.72ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table ............. 15.98ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table ............. 15.64ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 4.39ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 2.88ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 8.61ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 4.51ms DONE
+  2026_09_13_040104_create_jrn_marks_table ...................... 11.49ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 7.68ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 9.23ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 6.81ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 2.42ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 1.17ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 2.13ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  7.87ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 8.70ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 1.38ms DONE
+  2026_09_14_051020_add_school_territory ......................... 1.48ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 3.68ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 3.28ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 3.21ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  1.10ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 1.75ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 2.68ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 1.31ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 3.13ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.58ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.16ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 1.94ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.28ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.41ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.13ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.86ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 2.04ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 2.03ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 4.50ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 2.66ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 3.59ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.94ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.69ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 3.37ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 2.00ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 1.23ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.90ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.26ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.05ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 1.50ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 1.60ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.49ms DONE
+  2026_09_27_100000_create_finalized_statements ................. 13.02ms FAIL
+
+In Connection.php line 857:
+                                                                               
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_cap  
+  ture_epoch" does not exist                                                   
+  LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...      
+                                ^ (Connection: pgsql, Host: pgsql, Port: 5432  
+  , Database: edufy_s0541181460416_3_test, SQL: SELECT singleton FROM school.  
+  org_school_capture_epoch WHERE singleton FOR UPDATE)                         
+                                                                               
+
+In Connection.php line 440:
+                                                                               
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_cap  
+  ture_epoch" does not exist                                                   
+  LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...      
+                                ^                                              
+                                                                               
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+ Container edufy-suite-s0541181460416-test-run-71d3c16cb644 Creating 
+ Container edufy-suite-s0541181460416-test-run-71d3c16cb644 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0541181460416_4/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.81ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.31ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.15ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 1.03ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 0.80ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 2.34ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.50ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 1.42ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 2.77ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 2.32ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 3.01ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 2.73ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 1.74ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 2.52ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 3.14ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 4.28ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 2.62ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 4.83ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 2.24ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.38ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.42ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.41ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 3.44ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 1.73ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 2.56ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 1.10ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 1.57ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table ........... 5.14ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table .............. 3.46ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table .............. 3.42ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 1.05ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 0.83ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 2.56ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 2.38ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 4.20ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 1.83ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 3.43ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 3.01ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 1.42ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.51ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 0.71ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  3.00ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 4.64ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 0.77ms DONE
+  2026_09_14_051020_add_school_territory ......................... 0.82ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 1.70ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 3.52ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 3.63ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  1.73ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 2.52ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 2.64ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 1.26ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 2.93ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.60ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.18ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 1.97ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.29ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.42ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.33ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.86ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 4.26ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 3.72ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.93ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.41ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 2.11ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.57ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.49ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.20ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.38ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 0.98ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.72ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.26ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.08ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 1.45ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 1.23ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.38ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 3.82ms FAIL
+
+In Connection.php line 857:
+                                                                               
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_cap  
+  ture_epoch" does not exist                                                   
+  LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...      
+                                ^ (Connection: pgsql, Host: pgsql, Port: 5432  
+  , Database: edufy_s0541181460416_4_test, SQL: SELECT singleton FROM school.  
+  org_school_capture_epoch WHERE singleton FOR UPDATE)                         
+                                                                               
+
+In Connection.php line 440:
+                                                                               
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_cap  
+  ture_epoch" does not exist                                                   
+  LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...      
+                                ^                                              
+                                                                               
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+ Container edufy-suite-s0541181460416-test-run-953aa5870b46 Creating 
+ Container edufy-suite-s0541181460416-test-run-953aa5870b46 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0541181460416_5/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.18ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.52ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.05ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 0.99ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 0.77ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 2.25ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.44ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 1.18ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 1.73ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 1.94ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 2.97ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 2.73ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 1.33ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 1.96ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 1.75ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 2.28ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 1.44ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 2.83ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 1.48ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.49ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.45ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.44ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 2.82ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 1.75ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 2.59ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 1.13ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 1.63ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table ........... 5.42ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table .............. 3.57ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table .............. 3.71ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 2.15ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 1.53ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 4.98ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 2.09ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 4.23ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 1.59ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 1.84ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 1.57ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 0.70ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.37ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 0.69ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  3.23ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 4.91ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 0.68ms DONE
+  2026_09_14_051020_add_school_territory ......................... 0.73ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 1.68ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 1.75ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 2.05ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  1.49ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 2.30ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 2.67ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 1.28ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 3.07ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.65ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.81ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 2.16ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.30ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.58ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.29ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.86ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 2.17ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 2.10ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.39ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.40ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 3.53ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.65ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.53ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.29ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.47ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 1.04ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.89ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.21ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.05ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 1.23ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 1.23ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.39ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 3.93ms FAIL
+
+In Connection.php line 857:
+                                                                               
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_cap  
+  ture_epoch" does not exist                                                   
+  LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...      
+                                ^ (Connection: pgsql, Host: pgsql, Port: 5432  
+  , Database: edufy_s0541181460416_5_test, SQL: SELECT singleton FROM school.  
+  org_school_capture_epoch WHERE singleton FOR UPDATE)                         
+                                                                               
+
+In Connection.php line 440:
+                                                                               
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_cap  
+  ture_epoch" does not exist                                                   
+  LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...      
+                                ^                                              
+                                                                               
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+ Container edufy-suite-s0541181460416-test-run-23b35d785b39 Creating 
+ Container edufy-suite-s0541181460416-test-run-23b35d785b39 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0541181460416_6/harness/owner-fixture-tests.xml.
+
+
+   FAIL  App\modules\school\Journal\tests\Feature\Attendance\AttendanceTest
+  ⨯ it Attendance derives all 60 lessons of ten school days and repeating an episode is a snapshot no-op
+  ⨯ it Attendance retro-excuses absent marks while preserving presence and late facts and later manual overrides
+  ⨯ it Attendance shortens an episode and detects intentionally drifted derived rows
+  ⨯ it Attendance mass marking enforces uniqueness and atomically rejects an invalid student
+  ⨯ it Attendance isolates episodes across schools and rejects parent writes
+  ⨯ it Attendance rolls back the episode and all derived effects when outbox publication fails
+  ⨯ it Attendance validates document dates and bounded requisites without silently losing comments
+  ⨯ it Attendance preserves a manual excused mark when a new episode is only declared
+  ⨯ it Attendance resolves confirmed over declared overlaps without reviving a cancelled lower episode
+  ⨯ it Attendance keeps manual overrides against every already declared overlapping episode
+  ⨯ it Attendance uses the school local day for an open episode
+  ⨯ it Attendance only derives group lessons for membership active on the session date
+  ⨯ it Attendance marks three classmates in one operation and retains a single row per lesson and student
+  ⨯ it Attendance factories persist and reload the episode and its effect under school scope
+
+   FAIL  App\modules\school\Journal\tests\Feature\Contours\AiAssessmentConfirmContourTest
+  ⨯ it reads the proposal and does not write a mark from ai.runs.decide or from ConfirmAiCheck
+  ⨯ it does not write a mark when the proposal read times out or the owner is unavailable with ('timeout')
+  ⨯ it does not write a mark when the proposal read times out or the owner is unavailable with ('unavailable')
+  ⨯ it treats a repeated decide of the same operation as still no journal mark
+
+   FAIL  App\modules\school\Journal\tests\Feature\Homework\HomeworkWorkflowTest
+  ⨯ it issues one assigned submission per active class recipient and publishes an outbox event
+  ⨯ it issues one assigned submission per active study-group member
+  ⨯ it uses the explicit degradation behaviour for all AI modes without losing a submission with dataset "off"
+  ⨯ it uses the explicit degradation behaviour for all AI modes without losing a submission with dataset "teacher-request"
+  ⨯ it uses the explicit degradation behaviour for all AI modes without losing a submission with dataset "auto"
+  ⨯ it returns a reviewed submission with its manual mark in one transaction and writes both events to outbox
+  ⨯ it holds an attachment added after a submission is returned
+  ⨯ it rolls back the return transition when mark recording fails
+  ⨯ it moves only overdue assigned submissions to late and does so idempotently
+  ⨯ it accepts a late submission after the deadline and preserves its late timestamp
+  ⨯ it returns a late non-submission atomically with the school-allowed zero mark
+  ⨯ it rejects an AI-confirmed mark until AiCore can attest a confirmed task
+  ⨯ it does not expose a submission from another school
+  ⨯ it creates a second independent attempt only after the first is returned
+  ⨯ it rejects a manual return when assignment and submission terms diverge
+  ⨯ it resolves a missing homework term once and writes it onto the returned mark
+
+   FAIL  App\modules\school\Journal\tests\Feature\Marks\JournalWorkflowTest
+  ⨯ it keeps independent grades for one lesson and selects the leaf of a three-version chain
+  ⨯ it uses historical class membership when recording a past lesson after the student leaves
+  ⨯ it rejects model, quiet and bulk writes to existing marks
+  ⨯ it rejects a mismatched scale, invalid value and unrelated teacher while accepting a school administrator
+  ⨯ it allows the effective substitute to conduct and grade a lesson without moving corrections from its original session
+  ⨯ it resolves a parent dispute without changing the mark and explicitly requests a correction
+  ⨯ it applies independent visibility delays, parent relationships, hidden notes and disputes across corrections
+  ⨯ it rolls back the domain write when outbox publication fails
+  ⨯ it keeps another school and a missing tenant outside all grade reads
+  ⨯ it preserves a conducted lesson through real rematerialization and never reopens it as planned
+  ⨯ it publishes all eight Journal event types with references in the same transactions
+
+   FAIL  App\modules\school\Journal\tests\Feature\Schema\JournalSchemaTest
+  ⨯ it creates the eight journal and assignment carriers with their hot-query indexes
+  ⨯ it adds the journal cross-table foreign keys and seeds platform scales idempotently
+  ⨯ it enforces one correction leaf in PostgreSQL
+  ⨯ it enforces one terminal mark in a term slot in PostgreSQL
+  ⨯ it isolates assignments and submissions by their denormalized school identifier
+  ⨯ it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with ('subject') / dataset "both"
+  ⨯ it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with ('subject') / dataset "neither"
+  ⨯ it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with ('session') / dataset "both"
+  ⨯ it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with ('session') / dataset "neither"
+  ⨯ it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with ('timetable') / dataset "both"
+  ⨯ it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with ('timetable') / dataset "neither"
+  ⨯ it INV115 rejects a denormalized audience that differs from its teaching carrier with ('session')
+  ⨯ it INV115 rejects a denormalized audience that differs from its teaching carrier with ('timetable')
+
+   FAIL  App\modules\school\Journal\tests\Feature\TermMark\FinalMarkBoundaryTest
+  ⨯ it rejects an ambiguous applicable period instead of selecting the first one
+  ⨯ it rejects a mixed teacher batch atomically instead of filtering foreign teaching
+  ⨯ it writes year and exam roots against the explicit academic-year carrier and preserves it on correction
+  ⨯ it rejects a final mark for a student outside the historical teaching of the evaluated year with ('adult')
+  ⨯ it rejects a final mark for a student outside the historical teaching of the evaluated year with ('other-class')
+  ⨯ it rejects a final mark for a student outside the historical teaching of the evaluated year with ('other-school')
+  ⨯ it rejects a final mark from a teacher who does not own the teaching
+  ⨯ it finalizes a year mark for a student who left after the evaluated year
+  ⨯ it uses the effective exam leaf for exam_weighted year and does not double-count corrections
+
+   FAIL  App\modules\school\Journal\tests\Feature\TermMark\FinalizeTermTest
+  ⨯ it Inv21 and Inv24 finalizes only after a human call, publishes an outbox event and never recalculates the closed term
+  ⨯ it writes an explicit n/a terminal mark when there are no inputs
+  ⨯ it applies the configured retake rule at the class-subject scope
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Attendan…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Contours…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Contours…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Contours…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Contours…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Homework…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Marks\Jo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Schema\J…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\TermMark…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_6_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+
+  Tests:    70 failed (0 assertions)
+  Duration: 14.20s
+
+test module Journal --suite application: failed (tests 70, passed 0, failed 0, errors 70, skipped 0, deferred 1) exit=1
+
+ Container edufy-suite-s0541181460416-test-run-07917d509acc Creating 
+ Container edufy-suite-s0541181460416-test-run-07917d509acc Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0541181460416_7/harness/owner-fixture-tests.xml.
+
+
+   FAIL  App\modules\school\Journal\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ⨯ it returns value-only partial journal checkpoints and tracks corrections through the owner contract
+  ⨯ it refuses truncated journal source scans without recording a checkpoint
+  ⨯ it enforces journal source contract dates row limits and tenant before recording evidence
+  ⨯ it prevents a journal source observation from being promoted through a direct owner update
+  ⨯ it refuses populated journal source rollback and permits empty migration reapply
+
+   FAIL  Journal\Tests\Feature\FinalizedStatementTest
+  ⨯ captures two students and replays only the identical human request
+  ⨯ correction and source retention preserve the original composition signer and values
+  ⨯ sql updates deletes and late composition inserts are rejected
+  ⨯ archive linkage failure rolls back marks events header and entries
+  ⨯ foreign tenant and non human or unauthorized finalization are denied
+  ⨯ concurrent identical requests return one statement and one set of marks
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Boundary…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Boundary…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Boundary…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Boundary…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Journal\tests\Feature\Boundary…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Journal\Tests\Feature\FinalizedStatementTest > ca…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+      [2m+54 vendor frames [22m
+  55  /app/modules/school/Journal/tests/Feature/FinalizedStatementTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Journal\Tests\Feature\FinalizedStatementTest > co…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+      [2m+54 vendor frames [22m
+  55  /app/modules/school/Journal/tests/Feature/FinalizedStatementTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Journal\Tests\Feature\FinalizedStatementTest > sq…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+      [2m+54 vendor frames [22m
+  55  /app/modules/school/Journal/tests/Feature/FinalizedStatementTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Journal\Tests\Feature\FinalizedStatementTest > ar…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+      [2m+54 vendor frames [22m
+  55  /app/modules/school/Journal/tests/Feature/FinalizedStatementTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Journal\Tests\Feature\FinalizedStatementTest > fo…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+      [2m+54 vendor frames [22m
+  55  /app/modules/school/Journal/tests/Feature/FinalizedStatementTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Journal\Tests\Feature\FinalizedStatementTest > co…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_7_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+      [2m+54 vendor frames [22m
+  55  /app/modules/school/Journal/tests/Feature/FinalizedStatementTest.php:37
+
+
+  Tests:    11 failed (0 assertions)
+  Duration: 2.56s
+
+test module Journal --suite integration: failed (tests 11, passed 0, failed 0, errors 11, skipped 0, deferred 1) exit=1
+
+ Container edufy-suite-s0541181460416-test-run-d760b90eae5f Creating 
+ Container edufy-suite-s0541181460416-test-run-d760b90eae5f Created 
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\GovernmentHistoricalFactsTest
+  ⨯ it counts the known enrollment and employment intervals at the requested date instead of current active flags
+  ⨯ it keeps a closed annual period partial and excludes later enrollments and undated employment
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ⨯ it collects explicit source checkpoints without publication or changing missing and partial feeds
+  ⨯ it uses only owner contracts and value arrays for exact source observation CLI output
+  ⨯ it rejects invalid source observation CLI options before invoking owner contracts
+  ⨯ it preserves owner source observation failures as exact CLI errors
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_8_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_8_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_8_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_8_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_8_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_8_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+
+  Tests:    6 failed (0 assertions)
+  Duration: 1.42s
+
+test module Analytics --suite integration: failed (tests 6, passed 0, failed 0, errors 6, skipped 0, deferred 0) exit=1
+
+ Container edufy-suite-s0541181460416-test-run-a5894da93a25 Creating 
+ Container edufy-suite-s0541181460416-test-run-a5894da93a25 Created 
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\GovernmentSchoolFactsWireTest
+  ⨯ it suppresses small classes and their rates before the facts leave the school
+  ⨯ it answers an empty cohort with zero and no rates
+  ⨯ it never infers complete source history from a closed date or projection timestamp
+  ⨯ it answers only for the school of the scope
+  ⨯ it distinguishes a recomputed generation from a changed facts revision without claiming completeness
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_9_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_9_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_9_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_9_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "school.org_school_capture_epoch" does not exist
+LINE 1: SELECT singleton FROM school.org_school_capture_epoch WHERE ...
+                              ^ (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s0541181460416_9_test, SQL: SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE)
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:440
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕ 
+  ➜ 440▕             $statement->execute();
+    441▕ 
+    442▕             return $statement->fetchAll(...$fetchUsing);
+    443▕         });
+    444▕     }
+
+
+
+  Tests:    5 failed (0 assertions)
+  Duration: 1.06s
+
+test module Analytics --suite application: failed (tests 5, passed 0, failed 0, errors 5, skipped 0, deferred 0) exit=1
+
+ Container edufy-suite-s0541181460416-test-run-d75b48e004c5 Creating 
+ Container edufy-suite-s0541181460416-test-run-d75b48e004c5 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/s0541181460416_10/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.34ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.17ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 1.90ms DONE
+  2026_09_13_020090_create_users_table ........................... 2.09ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 1.58ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 1.80ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 1.89ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 6.84ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.30ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.14ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  2.18ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.51ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.17ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.36ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 1.08ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.37ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.23ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.18ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 0.45ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 3.51ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.17ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 3.69ms DONE
+  2026_09_14_051010_create_settings_territories .................. 3.39ms DONE
+  2026_09_19_130110_create_org_ministries_table .................. 1.75ms DONE
+  2026_09_19_130120_add_ministry_fk_to_org_regions_table ......... 0.99ms DONE
+  2026_09_19_130130_create_org_school_ministry_history_table ..... 2.25ms DONE
+  2026_09_19_130140_create_idt_ministry_staff_table .............. 1.15ms DONE
+  2026_09_19_130150_create_gov_ministry_school_stats_daily_table . 1.35ms DONE
+  2026_09_19_130160_create_gov_school_contingent_snapshots_table . 1.44ms DONE
+  2026_09_19_130190_add_students_active_by_class_to_gov_stats .... 0.47ms DONE
+  2026_09_19_130200_seed_gov_settings ............................ 0.12ms DONE
+  2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots  1.26ms DONE
+  2026_09_21_100020_seed_gov_reporting_settings .................. 0.05ms DONE
+  2026_09_21_100030_seed_gov_retention_settings .................. 0.05ms DONE
+  2026_09_26_170000_create_ministry_staff_verifications .......... 3.84ms DONE
+  2026_09_27_150010_add_contingent_report_counters ............... 0.46ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 6.92ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.34ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.06ms DONE
+  2026_10_11_120000_k1_canonical_reference_government ............ 0.27ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.48ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.13ms DONE
+  2026_10_14_230000_add_provenance_to_gov_contingent_snapshots ... 0.27ms DONE
+  2026_10_14_231000_create_gov_projection_generations ............ 1.55ms DONE
+  2026_10_14_232000_create_gov_contingent_exports ................ 0.74ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.34ms DONE
+  2026_10_16_180000_preserve_daily_source_provenance ............. 0.19ms DONE
+  2026_10_16_200000_version_vetting_basis ........................ 0.44ms DONE
+  2026_10_16_210000_lease_daily_projection_generations ........... 0.24ms DONE
+  2026_10_16_220000_snapshot_daily_generation_schools ............ 0.16ms DONE
+  2026_10_16_230000_admit_daily_rebuild_requests ................. 0.31ms DONE
+  2026_10_17_000000_durable_contingent_exports ................... 1.20ms DONE
+  2026_10_17_000000_publish_daily_projection_snapshots ........... 1.34ms DONE
+  2026_10_17_000200_bind_export_upload_receipts .................. 0.26ms DONE
+  2026_10_17_010000_preserve_annual_generation_custody ........... 0.50ms DONE
+  2026_10_17_020000_create_vetting_approval_intents .............. 2.09ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.41ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.23ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.19ms DONE
+  2026_10_28_000000_create_gov_school_fact_inputs ................ 1.57ms DONE
+  2026_11_07_000000_create_jurisdiction_authority_cut ............ 1.52ms DONE
+
+db: migrate government exit=0
+Identity fixtures: 2 canonical accounts under identity_runtime
+Annual contingent production artisan {"command":"'\/usr\/local\/bin\/php' '-d' 'auto_prepend_file=\/app\/modules\/government\/Government\/tests\/Feature\/Reporting\/Fixtures\/annual-console-bootstrap.php' '\/app\/apps\/government\/artisan' 'government:annual-contingent:work' '--once'","exit":1,"output":"Annual checkpoint requires complete source facts and the captured jurisdiction. Existing official snapshots are immutable; retain intent custody.","events":[{"phase":"boot","login":"government_runtime","transaction_level":0},{"phase":"facts:01a1b3ab-5c59-7209-a248-46d66f2b7ee8","login":"government_runtime","transaction_level":0},{"phase":"contingent","login":"government_runtime","transaction_level":0},{"phase":"report","login":"government_runtime","transaction_level":0},{"phase":"settings","login":"government_runtime","transaction_level":0}]}
+Annual contingent production artisan {"command":"'\/usr\/local\/bin\/php' '-d' 'auto_prepend_file=\/app\/modules\/government\/Government\/tests\/Feature\/Reporting\/Fixtures\/annual-console-bootstrap.php' '\/app\/apps\/government\/artisan' 'government:annual-contingent:work' '--once'","exit":1,"output":"Annual checkpoint requires complete source facts and the captured jurisdiction. Existing official snapshots are immutable; retain intent custody.","events":[{"phase":"boot","login":"government_runtime","transaction_level":0},{"phase":"facts:01a1b3ab-5c59-7209-a248-46d66f2b7ee8","login":"government_runtime","transaction_level":0},{"phase":"contingent","login":"government_runtime","transaction_level":0},{"phase":"report","login":"government_runtime","transaction_level":0},{"phase":"settings","login":"government_runtime","transaction_level":0}]}
+Annual contingent production artisan {"command":"'\/usr\/local\/bin\/php' '-d' 'auto_prepend_file=\/app\/modules\/government\/Government\/tests\/Feature\/Reporting\/Fixtures\/annual-console-bootstrap.php' '\/app\/apps\/government\/artisan' 'government:annual-contingent:work' '--once'","exit":1,"output":"Annual source completeness is unknown.","events":[{"phase":"boot","login":"government_runtime","transaction_level":0},{"phase":"facts:01a1b3ab-5c59-7209-a248-46d66f2b7ee8","login":"government_runtime","transaction_level":0},{"phase":"contingent","login":"government_runtime","transaction_level":0},{"phase":"report","login":"government_runtime","transaction_level":0}]}
+Annual contingent production artisan {"command":"'\/usr\/local\/bin\/php' '-d' 'auto_prepend_file=\/app\/modules\/government\/Government\/tests\/Feature\/Reporting\/Fixtures\/annual-console-bootstrap.php' '\/app\/apps\/government\/artisan' 'government:annual-contingent:work' '--once'","exit":1,"output":"No academic year covers the snapshot date.","events":[{"phase":"boot","login":"government_runtime","transaction_level":0},{"phase":"facts:01a1b3ab-5c59-7209-a248-46d66f2b7ee8","login":"government_runtime","transaction_level":0}]}
+Annual contingent production artisan {"command":"'\/usr\/local\/bin\/php' '-d' 'auto_prepend_file=\/app\/modules\/government\/Government\/tests\/Feature\/Reporting\/Fixtures\/annual-console-bootstrap.php' '\/app\/apps\/government\/artisan' 'government:annual-contingent:work' '--once'","exit":1,"output":"Fixture annual source unavailable.","events":[{"phase":"boot","login":"government_runtime","transaction_level":0},{"phase":"facts:01a1b3ab-5c59-7209-a248-46d66f2b7ee8","login":"government_runtime","transaction_level":0},{"phase":"contingent","login":"government_runtime","transaction_level":0}]}
+Annual contingent production artisan {"command":"'\/usr\/local\/bin\/php' '-d' 'auto_prepend_file=\/app\/modules\/government\/Government\/tests\/Feature\/Reporting\/Fixtures\/annual-console-bootstrap.php' '\/app\/apps\/government\/artisan' 'government:annual-contingent:work' '--once'","exit":0,"output":"Annual contingent: 1 school(s) committed.","events":[{"phase":"boot","login":"government_runtime","transaction_level":0},{"phase":"facts:01a1b3ab-5c59-7209-a248-46d66f2b7ee8","login":"government_runtime","transaction_level":0},{"phase":"contingent","login":"government_runtime","transaction_level":0},{"phase":"report","login":"government_runtime","transaction_level":0},{"phase":"settings","login":"government_runtime","transaction_level":0}]}
+
+   PASS  Government\Tests\Feature\Reporting\AnnualDurableWorkerTest
+  ✓ partial unknown missing and unavailable sources do not create offic… 1.04s  
+
+  Tests:    1 passed (81 assertions)
+  Duration: 1.09s
+
+test module Government --suite integration: passed (tests 1, passed 1, failed 0, errors 0, skipped 0, deferred 9) exit=0
+suite batch: failed; storage/hybrid/suite/s0541181460416/batch.json

@@ -19209,6 +19209,44 @@
                         "tuple_assertions": 45,
                         "tuple_exit": 0,
                         "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0541181460416_8",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 4,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-receipt.json",
+                        "receipt_sha256": "c9644602c7d687ed710e99a871282b163bdb41e24bd4b74732837b3ccdb5a0b4",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-junit.xml",
+                        "junit_sha256": "a9803e4e241bac8b1b6b3a94f0c1ec095b5b540d3535f171373f344ccf1b1694",
+                        "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c"
+                    },
+                    {
+                        "run_id": "s0542351469468_7",
+                        "integration": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+                        "receipt_sha256": "f4c3b47409bd5f02acd2468c86309ebedb932b2f5ad524840498021e879bce1d",
+                        "assertions": 35,
+                        "tuple_assertions": 45,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml",
+                        "junit_sha256": "f3484345d1cecfcb13d7208e45ad29060701a8db59216067c9732d1587df8b91",
+                        "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -19228,6 +19266,44 @@
                         },
                         "run_id": "s2007453101160",
                         "filter": "SourceCompletenessCheckpointTest"
+                    },
+                    {
+                        "run_id": "s0541181460416_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 5,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-receipt.json",
+                        "receipt_sha256": "15c8b4321b9c64458259c0ade50e6084a8cc22729fb76ed98ac51ba714078d27",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-junit.xml",
+                        "junit_sha256": "707866a8f226c98978c495cc68d667e454b2cdc0d96b84619a4eeddb5aa47b44",
+                        "test_ids_sha256": "b7834f2e2c21b9d45028d83b05c81ad7d22254e5839a3853f2e25b3020870f11"
+                    },
+                    {
+                        "run_id": "s0542351469468_6",
+                        "integration": {
+                            "passed": 5,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+                        "receipt_sha256": "fac1614edfdb10d61ff0a7b8b6bac638a19fcc9d89ed516107d6d75fc78f019f",
+                        "assertions": 30,
+                        "tuple_assertions": 75,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml",
+                        "junit_sha256": "c77d39735b0747de6748cc4ff5f6e8552ad672ce1bd56b0eb68b6117715680bf",
+                        "test_ids_sha256": "b7834f2e2c21b9d45028d83b05c81ad7d22254e5839a3853f2e25b3020870f11"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -19851,6 +19927,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 14,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 14,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 60,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -19887,6 +20001,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 6,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-receipt.json",
+                        "receipt_sha256": "15c8b4321b9c64458259c0ade50e6084a8cc22729fb76ed98ac51ba714078d27",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-junit.xml",
+                        "junit_sha256": "707866a8f226c98978c495cc68d667e454b2cdc0d96b84619a4eeddb5aa47b44",
+                        "test_ids_sha256": "b7834f2e2c21b9d45028d83b05c81ad7d22254e5839a3853f2e25b3020870f11"
+                    },
+                    {
+                        "run_id": "s0542351469468_6",
+                        "integration": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+                        "receipt_sha256": "fac1614edfdb10d61ff0a7b8b6bac638a19fcc9d89ed516107d6d75fc78f019f",
+                        "assertions": 45,
+                        "tuple_assertions": 75,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml",
+                        "junit_sha256": "c77d39735b0747de6748cc4ff5f6e8552ad672ce1bd56b0eb68b6117715680bf",
+                        "test_ids_sha256": "b7834f2e2c21b9d45028d83b05c81ad7d22254e5839a3853f2e25b3020870f11"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -19923,6 +20075,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 16,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 16,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 45,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -19959,6 +20149,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 11,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 11,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 75,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -19995,6 +20223,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 13,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 13,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 46,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -20031,6 +20297,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 9,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 31,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -20067,6 +20371,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 3,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 14,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -20103,6 +20445,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0541181460416_9",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 5,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_9-receipt.json",
+                        "receipt_sha256": "9fa5124b243ec6b7f662af02814a43c3b1a84ddfe3066278c61693241d2fd490",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_9-junit.xml",
+                        "junit_sha256": "124904ab25e6a2506b27087fc947c1b49a1a12ce592d4694f485ac2fdca64559",
+                        "test_ids_sha256": "b715cef2141e1fa0b7632dd196ceb7199df954139f52cf4b5aad63c6637aa33b"
+                    },
+                    {
+                        "run_id": "s0542351469468_8",
+                        "application": {
+                            "passed": 5,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+                        "receipt_sha256": "bba95a2cc247609972dc07df80f265e66729383c4a489e9a046af16b69f18c54",
+                        "assertions": 40,
+                        "tuple_assertions": 40,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml",
+                        "junit_sha256": "6588147e060b0a77134cfd34938ece24d59d97553cfa5634dfc80e7f0cf7e853",
+                        "test_ids_sha256": "b715cef2141e1fa0b7632dd196ceb7199df954139f52cf4b5aad63c6637aa33b"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -30514,6 +30894,25 @@
                         "raw_junit_sha256": "06a4a13b2c49d332eebd99f64acc63d7dfb298985d72a650d9828f53b93efb6d",
                         "tuple_exit": 0,
                         "note": "Executor correction: owner alignment, valid runtime fixture, actual guarded PG16 LOGIN/processes."
+                    },
+                    {
+                        "run_id": "s0541181460416_10",
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-receipt.json",
+                        "receipt_sha256": "076801fb6012101cb5f1fd5d460d6ea2f7b82d0b3d0137bbd0b9abde1fedda1e",
+                        "assertions": 81,
+                        "tuple_assertions": 81,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-junit.xml",
+                        "junit_sha256": "7cfc8b408cf21b939ca23355640d74b022e89dbbb31e8ebe6659643234a5fe17",
+                        "test_ids_sha256": "332d8075ac443ff6c4c95e83bbcd2606e6f877acf599b74fba34ea8a871e9d37"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -32591,6 +32990,44 @@
                         "tuple_assertions": 45,
                         "tuple_exit": 0,
                         "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0541181460416_8",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-receipt.json",
+                        "receipt_sha256": "c9644602c7d687ed710e99a871282b163bdb41e24bd4b74732837b3ccdb5a0b4",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-junit.xml",
+                        "junit_sha256": "a9803e4e241bac8b1b6b3a94f0c1ec095b5b540d3535f171373f344ccf1b1694",
+                        "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c"
+                    },
+                    {
+                        "run_id": "s0542351469468_7",
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+                        "receipt_sha256": "f4c3b47409bd5f02acd2468c86309ebedb932b2f5ad524840498021e879bce1d",
+                        "assertions": 10,
+                        "tuple_assertions": 45,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml",
+                        "junit_sha256": "f3484345d1cecfcb13d7208e45ad29060701a8db59216067c9732d1587df8b91",
+                        "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -36106,6 +36543,44 @@
                         },
                         "filter": "AiAssessmentConfirmContour",
                         "note": "php tools/bin/test module Journal --suite application --filter=AiAssessmentConfirmContour exit 0. 4 cases, 22 assertions. Same userns workaround as the AiCore contour file. Other Journal application files were not rerun."
+                    },
+                    {
+                        "run_id": "s0541181460416_6",
+                        "application": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 4,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+                        "receipt_sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+                        "junit_sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
+                    },
+                    {
+                        "run_id": "s0542351469468_5",
+                        "application": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+                        "receipt_sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61",
+                        "assertions": 22,
+                        "tuple_assertions": 293,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+                        "junit_sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e",
+                        "test_ids_sha256": "ccb8f876995472e8b995fa4d9b797d72d89fe8c4eb9ef8dabb844c4711a74ee3"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -39842,6 +40317,25 @@
                         "tuple_assertions": 621,
                         "tuple_exit": 0,
                         "note": "I20 bounded staff capture. Explicit synthetic fixtures; actual local PG16/runtime proof only. Initial setup and legacy-fixture failures retained; accepted cases selected individually in verification.json. No production authority or historical completeness."
+                    },
+                    {
+                        "run_id": "s0542351469468_3",
+                        "integration": {
+                            "passed": 13,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+                        "receipt_sha256": "96b7542f44e4cd84bb6237c27a0deadea3a921d7a6fd9724d400ce4e40513fd2",
+                        "assertions": 271,
+                        "tuple_assertions": 467,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml",
+                        "junit_sha256": "fe46d75eff919c55279a1b76bea9691b1706e37f3e6888d653829ceb514185a5",
+                        "test_ids_sha256": "7e067b98ccc2bb361f3d8818de3de164d92c67f4d4c3c821f97e2a1b84eda4dd"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -39924,6 +40418,25 @@
                         "tuple_assertions": 32,
                         "tuple_exit": 0,
                         "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0541181460416_1",
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+                        "receipt_sha256": "fe68bc9587a177f61b7723edaab1ad7824a8867decdf1901766a0d409c84cdb5",
+                        "assertions": 16,
+                        "tuple_assertions": 32,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml",
+                        "junit_sha256": "09016233081c25c26b5c759d908e1cc3ffe6f017aa612b5c6ebe6accc0ed4508",
+                        "test_ids_sha256": "2306196e0927643bba7aedff6cb1dfdd7c0ae30f8b8f72e0ac9ad1d6f7a3ae03"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -40059,6 +40572,25 @@
                         "tuple_assertions": 618,
                         "tuple_exit": 0,
                         "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0542351469468_3",
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+                        "receipt_sha256": "96b7542f44e4cd84bb6237c27a0deadea3a921d7a6fd9724d400ce4e40513fd2",
+                        "assertions": 196,
+                        "tuple_assertions": 467,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml",
+                        "junit_sha256": "fe46d75eff919c55279a1b76bea9691b1706e37f3e6888d653829ceb514185a5",
+                        "test_ids_sha256": "7e067b98ccc2bb361f3d8818de3de164d92c67f4d4c3c821f97e2a1b84eda4dd"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -40087,6 +40619,25 @@
                         "tuple_assertions": 32,
                         "tuple_exit": 0,
                         "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0541181460416_1",
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+                        "receipt_sha256": "fe68bc9587a177f61b7723edaab1ad7824a8867decdf1901766a0d409c84cdb5",
+                        "assertions": 16,
+                        "tuple_assertions": 32,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml",
+                        "junit_sha256": "09016233081c25c26b5c759d908e1cc3ffe6f017aa612b5c6ebe6accc0ed4508",
+                        "test_ids_sha256": "2306196e0927643bba7aedff6cb1dfdd7c0ae30f8b8f72e0ac9ad1d6f7a3ae03"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -40209,6 +40760,25 @@
                         "assertions": 0,
                         "tuple_exit": 2,
                         "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/batch-1.txt"
+                    },
+                    {
+                        "run_id": "s0542351469468_4",
+                        "integration": {
+                            "passed": 20,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+                        "receipt_sha256": "cf56de043bb60b40afc1984300514c063e158df1e3d765b69119846278d00cfa",
+                        "assertions": 417,
+                        "tuple_assertions": 753,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml",
+                        "junit_sha256": "4048db313ad857af7bc9b010332abfcd15fc749dec97f112b7c7cc614cab6b80",
+                        "test_ids_sha256": "9050abac90d76f66f53c7e1206d54a6e9ae118c2640d4c1f9fcf5559f9db1bbb"
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -40284,11 +40854,162 @@
                         "tuple_assertions": 10,
                         "tuple_exit": 0,
                         "note": "I20 bounded staff capture. Explicit synthetic fixtures; actual local PG16/runtime proof only. Initial setup and legacy-fixture failures retained; accepted cases selected individually in verification.json. No production authority or historical completeness."
+                    },
+                    {
+                        "run_id": "s0542351469468_4",
+                        "integration": {
+                            "passed": 19,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+                        "receipt_sha256": "cf56de043bb60b40afc1984300514c063e158df1e3d765b69119846278d00cfa",
+                        "assertions": 336,
+                        "tuple_assertions": 753,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml",
+                        "junit_sha256": "4048db313ad857af7bc9b010332abfcd15fc749dec97f112b7c7cc614cab6b80",
+                        "test_ids_sha256": "9050abac90d76f66f53c7e1206d54a6e9ae118c2640d4c1f9fcf5559f9db1bbb"
+                    },
+                    {
+                        "run_id": "s0545211485990_2",
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-receipt.json",
+                        "receipt_sha256": "de2aeb30dab72d6f551dc8a584e544549990d2e666af5c1c72fec61017374c1d",
+                        "assertions": 10,
+                        "tuple_assertions": 10,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-junit.xml",
+                        "junit_sha256": "8e33bd27d3b0c5e720ce9ab52d10002d6206a224d206936d9ce393e4519bfc21",
+                        "test_ids_sha256": "335782a81ba1c92fbdafe02dba8b171af6ec70b868b1b9bb859c393af103242e"
                     }
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "I20 real staff writers, cascade, shared prefix, atomicity, counter-first locks, minimal custody, unknown history. Synthetic canonical fixtures only; registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0541181460416_2",
+                        "unit": {
+                            "passed": 32,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_2-receipt.json",
+                        "receipt_sha256": "f2c41ab30abc459866b310ee3643536062d48b0a6cc7aa6f7b29a890db228b7f",
+                        "assertions": 32,
+                        "tuple_assertions": 32,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_2-junit.xml",
+                        "junit_sha256": "6693f3a16f16dc7d313f4fc3302ea5b5379461c9129532c1ab571ec43a3a4580",
+                        "test_ids_sha256": "911db83c1001ec9d688ec2c94f0b12adf3e988be059041f2994aff6d3b7ecd44"
+                    },
+                    {
+                        "run_id": "s0542351469468_1",
+                        "unit": {
+                            "passed": 33,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+                        "receipt_sha256": "d106506e78a5965322c4ac2a44cc31fa36933d40825e52fa8733b1773d934101",
+                        "assertions": 33,
+                        "tuple_assertions": 33,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml",
+                        "junit_sha256": "d6292e1edffd2f0eaa9a1041d9a2f3d6dc7b229ae636e2d96a03214fbe867596",
+                        "test_ids_sha256": "d9c0d0e6c92522377ebb1f2aff53e312df7e37cc8544ec248867d7327ebfaf55"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 Journal counter-first prelock classification and negative reads/locks; registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0542351469468_2",
+                        "integration": {
+                            "passed": 22,
+                            "failed": 7,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+                        "receipt_sha256": "fb73c0975997acad6564b07fd6dfa152f035cb83f79fb33947d157ee688ef92c",
+                        "assertions": 486,
+                        "tuple_assertions": 486,
+                        "tuple_exit": 1,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml",
+                        "junit_sha256": "6b93856da6c515a3b11ddab8797f4ba48196084badd71bf64fb6ebf1ef190d23",
+                        "test_ids_sha256": "318651a9b27ca1fbff51eb5f639bf9d5525b32945293c8dca33e39c9047c47ea"
+                    },
+                    {
+                        "run_id": "s0545211485990_1",
+                        "integration": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+                        "receipt_sha256": "0028dc853640525d3449545e47d3484c3186ea98f1bd3adce7b4899af0a476c2",
+                        "assertions": 231,
+                        "tuple_assertions": 231,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml",
+                        "junit_sha256": "9ca4bc19dcee6e5906c3e0df4f65dee210789fd438796160bb3e9dd3716c44c5",
+                        "test_ids_sha256": "bb8c2b953a0bacb321e6fb7316f6c0d264422eefd80991cca83c0f224c0d038b"
+                    },
+                    {
+                        "run_id": "s0549481506616",
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Journal/docs/evidence/journal-capture/verification.json",
+                        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-receipt.json",
+                        "receipt_sha256": "21def583b28efaf22fb50c715142653bb91912c9e39c6353592ee26ba400a34f",
+                        "assertions": 11,
+                        "tuple_assertions": 11,
+                        "tuple_exit": 0,
+                        "note": "I20 Journal capture Q1 sql_only. Actual local PG16/runtime mechanics; explicit synthetic Files/AI/history/policy positives and configured foreign-path rollback only. Original failures retained; accepted cases are selected individually in verification.json. No production authority, history completeness or live foreign workflow.",
+                        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-junit.xml",
+                        "junit_sha256": "3b09c64d90b11b2dfee612c4468ede109ae02d44087e780d6bfa228a51cb5b5e",
+                        "test_ids_sha256": "48084368aa7bb7f96dddd06962655aa204a2b706b35a55d4f9d28eca65774627"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 Q1 sql_only: real local Journal SQL writers, shared prefix, ordering, rollback, custody, FK effects and unknown baseline; synthetic Files/AI/history/policy collaborators explicit, configured foreign paths rollback-only; registered before discovery."
             }
         ],
         "dependency_scan_exempt_files": [

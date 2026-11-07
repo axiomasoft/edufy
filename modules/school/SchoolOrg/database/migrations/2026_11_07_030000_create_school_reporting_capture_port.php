@@ -12,7 +12,7 @@ return new class extends Migration
         DB::unprepared(<<<'SQL'
 SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE;
 -- INVOKER is essential: blanket EXECUTE regrants must not elevate a runtime caller.
--- Only an owner-aligned registered Contingent definer trigger can participate.
+-- Only an owner-aligned registered producer definer trigger can participate.
 CREATE OR REPLACE FUNCTION school.org_reporting_capture_assert(writer regclass) RETURNS void
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog AS $$
 BEGIN
@@ -20,7 +20,11 @@ BEGIN
         OR current_user <> pg_get_userbyid((SELECT relowner FROM pg_class WHERE oid = 'school.org_school_capture_epoch'::regclass))
         OR NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
             WHERE c.oid = writer AND n.nspname = 'school' AND c.relkind = 'r'
-                AND c.relname IN ('idt_school_enrollments', 'idt_student_enrollments')) THEN
+                AND (c.relname IN ('idt_school_enrollments', 'idt_student_enrollments')
+                    OR (c.relname = 'idt_school_staff'
+                        AND to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL)
+                    OR (c.relname IN ('jrn_attendance', 'jrn_marks')
+                        AND to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL))) THEN
         RAISE EXCEPTION 'School reporting capture requires a registered owner trigger';
     END IF;
 END $$;
@@ -77,8 +81,8 @@ SQL);
     public function down(): void
     {
         DB::select('SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE');
-        if (DB::selectOne("SELECT to_regprocedure('school.idt_enrollment_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL AS installed")->installed) {
-            throw new LogicException('Remove dependent enrollment/staff capture before the School reporting port');
+        if (DB::selectOne("SELECT to_regprocedure('school.idt_enrollment_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL AS installed")->installed) {
+            throw new LogicException('Remove dependent enrollment/staff/Journal capture before the School reporting port');
         }
         DB::unprepared(<<<'SQL'
 DROP FUNCTION school.org_reporting_capture_next(regclass);

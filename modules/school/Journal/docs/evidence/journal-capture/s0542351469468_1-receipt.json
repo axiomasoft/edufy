@@ -1,0 +1,82 @@
+{
+  "kind": "module",
+  "target": "Journal",
+  "service": "school",
+  "suite": "unit",
+  "run_id": "s0542351469468_1",
+  "skeleton": false,
+  "closure": [
+    "Journal",
+    "Contingent",
+    "SchoolOrg",
+    "Timetable"
+  ],
+  "discovered": 6,
+  "deferred": [],
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "AzGuard\\AzGuardServiceProvider",
+    "SchoolOrg\\SchoolOrgServiceProvider",
+    "Contingent\\ContingentServiceProvider",
+    "Timetable\\TimetableServiceProvider",
+    "Journal\\JournalServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1794015761.469336,
+      "finished": 1794015761.603844
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "3d457d58e8379dcbc34628fbb8c5f80e8f6fd3da2cbbffca58137dab9fba576e",
+      "files": 1292,
+      "dirs": [
+        "modules/school/Journal",
+        "modules/school/Contingent",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "storage": "apps/school/storage/framework/testing/runs/s0542351469468_1",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": null
+  },
+  "raw_report": {
+    "directory": "storage/hybrid/suite/s0542351469468/tuple-1.json.raw",
+    "run_id": "s0542351469468_1",
+    "child_exit": 0,
+    "source": "/app/apps/school/storage/framework/testing/runs/s0542351469468_1/harness/junit.xml",
+    "status": "retained",
+    "sha256": "d6292e1edffd2f0eaa9a1041d9a2f3d6dc7b229ae636e2d96a03214fbe867596"
+  },
+  "runner_exit": 0,
+  "status": "passed",
+  "tests": 33,
+  "passed": 33,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "assertions": 33,
+  "files": {
+    "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php": {
+      "passed": 33,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "messages": [],
+  "test_ids_sha256": "d9c0d0e6c92522377ebb1f2aff53e312df7e37cc8544ec248867d7327ebfaf55",
+  "exit": 0
+}

@@ -1,0 +1,3143 @@
+{
+  "execution": "edufy-eco-v2-I20-journal-capture@3d59a9d3d1ad executor.1",
+  "base_head": "fe5fe0372223cadb612a4d0de2758bc02a86d135",
+  "decision": {
+    "id": "Q1",
+    "answer": "sql_only",
+    "by": "codex:coordinator"
+  },
+  "qualification": "local SQL capture only; synthetic collaborator positives, configured foreign paths rollback-only",
+  "registration": "new test files registered in active ledger and owner boundaries before first discovery",
+  "runs": [
+    {
+      "run_id": "s0540431457552",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/journal-capture/tuples.json",
+      "exit": 1,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/journal-capture/batch-1.txt",
+        "sha256": "7913ce4dc217547a56ef46b013476199fce54e773736c10b5e29507ee4142d64"
+      },
+      "artifacts": [
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0540431457552-batch.json",
+          "sha256": "f6c19a1a22838c019d6def074c30a394c55727cd8ddad2d34c072cadab64759a"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0540431457552-network.json",
+          "sha256": "5d0076a08c0401bc9a4a056bfa690e366d79104b4fdb0a2273d6227ec0151202"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0540431457552-timing.jsonl",
+          "sha256": "8caee104aaa145770b213b460e517d60dc1d9237899fbe93344a5c0a9e5f1580"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0540431457552_1",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_2",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_3",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_4",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_5",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_6",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_7",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_8",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_9",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0540431457552_10",
+          "status": "not_run",
+          "batch_status": "pending"
+        }
+      ]
+    },
+    {
+      "run_id": "s0541181460416",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/journal-capture/tuples.json",
+      "exit": 1,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/journal-capture/batch-2.txt",
+        "sha256": "b148a2e35b577f459b43eace3fc7dbaf8b33704fb8ace885c2dd4119e7824828"
+      },
+      "artifacts": [
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416-batch.json",
+          "sha256": "bbdfd1cabc5b6e1aeb18e9c861e059bb7e0657f44a4adfb0f03e6a90085ee332"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416-network.json",
+          "sha256": "17224d6da94acd39eb9c5255e268374361cd7e9a10a5a5cbe3e435bd4b650fa3"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416-timing.jsonl",
+          "sha256": "dfe89faea1bf4278617662f734941fffa92e15fc0fb5557c4a2a7408b60d17e2"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0541181460416_1",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+            "sha256": "fe68bc9587a177f61b7723edaab1ad7824a8867decdf1901766a0d409c84cdb5"
+          },
+          "counts": {
+            "tests": 24,
+            "passed": 24,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 32
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-harness.json",
+            "sha256": "5cd3b61df99dd2868ad392966ad12d99e09bc9f8d5fae421815fe57015344e8a"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml",
+            "sha256": "09016233081c25c26b5c759d908e1cc3ffe6f017aa612b5c6ebe6accc0ed4508"
+          }
+        },
+        {
+          "run_id": "s0541181460416_2",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_2-receipt.json",
+            "sha256": "f2c41ab30abc459866b310ee3643536062d48b0a6cc7aa6f7b29a890db228b7f"
+          },
+          "counts": {
+            "tests": 32,
+            "passed": 32,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 32
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_2-harness.json",
+            "sha256": "2481161b95c0a765bb552ae2968732b9ac9278b9c0e6575e9d9516716d16d3f0"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_2-junit.xml",
+            "sha256": "6693f3a16f16dc7d313f4fc3302ea5b5379461c9129532c1ab571ec43a3a4580"
+          }
+        },
+        {
+          "run_id": "s0541181460416_3",
+          "status": "not_run",
+          "batch_status": "failed"
+        },
+        {
+          "run_id": "s0541181460416_4",
+          "status": "not_run",
+          "batch_status": "failed"
+        },
+        {
+          "run_id": "s0541181460416_5",
+          "status": "not_run",
+          "batch_status": "failed"
+        },
+        {
+          "run_id": "s0541181460416_6",
+          "status": "failed",
+          "exit": 1,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-receipt.json",
+            "sha256": "c0e1275f35c1c4c9c029c61955e5cc3ee8db3afc096427435d48dba68f1e6c57"
+          },
+          "counts": {
+            "tests": 70,
+            "passed": 0,
+            "failed": 0,
+            "errors": 70,
+            "skipped": 0,
+            "assertions": 0
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-harness.json",
+            "sha256": "7eeff8e128595a86eeb021bbc6b9fc6dc7098059c57ee03bab2a5adf5c47a8c1"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_6-junit.xml",
+            "sha256": "463aa98f8408ae071cf88de93e1282039debd01021f27b42befbafad7238fff1"
+          }
+        },
+        {
+          "run_id": "s0541181460416_7",
+          "status": "failed",
+          "exit": 1,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-receipt.json",
+            "sha256": "15c8b4321b9c64458259c0ade50e6084a8cc22729fb76ed98ac51ba714078d27"
+          },
+          "counts": {
+            "tests": 11,
+            "passed": 0,
+            "failed": 0,
+            "errors": 11,
+            "skipped": 0,
+            "assertions": 0
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-harness.json",
+            "sha256": "7ad08df9d251e01326dbe06ebaad8661173bb5a4ce209a63476a314ca4a0029b"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_7-junit.xml",
+            "sha256": "707866a8f226c98978c495cc68d667e454b2cdc0d96b84619a4eeddb5aa47b44"
+          }
+        },
+        {
+          "run_id": "s0541181460416_8",
+          "status": "failed",
+          "exit": 1,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-receipt.json",
+            "sha256": "c9644602c7d687ed710e99a871282b163bdb41e24bd4b74732837b3ccdb5a0b4"
+          },
+          "counts": {
+            "tests": 6,
+            "passed": 0,
+            "failed": 0,
+            "errors": 6,
+            "skipped": 0,
+            "assertions": 0
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-harness.json",
+            "sha256": "9fa79b89a02605401300b369db8111216e97520280cc557b3fe1abb42a0fa3c2"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_8-junit.xml",
+            "sha256": "a9803e4e241bac8b1b6b3a94f0c1ec095b5b540d3535f171373f344ccf1b1694"
+          }
+        },
+        {
+          "run_id": "s0541181460416_9",
+          "status": "failed",
+          "exit": 1,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_9-receipt.json",
+            "sha256": "9fa5124b243ec6b7f662af02814a43c3b1a84ddfe3066278c61693241d2fd490"
+          },
+          "counts": {
+            "tests": 5,
+            "passed": 0,
+            "failed": 0,
+            "errors": 5,
+            "skipped": 0,
+            "assertions": 0
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_9-harness.json",
+            "sha256": "22ddd44df72008a08abb4a8a4a6dea9bfafbd10d73038a2cec14a4e589546b9c"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_9-junit.xml",
+            "sha256": "124904ab25e6a2506b27087fc947c1b49a1a12ce592d4694f485ac2fdca64559"
+          }
+        },
+        {
+          "run_id": "s0541181460416_10",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-receipt.json",
+            "sha256": "076801fb6012101cb5f1fd5d460d6ea2f7b82d0b3d0137bbd0b9abde1fedda1e"
+          },
+          "counts": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 81
+          },
+          "deferred": {
+            "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-harness.json",
+            "sha256": "09ed69fed4e3cc7a130f9a8d418540c73f75639f151509774034e1530a73764d"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-junit.xml",
+            "sha256": "7cfc8b408cf21b939ca23355640d74b022e89dbbb31e8ebe6659643234a5fe17"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "s0542351469468",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/journal-capture/retry-1-tuples.json",
+      "exit": 1,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/journal-capture/retry-1.txt",
+        "sha256": "3351680ea625335ebdb530a2870cc4e3029b15b893ca7a1bf66eabe3896e9997"
+      },
+      "artifacts": [
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468-batch.json",
+          "sha256": "2cce56d9d53fb910fc6d9d7fdd0fe07241aef793f7d0593239a6e36ced61e7a1"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468-network.json",
+          "sha256": "7074985992d9ad93daa004f5d2768848a51cdd25e7d19982a8a03f76abe92a9e"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468-timing.jsonl",
+          "sha256": "8218cc0b79881fa1b1eb95f28c97effc77dcc8e3e76c03e277cec01e76eeb88a"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0542351469468_1",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+            "sha256": "d106506e78a5965322c4ac2a44cc31fa36933d40825e52fa8733b1773d934101"
+          },
+          "counts": {
+            "tests": 33,
+            "passed": 33,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 33
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-harness.json",
+            "sha256": "67c9f2e605ef76e2a791eef1631b229860c69cdc3bc5985efbbbff0441d25cac"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml",
+            "sha256": "d6292e1edffd2f0eaa9a1041d9a2f3d6dc7b229ae636e2d96a03214fbe867596"
+          }
+        },
+        {
+          "run_id": "s0542351469468_2",
+          "status": "failed",
+          "exit": 1,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+            "sha256": "fb73c0975997acad6564b07fd6dfa152f035cb83f79fb33947d157ee688ef92c"
+          },
+          "counts": {
+            "tests": 30,
+            "passed": 22,
+            "failed": 7,
+            "errors": 1,
+            "skipped": 0,
+            "assertions": 486
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-harness.json",
+            "sha256": "653040e73e58b5022692e88e9db5ec819dc5aff3568edf1533dfc4e81f288460"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml",
+            "sha256": "6b93856da6c515a3b11ddab8797f4ba48196084badd71bf64fb6ebf1ef190d23"
+          }
+        },
+        {
+          "run_id": "s0542351469468_3",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+            "sha256": "96b7542f44e4cd84bb6237c27a0deadea3a921d7a6fd9724d400ce4e40513fd2"
+          },
+          "counts": {
+            "tests": 23,
+            "passed": 23,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 467
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-harness.json",
+            "sha256": "8a5dece2dd998bb6892f165ae5cc7fdb421c9508cc9ac151a756707fce24f347"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml",
+            "sha256": "fe46d75eff919c55279a1b76bea9691b1706e37f3e6888d653829ceb514185a5"
+          }
+        },
+        {
+          "run_id": "s0542351469468_4",
+          "status": "failed",
+          "exit": 1,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+            "sha256": "cf56de043bb60b40afc1984300514c063e158df1e3d765b69119846278d00cfa"
+          },
+          "counts": {
+            "tests": 40,
+            "passed": 39,
+            "failed": 0,
+            "errors": 1,
+            "skipped": 0,
+            "assertions": 753
+          },
+          "deferred": {
+            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-harness.json",
+            "sha256": "489c4127d5916c0b6b8ac1a81679597c2869c2adde74eb14dc7b7d48647fa8cf"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml",
+            "sha256": "4048db313ad857af7bc9b010332abfcd15fc749dec97f112b7c7cc614cab6b80"
+          }
+        },
+        {
+          "run_id": "s0542351469468_5",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+            "sha256": "86539345e41cf3c89c59619685712880c908c56a1b5059daff1bd301fdfeba61"
+          },
+          "counts": {
+            "tests": 70,
+            "passed": 70,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 293
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-harness.json",
+            "sha256": "a1d9e09a7c3d7ce65c4742d7762e84b0a890dc22542e88fc0cf7dd9b657fd92a"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml",
+            "sha256": "df063cd84516636c36579865761c96851d4195d2fd0e9d0cb8c1fccaf755fe1e"
+          }
+        },
+        {
+          "run_id": "s0542351469468_6",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+            "sha256": "fac1614edfdb10d61ff0a7b8b6bac638a19fcc9d89ed516107d6d75fc78f019f"
+          },
+          "counts": {
+            "tests": 11,
+            "passed": 11,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 75
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-harness.json",
+            "sha256": "0c83450f574e78b9c265d20490ae862b81bb087bd9ac0b1f4e74f1fecae0a8f0"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml",
+            "sha256": "c77d39735b0747de6748cc4ff5f6e8552ad672ce1bd56b0eb68b6117715680bf"
+          }
+        },
+        {
+          "run_id": "s0542351469468_7",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+            "sha256": "f4c3b47409bd5f02acd2468c86309ebedb932b2f5ad524840498021e879bce1d"
+          },
+          "counts": {
+            "tests": 6,
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 45
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-harness.json",
+            "sha256": "feac887cd02b3412bde2fc1436b8ab427fa632af3cd6e82039f0c53f89a24e60"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml",
+            "sha256": "f3484345d1cecfcb13d7208e45ad29060701a8db59216067c9732d1587df8b91"
+          }
+        },
+        {
+          "run_id": "s0542351469468_8",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+            "sha256": "bba95a2cc247609972dc07df80f265e66729383c4a489e9a046af16b69f18c54"
+          },
+          "counts": {
+            "tests": 5,
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 40
+          },
+          "deferred": [],
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-harness.json",
+            "sha256": "2ab37a9531ae4f8bbc1a2fbb3112cac5a2221d9a36230b487a4f4f98e01cc901"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml",
+            "sha256": "6588147e060b0a77134cfd34938ece24d59d97553cfa5634dfc80e7f0cf7e853"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "s0545211485990",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/journal-capture/retry-2-tuples.json",
+      "exit": 0,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/journal-capture/retry-2.txt",
+        "sha256": "bfb175bacc2a193ac54ea1094c16a5e48594fb8c96b8fa72df1cd804839f36de"
+      },
+      "artifacts": [
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990-batch.json",
+          "sha256": "faf46760d1177686e1b55ca7a16176a528785516de086f9a51f16305e6bfce5e"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990-network.json",
+          "sha256": "ab8062c94eb04b1aa582dcd89ee52c0c697af43b736989e738172ce7c0fed920"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990-timing.jsonl",
+          "sha256": "91c0fc0ea1d052df4f0db349d5ed607567336a4a7b50a9e260cf9a57157f40e7"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0545211485990_1",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+            "sha256": "0028dc853640525d3449545e47d3484c3186ea98f1bd3adce7b4899af0a476c2"
+          },
+          "counts": {
+            "tests": 12,
+            "passed": 12,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 231
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-harness.json",
+            "sha256": "35ed48222d4345abcccf937810c16d01edfb9975ae843a014b02974dc576ace2"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml",
+            "sha256": "9ca4bc19dcee6e5906c3e0df4f65dee210789fd438796160bb3e9dd3716c44c5"
+          }
+        },
+        {
+          "run_id": "s0545211485990_2",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-receipt.json",
+            "sha256": "de2aeb30dab72d6f551dc8a584e544549990d2e666af5c1c72fec61017374c1d"
+          },
+          "counts": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 10
+          },
+          "deferred": {
+            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-harness.json",
+            "sha256": "b359c981b438d3e978c99711b5860bb36854f045564b5a4fdf15504e08bcc1b1"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-junit.xml",
+            "sha256": "8e33bd27d3b0c5e720ce9ab52d10002d6206a224d206936d9ce393e4519bfc21"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "s0549481506616",
+      "cmd": "tools/bin/suite school Journal integration --filter=JournalReportingCaptureOwnerTest::test_legacy_install_keeps_prefix_unknown_baseline_and_guards_registration_and_used_downgrade",
+      "exit": 0,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/journal-capture/legacy-port.txt",
+        "sha256": "e2ceb483f97d8c4e730b5e36d30bcb8f2869c5785ba0cc2112a1fd4ce8b9d0d9"
+      },
+      "artifacts": [
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-network.json",
+          "sha256": "cff71d4b4cbc716d088f030762cc21f1547db6d7f5feac5825ed8680f6551c1b"
+        },
+        {
+          "path": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-timing.jsonl",
+          "sha256": "aeed796e037a1e54d9ef4c6ff6138365ee67c375776c110165feb5d3e4e6f651"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0549481506616",
+          "status": "passed",
+          "exit": 0,
+          "receipt": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-receipt.json",
+            "sha256": "21def583b28efaf22fb50c715142653bb91912c9e39c6353592ee26ba400a34f"
+          },
+          "counts": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "assertions": 11
+          },
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "harness.json": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-harness.json",
+            "sha256": "7252068cc80f9afb8c4b5bfe8a101c1d51d933fa5e827e53446738beb9affcc0"
+          },
+          "junit.xml": {
+            "path": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-junit.xml",
+            "sha256": "3b09c64d90b11b2dfee612c4468ede109ae02d44087e780d6bfa228a51cb5b5e"
+          }
+        }
+      ]
+    }
+  ],
+  "accepted": {
+    "selection": "latest successful JUnit case by class/name across retained runs; successes from failed tuples are selected individually, failures are never relabeled",
+    "tests": 243,
+    "assertions": 2366,
+    "files": {
+      "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php": {
+        "passed": 1,
+        "assertions": 81,
+        "run_ids": [
+          "s0541181460416_10"
+        ]
+      },
+      "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php": {
+        "passed": 2,
+        "assertions": 10,
+        "run_ids": [
+          "s0542351469468_7"
+        ]
+      },
+      "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php": {
+        "passed": 5,
+        "assertions": 40,
+        "run_ids": [
+          "s0542351469468_8"
+        ]
+      },
+      "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php": {
+        "passed": 4,
+        "assertions": 35,
+        "run_ids": [
+          "s0542351469468_7"
+        ]
+      },
+      "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+        "passed": 20,
+        "assertions": 417,
+        "run_ids": [
+          "s0542351469468_4"
+        ]
+      },
+      "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php": {
+        "passed": 20,
+        "assertions": 340,
+        "run_ids": [
+          "s0542351469468_4",
+          "s0545211485990_2"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php": {
+        "passed": 14,
+        "assertions": 60,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php": {
+        "passed": 30,
+        "assertions": 543,
+        "run_ids": [
+          "s0545211485990_1",
+          "s0542351469468_2",
+          "s0549481506616"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php": {
+        "passed": 5,
+        "assertions": 30,
+        "run_ids": [
+          "s0542351469468_6"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php": {
+        "passed": 4,
+        "assertions": 22,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/FinalizedStatementTest.php": {
+        "passed": 6,
+        "assertions": 45,
+        "run_ids": [
+          "s0542351469468_6"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php": {
+        "passed": 16,
+        "assertions": 45,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php": {
+        "passed": 11,
+        "assertions": 75,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php": {
+        "passed": 13,
+        "assertions": 46,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php": {
+        "passed": 9,
+        "assertions": 31,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Feature/TermMark/FinalizeTermTest.php": {
+        "passed": 3,
+        "assertions": 14,
+        "run_ids": [
+          "s0542351469468_5"
+        ]
+      },
+      "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php": {
+        "passed": 33,
+        "assertions": 33,
+        "run_ids": [
+          "s0542351469468_1"
+        ]
+      },
+      "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php": {
+        "passed": 13,
+        "assertions": 271,
+        "run_ids": [
+          "s0542351469468_3"
+        ]
+      },
+      "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php": {
+        "passed": 10,
+        "assertions": 196,
+        "run_ids": [
+          "s0542351469468_3"
+        ]
+      },
+      "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php": {
+        "passed": 12,
+        "assertions": 16,
+        "run_ids": [
+          "s0541181460416_1"
+        ]
+      },
+      "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php": {
+        "passed": 12,
+        "assertions": 16,
+        "run_ids": [
+          "s0541181460416_1"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+        "case": "Partial unknown missing and unavailable sources do not create official rows or checkpoints",
+        "file": "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php",
+        "assertions": 81,
+        "run_id": "s0541181460416_10",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_10-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentHistoricalFactsTest",
+        "case": "it counts the known enrollment and employment intervals at the requested date instead of current active flags",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_7",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentHistoricalFactsTest",
+        "case": "it keeps a closed annual period partial and excludes later enrollments and undated employment",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php",
+        "assertions": 7,
+        "run_id": "s0542351469468_7",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentSchoolFactsWireTest",
+        "case": "it answers an empty cohort with zero and no rates",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_8",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentSchoolFactsWireTest",
+        "case": "it answers only for the school of the scope",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_8",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentSchoolFactsWireTest",
+        "case": "it distinguishes a recomputed generation from a changed facts revision without claiming completeness",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php",
+        "assertions": 8,
+        "run_id": "s0542351469468_8",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentSchoolFactsWireTest",
+        "case": "it never infers complete source history from a closed date or projection timestamp",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_8",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentSchoolFactsWireTest",
+        "case": "it suppresses small classes and their rates before the facts leave the school",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php",
+        "assertions": 14,
+        "run_id": "s0542351469468_8",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_8-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it collects explicit source checkpoints without publication or changing missing and partial feeds",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_7",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it preserves owner source observation failures as exact CLI errors",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_7",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it rejects invalid source observation CLI options before invoking owner contracts",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_7",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it uses only owner contracts and value arrays for exact source observation CLI output",
+        "file": "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 9,
+        "run_id": "s0542351469468_7",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_7-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Custody and cross owner port deny runtime forgery after blanket regrants",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 49,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Independent registry and enrollment writers cannot overtake before owning rows with data set #0",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Independent registry and enrollment writers cannot overtake before owning rows with data set #1",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Independent registry and enrollment writers cannot overtake before owning rows with data set #2",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Independent registry and enrollment writers cannot overtake before owning rows with data set #3",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 14,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Installed foreign keys are restrictive and parent delete failure rolls back capture",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 26,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Invalid registration and numeric exhaustion fail atomically",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 16,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Legacy install preserves prefix and unknown baseline and used downgrade is refused",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 11,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Owner prelocks wait on counter before episode or pair locks with data set #0",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Owner prelocks wait on counter before episode or pair locks with data set #1",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Owner prelocks wait on counter before episode or pair locks with data set #2",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Owning activation and form change capture and publication failure roll back",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 16,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Pg16 merge mixed row effects share one cursor with data set #0",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 11,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Pg16 merge mixed row effects share one cursor with data set #1",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 11,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Public lock requires a transaction and does not fabricate a mutation",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 7,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Real form fsm waits before its enrollment subject lock",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 20,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Rollback savepoints constraints and empty statements are atomic",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 22,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #0",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 54,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #1",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 54,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "case": "Shared registry academic and both enrollment grains use one cursor and global ordinals",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Bound membership writers and event provenance mode capture without policy changes",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Bulk upsert cte copy id correction and delete keep only institution metadata",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 45,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Constraint canonical reference restrictive deletes and empty statements",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 30,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Custody and invoker registration survive blanket regrants and forged triggers",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 31,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Independent staff and registry writers cannot overtake with data set #0",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 14,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Independent staff and registry writers cannot overtake with data set #1",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Independent staff and registry writers cannot overtake with data set #2",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Independent staff and registry writers cannot overtake with data set #3",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Legacy install preserves epoch unknown baseline and refuses used downgrade",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 10,
+        "run_id": "s0545211485990_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_2-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Missing custody and cursor or ordinal exhaustion fail atomically",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Mutable model covers reporting fields and conservative profile updates and school moves",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 15,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Pg16 merge captures all three row effects under one cursor",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 8,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Real staff delete set null is staff invalidation without academic marker",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 9,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Real vetting submit approve reject and late event failure preserve atomicity",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 15,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Shared registry academic enrollment and staff prefix and atomic rollback",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Staff vetting and projection prelocks take counter first with data set #0",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Staff vetting and projection prelocks take counter first with data set #1",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Staff vetting and projection prelocks take counter first with data set #2",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Staff vetting and projection prelocks take counter first with data set #3",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "case": "Staff vetting and projection prelocks take counter first with data set #4",
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+        "assertions": 19,
+        "run_id": "s0542351469468_4",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_4-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance derives all 60 lessons of ten school days and repeating an episode is a snapshot no-op",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 11,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance factories persist and reload the episode and its effect under school scope",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance isolates episodes across schools and rejects parent writes",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance keeps manual overrides against every already declared overlapping episode",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance marks three classmates in one operation and retains a single row per lesson and student",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance mass marking enforces uniqueness and atomically rejects an invalid student",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 6,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance only derives group lessons for membership active on the session date",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance preserves a manual excused mark when a new episode is only declared",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance resolves confirmed over declared overlaps without reviving a cancelled lower episode",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance retro-excuses absent marks while preserving presence and late facts and later manual overrides",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance rolls back the episode and all derived effects when outbox publication fails",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 5,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance shortens an episode and detects intentionally drifted derived rows",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance uses the school local day for an open episode",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Attendance\\AttendanceTest",
+        "case": "it Attendance validates document dates and bounded requisites without silently losing comments",
+        "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #0",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #1",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #2",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #3",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #4",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #5",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #6",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #7",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #8",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Application predecessors wait before owning rows or advisories with data set #9",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Attendance raw update school move delete and constraint failures are atomic",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 26,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Configured foreign paths remain unavailable and rollback capture with data set #0",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Configured foreign paths remain unavailable and rollback capture with data set #1",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Configured foreign paths remain unavailable and rollback capture with data set #2",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Configured foreign paths remain unavailable and rollback capture with data set #3",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Current correction term year exam and archived correction real writers",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 31,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Custody invoker and exact registration survive regrants and forged triggers",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 33,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Homework return and ai confirm use real sql writers with explicit collaborators",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 19,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Independent registry and journal writers cannot overtake with data set #0",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Independent registry and journal writers cannot overtake with data set #1",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Independent registry and journal writers cannot overtake with data set #2",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Independent registry and journal writers cannot overtake with data set #3",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Late publication failure and unauthorized source write leave no capture effect",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 11,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Legacy install keeps prefix unknown baseline and guards registration and used downgrade",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 11,
+        "run_id": "s0549481506616",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0549481506616-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Manual attendance episode apply confirm revert and restore share atomic cuts",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 31,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Missing counter and counter or ordinal exhaustion fail atomically",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Prelocks refuse autocommit and alternate connections without fencing reads",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 8,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Raw bulk cte upsert copy merge school move and delete keep only institutions",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 38,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Retention delete real set null cascade preserves archive and no extra marker",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 51,
+        "run_id": "s0545211485990_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0545211485990_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "case": "Shared registry structure enrollment staff and journal ordinals rollback and savepoints",
+        "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_2",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_2-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it enforces journal source contract dates row limits and tenant before recording evidence",
+        "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 6,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it prevents a journal source observation from being promoted through a direct owner update",
+        "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it refuses populated journal source rollback and permits empty migration reapply",
+        "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it refuses truncated journal source scans without recording a checkpoint",
+        "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "case": "it returns value-only partial journal checkpoints and tracks corrections through the owner contract",
+        "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Contours\\AiAssessmentConfirmContourTest",
+        "case": "it does not write a mark when the proposal read times out or the owner is unavailable with data set \"('timeout')\"",
+        "file": "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php",
+        "assertions": 5,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Contours\\AiAssessmentConfirmContourTest",
+        "case": "it does not write a mark when the proposal read times out or the owner is unavailable with data set \"('unavailable')\"",
+        "file": "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php",
+        "assertions": 5,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Contours\\AiAssessmentConfirmContourTest",
+        "case": "it reads the proposal and does not write a mark from ai.runs.decide or from ConfirmAiCheck",
+        "file": "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php",
+        "assertions": 9,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Contours\\AiAssessmentConfirmContourTest",
+        "case": "it treats a repeated decide of the same operation as still no journal mark",
+        "file": "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\FinalizedStatementTest",
+        "case": "Archive linkage failure rolls back marks events header and entries",
+        "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+        "assertions": 6,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\FinalizedStatementTest",
+        "case": "Captures two students and replays only the identical human request",
+        "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+        "assertions": 8,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\FinalizedStatementTest",
+        "case": "Concurrent identical requests return one statement and one set of marks",
+        "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+        "assertions": 9,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\FinalizedStatementTest",
+        "case": "Correction and source retention preserve the original composition signer and values",
+        "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\FinalizedStatementTest",
+        "case": "Foreign tenant and non human or unauthorized finalization are denied",
+        "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\FinalizedStatementTest",
+        "case": "Sql updates deletes and late composition inserts are rejected",
+        "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+        "assertions": 9,
+        "run_id": "s0542351469468_6",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_6-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it accepts a late submission after the deadline and preserves its late timestamp",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it creates a second independent attempt only after the first is returned",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it does not expose a submission from another school",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it holds an attachment added after a submission is returned",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it issues one assigned submission per active class recipient and publishes an outbox event",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it issues one assigned submission per active study-group member",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it moves only overdue assigned submissions to late and does so idempotently",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it rejects a manual return when assignment and submission terms diverge",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it rejects an AI-confirmed mark until AiCore can attest a confirmed task",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it resolves a missing homework term once and writes it onto the returned mark",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it returns a late non-submission atomically with the school-allowed zero mark",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it returns a reviewed submission with its manual mark in one transaction and writes both events to outbox",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 7,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it rolls back the return transition when mark recording fails",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it uses the explicit degradation behaviour for all AI modes without losing a submission with data set \"dataset \"auto\"\"",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it uses the explicit degradation behaviour for all AI modes without losing a submission with data set \"dataset \"off\"\"",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Homework\\HomeworkWorkflowTest",
+        "case": "it uses the explicit degradation behaviour for all AI modes without losing a submission with data set \"dataset \"teacher-request\"\"",
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+        "assertions": 6,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it allows the effective substitute to conduct and grade a lesson without moving corrections from its original session",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 5,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it applies independent visibility delays, parent relationships, hidden notes and disputes across corrections",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 7,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it keeps another school and a missing tenant outside all grade reads",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it keeps independent grades for one lesson and selects the leaf of a three-version chain",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 8,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it preserves a conducted lesson through real rematerialization and never reopens it as planned",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 5,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it publishes all eight Journal event types with references in the same transactions",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it rejects a mismatched scale, invalid value and unrelated teacher while accepting a school administrator",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it rejects model, quiet and bulk writes to existing marks",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 16,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it resolves a parent dispute without changing the mark and explicitly requests a correction",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 7,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it rolls back the domain write when outbox publication fails",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Marks\\JournalWorkflowTest",
+        "case": "it uses historical class membership when recording a past lesson after the student leaves",
+        "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+        "assertions": 6,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects a denormalized audience that differs from its teaching carrier with data set \"('session')\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects a denormalized audience that differs from its teaching carrier with data set \"('timetable')\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set \"('session') / dataset \"both\"\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set \"('session') / dataset \"neither\"\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set \"('subject') / dataset \"both\"\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set \"('subject') / dataset \"neither\"\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set \"('timetable') / dataset \"both\"\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set \"('timetable') / dataset \"neither\"\"",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it adds the journal cross-table foreign keys and seeds platform scales idempotently",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 4,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it creates the eight journal and assignment carriers with their hot-query indexes",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 16,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it enforces one correction leaf in PostgreSQL",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it enforces one terminal mark in a term slot in PostgreSQL",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\Schema\\JournalSchemaTest",
+        "case": "it isolates assignments and submissions by their denormalized school identifier",
+        "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it finalizes a year mark for a student who left after the evaluated year",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it rejects a final mark for a student outside the historical teaching of the evaluated year with data set \"('adult')\"",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it rejects a final mark for a student outside the historical teaching of the evaluated year with data set \"('other-class')\"",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it rejects a final mark for a student outside the historical teaching of the evaluated year with data set \"('other-school')\"",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it rejects a final mark from a teacher who does not own the teaching",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it rejects a mixed teacher batch atomically instead of filtering foreign teaching",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it rejects an ambiguous applicable period instead of selecting the first one",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 2,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it uses the effective exam leaf for exam_weighted year and does not double-count corrections",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalMarkBoundaryTest",
+        "case": "it writes year and exam roots against the explicit academic-year carrier and preserves it on correction",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalizeTermTest",
+        "case": "it Inv21 and Inv24 finalizes only after a human call, publishes an outbox event and never recalculates the closed term",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalizeTermTest.php",
+        "assertions": 8,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalizeTermTest",
+        "case": "it applies the configured retake rule at the class-subject scope",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalizeTermTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "App\\modules\\school\\Journal\\tests\\Feature\\TermMark\\FinalizeTermTest",
+        "case": "it writes an explicit n/a terminal mark when there are no inputs",
+        "file": "modules/school/Journal/tests/Feature/TermMark/FinalizeTermTest.php",
+        "assertions": 3,
+        "run_id": "s0542351469468_5",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_5-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"comment\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"counter recursion\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"final-mark:student:subject:period:term\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance KEY SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance NO KEY UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements KEY SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements NO KEY UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_marks KEY SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_marks NO KEY UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_marks SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_marks UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions KEY SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions NO KEY UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"line comment\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments KEY SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments NO KEY UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments SHARE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments UPDATE\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"migration function body\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"missing advisory key\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"other journal\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"other owner\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"read\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"school:attendance:student\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"statement-corrections:school\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"statement:school:key\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "Journal\\Tests\\Unit\\JournalCaptureLockTest",
+        "case": "Classifies actual writer predecessors and excludes reads with data set \"unrelated advisory\"",
+        "file": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+        "assertions": 1,
+        "run_id": "s0542351469468_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry commit\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry rollback\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"year commit\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"year rollback\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 12,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Excluded columns and room set null bypass capture but staff delete uses its own fence",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 18,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Extension preserves old prefix and unknown legacy without backfill and refuses used downgrade",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 19,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Orm and query builder cover every accepted source field and school moves",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Raw bulk upsert cte copy identity change and delete are captured with data set \"class\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 48,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Raw bulk upsert cte copy identity change and delete are captured with data set \"year\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 48,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Registry year and class share one cursor and global ordinals in a transaction",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 10,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Rollback savepoints constraints and empty statements preserve atomicity",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 20,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Runtime cannot forge rewrite truncate disable or invoke capture after regrants",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 26,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "case": "Unregistered relations and numeric exhaustion fail atomically",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Concurrent runtime writers cannot overtake a pending cursor with data set \"commit\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 14,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Concurrent runtime writers cannot overtake a pending cursor with data set \"rollback\"",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 14,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Government projection inbox markers and rollback share the owner transaction",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 17,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Install retains unknown baseline and rebinds definers while used downgrade is refused",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 24,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Network fk delete waits for counter before locking parent and captures child update",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 14,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Onboarding retry denial and failed audit preserve capture atomicity",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Orm bulk pdo upsert cte copy identity change and delete have atomic minimal markers",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 42,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Rollback savepoints and failed constraints undo counter markers and census together",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 13,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Runtime blanket crud regrants cannot forge or disable capture",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 30,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "case": "Unregistered triggers and cursor exhaustion fail without a partial marker",
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php",
+        "assertions": 15,
+        "run_id": "s0542351469468_3",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0542351469468_3-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Cursor preserves uint64 precision and equality includes epoch",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 5,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #0",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #1",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #10",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #2",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #3",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #4",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #5",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #6",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #7",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #8",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "case": "Invalid or noncanonical cuts are rejected with data set #9",
+        "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #0",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #1",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #10",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #2",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #3",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #4",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #5",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #6",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #7",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #8",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Noncanonical or out of range cuts are denied with data set #9",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 1,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "case": "Public cut preserves uint64 precision and requires the same epoch",
+        "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+        "assertions": 5,
+        "run_id": "s0541181460416_1",
+        "receipt": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-receipt.json",
+        "junit": "modules/school/Journal/docs/evidence/journal-capture/s0541181460416_1-junit.xml"
+      }
+    ]
+  },
+  "candidate_php_sources": [
+    {
+      "path": "modules/school/Journal/src/Infrastructure/Reporting/JournalCaptureLock.php",
+      "sha256": "cd63e91d699853cfa4c6cd8497837dc8617108e24fcd1ab6772c45a89dccc51f"
+    },
+    {
+      "path": "modules/school/Journal/src/JournalServiceProvider.php",
+      "sha256": "2e42734b4107c13cee9ba3eeaa545c01b06d5d8eeb34cec94f7bfc709978c085"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+      "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
+    },
+    {
+      "path": "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php",
+      "sha256": "a84512ff5d5b48deff78fa923e1c96ca9557dd72aef467fe7f47adeacfa5349c"
+    },
+    {
+      "path": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+      "sha256": "26a20e5b42f6a8be3ed543ee6b23ca41d1d1bba8730b421cabbd808add3f2ef1"
+    },
+    {
+      "path": "modules/school/Journal/tests/Feature/Fixtures/journal-capture-worker.php",
+      "sha256": "8eae9f999792a3c9708a7657e89f77dd22a0b1943ff2dba3435bef56dbb74201"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+      "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php",
+      "sha256": "ca98e6d491e4119bfe17bd921584d3b94f4ad611d11cc8c4772993a3532ad68a"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
+      "sha256": "1e13c8cd873adaf9e4c73c2875de23ed9be2fe165c32bdab3f7746b327c96d06"
+    },
+    {
+      "path": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+      "sha256": "28ea85b779e25906ee1951acd0b8fac68dd70b7bb526af1728dc12dc6fe21d68"
+    }
+  ],
+  "corrections": [
+    {
+      "run_id": "s0540431457552",
+      "cause": "Live stdout file in module docs changed the package during vendor freshness preflight. No tests ran. Subsequent commands buffered stdout until suite exit."
+    },
+    {
+      "run_id": "s0541181460416",
+      "cause": "Prelock classifier matched a SELECT embedded in migration DDL before epoch installation. Fixed top-level SELECT classification and added a unit negative; reran affected failed selections."
+    },
+    {
+      "run_id": "s0542351469468",
+      "cause": "Six worker row prelocks used unscoped raw framework reads; one FK assertion relied on regclass search-path rendering; own autocommit probe and staff compatibility probes lacked tenant context. Fixed fixtures only; reran affected methods."
+    },
+    {
+      "run_id": "s0549481506616",
+      "cause": "Added an original-port reapplication guard for installed later participants and exercised the legacy method alone. No passing unrelated selection was repeated."
+    }
+  ],
+  "exclusions": [
+    "V1 withheld/conductor-owned; not run by executor",
+    "No foreign runtime_app, full/image/release/model/upload/package or production campaign",
+    "No live Files/AI delegation, production principal or approved processing/disclosure/retention policy qualification",
+    "No historical baseline/completeness, source session, GIA capture, authoritative closure or complete I20 claim",
+    "Existing runner deferrals are retained verbatim in each receipt; HomeworkAiCheckConcurrencyTest remains pending:ai.owner-runtime-acceptance and outside selected filters",
+    "Root and School vendor Pint executables unavailable; no formatter installation or full quality gate attempted"
+  ],
+  "acceptance": {
+    "V2": "pass for answered Q1 SQL-only boundary; selected source writers and FK effects, shared ordering, rollback, custody, minimal columns and unknown baseline observed",
+    "V1": "NOT_RUN: conductor-owned"
+  },
+  "static_checks": [
+    {
+      "procedure": "Inline final source/receipt/JUnit hashes, canonical ownership projection, historical ledger prefixes, PHP syntax, owner documentation links, write fence, authored whitespace and git diff --check",
+      "exit": 0,
+      "evidence": "modules/school/Journal/docs/evidence/journal-capture/static-checks.txt",
+      "sha256": "38b9301df20e01fa02c2785fecc46e6e1c6750c4b619dd3fadb5a028f33aa51c"
+    },
+    {
+      "procedure": "Initial inline artifact whitespace check",
+      "exit": 1,
+      "evidence": "modules/school/Journal/docs/evidence/journal-capture/static-checks-initial.txt",
+      "resolution": "Raw retained stdout contains padding; raw output stays byte-identical and hash-checked. Authored files retain whitespace validation."
+    }
+  ],
+  "current_owner_documents": [
+    {
+      "path": "modules/school/Journal/docs/reporting-capture.md",
+      "sha256": "a55bfa7df41ce581b49a2fac8387a93c8c7c7696824a87bb1ed2191f36aff06a"
+    },
+    {
+      "path": "modules/school/SchoolOrg/docs/reporting-capture-port.md",
+      "sha256": "ad090492a45ae89fbe480f3a53aa41b6291986be8dc19726c1a07b1325a23d36"
+    },
+    {
+      "path": "modules/school/SchoolOrg/docs/registry-capture.md",
+      "sha256": "b84d25f20f0b6a490c24b1d687abeea77571ae27718792430dad18150204e452"
+    }
+  ],
+  "historical_gate": "modules/school/Journal/docs/reporting-capture-writer-gate.md and evidence/journal-capture-gate are the unchanged earlier stop snapshot, superseded by continuation Q1 sql_only.",
+  "final_runtime_change": "Original-port preservation of installed participants, qualified by s0549481506616; no runtime source changed afterward. Remaining changes are receipt/ledger/documentation generation."
+}
