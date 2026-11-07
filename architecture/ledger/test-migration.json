@@ -45283,6 +45283,240 @@
             "run_id": "pre-test-discovery"
           }
         ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Actions/ExactOwnerActionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Actions/HomeworkTeacherDecisionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Actions/ParentAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Actions/SchoolProcessAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Actions/ExactOwnerActionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Actions/HomeworkTeacherDecisionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Actions/ParentAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Actions/SchoolProcessAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/HomeworkDecision/ExactOwnerActionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/HomeworkDecision/HomeworkTeacherDecisionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Journal/tests/Unit/HomeworkDecision/ExactOwnerActionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Journal/tests/Unit/HomeworkDecision/HomeworkTeacherDecisionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/AssistedProcess/ExactOwnerActionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/AssistedProcess/ParentAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/AssistedProcess/SchoolProcessAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/AssistedProcess/ExactOwnerActionJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/AssistedProcess/ParentAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/AssistedProcess/SchoolProcessAssistedJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

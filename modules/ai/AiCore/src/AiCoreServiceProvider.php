@@ -302,6 +302,8 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(Application\Journey\ManageTextPilotAdmission::class, Application\Journey\ManageTextPilotAdmission::class);
         $this->app->scoped(Application\Routing\RouteMultiDeploymentInvocation::class, Application\Routing\RouteMultiDeploymentInvocation::class);
         $this->app->scoped(Application\Voice\CoordinateLiveVoiceContinuity::class, Application\Voice\CoordinateLiveVoiceContinuity::class);
+        $this->app->scoped(Application\Actions\ConfirmedActionEffectOrchestrator::class, Application\Actions\ConfirmedActionEffectOrchestrator::class);
+        $this->app->scoped(Application\AssistedProcess\AssistedProcessProposalService::class, Application\AssistedProcess\AssistedProcessProposalService::class);
     }
 
     public function boot(): void
@@ -590,6 +592,8 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Unavailable\UnavailableLiveVoiceContinuity::class);
         $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(Application\Corpus\RetrieveAndInvalidateCorpus::class, Application\Corpus\RetrieveAndInvalidateCorpus::class);
+        $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\UnavailableConfirmedActionEffect::class);
+        $this->app->bindIf(Contracts\AssistedProcess\AssistedProcessProposalPort::class, Infrastructure\Unavailable\UnavailableAssistedProcessProposal::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

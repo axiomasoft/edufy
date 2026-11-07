@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Auth\AuthController;
 use App\Auth\AuthResponses;
+use App\Workspace\AssistedProcessController;
+use App\Workspace\StudentAssistedProcessRelayPort;
 use App\Workspace\StudentTextJourneyRelayPort;
 use App\Workspace\StudentVoiceContinuityRelayPort;
 use App\Workspace\StudentWorkspaceRelayPort;
 use App\Workspace\TextJourneyController;
+use App\Workspace\UnavailableStudentAssistedProcessRelay;
 use App\Workspace\UnavailableStudentTextJourneyRelay;
 use App\Workspace\UnavailableStudentVoiceContinuityRelay;
 use App\Workspace\UnavailableStudentWorkspaceRelay;
@@ -28,6 +31,9 @@ if (! app()->bound(StudentTextJourneyRelayPort::class)) {
 }
 if (! app()->bound(StudentVoiceContinuityRelayPort::class)) {
     app()->singleton(StudentVoiceContinuityRelayPort::class, UnavailableStudentVoiceContinuityRelay::class);
+}
+if (! app()->bound(StudentAssistedProcessRelayPort::class)) {
+    app()->singleton(StudentAssistedProcessRelayPort::class, UnavailableStudentAssistedProcessRelay::class);
 }
 
 Route::middleware(AuthResponses::class)->group(function (): void {
@@ -67,5 +73,10 @@ Route::middleware(AuthResponses::class)->group(function (): void {
         Route::post('/student-api/v1/learning-sessions/{sessionId}/voice/playout', [VoiceContinuityController::class, 'reportPlayout']);
         Route::post('/student-api/v1/learning-sessions/{sessionId}/voice/revoke', [VoiceContinuityController::class, 'revokeVoice']);
         Route::get('/student-api/v1/learning-sessions/{sessionId}/voice/transcript', [VoiceContinuityController::class, 'readProjection']);
+
+        // I34/I45 Student BFF package-assisted parent and school process proposals, explanations, and confirmed actions.
+        Route::get('/student-api/v1/assisted-processes/{processId}', [AssistedProcessController::class, 'showView']);
+        Route::post('/student-api/v1/assisted-processes/{processId}/actions', [AssistedProcessController::class, 'confirmAction']);
+        Route::get('/student-api/v1/assisted-processes/{processId}/actions/{operationId}', [AssistedProcessController::class, 'reconcileAction']);
     });
 });

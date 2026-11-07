@@ -159,6 +159,8 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(abstract: StudentAcademicRecordReader::class, concrete: Infrastructure\Contingent\JournalStudentAcademicRecordReader::class);
         $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);
         $this->app->scoped(abstract: StudentLessonReader::class, concrete: Infrastructure\StudentLessonReader::class);
+        $this->app->bindIf(Contracts\HomeworkDecision\HomeworkTeacherDecisionPort::class, Infrastructure\Unavailable\UnavailableHomeworkTeacherDecision::class);
+        $this->app->scoped(Application\HomeworkDecision\HomeworkTeacherDecisionService::class, Application\HomeworkDecision\HomeworkTeacherDecisionService::class);
     }
 
     public function boot(): void

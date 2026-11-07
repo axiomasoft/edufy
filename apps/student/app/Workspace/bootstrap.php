@@ -16,3 +16,7 @@ require_once __DIR__.'/StudentVoiceContinuityRelayPort.php';
 require_once __DIR__.'/HttpStudentVoiceContinuityRelay.php';
 require_once __DIR__.'/UnavailableStudentVoiceContinuityRelay.php';
 require_once __DIR__.'/VoiceContinuityController.php';
+require_once __DIR__.'/StudentAssistedProcessRelayPort.php';
+require_once __DIR__.'/HttpStudentAssistedProcessRelay.php';
+require_once __DIR__.'/UnavailableStudentAssistedProcessRelay.php';
+require_once __DIR__.'/AssistedProcessController.php';
