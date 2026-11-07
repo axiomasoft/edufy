@@ -20,8 +20,9 @@
 - Follow `docs/03_Dev/Test_Strategy.md` and the active plan's validation map: choose
   module/scenario checks before running them, include affected consumers, and run
   full/image/release checks at their designated checkpoints, not after each task.
-- For active execution, continue after each result: verify it, select the next authorized step, and act without waiting for another “continue”. A failed or blocked step calls for diagnosis, recovery, or independent work; recheck stale blockers. Report only key events. Stop only when the requested result is complete or no authorized meaningful work remains, and state the actual remaining blocker.
-- Accept a relevant user answer or authorization as an instruction to resume the pending work; apply it and continue immediately without requesting another confirmation. Preserve valid completed provider answers and use supported recovery when a later transport failure occurs.
+- Write live suite logs outside package trees (e.g. `storage/hybrid/`); copy them into evidence only after the runner finishes, avoiding vendor preflight races.
+- Continue active work after each result without waiting for “continue”: verify, diagnose failures, recheck blockers, and take the next authorized step. Report key events; stop only when complete or no meaningful authorized work remains.
+- Apply user answers and authorizations immediately without reconfirmation. Preserve completed provider answers and use supported recovery after transport failures.
 <!-- edufy:agent-entrypoint:end -->
 
 <!-- swissknifeman:hub:start -->
