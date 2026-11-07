@@ -23,6 +23,8 @@ BEGIN
                 AND (c.relname IN ('idt_school_enrollments', 'idt_student_enrollments')
                     OR (c.relname = 'idt_school_staff'
                         AND to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL)
+                    OR (c.relname = 'idt_education_documents'
+                        AND to_regprocedure('school.idt_document_capture_begin()') IS NOT NULL)
                     OR (c.relname IN ('jrn_attendance', 'jrn_marks')
                         AND to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL)
                     OR (c.relname IN ('jrn_gia_admissions', 'jrn_gia_results')
@@ -83,8 +85,8 @@ SQL);
     public function down(): void
     {
         DB::select('SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE');
-        if (DB::selectOne("SELECT to_regprocedure('school.idt_enrollment_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_gia_capture_begin()') IS NOT NULL AS installed")->installed) {
-            throw new LogicException('Remove dependent enrollment/staff/Journal capture before the School reporting port');
+        if (DB::selectOne("SELECT to_regprocedure('school.idt_enrollment_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_gia_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_document_capture_begin()') IS NOT NULL AS installed")->installed) {
+            throw new LogicException('Remove dependent enrollment/staff/Journal/document capture before the School reporting port');
         }
         DB::unprepared(<<<'SQL'
 DROP FUNCTION school.org_reporting_capture_next(regclass);

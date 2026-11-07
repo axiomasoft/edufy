@@ -272,6 +272,7 @@ final class ContingentServiceProvider extends ServiceProvider
 
     private function bindEnrollmentWriteGuard(Connection $connection): void
     {
+        $connection->beforeExecuting(fn (string $sql, array $bindings) => $this->app->make(Infrastructure\Reporting\DocumentCaptureLock::class)->check($sql, $bindings, $connection));
         $connection->beforeExecuting(fn (string $sql, array $bindings) => $this->app->make(Infrastructure\Reporting\StaffCaptureLock::class)->check($sql, $bindings, $connection));
         $connection->beforeExecuting(fn (string $sql, array $bindings) => $this->app->make(Infrastructure\Enrollment\EnrollmentCaptureLock::class)->check($sql, $bindings, $connection));
         $connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));

@@ -1,0 +1,1896 @@
+[
+  {
+    "run_id": "s0705261850588_1",
+    "suite": "unit",
+    "status": "passed",
+    "exit": 0,
+    "tests": 24,
+    "passed": 24,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 32,
+    "test_ids_sha256": "2306196e0927643bba7aedff6cb1dfdd7c0ae30f8b8f72e0ac9ad1d6f7a3ae03",
+    "deferred": [],
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_1-receipt.json",
+    "receipt_sha256": "3cc8badb00fde6cc5fac7781e147c18ee608c13ea02fd4da7c8d17fc28d4a06c",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_1-junit.xml",
+    "junit_sha256": "14348fea030363f9f45dab4df6d5f46ce51ad8fc1d93d6c69fd1515392068215",
+    "inputs": {
+      "sha256": "2cec861555ae7ebaf4f3b8928edc57908e316a1fc00349804d3661af0036a5e5",
+      "files": 925,
+      "dirs": [
+        "modules/school/SchoolOrg",
+        "modules/school/Contingent",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Cursor preserves uint64 precision and equality includes epoch",
+        "assertions": 5,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #0",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #1",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #2",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #3",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #4",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #5",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #6",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #7",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #8",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #9",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest",
+        "name": "Invalid or noncanonical cuts are rejected with data set #10",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Public cut preserves uint64 precision and requires the same epoch",
+        "assertions": 5,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #0",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #1",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #2",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #3",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #4",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #5",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #6",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #7",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #8",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #9",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest",
+        "name": "Noncanonical or out of range cuts are denied with data set #10",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_1"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_2",
+    "suite": "unit",
+    "status": "passed",
+    "exit": 0,
+    "tests": 38,
+    "passed": 38,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 38,
+    "test_ids_sha256": "f9dd316eabb1cbceda2e7c41ca0ad47487aa8423a55bd3b04bb0c38ddcffa405",
+    "deferred": [],
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_2-receipt.json",
+    "receipt_sha256": "c0075c445b82d715fdc9a318a783bec2a98d41996bb4922ba7f9c0903db5594f",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_2-junit.xml",
+    "junit_sha256": "84ed9cd3853b868a419e64f71d31ebe2e08c7c4f190e8e3df0b27f81c8297bba",
+    "inputs": {
+      "sha256": "2cec861555ae7ebaf4f3b8928edc57908e316a1fc00349804d3661af0036a5e5",
+      "files": 925,
+      "dirs": [
+        "modules/school/Contingent",
+        "modules/school/SchoolOrg",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #0",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #1",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #2",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #3",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #4",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #5",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #6",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #7",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #8",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #9",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\DocumentCaptureLockTest",
+        "name": "Document row prelocks take counter first with data set #10",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"idt_school_enrollments\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"idt_student_enrollments\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"idt_student_transfers\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"idt_student_expulsions\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"idt_enrollment_leaves\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"idt_enrollment_orders\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"org_class_transfers\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"pair\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"transfer\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"read only\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"shared counter recursion\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"unrelated lock\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"unrelated advisory\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest",
+        "name": "Recognizes existing owner prelocks with data set \"comment\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"idt_school_staff\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"idt_staff_verifications\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"idt_staff_sanctions\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"idt_sanction_projection_runs\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"idt_sanction_projection_records\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"no key update\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"projection before inbox\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"user ground\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"read\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"counter recursion\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"enrollment owner\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"unrelated advisory\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      },
+      {
+        "class": "Contingent\\Tests\\Unit\\StaffCaptureLockTest",
+        "name": "Counter precedes staff writer prelocks with data set \"comment\"",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_2"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_3",
+    "suite": "integration",
+    "status": "failed",
+    "exit": 1,
+    "tests": 18,
+    "passed": 13,
+    "failed": 5,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 277,
+    "test_ids_sha256": "0573f5ed456776bc798c1b5e33fad1b2deccff3acc8193cc861e1db255a605d6",
+    "deferred": {
+      "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+    },
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_3-receipt.json",
+    "receipt_sha256": "bcf004a33ee0a37774d6aea249e2b45c254d4b6ad354140393a80786bcd652f6",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_3-junit.xml",
+    "junit_sha256": "b6546f74bd1fe5003f61d3c8df5fbe6cd9ecda78f82530ee19b898f2f67fe0b3",
+    "inputs": {
+      "sha256": "e71d9cf8a46a882eddff782094f9fbc78086d7bd2af044c45b60b74daf596dd8",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Bulk upsert cte copy identity correction and delete keep only institutions",
+        "assertions": 49,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Pg16 merge captures insert update and delete under one cursor",
+        "assertions": 8,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Model reporting fields conservative updates school moves and retention",
+        "assertions": 20,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Installed fk graph restricts parent mutations and failed writes roll back",
+        "assertions": 7,
+        "status": "failed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Shared prefix provisional cut rollback and savepoints",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #0",
+        "assertions": 15,
+        "status": "failed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #1",
+        "assertions": 15,
+        "status": "failed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #2",
+        "assertions": 14,
+        "status": "failed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #3",
+        "assertions": 14,
+        "status": "failed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Prelocks refuse autocommit and alternate connections without fencing reads",
+        "assertions": 8,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Independent document and registry writers cannot overtake with data set #0",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Independent document and registry writers cannot overtake with data set #1",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Independent document and registry writers cannot overtake with data set #2",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Independent document and registry writers cannot overtake with data set #3",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Custody and invoker registration survive blanket regrants and forged triggers",
+        "assertions": 31,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Legacy install preserves epoch unknown baseline and refuses used downgrade",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Original port and older registration up and down preserve documents",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Missing custody and cursor or ordinal exhaustion fail atomically",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_3"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_4",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 23,
+    "passed": 23,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 469,
+    "test_ids_sha256": "7e067b98ccc2bb361f3d8818de3de164d92c67f4d4c3c821f97e2a1b84eda4dd",
+    "deferred": [],
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_4-receipt.json",
+    "receipt_sha256": "6242ec8d02c66b10365d819a29b56060d168af6cdb482d86766ea1408fdaf21d",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_4-junit.xml",
+    "junit_sha256": "630b917f57654ab0aab30e86485e4cf48b61ac689e2238df3d596994382045da",
+    "inputs": {
+      "sha256": "e71d9cf8a46a882eddff782094f9fbc78086d7bd2af044c45b60b74daf596dd8",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Raw bulk upsert cte copy identity change and delete are captured with data set \"year\"",
+        "assertions": 48,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Raw bulk upsert cte copy identity change and delete are captured with data set \"class\"",
+        "assertions": 48,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Orm and query builder cover every accepted source field and school moves",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Registry year and class share one cursor and global ordinals in a transaction",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Rollback savepoints constraints and empty statements preserve atomicity",
+        "assertions": 20,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"year commit\"",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"year rollback\"",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry commit\"",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry rollback\"",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Excluded columns and room set null bypass capture but staff delete uses its own fence",
+        "assertions": 19,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Runtime cannot forge rewrite truncate disable or invoke capture after regrants",
+        "assertions": 26,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Extension preserves old prefix and unknown legacy without backfill and refuses used downgrade",
+        "assertions": 19,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest",
+        "name": "Unregistered relations and numeric exhaustion fail atomically",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Orm bulk pdo upsert cte copy identity change and delete have atomic minimal markers",
+        "assertions": 42,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Onboarding retry denial and failed audit preserve capture atomicity",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Government projection inbox markers and rollback share the owner transaction",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Rollback savepoints and failed constraints undo counter markers and census together",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Concurrent runtime writers cannot overtake a pending cursor with data set \"commit\"",
+        "assertions": 14,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Concurrent runtime writers cannot overtake a pending cursor with data set \"rollback\"",
+        "assertions": 14,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Network fk delete waits for counter before locking parent and captures child update",
+        "assertions": 14,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Runtime blanket crud regrants cannot forge or disable capture",
+        "assertions": 30,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Install retains unknown baseline and rebinds definers while used downgrade is refused",
+        "assertions": 24,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      },
+      {
+        "class": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest",
+        "name": "Unregistered triggers and cursor exhaustion fail without a partial marker",
+        "assertions": 15,
+        "status": "passed",
+        "run_id": "s0705261850588_4"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_5",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 40,
+    "passed": 40,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 746,
+    "test_ids_sha256": "9050abac90d76f66f53c7e1206d54a6e9ae118c2640d4c1f9fcf5559f9db1bbb",
+    "deferred": {
+      "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+    },
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_5-receipt.json",
+    "receipt_sha256": "52b26c3bfed231b73929b1b67f22a4069ac63b3bacb357cf8ffadd954aa11b98",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_5-junit.xml",
+    "junit_sha256": "095d2db1482688bdcf6da9699c852a08bf2290325176de3d363e5be44b479159",
+    "inputs": {
+      "sha256": "e71d9cf8a46a882eddff782094f9fbc78086d7bd2af044c45b60b74daf596dd8",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #0",
+        "assertions": 54,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #1",
+        "assertions": 54,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Pg16 merge mixed row effects share one cursor with data set #0",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Pg16 merge mixed row effects share one cursor with data set #1",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Owning activation and form change capture and publication failure roll back",
+        "assertions": 16,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Shared registry academic and both enrollment grains use one cursor and global ordinals",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Rollback savepoints constraints and empty statements are atomic",
+        "assertions": 22,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #0",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #1",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #2",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #3",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Owner prelocks wait on counter before episode or pair locks with data set #0",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Owner prelocks wait on counter before episode or pair locks with data set #1",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Owner prelocks wait on counter before episode or pair locks with data set #2",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Real form fsm waits before its enrollment subject lock",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Custody and cross owner port deny runtime forgery after blanket regrants",
+        "assertions": 49,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Installed foreign keys are restrictive and parent delete failure rolls back capture",
+        "assertions": 26,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Legacy install preserves prefix and unknown baseline and used downgrade is refused",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Invalid registration and numeric exhaustion fail atomically",
+        "assertions": 16,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest",
+        "name": "Public lock requires a transaction and does not fabricate a mutation",
+        "assertions": 7,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Bulk upsert cte copy id correction and delete keep only institution metadata",
+        "assertions": 45,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Pg16 merge captures all three row effects under one cursor",
+        "assertions": 8,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Mutable model covers reporting fields and conservative profile updates and school moves",
+        "assertions": 15,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Shared registry academic enrollment and staff prefix and atomic rollback",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Real vetting submit approve reject and late event failure preserve atomicity",
+        "assertions": 15,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Bound membership writers and event provenance mode capture without policy changes",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Real staff delete set null is staff invalidation without academic marker",
+        "assertions": 9,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Constraint canonical reference restrictive deletes and empty statements",
+        "assertions": 30,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Independent staff and registry writers cannot overtake with data set #0",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Independent staff and registry writers cannot overtake with data set #1",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Independent staff and registry writers cannot overtake with data set #2",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Independent staff and registry writers cannot overtake with data set #3",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Staff vetting and projection prelocks take counter first with data set #0",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Staff vetting and projection prelocks take counter first with data set #1",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Staff vetting and projection prelocks take counter first with data set #2",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Staff vetting and projection prelocks take counter first with data set #3",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Staff vetting and projection prelocks take counter first with data set #4",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Custody and invoker registration survive blanket regrants and forged triggers",
+        "assertions": 31,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Legacy install preserves epoch unknown baseline and refuses used downgrade",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest",
+        "name": "Missing custody and cursor or ordinal exhaustion fail atomically",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_5"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_6",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 50,
+    "passed": 50,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 966,
+    "test_ids_sha256": "87d3c87878bb80bc8d7c8b1b01b36c007b3e6e4c02daed18fc6e7e5561c97a5f",
+    "deferred": {
+      "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+    },
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_6-receipt.json",
+    "receipt_sha256": "221b0e47674e32b52fecdbc7030415f99e59c962ffb683a356656a0202221d7f",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_6-junit.xml",
+    "junit_sha256": "0567a50ee369e79a2a2def908839619698979646743366a37fea1775f8f6f7a8",
+    "inputs": {
+      "sha256": "e71d9cf8a46a882eddff782094f9fbc78086d7bd2af044c45b60b74daf596dd8",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Manual attendance episode apply confirm revert and restore share atomic cuts",
+        "assertions": 31,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Current correction term year exam and archived correction real writers",
+        "assertions": 31,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Homework return and ai confirm use real sql writers with explicit collaborators",
+        "assertions": 19,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Configured foreign paths remain unavailable and rollback capture with data set #0",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Configured foreign paths remain unavailable and rollback capture with data set #1",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Configured foreign paths remain unavailable and rollback capture with data set #2",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Configured foreign paths remain unavailable and rollback capture with data set #3",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Raw bulk cte upsert copy merge school move and delete keep only institutions",
+        "assertions": 38,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Attendance raw update school move delete and constraint failures are atomic",
+        "assertions": 26,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Shared registry structure enrollment staff and journal ordinals rollback and savepoints",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Late publication failure and unauthorized source write leave no capture effect",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Retention delete real set null cascade preserves archive and no extra marker",
+        "assertions": 51,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Independent registry and journal writers cannot overtake with data set #0",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Independent registry and journal writers cannot overtake with data set #1",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Independent registry and journal writers cannot overtake with data set #2",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Independent registry and journal writers cannot overtake with data set #3",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #0",
+        "assertions": 20,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #1",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #2",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #3",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #4",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #5",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #6",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #7",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #8",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #9",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #10",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #11",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #12",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Application predecessors wait before owning rows or advisories with data set #13",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Prelocks refuse autocommit and alternate connections without fencing reads",
+        "assertions": 8,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Custody invoker and exact registration survive regrants and forged triggers",
+        "assertions": 33,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Legacy install keeps prefix unknown baseline and guards registration and used downgrade",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Missing counter and counter or ordinal exhaustion fail atomically",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia models preserve admission predicate counts and retention without leaking values",
+        "assertions": 46,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia raw bulk cte upsert copy merge identity school move and delete with data set #0",
+        "assertions": 34,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia raw bulk cte upsert copy merge identity school move and delete with data set #1",
+        "assertions": 34,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia shared all owner ordinals provisional cut rollback and savepoints",
+        "assertions": 16,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia installed fk graph canonical checks and rejected parent mutations roll back",
+        "assertions": 57,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #0",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #1",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #2",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #3",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #4",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #5",
+        "assertions": 14,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #6",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia and registry writers cannot overtake with data set #7",
+        "assertions": 13,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia custody registration and permissions survive blanket regrants",
+        "assertions": 36,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia legacy install preserves prefix unknown and older registration reinstallation",
+        "assertions": 11,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      },
+      {
+        "class": "Journal\\Tests\\Feature\\Boundary\\JournalReportingCaptureOwnerTest",
+        "name": "Gia missing custody and counter or ordinal exhaustion fail atomically",
+        "assertions": 14,
+        "status": "passed",
+        "run_id": "s0705261850588_6"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_7",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 15,
+    "passed": 15,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 55,
+    "test_ids_sha256": "50fe58cbfbf9e4d86d052d555ac85ab29efa1550a8877e0bca3fa10a0c19a3b2",
+    "deferred": {
+      "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+    },
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_7-receipt.json",
+    "receipt_sha256": "646355e7155c1fd4700bfc10f2091303505a3babe2794257820aa80ea6f88fa4",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_7-junit.xml",
+    "junit_sha256": "a84a7ebe2bccc1667a75dbcb8b521236dfa31d3dc6839ade4a5a03ee43d23875",
+    "inputs": {
+      "sha256": "e71d9cf8a46a882eddff782094f9fbc78086d7bd2af044c45b60b74daf596dd8",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Denies student file export without permission with data set #0",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Denies student file export without permission with data set #1",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Denies student file export without permission with data set #2",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Denies student file export without permission with data set #3",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Denies student file export without permission with data set #4",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Denies student file export without permission with data set #5",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Authorizes export and audits the granting role with data set \"admin\"",
+        "assertions": 4,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Authorizes export and audits the granting role with data set \"director\"",
+        "assertions": 4,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\DocumentAuthorizationTest",
+        "name": "Permission requires an explicit authorization context",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\ContingentDocumentsTest",
+        "name": "Registers an order exports the student file and writes one durable audit read per export",
+        "assertions": 8,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\ContingentDocumentsTest",
+        "name": "Registers both document carriers for files and lifecycle retention",
+        "assertions": 4,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\ContingentDocumentsTest",
+        "name": "Does not expose another school education document through the scoped model",
+        "assertions": 1,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\ContingentDocumentsTest",
+        "name": "Rolls back order registration when the file cannot be attached",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\ContingentDocumentsTest",
+        "name": "Inv110 rejects registry and blank collisions and invalid duplicate links",
+        "assertions": 8,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      },
+      {
+        "class": "Contingent\\Tests\\Integration\\Documents\\ContingentDocumentsTest",
+        "name": "External registry order requires an issuer and forbids a platform signer",
+        "assertions": 4,
+        "status": "passed",
+        "run_id": "s0705261850588_7"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_8",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 62,
+    "test_ids_sha256": "a3cb2c3cf8656a986b04ef661fcf06992870c760a64721bd27b6f3a46b1c5978",
+    "deferred": [],
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_8-receipt.json",
+    "receipt_sha256": "2605afbc54e06b0824c1e4ee3cfb08b12ddd7dd26c63eb5757549ef4c1bc0d19",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_8-junit.xml",
+    "junit_sha256": "1a2f2982eda038268fafa239775a5396d0577a192999af9bc994673b8926a071",
+    "inputs": {
+      "sha256": "e71d9cf8a46a882eddff782094f9fbc78086d7bd2af044c45b60b74daf596dd8",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentHistoricalFactsTest",
+        "name": "it counts the known enrollment and employment intervals at the requested date instead of current active flags",
+        "assertions": 3,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentHistoricalFactsTest",
+        "name": "it keeps a closed annual period partial and excludes later enrollments and undated employment",
+        "assertions": 7,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest",
+        "name": "it replays annual forms with real Journal counts and refreshes corrections without certifying history",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "name": "it collects explicit source checkpoints without publication or changing missing and partial feeds",
+        "assertions": 10,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "name": "it uses only owner contracts and value arrays for exact source observation CLI output",
+        "assertions": 9,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "name": "it rejects invalid source observation CLI options before invoking owner contracts",
+        "assertions": 12,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      },
+      {
+        "class": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest",
+        "name": "it preserves owner source observation failures as exact CLI errors",
+        "assertions": 4,
+        "status": "passed",
+        "run_id": "s0705261850588_8"
+      }
+    ]
+  },
+  {
+    "run_id": "s0705261850588_9",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 81,
+    "test_ids_sha256": "332d8075ac443ff6c4c95e83bbcd2606e6f877acf599b74fba34ea8a871e9d37",
+    "deferred": {
+      "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+      "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+    },
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_9-receipt.json",
+    "receipt_sha256": "4f082be4c22912fa03239f3294e0085f1d7b7e4c13a391153c6c915bc29430c4",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0705261850588_9-junit.xml",
+    "junit_sha256": "3cfc0b635b827f420586b07e92ca9924e1b70495e2508fb3020f3e32bc4c2e82",
+    "inputs": {
+      "sha256": "5cf7d04962fabf6597ed5f4e1d2740baadcc8fe4e0693a3230363879a5dd3fdf",
+      "files": 471,
+      "dirs": [
+        "modules/government/Government",
+        "apps/government",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest",
+        "name": "Partial unknown missing and unavailable sources do not create official rows or checkpoints",
+        "assertions": 81,
+        "status": "passed",
+        "run_id": "s0705261850588_9"
+      }
+    ]
+  },
+  {
+    "run_id": "s0707251864737",
+    "suite": "integration",
+    "status": "passed",
+    "exit": 0,
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 126,
+    "test_ids_sha256": "c5fde2393dddf744b156d28b3409812c98344dc1b7909a69151f9b759f4ae42c",
+    "deferred": {
+      "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+    },
+    "receipt": "modules/school/Contingent/docs/evidence/document-capture/s0707251864737-receipt.json",
+    "receipt_sha256": "3d944c7cbb1faeae2aff32158aaa7721833f595dd36e4c80cec23687993fe400",
+    "junit": "modules/school/Contingent/docs/evidence/document-capture/s0707251864737-junit.xml",
+    "junit_sha256": "5493aa61c35d194835f82099a6438e46817135a50f591e48279cc8f3c20d9e07",
+    "inputs": {
+      "sha256": "8b543090ef4296a55f158ee7e377972e0f3064426e30c65ab22a18f0b0d13791",
+      "files": 1701,
+      "dirs": [
+        "modules/school/Analytics",
+        "modules/school/Clubs",
+        "modules/school/Contingent",
+        "modules/school/Journal",
+        "modules/school/SchoolOrg",
+        "modules/school/Timetable",
+        "apps/school",
+        "packages"
+      ]
+    },
+    "cases": [
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Installed fk graph restricts parent mutations and failed writes roll back",
+        "assertions": 57,
+        "status": "passed",
+        "run_id": "s0707251864737"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #0",
+        "assertions": 17,
+        "status": "passed",
+        "run_id": "s0707251864737"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #1",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0707251864737"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #2",
+        "assertions": 18,
+        "status": "passed",
+        "run_id": "s0707251864737"
+      },
+      {
+        "class": "Contingent\\Tests\\Feature\\Boundary\\EducationDocumentCaptureOwnerTest",
+        "name": "Application prelocks wait before document rows with data set #3",
+        "assertions": 16,
+        "status": "passed",
+        "run_id": "s0707251864737"
+      }
+    ]
+  }
+]

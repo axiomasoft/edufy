@@ -34,6 +34,9 @@ return new class extends Migration
         if (DB::selectOne("SELECT to_regprocedure('school.jrn_gia_capture_begin()') IS NOT NULL AS installed")->installed) {
             $relations .= ", 'jrn_gia_admissions', 'jrn_gia_results'";
         }
+        if (DB::selectOne("SELECT to_regprocedure('school.idt_document_capture_begin()') IS NOT NULL AS installed")->installed) {
+            $relations .= ", 'idt_education_documents'";
+        }
         DB::unprepared(<<<SQL
 CREATE OR REPLACE FUNCTION school.org_reporting_capture_assert(writer regclass) RETURNS void
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog AS \$\$

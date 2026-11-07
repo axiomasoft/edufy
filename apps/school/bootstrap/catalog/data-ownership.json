@@ -11021,14 +11021,14 @@
         "migration_owner": "SchoolOrg",
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php"
       },
-      "ownership_basis": "I20 SchoolOrg-owned reporting registration for enrollment, staff and Journal; owner-only invoker participation, no new runtime grants",
+      "ownership_basis": "I20 SchoolOrg-owned reporting registration for enrollment, staff, Journal and Contingent education documents; owner-only invoker participation, no new runtime grants",
       "status": "source_declared",
       "owning_slice": "I20",
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
-        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
-        "line": 36,
-        "sha256": "99b5271fcdf103eb295580bf8fe9f3b19e450ebe4e0f8c45234a78df51b9d06a"
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_110000_register_contingent_document_capture.php",
+        "line": 39,
+        "sha256": "db86a7ec54551d6d8e771ba54cccb2684b8e22c5c1534fb234417730a3e58132"
       }
     },
     {
@@ -11048,8 +11048,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 34,
-        "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a"
+        "line": 36,
+        "sha256": "3c5d8545f084d1a64103815daaa6d28fa00899abb2ebdc0a697f48642966b194"
       }
     },
     {
@@ -11069,8 +11069,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 49,
-        "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a"
+        "line": 51,
+        "sha256": "3c5d8545f084d1a64103815daaa6d28fa00899abb2ebdc0a697f48642966b194"
       }
     },
     {
@@ -11090,8 +11090,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 60,
-        "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a"
+        "line": 62,
+        "sha256": "3c5d8545f084d1a64103815daaa6d28fa00899abb2ebdc0a697f48642966b194"
       }
     },
     {
@@ -12441,6 +12441,293 @@
         "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
       },
       "parent_object": "table:jrn_gia_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:idt_document_capture_changes",
+      "name": "idt_document_capture_changes",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 16,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      }
+    },
+    {
+      "id": "function:idt_document_capture_begin",
+      "name": "idt_document_capture_begin",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 29,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      }
+    },
+    {
+      "id": "function:idt_document_capture_row",
+      "name": "idt_document_capture_row",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 40,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      }
+    },
+    {
+      "id": "function:idt_document_capture_custody",
+      "name": "idt_document_capture_custody",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 56,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      }
+    },
+    {
+      "id": "trigger:idt_education_documents.idt_document_capture_begin",
+      "name": "idt_education_documents.idt_document_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 83,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_education_documents"
+    },
+    {
+      "id": "trigger:idt_education_documents.idt_document_capture_row",
+      "name": "idt_education_documents.idt_document_capture_row",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 85,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_education_documents"
+    },
+    {
+      "id": "trigger:idt_document_capture_changes.idt_document_capture_custody",
+      "name": "idt_document_capture_changes.idt_document_capture_custody",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 87,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes"
+    },
+    {
+      "id": "trigger:idt_document_capture_changes.idt_document_capture_truncate",
+      "name": "idt_document_capture_changes.idt_document_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 89,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes"
+    },
+    {
+      "id": "constraint:idt_document_capture_changes_cursor_check",
+      "name": "idt_document_capture_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 18,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_document_capture_changes_ordinal_check",
+      "name": "idt_document_capture_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 19,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_document_capture_changes_operation_check",
+      "name": "idt_document_capture_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 20,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_document_capture_changes_pkey",
+      "name": "idt_document_capture_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 23,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes",
+      "constraint_kind": "primary_key"
+    },
+    {
+      "id": "constraint:idt_document_capture_changes_check",
+      "name": "idt_document_capture_changes_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php"
+      },
+      "ownership_basis": "I20 Contingent-owned institution-only education document invalidation through the accepted SchoolOrg reporting port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+        "line": 24,
+        "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638"
+      },
+      "parent_object": "table:idt_document_capture_changes",
       "constraint_kind": "check"
     }
   ],
@@ -14732,7 +15019,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-      "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a",
+      "sha256": "3c5d8545f084d1a64103815daaa6d28fa00899abb2ebdc0a697f48642966b194",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -14797,7 +15084,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php",
-      "sha256": "62e7a53901cfe5ee9ec40b7b2a700e8dd9604aebdc11096ce55a3e8722a11053",
+      "sha256": "0f6964ad85ee977b4fed58314373cb23f100f32492f1b5760fa8a1a51517b368",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -14856,7 +15143,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
-      "sha256": "99b5271fcdf103eb295580bf8fe9f3b19e450ebe4e0f8c45234a78df51b9d06a",
+      "sha256": "deb4c536f46ceab57de0a103fcb1e890e90256d0c872408afaa79ce7288c5b11",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -14962,7 +15249,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_090000_register_journal_gia_capture.php",
-      "sha256": "83bc775b3ea17ca59a8c936d4472ccf622ba63c72b6dfdc599d818156430dd9f",
+      "sha256": "22a8df18888dda0cd2f24cc1bee1711acd719bbab221bf4df492ac49f05ddb7e",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -14979,6 +15266,65 @@
       "up_reachable_methods": [
         "up",
         "registration"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_110000_register_contingent_document_capture.php",
+      "sha256": "db86a7ec54551d6d8e771ba54cccb2684b8e22c5c1534fb234417730a3e58132",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "function:org_reporting_capture_assert"
+      ],
+      "references": [
+        "table:org_school_capture_epoch",
+        "function:org_reporting_capture_assert"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "registration"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+      "sha256": "c8521aabeea9803b39f791046dee8872957ec970174305d85f5c3b00ae051638",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_document_capture_changes",
+        "function:idt_document_capture_begin",
+        "function:idt_document_capture_row",
+        "function:idt_document_capture_custody",
+        "trigger:idt_education_documents.idt_document_capture_begin",
+        "trigger:idt_education_documents.idt_document_capture_row",
+        "trigger:idt_document_capture_changes.idt_document_capture_custody",
+        "trigger:idt_document_capture_changes.idt_document_capture_truncate",
+        "constraint:idt_document_capture_changes_cursor_check",
+        "constraint:idt_document_capture_changes_ordinal_check",
+        "constraint:idt_document_capture_changes_operation_check",
+        "constraint:idt_document_capture_changes_pkey",
+        "constraint:idt_document_capture_changes_check"
+      ],
+      "alters": [
+        "table:idt_education_documents"
+      ],
+      "references": [
+        "table:idt_education_documents",
+        "function:org_reporting_capture_begin",
+        "function:org_reporting_capture_next",
+        "function:org_reporting_capture_current"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
       ],
       "effect": "schema"
     }

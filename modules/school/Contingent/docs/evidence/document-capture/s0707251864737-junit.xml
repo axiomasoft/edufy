@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s0707251864737/harness/phpunit.xml" tests="5" assertions="126" errors="0" failures="0" skipped="0" time="2.686000">
+    <testsuite name="module" tests="5" assertions="126" errors="0" failures="0" skipped="0" time="2.686000">
+      <testsuite name="Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwnerTest" file="Education Document Capture Owner (Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwner)" tests="5" assertions="126" errors="0" failures="0" skipped="0" time="2.686000">
+        <testcase name="Installed fk graph restricts parent mutations and failed writes roll back" file="Education Document Capture Owner (Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwner)::Installed fk graph restricts parent mutations and failed writes roll back" class="Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EducationDocumentCaptureOwnerTest" assertions="57" time="0.519181"/>
+        <testsuite name="Application prelocks wait before document rows" tests="4" assertions="69" errors="0" failures="0" skipped="0" time="2.166819">
+          <testcase name="Application prelocks wait before document rows with data set #0" file="Education Document Capture Owner (Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwner)::Application prelocks wait before document rows with data set #0" class="Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EducationDocumentCaptureOwnerTest" assertions="17" time="0.552254"/>
+          <testcase name="Application prelocks wait before document rows with data set #1" file="Education Document Capture Owner (Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwner)::Application prelocks wait before document rows with data set #1" class="Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EducationDocumentCaptureOwnerTest" assertions="18" time="0.504859"/>
+          <testcase name="Application prelocks wait before document rows with data set #2" file="Education Document Capture Owner (Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwner)::Application prelocks wait before document rows with data set #2" class="Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EducationDocumentCaptureOwnerTest" assertions="18" time="0.570009"/>
+          <testcase name="Application prelocks wait before document rows with data set #3" file="Education Document Capture Owner (Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwner)::Application prelocks wait before document rows with data set #3" class="Contingent\Tests\Feature\Boundary\EducationDocumentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EducationDocumentCaptureOwnerTest" assertions="16" time="0.539696"/>
+        </testsuite>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

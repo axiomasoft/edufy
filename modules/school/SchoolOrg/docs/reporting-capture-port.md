@@ -21,7 +21,7 @@ The SchoolOrg migration `2026_11_07_030000` supplies four SQL participation rout
 
 | Routine | Purpose |
 | --- | --- |
-| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff or Journal attendance/mark/GIA relation in schema `school`. Catalog registration does not read producer business rows. |
+| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff/education-document or Journal attendance/mark/GIA relation in schema `school`. Catalog registration does not read producer business rows. |
 | `org_reporting_capture_begin(regclass)` | Lock the existing counter and advance once per transaction, sharing registry/academic cursors and ordinals. |
 | `org_reporting_capture_next(regclass)` | Require this transaction's fence, increment the global ordinal and return epoch/cursor/ordinal. |
 | `org_reporting_capture_current(regclass)` | Return the current transaction's epoch/cursor/ordinal for immutable marker custody validation. |
@@ -81,3 +81,15 @@ and affected enrollment/Analytics/Government consumers. The retained
 [verification manifest](../../Contingent/docs/evidence/enrollment-capture/verification.json)
 records commands, failures, successful case selection, exact counts and hashes.
 Synthetic accounts/roles prove local mechanics, not production authority.
+
+The additive `2026_11_07_110000` registration accepts Contingent's
+`idt_education_documents`. Contingent owns its
+[document registration and custody](../../Contingent/docs/education-document-capture.md)
+in `2026_11_07_120000`. Original port and older staff/Journal/GIA allowlist
+reinstallation/removal preserve installed document participation. Document
+registration refuses removal while its capture function is installed; the
+shared port refuses any installed dependent, including documents. SchoolOrg
+accesses only relation metadata for registration and never document source or
+marker rows. Coordinated restore includes documents and their six-column
+institution-only custody. The existing epoch/prefix and unknown baseline remain;
+D1 capture is separate from D5 annual publication and Government authority.
