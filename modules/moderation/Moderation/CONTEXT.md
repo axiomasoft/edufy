@@ -138,6 +138,15 @@ the persisted sanction facts School consumes. Disabled provider, trusted human
 decisions, School/Platform authority and policy remain explicit fixtures; actual
 membership delivery is qualified by the separate owning School consumer tests.
 
+HeldReviewHumanDecisionTest (unit and application on guarded PG16) verifies
+permanent human held-review decisions (`mod_held_review_admissions` and
+`mod_held_review_decisions`, gates M0–M7), outside-SQL reviewer authority and
+object-owner current-basis verification, sensitive snapshot read auditing and
+TTL enforcement, idempotent replay, correction/revocation chains, M7
+post-approval revoke gating, and fail-closed default `AzguardHeldReviewAuthority`,
+`OwnerHeldReviewObjectObserver`, and `OwnerHeldReviewPostApprovalRevoke`
+production adapters with explicit `SYNTHETIC` test witnesses.
+
 Run `TEST_RUN_ID=<id> make test-module MODULE=Moderation`.
 
 

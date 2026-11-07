@@ -23,6 +23,7 @@ final class KbSourceFactory extends Factory
             'title' => fake()->sentence(4),
             'source_type' => KbSourceType::ExtractedMethodology->value,
             'edition_kind' => KbEditionKind::Original->value,
+            'source_revision' => 1,
             'authors' => [],
             'legal_status' => KbLegalStatus::Unreviewed->value,
             'extraction_method' => (new ExtractionChecklist(

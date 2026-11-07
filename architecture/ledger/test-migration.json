@@ -42487,6 +42487,264 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "P02 (I03/I04) Journal exact attendance report counts guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/content/ContentStudio/tests/Unit/MaterialOriginalRightsRevisionTest.php",
+                "status": "moved",
+                "owner": "ContentStudio",
+                "note": "P06 ContentStudio native material original and rights revision lifecycle unit test registered before discovery.",
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "runner_results": [
+                    {
+                        "kind": "module",
+                        "target": "ContentStudio",
+                        "service": "content",
+                        "suite": "unit",
+                        "status": "passed",
+                        "exit": 0,
+                        "run_id": "s145256304242_1",
+                        "tests": 5,
+                        "passed": 5,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0,
+                        "assertions": 22,
+                        "evidence": "storage/hybrid/suite/s145256304242/tuple-1.json",
+                        "receipt_sha256": "e95931c80b3df3310500f4db645cf96a5f6efa6beeb1ca73b510e510f300e8e2",
+                        "raw_report": {
+                            "directory": "storage/hybrid/suite/s145256304242/tuple-1.json.raw",
+                            "run_id": "s145256304242_1",
+                            "child_exit": 0,
+                            "source": "/app/apps/content/storage/framework/testing/runs/s145256304242_1/harness/junit.xml",
+                            "status": "retained",
+                            "sha256": "03f424c8bcc16806bacb817c2bc14b40865a722a0ef4eafa069f9df3334f84e3"
+                        },
+                        "inputs_sha256": "5d27e92f0e4a74d5a2ed1c7493dacdda1a290529ce9d08e51aa789125bd96988",
+                        "test_ids_sha256": "f7ba1b6ca96932eaeadefbb0deb4cbb4dc7d34854db1c65c5814aadad167ad0c",
+                        "file_result": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        }
+                    }
+                ]
+            },
+            {
+                "file": "modules/content/ContentStudio/tests/Unit/MaterialRightsExpiryTest.php",
+                "status": "moved",
+                "owner": "ContentStudio",
+                "note": "P06 ContentStudio native material rights expiry and revocation unit test registered before discovery.",
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "runner_results": [
+                    {
+                        "kind": "module",
+                        "target": "ContentStudio",
+                        "service": "content",
+                        "suite": "unit",
+                        "status": "passed",
+                        "exit": 0,
+                        "run_id": "s145256304242_1",
+                        "tests": 5,
+                        "passed": 5,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0,
+                        "assertions": 22,
+                        "evidence": "storage/hybrid/suite/s145256304242/tuple-1.json",
+                        "receipt_sha256": "e95931c80b3df3310500f4db645cf96a5f6efa6beeb1ca73b510e510f300e8e2",
+                        "raw_report": {
+                            "directory": "storage/hybrid/suite/s145256304242/tuple-1.json.raw",
+                            "run_id": "s145256304242_1",
+                            "child_exit": 0,
+                            "source": "/app/apps/content/storage/framework/testing/runs/s145256304242_1/harness/junit.xml",
+                            "status": "retained",
+                            "sha256": "03f424c8bcc16806bacb817c2bc14b40865a722a0ef4eafa069f9df3334f84e3"
+                        },
+                        "inputs_sha256": "5d27e92f0e4a74d5a2ed1c7493dacdda1a290529ce9d08e51aa789125bd96988",
+                        "test_ids_sha256": "f7ba1b6ca96932eaeadefbb0deb4cbb4dc7d34854db1c65c5814aadad167ad0c",
+                        "file_result": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        }
+                    }
+                ]
+            },
+            {
+                "file": "modules/content/ContentStudio/tests/Feature/MaterialOriginalRightsRevisionTest.php",
+                "status": "moved",
+                "owner": "ContentStudio",
+                "note": "P06 ContentStudio native material original and rights revision lifecycle application test on guarded PG16 registered before discovery.",
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "runner_results": [
+                    {
+                        "kind": "module",
+                        "target": "ContentStudio",
+                        "service": "content",
+                        "suite": "application",
+                        "status": "passed",
+                        "exit": 0,
+                        "run_id": "s145256304242_2",
+                        "tests": 6,
+                        "passed": 6,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0,
+                        "assertions": 64,
+                        "evidence": "storage/hybrid/suite/s145256304242/tuple-2.json",
+                        "receipt_sha256": "c941eeafbb6a25fac58efea14fc0d957f945ed1c22be5e4a30dfdd8c840f8854",
+                        "raw_report": {
+                            "directory": "storage/hybrid/suite/s145256304242/tuple-2.json.raw",
+                            "run_id": "s145256304242_2",
+                            "child_exit": 0,
+                            "source": "/app/apps/content/storage/framework/testing/runs/s145256304242_2/harness/junit.xml",
+                            "status": "retained",
+                            "sha256": "242a6c31d819e73c82b27b4ca4926d014ea8369ee3b43bdc5e3ccceee682538f"
+                        },
+                        "inputs_sha256": "5d27e92f0e4a74d5a2ed1c7493dacdda1a290529ce9d08e51aa789125bd96988",
+                        "test_ids_sha256": "d75eb80719053bead471eb5642890a82e29aa69aeb9551dabc87ab1b499f3ee0",
+                        "file_result": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        }
+                    }
+                ]
+            },
+            {
+                "file": "modules/content/ContentStudio/tests/Feature/MaterialRightsExpiryTest.php",
+                "status": "moved",
+                "owner": "ContentStudio",
+                "note": "P06 ContentStudio native material rights expiry and revocation application test on guarded PG16 registered before discovery.",
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "runner_results": [
+                    {
+                        "kind": "module",
+                        "target": "ContentStudio",
+                        "service": "content",
+                        "suite": "application",
+                        "status": "passed",
+                        "exit": 0,
+                        "run_id": "s145256304242_2",
+                        "tests": 6,
+                        "passed": 6,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0,
+                        "assertions": 64,
+                        "evidence": "storage/hybrid/suite/s145256304242/tuple-2.json",
+                        "receipt_sha256": "c941eeafbb6a25fac58efea14fc0d957f945ed1c22be5e4a30dfdd8c840f8854",
+                        "raw_report": {
+                            "directory": "storage/hybrid/suite/s145256304242/tuple-2.json.raw",
+                            "run_id": "s145256304242_2",
+                            "child_exit": 0,
+                            "source": "/app/apps/content/storage/framework/testing/runs/s145256304242_2/harness/junit.xml",
+                            "status": "retained",
+                            "sha256": "242a6c31d819e73c82b27b4ca4926d014ea8369ee3b43bdc5e3ccceee682538f"
+                        },
+                        "inputs_sha256": "5d27e92f0e4a74d5a2ed1c7493dacdda1a290529ce9d08e51aa789125bd96988",
+                        "test_ids_sha256": "d75eb80719053bead471eb5642890a82e29aa69aeb9551dabc87ab1b499f3ee0",
+                        "file_result": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        }
+                    }
+                ]
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Unit/HeldReviewHumanDecisionTest.php",
+                "status": "moved",
+                "owner": "Moderation",
+                "note": "P06 Moderation permanent human held-review decision unit test registered before discovery.",
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "runner_results": [
+                    {
+                        "kind": "module",
+                        "target": "Moderation",
+                        "service": "moderation",
+                        "suite": "unit",
+                        "status": "passed",
+                        "exit": 0,
+                        "run_id": "s145256304242_3",
+                        "tests": 16,
+                        "passed": 16,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0,
+                        "assertions": 68,
+                        "evidence": "storage/hybrid/suite/s145256304242/tuple-3.json",
+                        "receipt_sha256": "5ee61f321b5a07e5861454d979754d690f28938bf739b4b33a075d00f19d24e7",
+                        "raw_report": {
+                            "directory": "storage/hybrid/suite/s145256304242/tuple-3.json.raw",
+                            "run_id": "s145256304242_3",
+                            "child_exit": 0,
+                            "source": "/app/apps/moderation/storage/framework/testing/runs/s145256304242_3/harness/junit.xml",
+                            "status": "retained",
+                            "sha256": "c10a029769d72d0f1b86b61e46346250b42c3941735a4a240913f562c6f4ed4b"
+                        },
+                        "inputs_sha256": "fc7c2dfbb09b1a45f4e61208da9a1c3cfa1cfd982458fb54b53d1cffd9b1f292",
+                        "test_ids_sha256": "f6a6e9e6f4dde5735a7ee16a7c54bc0f0ab47dd4396460e6bf30fe2b0947ddee",
+                        "file_result": {
+                            "passed": 16,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        }
+                    }
+                ]
+            },
+            {
+                "file": "modules/moderation/Moderation/tests/Feature/HeldReviewHumanDecisionTest.php",
+                "status": "moved",
+                "owner": "Moderation",
+                "note": "P06 Moderation permanent human held-review decision application test on guarded PG16 registered before discovery.",
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "runner_results": [
+                    {
+                        "kind": "module",
+                        "target": "Moderation",
+                        "service": "moderation",
+                        "suite": "application",
+                        "status": "passed",
+                        "exit": 0,
+                        "run_id": "s145256304242_4",
+                        "tests": 8,
+                        "passed": 8,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0,
+                        "assertions": 128,
+                        "evidence": "storage/hybrid/suite/s145256304242/tuple-4.json",
+                        "receipt_sha256": "d0795ba5c4daca97a13d8b5f98b59f9d2e9f397b51ce7b9ea7fe6bcad2632a50",
+                        "raw_report": {
+                            "directory": "storage/hybrid/suite/s145256304242/tuple-4.json.raw",
+                            "run_id": "s145256304242_4",
+                            "child_exit": 0,
+                            "source": "/app/apps/moderation/storage/framework/testing/runs/s145256304242_4/harness/junit.xml",
+                            "status": "retained",
+                            "sha256": "5841f4870e63cab4500cad59e302f844b5346b5a8b698ec26719534c5d378255"
+                        },
+                        "inputs_sha256": "fc7c2dfbb09b1a45f4e61208da9a1c3cfa1cfd982458fb54b53d1cffd9b1f292",
+                        "test_ids_sha256": "b1eb11a74e2fabcef5a0114877aa5aff1868dba79e28ed2cf1b0d2893ccf51bb",
+                        "file_result": {
+                            "passed": 8,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        }
+                    }
+                ]
             }
         ],
         "dependency_scan_exempt_files": [

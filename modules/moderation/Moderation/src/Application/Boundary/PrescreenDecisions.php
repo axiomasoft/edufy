@@ -305,10 +305,11 @@ final readonly class PrescreenDecisions
      */
     public function completeHeld(string $heldId, bool $allowed, ?string $actorId): ?array
     {
-        $verdict = PrescreenVerdict::query()->where('held_id', $heldId)->where('verdict', 'held')->where('status', 'active')->first();
+        $verdict = PrescreenVerdict::query()->where('held_id', $heldId)->where('verdict', 'held')->where('status', 'active')->lockForUpdate()->first();
         if ($verdict === null) {
             return null;
         }
+        $this->lockObject(['owner' => $verdict->owner, 'object_type' => $verdict->object_type, 'object_id' => $verdict->object_id]);
         $verdict->forceFill(['verdict' => $allowed ? 'allowed' : 'rejected', 'revision' => $verdict->revision + 1])->save();
         $this->auditPort()->write(new AuditRecord(
             action: 'moderation.prescreen.held_resolved', actorId: $actorId, schoolId: $verdict->school_id,

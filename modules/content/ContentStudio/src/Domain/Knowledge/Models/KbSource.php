@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -56,12 +57,25 @@ final class KbSource extends Model
         return [
             'source_type' => KbSourceType::class,
             'edition_kind' => KbEditionKind::class,
+            'source_revision' => 'integer',
             'authors' => 'array',
             'legal_entity_rightsholder_before_1993' => 'bool',
             'legal_status' => KbLegalStatus::class,
             'extraction_method' => 'array',
             'legal_reviewed_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return HasMany<KbMaterialOriginal, $this> */
+    public function originals(): HasMany
+    {
+        return $this->hasMany(KbMaterialOriginal::class, 'source_id');
+    }
+
+    /** @return HasMany<KbMaterialRightsRevision, $this> */
+    public function rightsRevisions(): HasMany
+    {
+        return $this->hasMany(KbMaterialRightsRevision::class, 'source_id');
     }
 
     protected static function booted(): void

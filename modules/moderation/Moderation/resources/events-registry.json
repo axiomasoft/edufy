@@ -107,6 +107,28 @@
             "replaced_by": null
         },
         {
+            "name": "moderation.held_review.decided",
+            "schema_version": 1,
+            "owner_module": "Moderation",
+            "class": "Moderation\\Domain\\Events\\ModerationHeldReviewDecided",
+            "payload_fields": [
+                {"name": "decision_id", "type": "uuid", "required": true},
+                {"name": "verdict_id", "type": "uuid", "required": true},
+                {"name": "held_id", "type": "uuid", "required": true},
+                {"name": "owner", "type": "enum", "required": true, "values": ["academy", "ai", "commerce", "community", "content", "files", "government", "identity", "learning", "marketplace", "classroom", "notifications", "platform", "public", "school"]},
+                {"name": "object_revision", "type": "integer", "required": true},
+                {"name": "verdict", "type": "enum", "required": true, "values": ["allowed", "rejected"]},
+                {"name": "revision", "type": "integer", "required": true},
+                {"name": "school_id", "type": "uuid", "required": false}
+            ],
+            "emitters": ["Moderation"],
+            "subscribers": ["content.kb_revision_withdrawal"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
             "name": "moderation.crisis.manual_required",
             "schema_version": 1,
             "owner_module": "Moderation",

@@ -112,6 +112,14 @@ path packages and uses a run-owned disposable database.
 rows, with deterministic module sequence. Publication, entitlement and provider
 acceptance remain separate, open obligations.
 
+`MaterialOriginalRightsRevisionTest` and `MaterialRightsExpiryTest` (unit and
+application on guarded PG16) verify native `kb_material_originals`,
+`kb_material_rights_revisions`, and `kb_material_processing_attempts` custody,
+edition `source_revision` invalidation, effective/expiry window enforcement,
+revocation and in-flight processing withholding, with fail-closed default
+`VaulterMaterialOriginalCustody` and `AzguardMaterialRightsAuthority` production
+adapters and explicit `SYNTHETIC` test witnesses.
+
 ## ADRs
 
 —

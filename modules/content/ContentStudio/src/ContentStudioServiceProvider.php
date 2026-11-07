@@ -51,6 +51,7 @@ use ContentStudio\Application\Knowledge\Publication\KbPublishContext;
 use ContentStudio\Application\Knowledge\Publication\KbSubmitPrescreenContext;
 use ContentStudio\Application\Knowledge\RecordPretrainingCompletion;
 use ContentStudio\Application\Knowledge\ResolveTopicByKey;
+use ContentStudio\Application\Knowledge\Rights\MaterialRightsLifecycleService;
 use ContentStudio\Application\Lifecycle\ContentErasureHandler;
 use ContentStudio\Application\Lifecycle\ContentRetentionHandler;
 use ContentStudio\Application\Lifecycle\ErasureHandler;
@@ -67,6 +68,8 @@ use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Identity\AnonymizedActors;
 use ContentStudio\Application\Ports\Knowledge\KbWithdrawalCache;
+use ContentStudio\Application\Ports\Knowledge\MaterialOriginalCustodyPort;
+use ContentStudio\Application\Ports\Knowledge\MaterialRightsAuthorityPort;
 use ContentStudio\Application\Ports\Moderation\HeldPrescreenQueue;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
@@ -114,11 +117,13 @@ use ContentStudio\Infrastructure\Tenancy\ContentStudioTenantSqlExemption;
 use ContentStudio\Infrastructure\Unavailable\AiAgentRunner;
 use ContentStudio\Infrastructure\Unavailable\AiAgentTaskReader;
 use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
+use ContentStudio\Infrastructure\Unavailable\AzguardMaterialRightsAuthority;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservationRelease;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
 use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
+use ContentStudio\Infrastructure\Unavailable\VaulterMaterialOriginalCustody;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
@@ -207,6 +212,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: RejectModule::class);
         $this->app->scoped(abstract: RestartModule::class);
         $this->app->scoped(abstract: RetryGenerationJob::class);
+        $this->app->scoped(abstract: MaterialRightsLifecycleService::class);
     }
 
     public function boot(): void
@@ -395,6 +401,8 @@ final class ContentStudioServiceProvider extends ServiceProvider
             );
         });
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
+        $this->app->bind(MaterialOriginalCustodyPort::class, VaulterMaterialOriginalCustody::class);
+        $this->app->bind(MaterialRightsAuthorityPort::class, AzguardMaterialRightsAuthority::class);
     }
 
     /** Persisted context is supplied with makeWith(CreditReservations::class, ['context' => $context]). */

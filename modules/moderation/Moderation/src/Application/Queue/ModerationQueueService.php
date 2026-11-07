@@ -34,7 +34,7 @@ final readonly class ModerationQueueService implements ModerationQueue
     public function resolve(string $heldId, string $verdict, ?string $actorId, array $payload = []): void
     {
         OwnerAdmission::require('moderation.application.queue.moderationqueueservice.resolve');
-        $held = HeldContent::query()->whereKey($heldId)->where('status', HeldContentStatus::Held)->firstOrFail();
+        $held = HeldContent::query()->whereKey($heldId)->where('status', HeldContentStatus::Held)->lockForUpdate()->firstOrFail();
         $held->forceFill([
             'status' => HeldContentStatus::Resolved,
             'resolved_by' => $actorId,

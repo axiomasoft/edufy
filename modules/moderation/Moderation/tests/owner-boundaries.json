@@ -5,6 +5,10 @@
       "owners": ["identity", "moderation"]
     },
     {
+      "class": "Moderation\\Tests\\Feature\\HeldReviewHumanDecisionTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
       "class": "Moderation\\Tests\\Feature\\SanctionMembershipEffectTest",
       "owners": ["identity", "moderation"]
     },

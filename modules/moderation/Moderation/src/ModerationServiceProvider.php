@@ -26,11 +26,15 @@ use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Moderation\Application\HeldReview\HeldReviewDecisionService;
 use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentTaskReader;
 use Moderation\Application\Ports\Ai\CrisisDetectionParser;
 use Moderation\Application\Ports\Ai\CrisisReporter;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
+use Moderation\Application\Ports\HeldReview\HeldReviewAuthorityPort;
+use Moderation\Application\Ports\HeldReview\HeldReviewObjectObserverPort;
+use Moderation\Application\Ports\HeldReview\HeldReviewPostApprovalRevokePort;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
@@ -78,7 +82,10 @@ use Moderation\Infrastructure\Unavailable\AiAgentRunner;
 use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
 use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
 use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
+use Moderation\Infrastructure\Unavailable\AzguardHeldReviewAuthority;
 use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
+use Moderation\Infrastructure\Unavailable\OwnerHeldReviewObjectObserver;
+use Moderation\Infrastructure\Unavailable\OwnerHeldReviewPostApprovalRevoke;
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
@@ -106,13 +113,14 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: TeachingSanctionReader::class, concrete: TeachingSanctionReaderAdapter::class);
         $this->app->bind(abstract: SchoolModerationAnalyticsReader::class, concrete: Infrastructure\SchoolModerationAnalyticsEloquentReader::class);
         $this->app->scoped(abstract: ActiveComplaintReader::class, concrete: ModerationRetentionHoldReader::class);
+        $this->app->scoped(abstract: HeldReviewDecisionService::class);
     }
 
     public function boot(): void
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new ModerationTenantSqlExemption);
-        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_sanction_changes', 'mod_held_content', 'mod_reports', 'mod_prescreen_verdicts');
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_sanction_changes', 'mod_held_content', 'mod_reports', 'mod_prescreen_verdicts', 'mod_held_review_admissions', 'mod_held_review_decisions');
         $this->app->make(AttachmentRegistrar::class)->register(
             attachableType: Report::class,
             visibility: function () {
@@ -206,6 +214,9 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
         $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
+        $this->app->bind(HeldReviewAuthorityPort::class, AzguardHeldReviewAuthority::class);
+        $this->app->bind(HeldReviewObjectObserverPort::class, OwnerHeldReviewObjectObserver::class);
+        $this->app->bind(HeldReviewPostApprovalRevokePort::class, OwnerHeldReviewPostApprovalRevoke::class);
     }
 
     /** the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */
