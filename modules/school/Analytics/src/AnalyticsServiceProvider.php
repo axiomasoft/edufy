@@ -26,6 +26,8 @@ use Analytics\Application\Sources\JournalSource;
 use Analytics\Application\Sources\ModerationSource;
 use Analytics\Application\Sources\ShowcaseSource;
 use Analytics\Application\Usage\ReadSchoolAiUsageSummary;
+use Analytics\Contracts\AuthoritativeSchoolFacts;
+use Analytics\Contracts\AuthoritativeSchoolFactsAuthority;
 use Analytics\Contracts\GovernmentSchoolFacts;
 use Analytics\Contracts\GovernmentSchoolFactsFeed;
 use Analytics\Contracts\SchoolFactsPublication;
@@ -37,6 +39,7 @@ use Analytics\Infrastructure\Clients\Commerce\HttpCreditLedger;
 use Analytics\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Analytics\Infrastructure\Clients\Moderation\HttpSchoolModerationAnalyticsReader;
 use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
+use Analytics\Infrastructure\Government\AuthoritativeSchoolFactsService;
 use Analytics\Infrastructure\Government\GovernmentSchoolFactsFeedReader;
 use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
@@ -51,6 +54,7 @@ use Analytics\Infrastructure\Unavailable\CommerceCreditAccountResolver;
 use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
+use Analytics\Infrastructure\Unavailable\UnavailableAuthoritativeSchoolFactsAuthority;
 use Analytics\Presentation\Console\BackfillCommand;
 use Analytics\Presentation\Console\ObserveSchoolFactSourcesCommand;
 use Analytics\Presentation\Console\ReplaySchoolFactsCommand;
@@ -78,6 +82,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->scoped(ParentDigestProjector::class, ParentDigestProjector::class);
         $this->app->bind(GovernmentSchoolFacts::class, GovernmentSchoolFactsReader::class);
         $this->app->bind(GovernmentSchoolFactsFeed::class, GovernmentSchoolFactsFeedReader::class);
+        $this->app->scoped(AuthoritativeSchoolFacts::class, AuthoritativeSchoolFactsService::class);
         $this->app->bind(SchoolFactsPublication::class, SchoolFactsPublisher::class);
         // school.facts.read served by Analytics on the school wire boundary (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
@@ -141,6 +146,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
+        $this->app->bindIf(AuthoritativeSchoolFactsAuthority::class, UnavailableAuthoritativeSchoolFactsAuthority::class);
     }
 
     /** commerce.credit_accounts.resolve / commerce.ledger.read (SCHOOL_COMMERCE_URL/_CREDENTIAL); an unset endpoint binds the Unavailable adapters. */

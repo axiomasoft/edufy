@@ -132,6 +132,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(\SchoolOrg\Contracts\JournalAttendanceMaterializationClosureReader::class, Infrastructure\Reporting\JournalAttendanceMaterializationClosureEloquentReader::class);
         $this->app->bind(\SchoolOrg\Contracts\ClassTermAttendanceOpportunitiesReader::class, Infrastructure\Reporting\ClassTermAttendanceOpportunitiesEloquentReader::class);
         $this->app->bind(Contracts\JournalSourceCheckpoints::class, Infrastructure\Reporting\JournalSourceCheckpoints::class);
+        $this->app->bind(Contracts\JournalReportingCaptureChangesReader::class, Infrastructure\Reporting\JournalReportingCaptureChangesEloquentReader::class);
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
         $this->app->bind(abstract: AiCheckPort::class, concrete: AiCheckPortAdapter::class);

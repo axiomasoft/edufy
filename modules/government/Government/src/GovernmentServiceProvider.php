@@ -98,6 +98,9 @@ final class GovernmentServiceProvider extends ServiceProvider
         });
         $this->app->bind(Contracts\MinistryVettingProcess::class, Application\Vetting\MinistryVettingProcessHandler::class);
         $this->app->singleton(Application\Vetting\VettingClock::class, Infrastructure\Time\SystemVettingClock::class);
+        $this->app->bindIf(Application\Vetting\DocumentaryApplicantAuthorityPort::class, Application\Vetting\UnavailableDocumentaryApplicantAuthority::class);
+        $this->app->bindIf(Application\Vetting\DocumentaryAttachmentStagePort::class, Application\Vetting\UnavailableDocumentaryAttachmentStage::class);
+        $this->app->scoped(Application\Vetting\DocumentaryReviewerAdmission::class);
         $this->app->scoped(Application\Vetting\VettingOwnerReads::class);
         $this->app->alias(Application\Vetting\VettingOwnerReads::class, Contracts\VettingOwnerFacts::class);
         $this->app->singleton(MinistryContextualRoleGrantSource::class);
@@ -115,6 +118,9 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->scoped(ContingentSnapshotBuilder::class);
         $this->app->scoped(ContingentSnapshotExporter::class);
         $this->app->scoped(BuildAnnualContingentSnapshotJob::class);
+        $this->app->bindIf(Domain\Reporting\GovernmentReportingSourceSessionPort::class, Domain\Reporting\UnavailableGovernmentReportingSourceSessionPort::class);
+        $this->app->scoped(Domain\Reporting\GovernmentAnnualReportSource::class);
+        $this->app->scoped(Domain\Reporting\AnnualReportHeadPublication::class);
         $this->app->bind(Domain\Reporting\AnnualReportSource::class, Domain\Reporting\UnavailableAnnualReportSource::class);
     }
 

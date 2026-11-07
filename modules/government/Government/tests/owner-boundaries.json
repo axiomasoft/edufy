@@ -145,6 +145,34 @@
         "identity",
         "government"
       ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Reporting\\AnnualReportHeadPublicationTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Reporting\\GovernmentAnnualReportSourceTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Reporting\\AuthoritativeSchoolFactsTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Vetting\\DocumentaryReviewerAdmissionTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
     }
   ],
   "canonical_accounts": [

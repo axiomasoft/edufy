@@ -134,6 +134,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
         $this->app->bind(Contracts\ContingentSourceCheckpoints::class, Infrastructure\Reporting\ContingentSourceCheckpoints::class);
+        $this->app->bind(Contracts\ContingentReportingCaptureChangesReader::class, Infrastructure\Reporting\ContingentReportingCaptureChangesEloquentReader::class);
         $this->app->bind(Contracts\ClassRosterIntervalsReader::class, Infrastructure\Reporting\ClassRosterIntervalsEloquentReader::class);
         $this->app->bind(\SchoolOrg\Contracts\ContingentAttendanceSourceFrontierReader::class, Infrastructure\Reporting\ContingentAttendanceSourceFrontierEloquentReader::class);
         $this->app->bind(abstract: StudentEducationLifecycle::class, concrete: StudentEducationLifecycleReader::class);

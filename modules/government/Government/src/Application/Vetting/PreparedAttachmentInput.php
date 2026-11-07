@@ -7,6 +7,16 @@ namespace Government\Application\Vetting;
 /** @internal Pure Files preparation input shared by intent binding and the owner transport. */
 final class PreparedAttachmentInput
 {
+    /**
+     * @param  list<string>  $fileVersionIds
+     */
+    public function __construct(
+        public readonly string $operationId = '',
+        public readonly array $fileVersionIds = [],
+        public readonly int $revision = 0,
+        public readonly int $expiresAt = 0,
+    ) {}
+
     public static function scope(string $ministry): array
     {
         return ['type' => 'ministry', 'owner' => 'files', 'id' => $ministry, 'purpose' => 'attachments.prepare'];
