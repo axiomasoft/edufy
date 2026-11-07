@@ -89,6 +89,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Contracts\ReportingCapture::class, Infrastructure\Reporting\LocalReportingCapture::class);
+        $this->app->bind(Contracts\AttendanceSourceFrontierContract::class, Application\Reports\UnavailableAttendanceSourceFrontierContract::class);
+        $this->app->bind(Contracts\AttendanceObligationPolicy::class, Application\Reports\UnavailableAttendanceObligationPolicy::class);
+        $this->app->bind(Contracts\SchoolOrgAttendanceSourceFrontierReader::class, Infrastructure\Reporting\SchoolOrgAttendanceSourceFrontierEloquentReader::class);
         $this->app->bind(Contracts\AttendanceGroupMembershipReadAdmission::class, Application\Reports\UnavailableAttendanceGroupMembershipReadAdmission::class);
         $this->app->bind(Contracts\ClassTermGroupMembershipIntervalsReader::class, Infrastructure\ClassTermGroupMembershipIntervalsEloquentReader::class);
         $this->app->bind(Contracts\AttendanceSessionReadAdmission::class, Application\Reports\UnavailableAttendanceSessionReadAdmission::class);

@@ -42087,6 +42087,406 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/school/Contingent/tests/Unit/Reporting/AttendanceSourceFrontierTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_5",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-5.json",
+                        "receipt_sha256": "b6f315c78e5fef79d9168c029ce80b90563cf22ae3c3d6ee658c177ca4bd0672",
+                        "test_ids_sha256": "0da5f53760c6c0bdfcd54a19054e509eea5d8532c9749c09c602177317aadea8",
+                        "junit_sha256": "8a68b6b5773dc1f8ad6371536e04d2676fc6a95c690e2d189e10acbb5f322e7c",
+                        "assertions": 12,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Contingent attendance source frontier unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Contingent/tests/Feature/Reporting/AttendanceSourceFrontierTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 9,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_6",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-6.json",
+                        "receipt_sha256": "3eb31771eaddd04f1c7fd62133166ab12364c96dd8b2c6935c2ad65efb426a05",
+                        "test_ids_sha256": "2e8d791958d545ae8205de3bf9cec89462583084d164bd36f24b377cf4b5061b",
+                        "junit_sha256": "0490aea7b44632954c648ad900a0a2e281ede9fc14943e26e0649bd8a8371489",
+                        "assertions": 46,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Contingent attendance source frontier guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceSourceFrontierTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_3",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-3.json",
+                        "receipt_sha256": "33e8de57e3a2283617c58d3dc2246e8453f1100a0271ebda0daf4715dde229bf",
+                        "test_ids_sha256": "67d88e4c6ce4163f5ab9b489a8107cbfa953edea6f42a1473d48127205a1153b",
+                        "junit_sha256": "07190140fbebcf0a56f62b7143525a2022bfda1ef92fbf0ed33084fca0a6861b",
+                        "assertions": 43,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) SchoolOrg attendance source frontier unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportCountsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_3",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-3.json",
+                        "receipt_sha256": "33e8de57e3a2283617c58d3dc2246e8453f1100a0271ebda0daf4715dde229bf",
+                        "test_ids_sha256": "67d88e4c6ce4163f5ab9b489a8107cbfa953edea6f42a1473d48127205a1153b",
+                        "junit_sha256": "07190140fbebcf0a56f62b7143525a2022bfda1ef92fbf0ed33084fca0a6861b",
+                        "assertions": 43,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) SchoolOrg exact attendance report counts and drafts unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceSourceFrontierTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 8,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_4",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-4.json",
+                        "receipt_sha256": "1d14401f50cc02f8c63b8ccb99996a276f058af114bccfa10b6fe5c05a6247f9",
+                        "test_ids_sha256": "7858ae40aa847258b633934201b68e60202c5cfa4967bf8994354b69e0c2beb8",
+                        "junit_sha256": "1a98cdb54c009d18d9722665f9187d6ea7639848db5e304544dec91232c64846",
+                        "assertions": 48,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) SchoolOrg attendance source frontier guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportCountsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_4",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-4.json",
+                        "receipt_sha256": "1d14401f50cc02f8c63b8ccb99996a276f058af114bccfa10b6fe5c05a6247f9",
+                        "test_ids_sha256": "7858ae40aa847258b633934201b68e60202c5cfa4967bf8994354b69e0c2beb8",
+                        "junit_sha256": "1a98cdb54c009d18d9722665f9187d6ea7639848db5e304544dec91232c64846",
+                        "assertions": 48,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) SchoolOrg attendance report counts guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Timetable/tests/Unit/Materialization/AttendanceMaterializationClosureTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_7",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-7.json",
+                        "receipt_sha256": "b39f24f477e48c227c2f72079e6ee5a7c03e2584e328751b388d12b061e014cf",
+                        "test_ids_sha256": "e1a895b515627a4731dc672f9d223c10eec8261060fd1020f195d1c072498f63",
+                        "junit_sha256": "3b8405644fa92fd271ce6cae79a470ad4e15836f00887e060a84ef83c824d675",
+                        "assertions": 9,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Timetable attendance materialization manifest unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Timetable/tests/Feature/Materialization/AttendanceMaterializationClosureTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_8",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-8.json",
+                        "receipt_sha256": "94ec595e109d83ab373d87680623f80486f10ff7bb44333489c76aea297eb1f8",
+                        "test_ids_sha256": "87208a5470e2b49c2f1815c5af8df0ac0f6f1e561eac94c8d8bcf6cbdd4efba5",
+                        "junit_sha256": "c54b4a8317162b52cb800fc2136919a1a0e1a972bcef2f1bb435c91db73bb86a",
+                        "assertions": 28,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Timetable attendance materialization manifest guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Unit/Reporting/AttendanceSourceFrontierTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_1",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-1.json",
+                        "receipt_sha256": "49e2e1f4a539a8b526cb002ab5b7b8a1b9cca470f8cf5bf0412c9cd8cbd51ea1",
+                        "test_ids_sha256": "a792612785e5271c068986d5ad4d2342534e19df322e801d1ef621730e460cfa",
+                        "junit_sha256": "5fd4aeb859aabcaf176015d64d71f27caf73807c9c8ed627a946e87cfd86f80e",
+                        "assertions": 35,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal attendance source frontier unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Unit/Reporting/AttendanceMaterializationClosureTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_1",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-1.json",
+                        "receipt_sha256": "49e2e1f4a539a8b526cb002ab5b7b8a1b9cca470f8cf5bf0412c9cd8cbd51ea1",
+                        "test_ids_sha256": "a792612785e5271c068986d5ad4d2342534e19df322e801d1ef621730e460cfa",
+                        "junit_sha256": "5fd4aeb859aabcaf176015d64d71f27caf73807c9c8ed627a946e87cfd86f80e",
+                        "assertions": 35,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal attendance materialization closure unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Unit/Reporting/ClassTermAttendanceOpportunitiesTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_1",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-1.json",
+                        "receipt_sha256": "49e2e1f4a539a8b526cb002ab5b7b8a1b9cca470f8cf5bf0412c9cd8cbd51ea1",
+                        "test_ids_sha256": "a792612785e5271c068986d5ad4d2342534e19df322e801d1ef621730e460cfa",
+                        "junit_sha256": "5fd4aeb859aabcaf176015d64d71f27caf73807c9c8ed627a946e87cfd86f80e",
+                        "assertions": 35,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal class-term attendance opportunities unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Unit/Reporting/AttendanceReportCountsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_1",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-1.json",
+                        "receipt_sha256": "49e2e1f4a539a8b526cb002ab5b7b8a1b9cca470f8cf5bf0412c9cd8cbd51ea1",
+                        "test_ids_sha256": "a792612785e5271c068986d5ad4d2342534e19df322e801d1ef621730e460cfa",
+                        "junit_sha256": "5fd4aeb859aabcaf176015d64d71f27caf73807c9c8ed627a946e87cfd86f80e",
+                        "assertions": 35,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal exact attendance report counts unit verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Feature/Reporting/AttendanceSourceFrontierTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_2",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-2.json",
+                        "receipt_sha256": "79a521880d12feb86c66b27408a69613ddeb21951be0a4e0d1abcd94529a9a2f",
+                        "test_ids_sha256": "939fc1da2530ab0196df68ad6fd92a8cfb735806791d72ea182c9e9498433038",
+                        "junit_sha256": "ee36f69bbf5dce82a0ae9a3eb4b7151b050b4143163953d415d2a1bdf856742e",
+                        "assertions": 66,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal attendance source frontier guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Feature/Reporting/AttendanceMaterializationClosureTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 5,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_2",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-2.json",
+                        "receipt_sha256": "79a521880d12feb86c66b27408a69613ddeb21951be0a4e0d1abcd94529a9a2f",
+                        "test_ids_sha256": "939fc1da2530ab0196df68ad6fd92a8cfb735806791d72ea182c9e9498433038",
+                        "junit_sha256": "ee36f69bbf5dce82a0ae9a3eb4b7151b050b4143163953d415d2a1bdf856742e",
+                        "assertions": 66,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal attendance materialization closure guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Feature/Reporting/ClassTermAttendanceOpportunitiesTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_2",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-2.json",
+                        "receipt_sha256": "79a521880d12feb86c66b27408a69613ddeb21951be0a4e0d1abcd94529a9a2f",
+                        "test_ids_sha256": "939fc1da2530ab0196df68ad6fd92a8cfb735806791d72ea182c9e9498433038",
+                        "junit_sha256": "ee36f69bbf5dce82a0ae9a3eb4b7151b050b4143163953d415d2a1bdf856742e",
+                        "assertions": 66,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal class-term attendance opportunities guarded PG16 verification. Registered before discovery."
+            },
+            {
+                "file": "modules/school/Journal/tests/Feature/Reporting/AttendanceReportCountsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s142009103687_2",
+                        "filter": "AttendanceSourceFrontier|AttendanceMaterializationClosure|ClassTermAttendanceOpportunities|AttendanceReportCounts",
+                        "evidence": "storage/hybrid/suite/s142009103687/tuple-2.json",
+                        "receipt_sha256": "79a521880d12feb86c66b27408a69613ddeb21951be0a4e0d1abcd94529a9a2f",
+                        "test_ids_sha256": "939fc1da2530ab0196df68ad6fd92a8cfb735806791d72ea182c9e9498433038",
+                        "junit_sha256": "ee36f69bbf5dce82a0ae9a3eb4b7151b050b4143163953d415d2a1bdf856742e",
+                        "assertions": 66,
+                        "note": "P02 (I03/I04) actual scoped proof on guarded PG16 / unit runner. Synthetic frontier/obligation/admission witnesses are explicit test doubles; production baseline/authority/policy ports remain fail-closed."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P02 (I03/I04) Journal exact attendance report counts guarded PG16 verification. Registered before discovery."
             }
         ],
         "dependency_scan_exempt_files": [

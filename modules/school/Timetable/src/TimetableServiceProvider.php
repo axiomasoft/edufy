@@ -30,6 +30,7 @@ final class TimetableServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->app->bind(abstract: ScheduleRecalculator::class, concrete: RecalculateSchedule::class);
         $this->app->bind(abstract: ScheduleSlots::class, concrete: ScheduleSlotReader::class);
+        $this->app->bind(abstract: \SchoolOrg\Contracts\TimetableAttendanceMaterializationReader::class, concrete: Application\Materialization\TimetableAttendanceMaterializationEloquentReader::class);
         $this->app->scoped(abstract: TimetableWriterContract::class, concrete: TimetableWriter::class);
         $this->app->scoped(abstract: LessonWindowReader::class, concrete: Infrastructure\LessonWindowReader::class);
     }

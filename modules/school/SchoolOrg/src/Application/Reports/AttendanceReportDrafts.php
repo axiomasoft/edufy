@@ -10,6 +10,9 @@ use DateTimeZone;
 use Edufy\Wire\Contracts\SchemaValidator;
 use JsonException;
 use LogicException;
+use SchoolOrg\Contracts\AttendanceMaterializationClosure;
+use SchoolOrg\Contracts\AttendanceSourceFrontier;
+use SchoolOrg\Contracts\ClassTermAttendanceOpportunities;
 use SchoolOrg\Contracts\ClassTermContext;
 use SchoolOrg\Contracts\ClassTermGroupMembershipIntervals;
 use SchoolOrg\Contracts\ClassTermSessionInventory;
@@ -141,6 +144,92 @@ final class AttendanceReportDrafts
         $this->assertDocument($document);
 
         return $document;
+    }
+
+    /**
+     * Bind M1-M6 owner source frontiers and materialization closure without inferring counts.
+     *
+     * @return array<string, mixed>
+     */
+    public function prepareObservedSourceFrontiers(
+        ClassTermContext $context,
+        AttendanceSourceFrontier $schoolOrgFrontier,
+        AttendanceSourceFrontier $contingentFrontier,
+        AttendanceMaterializationClosure $closure,
+        string $documentId,
+        string $authorId,
+    ): array {
+        $this->assertFrontierBindings($context, $schoolOrgFrontier, $contingentFrontier, $closure);
+        $document = $this->prepareObservedContext($context, $documentId, $authorId);
+        $document['sources']['context'] = $closure->reportContextSource($schoolOrgFrontier);
+        $document['sources']['roster'] = $contingentFrontier->reportSource();
+        $document['sources']['attendance'] = $closure->reportAttendanceSource();
+        $document = $this->seal($document);
+        $this->assertDocument($document);
+
+        return $document;
+    }
+
+    /**
+     * Bind M1-M7 source frontiers, materialization closure and exact attendance opportunities/counts.
+     * Never infers expected=0 from empty partial sources and never averages daily fractions.
+     *
+     * @return array<string, mixed>
+     */
+    public function prepareCalculatedAttendance(
+        ClassTermContext $context,
+        AttendanceSourceFrontier $schoolOrgFrontier,
+        AttendanceSourceFrontier $contingentFrontier,
+        AttendanceMaterializationClosure $closure,
+        ClassTermAttendanceOpportunities $opportunities,
+        string $documentId,
+        string $authorId,
+    ): array {
+        $this->assertOpportunityBindings($context, $schoolOrgFrontier, $contingentFrontier, $closure, $opportunities);
+        $document = $this->prepareObservedContext($context, $documentId, $authorId);
+
+        return $this->applyCalculatedBindings($document, $schoolOrgFrontier, $contingentFrontier, $closure, $opportunities);
+    }
+
+    /**
+     * Reconcile an existing draft revision after source correction, deletion or materialization update.
+     *
+     * @param  array<string, mixed>  $document
+     * @return array<string, mixed>
+     */
+    public function reconcileCalculatedAttendance(
+        array $document,
+        int $expectedRevision,
+        string $editorId,
+        ClassTermContext $context,
+        AttendanceSourceFrontier $schoolOrgFrontier,
+        AttendanceSourceFrontier $contingentFrontier,
+        AttendanceMaterializationClosure $closure,
+        ClassTermAttendanceOpportunities $opportunities,
+    ): array {
+        $this->assertDocument($document);
+        if ($document['document']['revision'] !== $expectedRevision) {
+            $this->reject('/document/revision', 'stale_revision');
+        }
+        if ($expectedRevision >= self::MAX_COUNT) {
+            $this->reject('/document/revision', 'revision_limit');
+        }
+        $this->assertOpportunityBindings($context, $schoolOrgFrontier, $contingentFrontier, $closure, $opportunities);
+        $next = $document;
+        $next['scope'] = $context->reportScope();
+        $next['document'] = [
+            ...$document['document'],
+            'revision' => $expectedRevision + 1,
+            'predecessor_sha256' => $document['document']['content_sha256'],
+            'state' => 'draft',
+        ];
+        $next['audit']['editor_ids'] = array_values(array_unique([...$document['audit']['editor_ids'], $editorId]));
+        sort($next['audit']['editor_ids'], SORT_STRING);
+        $next['audit']['author_confirmation'] = null;
+        $next['audit']['review'] = null;
+        $next['preview'] = null;
+
+        return $this->applyCalculatedBindings($next, $schoolOrgFrontier, $contingentFrontier, $closure, $opportunities);
     }
 
     /**
@@ -411,6 +500,91 @@ final class AttendanceReportDrafts
         }
 
         return true;
+    }
+
+    private function assertFrontierBindings(
+        ClassTermContext $context,
+        AttendanceSourceFrontier $schoolOrgFrontier,
+        AttendanceSourceFrontier $contingentFrontier,
+        AttendanceMaterializationClosure $closure,
+    ): void {
+        $startsOn = $context->facts['term']['starts_on'];
+        $endsOn = $context->facts['term']['ends_on'];
+        if ($schoolOrgFrontier->owner !== 'SchoolOrg'
+            || $schoolOrgFrontier->selection->ids() !== $context->selection->ids()
+            || $schoolOrgFrontier->contextRevision !== $context->revision
+            || $schoolOrgFrontier->startsOn !== $startsOn
+            || $schoolOrgFrontier->endsOn !== $endsOn) {
+            $this->reject('/sources/context', 'schoolorg_frontier_context_binding_mismatch');
+        }
+        if ($contingentFrontier->owner !== 'Contingent'
+            || $contingentFrontier->selection->ids() !== $context->selection->ids()
+            || $contingentFrontier->contextRevision !== $context->revision
+            || $contingentFrontier->startsOn !== $startsOn
+            || $contingentFrontier->endsOn !== $endsOn) {
+            $this->reject('/sources/roster', 'contingent_frontier_context_binding_mismatch');
+        }
+        if ($closure->selection->ids() !== $context->selection->ids()
+            || $closure->contextRevision !== $context->revision
+            || $closure->startsOn !== $startsOn
+            || $closure->endsOn !== $endsOn) {
+            $this->reject('/sources/attendance', 'closure_context_binding_mismatch');
+        }
+    }
+
+    private function assertOpportunityBindings(
+        ClassTermContext $context,
+        AttendanceSourceFrontier $schoolOrgFrontier,
+        AttendanceSourceFrontier $contingentFrontier,
+        AttendanceMaterializationClosure $closure,
+        ClassTermAttendanceOpportunities $opportunities,
+    ): void {
+        $this->assertFrontierBindings($context, $schoolOrgFrontier, $contingentFrontier, $closure);
+        if ($opportunities->selection->ids() !== $context->selection->ids()
+            || $opportunities->contextRevision !== $context->revision
+            || $opportunities->teachingRevision !== $closure->teachingRevision
+            || $opportunities->membershipRevision !== $schoolOrgFrontier->sourceRevision
+            || $opportunities->rosterRevision !== $contingentFrontier->sourceRevision
+            || $opportunities->schoolOrgFrontierRevision !== $schoolOrgFrontier->revision
+            || $opportunities->contingentFrontierRevision !== $contingentFrontier->revision
+            || $opportunities->materializationClosureRevision !== $closure->revision
+            || $opportunities->sessionInventoryRevision !== $closure->sessionInventoryRevision
+            || $opportunities->startsOn !== $context->facts['term']['starts_on']
+            || $opportunities->endsOn !== $context->facts['term']['ends_on']) {
+            $this->reject('/sources/attendance', 'opportunity_source_binding_mismatch');
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $document
+     * @return array<string, mixed>
+     */
+    private function applyCalculatedBindings(
+        array $document,
+        AttendanceSourceFrontier $schoolOrgFrontier,
+        AttendanceSourceFrontier $contingentFrontier,
+        AttendanceMaterializationClosure $closure,
+        ClassTermAttendanceOpportunities $opportunities,
+    ): array {
+        $document['sources']['context'] = $closure->reportContextSource($schoolOrgFrontier);
+        $document['sources']['roster'] = $contingentFrontier->reportSource();
+        $document['sources']['attendance'] = $opportunities->reportAttendanceSource();
+        $sourcesComplete = $this->completeSources($document['sources']);
+        $counts = $opportunities->reportCounts();
+        if (! $sourcesComplete && $counts['expected'] === 0) {
+            // Never infer a zero denominator from empty partial sources.
+            $document['counts'] = array_fill_keys(
+                [...self::STATUS_COUNTS, 'expected', 'unmarked', 'held_sessions', 'cancelled_sessions', 'unresolved_planned_sessions'],
+                null,
+            );
+        } else {
+            $document['counts'] = $counts;
+        }
+        $document['metric'] = $this->metric($document['counts'], $sourcesComplete);
+        $document = $this->seal($document);
+        $this->assertDocument($document);
+
+        return $document;
     }
 
     /** @param array<string, mixed> $document @return array<string, mixed> */

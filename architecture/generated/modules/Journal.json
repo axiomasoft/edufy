@@ -137,8 +137,8 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 35,
+    "Feature": 41,
     "Integration": 0,
-    "Unit": 5
+    "Unit": 10
   }
 }
