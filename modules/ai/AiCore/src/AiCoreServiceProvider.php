@@ -294,6 +294,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(Application\ParentProgress\ReadParentProgressFacts::class, Application\ParentProgress\ReadParentProgressFacts::class);
         $this->app->scoped(Application\Lifecycle\ConsentCascadeDelivery::class, Application\Lifecycle\ConsentCascadeDelivery::class);
         $this->app->scoped(Application\Lifecycle\LearningExpiryNotification::class, Application\Lifecycle\LearningExpiryNotification::class);
+        $this->app->scoped(Application\Runtime\BindManagedRuntime::class, Application\Runtime\BindManagedRuntime::class);
+        $this->app->scoped(Application\ChatTranscript\VerifyAsyncSourceCustody::class, Application\ChatTranscript\VerifyAsyncSourceCustody::class);
+        $this->app->scoped(Application\ChatTranscript\BridgeAssistantTranscript::class, Application\ChatTranscript\BridgeAssistantTranscript::class);
     }
 
     public function boot(): void
@@ -572,6 +575,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Lifecycle\ConsentCascadeAuthorityPort::class, Infrastructure\Unavailable\UnavailableConsentCascadeAuthority::class);
         $this->app->bindIf(Contracts\Lifecycle\ContentTopicTombstonePort::class, Infrastructure\Unavailable\UnavailableContentTopicTombstone::class);
         $this->app->bindIf(Contracts\Lifecycle\LearningExpiryProducerPort::class, Infrastructure\Unavailable\UnavailableLearningExpiryProducer::class);
+        $this->app->bindIf(Contracts\Runtime\ManagedRuntimePort::class, Infrastructure\Unavailable\UnavailableManagedRuntime::class);
+        $this->app->bindIf(Contracts\ChatTranscript\AsyncSourceCustodyPort::class, Infrastructure\Unavailable\UnavailableAsyncSourceCustody::class);
+        $this->app->bindIf(Contracts\ChatTranscript\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\UnavailableAssistantTranscriptBridge::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

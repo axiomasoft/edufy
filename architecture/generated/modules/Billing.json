@@ -34,8 +34,8 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 57,
+    "Feature": 59,
     "Integration": 0,
-    "Unit": 1
+    "Unit": 3
   }
 }

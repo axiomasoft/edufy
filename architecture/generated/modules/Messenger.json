@@ -148,8 +148,8 @@
   },
   "service": "community",
   "tests": {
-    "Feature": 17,
+    "Feature": 20,
     "Integration": 0,
-    "Unit": 6
+    "Unit": 9
   }
 }
