@@ -62,6 +62,7 @@ use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Application\Run\ResolveSubjectScope;
 use AiCore\Application\Run\RunIntentGate;
 use AiCore\Application\Run\StartAgentRun;
+use AiCore\Application\Usage\ReadSchoolAiUsage;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunCancellation;
 use AiCore\Contracts\AgentRunner;
@@ -81,6 +82,9 @@ use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Contracts\TopicResolutionPort;
+use AiCore\Contracts\Usage\AgentRuntimeUsageFeedPort;
+use AiCore\Contracts\Usage\ProviderMonetaryCostPort;
+use AiCore\Contracts\Usage\SchoolAiUsageReadAuthorityPort;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Domain\Fsm\AiTaskMachine;
@@ -159,6 +163,9 @@ use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
 use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use AiCore\Infrastructure\Unavailable\SchoolSchoolMembershipReader;
+use AiCore\Infrastructure\Unavailable\UnavailableAgentRuntimeUsageFeed;
+use AiCore\Infrastructure\Unavailable\UnavailableProviderMonetaryCost;
+use AiCore\Infrastructure\Unavailable\UnavailableSchoolAiUsageReadAuthority;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Policies\CrisisEventPolicy;
@@ -268,6 +275,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(abstract: PartialConsumeLedgerDetector::class, concrete: PartialConsumeLedgerDetector::class);
         $this->app->scoped(abstract: ReconcileCreditBijection::class, concrete: ReconcileCreditBijection::class);
         $this->app->scoped(abstract: CreditSpendReport::class, concrete: CreditSpendReport::class);
+        $this->app->scoped(abstract: ReadSchoolAiUsage::class, concrete: ReadSchoolAiUsage::class);
         $this->app->scoped(abstract: AvatarAdapterCatalog::class, concrete: NoAvatarAdapterCatalog::class);
         $this->app->scoped(abstract: RussianProductionCalendar::class, concrete: RussianProductionCalendar::class);
         $this->app->scoped(abstract: InteractiveAdapterCatalog::class, concrete: InteractiveAdapterCatalog::class);
@@ -536,6 +544,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
+        $this->app->bindIf(SchoolAiUsageReadAuthorityPort::class, UnavailableSchoolAiUsageReadAuthority::class);
+        $this->app->bindIf(AgentRuntimeUsageFeedPort::class, UnavailableAgentRuntimeUsageFeed::class);
+        $this->app->bindIf(ProviderMonetaryCostPort::class, UnavailableProviderMonetaryCost::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

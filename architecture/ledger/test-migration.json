@@ -41943,6 +41943,150 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/commerce/Billing/tests/Unit/Gate/CreditAccountAuthorityTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_1",
+                        "note": "P07/I22: Billium credit account authority stub and synthetic witness unit verification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/commerce/Billing/tests/Feature/Gate/CreditAccountAuthorityTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_2",
+                        "note": "P07/I22: Billium credit account authority stub binding and ReserveCredits ambiguity refusal."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/commerce/Billing/tests/Feature/Ledger/SchoolAiUsageReadTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_2",
+                        "note": "P07/I22: Billing school credit read custody and Billium reconciliation stub."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/Usage/SchoolAiUsageReadTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_3",
+                        "note": "P07/I22: Azguard/Agentools/Billium school AI usage read boundary and synthetic witness unit verification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/Usage/SchoolAiUsageReadTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_4",
+                        "note": "P07/I22: AiCore school AI usage read fail-closed default and synthetic container wiring."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/Usage/CreditAccountAuthorityTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_4",
+                        "note": "P07/I22: AiCore fail-closed Commerce/Billium/Azguard port bindings when external endpoints are unset."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/school/Analytics/tests/Unit/Usage/SchoolAiUsageReadTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "unit": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_5",
+                        "note": "P07/I22: Analytics school AI usage summary, null burn rate, and revision gap reconciliation unit verification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
+                "file": "modules/school/Analytics/tests/Feature/Usage/SchoolAiUsageReadTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "application": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "run_id": "s1228303640995_6",
+                        "note": "P07/I22: Analytics fail-closed AiSchoolAiUsageReader binding and synthetic stub projection."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
             }
         ],
         "dependency_scan_exempt_files": [

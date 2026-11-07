@@ -37,6 +37,7 @@ use Billing\Application\Topup\RunAutoTopup;
 use Billing\Application\Webhooks\ProcessWebhookEvent;
 use Billing\Application\Webhooks\ReceiveProviderWebhook;
 use Billing\Application\Webhooks\WebhookProcessingObserver;
+use Billing\Contracts\CreditAccountAuthorityPort;
 use Billing\Contracts\CreditAccountResolver;
 use Billing\Contracts\CreditGate;
 use Billing\Contracts\CreditLedger;
@@ -67,6 +68,7 @@ use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
+use Billing\Infrastructure\Unavailable\UnavailableCreditAccountAuthority;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -231,6 +233,7 @@ final class BillingServiceProvider extends ServiceProvider
     {
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
+        $this->app->bind(CreditAccountAuthorityPort::class, UnavailableCreditAccountAuthority::class);
     }
 
     /** the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */
