@@ -297,6 +297,10 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(Application\Runtime\BindManagedRuntime::class, Application\Runtime\BindManagedRuntime::class);
         $this->app->scoped(Application\ChatTranscript\VerifyAsyncSourceCustody::class, Application\ChatTranscript\VerifyAsyncSourceCustody::class);
         $this->app->scoped(Application\ChatTranscript\BridgeAssistantTranscript::class, Application\ChatTranscript\BridgeAssistantTranscript::class);
+        $this->app->scoped(Application\Journey\OrchestrateTextLearningJourney::class, Application\Journey\OrchestrateTextLearningJourney::class);
+        $this->app->scoped(Application\Journey\QualifyTextJourneySafetyAndRecovery::class, Application\Journey\QualifyTextJourneySafetyAndRecovery::class);
+        $this->app->scoped(Application\Journey\ManageTextPilotAdmission::class, Application\Journey\ManageTextPilotAdmission::class);
+        $this->app->scoped(Application\Routing\RouteMultiDeploymentInvocation::class, Application\Routing\RouteMultiDeploymentInvocation::class);
     }
 
     public function boot(): void
@@ -578,6 +582,10 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Runtime\ManagedRuntimePort::class, Infrastructure\Unavailable\UnavailableManagedRuntime::class);
         $this->app->bindIf(Contracts\ChatTranscript\AsyncSourceCustodyPort::class, Infrastructure\Unavailable\UnavailableAsyncSourceCustody::class);
         $this->app->bindIf(Contracts\ChatTranscript\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\UnavailableAssistantTranscriptBridge::class);
+        $this->app->bindIf(Contracts\Journey\TextLearningJourneyPort::class, Infrastructure\Unavailable\UnavailableTextLearningJourney::class);
+        $this->app->bindIf(Contracts\Journey\TextJourneyRecoveryPort::class, Infrastructure\Unavailable\UnavailableTextJourneyRecovery::class);
+        $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\UnavailableTextPilotAdmission::class);
+        $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\Unavailable\UnavailableMultiDeploymentRouting::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

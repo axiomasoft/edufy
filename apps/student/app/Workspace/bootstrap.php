@@ -8,3 +8,7 @@ require_once __DIR__.'/StudentWorkspaceRelayPort.php';
 require_once __DIR__.'/HttpStudentWorkspaceRelay.php';
 require_once __DIR__.'/UnavailableStudentWorkspaceRelay.php';
 require_once __DIR__.'/WorkspaceController.php';
+require_once __DIR__.'/StudentTextJourneyRelayPort.php';
+require_once __DIR__.'/HttpStudentTextJourneyRelay.php';
+require_once __DIR__.'/UnavailableStudentTextJourneyRelay.php';
+require_once __DIR__.'/TextJourneyController.php';

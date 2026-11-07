@@ -44243,6 +44243,266 @@
             "run_id": "pre-test-discovery"
           }
         ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Journey/FirstTextLearningJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Journey/StudentRuntimeContinuationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Journey/TextJourneyQualificationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Journey/TextJourneyRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Journey/TextPilotAdmissionTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Routing/DeploymentFallbackUsageTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Routing/MultiDeploymentRoutingTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Journey/FirstTextLearningJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Journey/StudentRuntimeContinuationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Journey/TextJourneyQualificationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Journey/TextJourneyRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Journey/TextPilotAdmissionTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Routing/DeploymentFallbackUsageTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Routing/MultiDeploymentRoutingTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/Chatom/FirstTextLearningJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "s2145052905108"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/Chatom/TextJourneyQualificationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "s2145052905108"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/Chatom/TextJourneyRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "s2145052905108"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Chatom/FirstTextLearningJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "s2145052905108"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Chatom/TextJourneyQualificationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "s2145052905108"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Chatom/TextJourneyRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "s2145052905108"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

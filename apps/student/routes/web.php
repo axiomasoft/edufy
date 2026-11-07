@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use App\Auth\AuthController;
 use App\Auth\AuthResponses;
+use App\Workspace\StudentTextJourneyRelayPort;
 use App\Workspace\StudentWorkspaceRelayPort;
+use App\Workspace\TextJourneyController;
+use App\Workspace\UnavailableStudentTextJourneyRelay;
 use App\Workspace\UnavailableStudentWorkspaceRelay;
 use App\Workspace\WorkspaceController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -16,6 +19,9 @@ require_once dirname(__DIR__).'/app/Workspace/bootstrap.php';
 
 if (! app()->bound(StudentWorkspaceRelayPort::class)) {
     app()->singleton(StudentWorkspaceRelayPort::class, UnavailableStudentWorkspaceRelay::class);
+}
+if (! app()->bound(StudentTextJourneyRelayPort::class)) {
+    app()->singleton(StudentTextJourneyRelayPort::class, UnavailableStudentTextJourneyRelay::class);
 }
 
 Route::middleware(AuthResponses::class)->group(function (): void {
@@ -43,5 +49,11 @@ Route::middleware(AuthResponses::class)->group(function (): void {
         Route::post('/student-api/v1/learning-sessions/{sessionId}/continue', [WorkspaceController::class, 'continueSession']);
         Route::post('/student-api/v1/learning-sessions/{sessionId}/handoff', [WorkspaceController::class, 'requestHandoff']);
         Route::get('/student-api/v1/learning-sessions/{sessionId}/handoff/{operationId}', [WorkspaceController::class, 'handoffStatus']);
+
+        // I32/I33 Student BFF end-to-end text learning journey turns, history, status, and runtime continuation.
+        Route::post('/student-api/v1/learning-sessions/{sessionId}/turns', [TextJourneyController::class, 'submitTurn']);
+        Route::get('/student-api/v1/learning-sessions/{sessionId}/turns', [TextJourneyController::class, 'history']);
+        Route::get('/student-api/v1/learning-sessions/{sessionId}/turns/{operationId}', [TextJourneyController::class, 'turnStatus']);
+        Route::post('/student-api/v1/learning-sessions/{sessionId}/runtime-continue', [TextJourneyController::class, 'continueRuntime']);
     });
 });

@@ -175,8 +175,12 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
         $this->app->bindIf(Contracts\ChatomDriverQualificationPort::class, Infrastructure\Unavailable\UnavailableChatomDriverQualification::class);
         $this->app->bindIf(Contracts\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\UnavailableAssistantTranscriptBridge::class);
+        $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class, Infrastructure\Unavailable\UnavailableTextJourneyTranscript::class);
+        $this->app->bindIf(Contracts\TextJourneySafetyMatrixPort::class, Infrastructure\Unavailable\UnavailableTextJourneySafetyMatrix::class);
         $this->app->scoped(Application\ChatTranscript\QualifyChatomDriver::class, Application\ChatTranscript\QualifyChatomDriver::class);
         $this->app->scoped(Application\ChatTranscript\DeliverAssistantTranscriptReply::class, Application\ChatTranscript\DeliverAssistantTranscriptReply::class);
+        $this->app->scoped(Application\ChatTranscript\CoordinateTextJourneyTranscript::class, Application\ChatTranscript\CoordinateTextJourneyTranscript::class);
+        $this->app->scoped(Application\ChatTranscript\QualifyTextJourneySafety::class, Application\ChatTranscript\QualifyTextJourneySafety::class);
     }
 
     /** School club readers (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
