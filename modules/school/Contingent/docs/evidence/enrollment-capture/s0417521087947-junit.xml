@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s0417521087947/harness/phpunit.xml" tests="5" assertions="107" errors="0" failures="2" skipped="0" time="2.536957">
+    <testsuite name="module" tests="5" assertions="107" errors="0" failures="2" skipped="0" time="2.536957">
+      <testsuite name="Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwnerTest" file="Enrollment Capture Owner (Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwner)" tests="5" assertions="107" errors="0" failures="2" skipped="0" time="2.536957">
+        <testsuite name="Owner prelocks wait on counter before episode or pair locks" tests="3" assertions="47" errors="0" failures="2" skipped="0" time="1.446849">
+          <testcase name="Owner prelocks wait on counter before episode or pair locks with data set #0" file="Enrollment Capture Owner (Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwner)::Owner prelocks wait on counter before episode or pair locks with data set #0" class="Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest" assertions="14" time="0.556265">
+            <failure type="PHPUnit\Framework\ExpectationFailedException">Owner prelocks wait on counter before episode or pair locks with data set #0LogicException: enrollment capture worker failed (0)
+Failed asserting that false is true.
+at /app/modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php:524
+at /app/modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php:251</failure>
+          </testcase>
+          <testcase name="Owner prelocks wait on counter before episode or pair locks with data set #1" file="Enrollment Capture Owner (Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwner)::Owner prelocks wait on counter before episode or pair locks with data set #1" class="Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest" assertions="15" time="0.474955">
+            <failure type="PHPUnit\Framework\ExpectationFailedException">Owner prelocks wait on counter before episode or pair locks with data set #1LogicException: enrollment capture worker failed (0)
+Failed asserting that false is true.
+at /app/modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php:524
+at /app/modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php:251</failure>
+          </testcase>
+          <testcase name="Owner prelocks wait on counter before episode or pair locks with data set #2" file="Enrollment Capture Owner (Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwner)::Owner prelocks wait on counter before episode or pair locks with data set #2" class="Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest" assertions="18" time="0.415629"/>
+        </testsuite>
+        <testcase name="Custody and cross owner port deny runtime forgery after blanket regrants" file="Enrollment Capture Owner (Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwner)::Custody and cross owner port deny runtime forgery after blanket regrants" class="Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest" assertions="49" time="0.518805"/>
+        <testcase name="Legacy install preserves prefix and unknown baseline and used downgrade is refused" file="Enrollment Capture Owner (Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwner)::Legacy install preserves prefix and unknown baseline and used downgrade is refused" class="Contingent\Tests\Feature\Boundary\EnrollmentCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest" assertions="11" time="0.571302"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

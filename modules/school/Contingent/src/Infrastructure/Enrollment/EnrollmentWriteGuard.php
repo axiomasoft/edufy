@@ -33,6 +33,17 @@ final class EnrollmentWriteGuard
             return;
         }
         $sql = preg_replace('/\/\*.*?\*\/|--[^\r\n]*/s', '', $sql) ?? $sql;
+        // This exact owning migration installs trigger definitions containing TRUNCATE/DML tokens.
+        // It performs no source DML. Do not interpret its function bodies as application writes.
+        if (str_starts_with(ltrim($sql), 'LOCK TABLE school.idt_school_enrollments, school.idt_student_enrollments IN SHARE ROW EXCLUSIVE MODE;')) {
+            foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                $class = $frame['class'] ?? '';
+                if (is_subclass_of($class, Migration::class) && $frame['function'] === 'up'
+                    && str_ends_with((string) (new \ReflectionClass($class))->getFileName(), '/database/migrations/2026_11_07_040000_create_enrollment_capture.php')) {
+                    return;
+                }
+            }
+        }
         if ($sql === 'UPDATE idt_enrollment_leaves AS l SET school_id = e.school_id FROM idt_school_enrollments AS e WHERE e.id = l.enrollment_id') {
             foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                 $class = $frame['class'] ?? '';

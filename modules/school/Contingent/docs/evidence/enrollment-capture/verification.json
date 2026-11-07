@@ -1,0 +1,2688 @@
+{
+  "execution": "edufy-eco-v2-I20-enrollment-capture@cd42bc18595f executor.1",
+  "owner_decision": {
+    "question": "Q1",
+    "answer": "approve_proposal",
+    "by": "codex:coordinator",
+    "scope": "bounded local capture Contract, SQL custody and seven institution-only marker columns; no sensitive-history policy or production authority"
+  },
+  "selection_before_discovery": {
+    "tuples": "modules/school/Contingent/docs/evidence/enrollment-capture/tuples.json",
+    "ledger": "architecture/ledger/test-migration.json:active.files",
+    "owner_boundaries": "modules/school/Contingent/tests/owner-boundaries.json"
+  },
+  "qualification": "Scoped unit and actual guarded PostgreSQL 16/school_runtime LOGINs and independent processes; existing Government delivery also uses actual government_runtime. Canonical accounts, school roles, authority and source fixtures are explicitly synthetic. No production principal, approved processing/retention policy, baseline, closure or complete source is qualified.",
+  "runs": [
+    {
+      "run_id": "s0414461067161",
+      "cmd": "tools/bin/suite --batch modules/school/Contingent/docs/evidence/enrollment-capture/tuples.json",
+      "exit": 1,
+      "receipts": [
+        "s0414461067161_1",
+        "s0414461067161_2",
+        "s0414461067161_6",
+        "s0414461067161_7",
+        "s0414461067161_8"
+      ],
+      "batch_receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161-batch.json",
+      "preparation_failures": [
+        {
+          "service": "school",
+          "module": "Contingent",
+          "suite": "integration",
+          "filter": "EnrollmentCaptureOwnerTest",
+          "run_id": "s0414461067161_3",
+          "status": "failed",
+          "raw_exit": 2,
+          "result": "storage/hybrid/suite/s0414461067161/tuple-3.json",
+          "runner_status": null
+        },
+        {
+          "service": "school",
+          "module": "SchoolOrg",
+          "suite": "integration",
+          "filter": "RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest|TenantCensusWireTest",
+          "run_id": "s0414461067161_4",
+          "status": "failed",
+          "raw_exit": 2,
+          "result": "storage/hybrid/suite/s0414461067161/tuple-4.json",
+          "runner_status": null
+        },
+        {
+          "service": "school",
+          "module": "Contingent",
+          "suite": "integration",
+          "filter": "ActivateEnrollmentTest|ConcurrentEnrollmentTest|EnrollmentOrderContractTest|EnrollmentContourTest",
+          "run_id": "s0414461067161_5",
+          "status": "failed",
+          "raw_exit": 2,
+          "result": "storage/hybrid/suite/s0414461067161/tuple-5.json",
+          "runner_status": null
+        },
+        {
+          "service": "government",
+          "module": "Government",
+          "suite": "integration",
+          "filter": "GovernmentSchoolDeliveryTest",
+          "run_id": "s0414461067161_9",
+          "status": "failed",
+          "raw_exit": 2,
+          "result": "storage/hybrid/suite/s0414461067161/tuple-9.json",
+          "runner_status": null
+        }
+      ],
+      "command_output": "modules/school/Contingent/docs/evidence/enrollment-capture/batch-1.txt",
+      "command_output_sha256": "bf8b926d1f73c879ac4e55ca2086bb2b4882929efea631c4a95bbb6da13ca43e"
+    },
+    {
+      "run_id": "s0416251077831",
+      "cmd": "tools/bin/suite --batch modules/school/Contingent/docs/evidence/enrollment-capture/migration-correction-tuples.json",
+      "exit": 1,
+      "receipts": [
+        "s0416251077831_1",
+        "s0416251077831_2",
+        "s0416251077831_3",
+        "s0416251077831_4",
+        "s0416251077831_5",
+        "s0416251077831_6",
+        "s0416251077831_7"
+      ],
+      "batch_receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831-batch.json",
+      "preparation_failures": [],
+      "command_output": "modules/school/Contingent/docs/evidence/enrollment-capture/batch-2.txt",
+      "command_output_sha256": "fa1cf5e3f46bcaf7f6331789e6d0ebc06f3f0f33595ee445866b7d127f275eca"
+    },
+    {
+      "run_id": "s0417521087947",
+      "cmd": "tools/bin/suite school Contingent integration --filter='EnrollmentCaptureOwnerTest::(test_owner_prelocks_wait_on_counter_before_episode_or_pair_locks|test_custody_and_cross_owner_port_deny_runtime_forgery_after_blanket_regrants|test_legacy_install_preserves_prefix_and_unknown_baseline_and_used_downgrade_is_refused)'",
+      "exit": 1,
+      "receipts": [
+        "s0417521087947"
+      ],
+      "command_output": "modules/school/Contingent/docs/evidence/enrollment-capture/owner-fixture-correction.txt",
+      "command_output_sha256": "cabf74d52ef8acd817c2fa4b09bf3ff1c33a87b59748cbfdcd57ab5eb12e3b2a"
+    },
+    {
+      "run_id": "s0419431097019",
+      "cmd": "tools/bin/suite school Contingent integration --filter=EnrollmentCaptureOwnerTest::test_owner_prelocks_wait_on_counter_before_episode_or_pair_locks",
+      "exit": 0,
+      "receipts": [
+        "s0419431097019"
+      ],
+      "command_output": "modules/school/Contingent/docs/evidence/enrollment-capture/prelock-fixture-correction.txt",
+      "command_output_sha256": "632a6b4ce5dac1db685171517b84b798991a15b6096b4cd9b02b0eab790d13f3"
+    },
+    {
+      "run_id": "s0421171104894",
+      "cmd": "tools/bin/suite school Contingent integration --filter=EnrollmentCaptureOwnerTest::test_pg16_merge_mixed_row_effects_share_one_cursor",
+      "exit": 0,
+      "receipts": [
+        "s0421171104894"
+      ],
+      "command_output": "modules/school/Contingent/docs/evidence/enrollment-capture/merge-check.txt",
+      "command_output_sha256": "97ec1f958561091e8ce90ab9696f254ed99a789d07ddf996f2a3a3fe7734b3cb"
+    }
+  ],
+  "receipts": [
+    {
+      "run_id": "s0414461067161_1",
+      "target": "SchoolOrg",
+      "suite": "unit",
+      "status": "passed",
+      "exit": 0,
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 32,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-receipt.json",
+      "receipt_sha256": "944f98e8cfe4ff7ec7fa16d09d83de43c2127bb84df86a691983c77c1852f31d",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml",
+      "junit_sha256": "a73ed29761f0b48bfd8e495ede3c99b6632fe6778b5870f66c4024030304125c",
+      "test_ids_sha256": "2306196e0927643bba7aedff6cb1dfdd7c0ae30f8b8f72e0ac9ad1d6f7a3ae03",
+      "deferred": [],
+      "excluded": [],
+      "files": {
+        "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php": {
+          "passed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php": {
+          "passed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0414461067161_2",
+      "target": "Contingent",
+      "suite": "unit",
+      "status": "passed",
+      "exit": 0,
+      "tests": 30,
+      "passed": 30,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 57,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-receipt.json",
+      "receipt_sha256": "9cff5a4a8960a8bbc9d657156f94cc8820ad99d13d02093f8264935903cd2fde",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml",
+      "junit_sha256": "50ee0299d3994df0c6bb8a0c3b03fcd6118b19e535a7dc1aae12030414bbd9c3",
+      "test_ids_sha256": "721fa83f131634eb3680c087b8407de9987d845562fe958a4f0b0ebd9a6937dc",
+      "deferred": [],
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Unit/EnrollmentCaptureLockTest.php": {
+          "passed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Unit/Reporting/ClassRosterIntervalsTest.php": {
+          "passed": 16,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0414461067161_6",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 3,
+      "passed": 0,
+      "failed": 0,
+      "errors": 3,
+      "skipped": 0,
+      "assertions": 0,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_6-receipt.json",
+      "receipt_sha256": "317c9dda897ac29c5dc5f178171898d9354ad11e70da60e50eaca5d38ee39878",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_6-junit.xml",
+      "junit_sha256": "0192dc3cc9fce9ed06e4fab45d883a732b19164968677b31ba042dc53b7f5eda",
+      "test_ids_sha256": "a2015f0cf02c9c3b2a80b1fa9896c20180b19ded629ddc0631e5b061e14835ba",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 2,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transfer/TransferRaceTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "skipped": 0
+        }
+      },
+      "messages": {
+        "modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php": {
+          "Completion is hidden until commit and visible on a reopened connectionLogicException: enrollment-write-outside-named-edge": 1,
+          "Late completion failure rolls back state and outboxLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Feature/Transfer/TransferRaceTest.php": {
+          "Two real workers leave one recipient episode and one opened eventLogicException: enrollment-write-outside-named-edge": 1
+        }
+      }
+    },
+    {
+      "run_id": "s0414461067161_7",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 74,
+      "passed": 0,
+      "failed": 0,
+      "errors": 74,
+      "skipped": 0,
+      "assertions": 0,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+      "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+      "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+      "test_ids_sha256": "6cb659d3a5d56fbe6aa794b81623246ca0c2acefb1260558c474c87c8809421d",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Transitions/ClassTransferTransitionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 6,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/EducationFormTransitionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 3,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/ExpulsionTransitionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 5,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/LeaveFormRegressionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 6,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/LeaveTransitionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 3,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Integration/Transitions/PromotionRegressionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 46,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Integration/Transitions/PromotionTransitionTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 5,
+          "skipped": 0
+        }
+      },
+      "messages": {
+        "modules/school/Contingent/tests/Feature/Transitions/ClassTransferTransitionTest.php": {
+          "it SC-CLASS-001 reassigns a class and closes all prior group memberships through the named group edgeLogicException: enrollment-write-outside-named-edge": 1,
+          "it enforces group kind disjointness and reassigns by closing the historical rowLogicException: enrollment-write-outside-named-edge": 1,
+          "it keeps completed group episodes and permits a student to return to the same groupLogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects overlapping historical episodes at the database boundaryLogicException: enrollment-write-outside-named-edge": 1,
+          "it cancels an unapproved class transfer without touching either class enrollmentLogicException: enrollment-write-outside-named-edge": 1,
+          "it SC-CLASS-002 does not let a school B administrator operate a school A class transferLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/EducationFormTransitionTest.php": {
+          "it SC-FORM-001 changes a regular form without replacing the class enrollmentLogicException: enrollment-write-outside-named-edge": 1,
+          "it opens an attestation row for alternative form and closes it when returningLogicException: enrollment-write-outside-named-edge": 1,
+          "it FSM-10 AC-5 denies school B staff returning a school A student to regular form and audits the attemptLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/ExpulsionTransitionTest.php": {
+          "it SC-EXPULSION-001 closes only the selected school and its active class enrollment through named expulsion edgesLogicException: enrollment-write-outside-named-edge": 1,
+          "it cancels an expulsion before finalization without changing enrollment stateLogicException: enrollment-write-outside-named-edge": 1,
+          "it SC-EXPULSION-002 allows a linked parent to request expulsion and closes the class as withdrawalLogicException: enrollment-write-outside-named-edge": 1,
+          "it blocks finalization while an outbound school transfer is activeLogicException: enrollment-write-outside-named-edge": 1,
+          "it does not let a school B administrator operate a school A expulsionLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/LeaveFormRegressionTest.php": {
+          "it preserves inv93 for leave then form and rejects direct attestation opening with data set \"('family')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it preserves inv93 for leave then form and rejects direct attestation opening with data set \"('self_education')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it enforces the leave rule at the shared writer even with a permissive creation guardLogicException: enrollment-write-outside-named-edge": 1,
+          "it preserves inv93 for form then leave then return without touching the other schoolLogicException: enrollment-write-outside-named-edge": 1,
+          "it rolls back all leave return writes if opening or publication fails with data set \"('class')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rolls back all leave return writes if opening or publication fails with data set \"('outbox')\"LogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/LeaveTransitionTest.php": {
+          "it SC-LEAVE-001 closes a class on academic leave and opens a new row on returnLogicException: enrollment-write-outside-named-edge": 1,
+          "it extends the existing episode and rejects both another edge and another open database rowLogicException: enrollment-write-outside-named-edge": 1,
+          "it keeps a second school untouched and appends a second leave after returnLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Integration/Transitions/PromotionRegressionTest.php": {
+          "it preserves the source membership and debt year and denies premature or wrong-year clearanceLogicException: enrollment-write-outside-named-edge": 1,
+          "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('liquidated', 'promotion.clear_debt', 'promoted')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('adapted_program', 'promotion.reroute_after_debt', 'promoted')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('individual_plan', 'promotion.reroute_after_debt', 'promoted')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('repeat_year', 'promotion.retain_after_debt', 'enrolled_current_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it makes the next annual cycle available after debt resolution with data set \"('promotion.promote') / ('liquidated')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it makes the next annual cycle available after debt resolution with data set \"('promotion.promote') / ('individual_plan')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it makes the next annual cycle available after debt resolution with data set \"('promotion.graduate') / ('liquidated')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it makes the next annual cycle available after debt resolution with data set \"('promotion.graduate') / ('individual_plan')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('same_class')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('same_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('past_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('skipped_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('grade')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('inactive')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('school')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('same_class')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('same_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('past_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('skipped_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('grade')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('inactive')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('school')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('same_class')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('same_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('past_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('skipped_year')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('grade')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('inactive')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('school')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it retains annually in the same grade of the next yearLogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects a debt retention target in a different year or grade with data set \"(2026, 7)\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects a debt retention target in a different year or grade with data set \"(2028, 7)\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects a debt retention target in a different year or grade with data set \"(2027, 8)\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects a debt retention target in a different year or grade with data set \"(2027, 6)\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.promote_conditionally')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.clear_debt')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.reroute_after_debt')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.retain_after_debt')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it does not accept a lying promotion action as a reached stateLogicException: enrollment-write-outside-named-edge": 1,
+          "it keeps debts facts and class memberships isolated between schools of the same studentLogicException: enrollment-write-outside-named-edge": 1,
+          "it requires all original debts to be liquidated and never resolves an expired debt without a decisionLogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects foreign and inactive current-year debt retention classes with data set \"('school')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects foreign and inactive current-year debt retention classes with data set \"('inactive')\"LogicException: enrollment-write-outside-named-edge": 1,
+          "it does not invent a debt basis for an old conditional flag without a source factLogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects ambiguous next-year calendars and facts contradicting the source debtLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Contingent/tests/Integration/Transitions/PromotionTransitionTest.php": {
+          "it SC-PROMOTION-001 promotes by close and open without changing the school episodeLogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects graduation below the derived school maximumLogicException: enrollment-write-outside-named-edge": 1,
+          "it graduates only the maximum class with an admitted GIA recordLogicException: enrollment-write-outside-named-edge": 1,
+          "it FSM-09 AC-6 denies school B staff retaining a school A enrollment and audits the attemptLogicException: enrollment-write-outside-named-edge": 1,
+          "it SC-PROMOTION-002 requires a conditional promotion while a current-year debt remains openLogicException: enrollment-write-outside-named-edge": 1
+        }
+      }
+    },
+    {
+      "run_id": "s0414461067161_8",
+      "target": "Analytics",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 6,
+      "passed": 0,
+      "failed": 0,
+      "errors": 6,
+      "skipped": 0,
+      "assertions": 0,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_8-receipt.json",
+      "receipt_sha256": "8e99773e8cd437473b55090e8c34058468a3e4fb2f7a2ef0788658add62c82b2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_8-junit.xml",
+      "junit_sha256": "1c74f75abf74be56d0c974a82f5f3f219544f26a0dff24701d82cba7e95fd8d2",
+      "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c",
+      "deferred": [],
+      "excluded": [],
+      "files": {
+        "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 2,
+          "skipped": 0
+        },
+        "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 4,
+          "skipped": 0
+        }
+      },
+      "messages": {
+        "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php": {
+          "it counts the known enrollment and employment intervals at the requested date instead of current active flagsLogicException: enrollment-write-outside-named-edge": 1,
+          "it keeps a closed annual period partial and excludes later enrollments and undated employmentLogicException: enrollment-write-outside-named-edge": 1
+        },
+        "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php": {
+          "it collects explicit source checkpoints without publication or changing missing and partial feedsLogicException: enrollment-write-outside-named-edge": 1,
+          "it uses only owner contracts and value arrays for exact source observation CLI outputLogicException: enrollment-write-outside-named-edge": 1,
+          "it rejects invalid source observation CLI options before invoking owner contractsLogicException: enrollment-write-outside-named-edge": 1,
+          "it preserves owner source observation failures as exact CLI errorsLogicException: enrollment-write-outside-named-edge": 1
+        }
+      }
+    },
+    {
+      "run_id": "s0416251077831_1",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 18,
+      "passed": 14,
+      "failed": 2,
+      "errors": 2,
+      "skipped": 0,
+      "assertions": 350,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-receipt.json",
+      "receipt_sha256": "7742078b00dcd8ff3ad8046bc6bcb061988b22adf2056b9227d1dbcaff72cba4",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml",
+      "junit_sha256": "bdca00dee042af3f10f2e07c5b00d9137873e8bd60d3117bbe9bb5c315f82de6",
+      "test_ids_sha256": "c0978647b3058bf76832e5a1e416a3078d7e8cf71883f1740a92358b718fcbee",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+          "passed": 14,
+          "failed": 2,
+          "errors": 2,
+          "skipped": 0
+        }
+      },
+      "messages": {
+        "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+          "PHPUnit\\Framework\\ExpectationFailedException: Owner prelocks wait on counter before episode or pair locks with data set #0LogicException: enrollment capture worker failed (0)": 1,
+          "PHPUnit\\Framework\\ExpectationFailedException: Owner prelocks wait on counter before episode or pair locks with data set #1LogicException: enrollment capture worker failed (0)": 1,
+          "Custody and cross owner port deny runtime forgery after blanket regrantsPDOException: SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  permission denied to create temporary tables in database \"edufy_s0416251077831_1_test\"": 1,
+          "Legacy install preserves prefix and unknown baseline and used downgrade is refusedPDOException: SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  canonical reference denied": 1
+        }
+      }
+    },
+    {
+      "run_id": "s0416251077831_2",
+      "target": "SchoolOrg",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 618,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-receipt.json",
+      "receipt_sha256": "68f247ad696ac960e23ad16394bf692668d1d1af853af71e36a22d7a1bc716fd",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml",
+      "junit_sha256": "5484286ccb8a5e0166a92c31077599b924a2f357befef7975a1370fec4381756",
+      "test_ids_sha256": "f4276a8f8d63173eb05a57eee59cef29a548b5a89e495dfe0704adb58c742860",
+      "deferred": [],
+      "excluded": [],
+      "files": {
+        "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php": {
+          "passed": 13,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/SchoolOrg/tests/Feature/Boundary/RegistryCaptureOwnerTest.php": {
+          "passed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/SchoolOrg/tests/Feature/Boundary/TenantCensusWireTest.php": {
+          "passed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0416251077831_3",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 190,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-receipt.json",
+      "receipt_sha256": "958887c9e79571377e7279df0525f7df1b983d05de05c6823b9e6dc506b4e914",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml",
+      "junit_sha256": "78d1591e9c0b7b16b6dd08aa0fa8b3e82103a8fb56e1b251a5985e2b72e325ea",
+      "test_ids_sha256": "44793ed3ee297d990b5f4a4ffce6555d9d8e693937a8c09aba9751f7adb643d3",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Contours/EnrollmentContourTest.php": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php": {
+          "passed": 24,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Enrollment/ConcurrentEnrollmentTest.php": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/EnrollmentOrderContractTest.php": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0416251077831_4",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 47,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-receipt.json",
+      "receipt_sha256": "9cb3f1a8f726fbfb620ba3278590c18a708432e80fcf03d3c1b6fec0b2f4ecdc",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-junit.xml",
+      "junit_sha256": "233372d2a7a2891cef09d3f12ea4728b75fd6b0a3c655481c0c666d12756ed79",
+      "test_ids_sha256": "a2015f0cf02c9c3b2a80b1fa9896c20180b19ded629ddc0631e5b061e14835ba",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transfer/TransferRaceTest.php": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0416251077831_5",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 74,
+      "passed": 74,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 292,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+      "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+      "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+      "test_ids_sha256": "6cb659d3a5d56fbe6aa794b81623246ca0c2acefb1260558c474c87c8809421d",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Transitions/ClassTransferTransitionTest.php": {
+          "passed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/EducationFormTransitionTest.php": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/ExpulsionTransitionTest.php": {
+          "passed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/LeaveFormRegressionTest.php": {
+          "passed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Feature/Transitions/LeaveTransitionTest.php": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Integration/Transitions/PromotionRegressionTest.php": {
+          "passed": 46,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Contingent/tests/Integration/Transitions/PromotionTransitionTest.php": {
+          "passed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0416251077831_6",
+      "target": "Analytics",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 45,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-receipt.json",
+      "receipt_sha256": "3d4e8a1c4209b248dc2fb99a765330f0a7700f9dcccbefb9d062bb433ae465d8",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml",
+      "junit_sha256": "1ddbfe1a790e4d4a086e16ad6d85d01a9ca6102ece09b3f3343db00019673008",
+      "test_ids_sha256": "00cf3ebd5c01c16a5b531ffc00928c80f6806b39942081f7944ad68e403c4d1c",
+      "deferred": [],
+      "excluded": [],
+      "files": {
+        "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php": {
+          "passed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0416251077831_7",
+      "target": "Government",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 118,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_7-receipt.json",
+      "receipt_sha256": "9793d9c17739e1724cc5fd140cbf0b7979cea85de484ba1d31a556069ef5984e",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_7-junit.xml",
+      "junit_sha256": "09f12237100a18aad3bbbbe763c8b35ad5f12d0b81af4feb206367d412b355b5",
+      "test_ids_sha256": "2f146e815e924aaccc475aa025161d86746c899f87775776f2180d7527ad1880",
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0417521087947",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 5,
+      "passed": 3,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 107,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0417521087947-receipt.json",
+      "receipt_sha256": "b1fe755dea987db594d117b88f27e5ec3ae83bf5b9ef54d5e57deafd1604f8d7",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0417521087947-junit.xml",
+      "junit_sha256": "5ab2592a853737fde2f563bcd437f495dd71aa0276e71f982bc5686237ee6fde",
+      "test_ids_sha256": "f82c127415e326af42e94672cb036a99d50f6a448b878ee3ccf0465a83881c2a",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+          "passed": 3,
+          "failed": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": {
+        "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+          "PHPUnit\\Framework\\ExpectationFailedException: Owner prelocks wait on counter before episode or pair locks with data set #0LogicException: enrollment capture worker failed (0)": 1,
+          "PHPUnit\\Framework\\ExpectationFailedException: Owner prelocks wait on counter before episode or pair locks with data set #1LogicException: enrollment capture worker failed (0)": 1
+        }
+      }
+    },
+    {
+      "run_id": "s0419431097019",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 52,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-receipt.json",
+      "receipt_sha256": "8cd164411ac9b36734bb6f828fce9d6af3981d2501800bea1258942c6a82aa09",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-junit.xml",
+      "junit_sha256": "74ffbe0f47b02c1b26e9a456164a2e19f46f382066584659f1dc7d3b6a707557",
+      "test_ids_sha256": "87ab51041ef041de74e35026a979c6aa6d2dce264d918215ca1f39e8e802a6cc",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    },
+    {
+      "run_id": "s0421171104894",
+      "target": "Contingent",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 22,
+      "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0421171104894-receipt.json",
+      "receipt_sha256": "400369541b0dcd0914389d570350f1a9f59f5b93992dd6e9901793833a07d4f8",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0421171104894-junit.xml",
+      "junit_sha256": "4102d86f526559bf37af4cc2ffbd533945bd00f9248e56bfbb42a98c6356eb15",
+      "test_ids_sha256": "d537829a6fddec888168ac56c5b27811235ff03d1957fa2f6b8cd34c6e4d6207",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      },
+      "excluded": [],
+      "files": {
+        "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "messages": []
+    }
+  ],
+  "failure_history": [
+    "Initial SQL tuples stopped on owning migration DDL misclassified by EnrollmentWriteGuard. Unit 54 tests/89 assertions passed. Narrow owning Migration::up/file/prefix exception repaired preparation; no runtime writer exception added.",
+    "Second batch: all existing capture/enrollment/transition/Analytics/Government consumers passed. New owner test had 14 passed, 2 failed and 2 errors: raw prelock fixture restriction, no runtime TEMP permission, and canonical-reference denial under administrator LOGIN.",
+    "First fixture correction passed custody/legacy/pair; two raw prelock fixtures still refused. Preserved output and switched them to the same tenant-scoped ORM prelock used by actual owners, without weakening raw SQL rules.",
+    "Final prelock correction passed all 3 affected cases. Two added PG16 mixed MERGE cases passed. Unchanged green consumer tuples were not repeated."
+  ],
+  "accepted_case_count": 223,
+  "accepted_assertions": 1808,
+  "accepted_cases": [
+    {
+      "class": "App.modules.school.Analytics.tests.Feature.Boundary.GovernmentHistoricalFactsTest",
+      "name": "it counts the known enrollment and employment intervals at the requested date instead of current active flags",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_6",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Analytics.tests.Feature.Boundary.GovernmentHistoricalFactsTest",
+      "name": "it keeps a closed annual period partial and excludes later enrollments and undated employment",
+      "assertions": 7,
+      "verdict": "passed",
+      "run_id": "s0416251077831_6",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest",
+      "name": "it collects explicit source checkpoints without publication or changing missing and partial feeds",
+      "assertions": 10,
+      "verdict": "passed",
+      "run_id": "s0416251077831_6",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest",
+      "name": "it preserves owner source observation failures as exact CLI errors",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_6",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest",
+      "name": "it rejects invalid source observation CLI options before invoking owner contracts",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_6",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest",
+      "name": "it uses only owner contracts and value arrays for exact source observation CLI output",
+      "assertions": 9,
+      "verdict": "passed",
+      "run_id": "s0416251077831_6",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Contours.EnrollmentContourTest",
+      "name": "it does not publish the enrollment event when the actor is not an admin or secretary",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Contours.EnrollmentContourTest",
+      "name": "it keeps a single enrollment event when the same operation is replayed",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Contours.EnrollmentContourTest",
+      "name": "it publishes one contract event for a successful school.enrollment.activate",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate creates family and self education school grains without a class grain with data set \"('family')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate creates family and self education school grains without a class grain with data set \"('self_education')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate creates matching school and class grains with atomic audit and registered outbox event",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate denies actors without an active admin or secretary role in the same school with data set \"('director')\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate denies actors without an active admin or secretary role in the same school with data set \"('methodist')\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate denies actors without an active admin or secretary role in the same school with data set \"('teacher')\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate denies foreign school admins and refuses implicit or platform context",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate determines re enrollment from a closed episode and creates a new episode",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate permits the secretary role",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate rejects a repeated pair with machine reason and allows the same student in another school",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate rollback removes both grains audit and outbox on an outer transaction failure",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate rolls back action and outbox when audit persistence fails",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate rolls back both grains when outbox publication fails",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('classId', '00000000-0000-7000-8000-000000000001', 'class-not-in-school')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('classId', null, 'class-required')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('educationForm', 'invalid', 'education-form-invalid')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('enrolledAt', '2026-02-30', 'enrollment-date-invalid')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('enrolledAt', '2099-01-01', 'enrollment-date-invalid')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('entryOrderId', '00000000-0000-7000-8000-000000000001', 'enrollment-order-unavailable')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('studentId', '00000000-0000-7000-8000-000000000001', 'student-account-not-found')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it activate validates student, form, date, class and deferred order without any writes with data set \"('studentId', 'invalid', 'student-account-not-found')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it inv95 denies model query raw SQL and direct Action writes outside the named edge",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it inv95 rejects MERGE COPY and TRUNCATE before PostgreSQL executes them",
+      "assertions": 10,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Enrollment.ActivateEnrollmentTest",
+      "name": "it inv95 rejects calling activation Action from a different creation edge with permissive checks",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.EnrollmentOrderContractTest",
+      "name": "it INV111 class movement atomically requires orders for both closure and opening",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.EnrollmentOrderContractTest",
+      "name": "it INV111 requires a registry identity at activation and persists it for both enrollment grains",
+      "assertions": 41,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.EnrollmentOrderContractTest",
+      "name": "it INV111 school transfer requires recipient and donor registry orders and closes both grains",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ClassTransferTransitionTest",
+      "name": "it SC-CLASS-001 reassigns a class and closes all prior group memberships through the named group edge",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ClassTransferTransitionTest",
+      "name": "it SC-CLASS-002 does not let a school B administrator operate a school A class transfer",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ClassTransferTransitionTest",
+      "name": "it cancels an unapproved class transfer without touching either class enrollment",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ClassTransferTransitionTest",
+      "name": "it enforces group kind disjointness and reassigns by closing the historical row",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ClassTransferTransitionTest",
+      "name": "it keeps completed group episodes and permits a student to return to the same group",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ClassTransferTransitionTest",
+      "name": "it rejects overlapping historical episodes at the database boundary",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.EducationFormTransitionTest",
+      "name": "it FSM-10 AC-5 denies school B staff returning a school A student to regular form and audits the attempt",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.EducationFormTransitionTest",
+      "name": "it SC-FORM-001 changes a regular form without replacing the class enrollment",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.EducationFormTransitionTest",
+      "name": "it opens an attestation row for alternative form and closes it when returning",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ExpulsionTransitionTest",
+      "name": "it SC-EXPULSION-001 closes only the selected school and its active class enrollment through named expulsion edges",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ExpulsionTransitionTest",
+      "name": "it SC-EXPULSION-002 allows a linked parent to request expulsion and closes the class as withdrawal",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ExpulsionTransitionTest",
+      "name": "it blocks finalization while an outbound school transfer is active",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ExpulsionTransitionTest",
+      "name": "it cancels an expulsion before finalization without changing enrollment state",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.ExpulsionTransitionTest",
+      "name": "it does not let a school B administrator operate a school A expulsion",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveFormRegressionTest",
+      "name": "it enforces the leave rule at the shared writer even with a permissive creation guard",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveFormRegressionTest",
+      "name": "it preserves inv93 for form then leave then return without touching the other school",
+      "assertions": 14,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveFormRegressionTest",
+      "name": "it preserves inv93 for leave then form and rejects direct attestation opening with data set \"('family')\"",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveFormRegressionTest",
+      "name": "it preserves inv93 for leave then form and rejects direct attestation opening with data set \"('self_education')\"",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveFormRegressionTest",
+      "name": "it rolls back all leave return writes if opening or publication fails with data set \"('class')\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveFormRegressionTest",
+      "name": "it rolls back all leave return writes if opening or publication fails with data set \"('outbox')\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveTransitionTest",
+      "name": "it SC-LEAVE-001 closes a class on academic leave and opens a new row on return",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveTransitionTest",
+      "name": "it extends the existing episode and rejects both another edge and another open database row",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Feature.Transitions.LeaveTransitionTest",
+      "name": "it keeps a second school untouched and appends a second leave after return",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it does not accept a lying promotion action as a reached state",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it does not invent a debt basis for an old conditional flag without a source fact",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it keeps debts facts and class memberships isolated between schools of the same student",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it makes the next annual cycle available after debt resolution with data set \"('promotion.graduate') / ('individual_plan')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it makes the next annual cycle available after debt resolution with data set \"('promotion.graduate') / ('liquidated')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it makes the next annual cycle available after debt resolution with data set \"('promotion.promote') / ('individual_plan')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it makes the next annual cycle available after debt resolution with data set \"('promotion.promote') / ('liquidated')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('adapted_program', 'promotion.reroute_after_debt', 'promoted')\"",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('individual_plan', 'promotion.reroute_after_debt', 'promoted')\"",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('liquidated', 'promotion.clear_debt', 'promoted')\"",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('repeat_year', 'promotion.retain_after_debt', 'enrolled_current_year')\"",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it preserves the source membership and debt year and denies premature or wrong-year clearance",
+      "assertions": 9,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects a debt retention target in a different year or grade with data set \"(2026, 7)\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects a debt retention target in a different year or grade with data set \"(2027, 6)\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects a debt retention target in a different year or grade with data set \"(2027, 8)\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects a debt retention target in a different year or grade with data set \"(2028, 7)\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects ambiguous next-year calendars and facts contradicting the source debt",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('grade')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('inactive')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('past_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('same_class')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('same_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('school')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('skipped_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('grade')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('inactive')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('past_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('same_class')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('same_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('school')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('skipped_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('grade')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('inactive')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('past_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('same_class')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('same_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('school')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('skipped_year')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects foreign and inactive current-year debt retention classes with data set \"('inactive')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rejects foreign and inactive current-year debt retention classes with data set \"('school')\"",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it requires all original debts to be liquidated and never resolves an expired debt without a decision",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it retains annually in the same grade of the next year",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.clear_debt')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.promote_conditionally')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.reroute_after_debt')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest",
+      "name": "it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.retain_after_debt')\"",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionTransitionTest",
+      "name": "it FSM-09 AC-6 denies school B staff retaining a school A enrollment and audits the attempt",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionTransitionTest",
+      "name": "it SC-PROMOTION-001 promotes by close and open without changing the school episode",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionTransitionTest",
+      "name": "it SC-PROMOTION-002 requires a conditional promotion while a current-year debt remains open",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionTransitionTest",
+      "name": "it graduates only the maximum class with an admitted GIA record",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionTransitionTest",
+      "name": "it rejects graduation below the derived school maximum",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0416251077831_5",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Custody and cross owner port deny runtime forgery after blanket regrants",
+      "assertions": 49,
+      "verdict": "passed",
+      "run_id": "s0417521087947",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0417521087947-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #0",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #1",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #2",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Independent registry and enrollment writers cannot overtake before owning rows with data set #3",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Installed foreign keys are restrictive and parent delete failure rolls back capture",
+      "assertions": 26,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Invalid registration and numeric exhaustion fail atomically",
+      "assertions": 16,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Legacy install preserves prefix and unknown baseline and used downgrade is refused",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0417521087947",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0417521087947-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Owner prelocks wait on counter before episode or pair locks with data set #0",
+      "assertions": 17,
+      "verdict": "passed",
+      "run_id": "s0419431097019",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Owner prelocks wait on counter before episode or pair locks with data set #1",
+      "assertions": 17,
+      "verdict": "passed",
+      "run_id": "s0419431097019",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Owner prelocks wait on counter before episode or pair locks with data set #2",
+      "assertions": 18,
+      "verdict": "passed",
+      "run_id": "s0419431097019",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Owning activation and form change capture and publication failure roll back",
+      "assertions": 16,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Pg16 merge mixed row effects share one cursor with data set #0",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0421171104894",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0421171104894-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Pg16 merge mixed row effects share one cursor with data set #1",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0421171104894",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0421171104894-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Public lock requires a transaction and does not fabricate a mutation",
+      "assertions": 7,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Real form fsm waits before its enrollment subject lock",
+      "assertions": 18,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Rollback savepoints constraints and empty statements are atomic",
+      "assertions": 22,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #0",
+      "assertions": 54,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #1",
+      "assertions": 54,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest",
+      "name": "Shared registry academic and both enrollment grains use one cursor and global ordinals",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Transfer.TransferBoundaryTest",
+      "name": "Completion is hidden until commit and visible on a reopened connection",
+      "assertions": 25,
+      "verdict": "passed",
+      "run_id": "s0416251077831_4",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Transfer.TransferBoundaryTest",
+      "name": "Late completion failure rolls back state and outbox",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_4",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Feature.Transfer.TransferRaceTest",
+      "name": "Two real workers leave one recipient episode and one opened event",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_4",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"comment\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"idt_enrollment_leaves\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"idt_enrollment_orders\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"idt_school_enrollments\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"idt_student_enrollments\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"idt_student_expulsions\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"idt_student_transfers\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"org_class_transfers\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"pair\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"read only\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"shared counter recursion\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"transfer\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"unrelated advisory\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.EnrollmentCaptureLockTest",
+      "name": "Recognizes existing owner prelocks with data set \"unrelated lock\"",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "A school readmission boundary does not allow one orphan class episode to bridge it",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Clips half open intervals and preserves departed transfer and reentry provenance",
+      "assertions": 9,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Digest binds row membership values context and dependency rows but not query order",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Empty rows remain partial and observation times do not change revision",
+      "assertions": 4,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"duplicate row\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"foreign school\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"invalid active\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"invalid date\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"invalid school state\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"orphan\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"other class overlap\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"reversed\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"same class overlap\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"school gap\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"school overlap\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Contingent.Tests.Unit.Reporting.ClassRosterIntervalsTest",
+      "name": "Rejects inconsistent current retained rows without disclosing subjects with data set \"short school episode\"",
+      "assertions": 2,
+      "verdict": "passed",
+      "run_id": "s0414461067161_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml"
+    },
+    {
+      "class": "Government.Tests.Feature.Boundary.GovernmentSchoolDeliveryTest",
+      "name": "Bounded historical backfill resumes real owner forms and refreshes complete years",
+      "assertions": 80,
+      "verdict": "passed",
+      "run_id": "s0416251077831_7",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_7-junit.xml"
+    },
+    {
+      "class": "Government.Tests.Feature.Boundary.GovernmentSchoolDeliveryTest",
+      "name": "Real school and government deliver dedupe retry and preserve incomplete backfill",
+      "assertions": 38,
+      "verdict": "passed",
+      "run_id": "s0416251077831_7",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_7-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry commit\"",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry rollback\"",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"year commit\"",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Concurrent structure writer waits before owning rows and cannot overtake with data set \"year rollback\"",
+      "assertions": 12,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Excluded columns and real room staff set null never take the capture lock",
+      "assertions": 16,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Extension preserves old prefix and unknown legacy without backfill and refuses used downgrade",
+      "assertions": 19,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Orm and query builder cover every accepted source field and school moves",
+      "assertions": 17,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Raw bulk upsert cte copy identity change and delete are captured with data set \"class\"",
+      "assertions": 48,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Raw bulk upsert cte copy identity change and delete are captured with data set \"year\"",
+      "assertions": 48,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Registry year and class share one cursor and global ordinals in a transaction",
+      "assertions": 10,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Rollback savepoints constraints and empty statements preserve atomicity",
+      "assertions": 20,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Runtime cannot forge rewrite truncate disable or invoke capture after regrants",
+      "assertions": 26,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest",
+      "name": "Unregistered relations and numeric exhaustion fail atomically",
+      "assertions": 17,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Concurrent runtime writers cannot overtake a pending cursor with data set \"commit\"",
+      "assertions": 14,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Concurrent runtime writers cannot overtake a pending cursor with data set \"rollback\"",
+      "assertions": 14,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Government projection inbox markers and rollback share the owner transaction",
+      "assertions": 17,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Install retains unknown baseline and rebinds definers while used downgrade is refused",
+      "assertions": 24,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Network fk delete waits for counter before locking parent and captures child update",
+      "assertions": 15,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Onboarding retry denial and failed audit preserve capture atomicity",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Orm bulk pdo upsert cte copy identity change and delete have atomic minimal markers",
+      "assertions": 42,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Rollback savepoints and failed constraints undo counter markers and census together",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Runtime blanket crud regrants cannot forge or disable capture",
+      "assertions": 30,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest",
+      "name": "Unregistered triggers and cursor exhaustion fail without a partial marker",
+      "assertions": 15,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Any committed school mutation invalidates partial and complete proofs",
+      "assertions": 59,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Bounded pages certify all owner facts and retry the same prefix",
+      "assertions": 21,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Empty and exact limit are complete but unavailable is never empty success",
+      "assertions": 19,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Legacy inventory is unchanged with census authority disabled",
+      "assertions": 3,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Machine authority is separate and tenant context is restored on success and failure",
+      "assertions": 13,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Migration roundtrip rotates generation without changing owner rows",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Outer snapshots and direct generation rewrites are refused",
+      "assertions": 6,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Page lock excludes a writer until the census transaction finishes",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Rejects forged skipped unbounded or rebound cursors",
+      "assertions": 11,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Feature.Boundary.TenantCensusWireTest",
+      "name": "Uncommitted mutation is unavailable and rollback preserves retry",
+      "assertions": 9,
+      "verdict": "passed",
+      "run_id": "s0416251077831_2",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Cursor preserves uint64 precision and equality includes epoch",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #0",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #1",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #10",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #2",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #3",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #4",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #5",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #6",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #7",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #8",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest",
+      "name": "Invalid or noncanonical cuts are rejected with data set #9",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #0",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #1",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #10",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #2",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #3",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #4",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #5",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #6",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #7",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #8",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Noncanonical or out of range cuts are denied with data set #9",
+      "assertions": 1,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest",
+      "name": "Public cut preserves uint64 precision and requires the same epoch",
+      "assertions": 5,
+      "verdict": "passed",
+      "run_id": "s0414461067161_1",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml"
+    },
+    {
+      "class": "Tests.Feature.Enrollment.ConcurrentEnrollmentTest",
+      "name": "Parallel activations serialize and create exactly one episode",
+      "assertions": 10,
+      "verdict": "passed",
+      "run_id": "s0416251077831_3",
+      "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml"
+    }
+  ],
+  "acceptance": {
+    "V1": "NOT_RUN_CONDUCTOR_ONLY",
+    "V2": "pass: observed scoped checks and successful case union, with every failed batch retained"
+  },
+  "coverage": [
+    "Both enrollment grains: direct runtime INSERT/UPDATE/DELETE, bulk, no-op, UPSERT, CTE, COPY, PG16 mixed MERGE, ID and institution corrections, deletes; exact seven-column marker allowlist excludes human/source identities and values.",
+    "One existing registry/academic/enrollment epoch/cursor and global ordinals; provisional cuts denied; independent commit/rollback writers cannot overtake; actual form FSM and source/pair prelocks wait before owning locks.",
+    "Atomic rollback/savepoints/state/FK/K1/late publication failure; immutable custody after CRUD/EXECUTE regrants, forged registered relation from untrusted trigger denied, runtime DDL/role/replication denied, administrator TRUNCATE refused, overflow fails closed.",
+    "Installed catalog: seven outgoing enrollment FKs use restrictive/no-action DELETE/UPDATE. No enrollment cascade or SET NULL exists to exercise; actual school/class parent deletion refusals preserve capture. Existing registry network FK and academic room/staff exclusions regressions passed.",
+    "Legacy retained enrollment install preserves old prefix and no invented markers; baseline/coverage unknown; used downgrade and port removal with installed dependent registration refused; affected consumers retain partial historical reporting."
+  ],
+  "exclusions": [
+    "No full/image/release/model/package campaign, source sessions, closure witnesses, sensitive source versions, student identity retention, processing/disclosure rights, production activation or parent I20 completion.",
+    "No Journal/staff/education-document capture, artificial FK cascades, production capacity/retention SLA, Government authority epoch/publication changes or existing historical evidence rewriting.",
+    "Existing runner deferred/excluded dispositions are retained in each receipt; they are not passing cases. Only the selected filters were executed."
+  ],
+  "source_hashes": {
+    "apps/school/bootstrap/catalog/data-ownership.json": "c608583ea22e84a626e4cc1408736feca0578226e84fc17c051fb745498eec14",
+    "architecture/ledger/test-migration.json": "e1bfcf125a7662370e8b904427f0016d9d525430f0bda18f409f6308dec20f53",
+    "architecture/manifests/data-ownership.json": "1385f594a2bc0c7121f445ee47fd5f4630d99f6c116272a6950b7cda9774e6c1",
+    "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918",
+    "modules/school/Contingent/docs/enrollment-capture-contract-gate.md": "f1df6dda5ca4fc8409d3e4f8bba5f21d61d443e3f2ffdfc19ae240201cb7cf6f",
+    "modules/school/Contingent/docs/enrollment-capture.md": "1347fb846d847794ee61d90d251574dbe3fbf06ff883f1eeadce004df88a8122",
+    "modules/school/Contingent/src/ContingentServiceProvider.php": "1b3c60f66ca7f3f1822987ded1f0389d6072bc1004fa57a9710681c98493fe6e",
+    "modules/school/Contingent/src/Infrastructure/Enrollment/EnrollmentCaptureLock.php": "c7233adbe4a6dfb8c1db775d8405edb6c861e32bf26333598b222f83fb67bc97",
+    "modules/school/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php": "b30b82a795837e82c82361f80629d91452f8ddd5f5ec180aa9619addce57a430",
+    "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php": "82283b74185fd564cfad621bb7e3b847de5fd59ed3999decd3514a2f3f0af4c3",
+    "modules/school/Contingent/tests/Feature/Fixtures/enrollment-capture-worker.php": "c95cba2062d38378534501623dec8f68e3ba0cf888e3843f1142c1d67a13ba70",
+    "modules/school/Contingent/tests/Unit/EnrollmentCaptureLockTest.php": "e345e4b1542a2c8f2a1285a83060476434c586601ad5b656c01a7537de6c3bab",
+    "modules/school/Contingent/tests/owner-boundaries.json": "0c96ff7f4033ff13d4d63a63189c726c93b6eb48e9f93220eb244449238e2d55",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php": "44357b59e0433f8fa7a232efaa4a183facbb0441ee3cc2708d0183def35efe42",
+    "modules/school/SchoolOrg/docs/academic-structure-capture.md": "11d07831498474849991034af982bc14457b7beaa060a9a211850f206f071763",
+    "modules/school/SchoolOrg/docs/registry-capture.md": "57cf996f1cdfbb9c18a3de8c35e2c228b5ffc31cd25327bd6f6000cf123c00ac",
+    "modules/school/SchoolOrg/docs/reporting-capture-port.md": "3dc8eeec485baa9f5eeef8c2c13f7e5ef7c34fdc8812122f98e44519bfaae0e3",
+    "modules/school/SchoolOrg/src/Contracts/ReportingCapture.php": "381fd02f2edcee5795c79d1ed0c1001e7369ab1165ee3ad948614e8140b740f1",
+    "modules/school/SchoolOrg/src/Contracts/ReportingCaptureCut.php": "f693f0caa471204db44c6d81ae5e10774287fd78a7631d33cae4b5cbd2bb5c35",
+    "modules/school/SchoolOrg/src/Infrastructure/Reporting/LocalReportingCapture.php": "047c4c55a7bdc40069395730b98a80b494bf4f183322d845072a46a4b57599e8",
+    "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php": "99eefa977ccd4c42ccba8b1e3e149078579c67339185d05eb72bdad3eb0e155b",
+    "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php": "30f0526726b32dde4d19499fc5391ffa315ea9bbc57ecb0a0cf56165fafc3798"
+  },
+  "static_checks": {
+    "status": "passed",
+    "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/final-static-checks.txt",
+    "v1": "not run: conductor only"
+  }
+}

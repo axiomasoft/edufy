@@ -19171,6 +19171,44 @@
                         "tuple_assertions": 45,
                         "tuple_exit": 0,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0414461067161_8",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 4,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_8-receipt.json",
+                        "receipt_sha256": "8e99773e8cd437473b55090e8c34058468a3e4fb2f7a2ef0788658add62c82b2",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_8-junit.xml",
+                        "junit_sha256": "1c74f75abf74be56d0c974a82f5f3f219544f26a0dff24701d82cba7e95fd8d2",
+                        "test_ids_sha256": "f2096209f05176de92ba9be567f9ae659ac4366319e6b081bd1b75599e54a48a",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_6",
+                        "integration": {
+                            "passed": 4,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-receipt.json",
+                        "receipt_sha256": "3d4e8a1c4209b248dc2fb99a765330f0a7700f9dcccbefb9d062bb433ae465d8",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml",
+                        "junit_sha256": "1ddbfe1a790e4d4a086e16ad6d85d01a9ca6102ece09b3f3343db00019673008",
+                        "test_ids_sha256": "f2096209f05176de92ba9be567f9ae659ac4366319e6b081bd1b75599e54a48a",
+                        "assertions": 35,
+                        "tuple_assertions": 45,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -19696,6 +19734,25 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0416251077831_3",
+                        "integration": {
+                            "passed": 24,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-receipt.json",
+                        "receipt_sha256": "958887c9e79571377e7279df0525f7df1b983d05de05c6823b9e6dc506b4e914",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml",
+                        "junit_sha256": "78d1591e9c0b7b16b6dd08aa0fa8b3e82103a8fb56e1b251a5985e2b72e325ea",
+                        "test_ids_sha256": "6da804685eabe6ee6f4aa1ae21a806c846966e710a13e1084c2573120e299fad",
+                        "assertions": 111,
+                        "tuple_assertions": 190,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -19732,6 +19789,25 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0416251077831_3",
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-receipt.json",
+                        "receipt_sha256": "958887c9e79571377e7279df0525f7df1b983d05de05c6823b9e6dc506b4e914",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml",
+                        "junit_sha256": "78d1591e9c0b7b16b6dd08aa0fa8b3e82103a8fb56e1b251a5985e2b72e325ea",
+                        "test_ids_sha256": "6602a0b99c164a596af58ef6781629cc198ebbb99fb416f1ce952f8aa149e6e8",
+                        "assertions": 10,
+                        "tuple_assertions": 190,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -22866,6 +22942,25 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0416251077831_3",
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-receipt.json",
+                        "receipt_sha256": "958887c9e79571377e7279df0525f7df1b983d05de05c6823b9e6dc506b4e914",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml",
+                        "junit_sha256": "78d1591e9c0b7b16b6dd08aa0fa8b3e82103a8fb56e1b251a5985e2b72e325ea",
+                        "test_ids_sha256": "707d39b45c6337ecd3e584f6c95d291483ea4e2b019ed0c7ba0f8500e8bf5e7e",
+                        "assertions": 58,
+                        "tuple_assertions": 190,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -23255,6 +23350,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 6,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "9b6602af05bf03f0d4ac5a43d905a419e66878cba4b03f076661952176fc0601",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "9b6602af05bf03f0d4ac5a43d905a419e66878cba4b03f076661952176fc0601",
+                        "assertions": 14,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -23291,6 +23424,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 3,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "af25f153696ceb18164ea62d60d479f36de10cf7dc263dad6d25f3af77f48806",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "af25f153696ceb18164ea62d60d479f36de10cf7dc263dad6d25f3af77f48806",
+                        "assertions": 14,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -23327,6 +23498,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 5,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "1b5c53397b29f1a537644e1a1378d65e0e5654c076b8daa6a5f483fa5caab590",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 5,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "1b5c53397b29f1a537644e1a1378d65e0e5654c076b8daa6a5f483fa5caab590",
+                        "assertions": 12,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -23363,6 +23572,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 6,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "02e3041ccfc2b062331514c223f286f748b4d94f9b47bb2a4699e24669ea0dc2",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 6,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "02e3041ccfc2b062331514c223f286f748b4d94f9b47bb2a4699e24669ea0dc2",
+                        "assertions": 33,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -23399,6 +23646,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 3,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "d0112bbdd91f3ae6e97f2db84e05b8befb99f606653a8195603db0407575ff35",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "d0112bbdd91f3ae6e97f2db84e05b8befb99f606653a8195603db0407575ff35",
+                        "assertions": 12,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": true,
@@ -29437,6 +29722,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_6",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_6-receipt.json",
+                        "receipt_sha256": "317c9dda897ac29c5dc5f178171898d9354ad11e70da60e50eaca5d38ee39878",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_6-junit.xml",
+                        "junit_sha256": "0192dc3cc9fce9ed06e4fab45d883a732b19164968677b31ba042dc53b7f5eda",
+                        "test_ids_sha256": "df21f4f11b7a9e12dd905f90c6a9b5c37c42edb1ea20707f9bbd36381fdb098b",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_4",
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-receipt.json",
+                        "receipt_sha256": "9cb3f1a8f726fbfb620ba3278590c18a708432e80fcf03d3c1b6fec0b2f4ecdc",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-junit.xml",
+                        "junit_sha256": "233372d2a7a2891cef09d3f12ea4728b75fd6b0a3c655481c0c666d12756ed79",
+                        "test_ids_sha256": "df21f4f11b7a9e12dd905f90c6a9b5c37c42edb1ea20707f9bbd36381fdb098b",
+                        "assertions": 36,
+                        "tuple_assertions": 47,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -29459,6 +29782,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_6",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_6-receipt.json",
+                        "receipt_sha256": "317c9dda897ac29c5dc5f178171898d9354ad11e70da60e50eaca5d38ee39878",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_6-junit.xml",
+                        "junit_sha256": "0192dc3cc9fce9ed06e4fab45d883a732b19164968677b31ba042dc53b7f5eda",
+                        "test_ids_sha256": "195005eac57306e44eca28a2049da83e21bc4dc2d487d471160f9c0f5d60798a",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_4",
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-receipt.json",
+                        "receipt_sha256": "9cb3f1a8f726fbfb620ba3278590c18a708432e80fcf03d3c1b6fec0b2f4ecdc",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_4-junit.xml",
+                        "junit_sha256": "233372d2a7a2891cef09d3f12ea4728b75fd6b0a3c655481c0c666d12756ed79",
+                        "test_ids_sha256": "195005eac57306e44eca28a2049da83e21bc4dc2d487d471160f9c0f5d60798a",
+                        "assertions": 11,
+                        "tuple_assertions": 47,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -29530,6 +29891,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 46,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "d6b592648cfb541c4c3c224c9aab703b2d63ec637ead2937d92c5c538e75e146",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 46,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "d6b592648cfb541c4c3c224c9aab703b2d63ec637ead2937d92c5c538e75e146",
+                        "assertions": 189,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -29546,6 +29945,44 @@
                             "errors": 0,
                             "skipped": 0
                         }
+                    },
+                    {
+                        "run_id": "s0414461067161_7",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 5,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-receipt.json",
+                        "receipt_sha256": "9e29dd5fe97b31f36d251c66482ecde3820ef87f2a236822fdb0f03ec52a2525",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_7-junit.xml",
+                        "junit_sha256": "31a2504a67933ae15f60c8a75385471169b0de4ebaa72142d7db29f7262e08b4",
+                        "test_ids_sha256": "5389837f0e78303f4ab2b9fd5ebd0373f931d4f1cd80c37c16fd51ed3e7dc6cb",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_5",
+                        "integration": {
+                            "passed": 5,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-receipt.json",
+                        "receipt_sha256": "0beafb1dd7fe7abb33de8af5998fb9d01f4c027140bcc088789be0a87d0b385e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_5-junit.xml",
+                        "junit_sha256": "d32aa65ef7ef1eaba4a96da6844c648cc482b7afaee1b056b61464ae32df4a7c",
+                        "test_ids_sha256": "5389837f0e78303f4ab2b9fd5ebd0373f931d4f1cd80c37c16fd51ed3e7dc6cb",
+                        "assertions": 18,
+                        "tuple_assertions": 292,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -32116,6 +32553,44 @@
                         "tuple_assertions": 45,
                         "tuple_exit": 0,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0414461067161_8",
+                        "integration": {
+                            "passed": 0,
+                            "failed": 0,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_8-receipt.json",
+                        "receipt_sha256": "8e99773e8cd437473b55090e8c34058468a3e4fb2f7a2ef0788658add62c82b2",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_8-junit.xml",
+                        "junit_sha256": "1c74f75abf74be56d0c974a82f5f3f219544f26a0dff24701d82cba7e95fd8d2",
+                        "test_ids_sha256": "bd0cdaa42df2abe3f57e605d067d856339b25d3f397eb8a3913cd7c295a27b03",
+                        "assertions": 0,
+                        "tuple_assertions": 0,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0416251077831_6",
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-receipt.json",
+                        "receipt_sha256": "3d4e8a1c4209b248dc2fb99a765330f0a7700f9dcccbefb9d062bb433ae465d8",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_6-junit.xml",
+                        "junit_sha256": "1ddbfe1a790e4d4a086e16ad6d85d01a9ca6102ece09b3f3343db00019673008",
+                        "test_ids_sha256": "bd0cdaa42df2abe3f57e605d067d856339b25d3f397eb8a3913cd7c295a27b03",
+                        "assertions": 10,
+                        "tuple_assertions": 45,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -34442,6 +34917,25 @@
                         "tuple_assertions": 624,
                         "tuple_exit": 1,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0416251077831_2",
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-receipt.json",
+                        "receipt_sha256": "68f247ad696ac960e23ad16394bf692668d1d1af853af71e36a22d7a1bc716fd",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml",
+                        "junit_sha256": "5484286ccb8a5e0166a92c31077599b924a2f357befef7975a1370fec4381756",
+                        "test_ids_sha256": "441e16283e7a41a9dca0b28b0d18f1635f8bd8104dca8e10c39764784a3856aa",
+                        "assertions": 152,
+                        "tuple_assertions": 618,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "note": "P4.6 owner census: bounded signed continuation, transactional generation, concurrent mutation and retry, complete versus unavailable, explicit machine authority. Registered before its first scoped application run."
@@ -34880,6 +35374,25 @@
                         "tuple_assertions": 118,
                         "tuple_exit": 0,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0416251077831_7",
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_7-receipt.json",
+                        "receipt_sha256": "9793d9c17739e1724cc5fd140cbf0b7979cea85de484ba1d31a556069ef5984e",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_7-junit.xml",
+                        "junit_sha256": "09f12237100a18aad3bbbbe763c8b35ad5f12d0b81af4feb206367d412b355b5",
+                        "test_ids_sha256": "6dda91989c8a8d9abe301b333708a137bb45b6f7a9ebb2b1ae6d78e8deafba28",
+                        "assertions": 118,
+                        "tuple_assertions": 118,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -35441,6 +35954,25 @@
                         },
                         "filter": "EnrollmentContourTest",
                         "note": "tools/bin/suite school Contingent application --filter=EnrollmentContourTest exit 0. 3 cases, 11 assertions. Other Contingent application files were not rerun."
+                    },
+                    {
+                        "run_id": "s0416251077831_3",
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-receipt.json",
+                        "receipt_sha256": "958887c9e79571377e7279df0525f7df1b983d05de05c6823b9e6dc506b4e914",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_3-junit.xml",
+                        "junit_sha256": "78d1591e9c0b7b16b6dd08aa0fa8b3e82103a8fb56e1b251a5985e2b72e325ea",
+                        "test_ids_sha256": "3a6b35464d294e121970a9f3b7efc1a65c1cbdaf6e36d3dfde4fc46e4ee227c3",
+                        "assertions": 11,
+                        "tuple_assertions": 190,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -38153,6 +38685,25 @@
                         "receipt_sha256": "3e7147c4edcb45ff69c02444f82b31262ac13c2b6014594770838328e074dd61",
                         "inputs_sha256": "933fa5b9af8b002cd6a6e5d80d9318df6832977d61e895122f60875773b8800b",
                         "note": "Actual owning runner receipt. Positive roster read admission is an explicit fixture; actual default denies. No report authority/history completeness/persistence acceptance."
+                    },
+                    {
+                        "run_id": "s0414461067161_2",
+                        "unit": {
+                            "passed": 16,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-receipt.json",
+                        "receipt_sha256": "9cff5a4a8960a8bbc9d657156f94cc8820ad99d13d02093f8264935903cd2fde",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml",
+                        "junit_sha256": "50ee0299d3994df0c6bb8a0c3b03fcd6118b19e535a7dc1aae12030414bbd9c3",
+                        "test_ids_sha256": "e380c48fbf36580c8c76b6f96323aba5e4efa116a65b084b1085e1db873ccae7",
+                        "assertions": 43,
+                        "tuple_assertions": 57,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -39253,6 +39804,25 @@
                         "tuple_assertions": 26,
                         "tuple_exit": 0,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0416251077831_2",
+                        "integration": {
+                            "passed": 13,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-receipt.json",
+                        "receipt_sha256": "68f247ad696ac960e23ad16394bf692668d1d1af853af71e36a22d7a1bc716fd",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml",
+                        "junit_sha256": "5484286ccb8a5e0166a92c31077599b924a2f357befef7975a1370fec4381756",
+                        "test_ids_sha256": "5363e91a58aa7881a1d056caa6dda975dd364543ae5d05b05df5153789e98ace",
+                        "assertions": 269,
+                        "tuple_assertions": 618,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -39316,6 +39886,25 @@
                         "tuple_assertions": 16,
                         "tuple_exit": 0,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0414461067161_1",
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-receipt.json",
+                        "receipt_sha256": "944f98e8cfe4ff7ec7fa16d09d83de43c2127bb84df86a691983c77c1852f31d",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml",
+                        "junit_sha256": "a73ed29761f0b48bfd8e495ede3c99b6632fe6778b5870f66c4024030304125c",
+                        "test_ids_sha256": "5d304cb1faeca6b3ee5eeecbc4bd677bee9f97c91d4713e216e1d1767968e080",
+                        "assertions": 16,
+                        "tuple_assertions": 32,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -39432,11 +40021,180 @@
                         "tuple_assertions": 624,
                         "tuple_exit": 1,
                         "note": "I20 bounded academic source-field capture. Retained failures are not passes; final successful cases selected individually in verification.json. Real PG16/runtime mechanics only; no principal, processing-policy, history, closure, completeness or production admission."
+                    },
+                    {
+                        "run_id": "s0416251077831_2",
+                        "integration": {
+                            "passed": 10,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-receipt.json",
+                        "receipt_sha256": "68f247ad696ac960e23ad16394bf692668d1d1af853af71e36a22d7a1bc716fd",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_2-junit.xml",
+                        "junit_sha256": "5484286ccb8a5e0166a92c31077599b924a2f357befef7975a1370fec4381756",
+                        "test_ids_sha256": "f9267f163a2dc1fc0b48d1e44d49dbc1a4b14ba4979f4b6c204be81d6b235b07",
+                        "assertions": 197,
+                        "tuple_assertions": 618,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
                     }
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "I20 bounded registry capture: all owning DML and FK SET NULL paths, actual runtime LOGIN/processes, atomic counter/marker/census rollback, concurrency, privilege custody and unknown baseline. Synthetic authority/territory fixtures only; registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/ReportingCaptureCutTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0414461067161_1",
+                        "unit": {
+                            "passed": 12,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-receipt.json",
+                        "receipt_sha256": "944f98e8cfe4ff7ec7fa16d09d83de43c2127bb84df86a691983c77c1852f31d",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_1-junit.xml",
+                        "junit_sha256": "a73ed29761f0b48bfd8e495ede3c99b6632fe6778b5870f66c4024030304125c",
+                        "test_ids_sha256": "17eb2dfd4c7ddf917edb8cc44f82f1b16d74f429e7459b7e36621d756f769755",
+                        "assertions": 16,
+                        "tuple_assertions": 32,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "Approved I20 local capture Contract: canonical uint64, epoch-aware equality and invalid-input negatives."
+            },
+            {
+                "file": "modules/school/Contingent/tests/Unit/EnrollmentCaptureLockTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0414461067161_2",
+                        "unit": {
+                            "passed": 14,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-receipt.json",
+                        "receipt_sha256": "9cff5a4a8960a8bbc9d657156f94cc8820ad99d13d02093f8264935903cd2fde",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0414461067161_2-junit.xml",
+                        "junit_sha256": "50ee0299d3994df0c6bb8a0c3b03fcd6118b19e535a7dc1aae12030414bbd9c3",
+                        "test_ids_sha256": "1dade06fe7286c7d672ab9fa0ebc359b1b710976960aefa085b39bb56ae146ad",
+                        "assertions": 14,
+                        "tuple_assertions": 57,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 Contingent prelock classification: FSM/endpoint/order rows and enrollment/transfer advisory keys; negative unrelated locks."
+            },
+            {
+                "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentCaptureOwnerTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0416251077831_1",
+                        "integration": {
+                            "passed": 14,
+                            "failed": 2,
+                            "errors": 2,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-receipt.json",
+                        "receipt_sha256": "7742078b00dcd8ff3ad8046bc6bcb061988b22adf2056b9227d1dbcaff72cba4",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0416251077831_1-junit.xml",
+                        "junit_sha256": "bdca00dee042af3f10f2e07c5b00d9137873e8bd60d3117bbe9bb5c315f82de6",
+                        "test_ids_sha256": "592826e827ab23f114ad03f1a58d49e2d55c9cbb2aceab84be67bc18cdf3e65a",
+                        "assertions": 350,
+                        "tuple_assertions": 350,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0417521087947",
+                        "integration": {
+                            "passed": 3,
+                            "failed": 2,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0417521087947-receipt.json",
+                        "receipt_sha256": "b1fe755dea987db594d117b88f27e5ec3ae83bf5b9ef54d5e57deafd1604f8d7",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0417521087947-junit.xml",
+                        "junit_sha256": "5ab2592a853737fde2f563bcd437f495dd71aa0276e71f982bc5686237ee6fde",
+                        "test_ids_sha256": "751a3098e9e403c8269e564e56decd11b75045656a039f4c3fbadf564224c72e",
+                        "assertions": 107,
+                        "tuple_assertions": 107,
+                        "tuple_exit": 1,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0419431097019",
+                        "integration": {
+                            "passed": 3,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-receipt.json",
+                        "receipt_sha256": "8cd164411ac9b36734bb6f828fce9d6af3981d2501800bea1258942c6a82aa09",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0419431097019-junit.xml",
+                        "junit_sha256": "74ffbe0f47b02c1b26e9a456164a2e19f46f382066584659f1dc7d3b6a707557",
+                        "test_ids_sha256": "fd8185e71a34a0c501c52d408580294b14c60dcfc25bcaa769faf2d1e442ceff",
+                        "assertions": 52,
+                        "tuple_assertions": 52,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0421171104894",
+                        "integration": {
+                            "passed": 2,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/enrollment-capture/s0421171104894-receipt.json",
+                        "receipt_sha256": "400369541b0dcd0914389d570350f1a9f59f5b93992dd6e9901793833a07d4f8",
+                        "junit": "modules/school/Contingent/docs/evidence/enrollment-capture/s0421171104894-junit.xml",
+                        "junit_sha256": "4102d86f526559bf37af4cc2ffbd533945bd00f9248e56bfbb42a98c6356eb15",
+                        "test_ids_sha256": "5fa7b44a62e99f7bc1a1b18954ba353b57baefc5181bc3475e15a1045a1c79d6",
+                        "assertions": 22,
+                        "tuple_assertions": 22,
+                        "tuple_exit": 0,
+                        "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "suite": "preparation",
+                        "run_id": "s0414461067161_3",
+                        "status": "not_run_setup_failed: enrollment write guard interpreted owning trigger DDL as source TRUNCATE",
+                        "tests": 0,
+                        "assertions": 0,
+                        "tuple_exit": 2,
+                        "evidence": "modules/school/Contingent/docs/evidence/enrollment-capture/batch-1.txt"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 enrollment capture registered before discovery. Actual PG16/school_runtime, explicit synthetic canonical accounts and school roles; raw writers, atomicity, shared cursor/ordinals, counter-first FSM/pair locks, custody, real restrictive FK policies, unknown baseline. No production report authority or completeness."
             }
         ],
         "dependency_scan_exempt_files": [

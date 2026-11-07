@@ -1,0 +1,2266 @@
+preflight: school vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+preflight: government vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+test: school: synced edufy/contingent
+test: school: synced edufy/school-org
+ Container edufy-suite-s0414461067161-tools-run-ab772279987d Creating 
+ Container edufy-suite-s0414461067161-tools-run-ab772279987d Created 
+install_app school: vendor synced (fresh PHP verification)
+install_app government: vendor synced (fresh PHP verification)
+install_app identity: vendor synced (fresh PHP verification)
+install_app moderation: vendor synced (fresh PHP verification)
+install_app files: vendor synced (fresh PHP verification)
+install_app platform: vendor synced (fresh PHP verification)
+ Container edufy-suite-s0414461067161-pgsql-1 Creating 
+ Container edufy-suite-s0414461067161-pgsql-1 Created 
+ Container edufy-suite-s0414461067161-pgsql-1 Starting 
+ Container edufy-suite-s0414461067161-pgsql-1 Started 
+ Container edufy-suite-s0414461067161-pgsql-1 Waiting 
+ Container edufy-suite-s0414461067161-pgsql-1 Healthy 
+ Container edufy-suite-s0414461067161-tools-run-4beee553962b Creating 
+ Container edufy-suite-s0414461067161-tools-run-4beee553962b Created 
+
+   PASS  SchoolOrg\Tests\Unit\RegistryCaptureCutTest
+  ✓ cursor preserves uint64 precision and equality includes epoch
+  ✓ invalid or noncanonical cuts are rejected with data set #0
+  ✓ invalid or noncanonical cuts are rejected with data set #1
+  ✓ invalid or noncanonical cuts are rejected with data set #2
+  ✓ invalid or noncanonical cuts are rejected with data set #3
+  ✓ invalid or noncanonical cuts are rejected with data set #4
+  ✓ invalid or noncanonical cuts are rejected with data set #5
+  ✓ invalid or noncanonical cuts are rejected with data set #6
+  ✓ invalid or noncanonical cuts are rejected with data set #7
+  ✓ invalid or noncanonical cuts are rejected with data set #8
+  ✓ invalid or noncanonical cuts are rejected with data set #9
+  ✓ invalid or noncanonical cuts are rejected with data set #10
+
+   PASS  SchoolOrg\Tests\Unit\ReportingCaptureCutTest
+  ✓ public cut preserves uint64 precision and requires the same epoch
+  ✓ noncanonical or out of range cuts are denied with data set #0
+  ✓ noncanonical or out of range cuts are denied with data set #1
+  ✓ noncanonical or out of range cuts are denied with data set #2
+  ✓ noncanonical or out of range cuts are denied with data set #3
+  ✓ noncanonical or out of range cuts are denied with data set #4
+  ✓ noncanonical or out of range cuts are denied with data set #5
+  ✓ noncanonical or out of range cuts are denied with data set #6
+  ✓ noncanonical or out of range cuts are denied with data set #7
+  ✓ noncanonical or out of range cuts are denied with data set #8
+  ✓ noncanonical or out of range cuts are denied with data set #9
+  ✓ noncanonical or out of range cuts are denied with data set #10
+
+  Tests:    24 passed (32 assertions)
+  Duration: 0.04s
+
+test module SchoolOrg --suite unit: passed (tests 24, passed 24, failed 0, errors 0, skipped 0, deferred 0) exit=0
+ Container edufy-suite-s0414461067161-tools-run-ca90f2535092 Creating 
+ Container edufy-suite-s0414461067161-tools-run-ca90f2535092 Created 
+
+   PASS  Contingent\Tests\Unit\EnrollmentCaptureLockTest
+  ✓ recognizes existing owner prelocks with data set "idt school enrollments"
+  ✓ recognizes existing owner prelocks with data set "idt student enrollments"
+  ✓ recognizes existing owner prelocks with data set "idt student transfers"
+  ✓ recognizes existing owner prelocks with data set "idt student expulsions"
+  ✓ recognizes existing owner prelocks with data set "idt enrollment leaves"
+  ✓ recognizes existing owner prelocks with data set "idt enrollment orders"
+  ✓ recognizes existing owner prelocks with data set "org class transfers"
+  ✓ recognizes existing owner prelocks with data set "pair"
+  ✓ recognizes existing owner prelocks with data set "transfer"
+  ✓ recognizes existing owner prelocks with data set "read only"
+  ✓ recognizes existing owner prelocks with data set "shared counter recursion"
+  ✓ recognizes existing owner prelocks with data set "unrelated lock"
+  ✓ recognizes existing owner prelocks with data set "unrelated advisory"
+  ✓ recognizes existing owner prelocks with data set "comment"
+
+   PASS  Contingent\Tests\Unit\Reporting\ClassRosterIntervalsTest
+  ✓ clips half open intervals and preserves departed transfer and reent… 0.06s  
+  ✓ empty rows remain partial and observation times do not change revision
+  ✓ digest binds row membership values context and dependency rows but not query order
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "orphan"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "school gap"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "short school episode"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "duplicate row"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "same class overlap"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "other class overlap"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "school overlap"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "reversed"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "invalid date"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "foreign school"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "invalid active"
+  ✓ rejects inconsistent current retained rows without disclosing subjects with data set "invalid school state"
+  ✓ a school readmission boundary does not allow one orphan class episode to bridge it
+
+  Tests:    30 passed (57 assertions)
+  Duration: 0.12s
+
+test module Contingent --suite unit: passed (tests 30, passed 30, failed 0, errors 0, skipped 0, deferred 0) exit=0
+ Container edufy-suite-s0414461067161-test-run-719e05e980b5 Creating 
+ Container edufy-suite-s0414461067161-test-run-719e05e980b5 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0414461067161_3/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 3.25ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.46ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.07ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 0.95ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 0.76ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 2.18ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.39ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 1.41ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 1.81ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 2.10ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 4.58ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 6.44ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 3.89ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 7.16ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 5.64ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 5.89ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 2.89ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 4.66ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 2.01ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.48ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.53ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.78ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 3.21ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 1.81ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 2.45ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 1.36ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 1.89ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table ........... 5.67ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table .............. 7.02ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table .............. 5.94ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 1.65ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 1.27ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 3.47ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 2.26ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 4.66ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 2.56ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 3.76ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 3.54ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 1.51ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.70ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 1.18ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  5.37ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ........... 11.21ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 1.19ms DONE
+  2026_09_14_051020_add_school_territory ......................... 1.21ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 2.95ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 2.75ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 2.88ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  1.49ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 3.93ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 5.75ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 2.20ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 4.28ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.82ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.32ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 1.90ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.27ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.38ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.13ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.70ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 1.94ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 2.03ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.28ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.38ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 2.03ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.55ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.47ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.18ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.35ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 0.97ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.68ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.20ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.04ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 1.19ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 1.18ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.36ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 3.51ms DONE
+  2026_09_27_100010_add_class_enrollment_orders .................. 1.04ms DONE
+  2026_09_27_150000_add_staff_reporting_attributes ............... 0.97ms DONE
+  2026_10_01_000000_create_azguard_storage ...................... 10.30ms DONE
+  2026_10_09_000100_bind_statement_purge_to_maintenance_role ..... 0.26ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 3.57ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.67ms DONE
+  2026_10_11_120000_k1_canonical_reference_analytics ............. 0.30ms DONE
+  2026_10_11_120000_k1_canonical_reference_clubs ................. 0.42ms DONE
+  2026_10_11_120000_k1_canonical_reference_contingent ............ 0.65ms DONE
+  2026_10_11_120000_k1_canonical_reference_journal ............... 0.68ms DONE
+  2026_10_11_120000_k1_canonical_reference_schoolorg ............. 0.38ms DONE
+  2026_10_11_120000_k1_canonical_reference_timetable ............. 0.30ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 2.28ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.23ms DONE
+  2026_10_14_200000_add_ministry_revision_to_org_schools ......... 0.38ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.55ms DONE
+  2026_10_17_020000_create_org_wire_commands ..................... 1.58ms DONE
+  2026_10_21_100000_add_revision_to_org_club_staff_verifications . 0.61ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.56ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.35ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.28ms DONE
+  2026_10_27_210000_create_idt_staff_sanctions_table ............. 1.71ms DONE
+  2026_10_27_220000_add_staff_sanction_restore_token ............. 0.43ms DONE
+  2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates  0.27ms DONE
+  2026_10_28_000000_add_ai_check_intent_to_jrn_submissions ....... 0.25ms DONE
+  2026_10_28_010000_create_jrn_school_fact_publications .......... 1.52ms DONE
+  2026_10_28_010000_create_staff_sanction_projection_bootstrap ... 3.19ms DONE
+  2026_10_28_020000_create_jrn_reporting_source_observations ..... 1.46ms DONE
+  2026_10_28_020001_create_idt_reporting_source_observations ..... 1.47ms DONE
+  2026_10_28_030000_create_org_school_census_generation .......... 0.68ms DONE
+  2026_10_28_040000_add_sanction_reconciliation_progress ......... 0.76ms DONE
+  2026_11_07_010000_create_school_registry_capture ............... 1.99ms DONE
+  2026_11_07_020000_create_school_academic_structure_capture ..... 1.98ms DONE
+  2026_11_07_030000_create_school_reporting_capture_port ......... 0.87ms DONE
+  2026_11_07_040000_create_enrollment_capture .................... 0.51ms FAIL
+
+In EnrollmentWriteGuard.php line 100:
+                                       
+  enrollment-write-outside-named-edge  
+                                       
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+ Container edufy-suite-s0414461067161-test-run-7c7ee06c8455 Creating 
+ Container edufy-suite-s0414461067161-test-run-7c7ee06c8455 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0414461067161_4/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.17ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.22ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 4.25ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 1.63ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 1.68ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 3.25ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.36ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 2.07ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 2.99ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 3.16ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 4.13ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 2.66ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 1.26ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 1.87ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 1.68ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 2.16ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 1.28ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 2.56ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 1.36ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.34ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.38ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.28ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 2.45ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 1.62ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 2.43ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 1.05ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 1.57ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table ........... 4.80ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table .............. 3.29ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table .............. 3.24ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 1.02ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 0.81ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 2.47ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 1.86ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 6.48ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 1.61ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 1.74ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 1.51ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 0.68ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.35ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 0.65ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  2.88ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 4.35ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 0.59ms DONE
+  2026_09_14_051020_add_school_territory ......................... 0.68ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 1.57ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 1.68ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 1.93ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  0.90ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 1.69ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 2.51ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 1.20ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 2.82ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.50ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.09ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 1.86ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.26ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.38ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.21ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.80ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 2.00ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 2.02ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.35ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.37ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 2.11ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.59ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.47ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.24ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.50ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 1.02ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.74ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.20ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.04ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 1.19ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 1.20ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.38ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 3.66ms DONE
+  2026_09_27_100010_add_class_enrollment_orders .................. 1.07ms DONE
+  2026_09_27_150000_add_staff_reporting_attributes ............... 0.97ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 7.75ms DONE
+  2026_10_09_000100_bind_statement_purge_to_maintenance_role ..... 0.18ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.56ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.20ms DONE
+  2026_10_11_120000_k1_canonical_reference_analytics ............. 0.23ms DONE
+  2026_10_11_120000_k1_canonical_reference_clubs ................. 0.30ms DONE
+  2026_10_11_120000_k1_canonical_reference_contingent ............ 0.46ms DONE
+  2026_10_11_120000_k1_canonical_reference_journal ............... 0.51ms DONE
+  2026_10_11_120000_k1_canonical_reference_schoolorg ............. 0.25ms DONE
+  2026_10_11_120000_k1_canonical_reference_timetable ............. 0.22ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.54ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.15ms DONE
+  2026_10_14_200000_add_ministry_revision_to_org_schools ......... 0.27ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.40ms DONE
+  2026_10_17_020000_create_org_wire_commands ..................... 1.11ms DONE
+  2026_10_21_100000_add_revision_to_org_club_staff_verifications . 0.42ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.39ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.24ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.22ms DONE
+  2026_10_27_210000_create_idt_staff_sanctions_table ............. 1.31ms DONE
+  2026_10_27_220000_add_staff_sanction_restore_token ............. 0.32ms DONE
+  2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates  0.21ms DONE
+  2026_10_28_000000_add_ai_check_intent_to_jrn_submissions ....... 0.18ms DONE
+  2026_10_28_010000_create_jrn_school_fact_publications .......... 1.13ms DONE
+  2026_10_28_010000_create_staff_sanction_projection_bootstrap ... 2.34ms DONE
+  2026_10_28_020000_create_jrn_reporting_source_observations ..... 1.22ms DONE
+  2026_10_28_020001_create_idt_reporting_source_observations ..... 1.20ms DONE
+  2026_10_28_030000_create_org_school_census_generation .......... 0.61ms DONE
+  2026_10_28_040000_add_sanction_reconciliation_progress ......... 0.68ms DONE
+  2026_11_07_010000_create_school_registry_capture ............... 1.75ms DONE
+  2026_11_07_020000_create_school_academic_structure_capture ..... 1.44ms DONE
+  2026_11_07_030000_create_school_reporting_capture_port ......... 0.54ms DONE
+  2026_11_07_040000_create_enrollment_capture .................... 0.32ms FAIL
+
+In EnrollmentWriteGuard.php line 100:
+                                       
+  enrollment-write-outside-named-edge  
+                                       
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+ Container edufy-suite-s0414461067161-test-run-aad20e58ee25 Creating 
+ Container edufy-suite-s0414461067161-test-run-aad20e58ee25 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0414461067161_5/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.40ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.59ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.02ms DONE
+  2026_09_13_020090_create_users_table ........................... 2.15ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 1.64ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 1.79ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 1.97ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 7.89ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.69ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.28ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  2.66ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.76ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.17ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.40ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 1.39ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.38ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.23ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.17ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 0.47ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.20ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.48ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.03ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 0.94ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 0.75ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 2.10ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.35ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 1.18ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 1.72ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 1.79ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 2.79ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 2.47ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 1.19ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 1.74ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 1.62ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 2.70ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 2.56ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 4.80ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 2.26ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.33ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.40ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.24ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 2.53ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 1.59ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 2.46ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 1.03ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 1.52ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table ........... 4.87ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table .............. 3.27ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table .............. 3.20ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 0.98ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 0.84ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 2.47ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 1.91ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 3.92ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 1.50ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 1.64ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 1.48ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 0.67ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.34ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 0.60ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  2.75ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 4.23ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 0.62ms DONE
+  2026_09_14_051020_add_school_territory ......................... 0.65ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 1.56ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 1.62ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 1.78ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  0.88ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 1.61ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 2.51ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 1.20ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 2.87ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.52ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.11ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 1.95ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.27ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.40ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.08ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.74ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 1.85ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 1.92ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.22ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.56ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 2.22ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.60ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.48ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.19ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.37ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 0.91ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 0.73ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.43ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.12ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 2.20ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 2.23ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.74ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 6.59ms DONE
+  2026_09_27_100010_add_class_enrollment_orders .................. 1.94ms DONE
+  2026_09_27_150000_add_staff_reporting_attributes ............... 1.00ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 8.26ms DONE
+  2026_10_09_000100_bind_statement_purge_to_maintenance_role ..... 0.24ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.55ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.34ms DONE
+  2026_10_11_120000_k1_canonical_reference_analytics ............. 0.23ms DONE
+  2026_10_11_120000_k1_canonical_reference_clubs ................. 0.30ms DONE
+  2026_10_11_120000_k1_canonical_reference_contingent ............ 0.48ms DONE
+  2026_10_11_120000_k1_canonical_reference_journal ............... 0.53ms DONE
+  2026_10_11_120000_k1_canonical_reference_schoolorg ............. 0.28ms DONE
+  2026_10_11_120000_k1_canonical_reference_timetable ............. 0.21ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.62ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.15ms DONE
+  2026_10_14_200000_add_ministry_revision_to_org_schools ......... 0.26ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.36ms DONE
+  2026_10_17_020000_create_org_wire_commands ..................... 1.06ms DONE
+  2026_10_21_100000_add_revision_to_org_club_staff_verifications . 0.39ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.38ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.27ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.25ms DONE
+  2026_10_27_210000_create_idt_staff_sanctions_table ............. 1.26ms DONE
+  2026_10_27_220000_add_staff_sanction_restore_token ............. 0.33ms DONE
+  2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates  0.20ms DONE
+  2026_10_28_000000_add_ai_check_intent_to_jrn_submissions ....... 0.22ms DONE
+  2026_10_28_010000_create_jrn_school_fact_publications .......... 1.20ms DONE
+  2026_10_28_010000_create_staff_sanction_projection_bootstrap ... 2.36ms DONE
+  2026_10_28_020000_create_jrn_reporting_source_observations ..... 1.19ms DONE
+  2026_10_28_020001_create_idt_reporting_source_observations ..... 1.23ms DONE
+  2026_10_28_030000_create_org_school_census_generation .......... 0.59ms DONE
+  2026_10_28_040000_add_sanction_reconciliation_progress ......... 0.69ms DONE
+  2026_11_07_010000_create_school_registry_capture ............... 1.72ms DONE
+  2026_11_07_020000_create_school_academic_structure_capture ..... 1.40ms DONE
+  2026_11_07_030000_create_school_reporting_capture_port ......... 0.54ms DONE
+  2026_11_07_040000_create_enrollment_capture .................... 0.31ms FAIL
+
+In EnrollmentWriteGuard.php line 100:
+                                       
+  enrollment-write-outside-named-edge  
+                                       
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+ Container edufy-suite-s0414461067161-test-run-e599ccb107a4 Creating 
+ Container edufy-suite-s0414461067161-test-run-e599ccb107a4 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0414461067161_6/harness/owner-fixture-tests.xml.
+
+
+   FAIL  Contingent\Tests\Feature\Transfer\TransferBoundaryTest
+  ⨯ completion is hidden until commit and visible on a reopened connection
+  ⨯ late completion failure rolls back state and outbox
+
+   FAIL  Contingent\Tests\Feature\Transfer\TransferRaceTest
+  ⨯ two real workers leave one recipient episode and one opened event
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Contingent\Tests\Feature\Transfer\TransferBoundar…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+      [2m+47 vendor frames [22m
+  48  /app/modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php:38
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Contingent\Tests\Feature\Transfer\TransferBoundar…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+      [2m+47 vendor frames [22m
+  48  /app/modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php:38
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Contingent\Tests\Feature\Transfer\TransferRaceTes…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+
+  Tests:    3 failed (0 assertions)
+  Duration: 0.87s
+
+test module Contingent --suite integration: failed (tests 3, passed 0, failed 0, errors 3, skipped 0, deferred 1) exit=1
+
+ Container edufy-suite-s0414461067161-test-run-dc4cf2c0f017 Creating 
+ Container edufy-suite-s0414461067161-test-run-dc4cf2c0f017 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/s0414461067161_7/harness/owner-fixture-tests.xml.
+
+
+   FAIL  App\modules\school\Contingent\tests\Feature\Transitions\ClassTransferTransitionTest
+  ⨯ it SC-CLASS-001 reassigns a class and closes all prior group memberships through the named group edge
+  ⨯ it enforces group kind disjointness and reassigns by closing the historical row
+  ⨯ it keeps completed group episodes and permits a student to return to the same group
+  ⨯ it rejects overlapping historical episodes at the database boundary
+  ⨯ it cancels an unapproved class transfer without touching either class enrollment
+  ⨯ it SC-CLASS-002 does not let a school B administrator operate a school A class transfer
+
+   FAIL  App\modules\school\Contingent\tests\Feature\Transitions\EducationFormTransitionTest
+  ⨯ it SC-FORM-001 changes a regular form without replacing the class enrollment
+  ⨯ it opens an attestation row for alternative form and closes it when returning
+  ⨯ it FSM-10 AC-5 denies school B staff returning a school A student to regular form and audits the attempt
+
+   FAIL  App\modules\school\Contingent\tests\Feature\Transitions\ExpulsionTransitionTest
+  ⨯ it SC-EXPULSION-001 closes only the selected school and its active class enrollment through named expulsion edges
+  ⨯ it cancels an expulsion before finalization without changing enrollment state
+  ⨯ it SC-EXPULSION-002 allows a linked parent to request expulsion and closes the class as withdrawal
+  ⨯ it blocks finalization while an outbound school transfer is active
+  ⨯ it does not let a school B administrator operate a school A expulsion
+
+   FAIL  App\modules\school\Contingent\tests\Feature\Transitions\LeaveFormRegressionTest
+  ⨯ it preserves inv93 for leave then form and rejects direct attestation opening with ('family')
+  ⨯ it preserves inv93 for leave then form and rejects direct attestation opening with ('self_education')
+  ⨯ it enforces the leave rule at the shared writer even with a permissive creation guard
+  ⨯ it preserves inv93 for form then leave then return without touching the other school
+  ⨯ it rolls back all leave return writes if opening or publication fails with ('class')
+  ⨯ it rolls back all leave return writes if opening or publication fails with ('outbox')
+
+   FAIL  App\modules\school\Contingent\tests\Feature\Transitions\LeaveTransitionTest
+  ⨯ it SC-LEAVE-001 closes a class on academic leave and opens a new row on return
+  ⨯ it extends the existing episode and rejects both another edge and another open database row
+  ⨯ it keeps a second school untouched and appends a second leave after return
+
+   FAIL  App\modules\school\Contingent\tests\Integration\Transitions\PromotionRegressionTest
+  ⨯ it preserves the source membership and debt year and denies premature or wrong-year clearance
+  ⨯ it opens only the matching resolution edge and preserves history without duplicate effects with ('liquidated', 'promotion.clear_debt', 'promoted')
+  ⨯ it opens only the matching resolution edge and preserves history without duplicate effects with ('adapted_program', 'promotion.reroute_after_debt', 'promoted')
+  ⨯ it opens only the matching resolution edge and preserves history without duplicate effects with ('individual_plan', 'promotion.reroute_after_debt', 'promoted')
+  ⨯ it opens only the matching resolution edge and preserves history without duplicate effects with ('repeat_year', 'promotion.retain_after_debt', 'enrolled_current_year')
+  ⨯ it makes the next annual cycle available after debt resolution with ('promotion.promote') / ('liquidated')
+  ⨯ it makes the next annual cycle available after debt resolution with ('promotion.promote') / ('individual_plan')
+  ⨯ it makes the next annual cycle available after debt resolution with ('promotion.graduate') / ('liquidated')
+  ⨯ it makes the next annual cycle available after debt resolution with ('promotion.graduate') / ('individual_plan')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('same_class')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('same_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('past_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('skipped_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('grade')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('inactive')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote') / ('school')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('same_class')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('same_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('past_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('skipped_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('grade')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('inactive')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.retain') / ('school')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('same_class')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('same_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('past_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('skipped_year')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('grade')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('inactive')
+  ⨯ it rejects an invalid annual target without closing the source with ('promotion.promote_conditionally') / ('school')
+  ⨯ it retains annually in the same grade of the next year
+  ⨯ it rejects a debt retention target in a different year or grade with (2026, 7)
+  ⨯ it rejects a debt retention target in a different year or grade with (2028, 7)
+  ⨯ it rejects a debt retention target in a different year or grade with (2027, 8)
+  ⨯ it rejects a debt retention target in a different year or grade with (2027, 6)
+  ⨯ it rolls back promotion memberships facts audit and outbox on publication failure with ('promotion.promote_conditionally')
+  ⨯ it rolls back promotion memberships facts audit and outbox on publication failure with ('promotion.clear_debt')
+  ⨯ it rolls back promotion memberships facts audit and outbox on publication failure with ('promotion.reroute_after_debt')
+  ⨯ it rolls back promotion memberships facts audit and outbox on publication failure with ('promotion.retain_after_debt')
+  ⨯ it does not accept a lying promotion action as a reached state
+  ⨯ it keeps debts facts and class memberships isolated between schools of the same student
+  ⨯ it requires all original debts to be liquidated and never resolves an expired debt without a decision
+  ⨯ it rejects foreign and inactive current-year debt retention classes with ('school')
+  ⨯ it rejects foreign and inactive current-year debt retention classes with ('inactive')
+  ⨯ it does not invent a debt basis for an old conditional flag without a source fact
+  ⨯ it rejects ambiguous next-year calendars and facts contradicting the source debt
+
+   FAIL  App\modules\school\Contingent\tests\Integration\Transitions\PromotionTransitionTest
+  ⨯ it SC-PROMOTION-001 promotes by close and open without changing the school episode
+  ⨯ it rejects graduation below the derived school maximum
+  ⨯ it graduates only the maximum class with an admitted GIA record
+  ⨯ it FSM-09 AC-6 denies school B staff retaining a school A enrollment and audits the attempt
+  ⨯ it SC-PROMOTION-002 requires a conditional promotion while a current-year debt remains open
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Feature\Trans…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Contingent\tests\Integration\T…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+
+  Tests:    74 failed (0 assertions)
+  Duration: 20.10s
+
+test module Contingent --suite integration: failed (tests 74, passed 0, failed 0, errors 74, skipped 0, deferred 1) exit=1
+
+ Container edufy-suite-s0414461067161-test-run-a41e17792a0a Creating 
+ Container edufy-suite-s0414461067161-test-run-a41e17792a0a Created 
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\GovernmentHistoricalFactsTest
+  ⨯ it counts the known enrollment and employment intervals at the requested date instead of current active flags
+  ⨯ it keeps a closed annual period partial and excludes later enrollments and undated employment
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ⨯ it collects explicit source checkpoints without publication or changing missing and partial feeds
+  ⨯ it uses only owner contracts and value arrays for exact source observation CLI output
+  ⨯ it rejects invalid source observation CLI options before invoking owner contracts
+  ⨯ it preserves owner source observation failures as exact CLI errors
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  enrollment-write-outside-named-edge
+
+  at /app/apps/school/vendor/edufy/contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php:100
+     96▕                 }
+     97▕                 break;
+     98▕             }
+     99▕         }
+  ➜ 100▕         throw new LogicException('enrollment-write-outside-named-edge');
+    101▕     }
+    102▕ 
+    103▕     private function edgeFromMachineFrame(): ?string
+    104▕     {
+
+
+
+  Tests:    6 failed (0 assertions)
+  Duration: 2.00s
+
+test module Analytics --suite integration: failed (tests 6, passed 0, failed 0, errors 6, skipped 0, deferred 0) exit=1
+
+ Container edufy-suite-s0414461067161-test-run-378232fd014f Creating 
+ Container edufy-suite-s0414461067161-test-run-378232fd014f Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/s0414461067161_9/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.02ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.19ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 1.90ms DONE
+  2026_09_13_020090_create_users_table ........................... 2.06ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 1.60ms DONE
+  2026_09_13_020102_create_idt_consents_table .................... 1.85ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............. 2.00ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 6.98ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 2.40ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.18ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  3.15ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.56ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.14ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.33ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 1.25ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.38ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.22ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.17ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 0.46ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 2.50ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.58ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.05ms DONE
+  2026_09_14_051010_create_settings_territories .................. 1.98ms DONE
+  2026_09_19_130110_create_org_ministries_table .................. 0.98ms DONE
+  2026_09_19_130120_add_ministry_fk_to_org_regions_table ......... 0.47ms DONE
+  2026_09_19_130130_create_org_school_ministry_history_table ..... 2.40ms DONE
+  2026_09_19_130140_create_idt_ministry_staff_table .............. 1.13ms DONE
+  2026_09_19_130150_create_gov_ministry_school_stats_daily_table . 1.36ms DONE
+  2026_09_19_130160_create_gov_school_contingent_snapshots_table . 1.44ms DONE
+  2026_09_19_130190_add_students_active_by_class_to_gov_stats .... 0.45ms DONE
+  2026_09_19_130200_seed_gov_settings ............................ 0.04ms DONE
+  2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots  0.98ms DONE
+  2026_09_21_100020_seed_gov_reporting_settings .................. 0.04ms DONE
+  2026_09_21_100030_seed_gov_retention_settings .................. 0.06ms DONE
+  2026_09_26_170000_create_ministry_staff_verifications .......... 3.83ms DONE
+  2026_09_27_150010_add_contingent_report_counters ............... 0.46ms DONE
+  2026_10_01_000000_create_azguard_storage ....................... 8.19ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 3.28ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.61ms DONE
+  2026_10_11_120000_k1_canonical_reference_government ............ 0.39ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 2.04ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.18ms DONE
+  2026_10_14_230000_add_provenance_to_gov_contingent_snapshots ... 0.41ms DONE
+  2026_10_14_231000_create_gov_projection_generations ............ 1.94ms DONE
+  2026_10_14_232000_create_gov_contingent_exports ................ 0.91ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.41ms DONE
+  2026_10_16_180000_preserve_daily_source_provenance ............. 0.22ms DONE
+  2026_10_16_200000_version_vetting_basis ........................ 0.53ms DONE
+  2026_10_16_210000_lease_daily_projection_generations ........... 0.27ms DONE
+  2026_10_16_220000_snapshot_daily_generation_schools ............ 0.19ms DONE
+  2026_10_16_230000_admit_daily_rebuild_requests ................. 0.37ms DONE
+  2026_10_17_000000_durable_contingent_exports ................... 1.34ms DONE
+  2026_10_17_000000_publish_daily_projection_snapshots ........... 1.45ms DONE
+  2026_10_17_000200_bind_export_upload_receipts .................. 0.28ms DONE
+  2026_10_17_010000_preserve_annual_generation_custody ........... 0.53ms DONE
+  2026_10_17_020000_create_vetting_approval_intents .............. 2.20ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.37ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.23ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.20ms DONE
+  2026_10_28_000000_create_gov_school_fact_inputs ................ 1.46ms DONE
+  2026_11_07_000000_create_jurisdiction_authority_cut ............ 1.49ms DONE
+
+db: migrate government exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 3.52ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 1.58ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 2.06ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 0.92ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 0.74ms DONE
+  2026_09_13_020020_create_org_schools_table ..................... 2.11ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 1.37ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 1.14ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 1.75ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 1.83ms DONE
+  2026_09_13_020070_create_org_terms_table ....................... 2.85ms DONE
+  2026_09_13_020080_create_org_calendar_days_table ............... 2.49ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 1.23ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ......... 1.86ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 1.60ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table ..... 2.37ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 1.28ms DONE
+  2026_09_13_020120_create_org_school_events_table ............... 2.58ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 1.39ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 0.32ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 0.37ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 1.28ms DONE
+  2026_09_13_030010_create_org_class_groups_table ................ 2.52ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ......... 3.37ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table .............. 6.64ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 4.32ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 7.25ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table .......... 24.19ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table ............. 15.72ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table ............. 10.60ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 1.98ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 1.35ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................. 3.58ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................. 2.26ms DONE
+  2026_09_13_040104_create_jrn_marks_table ....................... 4.06ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 1.56ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 1.75ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 1.65ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 0.71ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 0.44ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 0.65ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  2.85ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ............ 4.35ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 0.74ms DONE
+  2026_09_14_051020_add_school_territory ......................... 0.86ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 2.39ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 2.60ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 3.39ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  1.68ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table ........... 3.50ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ......... 5.06ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ............ 2.10ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table .............. 4.04ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ...... 1.75ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table .............. 2.18ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................. 2.05ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  0.31ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  0.44ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 1.23ms DONE
+  2026_09_15_010010_create_org_club_staff_table .................. 1.80ms DONE
+  2026_09_15_010020_create_org_club_members_table ................ 1.84ms DONE
+  2026_09_15_010030_create_org_club_schedules_table .............. 1.97ms DONE
+  2026_09_15_010040_create_org_club_sessions_table ............... 2.27ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............. 1.46ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table .... 2.22ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 0.60ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 0.48ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............. 2.18ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 1.57ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 1.17ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 1.13ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  0.29ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.06ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 1.97ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 2.08ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 0.59ms DONE
+  2026_09_27_100000_create_finalized_statements .................. 4.52ms DONE
+  2026_09_27_100010_add_class_enrollment_orders .................. 1.11ms DONE
+  2026_09_27_150000_add_staff_reporting_attributes ............... 1.10ms DONE
+  2026_10_01_000000_create_azguard_storage ...................... 10.59ms DONE
+  2026_10_09_000100_bind_statement_purge_to_maintenance_role ..... 0.20ms DONE
+  2026_10_10_100000_create_transport_carriers .................... 4.17ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 1.26ms DONE
+  2026_10_11_120000_k1_canonical_reference_analytics ............. 0.24ms DONE
+  2026_10_11_120000_k1_canonical_reference_clubs ................. 0.30ms DONE
+  2026_10_11_120000_k1_canonical_reference_contingent ............ 0.48ms DONE
+  2026_10_11_120000_k1_canonical_reference_journal ............... 0.57ms DONE
+  2026_10_11_120000_k1_canonical_reference_schoolorg ............. 0.31ms DONE
+  2026_10_11_120000_k1_canonical_reference_timetable ............. 0.22ms DONE
+  2026_10_11_130100_create_policy_snapshot ....................... 1.68ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 0.16ms DONE
+  2026_10_14_200000_add_ministry_revision_to_org_schools ......... 0.29ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 0.38ms DONE
+  2026_10_17_020000_create_org_wire_commands ..................... 1.09ms DONE
+  2026_10_21_100000_add_revision_to_org_club_staff_verifications . 0.49ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 0.51ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 0.40ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  0.26ms DONE
+  2026_10_27_210000_create_idt_staff_sanctions_table ............. 1.98ms DONE
+  2026_10_27_220000_add_staff_sanction_restore_token ............. 0.59ms DONE
+  2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates  0.37ms DONE
+  2026_10_28_000000_add_ai_check_intent_to_jrn_submissions ....... 0.37ms DONE
+  2026_10_28_010000_create_jrn_school_fact_publications .......... 2.29ms DONE
+  2026_10_28_010000_create_staff_sanction_projection_bootstrap ... 4.09ms DONE
+  2026_10_28_020000_create_jrn_reporting_source_observations ..... 1.98ms DONE
+  2026_10_28_020001_create_idt_reporting_source_observations ..... 1.87ms DONE
+  2026_10_28_030000_create_org_school_census_generation .......... 0.81ms DONE
+  2026_10_28_040000_add_sanction_reconciliation_progress ......... 0.89ms DONE
+  2026_11_07_010000_create_school_registry_capture ............... 2.16ms DONE
+  2026_11_07_020000_create_school_academic_structure_capture ..... 1.65ms DONE
+  2026_11_07_030000_create_school_reporting_capture_port ......... 0.77ms DONE
+  2026_11_07_040000_create_enrollment_capture .................... 0.47ms FAIL
+
+In EnrollmentWriteGuard.php line 100:
+                                       
+  enrollment-write-outside-named-edge  
+                                       
+
+db: migrate school exit=1
+test: Owner boundary fixture migrate school failed
+
+suite batch: failed; storage/hybrid/suite/s0414461067161/batch.json

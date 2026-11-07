@@ -1,0 +1,83 @@
+{
+    "status": "failed",
+    "exit": 1,
+    "tuples": [
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "EnrollmentCaptureOwnerTest",
+            "run_id": "s0416251077831_1",
+            "status": "failed",
+            "raw_exit": 1,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-1.json",
+            "runner_status": "failed"
+        },
+        {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "integration",
+            "filter": "RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest|TenantCensusWireTest",
+            "run_id": "s0416251077831_2",
+            "status": "passed",
+            "raw_exit": 0,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-2.json",
+            "runner_status": "passed"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "ActivateEnrollmentTest|ConcurrentEnrollmentTest|EnrollmentOrderContractTest|EnrollmentContourTest",
+            "run_id": "s0416251077831_3",
+            "status": "passed",
+            "raw_exit": 0,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-3.json",
+            "runner_status": "passed"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "TransferBoundaryTest|TransferRaceTest",
+            "run_id": "s0416251077831_4",
+            "status": "passed",
+            "raw_exit": 0,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-4.json",
+            "runner_status": "passed"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "LeaveFormRegressionTest|LeaveTransitionTest|EducationFormTransitionTest|ClassTransferTransitionTest|ExpulsionTransitionTest|PromotionRegressionTest|PromotionTransitionTest",
+            "run_id": "s0416251077831_5",
+            "status": "passed",
+            "raw_exit": 0,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-5.json",
+            "runner_status": "passed"
+        },
+        {
+            "service": "school",
+            "module": "Analytics",
+            "suite": "integration",
+            "filter": "SourceCompletenessCheckpointTest|GovernmentHistoricalFactsTest",
+            "run_id": "s0416251077831_6",
+            "status": "passed",
+            "raw_exit": 0,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-6.json",
+            "runner_status": "passed"
+        },
+        {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "GovernmentSchoolDeliveryTest",
+            "run_id": "s0416251077831_7",
+            "status": "passed",
+            "raw_exit": 0,
+            "result": "storage/hybrid/suite/s0416251077831/tuple-7.json",
+            "runner_status": "passed"
+        }
+    ]
+}

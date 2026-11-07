@@ -31,7 +31,10 @@ that also name an included field are captured once per row. In particular,
 room DELETE → class `room_id SET NULL` and Contingent staff DELETE → class
 `homeroom_staff_id SET NULL` change no registered academic source field. Column
 specific statement and row triggers do not acquire the counter for those effects.
-No trigger, grant or policy is installed on a Contingent relation. Existing FK
+This academic migration installs no trigger, grant or policy on a Contingent relation.
+The separate approved [local reporting port](reporting-capture-port.md) and
+[enrollment extension](../../Contingent/docs/enrollment-capture.md) now reuse the
+same counter through their owning contracts. Existing FK
 policies and consumers of these additional fields retain their own semantics;
 this limited cursor is not their revision or a complete context revision.
 

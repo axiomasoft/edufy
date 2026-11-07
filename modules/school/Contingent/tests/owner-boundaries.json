@@ -1,14 +1,33 @@
 {
   "tests": [
     {
+      "class": "EnrollmentCaptureOwnerTest",
+      "owners": [
+        "school",
+        "identity"
+      ]
+    },
+    {
       "class": "SanctionProductionWiringTest",
-      "owners": ["identity", "school", "moderation"],
-      "runtime_apps": ["moderation"]
+      "owners": [
+        "identity",
+        "school",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
     },
     {
       "class": "SanctionOwnerDeliveryTest",
-      "owners": ["identity", "school", "moderation"],
-      "runtime_apps": ["moderation"]
+      "owners": [
+        "identity",
+        "school",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
     },
     {
       "class": "EnrollmentActivateWireTest",

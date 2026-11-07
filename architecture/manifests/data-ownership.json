@@ -31384,6 +31384,444 @@
         "sha256": "b0aef8194890e2ee626179cdeac963b3402a75cef45d60eaa5752a458b1e6808"
       },
       "parent_object": "table:org_school_capture_changes"
+    },
+    {
+      "id": "function:org_reporting_capture_assert",
+      "name": "org_reporting_capture_assert",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+        "line": 16,
+        "sha256": "44357b59e0433f8fa7a232efaa4a183facbb0441ee3cc2708d0183def35efe42"
+      }
+    },
+    {
+      "id": "function:org_reporting_capture_begin",
+      "name": "org_reporting_capture_begin",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+        "line": 28,
+        "sha256": "44357b59e0433f8fa7a232efaa4a183facbb0441ee3cc2708d0183def35efe42"
+      }
+    },
+    {
+      "id": "function:org_reporting_capture_next",
+      "name": "org_reporting_capture_next",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+        "line": 43,
+        "sha256": "44357b59e0433f8fa7a232efaa4a183facbb0441ee3cc2708d0183def35efe42"
+      }
+    },
+    {
+      "id": "function:org_reporting_capture_current",
+      "name": "org_reporting_capture_current",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+        "line": 54,
+        "sha256": "44357b59e0433f8fa7a232efaa4a183facbb0441ee3cc2708d0183def35efe42"
+      }
+    },
+    {
+      "id": "table:idt_enrollment_capture_changes",
+      "name": "idt_enrollment_capture_changes",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 16,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      }
+    },
+    {
+      "id": "function:idt_enrollment_capture_begin",
+      "name": "idt_enrollment_capture_begin",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 30,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      }
+    },
+    {
+      "id": "function:idt_enrollment_capture_row",
+      "name": "idt_enrollment_capture_row",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 42,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      }
+    },
+    {
+      "id": "function:idt_enrollment_capture_custody",
+      "name": "idt_enrollment_capture_custody",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 60,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      }
+    },
+    {
+      "id": "trigger:idt_school_enrollments.idt_enrollment_capture_begin",
+      "name": "idt_school_enrollments.idt_enrollment_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 91,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_school_enrollments"
+    },
+    {
+      "id": "trigger:idt_school_enrollments.idt_enrollment_capture_row",
+      "name": "idt_school_enrollments.idt_enrollment_capture_row",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 93,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_school_enrollments"
+    },
+    {
+      "id": "trigger:idt_student_enrollments.idt_enrollment_capture_begin",
+      "name": "idt_student_enrollments.idt_enrollment_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 95,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_student_enrollments"
+    },
+    {
+      "id": "trigger:idt_student_enrollments.idt_enrollment_capture_row",
+      "name": "idt_student_enrollments.idt_enrollment_capture_row",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 97,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_student_enrollments"
+    },
+    {
+      "id": "trigger:idt_enrollment_capture_changes.idt_enrollment_capture_custody",
+      "name": "idt_enrollment_capture_changes.idt_enrollment_capture_custody",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 99,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes"
+    },
+    {
+      "id": "trigger:idt_enrollment_capture_changes.idt_enrollment_capture_truncate",
+      "name": "idt_enrollment_capture_changes.idt_enrollment_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 101,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes"
+    },
+    {
+      "id": "constraint:idt_enrollment_capture_changes_cursor_check",
+      "name": "idt_enrollment_capture_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 18,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_enrollment_capture_changes_ordinal_check",
+      "name": "idt_enrollment_capture_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 19,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_enrollment_capture_changes_dataset_check",
+      "name": "idt_enrollment_capture_changes_dataset_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 20,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_enrollment_capture_changes_operation_check",
+      "name": "idt_enrollment_capture_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 21,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_enrollment_capture_changes_pkey",
+      "name": "idt_enrollment_capture_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 24,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes",
+      "constraint_kind": "primary_key"
+    },
+    {
+      "id": "constraint:idt_enrollment_capture_changes_check",
+      "name": "idt_enrollment_capture_changes_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php"
+      },
+      "ownership_basis": "Approved I20 institution-only enrollment capture through SchoolOrg local reporting port and existing shared epoch/cursor; no source values, personal identities or completeness",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+        "line": 25,
+        "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918"
+      },
+      "parent_object": "table:idt_enrollment_capture_changes",
+      "constraint_kind": "check"
     }
   ],
   "migrations": [
@@ -38258,6 +38696,71 @@
       "references": [
         "table:org_schools",
         "table:org_school_networks"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+      "sha256": "44357b59e0433f8fa7a232efaa4a183facbb0441ee3cc2708d0183def35efe42",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:org_reporting_capture_assert",
+        "function:org_reporting_capture_begin",
+        "function:org_reporting_capture_next",
+        "function:org_reporting_capture_current"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_school_capture_epoch"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+      "sha256": "e0e09b1a721fabbc74a58092387ee980a487313f4713f0ca1dae0fbfea0e2918",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_enrollment_capture_changes",
+        "function:idt_enrollment_capture_begin",
+        "function:idt_enrollment_capture_row",
+        "function:idt_enrollment_capture_custody",
+        "trigger:idt_school_enrollments.idt_enrollment_capture_begin",
+        "trigger:idt_school_enrollments.idt_enrollment_capture_row",
+        "trigger:idt_student_enrollments.idt_enrollment_capture_begin",
+        "trigger:idt_student_enrollments.idt_enrollment_capture_row",
+        "trigger:idt_enrollment_capture_changes.idt_enrollment_capture_custody",
+        "trigger:idt_enrollment_capture_changes.idt_enrollment_capture_truncate",
+        "constraint:idt_enrollment_capture_changes_cursor_check",
+        "constraint:idt_enrollment_capture_changes_ordinal_check",
+        "constraint:idt_enrollment_capture_changes_dataset_check",
+        "constraint:idt_enrollment_capture_changes_operation_check",
+        "constraint:idt_enrollment_capture_changes_pkey",
+        "constraint:idt_enrollment_capture_changes_check"
+      ],
+      "alters": [
+        "table:idt_school_enrollments",
+        "table:idt_student_enrollments"
+      ],
+      "references": [
+        "table:idt_school_enrollments",
+        "table:idt_student_enrollments",
+        "function:org_reporting_capture_begin",
+        "function:org_reporting_capture_next",
+        "function:org_reporting_capture_current"
       ],
       "candidates": [],
       "up_reachable_methods": [

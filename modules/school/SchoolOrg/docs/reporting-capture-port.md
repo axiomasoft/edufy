@@ -1,0 +1,56 @@
+# Local School reporting capture port
+
+The bounded enrollment contract was approved by continuation answer Q1
+(`approve_proposal`, by `codex:coordinator`) for execution
+`edufy-eco-v2-I20-enrollment-capture@cd42bc18595f`. The historical
+[gate and proposal](../../Contingent/docs/enrollment-capture-contract-gate.md)
+remain evidence of the earlier stop. This port implements the ownership direction
+in Government Source Coverage Design §3.1/D1, not annual-publication D5.
+
+`SchoolOrg\Contracts\ReportingCapture` resolves to `LocalReportingCapture`.
+`lockBeforeMutation()` requires an active default-connection local transaction
+and locks the existing `org_school_capture_epoch` singleton. It neither advances
+the cursor nor manufactures a marker. Call it before acquiring owning row or
+advisory locks; keep it until commit/rollback. `capture()` returns a Contracts
+`ReportingCaptureCut` with the same existing epoch and canonical decimal uint64
+cursor as the internal registry reader. It refuses provisional mutations in its
+caller's transaction. Equality includes epoch; no cross-epoch numeric comparison
+is provided. These operations authorize no report read or effect.
+
+The SchoolOrg migration `2026_11_07_030000` supplies four SQL participation routines:
+
+| Routine | Purpose |
+| --- | --- |
+| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment relation in schema `school`. Catalog registration does not read Contingent business rows. |
+| `org_reporting_capture_begin(regclass)` | Lock the existing counter and advance once per transaction, sharing registry/academic cursors and ordinals. |
+| `org_reporting_capture_next(regclass)` | Require this transaction's fence, increment the global ordinal and return epoch/cursor/ordinal. |
+| `org_reporting_capture_current(regclass)` | Return the current transaction's epoch/cursor/ordinal for immutable marker custody validation. |
+
+All four are **SECURITY INVOKER**, schema-qualified and use `pg_catalog` search
+path. They never elevate a runtime caller, including one invoking them from an
+untrusted trigger with a forged registered relation argument. Only the trusted,
+relation-validating Contingent definer triggers run under the aligned custody
+owner. Direct runtime calls remain denied after blanket EXECUTE regrants. The
+original registry/academic routines remain restricted to their own relations.
+SchoolOrg writes no Contingent source or marker rows. Contingent uses these SQL
+routines and the PHP Contract; it does not mutate the counter directly.
+
+Installation preserves the existing epoch/prefix and creates no baseline or
+history. Port downgrade refuses while the dependent enrollment capture functions
+remain installed. Used enrollment custody has its own downgrade refusal. Trusted
+owner/migrator DDL remains an administrative boundary: bypass/import/partial
+restore cannot certify an intact epoch. Coordinated restore must preserve every
+installed owner source, the shared counter and all installed marker tables.
+There is no automatic reseed, repair, cleanup, source session or activation.
+
+The [enrollment owner contract](../../Contingent/docs/enrollment-capture.md)
+specifies its exact registration, counter-first prelocks, metadata and exclusions.
+Baseline and coverage remain unknown. Government's independent authority epoch,
+report processing/disclosure policy and publication custody remain separate.
+
+Verification: `ReportingCaptureCutTest`, existing `RegistryCaptureCutTest`,
+PG16 `EnrollmentCaptureOwnerTest`, existing registry/academic/census regressions
+and affected enrollment/Analytics/Government consumers. The retained
+[verification manifest](../../Contingent/docs/evidence/enrollment-capture/verification.json)
+records commands, failures, successful case selection, exact counts and hashes.
+Synthetic accounts/roles prove local mechanics, not production authority.
