@@ -166,5 +166,8 @@ final class FilesServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
+        $this->app->bindIf(Contracts\ExactVersion\ExactVersionBindingPort::class, Infrastructure\Unavailable\UnavailableExactVersionBinding::class);
+        $this->app->scoped(Application\ExactVersion\BindExactVersionFile::class, Application\ExactVersion\BindExactVersionFile::class);
+        $this->app->scoped(Application\ExactVersion\ReconcileExactVersionReceipt::class, Application\ExactVersion\ReconcileExactVersionReceipt::class);
     }
 }

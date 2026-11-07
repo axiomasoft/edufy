@@ -44815,6 +44815,474 @@
             "run_id": "pre-test-discovery"
           }
         ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Corpus/BookExtractionReviewJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Corpus/CorpusReleaseInvalidationJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Corpus/BookExtractionReviewJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Corpus/CorpusReleaseInvalidationJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KnowKit/BookExtractionReviewJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KnowKit/ContentFilesVisibilityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KnowKit/ContentOriginalFilesBindingTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KnowKit/CorpusReleaseInvalidationJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/KnowKit/BookExtractionReviewJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/KnowKit/ContentFilesVisibilityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/KnowKit/ContentOriginalFilesBindingTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/KnowKit/CorpusReleaseInvalidationJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/Library/tests/Feature/Corpus/BookExtractionReviewJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/Library/tests/Feature/Corpus/CorpusReleaseInvalidationJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/Library/tests/Unit/Corpus/BookExtractionReviewJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/content/Library/tests/Unit/Corpus/CorpusReleaseInvalidationJourneyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ExactVersion/ContentFilesVisibilityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ExactVersion/ContentOriginalFilesBindingTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ExactVersion/ContingentExportFilesTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ExactVersion/ContingentExportRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ExactVersion/SchoolDocumentFilesExportTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ExactVersion/SchoolFilesReceiptRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/ExactVersion/ContentFilesVisibilityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/ExactVersion/ContentOriginalFilesBindingTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/ExactVersion/ContingentExportFilesTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/ExactVersion/ContingentExportRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/ExactVersion/SchoolDocumentFilesExportTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/ExactVersion/SchoolFilesReceiptRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/FilesExport/ContingentExportFilesTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/FilesExport/ContingentExportRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Contingent/tests/Unit/FilesExport/ContingentExportFilesTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Contingent/tests/Unit/FilesExport/ContingentExportRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/FilesExport/SchoolDocumentFilesExportTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/FilesExport/SchoolFilesReceiptRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/FilesExport/SchoolDocumentFilesExportTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/FilesExport/SchoolFilesReceiptRecoveryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

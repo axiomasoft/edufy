@@ -40,8 +40,8 @@
   },
   "service": "files",
   "tests": {
-    "Feature": 9,
+    "Feature": 15,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 8
   }
 }

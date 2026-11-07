@@ -588,6 +588,8 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\UnavailableTextPilotAdmission::class);
         $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\Unavailable\UnavailableMultiDeploymentRouting::class);
         $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Unavailable\UnavailableLiveVoiceContinuity::class);
+        $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\UnavailableCorpusRetrievalInvalidation::class);
+        $this->app->scoped(Application\Corpus\RetrieveAndInvalidateCorpus::class, Application\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

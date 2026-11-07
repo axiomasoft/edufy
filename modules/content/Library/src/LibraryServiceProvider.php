@@ -8,7 +8,11 @@ use Illuminate\Support\ServiceProvider;
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class LibraryServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->bindIf(Contracts\CorpusReleasePort::class, Infrastructure\Unavailable\UnavailableCorpusRelease::class);
+        $this->app->scoped(Application\ResolveCorpusRelease::class, Application\ResolveCorpusRelease::class);
+    }
 
     public function boot(): void
     {

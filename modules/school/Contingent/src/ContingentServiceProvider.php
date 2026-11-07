@@ -161,6 +161,8 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(abstract: CrisisStakeholderReader::class, concrete: Infrastructure\CrisisStakeholderEloquentReader::class);
         $this->app->bind(abstract: SchoolParticipantsReader::class, concrete: SchoolParticipantsEloquentReader::class);
         $this->app->bind(abstract: SchoolStudentReader::class, concrete: Infrastructure\SchoolStudentEloquentReader::class);
+        $this->app->bindIf(Contracts\FilesExport\ContingentExportFilesPort::class, Infrastructure\Unavailable\UnavailableContingentExportFiles::class);
+        $this->app->scoped(Application\FilesExport\QualifyContingentExportFileAuthority::class, Application\FilesExport\QualifyContingentExportFileAuthority::class);
     }
 
     public function boot(): void

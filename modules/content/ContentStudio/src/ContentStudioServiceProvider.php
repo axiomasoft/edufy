@@ -403,6 +403,10 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
         $this->app->bind(MaterialOriginalCustodyPort::class, VaulterMaterialOriginalCustody::class);
         $this->app->bind(MaterialRightsAuthorityPort::class, AzguardMaterialRightsAuthority::class);
+        $this->app->bindIf(Contracts\FilesBinding\ContentOriginalFilesBindingPort::class, Infrastructure\Unavailable\UnavailableContentOriginalFilesBinding::class);
+        $this->app->bindIf(Contracts\KnowKit\KnowKitBookExtractionPort::class, Infrastructure\Unavailable\UnavailableKnowKitBookExtraction::class);
+        $this->app->scoped(Application\FilesBinding\BindContentOriginalToFiles::class, Application\FilesBinding\BindContentOriginalToFiles::class);
+        $this->app->scoped(Application\KnowKit\ExtractAndReviewBookFragments::class, Application\KnowKit\ExtractAndReviewBookFragments::class);
     }
 
     /** Persisted context is supplied with makeWith(CreditReservations::class, ['context' => $context]). */

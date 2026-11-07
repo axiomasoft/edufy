@@ -13,8 +13,8 @@
   },
   "service": "content",
   "tests": {
-    "Feature": 1,
+    "Feature": 3,
     "Integration": 0,
-    "Unit": 0
+    "Unit": 2
   }
 }
