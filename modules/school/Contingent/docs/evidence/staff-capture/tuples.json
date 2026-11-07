@@ -1,0 +1,10 @@
+[
+  {"service":"school","module":"SchoolOrg","suite":"unit","filter":"RegistryCaptureCutTest|ReportingCaptureCutTest"},
+  {"service":"school","module":"Contingent","suite":"unit","filter":"StaffCaptureLockTest|EnrollmentCaptureLockTest"},
+  {"service":"school","module":"Contingent","suite":"integration","filter":"StaffCaptureOwnerTest"},
+  {"service":"school","module":"SchoolOrg","suite":"integration","filter":"RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest|TenantCensusWireTest"},
+  {"service":"school","module":"Contingent","suite":"integration","filter":"EnrollmentCaptureOwnerTest|SanctionProjectionBootstrapTest"},
+  {"service":"school","module":"Contingent","suite":"integration","filter":"VettingProcessTest|TenantIsolationTest|SourceCompletenessCheckpointTest"},
+  {"service":"school","module":"Analytics","suite":"integration","filter":"GovernmentHistoricalFactsTest|SourceCompletenessCheckpointTest|HistoricalSchoolFactsReplayTest"},
+  {"service":"government","module":"Government","suite":"integration","filter":"AnnualDurableWorkerTest::test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints"}
+]

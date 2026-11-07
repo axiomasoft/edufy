@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/school/storage/framework/testing/runs/s0454581253467_3/harness/phpunit.xml" tests="20" assertions="335" errors="1" failures="0" skipped="0" time="7.756352">
+    <testsuite name="module" tests="20" assertions="335" errors="1" failures="0" skipped="0" time="7.756352">
+      <testsuite name="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)" tests="20" assertions="335" errors="1" failures="0" skipped="0" time="7.756352">
+        <testcase name="Bulk upsert cte copy id correction and delete keep only institution metadata" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Bulk upsert cte copy id correction and delete keep only institution metadata" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="45" time="0.451574"/>
+        <testcase name="Pg16 merge captures all three row effects under one cursor" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Pg16 merge captures all three row effects under one cursor" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="8" time="0.319990"/>
+        <testcase name="Mutable model covers reporting fields and conservative profile updates and school moves" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Mutable model covers reporting fields and conservative profile updates and school moves" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="15" time="0.330749"/>
+        <testcase name="Shared registry academic enrollment and staff prefix and atomic rollback" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Shared registry academic enrollment and staff prefix and atomic rollback" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="12" time="0.330286"/>
+        <testcase name="Real vetting submit approve reject and late event failure preserve atomicity" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Real vetting submit approve reject and late event failure preserve atomicity" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="15" time="0.376707"/>
+        <testcase name="Bound membership writers and event provenance mode capture without policy changes" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Bound membership writers and event provenance mode capture without policy changes" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="12" time="0.330675"/>
+        <testcase name="Real staff delete set null is staff invalidation without academic marker" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Real staff delete set null is staff invalidation without academic marker" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="9" time="0.312707"/>
+        <testcase name="Constraint canonical reference restrictive deletes and empty statements" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Constraint canonical reference restrictive deletes and empty statements" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="30" time="0.316992"/>
+        <testsuite name="Independent staff and registry writers cannot overtake" tests="4" assertions="51" errors="0" failures="0" skipped="0" time="1.655585">
+          <testcase name="Independent staff and registry writers cannot overtake with data set #0" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Independent staff and registry writers cannot overtake with data set #0" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="12" time="0.358736"/>
+          <testcase name="Independent staff and registry writers cannot overtake with data set #1" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Independent staff and registry writers cannot overtake with data set #1" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="13" time="0.398854"/>
+          <testcase name="Independent staff and registry writers cannot overtake with data set #2" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Independent staff and registry writers cannot overtake with data set #2" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="13" time="0.445285"/>
+          <testcase name="Independent staff and registry writers cannot overtake with data set #3" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Independent staff and registry writers cannot overtake with data set #3" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="13" time="0.452711"/>
+        </testsuite>
+        <testsuite name="Staff vetting and projection prelocks take counter first" tests="5" assertions="89" errors="0" failures="0" skipped="0" time="2.217014">
+          <testcase name="Staff vetting and projection prelocks take counter first with data set #0" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Staff vetting and projection prelocks take counter first with data set #0" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="18" time="0.567529"/>
+          <testcase name="Staff vetting and projection prelocks take counter first with data set #1" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Staff vetting and projection prelocks take counter first with data set #1" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="17" time="0.402904"/>
+          <testcase name="Staff vetting and projection prelocks take counter first with data set #2" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Staff vetting and projection prelocks take counter first with data set #2" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="18" time="0.423417"/>
+          <testcase name="Staff vetting and projection prelocks take counter first with data set #3" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Staff vetting and projection prelocks take counter first with data set #3" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="18" time="0.402589"/>
+          <testcase name="Staff vetting and projection prelocks take counter first with data set #4" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Staff vetting and projection prelocks take counter first with data set #4" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="18" time="0.420576"/>
+        </testsuite>
+        <testcase name="Custody and invoker registration survive blanket regrants and forged triggers" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Custody and invoker registration survive blanket regrants and forged triggers" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="31" time="0.411425"/>
+        <testcase name="Legacy install preserves epoch unknown baseline and refuses used downgrade" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Legacy install preserves epoch unknown baseline and refuses used downgrade" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="6" time="0.356633">
+          <error type="Illuminate\Database\QueryException">Legacy install preserves epoch unknown baseline and refuses used downgradeIlluminate\Database\QueryException: SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  canonical reference denied
+CONTEXT:  PL/pgSQL function identity.assert_canonical_reference_v1(uuid) line 7 at RAISE
+SQL statement "SELECT identity.assert_canonical_reference_v1(ref)"
+PL/pgSQL function k1_guard_canonical_reference() line 26 at PERFORM (Connection: fixture_admin, Host: pgsql, Port: 5432, Database: edufy_s0454581253467_3_test, SQL: insert into "idt_school_staff" ("user_id", "school_id", "position", "hired_at", "is_active", "id", "updated_at", "created_at") values (01920000-0000-7000-8000-0000000000d2, 01a1b380-9d31-71bc-9c91-bdc63cdcaf6e, Teacher, 2026-09-01 00:00:00, 1, 01a1b380-9d40-7159-8271-7fcce0e12012, 2026-11-07 00:55:12, 2026-11-07 00:55:12))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4231
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2350
+at vendor/edufy/kernel/src/Tenancy/TenantQueryBuilder.php:75
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1637
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1428
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:383
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:277
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:378
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:334
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:328
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:483
+at vendor/edufy/kernel/src/Tenancy/TenantContextResolver.php:41
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:488
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:483
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:408
+Caused by
+PDOException: SQLSTATE[42501]: Insufficient privilege: 7 ERROR:  canonical reference denied
+CONTEXT:  PL/pgSQL function identity.assert_canonical_reference_v1(uuid) line 7 at RAISE
+SQL statement "SELECT identity.assert_canonical_reference_v1(ref)"
+PL/pgSQL function k1_guard_canonical_reference() line 26 at PERFORM
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4231
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2350
+at vendor/edufy/kernel/src/Tenancy/TenantQueryBuilder.php:75
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1637
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1428
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:383
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:277
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:378
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:334
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:328
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:483
+at vendor/edufy/kernel/src/Tenancy/TenantContextResolver.php:41
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:488
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:483
+at /app/modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php:408</error>
+        </testcase>
+        <testcase name="Missing custody and cursor or ordinal exhaustion fail atomically" file="Staff Capture Owner (Contingent\Tests\Feature\Boundary\StaffCaptureOwner)::Missing custody and cursor or ordinal exhaustion fail atomically" class="Contingent\Tests\Feature\Boundary\StaffCaptureOwnerTest" classname="Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest" assertions="12" time="0.346015"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

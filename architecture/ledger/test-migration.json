@@ -39823,6 +39823,25 @@
                         "tuple_assertions": 618,
                         "tuple_exit": 0,
                         "note": "I20 enrollment prerequisite: actual guarded PG16/runtime mechanics with explicit synthetic accounts/roles. Failures retained; accepted cases selected individually in verification.json. No history, completeness, report policy or production authority qualification."
+                    },
+                    {
+                        "run_id": "s0454581253467_4",
+                        "integration": {
+                            "passed": 13,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/staff-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_4-receipt.json",
+                        "receipt_sha256": "9ef4a46a61f5eba89f5b48f39d3421c98e62594c78294dd292fa12c0c4341025",
+                        "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_4-junit.xml",
+                        "junit_sha256": "920309df69fbf766ad9ee2f7b85d43df184112c50961d3718e68535edba9fa0a",
+                        "test_ids_sha256": "6052dea22a44f733d407e3a925957263f81b089555961574e8f65b30ec5b02ed",
+                        "assertions": 272,
+                        "tuple_assertions": 621,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded staff capture. Explicit synthetic fixtures; actual local PG16/runtime proof only. Initial setup and legacy-fixture failures retained; accepted cases selected individually in verification.json. No production authority or historical completeness."
                     }
                 ],
                 "dependency_scan_exempt": false,
@@ -40195,6 +40214,81 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "I20 enrollment capture registered before discovery. Actual PG16/school_runtime, explicit synthetic canonical accounts and school roles; raw writers, atomicity, shared cursor/ordinals, counter-first FSM/pair locks, custody, real restrictive FK policies, unknown baseline. No production report authority or completeness."
+            },
+            {
+                "file": "modules/school/Contingent/tests/Unit/StaffCaptureLockTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0454581253467_2",
+                        "unit": {
+                            "passed": 13,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/staff-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_2-receipt.json",
+                        "receipt_sha256": "031b5d03c52732732fb2d5fd42f4dbe5ef609e8859c763d7831f4d59bbbf63e7",
+                        "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_2-junit.xml",
+                        "junit_sha256": "975fda855f7c3b29f92f494e741c1de3f07e32ef484380ba25a6d1b0629d5a88",
+                        "test_ids_sha256": "ba6bc7c9dc49fead6ff1f73a65cf05a1992ec9c26fa6c17f03af7da49dd7915e",
+                        "assertions": 13,
+                        "tuple_assertions": 27,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded staff capture. Explicit synthetic fixtures; actual local PG16/runtime proof only. Initial setup and legacy-fixture failures retained; accepted cases selected individually in verification.json. No production authority or historical completeness."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 staff capture prelocks and negative reads/advisory keys; registered before discovery."
+            },
+            {
+                "file": "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "run_id": "s0454581253467_3",
+                        "integration": {
+                            "passed": 19,
+                            "failed": 0,
+                            "errors": 1,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/staff-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_3-receipt.json",
+                        "receipt_sha256": "bb87838ad9758fb6ad6adf55b4d6034f2ecfaba817f3531f12470fd95d3af9ee",
+                        "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_3-junit.xml",
+                        "junit_sha256": "69be998575d80f45850033d868621896828ec40be1c07cf7bc979732ff76cda5",
+                        "test_ids_sha256": "3fa2782aad5b2fd9b0598bd5599b438828d3d2dadc08f63e125f353e48e750fd",
+                        "assertions": 335,
+                        "tuple_assertions": 335,
+                        "tuple_exit": 1,
+                        "note": "I20 bounded staff capture. Explicit synthetic fixtures; actual local PG16/runtime proof only. Initial setup and legacy-fixture failures retained; accepted cases selected individually in verification.json. No production authority or historical completeness."
+                    },
+                    {
+                        "run_id": "s0456141263083",
+                        "integration": {
+                            "passed": 1,
+                            "failed": 0,
+                            "errors": 0,
+                            "skipped": 0
+                        },
+                        "evidence": "modules/school/Contingent/docs/evidence/staff-capture/verification.json",
+                        "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-receipt.json",
+                        "receipt_sha256": "6f361d6429be932a96820124162208e02cc86ce2df233eb56efd9e720a9d8352",
+                        "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-junit.xml",
+                        "junit_sha256": "a89118e054e0c72eae68523a46e203ecc053a629bdc63a37eb00f8608f46982f",
+                        "test_ids_sha256": "335782a81ba1c92fbdafe02dba8b171af6ec70b868b1b9bb859c393af103242e",
+                        "assertions": 10,
+                        "tuple_assertions": 10,
+                        "tuple_exit": 0,
+                        "note": "I20 bounded staff capture. Explicit synthetic fixtures; actual local PG16/runtime proof only. Initial setup and legacy-fixture failures retained; accepted cases selected individually in verification.json. No production authority or historical completeness."
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "I20 real staff writers, cascade, shared prefix, atomicity, counter-first locks, minimal custody, unknown history. Synthetic canonical fixtures only; registered before discovery."
             }
         ],
         "dependency_scan_exempt_files": [

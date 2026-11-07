@@ -1,0 +1,15 @@
+preflight: school vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+preflight: government vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
+test: school: synced edufy/contingent
+test: school: synced edufy/school-org
+ Container edufy-suite-s0454301250796-tools-run-a993cb2c8f1a Creating 
+ Container edufy-suite-s0454301250796-tools-run-a993cb2c8f1a Created 
+install_app school: vendor synced (fresh PHP verification)
+install_app government: vendor synced (fresh PHP verification)
+install_app identity: vendor synced (fresh PHP verification)
+install_app moderation: vendor synced (fresh PHP verification)
+install_app files: vendor synced (fresh PHP verification)
+install_app platform: vendor synced (fresh PHP verification)
+vendor-check school: edufy/contingent differs from source: >fcst...... docs/evidence/staff-capture/batch-1.txt
+vendor-check school: vendor/edufy differs from path sources
+suite batch: failed; storage/hybrid/suite/s0454301250796/batch.json

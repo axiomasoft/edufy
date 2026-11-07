@@ -5,8 +5,7 @@
       "owners": [
         "school",
         "identity"
-      ],
-      "runtime_apps": ["identity"]
+      ]
     },
     {
       "class": "RegistryCaptureOwnerTest",
@@ -32,5 +31,6 @@
         "school"
       ]
     }
-  ]
+  ],
+  "canonical_accounts": ["01920000-0000-7000-8000-0000000000e1"]
 }

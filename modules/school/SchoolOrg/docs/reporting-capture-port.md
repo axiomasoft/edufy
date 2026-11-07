@@ -21,7 +21,7 @@ The SchoolOrg migration `2026_11_07_030000` supplies four SQL participation rout
 
 | Routine | Purpose |
 | --- | --- |
-| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment relation in schema `school`. Catalog registration does not read Contingent business rows. |
+| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff relation in schema `school`. Catalog registration does not read Contingent business rows. |
 | `org_reporting_capture_begin(regclass)` | Lock the existing counter and advance once per transaction, sharing registry/academic cursors and ordinals. |
 | `org_reporting_capture_next(regclass)` | Require this transaction's fence, increment the global ordinal and return epoch/cursor/ordinal. |
 | `org_reporting_capture_current(regclass)` | Return the current transaction's epoch/cursor/ordinal for immutable marker custody validation. |
@@ -45,6 +45,13 @@ There is no automatic reseed, repair, cleanup, source session or activation.
 
 The [enrollment owner contract](../../Contingent/docs/enrollment-capture.md)
 specifies its exact registration, counter-first prelocks, metadata and exclusions.
+The additive staff registration in migration `2026_11_07_050000` also accepts
+`idt_school_staff`, through the same INVOKER and owner-trigger boundary. Contingent
+owns its [staff invalidation contract](../../Contingent/docs/staff-capture.md),
+six-column institution-only markers and registrations. All existing participants
+share the original epoch/cursor and global ordinals. Staff registration removal
+refuses while staff capture is installed; the port refuses either dependent owner
+capture. Restore includes staff source and custody as well as enrollment.
 Baseline and coverage remain unknown. Government's independent authority epoch,
 report processing/disclosure policy and publication custody remain separate.
 

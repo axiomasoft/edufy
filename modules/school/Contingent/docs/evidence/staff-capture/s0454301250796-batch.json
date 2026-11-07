@@ -1,0 +1,70 @@
+{
+    "status": "failed",
+    "exit": 1,
+    "tuples": [
+        {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "unit",
+            "filter": "RegistryCaptureCutTest|ReportingCaptureCutTest",
+            "run_id": "s0454301250796_1",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "unit",
+            "filter": "StaffCaptureLockTest|EnrollmentCaptureLockTest",
+            "run_id": "s0454301250796_2",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "StaffCaptureOwnerTest",
+            "run_id": "s0454301250796_3",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "SchoolOrg",
+            "suite": "integration",
+            "filter": "RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest|TenantCensusWireTest",
+            "run_id": "s0454301250796_4",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "EnrollmentCaptureOwnerTest|SanctionProjectionBootstrapTest",
+            "run_id": "s0454301250796_5",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Contingent",
+            "suite": "integration",
+            "filter": "VettingProcessTest|TenantIsolationTest|SourceCompletenessCheckpointTest",
+            "run_id": "s0454301250796_6",
+            "status": "pending"
+        },
+        {
+            "service": "school",
+            "module": "Analytics",
+            "suite": "integration",
+            "filter": "GovernmentHistoricalFactsTest|SourceCompletenessCheckpointTest|HistoricalSchoolFactsReplayTest",
+            "run_id": "s0454301250796_7",
+            "status": "pending"
+        },
+        {
+            "service": "government",
+            "module": "Government",
+            "suite": "integration",
+            "filter": "AnnualDurableWorkerTest::test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints",
+            "run_id": "s0454301250796_8",
+            "status": "pending"
+        }
+    ]
+}

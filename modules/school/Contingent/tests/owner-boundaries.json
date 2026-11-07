@@ -1,6 +1,10 @@
 {
   "tests": [
     {
+      "class": "StaffCaptureOwnerTest",
+      "owners": ["school", "identity"]
+    },
+    {
       "class": "EnrollmentCaptureOwnerTest",
       "owners": [
         "school",

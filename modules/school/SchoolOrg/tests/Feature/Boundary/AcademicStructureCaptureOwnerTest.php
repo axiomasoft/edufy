@@ -210,18 +210,15 @@ final class AcademicStructureCaptureOwnerTest extends ServiceTestCase
             'registry commit' => [true, true], 'registry rollback' => [false, true]];
     }
 
-    public function test_excluded_columns_and_real_room_staff_set_null_never_take_the_capture_lock(): void
+    public function test_excluded_columns_and_room_set_null_bypass_capture_but_staff_delete_uses_its_own_fence(): void
     {
         [$school, $year, $class] = $this->structure();
-        require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
-        // Actual independent Identity runtime creates a synthetic account; no foreign SQL/ORM or grants.
-        $identity = (new \Edufy\Tools\Testing\OwnerApplications)->run('identity',
-            'modules/identity/Identity/tests/Fixtures/community-principal.php', ['action' => 'new']);
-        self::assertSame('identity_runtime', $identity['login']);
-        [$room, $staff] = $this->tenant($school->id, function () use ($school, $class, $identity): array {
+        // Explicit canonical fixture supplied by the owning harness; no foreign runtime application.
+        $accounts = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
+        [$room, $staff] = $this->tenant($school->id, function () use ($school, $class, $accounts): array {
             $building = Building::factory()->create(['school_id' => $school->id]);
             $room = Room::factory()->create(['school_id' => $school->id, 'building_id' => $building->id]);
-            $staff = SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $identity['account']]);
+            $staff = SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $accounts[0]]);
             $class->update(['name' => 'non-source', 'is_active' => false, 'room_id' => $room->id, 'homeroom_staff_id' => $staff->id]);
 
             return [$room, $staff];
@@ -233,16 +230,18 @@ final class AcademicStructureCaptureOwnerTest extends ServiceTestCase
         DB::beginTransaction();
         try {
             $this->pdo()->exec("UPDATE school.org_academic_years SET name = 'pending'");
-            foreach ([['org_rooms', $room->id], ['idt_school_staff', $staff->id]] as [$table, $id]) {
-                // Completion while the shared counter is locked proves the excluded FK path cannot invert it.
-                self::assertSame($before->cursor, $this->finished($this->worker("DELETE FROM school.$table WHERE id = ?", [$id]))['cursor']);
-            }
+            // The room FK still bypasses academic capture; staff now has independent owner capture.
+            self::assertSame($before->cursor, $this->finished($this->worker('DELETE FROM school.org_rooms WHERE id = ?', [$room->id]))['cursor']);
+            $worker = $this->worker('DELETE FROM school.idt_school_staff WHERE id = ?', [$staff->id]);
+            $this->waiting($worker);
+            $this->pdo()->prepare('SELECT id FROM school.idt_school_staff WHERE id = ? FOR UPDATE NOWAIT')->execute([$staff->id]);
         } finally {
             DB::rollBack();
         }
+        self::assertSame((string) ((int) $before->cursor + 1), $this->finished($worker)['cursor']);
         $row = $this->pdo()->query('SELECT room_id,homeroom_staff_id FROM school.org_classes')->fetch(PDO::FETCH_ASSOC);
         self::assertSame(['room_id' => null, 'homeroom_staff_id' => null], $row);
-        self::assertTrue($before->equals($this->cut()));
+        self::assertSame((string) ((int) $before->cursor + 1), $this->cut()->cursor);
         self::assertSame($markers, $this->markers());
     }
 

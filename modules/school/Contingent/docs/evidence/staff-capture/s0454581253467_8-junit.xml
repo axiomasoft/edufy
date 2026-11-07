@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/apps/government/storage/framework/testing/runs/s0454581253467_8/harness/phpunit.xml" tests="1" assertions="81" errors="0" failures="0" skipped="0" time="1.072323">
+    <testsuite name="module" tests="1" assertions="81" errors="0" failures="0" skipped="0" time="1.072323">
+      <testsuite name="Government\Tests\Feature\Reporting\AnnualDurableWorkerTest" file="Annual Durable Worker (Government\Tests\Feature\Reporting\AnnualDurableWorker)" tests="1" assertions="81" errors="0" failures="0" skipped="0" time="1.072323">
+        <testcase name="Partial unknown missing and unavailable sources do not create official rows or checkpoints" file="Annual Durable Worker (Government\Tests\Feature\Reporting\AnnualDurableWorker)::Partial unknown missing and unavailable sources do not create official rows or checkpoints" class="Government\Tests\Feature\Reporting\AnnualDurableWorkerTest" classname="Government.Tests.Feature.Reporting.AnnualDurableWorkerTest" assertions="81" time="1.072323"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,1369 @@
+{
+  "execution": "edufy-eco-v2-I20-staff-capture@ee274b1a99ba executor.1",
+  "qualification": "bounded local School SQL mechanics with explicit synthetic canonical accounts/reviewer/sanctions fixtures; no production principal/policy, history, completeness, source session, transport delivery or activation",
+  "selection_before_discovery": {
+    "tuples": "modules/school/Contingent/docs/evidence/staff-capture/tuples.json",
+    "ledger": "architecture/ledger/test-migration.json:active.files",
+    "owner_boundaries": [
+      "modules/school/Contingent/tests/owner-boundaries.json",
+      "modules/school/SchoolOrg/tests/owner-boundaries.json"
+    ]
+  },
+  "runs": [
+    {
+      "run_id": "s0454301250796",
+      "cmd": "tools/bin/suite --batch modules/school/Contingent/docs/evidence/staff-capture/tuples.json",
+      "exit": 1,
+      "output": "modules/school/Contingent/docs/evidence/staff-capture/batch-1.txt",
+      "output_sha256": "f9c6dcdd4dbc27b37566c1247df4dbfb986a71d2543f55584dcc15aec137cc3a",
+      "batch_receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454301250796-batch.json"
+    },
+    {
+      "run_id": "s0454581253467",
+      "cmd": "tools/bin/suite --batch modules/school/Contingent/docs/evidence/staff-capture/tuples.json",
+      "exit": 1,
+      "output": "modules/school/Contingent/docs/evidence/staff-capture/batch-2.txt",
+      "output_sha256": "93080f98b5a15a42f57a21845e486436a948bc54a185482ef5a434637ce4604f",
+      "batch_receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467-batch.json"
+    },
+    {
+      "run_id": "s0456141263083",
+      "cmd": "tools/bin/suite school Contingent integration --filter=StaffCaptureOwnerTest::test_legacy_install_preserves_epoch_unknown_baseline_and_refuses_used_downgrade",
+      "exit": 0,
+      "output": "modules/school/Contingent/docs/evidence/staff-capture/legacy-fixture-correction.txt",
+      "output_sha256": "59f7d16ae5a1969793aa3ec6c6fb059b9f6343bdd825495a6ef3cc0ca850ac5b"
+    }
+  ],
+  "receipts": [
+    {
+      "run_id": "s0454581253467_1",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_1-receipt.json",
+      "receipt_sha256": "3703a2e046d18ee3f3917e06e380b0358ca24368f91d84f0731f6b83ea21f441",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_1-junit.xml",
+      "junit_sha256": "a3a581ed18f21f97fa122e4f1110013a860b2e39cc9a21c3f72da4e80e0c3870",
+      "suite": "unit",
+      "status": "passed",
+      "exit": 0,
+      "tests": 24,
+      "passed": 24,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 32,
+      "test_ids_sha256": "2306196e0927643bba7aedff6cb1dfdd7c0ae30f8b8f72e0ac9ad1d6f7a3ae03",
+      "deferred": []
+    },
+    {
+      "run_id": "s0454581253467_2",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_2-receipt.json",
+      "receipt_sha256": "031b5d03c52732732fb2d5fd42f4dbe5ef609e8859c763d7831f4d59bbbf63e7",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_2-junit.xml",
+      "junit_sha256": "975fda855f7c3b29f92f494e741c1de3f07e32ef484380ba25a6d1b0629d5a88",
+      "suite": "unit",
+      "status": "passed",
+      "exit": 0,
+      "tests": 27,
+      "passed": 27,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 27,
+      "test_ids_sha256": "ba6bc7c9dc49fead6ff1f73a65cf05a1992ec9c26fa6c17f03af7da49dd7915e",
+      "deferred": []
+    },
+    {
+      "run_id": "s0454581253467_3",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_3-receipt.json",
+      "receipt_sha256": "bb87838ad9758fb6ad6adf55b4d6034f2ecfaba817f3531f12470fd95d3af9ee",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_3-junit.xml",
+      "junit_sha256": "69be998575d80f45850033d868621896828ec40be1c07cf7bc979732ff76cda5",
+      "suite": "integration",
+      "status": "failed",
+      "exit": 1,
+      "tests": 20,
+      "passed": 19,
+      "errors": 1,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 335,
+      "test_ids_sha256": "3fa2782aad5b2fd9b0598bd5599b438828d3d2dadc08f63e125f353e48e750fd",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      }
+    },
+    {
+      "run_id": "s0454581253467_4",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_4-receipt.json",
+      "receipt_sha256": "9ef4a46a61f5eba89f5b48f39d3421c98e62594c78294dd292fa12c0c4341025",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_4-junit.xml",
+      "junit_sha256": "920309df69fbf766ad9ee2f7b85d43df184112c50961d3718e68535edba9fa0a",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 33,
+      "passed": 33,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 621,
+      "test_ids_sha256": "6052dea22a44f733d407e3a925957263f81b089555961574e8f65b30ec5b02ed",
+      "deferred": []
+    },
+    {
+      "run_id": "s0454581253467_5",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_5-receipt.json",
+      "receipt_sha256": "215d68a5ef56c772748323911eda710cccf061d984436c28b3aa414c0c82e92c",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_5-junit.xml",
+      "junit_sha256": "ac716d680b917aee5d1c94245e18f24468b4349c4e22d151c0af4d3d7142cb19",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 52,
+      "passed": 52,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 891,
+      "test_ids_sha256": "c2e1e5d1d6057f7e5f480ed18bcbffb2d8e09e603fd841697808d86d48eb2957",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      }
+    },
+    {
+      "run_id": "s0454581253467_6",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_6-receipt.json",
+      "receipt_sha256": "fc91b15b73a94609d30f9f983c1a213d9ebfb3189212381254244b80da7df7c5",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_6-junit.xml",
+      "junit_sha256": "be727b9a19997f7e94358c63562c3b33cf8395ed9f69f90f9baff0ee7400779a",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 19,
+      "passed": 19,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 271,
+      "test_ids_sha256": "92dca716769abc697731ab94cdd4735558cc250fe3f04a69ccdb1a49ed5d3af2",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      }
+    },
+    {
+      "run_id": "s0454581253467_7",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_7-receipt.json",
+      "receipt_sha256": "450ed99557fd341de6ac5ba23097a340ff0041610be7c873f678863d79d43cc7",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_7-junit.xml",
+      "junit_sha256": "9a001bacbf4e846f4a7b318cd49711e2a774a71a83e9dca40bb340170f7161ad",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 33,
+      "passed": 33,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 189,
+      "test_ids_sha256": "d691fe32d12ab61191c110ae15619320547642e40a079be5791a3d4e28dfdcfb",
+      "deferred": []
+    },
+    {
+      "run_id": "s0454581253467_8",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_8-receipt.json",
+      "receipt_sha256": "8abd3c3d8247206da607dec3e8fe74e3f73d31adcb5be9ee4e3d41feeec3b495",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_8-junit.xml",
+      "junit_sha256": "dbbba34adab5842c075e6ed74e130457d5da57a67e8c1350677c77e3e8561ba2",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 81,
+      "test_ids_sha256": "332d8075ac443ff6c4c95e83bbcd2606e6f877acf599b74fba34ea8a871e9d37",
+      "deferred": {
+        "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+        "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      }
+    },
+    {
+      "run_id": "s0456141263083",
+      "receipt": "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-receipt.json",
+      "receipt_sha256": "6f361d6429be932a96820124162208e02cc86ce2df233eb56efd9e720a9d8352",
+      "junit": "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-junit.xml",
+      "junit_sha256": "a89118e054e0c72eae68523a46e203ecc053a629bdc63a37eb00f8608f46982f",
+      "suite": "integration",
+      "status": "passed",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": 10,
+      "test_ids_sha256": "335782a81ba1c92fbdafe02dba8b171af6ec70b868b1b9bb859c393af103242e",
+      "deferred": {
+        "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+      }
+    }
+  ],
+  "failure_history": [
+    {
+      "run_id": "s0454301250796",
+      "classification": "test_env",
+      "detail": "Preparation failed before tests: live redirected output under the package changed batch-1.txt after vendor synchronization. Preserved unchanged; subsequent live output used /tmp and was archived after completion."
+    },
+    {
+      "run_id": "s0454581253467_3",
+      "classification": "test_fixture",
+      "detail": "19 staff cases passed; legacy installation used an ORM connection named fixture_admin after OwnerRuntimeFixture restore and was correctly rejected by K1. Only that test method now normalizes the pgsql config name before reconnecting; its focused correction passed. No runtime code changed after the initial test batch. The failed batch remains failed."
+    },
+    {
+      "classification": "local_static_check",
+      "detail": "The initial local checker incorrectly required the School catalog to contain every school-owned object in the global manifest. HEAD already omits the same ten AzGuard objects. The corrected scoped check proves matching shared/new objects, identical migration projection and preservation of that exact existing exclusion set. Initial failed output is retained in static-checks-1.txt; no unrelated ownership entry changed."
+    }
+  ],
+  "accepted_cases": [
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Cursor preserves uint64 precision and equality includes epoch",
+      "run_id": "s0454581253467_1",
+      "assertions": 5
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #0",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #1",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #2",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #3",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #4",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #5",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #6",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #7",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #8",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #9",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #10",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Public cut preserves uint64 precision and requires the same epoch",
+      "run_id": "s0454581253467_1",
+      "assertions": 5
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #0",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #1",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #2",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #3",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #4",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #5",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #6",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #7",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #8",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #9",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Unit\\ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #10",
+      "run_id": "s0454581253467_1",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"idt_school_enrollments\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"idt_student_enrollments\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"idt_student_transfers\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"idt_student_expulsions\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"idt_enrollment_leaves\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"idt_enrollment_orders\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"org_class_transfers\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"pair\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"transfer\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"read only\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"shared counter recursion\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"unrelated lock\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"unrelated advisory\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\EnrollmentCaptureLockTest::Recognizes existing owner prelocks with data set \"comment\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"idt_school_staff\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"idt_staff_verifications\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"idt_staff_sanctions\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"idt_sanction_projection_runs\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"idt_sanction_projection_records\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"no key update\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"projection before inbox\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"user ground\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"read\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"counter recursion\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"enrollment owner\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"unrelated advisory\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Unit\\StaffCaptureLockTest::Counter precedes staff writer prelocks with data set \"comment\"",
+      "run_id": "s0454581253467_2",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Bulk upsert cte copy id correction and delete keep only institution metadata",
+      "run_id": "s0454581253467_3",
+      "assertions": 45
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Pg16 merge captures all three row effects under one cursor",
+      "run_id": "s0454581253467_3",
+      "assertions": 8
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Mutable model covers reporting fields and conservative profile updates and school moves",
+      "run_id": "s0454581253467_3",
+      "assertions": 15
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Shared registry academic enrollment and staff prefix and atomic rollback",
+      "run_id": "s0454581253467_3",
+      "assertions": 12
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Real vetting submit approve reject and late event failure preserve atomicity",
+      "run_id": "s0454581253467_3",
+      "assertions": 15
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Bound membership writers and event provenance mode capture without policy changes",
+      "run_id": "s0454581253467_3",
+      "assertions": 12
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Real staff delete set null is staff invalidation without academic marker",
+      "run_id": "s0454581253467_3",
+      "assertions": 9
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Constraint canonical reference restrictive deletes and empty statements",
+      "run_id": "s0454581253467_3",
+      "assertions": 30
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #0",
+      "run_id": "s0454581253467_3",
+      "assertions": 12
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #1",
+      "run_id": "s0454581253467_3",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #2",
+      "run_id": "s0454581253467_3",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #3",
+      "run_id": "s0454581253467_3",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #0",
+      "run_id": "s0454581253467_3",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #1",
+      "run_id": "s0454581253467_3",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #2",
+      "run_id": "s0454581253467_3",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #3",
+      "run_id": "s0454581253467_3",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #4",
+      "run_id": "s0454581253467_3",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Custody and invoker registration survive blanket regrants and forged triggers",
+      "run_id": "s0454581253467_3",
+      "assertions": 31
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Missing custody and cursor or ordinal exhaustion fail atomically",
+      "run_id": "s0454581253467_3",
+      "assertions": 12
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Raw bulk upsert cte copy identity change and delete are captured with data set \"year\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 48
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Raw bulk upsert cte copy identity change and delete are captured with data set \"class\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 48
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Orm and query builder cover every accepted source field and school moves",
+      "run_id": "s0454581253467_4",
+      "assertions": 17
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Registry year and class share one cursor and global ordinals in a transaction",
+      "run_id": "s0454581253467_4",
+      "assertions": 10
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Rollback savepoints constraints and empty statements preserve atomicity",
+      "run_id": "s0454581253467_4",
+      "assertions": 20
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"year commit\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 12
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"year rollback\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 12
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry commit\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 12
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry rollback\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 12
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Excluded columns and room set null bypass capture but staff delete uses its own fence",
+      "run_id": "s0454581253467_4",
+      "assertions": 19
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Runtime cannot forge rewrite truncate disable or invoke capture after regrants",
+      "run_id": "s0454581253467_4",
+      "assertions": 26
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Extension preserves old prefix and unknown legacy without backfill and refuses used downgrade",
+      "run_id": "s0454581253467_4",
+      "assertions": 19
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\AcademicStructureCaptureOwnerTest::Unregistered relations and numeric exhaustion fail atomically",
+      "run_id": "s0454581253467_4",
+      "assertions": 17
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Orm bulk pdo upsert cte copy identity change and delete have atomic minimal markers",
+      "run_id": "s0454581253467_4",
+      "assertions": 42
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Onboarding retry denial and failed audit preserve capture atomicity",
+      "run_id": "s0454581253467_4",
+      "assertions": 13
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Government projection inbox markers and rollback share the owner transaction",
+      "run_id": "s0454581253467_4",
+      "assertions": 17
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Rollback savepoints and failed constraints undo counter markers and census together",
+      "run_id": "s0454581253467_4",
+      "assertions": 13
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Concurrent runtime writers cannot overtake a pending cursor with data set \"commit\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 15
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Concurrent runtime writers cannot overtake a pending cursor with data set \"rollback\"",
+      "run_id": "s0454581253467_4",
+      "assertions": 14
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Network fk delete waits for counter before locking parent and captures child update",
+      "run_id": "s0454581253467_4",
+      "assertions": 14
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Runtime blanket crud regrants cannot forge or disable capture",
+      "run_id": "s0454581253467_4",
+      "assertions": 30
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Install retains unknown baseline and rebinds definers while used downgrade is refused",
+      "run_id": "s0454581253467_4",
+      "assertions": 24
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\RegistryCaptureOwnerTest::Unregistered triggers and cursor exhaustion fail without a partial marker",
+      "run_id": "s0454581253467_4",
+      "assertions": 15
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Bounded pages certify all owner facts and retry the same prefix",
+      "run_id": "s0454581253467_4",
+      "assertions": 21
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Any committed school mutation invalidates partial and complete proofs",
+      "run_id": "s0454581253467_4",
+      "assertions": 59
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Uncommitted mutation is unavailable and rollback preserves retry",
+      "run_id": "s0454581253467_4",
+      "assertions": 9
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Page lock excludes a writer until the census transaction finishes",
+      "run_id": "s0454581253467_4",
+      "assertions": 5
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Empty and exact limit are complete but unavailable is never empty success",
+      "run_id": "s0454581253467_4",
+      "assertions": 19
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Rejects forged skipped unbounded or rebound cursors",
+      "run_id": "s0454581253467_4",
+      "assertions": 11
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Machine authority is separate and tenant context is restored on success and failure",
+      "run_id": "s0454581253467_4",
+      "assertions": 13
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Outer snapshots and direct generation rewrites are refused",
+      "run_id": "s0454581253467_4",
+      "assertions": 6
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Legacy inventory is unchanged with census authority disabled",
+      "run_id": "s0454581253467_4",
+      "assertions": 3
+    },
+    {
+      "id": "SchoolOrg\\Tests\\Feature\\Boundary\\TenantCensusWireTest::Migration roundtrip rotates generation without changing owner rows",
+      "run_id": "s0454581253467_4",
+      "assertions": 6
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #0",
+      "run_id": "s0454581253467_5",
+      "assertions": 54
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #1",
+      "run_id": "s0454581253467_5",
+      "assertions": 54
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Pg16 merge mixed row effects share one cursor with data set #0",
+      "run_id": "s0454581253467_5",
+      "assertions": 11
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Pg16 merge mixed row effects share one cursor with data set #1",
+      "run_id": "s0454581253467_5",
+      "assertions": 11
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Owning activation and form change capture and publication failure roll back",
+      "run_id": "s0454581253467_5",
+      "assertions": 16
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Shared registry academic and both enrollment grains use one cursor and global ordinals",
+      "run_id": "s0454581253467_5",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Rollback savepoints constraints and empty statements are atomic",
+      "run_id": "s0454581253467_5",
+      "assertions": 22
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #0",
+      "run_id": "s0454581253467_5",
+      "assertions": 12
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #1",
+      "run_id": "s0454581253467_5",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #2",
+      "run_id": "s0454581253467_5",
+      "assertions": 12
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #3",
+      "run_id": "s0454581253467_5",
+      "assertions": 12
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Owner prelocks wait on counter before episode or pair locks with data set #0",
+      "run_id": "s0454581253467_5",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Owner prelocks wait on counter before episode or pair locks with data set #1",
+      "run_id": "s0454581253467_5",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Owner prelocks wait on counter before episode or pair locks with data set #2",
+      "run_id": "s0454581253467_5",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Real form fsm waits before its enrollment subject lock",
+      "run_id": "s0454581253467_5",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Custody and cross owner port deny runtime forgery after blanket regrants",
+      "run_id": "s0454581253467_5",
+      "assertions": 49
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Installed foreign keys are restrictive and parent delete failure rolls back capture",
+      "run_id": "s0454581253467_5",
+      "assertions": 26
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Legacy install preserves prefix and unknown baseline and used downgrade is refused",
+      "run_id": "s0454581253467_5",
+      "assertions": 11
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Invalid registration and numeric exhaustion fail atomically",
+      "run_id": "s0454581253467_5",
+      "assertions": 16
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\EnrollmentCaptureOwnerTest::Public lock requires a transaction and does not fabricate a mutation",
+      "run_id": "s0454581253467_5",
+      "assertions": 7
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator resume budget",
+      "run_id": "s0454581253467_5",
+      "assertions": 19
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator empty scopes",
+      "run_id": "s0454581253467_5",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator failed owner",
+      "run_id": "s0454581253467_5",
+      "assertions": 24
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator epoch restart",
+      "run_id": "s0454581253467_5",
+      "assertions": 19
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator wrong scope",
+      "run_id": "s0454581253467_5",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator invalid options",
+      "run_id": "s0454581253467_5",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator missing checkpoint and config",
+      "run_id": "s0454581253467_5",
+      "assertions": 7
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Operator ambient transaction",
+      "run_id": "s0454581253467_5",
+      "assertions": 4
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Pages resume after disconnect and only a fixed replay fence completes",
+      "run_id": "s0454581253467_5",
+      "assertions": 16
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Partial school or platform coverage and an unseen terminal never restore",
+      "run_id": "s0454581253467_5",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Snapshot and replay facts preserve legacy inactivity and never mint restore tokens",
+      "run_id": "s0454581253467_5",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Unseen overlapping ground blocks and last owned release restores",
+      "run_id": "s0454581253467_5",
+      "assertions": 18
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::A failed page rolls back all records and progress and requires explicit restart",
+      "run_id": "s0454581253467_5",
+      "assertions": 8
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Generation expiry and owner restart invalidate old proofs across scopes",
+      "run_id": "s0454581253467_5",
+      "assertions": 33
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Changed watermark and repeated snapshot ids fail closed",
+      "run_id": "s0454581253467_5",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Tombstones duplicates and stale replay keep every revision without membership effects",
+      "run_id": "s0454581253467_5",
+      "assertions": 9
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Response from a replaced attempt cannot publish or invalidate the new attempt",
+      "run_id": "s0454581253467_5",
+      "assertions": 5
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Wrong tenant is rejected before contacting the owner",
+      "run_id": "s0454581253467_5",
+      "assertions": 4
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::A reset observed in a rejected snapshot still invalidates previous scope proofs",
+      "run_id": "s0454581253467_5",
+      "assertions": 9
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::An in flight initial snapshot cannot overwrite a newly observed epoch",
+      "run_id": "s0454581253467_5",
+      "assertions": 9
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Database rejects a null school run claiming a school identifier",
+      "run_id": "s0454581253467_5",
+      "assertions": 1
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Owner reset invalidates a racing pass even after its page checkpoint advanced",
+      "run_id": "s0454581253467_5",
+      "assertions": 8
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Membership failure rolls back inbox revision and restore provenance",
+      "run_id": "s0454581253467_5",
+      "assertions": 13
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation applies legacy active grounds and resumes without fabricated inbox",
+      "run_id": "s0454581253467_5",
+      "assertions": 22
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation restores owned rows from terminals and tombstones preserving manual dismissals",
+      "run_id": "s0454581253467_5",
+      "assertions": 42
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation rejects incomplete expired and foreign scopes without effects or progress",
+      "run_id": "s0454581253467_5",
+      "assertions": 16
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation rolls back effects and checkpoint on page failure",
+      "run_id": "s0454581253467_5",
+      "assertions": 15
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation poll resets progress and waits for platform fence",
+      "run_id": "s0454581253467_5",
+      "assertions": 19
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation command requires opt in and restores the callers tenant",
+      "run_id": "s0454581253467_5",
+      "assertions": 17
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation preserves overlapping grounds and later manual dismissal",
+      "run_id": "s0454581253467_5",
+      "assertions": 19
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation platform facts apply across schools without claiming manual bans",
+      "run_id": "s0454581253467_5",
+      "assertions": 16
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\SanctionProjectionBootstrapTest::Reconciliation tombstone invariants reject live pending and same revision resurrection",
+      "run_id": "s0454581253467_5",
+      "assertions": 20
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it returns value-only contingent checkpoints for the exact school interval and retains undated employment gaps",
+      "run_id": "s0454581253467_6",
+      "assertions": 13
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it refuses truncated contingent source scans without recording a checkpoint",
+      "run_id": "s0454581253467_6",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it enforces contingent source contract intervals row limits and tenant before recording evidence",
+      "run_id": "s0454581253467_6",
+      "assertions": 8
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it prevents a contingent source observation from being promoted through a direct owner update",
+      "run_id": "s0454581253467_6",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it refuses populated contingent source rollback and permits empty migration reapply",
+      "run_id": "s0454581253467_6",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\TenantIsolationTest::it isolates all ten school_id carriers plus three related school carriers for reads and writes (consents moved to Identity, B2)",
+      "run_id": "s0454581253467_6",
+      "assertions": 197
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\TenantIsolationTest::it refuses cross-school parent reassignment and bulk insertion on related records",
+      "run_id": "s0454581253467_6",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it SC-VETTING-001 keeps an applicant inactive until a school reviewer approves the vetting record",
+      "run_id": "s0454581253467_6",
+      "assertions": 8
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it rejects a duplicate open verification for the same school staff member",
+      "run_id": "s0454581253467_6",
+      "assertions": 1
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it SC-VETTING-002 denies fast track while the moderation sanction owner does not answer",
+      "run_id": "s0454581253467_6",
+      "assertions": 3
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it fails closed without a transition when the moderation prescreen owner does not answer",
+      "run_id": "s0454581253467_6",
+      "assertions": 3
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it sends an unconfigured prescreen to human review with an explicit incomplete flag",
+      "run_id": "s0454581253467_6",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it returns rejected prescreen materials for changes instead of rejecting the applicant",
+      "run_id": "s0454581253467_6",
+      "assertions": 3
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it accepts an asynchronous moderation resolution only for the saved hold case",
+      "run_id": "s0454581253467_6",
+      "assertions": 3
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it SC-VETTING-003 reuses only the same applicant approved verification in another school when sanctions permit it",
+      "run_id": "s0454581253467_6",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it expires a prescreen hold into review without approving the applicant",
+      "run_id": "s0454581253467_6",
+      "assertions": 3
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it clears the school context when the all-schools expiry job fails",
+      "run_id": "s0454581253467_6",
+      "assertions": 6
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it attaches submitted document scans to the verification morph target",
+      "run_id": "s0454581253467_6",
+      "assertions": 1
+    },
+    {
+      "id": "App\\modules\\school\\Contingent\\tests\\Feature\\Vetting\\VettingProcessTest::it resubmits only corrected materials, clears an old prescreen correlation, and stores redacted content",
+      "run_id": "s0454581253467_6",
+      "assertions": 10
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentHistoricalFactsTest::it counts the known enrollment and employment intervals at the requested date instead of current active flags",
+      "run_id": "s0454581253467_7",
+      "assertions": 3
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\GovernmentHistoricalFactsTest::it keeps a closed annual period partial and excludes later enrollments and undated employment",
+      "run_id": "s0454581253467_7",
+      "assertions": 7
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it replays real historical interval facts with suppression and keeps populated families partial",
+      "run_id": "s0454581253467_7",
+      "assertions": 20
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it bounds batches and resumes durable publications without creating absent daily projections",
+      "run_id": "s0454581253467_7",
+      "assertions": 14
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it commits each day separately and rolls back an appended event and checkpoint together on failure",
+      "run_id": "s0454581253467_7",
+      "assertions": 11
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it refreshes source corrections while retaining partial coverage and the canonical fact revision",
+      "run_id": "s0454581253467_7",
+      "assertions": 13
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it refreshes missing daily coverage when an owner projection arrives and separates suppression requests",
+      "run_id": "s0454581253467_7",
+      "assertions": 11
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it previews bounded contract requests without SQL or publication",
+      "run_id": "s0454581253467_7",
+      "assertions": 4
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"school required\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"impossible date\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"date suffix\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"reversed dates\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"today\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"future\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"empty batch\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"oversized batch\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"bad threshold\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"unknown form\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"missing annual start\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"late annual start\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"early resume\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"late resume\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects unsafe replay arguments before any SQL with data set \"dataset \"confirmation required\"\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it denies replay outside the explicit school tenant before accessing facts or checkpoints with data set \"(false)\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it denies replay outside the explicit school tenant before accessing facts or checkpoints with data set \"(true)\"",
+      "run_id": "s0454581253467_7",
+      "assertions": 2
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects malformed direct replay requests and protects populated checkpoints from rollback",
+      "run_id": "s0454581253467_7",
+      "assertions": 6
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it replays annual forms with real Journal counts and refreshes corrections without certifying history",
+      "run_id": "s0454581253467_7",
+      "assertions": 17
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it rejects annual replay with a wrong year binding without publishing or retaining a checkpoint",
+      "run_id": "s0454581253467_7",
+      "assertions": 6
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\HistoricalSchoolFactsReplayTest::it previews annual replay forms and rejects missing report arguments without SQL",
+      "run_id": "s0454581253467_7",
+      "assertions": 8
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it collects explicit source checkpoints without publication or changing missing and partial feeds",
+      "run_id": "s0454581253467_7",
+      "assertions": 10
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it uses only owner contracts and value arrays for exact source observation CLI output",
+      "run_id": "s0454581253467_7",
+      "assertions": 9
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it rejects invalid source observation CLI options before invoking owner contracts",
+      "run_id": "s0454581253467_7",
+      "assertions": 12
+    },
+    {
+      "id": "App\\modules\\school\\Analytics\\tests\\Feature\\Boundary\\SourceCompletenessCheckpointTest::it preserves owner source observation failures as exact CLI errors",
+      "run_id": "s0454581253467_7",
+      "assertions": 4
+    },
+    {
+      "id": "Government\\Tests\\Feature\\Reporting\\AnnualDurableWorkerTest::Partial unknown missing and unavailable sources do not create official rows or checkpoints",
+      "run_id": "s0454581253467_8",
+      "assertions": 81
+    },
+    {
+      "id": "Contingent\\Tests\\Feature\\Boundary\\StaffCaptureOwnerTest::Legacy install preserves epoch unknown baseline and refuses used downgrade",
+      "run_id": "s0456141263083",
+      "assertions": 10
+    }
+  ],
+  "accepted_case_count": 209,
+  "accepted_assertions": 2451,
+  "coverage": {
+    "all_staff_dml": "bulk/UPSERT/CTE/COPY/MERGE, ID/school corrections, all mutable source/profile/timestamp fields and real vetting submit/fast-track/approve/reject plus all four local membership methods",
+    "cascade": "actual staff DELETE -> homeroom SET NULL, no academic marker; room exclusion preserved; installed three staff FK policies inspected under PG16",
+    "atomicity": "real vetting late event failure, source/counter/markers/audit/outbox rollback, savepoints, K1/check/FK errors, missing custody and numeric/ordinal exhaustion",
+    "shared_prefix": "registry + academic + both enrollment grains + staff one cursor and global ordinals; independent real runtime writers block before owning rows and cannot overtake commit/rollback",
+    "prelocks": "staff, verification, real vetting FSM subject, sanction projection and user advisory keys wait before acquiring their owning locks",
+    "custody": "six-column exact marker shape, excluded personal IDs/values, direct runtime DML/port/function calls, forged trigger, TRUNCATE/admin TRUNCATE, trigger/role changes denied after regrants",
+    "baseline": "legacy installation preserves epoch/prefix and creates no old markers; baseline/coverage unknown, Contingent/Analytics partial, Government refuses incomplete official checkpoint"
+  },
+  "exclusions": [
+    "V1 withheld: conductor only",
+    "No foreign runtime_app: SanctionOwnerDeliveryTest, SanctionProductionWiringTest and GovernmentSchoolDeliveryTest excluded; existing transport not changed or newly qualified",
+    "No production admission/policy, sensitive source versions, historical completeness/closure, source session, Government authority/publication changes or activation",
+    "No unchanged full/image/release/model/package campaigns; deferred tests in receipts are not passing cases",
+    "No public staff/category command is invented; current local writer surfaces are covered, historical CONTEXT wire-entrypoint claims are not requalified"
+  ],
+  "acceptance": {
+    "V2": "all selected distinct cases have actual passing receipts; initial failures retained, one scoped fixture correction; runtime proof is local only"
+  },
+  "source_hashes": {
+    "apps/school/bootstrap/catalog/data-ownership.json": "ac4835e841830fd7eda6c4b5b3a35bdb84da2f00bf7dc889f67620e1c976b28c",
+    "architecture/ledger/test-migration.json": "b911916339cd119066f4b4f536fb4e853b6849917b07e28c08733ae93dfb4540",
+    "architecture/manifests/data-ownership.json": "c8c7a78a980c4bcda551f426e6bad0a470f93ed1970c504c8f0c23c659e4a20d",
+    "modules/school/Contingent/database/migrations/2026_11_07_060000_create_staff_capture.php": "5b6d5a3fb485fc10d77d1e73f17693e1afd43af0856c830a2e0247efee062d53",
+    "modules/school/Contingent/docs/staff-capture.md": "5b9a04dcebbafaf6e9f44620c22116e634e7f5780125a0230727c21a715058e9",
+    "modules/school/Contingent/src/ContingentServiceProvider.php": "8b0e40af9da010d828312d53a72c11460cce18687c8cb118368cfb41e21c55d6",
+    "modules/school/Contingent/src/Infrastructure/Reporting/StaffCaptureLock.php": "c0d1ae97bc6a45c7b12b8d2d53d709e385ed41371a224d1e1f3eef8231dadc09",
+    "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php": "78572d114aff23a868cc6ac72be0ffa2c33b0d0b32c61f2f032c693b6709d9b5",
+    "modules/school/Contingent/tests/Feature/Fixtures/staff-capture-worker.php": "87c93a94b9419f6d2d7fdb619398bc10b55cf6b3ffd05c2ac86e32f43508d420",
+    "modules/school/Contingent/tests/Unit/StaffCaptureLockTest.php": "73dba80a636994db3645daca3f145cc699a064821f497bca9fd458e9665b9eda",
+    "modules/school/Contingent/tests/owner-boundaries.json": "92faabee2bfd8ac147ed91790f4bafe4c9777383d8e1a1cb707ecf492ab559cf",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php": "44a2585f9edc6cdeb7269bcce791b1678891154b2b3ec12d54c1beb9acbf032f",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php": "26816b326acf2f07c31e3cc2c01b89b725dede4435308b8818f37198ee52fdbb",
+    "modules/school/SchoolOrg/docs/reporting-capture-port.md": "890bcea644566d0af353ebf1af6dd9752ef7a8fa2cfdb4922f34694e74e6a061",
+    "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php": "7cc04325d014d5d515c0bfa4610f9aa4023edaae6212413962eec5c296a37b95",
+    "modules/school/SchoolOrg/tests/owner-boundaries.json": "bf6b9b8177fe2647d36831491886f70240e21dfb0263b41fcddabdfb2547c018"
+  },
+  "static_checks": {
+    "output": "modules/school/Contingent/docs/evidence/staff-capture/static-checks.txt",
+    "exit": 0,
+    "commands": [
+      "git diff --check",
+      "php -l on each changed/new PHP file"
+    ],
+    "observations": [
+      "authorized write fence",
+      "changed JSON parsing",
+      "ownership source hashes/line bounds and matching changed declarations",
+      "old ledger/result prefixes preserved; two new tests registered",
+      "final candidate source hashes",
+      "receipt/JUnit hashes and distinct passing cases/assertion counts"
+    ],
+    "initial_failed_output": "modules/school/Contingent/docs/evidence/staff-capture/static-checks-1.txt"
+  },
+  "artifacts": {
+    "modules/school/Contingent/docs/evidence/staff-capture/batch-1.txt": "f9c6dcdd4dbc27b37566c1247df4dbfb986a71d2543f55584dcc15aec137cc3a",
+    "modules/school/Contingent/docs/evidence/staff-capture/batch-2.txt": "93080f98b5a15a42f57a21845e486436a948bc54a185482ef5a434637ce4604f",
+    "modules/school/Contingent/docs/evidence/staff-capture/legacy-fixture-correction.txt": "59f7d16ae5a1969793aa3ec6c6fb059b9f6343bdd825495a6ef3cc0ca850ac5b",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454301250796-batch.json": "f4ec55d6419032e339c494784b3a1f44ee5d072fb536658cf1e486b14f46241f",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454301250796-network.json": "99947b3b16caf8b2a27d291b33bbc759f51af79056204114bafba5329dbd6845",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467-batch.json": "e4554403bf85388c648bc554e6be0075512e6b37c4b2696270a57e96a6b3be23",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467-network.json": "18cc6e3070a235f85fab6fde37e6616f9abfc4093edd51d5519de2c7047110a4",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_1-junit.xml": "a3a581ed18f21f97fa122e4f1110013a860b2e39cc9a21c3f72da4e80e0c3870",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_1-receipt.json": "3703a2e046d18ee3f3917e06e380b0358ca24368f91d84f0731f6b83ea21f441",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_2-junit.xml": "975fda855f7c3b29f92f494e741c1de3f07e32ef484380ba25a6d1b0629d5a88",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_2-receipt.json": "031b5d03c52732732fb2d5fd42f4dbe5ef609e8859c763d7831f4d59bbbf63e7",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_3-junit.xml": "69be998575d80f45850033d868621896828ec40be1c07cf7bc979732ff76cda5",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_3-receipt.json": "bb87838ad9758fb6ad6adf55b4d6034f2ecfaba817f3531f12470fd95d3af9ee",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_4-junit.xml": "920309df69fbf766ad9ee2f7b85d43df184112c50961d3718e68535edba9fa0a",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_4-receipt.json": "9ef4a46a61f5eba89f5b48f39d3421c98e62594c78294dd292fa12c0c4341025",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_5-junit.xml": "ac716d680b917aee5d1c94245e18f24468b4349c4e22d151c0af4d3d7142cb19",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_5-receipt.json": "215d68a5ef56c772748323911eda710cccf061d984436c28b3aa414c0c82e92c",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_6-junit.xml": "be727b9a19997f7e94358c63562c3b33cf8395ed9f69f90f9baff0ee7400779a",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_6-receipt.json": "fc91b15b73a94609d30f9f983c1a213d9ebfb3189212381254244b80da7df7c5",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_7-junit.xml": "9a001bacbf4e846f4a7b318cd49711e2a774a71a83e9dca40bb340170f7161ad",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_7-receipt.json": "450ed99557fd341de6ac5ba23097a340ff0041610be7c873f678863d79d43cc7",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_8-junit.xml": "dbbba34adab5842c075e6ed74e130457d5da57a67e8c1350677c77e3e8561ba2",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0454581253467_8-receipt.json": "8abd3c3d8247206da607dec3e8fe74e3f73d31adcb5be9ee4e3d41feeec3b495",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-junit.xml": "a89118e054e0c72eae68523a46e203ecc053a629bdc63a37eb00f8608f46982f",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-network.json": "d62b913d22a1641bf548639683fe5e48eb0b79258b7274370a6289a89bb3aefb",
+    "modules/school/Contingent/docs/evidence/staff-capture/s0456141263083-receipt.json": "6f361d6429be932a96820124162208e02cc86ce2df233eb56efd9e720a9d8352",
+    "modules/school/Contingent/docs/evidence/staff-capture/static-checks-1.txt": "aa541a6cc2abd9a9dad86de613caa76db7eaffdeb087a4eef3d46f7786826992",
+    "modules/school/Contingent/docs/evidence/staff-capture/static-checks.txt": "6d14f46dcaa009d67e761c257f9d8ba724bc04a6e2372cd61ca47d0b691c19c5",
+    "modules/school/Contingent/docs/evidence/staff-capture/tuples.json": "5bdc079b1279584fc0faebcb60c51775dd04d542f6e3a6b56935e16f02bb30cf"
+  }
+}
