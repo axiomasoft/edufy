@@ -19702,6 +19702,23 @@
                 "original_sha256": null
             },
             {
+                "file": "modules/ai/AiCore/tests/Feature/ConsentCascadeDeliveryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Feature/Contours/AiAssessmentContourTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -20567,6 +20584,91 @@
                 "original_sha256": "6b010f6e5d4370f14970e55c33d54f7cc273eff71d4617d0bb589a883b8a6e1b"
             },
             {
+                "file": "modules/ai/AiCore/tests/Feature/LearningExpiryNotificationTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/LearningHumanHandoffTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/LearningObservationLifecycleTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/LessonPackContextTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/LessonTimetableBindingTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AgentRunnerLifecycleTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -20753,6 +20855,57 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/ParentProgressFactsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/ParentProgressRevokeTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Feature/PedagogicalProfileReleaseTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
@@ -21719,6 +21872,23 @@
                 "original_sha256": null
             },
             {
+                "file": "modules/ai/AiCore/tests/Feature/SchoolOverlayConflictTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Feature/Transport/OutboxScopeTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -22270,6 +22440,23 @@
                 "note": "PLAN2 P4.10/U5: consolidated read declarations preserve existing AI Commerce bindings. No activation or third U6 review."
             },
             {
+                "file": "modules/ai/AiCore/tests/Unit/ConsentCascadeDeliveryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Unit/ContentPassageAccessTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -22364,6 +22551,57 @@
                 "note": "L.2 independent school self-study context on existing ai_sessions. Unit14/20, host12 distinct cases/126 assertions, schema3/19 covered by retained accepted-cases evidence; affected closure3/35 and erasure1/41 PASS. All RED/pretest/no-tests/diagnostic-assisted results retained; diagnostic persistence PASS excluded until unassisted1/9. No model/Turn/Run/session-start/browser or full L.2 observations/handoff qualification."
             },
             {
+                "file": "modules/ai/AiCore/tests/Unit/LearningExpiryNotificationTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/LearningHumanHandoffTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/LearningObservationLifecycleTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Unit/LessonIntentTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -22399,6 +22637,40 @@
                 "note": "N2.1 independent Edufy lesson intent/pedagogy component verified unit16/35 in s1022161841410 tuple1. Goal data stays separate from the fixed four-mode instructions and existing Socratic floor. No model/profile/Lesson Pack/runtime or full journey acceptance."
             },
             {
+                "file": "modules/ai/AiCore/tests/Unit/LessonPackContextTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/LessonTimetableBindingTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/ai/AiCore/tests/Unit/LocalPlatformLifecycleTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -22427,6 +22699,57 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/ParentProgressFactsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/ParentProgressRevokeTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/PedagogicalProfileReleaseTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/ai/AiCore/tests/Unit/RunIntentBindingTest.php",
@@ -22481,6 +22804,23 @@
                         "note": "N1.5 legacy binding guard static qualification: host PHP8.4.1/Pint1.32.1; nine syntax/Pint checks PASS. Ledger735 legacy files/violations0. Seven updated documents local links/whitespace PASS. All tracked diffs outside eleven intended paths unchanged from turn snapshot; prior untracked paths retained; HEAD/tree unchanged; staged empty. No schema/dependency changes, new ledger/authorization/backend/epoch or package admission. Existing managed Laravel compatibility/W6 blockers remain. Runtime results and intermediate RED/fixture errors retained separately."
                     }
                 ]
+            },
+            {
+                "file": "modules/ai/AiCore/tests/Unit/SchoolOverlayConflictTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/ai/AiCore/tests/Unit/Usage/SchoolAiUsageReadTest.php",
@@ -31807,6 +32147,23 @@
                 "original_sha256": "0a44d8783cd5335e45e8b46203c729987eaeec8842fd3e29693dad91984f35c0"
             },
             {
+                "file": "modules/notifications/Notifications/tests/Feature/ConsentCascadeDeliveryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/notifications/Notifications/tests/Feature/Contours/CrisisDeliveryContourTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -32075,6 +32432,23 @@
                 "original_sha256": null
             },
             {
+                "file": "modules/notifications/Notifications/tests/Feature/LearningExpiryNotificationTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -32318,6 +32692,23 @@
                 "original_sha256": null
             },
             {
+                "file": "modules/notifications/Notifications/tests/Unit/ConsentCascadeDeliveryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/notifications/Notifications/tests/Unit/CrisisInboxReceiptSchemaTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -32332,6 +32723,23 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/notifications/Notifications/tests/Unit/LearningExpiryNotificationTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/notifications/Notifications/tests/Unit/LocalLifecycleConsumerTest.php",
@@ -32386,6 +32794,23 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/platform/Platform/tests/Feature/ConsentCascadeDeliveryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/platform/Platform/tests/Feature/CreationTransitionTest.php",
@@ -33201,6 +33626,23 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/platform/Platform/tests/Unit/ConsentCascadeDeliveryTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/platform/Platform/tests/Unit/ModuleRegistryReaderTest.php",
@@ -40371,6 +40813,23 @@
                 "original_sha256": null
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Feature/LessonPackContextTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Feature/Models/SchoolOrgSchemaTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -40460,6 +40919,40 @@
                 ],
                 "dependency_scan_exempt": true,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/ParentProgressFactsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/ParentProgressRevokeTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/school/SchoolOrg/tests/Feature/Reconcile/OrphanReferencesTest.php",
@@ -40901,6 +41394,57 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/LessonPackContextTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/ParentProgressFactsTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/ParentProgressRevokeTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
@@ -41689,6 +42233,23 @@
                 "original_sha256": null
             },
             {
+                "file": "modules/school/Timetable/tests/Feature/LessonTimetableBindingTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
+            },
+            {
                 "file": "modules/school/Timetable/tests/Feature/Materialization/AttendanceMaterializationClosureTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -41876,6 +42437,23 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/school/Timetable/tests/Unit/LessonTimetableBindingTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "note": "P04 (I09/I11/I12/I15/I23) registered before discovery."
+                    },
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s1931032019548"
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null,
+                "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
                 "file": "modules/school/Timetable/tests/Unit/Materialization/AttendanceMaterializationClosureTest.php",

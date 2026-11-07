@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Persistence;
 
+use AiCore\Application\Lifecycle\ConsentCascadeDelivery;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
@@ -49,7 +50,7 @@ final class AiTaskWriteGuard
                 return;
             }
 
-            if ($class === AiErasureHandler::class && ! $insert) {
+            if (($class === AiErasureHandler::class || $class === ConsentCascadeDelivery::class) && ! $insert) {
                 return;
             }
 

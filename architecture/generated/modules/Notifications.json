@@ -98,8 +98,8 @@
   },
   "service": "notifications",
   "tests": {
-    "Feature": 24,
+    "Feature": 26,
     "Integration": 0,
-    "Unit": 8
+    "Unit": 10
   }
 }

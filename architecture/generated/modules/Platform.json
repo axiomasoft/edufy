@@ -52,8 +52,8 @@
   },
   "service": "platform",
   "tests": {
-    "Feature": 33,
+    "Feature": 34,
     "Integration": 0,
-    "Unit": 4
+    "Unit": 5
   }
 }

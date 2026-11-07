@@ -285,6 +285,15 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: CrossBorderReport::class, concrete: CrossBorderReport::class);
         $this->app->scoped(abstract: DispatchInteractiveTransfer::class, concrete: DispatchInteractiveTransfer::class);
         $this->app->singleton(abstract: InteractiveTransferPort::class, concrete: RecordingInteractiveTransfer::class);
+        $this->app->scoped(Application\Lessons\BindLessonPackContext::class, Application\Lessons\BindLessonPackContext::class);
+        $this->app->scoped(Application\Lessons\BindLessonTimetable::class, Application\Lessons\BindLessonTimetable::class);
+        $this->app->scoped(Application\Profiles\SchoolOverlayComposer::class, Application\Profiles\SchoolOverlayComposer::class);
+        $this->app->scoped(Application\Profiles\PedagogicalProfileReleaseService::class, Application\Profiles\PedagogicalProfileReleaseService::class);
+        $this->app->scoped(Application\Observations\LearningObservationLifecycle::class, Application\Observations\LearningObservationLifecycle::class);
+        $this->app->scoped(Application\Observations\LearningHumanHandoff::class, Application\Observations\LearningHumanHandoff::class);
+        $this->app->scoped(Application\ParentProgress\ReadParentProgressFacts::class, Application\ParentProgress\ReadParentProgressFacts::class);
+        $this->app->scoped(Application\Lifecycle\ConsentCascadeDelivery::class, Application\Lifecycle\ConsentCascadeDelivery::class);
+        $this->app->scoped(Application\Lifecycle\LearningExpiryNotification::class, Application\Lifecycle\LearningExpiryNotification::class);
     }
 
     public function boot(): void
@@ -547,6 +556,22 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(SchoolAiUsageReadAuthorityPort::class, UnavailableSchoolAiUsageReadAuthority::class);
         $this->app->bindIf(AgentRuntimeUsageFeedPort::class, UnavailableAgentRuntimeUsageFeed::class);
         $this->app->bindIf(ProviderMonetaryCostPort::class, UnavailableProviderMonetaryCost::class);
+        $this->app->bindIf(Contracts\Lessons\LessonPackProducerPort::class, Infrastructure\Unavailable\UnavailableLessonPackProducer::class);
+        $this->app->bindIf(Contracts\Lessons\LessonSubjectAudiencePort::class, Infrastructure\Unavailable\UnavailableLessonSubjectAudience::class);
+        $this->app->bindIf(Contracts\Lessons\LessonTimetableSlotPort::class, Infrastructure\Unavailable\UnavailableLessonTimetableSlot::class);
+        $this->app->bindIf(Contracts\Lessons\LessonAssignmentSourcePort::class, Infrastructure\Unavailable\UnavailableLessonAssignmentSource::class);
+        $this->app->bindIf(Contracts\Lessons\CompleteSolutionPolicyPort::class, Infrastructure\Unavailable\UnavailableCompleteSolutionPolicy::class);
+        $this->app->bindIf(Contracts\Lessons\LessonProcessingAdmissionPort::class, Infrastructure\Unavailable\UnavailableLessonProcessingAdmission::class);
+        $this->app->bindIf(Contracts\Profiles\PedagogicalReleaseAuthorityPort::class, Infrastructure\Unavailable\UnavailablePedagogicalReleaseAuthority::class);
+        $this->app->bindIf(Contracts\Profiles\PedagogicalEvaluationGatePort::class, Infrastructure\Unavailable\UnavailablePedagogicalEvaluationGate::class);
+        $this->app->bindIf(Contracts\Profiles\PedagogicalRuntimePinPort::class, Infrastructure\Unavailable\UnavailablePedagogicalRuntimePin::class);
+        $this->app->bindIf(Contracts\Observations\ObservationDecisionAuthorityPort::class, Infrastructure\Unavailable\UnavailableObservationDecisionAuthority::class);
+        $this->app->bindIf(Contracts\Observations\ObservationSourceCustodyPort::class, Infrastructure\Unavailable\UnavailableObservationSourceCustody::class);
+        $this->app->bindIf(Contracts\Observations\HumanHandoffReceiverPort::class, Infrastructure\Unavailable\UnavailableHumanHandoffReceiver::class);
+        $this->app->bindIf(Contracts\ParentProgress\GuardianProgressAuthorityPort::class, Infrastructure\Unavailable\UnavailableGuardianProgressAuthority::class);
+        $this->app->bindIf(Contracts\Lifecycle\ConsentCascadeAuthorityPort::class, Infrastructure\Unavailable\UnavailableConsentCascadeAuthority::class);
+        $this->app->bindIf(Contracts\Lifecycle\ContentTopicTombstonePort::class, Infrastructure\Unavailable\UnavailableContentTopicTombstone::class);
+        $this->app->bindIf(Contracts\Lifecycle\LearningExpiryProducerPort::class, Infrastructure\Unavailable\UnavailableLearningExpiryProducer::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

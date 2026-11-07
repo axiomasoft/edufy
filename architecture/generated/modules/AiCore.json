@@ -175,8 +175,8 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 98,
+    "Feature": 110,
     "Integration": 0,
-    "Unit": 14
+    "Unit": 25
   }
 }

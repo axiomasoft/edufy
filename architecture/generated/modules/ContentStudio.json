@@ -125,8 +125,8 @@
   },
   "service": "content",
   "tests": {
-    "Feature": 46,
+    "Feature": 48,
     "Integration": 0,
-    "Unit": 10
+    "Unit": 12
   }
 }

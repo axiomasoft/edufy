@@ -127,6 +127,10 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
         $this->app->bind(Contracts\ClassTermContextReader::class, Infrastructure\ClassTermContextEloquentReader::class);
         $this->app->bind(Contracts\AttendanceRosterReadAdmission::class, Application\Reports\UnavailableAttendanceRosterReadAdmission::class);
+        $this->app->bindIf(Contracts\LessonPackSubjectAuthorityPort::class, Infrastructure\Unavailable\UnavailableLessonPackSubjectAuthority::class);
+        $this->app->bind(Contracts\LessonTeachingBindingReader::class, Infrastructure\LessonTeachingBindingEloquentReader::class);
+        $this->app->bindIf(Contracts\ParentProgressVisibilityPort::class, Infrastructure\Unavailable\UnavailableParentProgressVisibility::class);
+        $this->app->scoped(Application\ParentProgress\ResolveParentProgressScope::class, Application\ParentProgress\ResolveParentProgressScope::class);
     }
 
     public function boot(): void

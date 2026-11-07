@@ -20,8 +20,8 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 11,
+    "Feature": 12,
     "Integration": 3,
-    "Unit": 1
+    "Unit": 2
   }
 }

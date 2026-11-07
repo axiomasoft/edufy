@@ -38,6 +38,7 @@ final class AiTaskPayloadFactory extends Factory
         DB::table('ai_task_payloads')->insert([
             'id' => $id,
             'ai_task_id' => $attributes['ai_task_id'],
+            'student_id' => $attributes['student_id'] ?? null,
             'input' => json_encode($attributes['input'], JSON_THROW_ON_ERROR),
             'output' => isset($attributes['output']) ? json_encode($attributes['output'], JSON_THROW_ON_ERROR) : null,
             'created_at' => $createdAt,

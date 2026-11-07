@@ -187,6 +187,9 @@ final class NotificationsServiceProvider extends ServiceProvider
         });
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
+        $this->app->bindIf(Contracts\RecipientDisclosureAuthorityPort::class, Infrastructure\Unavailable\UnavailableRecipientDisclosureAuthority::class);
+        $this->app->scoped(Application\Delivery\QualifiedLearningExpiryDelivery::class, Application\Delivery\QualifiedLearningExpiryDelivery::class);
+        $this->app->scoped(Application\Delivery\QualifiedNotificationCascadeErasure::class, Application\Delivery\QualifiedNotificationCascadeErasure::class);
     }
 
     /** Dedicated ACK read credential; no inventory or deletion authority. */
