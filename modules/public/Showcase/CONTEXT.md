@@ -100,3 +100,10 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=Showcase`.
 —
 
 нет данных на 2026-10-28
+
+### P03 public school card projection
+
+`PublicSchoolCardShowcaseService` (`I25`) projects reference-only `schoolorg.public_card.*` events,
+enforces monotonic tombstones and same-revision conflict quarantine, performs fresh owner reads on
+anonymous renders via `PublicSchoolCardOwnerPort` (`UnavailablePublicSchoolCardOwnerPort` by default),
+and supports bounded snapshot/changes rebuilds with generation switching.

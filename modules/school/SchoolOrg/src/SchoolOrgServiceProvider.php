@@ -130,6 +130,12 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\LessonPackSubjectAuthorityPort::class, Infrastructure\Unavailable\UnavailableLessonPackSubjectAuthority::class);
         $this->app->bind(Contracts\LessonTeachingBindingReader::class, Infrastructure\LessonTeachingBindingEloquentReader::class);
         $this->app->bindIf(Contracts\ParentProgressVisibilityPort::class, Infrastructure\Unavailable\UnavailableParentProgressVisibility::class);
+        $this->app->bindIf(Contracts\ReportAuthorityPort::class, Infrastructure\Unavailable\UnavailableReportAuthorityPort::class);
+        $this->app->bindIf(Contracts\ReportPolicyPort::class, Infrastructure\Unavailable\UnavailableReportPolicyPort::class);
+        $this->app->bindIf(Contracts\SchoolProcessAuthorityPort::class, Infrastructure\Unavailable\UnavailableSchoolProcessAuthorityPort::class);
+        $this->app->bindIf(Contracts\SchoolProcessPolicyPort::class, Infrastructure\Unavailable\UnavailableSchoolProcessPolicyPort::class);
+        $this->app->bindIf(Contracts\SchoolProcessNotificationPort::class, Infrastructure\Unavailable\UnavailableSchoolProcessNotificationPort::class);
+        $this->app->bindIf(Contracts\PublicCardAuthorityPort::class, Infrastructure\Unavailable\UnavailablePublicCardAuthorityPort::class);
         $this->app->scoped(Application\ParentProgress\ResolveParentProgressScope::class, Application\ParentProgress\ResolveParentProgressScope::class);
     }
 

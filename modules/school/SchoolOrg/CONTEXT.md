@@ -171,7 +171,7 @@ Report permissions/admission, policy-backed storage, historical source closure a
 
 нет данных на 2026-10-28
 
-## T.2 retained class/org_term session inventory
+### T.2 retained class/org_term session inventory
 
 [Owning contract/revision/authority limits](../../../docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
 SchoolOrg local ClassTermSessionInventoryReader/DTO → Journal owning adapter/binding;
@@ -183,7 +183,7 @@ Scoped commands: `tools/bin/suite school Journal unit --filter=ClassTermSessionI
 `tools/bin/suite school Journal application --filter='ClassTermSessionInventoryReaderTest|AttendanceReportSessionConsumerTest'`.
 Positive SessionAdmissionFixture is explicit, not production report authority qualification.
 
-## I01 retained dated group membership intervals
+### I01 retained dated group membership intervals
 
 `ClassTermGroupMembershipIntervalsReader` resolves to the SchoolOrg owning adapter.
 It reads retained `[joined_at,left_at)` episodes for selected-class and school/year
@@ -217,3 +217,12 @@ and the same two class filters in `application`. The shared teaching collector
 also affects Journal application `ClassTermSessionInventoryReaderTest` and
 `AttendanceReportSessionConsumerTest`. Positive admission and canonical Identity
 references in these tests are explicit synthetic fixtures, not production grants.
+
+### P03 report governance, school processes and public school card owner
+
+`AttendanceReportGovernanceService` (`I06`, `I07`, `I08`), `SchoolReportProcessService` (`I16`),
+`StudentCharacteristicProcessService` (`I17`), `ParentMeetingProcessService` (`I17`), and
+`PublicSchoolCardService` (`I25`) implement the owning domain mechanics behind fail-closed
+default `Unavailable*` ports (`ReportAuthorityPort`, `ReportPolicyPort`, `SchoolProcessAuthorityPort`,
+`SchoolProcessPolicyPort`, `SchoolProcessNotificationPort`, `PublicCardAuthorityPort`).
+All positive PG16 tests use explicitly labelled `Synthetic*` test witnesses under `tests/Support/`.

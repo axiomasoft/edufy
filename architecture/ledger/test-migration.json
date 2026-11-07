@@ -20932,7 +20932,13 @@
             {
                 "file": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
                 "status": "pending:ai.owner-runtime-acceptance",
-                "runner_results": [],
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ],
                 "dependency_scan_exempt": true,
                 "original_sha256": "a6078dd43f385183e7b60e4868b9bd66a246812c779414175b6351ed1e4ed76f"
             },
@@ -25180,7 +25186,13 @@
             {
                 "file": "modules/community/Messenger/tests/Feature/ChatomDriverTest.php",
                 "status": "pending:community.communication-acceptance",
-                "runner_results": [],
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ],
                 "dependency_scan_exempt": true,
                 "original_sha256": "aede16a5fcee8c2598f967f17fbe163510701e38ba29ec8c387fb95b65276a01"
             },
@@ -25334,14 +25346,26 @@
             {
                 "file": "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php",
                 "status": "pending:community.communication-acceptance",
-                "runner_results": [],
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ],
                 "dependency_scan_exempt": true,
                 "original_sha256": "c2b11c3126e52fca351c7f59b38b79e777caf3249f1e3e09db9cbf8176b86486"
             },
             {
                 "file": "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php",
                 "status": "pending:community.communication-acceptance",
-                "runner_results": [],
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ],
                 "dependency_scan_exempt": true,
                 "original_sha256": "18f896187ebb75b7c795655eed9f08c0b2b3f34a5973da9691ecaf770f97e7ef"
             },
@@ -25678,7 +25702,13 @@
             {
                 "file": "modules/community/Social/tests/Feature/ConsentRevocationReviewTest.php",
                 "status": "pending:community.communication-acceptance",
-                "runner_results": [],
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ],
                 "dependency_scan_exempt": true,
                 "original_sha256": "8147fad41af4c70aecdb3508156f409477b3357de5720d6647d308f23be673ec"
             },
@@ -33788,6 +33818,32 @@
                 "original_sha256": "8c91e2dbe25697d46c8d9df014f8282679eae83d33a4a248dedac3132603fa44"
             },
             {
+                "file": "modules/public/Showcase/tests/Feature/PublicSchoolCardTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/public/Showcase/tests/Feature/SchoolCardWithdrawalTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
                 "file": "modules/public/Showcase/tests/Feature/ShowcaseWriterTest.php",
                 "status": "pending:showcase.lifecycle-acceptance",
                 "runner_results": [
@@ -33843,6 +33899,32 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/public/Showcase/tests/Unit/PublicSchoolCardTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/public/Showcase/tests/Unit/SchoolCardWithdrawalTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
             },
             {
                 "file": "modules/school/Analytics/tests/Feature/Boundary/AuthoritativeSchoolFactsTest.php",
@@ -37368,7 +37450,13 @@
             {
                 "file": "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php",
                 "status": "pending:cross-owner.runtime-scenario-acceptance",
-                "runner_results": [],
+                "runner_results": [
+                    {
+                        "suite": "integration",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ],
                 "dependency_scan_exempt": true,
                 "original_sha256": "b53857fe7e7df74a77e850ae56dae7cf1f128bc7f919e5b1ea332f62693929dd"
             },
@@ -40955,6 +41043,71 @@
                 "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Feature/Processes/ParentMeetingProcessTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Processes/SchoolReportProcessTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Processes/StudentCharacteristicProcessTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/PublicCard/PublicSchoolCardTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/PublicCard/SchoolCardWithdrawalTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Feature/Reconcile/OrphanReferencesTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -40975,6 +41128,32 @@
                 ],
                 "dependency_scan_exempt": false,
                 "original_sha256": null
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportAdmissionTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportApprovalTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
             },
             {
                 "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportCountsTest.php",
@@ -41043,6 +41222,45 @@
                 "note": "I01 actual container-bound SchoolOrg source/native consumer. Independent default-denied admission, partial document and private IDs excluded. Registered before discovery."
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportPermissionsTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportReconcileTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportReopenTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportRosterConsumerTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -41078,6 +41296,19 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "T.2 bounded current retained Contingent enrollment interval source and SchoolOrg consumer. Registered before discovery. Positive admission is a test-owned fixture; production admission unavailable. Not historical completeness/report runtime qualification."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportVersionsTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "application",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
             },
             {
                 "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceSourceFrontierTest.php",
@@ -41447,6 +41678,71 @@
                 "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Unit/Processes/ParentMeetingProcessTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Processes/SchoolReportProcessTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Processes/StudentCharacteristicProcessTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/PublicCard/PublicSchoolCardTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/PublicCard/SchoolCardWithdrawalTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "pre-test-discovery"
+                    }
+                ]
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Unit/RegistryCaptureCutTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -41669,6 +41965,32 @@
                 "note": "Approved I20 local capture Contract: canonical uint64, epoch-aware equality and invalid-input negatives."
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportAdmissionTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportApprovalTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportCountsTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -41839,6 +42161,45 @@
                 "note": "I01 native pure envelope binding, selected intent and individual-ID exclusion; no report approval or persistence qualification. Registered before discovery."
             },
             {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportPermissionsTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportReconcileTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportReopenTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
+            },
+            {
                 "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportRosterTest.php",
                 "status": "moved",
                 "runner_results": [
@@ -41902,6 +42263,19 @@
                 "dependency_scan_exempt": false,
                 "original_sha256": null,
                 "note": "T.2 Journal retained class/org_term inventory: registered before discovery. Explicit SessionAdmissionFixture positives; actual default unavailable, no report authority or historical closure qualification."
+            },
+            {
+                "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceReportVersionsTest.php",
+                "status": "moved",
+                "original_sha256": null,
+                "dependency_scan_exempt": false,
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "status": "passed",
+                        "run_id": "s2037322453097"
+                    }
+                ]
             },
             {
                 "file": "modules/school/SchoolOrg/tests/Unit/Reports/AttendanceSourceFrontierTest.php",

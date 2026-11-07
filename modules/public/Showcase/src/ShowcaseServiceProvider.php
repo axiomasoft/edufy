@@ -26,7 +26,9 @@ use Showcase\Application\Ports\School\SchoolMembershipReader;
 use Showcase\Application\ShowcaseWriteGuard;
 use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
+use Showcase\Contracts\PublicSchoolCardOwnerPort;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
+use Showcase\Infrastructure\Unavailable\UnavailablePublicSchoolCardOwnerPort;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
 use Showcase\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
@@ -117,6 +119,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->ownerClient('identity'), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
+        $this->app->bind(PublicSchoolCardOwnerPort::class, UnavailablePublicSchoolCardOwnerPort::class);
     }
 
     private function schoolClient(): WireClient

@@ -53,8 +53,8 @@
   },
   "service": "public",
   "tests": {
-    "Feature": 4,
+    "Feature": 6,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 4
   }
 }

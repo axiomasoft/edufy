@@ -8,9 +8,22 @@ use InvalidArgumentException;
 
 final class InvalidAttendanceReport extends InvalidArgumentException
 {
-    /** @param list<array{pointer: string, reason: string}> $violations */
-    public function __construct(public readonly array $violations)
+    /** @var list<array{pointer: string, reason: string}> */
+    public readonly array $violations;
+
+    public readonly string $reason;
+
+    /** @param list<array{pointer: string, reason: string}>|string $violations */
+    public function __construct(array|string $violations)
     {
+        if (is_string($violations)) {
+            $this->reason = $violations;
+            $this->violations = [['pointer' => '/', 'reason' => $violations]];
+        } else {
+            $this->violations = $violations;
+            $this->reason = (string) ($violations[0]['reason'] ?? 'invalid_attendance_report');
+        }
+
         parent::__construct('Invalid class term attendance draft.');
     }
 }
