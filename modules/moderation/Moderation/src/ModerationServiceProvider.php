@@ -217,6 +217,8 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(HeldReviewAuthorityPort::class, AzguardHeldReviewAuthority::class);
         $this->app->bind(HeldReviewObjectObserverPort::class, OwnerHeldReviewObjectObserver::class);
         $this->app->bind(HeldReviewPostApprovalRevokePort::class, OwnerHeldReviewPostApprovalRevoke::class);
+        $this->app->bindIf(Contracts\SocialSafety\ModKitSocialSafetyQualificationPort::class, Infrastructure\Unavailable\UnavailableModKitSocialSafetyQualification::class);
+        $this->app->scoped(Application\SocialSafety\QualifyModKitSocialSafety::class, Application\SocialSafety\QualifyModKitSocialSafety::class);
     }
 
     /** the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */

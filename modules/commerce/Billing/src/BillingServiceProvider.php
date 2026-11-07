@@ -236,6 +236,8 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->bind(CreditAccountAuthorityPort::class, UnavailableCreditAccountAuthority::class);
         $this->app->bindIf(Contracts\PackageUsageSettlementPort::class, Infrastructure\Unavailable\UnavailablePackageUsageSettlement::class);
         $this->app->scoped(Application\Reservations\SettlePackageUsage::class, Application\Reservations\SettlePackageUsage::class);
+        $this->app->bindIf(Contracts\Cutover\BilliumCutoverQualificationPort::class, Infrastructure\Unavailable\UnavailableBilliumCutoverQualification::class);
+        $this->app->scoped(Application\Cutover\QualifyBilliumMoneyCutover::class, Application\Cutover\QualifyBilliumMoneyCutover::class);
     }
 
     /** the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */

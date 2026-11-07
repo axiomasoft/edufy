@@ -301,6 +301,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(Application\Journey\QualifyTextJourneySafetyAndRecovery::class, Application\Journey\QualifyTextJourneySafetyAndRecovery::class);
         $this->app->scoped(Application\Journey\ManageTextPilotAdmission::class, Application\Journey\ManageTextPilotAdmission::class);
         $this->app->scoped(Application\Routing\RouteMultiDeploymentInvocation::class, Application\Routing\RouteMultiDeploymentInvocation::class);
+        $this->app->scoped(Application\Voice\CoordinateLiveVoiceContinuity::class, Application\Voice\CoordinateLiveVoiceContinuity::class);
     }
 
     public function boot(): void
@@ -586,6 +587,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Journey\TextJourneyRecoveryPort::class, Infrastructure\Unavailable\UnavailableTextJourneyRecovery::class);
         $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\UnavailableTextPilotAdmission::class);
         $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\Unavailable\UnavailableMultiDeploymentRouting::class);
+        $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Unavailable\UnavailableLiveVoiceContinuity::class);
         $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {

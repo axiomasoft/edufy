@@ -109,8 +109,8 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 25,
+    "Feature": 27,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 4
   }
 }

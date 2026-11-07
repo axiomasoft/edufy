@@ -44503,6 +44503,318 @@
             "run_id": "s2145052905108"
           }
         ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Voice/LiveVoiceContinuityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "s2219303138022"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Voice/VoicePlayoutRevokeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "s2219303138022"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Voice/LiveVoiceContinuityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Voice/VoicePlayoutRevokeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Cutover/BilliumCutoverConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Cutover/ExternalMoneyUnknownTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/Cutover/BilliumCutoverConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/Cutover/ExternalMoneyUnknownTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/Cutover/BilliumCutoverConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/Cutover/ExternalMoneyUnknownTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Unit/Cutover/BilliumCutoverConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Unit/Cutover/ExternalMoneyUnknownTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/Voice/LiveVoiceContinuityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/Voice/VoicePlayoutRevokeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Voice/LiveVoiceContinuityTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Voice/VoicePlayoutRevokeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Social/tests/Feature/Qualification/SocialFoundationConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Social/tests/Feature/Qualification/SocialPrivacyCascadeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/Qualification/SocialFoundationConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/Qualification/SocialPrivacyCascadeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/SocialSafety/SocialFoundationConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/SocialSafety/SocialPrivacyCascadeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "application",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Unit/SocialSafety/SocialFoundationConformanceTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Unit/SocialSafety/SocialPrivacyCascadeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "pre-test-discovery"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

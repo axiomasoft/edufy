@@ -5,10 +5,13 @@ declare(strict_types=1);
 use App\Auth\AuthController;
 use App\Auth\AuthResponses;
 use App\Workspace\StudentTextJourneyRelayPort;
+use App\Workspace\StudentVoiceContinuityRelayPort;
 use App\Workspace\StudentWorkspaceRelayPort;
 use App\Workspace\TextJourneyController;
 use App\Workspace\UnavailableStudentTextJourneyRelay;
+use App\Workspace\UnavailableStudentVoiceContinuityRelay;
 use App\Workspace\UnavailableStudentWorkspaceRelay;
+use App\Workspace\VoiceContinuityController;
 use App\Workspace\WorkspaceController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -22,6 +25,9 @@ if (! app()->bound(StudentWorkspaceRelayPort::class)) {
 }
 if (! app()->bound(StudentTextJourneyRelayPort::class)) {
     app()->singleton(StudentTextJourneyRelayPort::class, UnavailableStudentTextJourneyRelay::class);
+}
+if (! app()->bound(StudentVoiceContinuityRelayPort::class)) {
+    app()->singleton(StudentVoiceContinuityRelayPort::class, UnavailableStudentVoiceContinuityRelay::class);
 }
 
 Route::middleware(AuthResponses::class)->group(function (): void {
@@ -55,5 +61,11 @@ Route::middleware(AuthResponses::class)->group(function (): void {
         Route::get('/student-api/v1/learning-sessions/{sessionId}/turns', [TextJourneyController::class, 'history']);
         Route::get('/student-api/v1/learning-sessions/{sessionId}/turns/{operationId}', [TextJourneyController::class, 'turnStatus']);
         Route::post('/student-api/v1/learning-sessions/{sessionId}/runtime-continue', [TextJourneyController::class, 'continueRuntime']);
+
+        // I42 Student BFF live voice continuity, playout/interrupt testimony, revoke, and conservative transcript projection.
+        Route::post('/student-api/v1/learning-sessions/{sessionId}/voice/utterances', [VoiceContinuityController::class, 'submitUtterance']);
+        Route::post('/student-api/v1/learning-sessions/{sessionId}/voice/playout', [VoiceContinuityController::class, 'reportPlayout']);
+        Route::post('/student-api/v1/learning-sessions/{sessionId}/voice/revoke', [VoiceContinuityController::class, 'revokeVoice']);
+        Route::get('/student-api/v1/learning-sessions/{sessionId}/voice/transcript', [VoiceContinuityController::class, 'readProjection']);
     });
 });

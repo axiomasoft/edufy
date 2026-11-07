@@ -12,3 +12,7 @@ require_once __DIR__.'/StudentTextJourneyRelayPort.php';
 require_once __DIR__.'/HttpStudentTextJourneyRelay.php';
 require_once __DIR__.'/UnavailableStudentTextJourneyRelay.php';
 require_once __DIR__.'/TextJourneyController.php';
+require_once __DIR__.'/StudentVoiceContinuityRelayPort.php';
+require_once __DIR__.'/HttpStudentVoiceContinuityRelay.php';
+require_once __DIR__.'/UnavailableStudentVoiceContinuityRelay.php';
+require_once __DIR__.'/VoiceContinuityController.php';
