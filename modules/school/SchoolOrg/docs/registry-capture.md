@@ -7,6 +7,9 @@ Government's authority epoch and official publications are independent and uncha
 Coverage/closure witnesses are not captured. Journal now contributes bounded
 [attendance/mark invalidation](../../Journal/docs/reporting-capture.md) through
 the same local reporting port, with Journal-owned registrations and custody.
+Its separate [GIA extension](../../Journal/docs/gia-reporting-capture.md) adds
+admission/result invalidation through the same committed prefix, with no personal
+source versions, history or completeness witness.
 The additive
 [academic source-field extension](academic-structure-capture.md) shares this existing
 epoch/cursor and ordinals, with its own minimal marker table and explicit exclusions.

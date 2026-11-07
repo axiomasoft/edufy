@@ -1,0 +1,62 @@
+[
+  {
+    "service": "school",
+    "module": "SchoolOrg",
+    "suite": "unit",
+    "filter": "ReportingCaptureCutTest|RegistryCaptureCutTest"
+  },
+  {
+    "service": "school",
+    "module": "Journal",
+    "suite": "unit",
+    "filter": "JournalCaptureLockTest"
+  },
+  {
+    "service": "school",
+    "module": "Journal",
+    "suite": "integration",
+    "filter": "JournalReportingCaptureOwnerTest"
+  },
+  {
+    "service": "school",
+    "module": "SchoolOrg",
+    "suite": "integration",
+    "filter": "RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest"
+  },
+  {
+    "service": "school",
+    "module": "Contingent",
+    "suite": "integration",
+    "filter": "EnrollmentCaptureOwnerTest|StaffCaptureOwnerTest"
+  },
+  {
+    "service": "school",
+    "module": "Journal",
+    "suite": "application",
+    "filter": "AttestationTest"
+  },
+  {
+    "service": "school",
+    "module": "Contingent",
+    "suite": "integration",
+    "filter": "PromotionRegressionTest"
+  },
+  {
+    "service": "school",
+    "module": "Journal",
+    "suite": "integration",
+    "filter": "SourceCompletenessCheckpointTest"
+  },
+  {
+    "service": "school",
+    "module": "Analytics",
+    "suite": "integration",
+    "filter": "replays annual forms with real Journal counts|GovernmentHistoricalFactsTest|SourceCompletenessCheckpointTest"
+  },
+  {
+    "service": "government",
+    "module": "Government",
+    "suite": "integration",
+    "filter": "AnnualDurableWorkerTest::test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints"
+  }
+]

@@ -44,6 +44,8 @@ use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\GradeScale;
+use Journal\Domain\Models\GiaAdmission;
+use Journal\Domain\Models\GiaResult;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Clients\Files\HttpFilesArchiveAttachments;
@@ -416,6 +418,9 @@ final class JournalReportingCaptureOwnerTest extends ServiceTestCase
     public function test_application_predecessors_wait_before_owning_rows_or_advisories(string $kind): void
     {
         $f = $this->world();
+        if (str_starts_with($kind, 'jrn_gia_')) {
+            $this->gia($f);
+        }
         JournalFixture::run($f, function () use ($f): void {
             app(MarkWriter::class)->record(JournalFixture::input($f), $f['teacher']->id);
             app(AttendanceWriter::class)->mark($f['session']->id, [new AttendanceInput($f['student']->id, 'present')], $f['teacher']->id);
@@ -447,7 +452,7 @@ final class JournalReportingCaptureOwnerTest extends ServiceTestCase
 
     public static function prelocks(): array
     {
-        return array_map(fn ($kind) => [$kind], ['jrn_marks', 'jrn_attendance', 'jrn_submissions', 'lsn_assignments share', 'jrn_submissions share', 'jrn_finalized_statements', 'school:attendance:student', 'statement:school:key', 'final-mark:student:subject:year:term', 'statement-corrections:school']);
+        return array_map(fn ($kind) => [$kind], ['jrn_marks', 'jrn_attendance', 'jrn_submissions', 'lsn_assignments share', 'jrn_submissions share', 'jrn_finalized_statements', 'jrn_gia_admissions', 'jrn_gia_results', 'jrn_gia_admissions share', 'jrn_gia_results share', 'school:attendance:student', 'statement:school:key', 'final-mark:student:subject:year:term', 'statement-corrections:school']);
     }
 
     public function test_prelocks_refuse_autocommit_and_alternate_connections_without_fencing_reads(): void
@@ -589,6 +594,358 @@ SQL);
         self::assertSame($markers, $this->markers());
     }
 
+    public function test_gia_models_preserve_admission_predicate_counts_and_retention_without_leaking_values(): void
+    {
+        $f = $this->world();
+        JournalFixture::run($f, function () use ($f): void {
+            $cut = $this->cut();
+            $admission = GiaAdmission::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'academic_year_id' => $f['year']->id]);
+            $this->advanced($cut, ['admission'], ['INSERT'], true);
+            $predicate = app(\Contingent\Contracts\GiaAdmission::class);
+            self::assertFalse($predicate->isAdmitted($f['student']->id, $f['year']->id, 'basic_general'));
+            $cut = $this->cut();
+            $admission->update(['status' => 'admitted', 'no_academic_debt' => true, 'curriculum_completed' => true, 'annual_marks_ok' => true, 'entrance_test_kind' => 'final_interview', 'entrance_test_result' => 'pass', 'decided_on' => '2026-09-14', 'comment' => 'private admission content']);
+            $this->advanced($cut, ['admission'], ['UPDATE'], true);
+            self::assertTrue($predicate->isAdmitted($f['student']->id, $f['year']->id, 'basic_general'));
+            $cut = $this->cut();
+            $result = GiaResult::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'admission_id' => $admission->id, 'discipline_id' => $f['subject']->discipline_id, 'held_on' => '2026-09-14', 'score' => 91, 'mark' => 5, 'passed' => true, 'external_ref' => 'private-result-reference']);
+            $this->advanced($cut, ['result'], ['INSERT'], true);
+            $counts = app(\Journal\Contracts\SchoolAttestationCountsReader::class);
+            self::assertSame(['gia_participants_count' => 1, 'gia_passed_count' => 1], $counts->counts($f['school']->id, $f['year']->id, '2026-09-01', '2026-09-14'));
+            $cut = $this->cut();
+            $result->update(['passed' => false]);
+            $this->advanced($cut, ['result'], ['UPDATE'], true);
+            self::assertSame(['gia_participants_count' => 1, 'gia_passed_count' => 0], $counts->counts($f['school']->id, $f['year']->id, '2026-09-01', '2026-09-14'));
+            $cut = $this->cut();
+            self::assertSame('retain', app(\Journal\Infrastructure\Erasure\JournalRetainHandler::class)->erase($f['student']->id)->action);
+            self::assertTrue($cut->equals($this->cut()));
+            $result->delete();
+            $admission->delete();
+            self::assertCount(6, $this->markers(true));
+            foreach ($this->markers(true) as $marker) {
+                self::assertSame(['epoch', 'cursor', 'ordinal', 'dataset', 'operation', 'before_school_id', 'after_school_id'], array_keys($marker));
+            }
+            foreach ([$admission->id, $result->id, $f['student']->id, $f['teacher']->id, $f['year']->id, $f['subject']->discipline_id, '2026-09-14', 'private admission content', 'private-result-reference', 'score', 'passed', 'created_at'] as $excluded) {
+                self::assertStringNotContainsString($excluded, json_encode($this->markers(true), JSON_THROW_ON_ERROR));
+            }
+        });
+    }
+
+    #[DataProvider('giaSources')]
+    public function test_gia_raw_bulk_cte_upsert_copy_merge_identity_school_move_and_delete(string $table, string $dataset): void
+    {
+        $f = $this->world();
+        [$anchor] = $this->gia($f);
+        $other = School::factory()->create();
+        $ids = array_map(fn () => (string) Str::uuid7(), range(1, 4));
+        $years = JournalFixture::run($f, fn () => array_map(fn ($i) => AcademicYear::factory()->create(['school_id' => $f['school']->id, 'name' => 'GIA '.$i])->id, range(1, 4)));
+        $admission = $dataset === 'admission';
+        $columns = $admission ? 'id,school_id,student_id,academic_year_id,level' : 'id,school_id,student_id,admission_id,discipline_id,exam_form,held_on,attempt';
+        $rows = [];
+        foreach ($ids as $i => $id) {
+            $rows[] = $admission ? [$id, $f['school']->id, $f['student']->id, $years[$i], 'basic_general']
+                : [$id, $f['school']->id, $f['student']->id, $anchor->id, $f['subject']->discipline_id, 'oge', '2026-09-14', $i + 2];
+        }
+        $values = '('.implode(',', array_fill(0, count($rows[0]), '?')).')';
+        $cut = $this->cut();
+        $this->pdo()->prepare("INSERT INTO school.$table ($columns) VALUES $values,$values")->execute([...$rows[0], ...$rows[1]]);
+        $this->advanced($cut, [$dataset, $dataset], ['INSERT', 'INSERT'], true);
+        $cut = $this->cut();
+        $this->pdo()->prepare("INSERT INTO school.$table ($columns) VALUES $values ON CONFLICT(id) DO UPDATE SET updated_at=EXCLUDED.updated_at")->execute($rows[0]);
+        $this->advanced($cut, [$dataset], ['UPDATE'], true);
+        $cut = $this->cut();
+        $this->pdo()->prepare("WITH changed AS (UPDATE school.$table SET updated_at=updated_at WHERE id=? RETURNING id) SELECT id FROM changed")->execute([$ids[1]]);
+        $this->advanced($cut, [$dataset], ['UPDATE'], true);
+        $cut = $this->cut();
+        self::assertTrue($this->observer()->copyFromArray("school.$table", [implode("\t", $rows[2])], "\t", '\N', $columns));
+        $this->advanced($cut, [$dataset], ['INSERT'], true);
+        $replacement = (string) Str::uuid7();
+        $cut = $this->cut();
+        $this->pdo()->prepare("UPDATE school.$table SET id=?,school_id=? WHERE id=?")->execute([$replacement, $other->id, $ids[2]]);
+        $this->advanced($cut, [$dataset], ['UPDATE'], true);
+        $last = array_slice($this->markers(true), -1)[0];
+        self::assertSame([$f['school']->id, $other->id], [$last['before_school_id'], $last['after_school_id']]);
+        $cut = $this->cut();
+        $this->pdo()->prepare("MERGE INTO school.$table t USING (VALUES (?::uuid,'update'),(?::uuid,'delete'),(?::uuid,'insert')) s(id,action) ON t.id=s.id
+            WHEN MATCHED AND s.action='delete' THEN DELETE WHEN MATCHED THEN UPDATE SET updated_at=t.updated_at
+            WHEN NOT MATCHED THEN INSERT ($columns) VALUES $values")->execute([$ids[0], $ids[1], $ids[3], ...$rows[3]]);
+        $effects = array_slice($this->markers(true), -3);
+        $operations = array_column($effects, 'operation');
+        sort($operations);
+        self::assertSame(['DELETE', 'INSERT', 'UPDATE'], $operations);
+        self::assertSame([1, 2, 3], array_column($effects, 'ordinal'));
+        self::assertSame([(string) ((int) $cut->cursor + 1)], array_values(array_unique(array_column($effects, 'cursor'))));
+        $cut = $this->cut();
+        $this->pdo()->prepare("DELETE FROM school.$table WHERE id IN (?,?,?)")->execute([$ids[0], $replacement, $ids[3]]);
+        $this->advanced($cut, [$dataset, $dataset, $dataset], ['DELETE', 'DELETE', 'DELETE'], true);
+    }
+
+    public static function giaSources(): array
+    {
+        return [['jrn_gia_admissions', 'admission'], ['jrn_gia_results', 'result']];
+    }
+
+    public function test_gia_shared_all_owner_ordinals_provisional_cut_rollback_and_savepoints(): void
+    {
+        $f = $this->world();
+        $this->gia($f);
+        JournalFixture::run($f, function () use ($f): void {
+            app(MarkWriter::class)->record(JournalFixture::input($f), $f['teacher']->id);
+            app(AttendanceWriter::class)->mark($f['session']->id, [new AttendanceInput($f['student']->id, 'present')], $f['teacher']->id);
+        });
+        $cut = $this->cut();
+        $before = $this->markers(true);
+        $write = function (): void {
+            foreach (['org_schools', 'org_academic_years', 'idt_school_enrollments', 'idt_student_enrollments', 'idt_school_staff', 'jrn_marks', 'jrn_attendance', 'jrn_gia_admissions', 'jrn_gia_results'] as $table) {
+                $this->pdo()->exec("UPDATE school.$table SET id=id");
+            }
+        };
+        DB::beginTransaction();
+        $write();
+        try {
+            $this->cut();
+            self::fail('Provisional GIA cut disclosed.');
+        } catch (LogicException $error) {
+            self::assertStringContainsString('uncommitted', $error->getMessage());
+        } finally {
+            DB::rollBack();
+        }
+        self::assertTrue($cut->equals($this->cut()));
+        self::assertSame($before, $this->markers(true));
+        DB::transaction($write);
+        $after = $this->cut();
+        self::assertSame($cut->epoch, $after->epoch);
+        self::assertSame((string) ((int) $cut->cursor + 1), $after->cursor);
+        $tables = ['org_school_capture_changes', 'org_structure_capture_changes', 'idt_enrollment_capture_changes', 'idt_staff_capture_changes', 'jrn_reporting_capture_changes', 'jrn_gia_capture_changes'];
+        $q = $this->pdo()->prepare(implode(' UNION ALL ', array_map(fn ($t) => "SELECT ordinal FROM school.$t WHERE cursor=?", $tables)).' ORDER BY ordinal');
+        $q->execute(array_fill(0, count($tables), $after->cursor));
+        self::assertSame(range(1, 9), $q->fetchAll(PDO::FETCH_COLUMN));
+        DB::transaction(function (): void {
+            $this->pdo()->exec('UPDATE school.jrn_gia_admissions SET updated_at=updated_at');
+            try {
+                DB::transaction(function (): void {
+                    $this->pdo()->exec('DELETE FROM school.jrn_gia_results');
+                    throw new RuntimeException('GIA savepoint');
+                });
+            } catch (RuntimeException) {
+            }
+            $this->pdo()->exec('UPDATE school.jrn_gia_results SET updated_at=updated_at');
+        });
+        self::assertSame([1, 2], array_column(array_slice($this->markers(true), -2), 'ordinal'));
+        $cut = $this->cut();
+        $this->pdo()->exec('UPDATE school.jrn_gia_results SET id=id WHERE false');
+        $this->advanced($cut, [], [], true);
+    }
+
+    public function test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back(): void
+    {
+        $f = $this->world();
+        $this->gia($f);
+        $cut = $this->cut();
+        $markers = $this->markers(true);
+        foreach (["UPDATE school.jrn_gia_admissions SET status='invalid'", "UPDATE school.jrn_gia_admissions SET curriculum_completed=false",
+            "UPDATE school.jrn_gia_admissions SET student_id='01920000-0000-7000-8000-000000000099'", "UPDATE school.jrn_gia_results SET student_id='01920000-0000-7000-8000-000000000099'",
+            'UPDATE school.jrn_gia_results SET score=101', 'UPDATE school.jrn_gia_results SET mark=1', 'UPDATE school.jrn_gia_results SET attempt=0',
+            "UPDATE school.jrn_gia_results SET admission_id='01920000-0000-7000-8000-000000000099'", 'DELETE FROM school.jrn_gia_admissions', 'DELETE FROM school.org_academic_years', 'DELETE FROM school.edu_disciplines', 'DELETE FROM school.org_schools'] as $sql) {
+            $this->denied(fn () => $this->pdo()->exec($sql));
+            self::assertTrue($cut->equals($this->cut()));
+            self::assertSame($markers, $this->markers(true));
+        }
+        $policies = $this->pdo()->query("SELECT conname,conrelid::regclass::text AS child,confrelid::regclass::text AS parent,confdeltype,confupdtype FROM pg_constraint WHERE contype='f' AND (conrelid IN ('school.jrn_gia_admissions'::regclass,'school.jrn_gia_results'::regclass) OR confrelid IN ('school.jrn_gia_admissions'::regclass,'school.jrn_gia_results'::regclass)) ORDER BY conname")->fetchAll(PDO::FETCH_ASSOC);
+        self::assertCount(6, $policies);
+        foreach ($policies as $policy) {
+            self::assertSame('r', $policy['confdeltype'], $policy['conname']);
+            self::assertSame('a', $policy['confupdtype'], $policy['conname']);
+        }
+        // All installed incoming paths are restrictive, including result -> admission.
+        $incoming = array_values(array_filter($policies, fn ($p) => str_ends_with($p['parent'], 'jrn_gia_admissions') || str_ends_with($p['parent'], 'jrn_gia_results')));
+        self::assertCount(1, $incoming);
+        self::assertStringEndsWith('jrn_gia_results', $incoming[0]['child']);
+        $triggers = $this->pdo()->query("SELECT c.relname,t.tgname,t.tgenabled,p.proname,p.prosecdef,pg_get_userbyid(p.proowner) AS owner,p.proconfig FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_proc p ON p.oid=t.tgfoid WHERE NOT t.tgisinternal AND t.tgrelid IN ('school.jrn_gia_admissions'::regclass,'school.jrn_gia_results'::regclass,'school.jrn_gia_capture_changes'::regclass) ORDER BY c.relname,t.tgname")->fetchAll(PDO::FETCH_ASSOC);
+        self::assertCount(8, $triggers); // Six capture triggers and two canonical-reference guards.
+        // Keep catalog-only evidence in suite output; the runner disposes application storage.
+        fwrite(STDOUT, 'GIA_CAPTURE_INSTALLED '.json_encode([
+            'login' => $this->pdo()->query('SELECT session_user')->fetchColumn(),
+            'server_version' => $this->pdo()->query('SHOW server_version')->fetchColumn(),
+            'foreign_keys' => $policies,
+            'triggers' => $triggers,
+            'baseline' => $this->pdo()->query('SELECT historical_baseline,source_coverage FROM school.org_school_capture_epoch')->fetch(PDO::FETCH_ASSOC),
+        ], JSON_THROW_ON_ERROR)."\n");
+    }
+
+    #[DataProvider('giaOrdering')]
+    public function test_gia_and_registry_writers_cannot_overtake(bool $commit, bool $giaFirst, string $table): void
+    {
+        $f = $this->world();
+        $this->gia($f);
+        $cut = $this->cut();
+        DB::beginTransaction();
+        try {
+            $this->pdo()->exec('UPDATE school.'.($giaFirst ? $table : 'org_schools').' SET id=id');
+            $next = $giaFirst ? 'org_schools' : $table;
+            $worker = $this->worker('pdo', "UPDATE school.$next SET id=id", [], $f['school']->id);
+            $this->waiting($worker);
+            self::assertSame($cut->cursor, $this->observer()->query('SELECT cursor::text FROM school.org_school_capture_epoch')->fetchColumn());
+            $this->pdo()->query("SELECT id FROM school.$next FOR UPDATE NOWAIT");
+            $commit ? DB::commit() : DB::rollBack();
+        } finally {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+        }
+        self::assertSame((string) ((int) $cut->cursor + ($commit ? 2 : 1)), $this->finished($worker)['cursor']);
+    }
+
+    public static function giaOrdering(): array
+    {
+        $cases = [];
+        foreach (self::giaSources() as [$table]) {
+            foreach (self::outcomes() as [$commit, $first]) {
+                $cases[] = [$commit, $first, $table];
+            }
+        }
+        return $cases;
+    }
+
+    public function test_gia_custody_registration_and_permissions_survive_blanket_regrants(): void
+    {
+        $f = $this->world();
+        $this->gia($f);
+        $cut = $this->cut();
+        $markers = $this->markers(true);
+        OwnerRuntimeFixture::restore();
+        DB::statement('GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA school TO school_runtime');
+        DB::unprepared(<<<'SQL'
+CREATE TABLE school.gia_capture_spoof(n int);
+CREATE FUNCTION school.gia_capture_spoof() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER AS $$
+BEGIN PERFORM school.org_reporting_capture_begin('school.jrn_gia_results'); RETURN NEW; END $$;
+CREATE TRIGGER spoof BEFORE INSERT ON school.gia_capture_spoof FOR EACH ROW EXECUTE FUNCTION school.gia_capture_spoof();
+ALTER TABLE school.gia_capture_spoof OWNER TO school_runtime;
+CREATE TABLE school.gia_capture_bad (LIKE school.jrn_gia_results);
+CREATE TRIGGER bad BEFORE INSERT ON school.gia_capture_bad FOR EACH STATEMENT EXECUTE FUNCTION school.jrn_gia_capture_begin();
+SQL);
+        $this->runtime();
+        foreach (["INSERT INTO school.gia_capture_spoof VALUES(1)", 'INSERT INTO school.gia_capture_bad SELECT * FROM school.jrn_gia_results',
+            'INSERT INTO school.jrn_gia_capture_changes SELECT * FROM school.jrn_gia_capture_changes',
+            'UPDATE school.jrn_gia_capture_changes SET ordinal=ordinal+1', 'DELETE FROM school.jrn_gia_capture_changes',
+            'TRUNCATE school.jrn_gia_capture_changes', 'TRUNCATE school.jrn_gia_admissions CASCADE', 'TRUNCATE school.jrn_gia_results CASCADE',
+            'SELECT school.jrn_gia_capture_begin()', 'SELECT school.jrn_gia_capture_row()', 'SELECT school.jrn_gia_capture_custody()',
+            'ALTER TABLE school.jrn_gia_admissions DISABLE TRIGGER ALL', 'ALTER TABLE school.jrn_gia_results DISABLE TRIGGER ALL',
+            'ALTER TABLE school.jrn_gia_capture_changes DISABLE TRIGGER ALL', 'ALTER FUNCTION school.jrn_gia_capture_row() OWNER TO school_runtime',
+            "SET session_replication_role='replica'", 'SET ROLE school_owner'] as $sql) {
+            $this->denied(fn () => $this->pdo()->exec($sql));
+        }
+        foreach (['jrn_gia_admissions', 'jrn_gia_results'] as $table) {
+            foreach (['assert', 'begin', 'next', 'current'] as $routine) {
+                $this->denied(fn () => $this->pdo()->exec("SELECT school.org_reporting_capture_$routine('school.$table')"));
+            }
+        }
+        self::assertSame(6, (int) $this->pdo()->query("SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'jrn_gia_capture_%' AND tgenabled='A'")->fetchColumn());
+        self::assertSame(['epoch', 'cursor', 'ordinal', 'dataset', 'operation', 'before_school_id', 'after_school_id'], $this->pdo()->query("SELECT attname FROM pg_attribute WHERE attrelid='school.jrn_gia_capture_changes'::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum")->fetchAll(PDO::FETCH_COLUMN));
+        // Independent LOGIN proves source permissions are still enforced before capture.
+        $runtime = $this->observer();
+        OwnerRuntimeFixture::restore();
+        $this->denied(fn () => $this->pdo()->exec('TRUNCATE school.jrn_gia_results CASCADE'));
+        DB::statement('REVOKE UPDATE ON school.jrn_gia_results FROM school_runtime');
+        $this->denied(fn () => $runtime->exec('UPDATE school.jrn_gia_results SET id=id'));
+        $this->runtime();
+        self::assertTrue($cut->equals($this->cut()));
+        self::assertSame($markers, $this->markers(true));
+    }
+
+    public function test_gia_legacy_install_preserves_prefix_unknown_and_older_registration_reinstallation(): void
+    {
+        OwnerRuntimeFixture::restore();
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_11_07_100000_create_journal_gia_capture.php';
+        $registration = require dirname(__DIR__, 4).'/SchoolOrg/database/migrations/2026_11_07_090000_register_journal_gia_capture.php';
+        $port = require dirname(__DIR__, 4).'/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php';
+        foreach ([$registration, $port] as $dependency) {
+            try {
+                DB::transaction(fn () => $dependency->down());
+                self::fail('Installed GIA capture lost its registration or port.');
+            } catch (LogicException $error) {
+                self::assertStringContainsString('dependent', $error->getMessage());
+            }
+        }
+        DB::transaction(fn () => $migration->down());
+        DB::transaction(fn () => $registration->down());
+        $this->runtime();
+        $f = $this->world();
+        $this->gia($f);
+        $cut = $this->cut();
+        OwnerRuntimeFixture::restore();
+        DB::transaction(fn () => $registration->up());
+        DB::transaction(fn () => $migration->up());
+        $this->runtime();
+        self::assertTrue($cut->equals($this->cut()));
+        self::assertSame([], $this->markers(true));
+        self::assertSame(['unknown', 'unknown'], $this->pdo()->query('SELECT historical_baseline,source_coverage FROM school.org_school_capture_epoch')->fetch(PDO::FETCH_NUM));
+        OwnerRuntimeFixture::restore();
+        foreach ([$port, require dirname(__DIR__, 4).'/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php', require dirname(__DIR__, 4).'/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php'] as $older) {
+            DB::transaction(fn () => $older->up());
+            $this->pdo()->exec('UPDATE school.jrn_gia_admissions SET id=id WHERE false');
+            $this->pdo()->exec('UPDATE school.jrn_gia_results SET id=id WHERE false');
+        }
+        $this->runtime();
+        $this->pdo()->exec('UPDATE school.jrn_gia_results SET updated_at=updated_at');
+        OwnerRuntimeFixture::restore();
+        try {
+            DB::transaction(fn () => $migration->down());
+            self::fail('Used GIA capture custody removed.');
+        } catch (LogicException $error) {
+            self::assertStringContainsString('used Journal GIA', $error->getMessage());
+        }
+        $this->runtime();
+    }
+
+    public function test_gia_missing_custody_and_counter_or_ordinal_exhaustion_fail_atomically(): void
+    {
+        $f = $this->world();
+        $this->gia($f);
+        $cut = $this->cut();
+        $markers = $this->markers(true);
+        OwnerRuntimeFixture::restore();
+        $this->denied(function (): void {
+            $this->pdo()->exec('DROP TABLE school.jrn_gia_capture_changes');
+            $this->pdo()->exec('UPDATE school.jrn_gia_results SET id=id');
+        });
+        $this->denied(function (): void {
+            $this->pdo()->exec('ALTER TABLE school.org_school_capture_epoch DISABLE TRIGGER org_school_capture_epoch_custody');
+            $this->pdo()->exec('DELETE FROM school.org_school_capture_epoch');
+            $this->pdo()->exec('ALTER TABLE school.org_school_capture_epoch ENABLE ALWAYS TRIGGER org_school_capture_epoch_custody');
+            $this->pdo()->exec('UPDATE school.jrn_gia_admissions SET id=id');
+        });
+        self::assertTrue($cut->equals($this->cut()));
+        $this->denied(function (): void {
+            $this->pdo()->exec('UPDATE school.jrn_gia_admissions SET id=id');
+            $this->pdo()->exec('ALTER TABLE school.org_school_capture_epoch DISABLE TRIGGER org_school_capture_epoch_custody');
+            $this->pdo()->exec('UPDATE school.org_school_capture_epoch SET last_ordinal=9223372036854775807');
+            $this->pdo()->exec('ALTER TABLE school.org_school_capture_epoch ENABLE ALWAYS TRIGGER org_school_capture_epoch_custody');
+            $this->pdo()->exec('UPDATE school.jrn_gia_results SET id=id');
+        });
+        self::assertTrue($cut->equals($this->cut()));
+        DB::transaction(function (): void {
+            $this->pdo()->exec('ALTER TABLE school.org_school_capture_epoch DISABLE TRIGGER org_school_capture_epoch_custody');
+            $this->pdo()->exec('UPDATE school.org_school_capture_epoch SET cursor=18446744073709551615');
+            $this->pdo()->exec('ALTER TABLE school.org_school_capture_epoch ENABLE ALWAYS TRIGGER org_school_capture_epoch_custody');
+        });
+        $this->runtime();
+        foreach (['jrn_gia_admissions', 'jrn_gia_results'] as $table) {
+            $this->denied(fn () => $this->pdo()->exec("UPDATE school.$table SET id=id"));
+        }
+        self::assertSame('18446744073709551615', $this->cut()->cursor);
+        self::assertSame($markers, $this->markers(true));
+    }
+
+    private function gia(array $f): array
+    {
+        return JournalFixture::run($f, function () use ($f): array {
+            $admission = GiaAdmission::factory()->admitted()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'academic_year_id' => $f['year']->id]);
+            $result = GiaResult::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'admission_id' => $admission->id, 'discipline_id' => $f['subject']->discipline_id]);
+            return [$admission, $result];
+        });
+    }
+
     private function world(): array
     {
         SchoolPolicy::forEverySchool();
@@ -642,12 +999,12 @@ SQL);
         return app(ReportingCapture::class)->capture();
     }
 
-    private function advanced(ReportingCaptureCut $before, array $datasets, array $operations): void
+    private function advanced(ReportingCaptureCut $before, array $datasets, array $operations, bool $gia = false): void
     {
         $cut = $this->cut();
         self::assertSame($before->epoch, $cut->epoch);
         self::assertSame((string) ((int) $before->cursor + 1), $cut->cursor);
-        $markers = array_values(array_filter($this->markers(), fn ($m) => $m['cursor'] === $cut->cursor));
+        $markers = array_values(array_filter($this->markers($gia), fn ($m) => $m['cursor'] === $cut->cursor));
         self::assertSame($datasets, array_column($markers, 'dataset'));
         self::assertSame($operations, array_column($markers, 'operation'));
     }
@@ -663,9 +1020,10 @@ SQL);
         return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
-    private function markers(): array
+    private function markers(bool $gia = false): array
     {
-        return $this->pdo()->query('SELECT epoch::text,cursor::text,ordinal,dataset,operation,before_school_id::text,after_school_id::text FROM school.jrn_reporting_capture_changes ORDER BY school.jrn_reporting_capture_changes.cursor,ordinal')->fetchAll(PDO::FETCH_ASSOC);
+        $table = $gia ? 'jrn_gia_capture_changes' : 'jrn_reporting_capture_changes';
+        return $this->pdo()->query("SELECT epoch::text,cursor::text,ordinal,dataset,operation,before_school_id::text,after_school_id::text FROM school.$table ORDER BY school.$table.cursor,ordinal")->fetchAll(PDO::FETCH_ASSOC);
     }
 
     private function localCounts(): array

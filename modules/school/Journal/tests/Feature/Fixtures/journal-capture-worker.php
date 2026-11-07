@@ -31,6 +31,8 @@ try {
                 $model = match ($match[1] ?? null) {
                     'jrn_marks' => \Journal\Domain\Models\Mark::class,
                     'jrn_attendance' => \Journal\Domain\Models\Attendance::class,
+                    'jrn_gia_admissions' => \Journal\Domain\Models\GiaAdmission::class,
+                    'jrn_gia_results' => \Journal\Domain\Models\GiaResult::class,
                     'jrn_submissions' => \Journal\Domain\Models\Submission::class,
                     'lsn_assignments' => \Journal\Domain\Models\Assignment::class,
                     'jrn_finalized_statements' => \Journal\Domain\Models\FinalizedStatement::class,

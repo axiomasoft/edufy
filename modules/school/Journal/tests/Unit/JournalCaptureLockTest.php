@@ -19,7 +19,7 @@ final class JournalCaptureLockTest extends TestCase
     public static function locks(): array
     {
         $cases = [];
-        foreach (['jrn_marks', 'jrn_attendance', 'jrn_submissions', 'lsn_assignments', 'jrn_finalized_statements'] as $table) {
+        foreach (['jrn_marks', 'jrn_attendance', 'jrn_submissions', 'lsn_assignments', 'jrn_finalized_statements', 'jrn_gia_admissions', 'jrn_gia_results'] as $table) {
             foreach (['UPDATE', 'NO KEY UPDATE', 'SHARE', 'KEY SHARE'] as $mode) {
                 $cases[$table.' '.$mode] = ['SELECT * FROM "school"."'.$table.'" WHERE id=? FOR '.$mode, ['id'], true];
             }

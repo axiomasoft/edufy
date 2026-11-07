@@ -1,0 +1,2340 @@
+{
+  "execution": "edufy-eco-v2-I20-gia-capture@6b1fd4f4d4ed executor.1",
+  "base_head": "1f870b464e2b3be9b10659c6364ed00ee2fb07b0",
+  "qualification": "bounded institution-only SQL invalidation; guarded PG16, actual school_runtime LOGIN, synthetic Files/AI/history/policy collaborators only",
+  "registration": "existing owner files and new GIA cases registered before first discovery; active ledger prefix preserved",
+  "scenarios": [
+    "SC-ATTESTATION-001",
+    "shared School registry/academic/enrollment/staff/Journal capture",
+    "Contingent graduation",
+    "Analytics annual GIA correction remains partial",
+    "Government annual incomplete-source refusal"
+  ],
+  "runs": [
+    {
+      "run_id": "s0633151695351",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/gia-capture/tuples.json",
+      "exit": 1,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/gia-capture/batch-1.txt",
+        "sha256": "b12e3c87a265392d79693609e35c1e8ec1d681ec123229d9d09d08efb28d893b"
+      },
+      "artifacts": [
+        {
+          "source": "storage/hybrid/suite/s0633151695351/batch.json",
+          "sha256": "d282060d21ccdff10aced3819f8e1ba86a7a5de4c492675b2321a94bdf394734"
+        },
+        {
+          "source": "storage/hybrid/suite/s0633151695351/network.json",
+          "sha256": "9c00ebd65e53198cf09625c654c061b8e45b57e75ed2eac34502532b8645cc01"
+        },
+        {
+          "source": "storage/hybrid/suite/s0633151695351.timing.jsonl",
+          "sha256": "9bb0cdcb2ec5306fc18bffce674c47e387185bc52619940dfc36352778172c79"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0633151695351_1",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_2",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_3",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_4",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_5",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_6",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_7",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_8",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_9",
+          "status": "not_run",
+          "batch_status": "pending"
+        },
+        {
+          "run_id": "s0633151695351_10",
+          "status": "not_run",
+          "batch_status": "pending"
+        }
+      ]
+    },
+    {
+      "run_id": "s0633401697384",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/gia-capture/tuples.json",
+      "exit": 1,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/gia-capture/batch-2.txt",
+        "sha256": "a2107a27dbaf8533f6c8790ee90180305ab08e635a02b9137959949081875d59"
+      },
+      "artifacts": [
+        {
+          "source": "storage/hybrid/suite/s0633401697384/batch.json",
+          "sha256": "899652fccc457aecb140eb0befd7f95b9cb6bd55aa10a664414eeca74ad2d00b"
+        },
+        {
+          "source": "storage/hybrid/suite/s0633401697384/network.json",
+          "sha256": "1be151c5fdbdcf7e097c23b7cb3d68ed80e4df352e82dfe42c7b15716b2f78b0"
+        },
+        {
+          "source": "storage/hybrid/suite/s0633401697384.timing.jsonl",
+          "sha256": "06d7ff5009feb0865c0645e3326d753cf23e9d5986197873b05b57383c449b0b"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0633401697384_1",
+          "service": "school",
+          "target": "SchoolOrg",
+          "suite": "unit",
+          "status": "passed",
+          "tests": 24,
+          "passed": 24,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 32,
+          "exit": 0,
+          "test_ids_sha256": "2306196e0927643bba7aedff6cb1dfdd7c0ae30f8b8f72e0ac9ad1d6f7a3ae03",
+          "deferred": [],
+          "excluded": [],
+          "selection": "ReportingCaptureCutTest|RegistryCaptureCutTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+          "receipt_sha256": "26672b3483d1ff391c5427c1daec33cf44be23d408e908083fd7737ce9f245ed",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-1.json.raw/junit.xml",
+          "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+        },
+        {
+          "run_id": "s0633401697384_2",
+          "service": "school",
+          "target": "Journal",
+          "suite": "unit",
+          "status": "passed",
+          "tests": 41,
+          "passed": 41,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 41,
+          "exit": 0,
+          "test_ids_sha256": "cd2917d241d2985714abc4a8667f70a8e0b09f9c56d9c7c8486f9601368bfef7",
+          "deferred": [],
+          "excluded": [],
+          "selection": "JournalCaptureLockTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+          "receipt_sha256": "283638cf783a203358b9d7ced0985a4f8d144d19ccbb3eb4962b442619d5661d",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-2.json.raw/junit.xml",
+          "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+        },
+        {
+          "run_id": "s0633401697384_3",
+          "service": "school",
+          "target": "Journal",
+          "suite": "integration",
+          "status": "failed",
+          "tests": 50,
+          "passed": 48,
+          "failed": 0,
+          "errors": 2,
+          "skipped": 0,
+          "assertions": 899,
+          "exit": 1,
+          "test_ids_sha256": "87d3c87878bb80bc8d7c8b1b01b36c007b3e6e4c02daed18fc6e7e5561c97a5f",
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "excluded": [],
+          "selection": "JournalReportingCaptureOwnerTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+          "receipt_sha256": "0917e0c9dafaa2f2a316b4952cb9a3ee5e672905b40ee2e20a4a9c37d687b166",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-3.json.raw/junit.xml",
+          "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+        },
+        {
+          "run_id": "s0633401697384_4",
+          "service": "school",
+          "target": "SchoolOrg",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 23,
+          "passed": 23,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 470,
+          "exit": 0,
+          "test_ids_sha256": "7e067b98ccc2bb361f3d8818de3de164d92c67f4d4c3c821f97e2a1b84eda4dd",
+          "deferred": [],
+          "excluded": [],
+          "selection": "RegistryCaptureOwnerTest|AcademicStructureCaptureOwnerTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+          "receipt_sha256": "dd94979903a219d9a4b6e442b9e3694a1ec54e92c28203bc266fc0a6bf043a23",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-4.json.raw/junit.xml",
+          "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+        },
+        {
+          "run_id": "s0633401697384_5",
+          "service": "school",
+          "target": "Contingent",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 40,
+          "passed": 40,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 754,
+          "exit": 0,
+          "test_ids_sha256": "9050abac90d76f66f53c7e1206d54a6e9ae118c2640d4c1f9fcf5559f9db1bbb",
+          "deferred": {
+            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+          },
+          "excluded": [],
+          "selection": "EnrollmentCaptureOwnerTest|StaffCaptureOwnerTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+          "receipt_sha256": "b0fcc07bdcde3ffafae7bdc28b5e283da0e8c400c767c318af33329a9948d334",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-5.json.raw/junit.xml",
+          "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+        },
+        {
+          "run_id": "s0633401697384_6",
+          "service": "school",
+          "target": "Journal",
+          "suite": "application",
+          "status": "passed",
+          "tests": 9,
+          "passed": 9,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 23,
+          "exit": 0,
+          "test_ids_sha256": "fc823f8b78d15aba90ab490c35004b7c15cd3052bba50fe2114ce7fdfc04e261",
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "excluded": [],
+          "selection": "AttestationTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+          "receipt_sha256": "f780395fe21d27c0043784b69ff81ea3c52addf26bf5534d39aecc9a6a48eab0",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-6.json.raw/junit.xml",
+          "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+        },
+        {
+          "run_id": "s0633401697384_7",
+          "service": "school",
+          "target": "Contingent",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 46,
+          "passed": 46,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 189,
+          "exit": 0,
+          "test_ids_sha256": "277fa6982ac90a42272db721087928cebbb944c3afbee5e723a7120db6a1ec1d",
+          "deferred": {
+            "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+          },
+          "excluded": [],
+          "selection": "PromotionRegressionTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+          "receipt_sha256": "2212b1e3eb460391f586db0ede2b1b8f30bafa335f214e6c3ad8c598a54d7ee0",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-7.json.raw/junit.xml",
+          "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+        },
+        {
+          "run_id": "s0633401697384_8",
+          "service": "school",
+          "target": "Journal",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 5,
+          "passed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 30,
+          "exit": 0,
+          "test_ids_sha256": "63d2f68042d0454b2028a7936761798bab075ae93bca0166f9fae687472b81a1",
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "excluded": [],
+          "selection": "SourceCompletenessCheckpointTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-8.json",
+          "receipt_sha256": "415efe046cf77ebc3e3f50adc12e35012ee1421a6c8cece1bea9a4f847c2575a",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-8.json.raw/junit.xml",
+          "junit_sha256": "18cb4cf2607998ff3c402cf2dc1bad28f99a3ef782d3f5fac63cd65e0cb8c7dd"
+        },
+        {
+          "run_id": "s0633401697384_9",
+          "service": "school",
+          "target": "Analytics",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 7,
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 62,
+          "exit": 0,
+          "test_ids_sha256": "a3cb2c3cf8656a986b04ef661fcf06992870c760a64721bd27b6f3a46b1c5978",
+          "deferred": [],
+          "excluded": [],
+          "selection": "replays annual forms with real Journal counts|GovernmentHistoricalFactsTest|SourceCompletenessCheckpointTest",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+          "receipt_sha256": "8cc223b60fdcbaf7161557c90c10e6a651328375c57450c5a86c8c5ffe9c5fd3",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-9.json.raw/junit.xml",
+          "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+        },
+        {
+          "run_id": "s0633401697384_10",
+          "service": "government",
+          "target": "Government",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 81,
+          "exit": 0,
+          "test_ids_sha256": "332d8075ac443ff6c4c95e83bbcd2606e6f877acf599b74fba34ea8a871e9d37",
+          "deferred": {
+            "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+            "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+          },
+          "excluded": [],
+          "selection": "AnnualDurableWorkerTest::test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints",
+          "receipt": "storage/hybrid/suite/s0633401697384/tuple-10.json",
+          "receipt_sha256": "6383b8e019c7c09c4ea38eef09ca7426d48b3d1afb639ba428b1dc621d029cef",
+          "junit": "storage/hybrid/suite/s0633401697384/tuple-10.json.raw/junit.xml",
+          "junit_sha256": "c4867fed1e3cc038dea8f388f41abab17dc5e7490bb35ba5775b4e17efa71bc9"
+        }
+      ]
+    },
+    {
+      "run_id": "s0636541716810",
+      "cmd": "tools/bin/suite --batch modules/school/Journal/docs/evidence/gia-capture/retry-tuples.json",
+      "exit": 1,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/gia-capture/batch-3.txt",
+        "sha256": "39240a0a37117e9cfab96440ac0ea3255d955c8cd512c499f643aaedb63ae693"
+      },
+      "artifacts": [
+        {
+          "source": "storage/hybrid/suite/s0636541716810/batch.json",
+          "sha256": "644d60048f002dc550120fe742886d5b759b9e1d8a4f8d5d171a27783c525918"
+        },
+        {
+          "source": "storage/hybrid/suite/s0636541716810/network.json",
+          "sha256": "aa33aea8226db725359f3330efcceb08465d010aa2248b4f95eed75eea9ec66a"
+        },
+        {
+          "source": "storage/hybrid/suite/s0636541716810.timing.jsonl",
+          "sha256": "569561c0692f2ad6b7433e82b26caead5b5dfe5c433d272a1a844e4cb5e09a15"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0636541716810_1",
+          "service": "school",
+          "target": "Journal",
+          "suite": "integration",
+          "status": "failed",
+          "tests": 3,
+          "passed": 2,
+          "failed": 0,
+          "errors": 1,
+          "skipped": 0,
+          "assertions": 125,
+          "exit": 1,
+          "test_ids_sha256": "f14ea15f0ed9420b66a17bf2209684f06866664d3130730bcd138359999c09cd",
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "excluded": [],
+          "selection": "JournalReportingCaptureOwnerTest::test_gia_raw_bulk_cte_upsert_copy_merge_identity_school_move_and_delete|JournalReportingCaptureOwnerTest::test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back",
+          "receipt": "storage/hybrid/suite/s0636541716810/tuple-1.json",
+          "receipt_sha256": "82b0f7adbec504921c125e671cdf19318b96f457bdb553bba2d6c441a979ba99",
+          "junit": "storage/hybrid/suite/s0636541716810/tuple-1.json.raw/junit.xml",
+          "junit_sha256": "a71ee04a825ad495156dd81c14a10696100a4275771e754e21fd02336cffac73"
+        }
+      ]
+    },
+    {
+      "run_id": "s0637291720589",
+      "cmd": "tools/bin/suite school Journal integration --filter=JournalReportingCaptureOwnerTest::test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back",
+      "exit": 0,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/gia-capture/graph-retry.txt",
+        "sha256": "fc4537143b59c35712759e3ffbb2765f15c800dfbe63730b059f07a6005f8f5d"
+      },
+      "artifacts": [
+        {
+          "source": "storage/hybrid/suite/s0637291720589/network.json",
+          "sha256": "55ad53e084fe4c0ba8f5b1c93acabeeb53c2c4d41d2e58bfeab7d37222dc1aa9"
+        },
+        {
+          "source": "storage/hybrid/suite/s0637291720589.timing.jsonl",
+          "sha256": "c1e153899923cc2470e03f9aedbd654d40044213c16358626ac0916eacd9962b"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0637291720589",
+          "service": "school",
+          "target": "Journal",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 57,
+          "exit": 0,
+          "test_ids_sha256": "af234c92d87a1bd92d8bf68c522b41361df8712ec171d469f8b3a80a598a411f",
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "excluded": [],
+          "selection": "JournalReportingCaptureOwnerTest::test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back",
+          "receipt": "storage/hybrid/suite/s0637291720589.json",
+          "receipt_sha256": "22306571cec35f541ba030fa5040f5c27429133d01cbb1d2c131a58f5ebb2a35",
+          "junit": "storage/hybrid/suite/s0637291720589.json.raw/junit.xml",
+          "junit_sha256": "2fa954eb49c916e1597fa769e36b57fcea503c769c817fb5f6dccf882127c83c"
+        }
+      ]
+    },
+    {
+      "run_id": "s0638231725571",
+      "cmd": "tools/bin/suite school Journal integration --filter=JournalReportingCaptureOwnerTest::test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back",
+      "exit": 0,
+      "stdout": {
+        "path": "modules/school/Journal/docs/evidence/gia-capture/graph-evidence.txt",
+        "sha256": "e8a42b476614dd2e1a5b8ea895c8cd088053132a3ff7966248c29bd6a28f9942"
+      },
+      "artifacts": [
+        {
+          "source": "storage/hybrid/suite/s0638231725571/network.json",
+          "sha256": "f6173cd10c58a0c0bfb6de90f604636e845d2194cebbabebb96848a469d36eaa"
+        },
+        {
+          "source": "storage/hybrid/suite/s0638231725571.timing.jsonl",
+          "sha256": "201877a710516f274330594e05b88665f5a196ad620d1a50bde9e697751cb34e"
+        }
+      ],
+      "tuples": [
+        {
+          "run_id": "s0638231725571",
+          "service": "school",
+          "target": "Journal",
+          "suite": "integration",
+          "status": "passed",
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "assertions": 57,
+          "exit": 0,
+          "test_ids_sha256": "af234c92d87a1bd92d8bf68c522b41361df8712ec171d469f8b3a80a598a411f",
+          "deferred": {
+            "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": "pending:ai.owner-runtime-acceptance"
+          },
+          "excluded": [],
+          "selection": "JournalReportingCaptureOwnerTest::test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back",
+          "receipt": "storage/hybrid/suite/s0638231725571.json",
+          "receipt_sha256": "034554e490053a5705326915cc727d7e585578f4f8db5a8155edaa40f04335e7",
+          "junit": "storage/hybrid/suite/s0638231725571.json.raw/junit.xml",
+          "junit_sha256": "d485f7255b51162b07e250939731e6a0bc669a36c9f4ed1388362b920886dc72"
+        }
+      ]
+    }
+  ],
+  "accepted": {
+    "tests": 246,
+    "assertions": 2640,
+    "cases": [
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Cursor preserves uint64 precision and equality includes epoch",
+        "run_id": "s0633401697384_1",
+        "assertions": 5,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #0",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #1",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #2",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #3",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #4",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #5",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #6",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #7",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #8",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #9",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.RegistryCaptureCutTest::Invalid or noncanonical cuts are rejected with data set #10",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Public cut preserves uint64 precision and requires the same epoch",
+        "run_id": "s0633401697384_1",
+        "assertions": 5,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #0",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #1",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #2",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #3",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #4",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #5",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #6",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #7",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #8",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #9",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "SchoolOrg.Tests.Unit.ReportingCaptureCutTest::Noncanonical or out of range cuts are denied with data set #10",
+        "run_id": "s0633401697384_1",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-1.json",
+        "junit_sha256": "27cde3c1bbac082bb2ab1d96517243333cecd4479de88e5b362f85c52eaf6416"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_marks UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_marks NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_marks SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_marks KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_attendance KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_submissions KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"lsn_assignments KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_finalized_statements KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_admissions UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_admissions NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_admissions SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_admissions KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_results UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_results NO KEY UPDATE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_results SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"jrn_gia_results KEY SHARE\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"school:attendance:student\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"statement:school:key\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"final-mark:student:subject:period:term\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"statement-corrections:school\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"read\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"counter recursion\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"other owner\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"other journal\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"comment\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"line comment\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"unrelated advisory\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"missing advisory key\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Unit.JournalCaptureLockTest::Classifies actual writer predecessors and excludes reads with data set \"migration function body\"",
+        "run_id": "s0633401697384_2",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-2.json",
+        "junit_sha256": "8b794af912c3b22b62078f2b205f9f282787c190544d6a4a3d3c7d7f9521f2ec"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Manual attendance episode apply confirm revert and restore share atomic cuts",
+        "run_id": "s0633401697384_3",
+        "assertions": 31,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Current correction term year exam and archived correction real writers",
+        "run_id": "s0633401697384_3",
+        "assertions": 31,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Homework return and ai confirm use real sql writers with explicit collaborators",
+        "run_id": "s0633401697384_3",
+        "assertions": 19,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Configured foreign paths remain unavailable and rollback capture with data set #0",
+        "run_id": "s0633401697384_3",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Configured foreign paths remain unavailable and rollback capture with data set #1",
+        "run_id": "s0633401697384_3",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Configured foreign paths remain unavailable and rollback capture with data set #2",
+        "run_id": "s0633401697384_3",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Configured foreign paths remain unavailable and rollback capture with data set #3",
+        "run_id": "s0633401697384_3",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Raw bulk cte upsert copy merge school move and delete keep only institutions",
+        "run_id": "s0633401697384_3",
+        "assertions": 38,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Attendance raw update school move delete and constraint failures are atomic",
+        "run_id": "s0633401697384_3",
+        "assertions": 26,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Shared registry structure enrollment staff and journal ordinals rollback and savepoints",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Late publication failure and unauthorized source write leave no capture effect",
+        "run_id": "s0633401697384_3",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Retention delete real set null cascade preserves archive and no extra marker",
+        "run_id": "s0633401697384_3",
+        "assertions": 51,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Independent registry and journal writers cannot overtake with data set #0",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Independent registry and journal writers cannot overtake with data set #1",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Independent registry and journal writers cannot overtake with data set #2",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Independent registry and journal writers cannot overtake with data set #3",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #0",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #1",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #2",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #3",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #4",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #5",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #6",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #7",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #8",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #9",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #10",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #11",
+        "run_id": "s0633401697384_3",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #12",
+        "run_id": "s0633401697384_3",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Application predecessors wait before owning rows or advisories with data set #13",
+        "run_id": "s0633401697384_3",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Prelocks refuse autocommit and alternate connections without fencing reads",
+        "run_id": "s0633401697384_3",
+        "assertions": 8,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Custody invoker and exact registration survive regrants and forged triggers",
+        "run_id": "s0633401697384_3",
+        "assertions": 33,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Legacy install keeps prefix unknown baseline and guards registration and used downgrade",
+        "run_id": "s0633401697384_3",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Missing counter and counter or ordinal exhaustion fail atomically",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia models preserve admission predicate counts and retention without leaking values",
+        "run_id": "s0633401697384_3",
+        "assertions": 46,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia shared all owner ordinals provisional cut rollback and savepoints",
+        "run_id": "s0633401697384_3",
+        "assertions": 16,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia installed fk graph canonical checks and rejected parent mutations roll back",
+        "run_id": "s0638231725571",
+        "assertions": 57,
+        "receipt": "storage/hybrid/suite/s0638231725571.json",
+        "junit_sha256": "d485f7255b51162b07e250939731e6a0bc669a36c9f4ed1388362b920886dc72"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #0",
+        "run_id": "s0633401697384_3",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #1",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #2",
+        "run_id": "s0633401697384_3",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #3",
+        "run_id": "s0633401697384_3",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #4",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #5",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #6",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia and registry writers cannot overtake with data set #7",
+        "run_id": "s0633401697384_3",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia custody registration and permissions survive blanket regrants",
+        "run_id": "s0633401697384_3",
+        "assertions": 36,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia legacy install preserves prefix unknown and older registration reinstallation",
+        "run_id": "s0633401697384_3",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia missing custody and counter or ordinal exhaustion fail atomically",
+        "run_id": "s0633401697384_3",
+        "assertions": 14,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-3.json",
+        "junit_sha256": "0d61676a1c169ea0e206ae2591790c96acc2cb24a215d6d5a120610f6f47cee9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Raw bulk upsert cte copy identity change and delete are captured with data set \"year\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 48,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Raw bulk upsert cte copy identity change and delete are captured with data set \"class\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 48,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Orm and query builder cover every accepted source field and school moves",
+        "run_id": "s0633401697384_4",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Registry year and class share one cursor and global ordinals in a transaction",
+        "run_id": "s0633401697384_4",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Rollback savepoints constraints and empty statements preserve atomicity",
+        "run_id": "s0633401697384_4",
+        "assertions": 20,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"year commit\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"year rollback\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry commit\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Concurrent structure writer waits before owning rows and cannot overtake with data set \"registry rollback\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Excluded columns and room set null bypass capture but staff delete uses its own fence",
+        "run_id": "s0633401697384_4",
+        "assertions": 19,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Runtime cannot forge rewrite truncate disable or invoke capture after regrants",
+        "run_id": "s0633401697384_4",
+        "assertions": 26,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Extension preserves old prefix and unknown legacy without backfill and refuses used downgrade",
+        "run_id": "s0633401697384_4",
+        "assertions": 19,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.AcademicStructureCaptureOwnerTest::Unregistered relations and numeric exhaustion fail atomically",
+        "run_id": "s0633401697384_4",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Orm bulk pdo upsert cte copy identity change and delete have atomic minimal markers",
+        "run_id": "s0633401697384_4",
+        "assertions": 42,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Onboarding retry denial and failed audit preserve capture atomicity",
+        "run_id": "s0633401697384_4",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Government projection inbox markers and rollback share the owner transaction",
+        "run_id": "s0633401697384_4",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Rollback savepoints and failed constraints undo counter markers and census together",
+        "run_id": "s0633401697384_4",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Concurrent runtime writers cannot overtake a pending cursor with data set \"commit\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 15,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Concurrent runtime writers cannot overtake a pending cursor with data set \"rollback\"",
+        "run_id": "s0633401697384_4",
+        "assertions": 14,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Network fk delete waits for counter before locking parent and captures child update",
+        "run_id": "s0633401697384_4",
+        "assertions": 15,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Runtime blanket crud regrants cannot forge or disable capture",
+        "run_id": "s0633401697384_4",
+        "assertions": 30,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Install retains unknown baseline and rebinds definers while used downgrade is refused",
+        "run_id": "s0633401697384_4",
+        "assertions": 24,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "SchoolOrg.Tests.Feature.Boundary.RegistryCaptureOwnerTest::Unregistered triggers and cursor exhaustion fail without a partial marker",
+        "run_id": "s0633401697384_4",
+        "assertions": 15,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-4.json",
+        "junit_sha256": "1ee36e2177bd508bdf79afb24494715df48bd50d3075b6b620ac76c6a4f7b3d9"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #0",
+        "run_id": "s0633401697384_5",
+        "assertions": 54,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Runtime bulk upsert cte copy identity correction delete and minimal columns with data set #1",
+        "run_id": "s0633401697384_5",
+        "assertions": 54,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Pg16 merge mixed row effects share one cursor with data set #0",
+        "run_id": "s0633401697384_5",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Pg16 merge mixed row effects share one cursor with data set #1",
+        "run_id": "s0633401697384_5",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Owning activation and form change capture and publication failure roll back",
+        "run_id": "s0633401697384_5",
+        "assertions": 16,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Shared registry academic and both enrollment grains use one cursor and global ordinals",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Rollback savepoints constraints and empty statements are atomic",
+        "run_id": "s0633401697384_5",
+        "assertions": 22,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #0",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #1",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #2",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Independent registry and enrollment writers cannot overtake before owning rows with data set #3",
+        "run_id": "s0633401697384_5",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Owner prelocks wait on counter before episode or pair locks with data set #0",
+        "run_id": "s0633401697384_5",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Owner prelocks wait on counter before episode or pair locks with data set #1",
+        "run_id": "s0633401697384_5",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Owner prelocks wait on counter before episode or pair locks with data set #2",
+        "run_id": "s0633401697384_5",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Real form fsm waits before its enrollment subject lock",
+        "run_id": "s0633401697384_5",
+        "assertions": 19,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Custody and cross owner port deny runtime forgery after blanket regrants",
+        "run_id": "s0633401697384_5",
+        "assertions": 49,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Installed foreign keys are restrictive and parent delete failure rolls back capture",
+        "run_id": "s0633401697384_5",
+        "assertions": 26,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Legacy install preserves prefix and unknown baseline and used downgrade is refused",
+        "run_id": "s0633401697384_5",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Invalid registration and numeric exhaustion fail atomically",
+        "run_id": "s0633401697384_5",
+        "assertions": 16,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.EnrollmentCaptureOwnerTest::Public lock requires a transaction and does not fabricate a mutation",
+        "run_id": "s0633401697384_5",
+        "assertions": 7,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Bulk upsert cte copy id correction and delete keep only institution metadata",
+        "run_id": "s0633401697384_5",
+        "assertions": 45,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Pg16 merge captures all three row effects under one cursor",
+        "run_id": "s0633401697384_5",
+        "assertions": 8,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Mutable model covers reporting fields and conservative profile updates and school moves",
+        "run_id": "s0633401697384_5",
+        "assertions": 15,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Shared registry academic enrollment and staff prefix and atomic rollback",
+        "run_id": "s0633401697384_5",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Real vetting submit approve reject and late event failure preserve atomicity",
+        "run_id": "s0633401697384_5",
+        "assertions": 15,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Bound membership writers and event provenance mode capture without policy changes",
+        "run_id": "s0633401697384_5",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Real staff delete set null is staff invalidation without academic marker",
+        "run_id": "s0633401697384_5",
+        "assertions": 9,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Constraint canonical reference restrictive deletes and empty statements",
+        "run_id": "s0633401697384_5",
+        "assertions": 30,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #0",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #1",
+        "run_id": "s0633401697384_5",
+        "assertions": 14,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #2",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Independent staff and registry writers cannot overtake with data set #3",
+        "run_id": "s0633401697384_5",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #0",
+        "run_id": "s0633401697384_5",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #1",
+        "run_id": "s0633401697384_5",
+        "assertions": 19,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #2",
+        "run_id": "s0633401697384_5",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #3",
+        "run_id": "s0633401697384_5",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Staff vetting and projection prelocks take counter first with data set #4",
+        "run_id": "s0633401697384_5",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Custody and invoker registration survive blanket regrants and forged triggers",
+        "run_id": "s0633401697384_5",
+        "assertions": 31,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Legacy install preserves epoch unknown baseline and refuses used downgrade",
+        "run_id": "s0633401697384_5",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "Contingent.Tests.Feature.Boundary.StaffCaptureOwnerTest::Missing custody and cursor or ordinal exhaustion fail atomically",
+        "run_id": "s0633401697384_5",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-5.json",
+        "junit_sha256": "d3ffe7851c214977fbbb053f1f0b041662700da52a71b5f561697c162bf0ca13"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it publishes a fail-closed GIA admission predicate backed by journal rows",
+        "run_id": "s0633401697384_6",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it rejects a GIA admission without the canonical prerequisites",
+        "run_id": "s0633401697384_6",
+        "assertions": 1,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it registers all attestation carriers in the data lifecycle registry",
+        "run_id": "s0633401697384_6",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it persists debt attempts and GIA results through their canonical foreign keys",
+        "run_id": "s0633401697384_6",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it INV107 rejects duplicate third and incorrectly commissioned attempts at the database boundary with data set \"dataset \"duplicate first attempt\"\"",
+        "run_id": "s0633401697384_6",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it INV107 rejects duplicate third and incorrectly commissioned attempts at the database boundary with data set \"dataset \"third attempt\"\"",
+        "run_id": "s0633401697384_6",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it INV107 rejects duplicate third and incorrectly commissioned attempts at the database boundary with data set \"dataset \"second without commission\"\"",
+        "run_id": "s0633401697384_6",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it INV107 rejects duplicate third and incorrectly commissioned attempts at the database boundary with data set \"dataset \"first by commission\"\"",
+        "run_id": "s0633401697384_6",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Attestation.AttestationTest::it INV107 enforces the annual deadline and excludes the union of confirmed illness and academic leave",
+        "run_id": "s0633401697384_6",
+        "assertions": 6,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-6.json",
+        "junit_sha256": "0874094530a3afac77b326826087862b7aef4067b19a8c2efb8b1cd7b3e82230"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it preserves the source membership and debt year and denies premature or wrong-year clearance",
+        "run_id": "s0633401697384_7",
+        "assertions": 9,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('liquidated', 'promotion.clear_debt', 'promoted')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('adapted_program', 'promotion.reroute_after_debt', 'promoted')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('individual_plan', 'promotion.reroute_after_debt', 'promoted')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 11,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it opens only the matching resolution edge and preserves history without duplicate effects with data set \"('repeat_year', 'promotion.retain_after_debt', 'enrolled_current_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 13,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it makes the next annual cycle available after debt resolution with data set \"('promotion.promote') / ('liquidated')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it makes the next annual cycle available after debt resolution with data set \"('promotion.promote') / ('individual_plan')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it makes the next annual cycle available after debt resolution with data set \"('promotion.graduate') / ('liquidated')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it makes the next annual cycle available after debt resolution with data set \"('promotion.graduate') / ('individual_plan')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('same_class')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('same_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('past_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('skipped_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('grade')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('inactive')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote') / ('school')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('same_class')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('same_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('past_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('skipped_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('grade')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('inactive')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.retain') / ('school')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('same_class')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('same_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('past_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('skipped_year')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('grade')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('inactive')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects an invalid annual target without closing the source with data set \"('promotion.promote_conditionally') / ('school')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it retains annually in the same grade of the next year",
+        "run_id": "s0633401697384_7",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects a debt retention target in a different year or grade with data set \"(2026, 7)\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects a debt retention target in a different year or grade with data set \"(2028, 7)\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects a debt retention target in a different year or grade with data set \"(2027, 8)\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects a debt retention target in a different year or grade with data set \"(2027, 6)\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.promote_conditionally')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.clear_debt')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.reroute_after_debt')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rolls back promotion memberships facts audit and outbox on publication failure with data set \"('promotion.retain_after_debt')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it does not accept a lying promotion action as a reached state",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it keeps debts facts and class memberships isolated between schools of the same student",
+        "run_id": "s0633401697384_7",
+        "assertions": 5,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it requires all original debts to be liquidated and never resolves an expired debt without a decision",
+        "run_id": "s0633401697384_7",
+        "assertions": 6,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects foreign and inactive current-year debt retention classes with data set \"('school')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects foreign and inactive current-year debt retention classes with data set \"('inactive')\"",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it does not invent a debt basis for an old conditional flag without a source fact",
+        "run_id": "s0633401697384_7",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Contingent.tests.Integration.Transitions.PromotionRegressionTest::it rejects ambiguous next-year calendars and facts contradicting the source debt",
+        "run_id": "s0633401697384_7",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-7.json",
+        "junit_sha256": "a634270b2f856eff99e71a410172bef30c8434e094052b543893752db3c5ca67"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it returns value-only partial journal checkpoints and tracks corrections through the owner contract",
+        "run_id": "s0633401697384_8",
+        "assertions": 18,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-8.json",
+        "junit_sha256": "18cb4cf2607998ff3c402cf2dc1bad28f99a3ef782d3f5fac63cd65e0cb8c7dd"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it refuses truncated journal source scans without recording a checkpoint",
+        "run_id": "s0633401697384_8",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-8.json",
+        "junit_sha256": "18cb4cf2607998ff3c402cf2dc1bad28f99a3ef782d3f5fac63cd65e0cb8c7dd"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it enforces journal source contract dates row limits and tenant before recording evidence",
+        "run_id": "s0633401697384_8",
+        "assertions": 6,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-8.json",
+        "junit_sha256": "18cb4cf2607998ff3c402cf2dc1bad28f99a3ef782d3f5fac63cd65e0cb8c7dd"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it prevents a journal source observation from being promoted through a direct owner update",
+        "run_id": "s0633401697384_8",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-8.json",
+        "junit_sha256": "18cb4cf2607998ff3c402cf2dc1bad28f99a3ef782d3f5fac63cd65e0cb8c7dd"
+      },
+      {
+        "id": "App.modules.school.Journal.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it refuses populated journal source rollback and permits empty migration reapply",
+        "run_id": "s0633401697384_8",
+        "assertions": 2,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-8.json",
+        "junit_sha256": "18cb4cf2607998ff3c402cf2dc1bad28f99a3ef782d3f5fac63cd65e0cb8c7dd"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.GovernmentHistoricalFactsTest::it counts the known enrollment and employment intervals at the requested date instead of current active flags",
+        "run_id": "s0633401697384_9",
+        "assertions": 3,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.GovernmentHistoricalFactsTest::it keeps a closed annual period partial and excludes later enrollments and undated employment",
+        "run_id": "s0633401697384_9",
+        "assertions": 7,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.HistoricalSchoolFactsReplayTest::it replays annual forms with real Journal counts and refreshes corrections without certifying history",
+        "run_id": "s0633401697384_9",
+        "assertions": 17,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it collects explicit source checkpoints without publication or changing missing and partial feeds",
+        "run_id": "s0633401697384_9",
+        "assertions": 10,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it uses only owner contracts and value arrays for exact source observation CLI output",
+        "run_id": "s0633401697384_9",
+        "assertions": 9,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it rejects invalid source observation CLI options before invoking owner contracts",
+        "run_id": "s0633401697384_9",
+        "assertions": 12,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "App.modules.school.Analytics.tests.Feature.Boundary.SourceCompletenessCheckpointTest::it preserves owner source observation failures as exact CLI errors",
+        "run_id": "s0633401697384_9",
+        "assertions": 4,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-9.json",
+        "junit_sha256": "49de95d528cd0848177514d5a4ae046a811ddfe50f517fd6eb06bdc30b692623"
+      },
+      {
+        "id": "Government.Tests.Feature.Reporting.AnnualDurableWorkerTest::Partial unknown missing and unavailable sources do not create official rows or checkpoints",
+        "run_id": "s0633401697384_10",
+        "assertions": 81,
+        "receipt": "storage/hybrid/suite/s0633401697384/tuple-10.json",
+        "junit_sha256": "c4867fed1e3cc038dea8f388f41abab17dc5e7490bb35ba5775b4e17efa71bc9"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia raw bulk cte upsert copy merge identity school move and delete with data set #0",
+        "run_id": "s0636541716810_1",
+        "assertions": 34,
+        "receipt": "storage/hybrid/suite/s0636541716810/tuple-1.json",
+        "junit_sha256": "a71ee04a825ad495156dd81c14a10696100a4275771e754e21fd02336cffac73"
+      },
+      {
+        "id": "Journal.Tests.Feature.Boundary.JournalReportingCaptureOwnerTest::Gia raw bulk cte upsert copy merge identity school move and delete with data set #1",
+        "run_id": "s0636541716810_1",
+        "assertions": 34,
+        "receipt": "storage/hybrid/suite/s0636541716810/tuple-1.json",
+        "junit_sha256": "a71ee04a825ad495156dd81c14a10696100a4275771e754e21fd02336cffac73"
+      }
+    ],
+    "selection": "latest successful instance of each distinct class/name; failed attempts remain failed. Reused GREEN cases did not change; only raw-GIA fixture and installed-graph evidence methods changed after the main batch."
+  },
+  "candidate_sha256": {
+    "apps/school/bootstrap/catalog/data-ownership.json": "6efd64e048bfdea133082ff4d4298bd215bb4af1c0a95414e208baefc0d2a5bc",
+    "architecture/manifests/data-ownership.json": "a158f8c884d177ad32c23978cba7c43c0246a36a4c8a16d93a42463eec32a93e",
+    "modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php": "707b75bdc2c5646e98608d26ebf4641425334021d85d6003c1dbe6aee116aeb9",
+    "modules/school/Journal/docs/reporting-capture.md": "b251473824b921a227f876893afb00316563d28e05f8f4a8b5fc765f8f6c0763",
+    "modules/school/Journal/src/Infrastructure/Reporting/JournalCaptureLock.php": "17995dd48832999f5a4117ebf062bc78004226476a9c56ebbf673967dfbb1ba2",
+    "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php": "64102b55b5e74da4765923cf407c41a86cfe2e23871c9fa7ebe0a62a184a8572",
+    "modules/school/Journal/tests/Feature/Fixtures/journal-capture-worker.php": "7178419b71d53d9a3a98533c2bbc7bff07a89c16434df350b5e02595ff6b250f",
+    "modules/school/Journal/tests/Unit/JournalCaptureLockTest.php": "2cd61b21b36daeaed0da916c9496e524c76a977a673f18e293adaa8eb681e44d",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php": "62e7a53901cfe5ee9ec40b7b2a700e8dd9604aebdc11096ce55a3e8722a11053",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php": "99b5271fcdf103eb295580bf8fe9f3b19e450ebe4e0f8c45234a78df51b9d06a",
+    "modules/school/SchoolOrg/docs/registry-capture.md": "7b7065f1477bc33bdfc8caa6098caab3ab10b1281ca6182d26ee124377e9e8bc",
+    "modules/school/SchoolOrg/docs/reporting-capture-port.md": "ef75f21227167b9ba23328c1ea0864e8d99cb306de38c138b3e18c4f67cf6f06",
+    "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99",
+    "modules/school/Journal/docs/gia-reporting-capture.md": "6c64e4705059e4ad4f874e0c526ce5d7c9cc6305ed42a22b0f0b8737bb3d927d",
+    "modules/school/SchoolOrg/database/migrations/2026_11_07_090000_register_journal_gia_capture.php": "83bc775b3ea17ca59a8c936d4472ccf622ba63c72b6dfdc599d818156430dd9f",
+    "architecture/ledger/test-migration.json": "fb27f9fff17343e5703a0a1d3146a4c44202eb2f60ccb32e2c2abad04aa4289e"
+  },
+  "evidence_envelope": {
+    "path": "modules/school/Journal/docs/evidence/gia-capture/receipts.json",
+    "sha256": "22818f905a335f59df455eeeaaa3ea897b9f0195b45373c3fa72ddeebbc938ac"
+  },
+  "failures": [
+    {
+      "run_id": "s0633151695351",
+      "reason": "module-local live output changed the source during vendor preflight; no tests ran; output buffered until subsequent suite completion"
+    },
+    {
+      "run_id": "s0633401697384_3",
+      "reason": "two GIA raw cases used a UUID in varchar(20) academic-year fixture name; corrected to bounded unique fixture names"
+    },
+    {
+      "run_id": "s0636541716810_1",
+      "reason": "installed-graph assertions succeeded, but the evidence file duplicated the already isolated storage path; path corrected"
+    },
+    {
+      "run_id": "s0637291720589",
+      "reason": "test passed; temporary application storage is disposed by runner, so graph evidence was moved to retained suite stdout and only that method rerun"
+    }
+  ],
+  "exclusions": [
+    "not a real source session, pin, historical baseline, completeness/closure or complete I20 result",
+    "no personal/source values or timestamps retained in GIA markers",
+    "no live Files/AI path or distributed recovery qualification",
+    "no production principal, processing/retention/subject-map policy or disclosure qualification",
+    "no new Government authority epoch or annual publication/head",
+    "no full/image/release/model/upload campaign; V1 is conductor-owned",
+    "ledger-deferred unrelated tests remain excluded, with exact deferrals preserved in each receipt"
+  ],
+  "reuse_proof": {
+    "file": "modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php",
+    "main_batch_file_sha256": "ffc51e14ab0822d4cb54c05c51fb0ba2c61dc797c3eb5d8a99b68246884f46e7",
+    "candidate_file_sha256": "64102b55b5e74da4765923cf407c41a86cfe2e23871c9fa7ebe0a62a184a8572",
+    "changed_methods": [
+      "test_gia_raw_bulk_cte_upsert_copy_merge_identity_school_move_and_delete",
+      "test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back"
+    ],
+    "unchanged_method_sha256": {
+      "setUp": "b8c737f4a523bcb53a7098e0469ebc41aa2645f22963e15206c119163b5c1b09",
+      "tearDown": "690f50c1730ae7c0e00e7922799b4095d184b87b2d212a233885d1b93d2da8b6",
+      "test_manual_attendance_episode_apply_confirm_revert_and_restore_share_atomic_cuts": "b624a1d0a530bec6dae2ddc28cc27663f80e5d6fff35c61ed153c6aa9a02c1c7",
+      "test_current_correction_term_year_exam_and_archived_correction_real_writers": "9befc1906dbceba927e1e4f7da8871b966cc6848a99f3dcca80af0880814832e",
+      "test_homework_return_and_ai_confirm_use_real_sql_writers_with_explicit_collaborators": "cb778c04968e437702eab530bd55b1abb263616864711d5af31aa1e5f40671d1",
+      "test_configured_foreign_paths_remain_unavailable_and_rollback_capture": "49c33e42982100c1e2418958c438d98c102cd9551c2ccb88193f83d08c94caf6",
+      "foreignPaths": "4d3b6006aaf455645e817224d2a4079492b02f3aa2f49b60c66fb85a2958ae09",
+      "test_raw_bulk_cte_upsert_copy_merge_school_move_and_delete_keep_only_institutions": "51be4117ae78224dd4e969eaf8abd653ac9f7181ee76b31ce28fd8fc8ec7c854",
+      "test_attendance_raw_update_school_move_delete_and_constraint_failures_are_atomic": "4090efb38b4795dab66b4b96da0e7dcf2e2c1b3da75181b557275b52b20fc62a",
+      "test_shared_registry_structure_enrollment_staff_and_journal_ordinals_rollback_and_savepoints": "b510bc5367db481cb69e0149067eb70c050edb39bb02ac9d8183875307951a83",
+      "test_late_publication_failure_and_unauthorized_source_write_leave_no_capture_effect": "103004c7e7cc749aa0c0d454987f6077e34e80cb8acf9a2a59c9a10891660e16",
+      "test_retention_delete_real_set_null_cascade_preserves_archive_and_no_extra_marker": "c1793931d7678474b192eda954e07f9e5fbf78d35ff74e453654ecdfd8f4714f",
+      "test_independent_registry_and_journal_writers_cannot_overtake": "1c70872d8995a29af3ab582c5e741e83cddde8769a14393f8a7a4b310507b8d2",
+      "outcomes": "990ea128578361a20ce0b600a7a84f9254a13433185f9fb408e25e4fdfb202f5",
+      "test_application_predecessors_wait_before_owning_rows_or_advisories": "4131a27b53a0c660f2d907faa1671de4a69a23aff572c6fab89bf90a515a0505",
+      "prelocks": "61b0ea4264777ef8cebbba861ef64ab5698f16656a478f77290c3ba5cbf44c0e",
+      "test_prelocks_refuse_autocommit_and_alternate_connections_without_fencing_reads": "10f8a415ea28a6ca4df09f1501f4e108a25b0a446bba6068daa30974bf5e4e51",
+      "test_custody_invoker_and_exact_registration_survive_regrants_and_forged_triggers": "092d3decfc13ad3135b07a098e6b998eec77071fcf62319fc73abe05f9532653",
+      "test_legacy_install_keeps_prefix_unknown_baseline_and_guards_registration_and_used_downgrade": "4836844f83af2fd0d53ed89dabf998b02d634fd4575775864a4d0d263979c3e7",
+      "test_missing_counter_and_counter_or_ordinal_exhaustion_fail_atomically": "253d48c410ef74cf8b3650d94c81cec55f171dd836912cd522f8248bf277bb20",
+      "test_gia_models_preserve_admission_predicate_counts_and_retention_without_leaking_values": "690ad9fdd71286a7ae8a8e14e04eb3af3c6604d87f83a4871fdaa990c24e9bc4",
+      "giaSources": "454e124ae8f98e651827f452bc703a278fd79a8e8566346218acf9985cae8f79",
+      "test_gia_shared_all_owner_ordinals_provisional_cut_rollback_and_savepoints": "881156a3702d77044b771b1a1352e6f86db929d2f6ba498d33246d3cb3f2789d",
+      "test_gia_and_registry_writers_cannot_overtake": "29011c05e7ee937cc08fb3b65c0402a58c1ffd5c3bfe694f0d5c706f6391d7cd",
+      "giaOrdering": "d827399556ee3d8588d681783bb25868582cfc55899569fbcfc25298ebfa2fb9",
+      "test_gia_custody_registration_and_permissions_survive_blanket_regrants": "d8b3e3f8471e26d6463026fec573975ebec8372b65f81d9d40b376ba0e40f8f0",
+      "test_gia_legacy_install_preserves_prefix_unknown_and_older_registration_reinstallation": "7c5ef6962013cc947be2bebe7c974b881add03fe54bad5a23e6539ff06c73bf9",
+      "test_gia_missing_custody_and_counter_or_ordinal_exhaustion_fail_atomically": "8722067b0b3b62ba67e420db1a8d128c95d5fcafeeb8cf1ebeeee481873db719",
+      "gia": "da7fcf403e4596174f25ea2ca9d1d03f0cb9ab314997c1aac4bd61240b460200",
+      "world": "e4ec21f0f0dea88062a91208204f1d6b369ca62dfda536c1fe5f003086eb3dd7",
+      "submission": "88c9ef6795c189dc19bb72647ce1c2b4caf16a49fa14064039883c78e99470e2",
+      "contracts": "24bf03110e0ec99a9082f2d18bf20d1af3ae3b31794c69a3588b7b556959b9d2",
+      "runtime": "60bd3c6631070833270f6d2b5fd5aef2ac40e5e5fcff222cfc800779067a4e8f",
+      "cut": "fa072eec96ba373c9ba170b24202e647efa3167ab6fbcd0abd661393421ba362",
+      "advanced": "5466a49265a70f9bac21a02c1b36ce7c522205fbd7870c4a8e55cc9887f3038a",
+      "pdo": "cece52290847e96dce66221031059b67ca8a57cc55f78cd5d7325f1b3728fbf3",
+      "observer": "105c924f602c04832068ded9ca02cdc0dfdac83d0de53d48fbfa5a5be9be7700",
+      "markers": "5c87e42a15cb4899c73dfe8ae1706a44f6a562c45da6956d4d82d3f07cc5718d",
+      "localCounts": "96e9ad3f365a241b0ef7af190725896c3e17de8eb9407a86d4cb19a8c200baaf",
+      "denied": "9ae3fd983f6541a0f5e8fa3caaec92922e90782d7d780a15d439f2456652f82a",
+      "worker": "77306f649059e40d0124cbd24ff38e488eb8a85a191723d0502fe92f0f0dc823",
+      "waiting": "aefbefa7e8b580c2ffa12af449445c888433f1852d358163d19df5973b23f31c",
+      "finished": "25f9f3b30baa4daa21132d6a4ef7105d115573b4b6e37172a7ca189cbc8580e0"
+    },
+    "changed_methods_final_passes": {
+      "test_gia_raw_bulk_cte_upsert_copy_merge_identity_school_move_and_delete": "s0636541716810_1",
+      "test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back": "s0638231725571"
+    }
+  },
+  "static_checks": {
+    "path": "modules/school/Journal/docs/evidence/gia-capture/static-checks.txt",
+    "sha256": "f587e9931123a4c920464aa89351922f023cc51f096fbd417ed056d0ac73e8af"
+  },
+  "installed_graph": {
+    "path": "modules/school/Journal/docs/evidence/gia-capture/installed-graph.json",
+    "sha256": "612a81529e6d38c509c9054793ece750653babeb9afed43ce1936b4489e5ca7f",
+    "run_id": "s0638231725571"
+  }
+}

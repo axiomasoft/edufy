@@ -24,7 +24,9 @@ BEGIN
                     OR (c.relname = 'idt_school_staff'
                         AND to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL)
                     OR (c.relname IN ('jrn_attendance', 'jrn_marks')
-                        AND to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL))) THEN
+                        AND to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL)
+                    OR (c.relname IN ('jrn_gia_admissions', 'jrn_gia_results')
+                        AND to_regprocedure('school.jrn_gia_capture_begin()') IS NOT NULL))) THEN
         RAISE EXCEPTION 'School reporting capture requires a registered owner trigger';
     END IF;
 END $$;
@@ -81,7 +83,7 @@ SQL);
     public function down(): void
     {
         DB::select('SELECT singleton FROM school.org_school_capture_epoch WHERE singleton FOR UPDATE');
-        if (DB::selectOne("SELECT to_regprocedure('school.idt_enrollment_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL AS installed")->installed) {
+        if (DB::selectOne("SELECT to_regprocedure('school.idt_enrollment_capture_begin()') IS NOT NULL OR to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_reporting_capture_begin()') IS NOT NULL OR to_regprocedure('school.jrn_gia_capture_begin()') IS NOT NULL AS installed")->installed) {
             throw new LogicException('Remove dependent enrollment/staff/Journal capture before the School reporting port');
         }
         DB::unprepared(<<<'SQL'

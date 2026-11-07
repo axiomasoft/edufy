@@ -1,0 +1,129 @@
+{
+  "run_id": "s0638231725571",
+  "observed": {
+    "login": "school_runtime",
+    "server_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+    "foreign_keys": [
+      {
+        "conname": "jrn_gia_admissions_academic_year_id_foreign",
+        "child": "jrn_gia_admissions",
+        "parent": "org_academic_years",
+        "confdeltype": "r",
+        "confupdtype": "a"
+      },
+      {
+        "conname": "jrn_gia_admissions_order_id_foreign",
+        "child": "jrn_gia_admissions",
+        "parent": "idt_enrollment_orders",
+        "confdeltype": "r",
+        "confupdtype": "a"
+      },
+      {
+        "conname": "jrn_gia_admissions_school_id_foreign",
+        "child": "jrn_gia_admissions",
+        "parent": "org_schools",
+        "confdeltype": "r",
+        "confupdtype": "a"
+      },
+      {
+        "conname": "jrn_gia_results_admission_id_foreign",
+        "child": "jrn_gia_results",
+        "parent": "jrn_gia_admissions",
+        "confdeltype": "r",
+        "confupdtype": "a"
+      },
+      {
+        "conname": "jrn_gia_results_discipline_id_foreign",
+        "child": "jrn_gia_results",
+        "parent": "edu_disciplines",
+        "confdeltype": "r",
+        "confupdtype": "a"
+      },
+      {
+        "conname": "jrn_gia_results_school_id_foreign",
+        "child": "jrn_gia_results",
+        "parent": "org_schools",
+        "confdeltype": "r",
+        "confupdtype": "a"
+      }
+    ],
+    "triggers": [
+      {
+        "relname": "jrn_gia_admissions",
+        "tgname": "jrn_gia_capture_begin",
+        "tgenabled": "A",
+        "proname": "jrn_gia_capture_begin",
+        "prosecdef": true,
+        "owner": "edufy_baseline",
+        "proconfig": "{search_path=pg_catalog}"
+      },
+      {
+        "relname": "jrn_gia_admissions",
+        "tgname": "jrn_gia_capture_row",
+        "tgenabled": "A",
+        "proname": "jrn_gia_capture_row",
+        "prosecdef": true,
+        "owner": "edufy_baseline",
+        "proconfig": "{search_path=pg_catalog}"
+      },
+      {
+        "relname": "jrn_gia_admissions",
+        "tgname": "k1_canonical_reference",
+        "tgenabled": "O",
+        "proname": "k1_guard_canonical_reference",
+        "prosecdef": false,
+        "owner": "school_owner",
+        "proconfig": null
+      },
+      {
+        "relname": "jrn_gia_capture_changes",
+        "tgname": "jrn_gia_capture_custody",
+        "tgenabled": "A",
+        "proname": "jrn_gia_capture_custody",
+        "prosecdef": false,
+        "owner": "edufy_baseline",
+        "proconfig": "{search_path=pg_catalog}"
+      },
+      {
+        "relname": "jrn_gia_capture_changes",
+        "tgname": "jrn_gia_capture_truncate",
+        "tgenabled": "A",
+        "proname": "jrn_gia_capture_custody",
+        "prosecdef": false,
+        "owner": "edufy_baseline",
+        "proconfig": "{search_path=pg_catalog}"
+      },
+      {
+        "relname": "jrn_gia_results",
+        "tgname": "jrn_gia_capture_begin",
+        "tgenabled": "A",
+        "proname": "jrn_gia_capture_begin",
+        "prosecdef": true,
+        "owner": "edufy_baseline",
+        "proconfig": "{search_path=pg_catalog}"
+      },
+      {
+        "relname": "jrn_gia_results",
+        "tgname": "jrn_gia_capture_row",
+        "tgenabled": "A",
+        "proname": "jrn_gia_capture_row",
+        "prosecdef": true,
+        "owner": "edufy_baseline",
+        "proconfig": "{search_path=pg_catalog}"
+      },
+      {
+        "relname": "jrn_gia_results",
+        "tgname": "k1_canonical_reference",
+        "tgenabled": "O",
+        "proname": "k1_guard_canonical_reference",
+        "prosecdef": false,
+        "owner": "school_owner",
+        "proconfig": null
+      }
+    ],
+    "baseline": {
+      "historical_baseline": "unknown",
+      "source_coverage": "unknown"
+    }
+  }
+}

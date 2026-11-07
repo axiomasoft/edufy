@@ -31402,8 +31402,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
-        "line": 33,
-        "sha256": "1e13c8cd873adaf9e4c73c2875de23ed9be2fe165c32bdab3f7746b327c96d06"
+        "line": 36,
+        "sha256": "99b5271fcdf103eb295580bf8fe9f3b19e450ebe4e0f8c45234a78df51b9d06a"
       }
     },
     {
@@ -31423,8 +31423,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 32,
-        "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
+        "line": 34,
+        "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a"
       }
     },
     {
@@ -31444,8 +31444,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 47,
-        "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
+        "line": 49,
+        "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a"
       }
     },
     {
@@ -31465,8 +31465,8 @@
       "availability": "source declaration only; no production activation, completeness or policy admission",
       "source": {
         "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-        "line": 58,
-        "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85"
+        "line": 60,
+        "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a"
       }
     },
     {
@@ -32462,6 +32462,360 @@
         "sha256": "25ea56edf0e2c6c6d712ed268de10cfa744b2f1842c27ad5edb62a6043842012"
       },
       "parent_object": "table:jrn_reporting_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:jrn_gia_capture_changes",
+      "name": "jrn_gia_capture_changes",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      }
+    },
+    {
+      "id": "function:jrn_gia_capture_begin",
+      "name": "jrn_gia_capture_begin",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 31,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      }
+    },
+    {
+      "id": "function:jrn_gia_capture_row",
+      "name": "jrn_gia_capture_row",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 43,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      }
+    },
+    {
+      "id": "function:jrn_gia_capture_custody",
+      "name": "jrn_gia_capture_custody",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 62,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      }
+    },
+    {
+      "id": "trigger:jrn_gia_admissions.jrn_gia_capture_begin",
+      "name": "jrn_gia_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 92,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_admissions"
+    },
+    {
+      "id": "trigger:jrn_gia_admissions.jrn_gia_capture_row",
+      "name": "jrn_gia_capture_row",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 94,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_admissions"
+    },
+    {
+      "id": "trigger:jrn_gia_results.jrn_gia_capture_begin",
+      "name": "jrn_gia_capture_begin",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 96,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_results"
+    },
+    {
+      "id": "trigger:jrn_gia_results.jrn_gia_capture_row",
+      "name": "jrn_gia_capture_row",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 98,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_results"
+    },
+    {
+      "id": "trigger:jrn_gia_capture_changes.jrn_gia_capture_custody",
+      "name": "jrn_gia_capture_custody",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 100,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes"
+    },
+    {
+      "id": "trigger:jrn_gia_capture_changes.jrn_gia_capture_truncate",
+      "name": "jrn_gia_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 102,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes"
+    },
+    {
+      "id": "constraint:jrn_gia_capture_changes_cursor_check",
+      "name": "jrn_gia_capture_changes_cursor_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_gia_capture_changes_ordinal_check",
+      "name": "jrn_gia_capture_changes_ordinal_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_gia_capture_changes_dataset_check",
+      "name": "jrn_gia_capture_changes_dataset_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_gia_capture_changes_operation_check",
+      "name": "jrn_gia_capture_changes_operation_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:jrn_gia_capture_changes_pkey",
+      "name": "jrn_gia_capture_changes_pkey",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes",
+      "constraint_kind": "primary_key"
+    },
+    {
+      "id": "constraint:jrn_gia_capture_changes_check",
+      "name": "jrn_gia_capture_changes_check",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php"
+      },
+      "ownership_basis": "I20 Journal-owned institution-only GIA admission/result invalidation via the accepted SchoolOrg port; all DML, no person identities or source values, unknown baseline",
+      "status": "source_declared",
+      "owning_slice": "I20",
+      "availability": "source declaration only; no production activation, completeness or policy admission",
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+        "line": 17,
+        "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99"
+      },
+      "parent_object": "table:jrn_gia_capture_changes",
       "constraint_kind": "check"
     }
   ],
@@ -39346,7 +39700,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
-      "sha256": "565d1947c2a032d3e8ee1df3340866fb84c990f5ea17915a3d8f5c14fc880a85",
+      "sha256": "cb78411f68f4fc8d863d5edef2ee815e0da0478f1ad4bbc038200ee6fea0296a",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -39411,7 +39765,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php",
-      "sha256": "ca98e6d491e4119bfe17bd921584d3b94f4ad611d11cc8c4772993a3532ad68a",
+      "sha256": "62e7a53901cfe5ee9ec40b7b2a700e8dd9604aebdc11096ce55a3e8722a11053",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -39470,7 +39824,7 @@
     },
     {
       "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
-      "sha256": "1e13c8cd873adaf9e4c73c2875de23ed9be2fe165c32bdab3f7746b327c96d06",
+      "sha256": "99b5271fcdf103eb295580bf8fe9f3b19e450ebe4e0f8c45234a78df51b9d06a",
       "module": "SchoolOrg",
       "service": "school",
       "origin": "module",
@@ -39529,6 +39883,70 @@
       "candidates": [],
       "up_reachable_methods": [
         "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+      "sha256": "548e80e2817754e6a1d9e3cd091438416861795954165744c2b44ebc9e792a99",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_gia_capture_changes",
+        "function:jrn_gia_capture_begin",
+        "function:jrn_gia_capture_row",
+        "function:jrn_gia_capture_custody",
+        "trigger:jrn_gia_admissions.jrn_gia_capture_begin",
+        "trigger:jrn_gia_admissions.jrn_gia_capture_row",
+        "trigger:jrn_gia_results.jrn_gia_capture_begin",
+        "trigger:jrn_gia_results.jrn_gia_capture_row",
+        "trigger:jrn_gia_capture_changes.jrn_gia_capture_custody",
+        "trigger:jrn_gia_capture_changes.jrn_gia_capture_truncate",
+        "constraint:jrn_gia_capture_changes_cursor_check",
+        "constraint:jrn_gia_capture_changes_ordinal_check",
+        "constraint:jrn_gia_capture_changes_dataset_check",
+        "constraint:jrn_gia_capture_changes_operation_check",
+        "constraint:jrn_gia_capture_changes_pkey",
+        "constraint:jrn_gia_capture_changes_check"
+      ],
+      "alters": [
+        "table:jrn_gia_admissions",
+        "table:jrn_gia_results"
+      ],
+      "references": [
+        "table:jrn_gia_admissions",
+        "table:jrn_gia_results",
+        "function:org_reporting_capture_begin",
+        "function:org_reporting_capture_next",
+        "function:org_reporting_capture_current"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_090000_register_journal_gia_capture.php",
+      "sha256": "83bc775b3ea17ca59a8c936d4472ccf622ba63c72b6dfdc599d818156430dd9f",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "function:org_reporting_capture_assert"
+      ],
+      "references": [
+        "table:org_school_capture_epoch",
+        "function:org_reporting_capture_assert"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "registration"
       ],
       "effect": "schema"
     }

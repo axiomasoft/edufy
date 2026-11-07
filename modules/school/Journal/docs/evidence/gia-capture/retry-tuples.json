@@ -1,0 +1,8 @@
+[
+  {
+    "service": "school",
+    "module": "Journal",
+    "suite": "integration",
+    "filter": "JournalReportingCaptureOwnerTest::test_gia_raw_bulk_cte_upsert_copy_merge_identity_school_move_and_delete|JournalReportingCaptureOwnerTest::test_gia_installed_fk_graph_canonical_checks_and_rejected_parent_mutations_roll_back"
+  }
+]

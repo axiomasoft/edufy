@@ -406,6 +406,7 @@ SQL);
         DB::transaction(fn () => $registration->down());
         // The later Journal participant survives removal of the older staff registration.
         $this->pdo()->exec('UPDATE school.jrn_marks SET numeric_value=numeric_value WHERE false');
+        $this->pdo()->exec('UPDATE school.jrn_gia_results SET updated_at=updated_at WHERE false');
         // Restore carries fixture_admin's config name; ORM must retain the runtime connection name.
         config()->set('database.connections.pgsql.name', 'pgsql');
         OwnerRuntimeFixture::connect();
@@ -419,6 +420,7 @@ SQL);
         self::assertSame([], $this->markers());
         // Reapplying the legacy allowlist must preserve Journal as well.
         $this->pdo()->exec('UPDATE school.jrn_attendance SET date=date WHERE false');
+        $this->pdo()->exec('UPDATE school.jrn_gia_admissions SET updated_at=updated_at WHERE false');
         self::assertSame(['unknown', 'unknown'], $this->pdo()->query('SELECT historical_baseline,source_coverage FROM school.org_school_capture_epoch')->fetch(PDO::FETCH_NUM));
         $this->pdo()->exec('UPDATE school.idt_school_staff SET hired_at=hired_at');
         OwnerRuntimeFixture::restore();

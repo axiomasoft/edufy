@@ -1,0 +1,13 @@
+No syntax errors detected in modules/school/Contingent/tests/Feature/Boundary/StaffCaptureOwnerTest.php
+No syntax errors detected in modules/school/Journal/src/Infrastructure/Reporting/JournalCaptureLock.php
+No syntax errors detected in modules/school/Journal/tests/Feature/Boundary/JournalReportingCaptureOwnerTest.php
+No syntax errors detected in modules/school/Journal/tests/Feature/Fixtures/journal-capture-worker.php
+No syntax errors detected in modules/school/Journal/tests/Unit/JournalCaptureLockTest.php
+No syntax errors detected in modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php
+No syntax errors detected in modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php
+No syntax errors detected in modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php
+No syntax errors detected in modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php
+No syntax errors detected in modules/school/SchoolOrg/database/migrations/2026_11_07_090000_register_journal_gia_capture.php
+git diff --check: exit 0
+write fence, 16 Journal ownership declarations, mirrored catalog and migration source hashes: pass
+52 retained raw artifacts, final candidate bindings and 246 passing selected cases / 2640 assertions: pass

@@ -21,7 +21,7 @@ The SchoolOrg migration `2026_11_07_030000` supplies four SQL participation rout
 
 | Routine | Purpose |
 | --- | --- |
-| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff or Journal attendance/mark relation in schema `school`. Catalog registration does not read producer business rows. |
+| `org_reporting_capture_assert(regclass)` | Require nested trigger execution under the existing counter owner's identity and a registered ordinary Contingent enrollment/staff or Journal attendance/mark/GIA relation in schema `school`. Catalog registration does not read producer business rows. |
 | `org_reporting_capture_begin(regclass)` | Lock the existing counter and advance once per transaction, sharing registry/academic cursors and ordinals. |
 | `org_reporting_capture_next(regclass)` | Require this transaction's fence, increment the global ordinal and return epoch/cursor/ordinal. |
 | `org_reporting_capture_current(regclass)` | Return the current transaction's epoch/cursor/ordinal for immutable marker custody validation. |
@@ -65,6 +65,15 @@ registration removal refuses while its capture function is installed; the older
 staff allowlist preserves Journal during staff removal/reinstallation. Restore
 includes both Journal sources and marker custody. There is no Journal historical
 baseline, closure, source session or report grant from this extension.
+
+The additive `2026_11_07_090000` allowlist registers Journal's GIA admission/result
+relations. Journal owns the [GIA custody and SQL-only contract](../../Journal/docs/gia-reporting-capture.md)
+in migration `2026_11_07_100000`. Original port reinstallation and the older
+staff/Journal registration up/down paths preserve installed GIA participation.
+GIA registration refuses removal while its dependent capture is installed;
+shared port removal also refuses GIA. Restore includes both GIA sources and
+their separate seven-column marker custody. No SchoolOrg dependency on Journal
+PHP, business-row access, report authority or historical baseline is added.
 
 Verification: `ReportingCaptureCutTest`, existing `RegistryCaptureCutTest`,
 PG16 `EnrollmentCaptureOwnerTest`, existing registry/academic/census regressions

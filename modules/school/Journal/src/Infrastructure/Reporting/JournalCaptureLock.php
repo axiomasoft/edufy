@@ -33,7 +33,7 @@ final readonly class JournalCaptureLock
             return false;
         }
         if (preg_match('/\bselect\b.*\bfor\s+(?:(?:no\s+key\s+)?update|(?:key\s+)?share)\b/is', $sql)
-            && preg_match('/\b(?:jrn_(?:marks|attendance|submissions|finalized_statements)|lsn_assignments)\b/i', $sql)) {
+            && preg_match('/\b(?:jrn_(?:marks|attendance|submissions|finalized_statements|gia_admissions|gia_results)|lsn_assignments)\b/i', $sql)) {
             return true;
         }
 

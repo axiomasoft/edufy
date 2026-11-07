@@ -99,7 +99,9 @@ affected failed selections and the added original-port compatibility case were
 rerun; the accepted set does not relabel a failed batch as passed.
 
 Capture implements the bounded §3.1/D1 prerequisite. D5 is annual publication.
-Journal closure, historical witnesses, personal source versions, GIA capture,
-Analytics sessions, Government publication/disclosure and complete I20 remain
-outside this result. Retained observations stay partial and diagnostic reporting
+The separate [GIA extension](gia-reporting-capture.md) now adds admission/result
+invalidation with its own Journal custody and current evidence. Journal closure,
+historical witnesses, personal source versions, Analytics sessions, Government
+publication/disclosure and complete I20 remain outside both results.
+Retained observations stay partial and diagnostic reporting
 remains nonconfirmable under its existing independent admission.
