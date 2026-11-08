@@ -13,6 +13,7 @@ bad() { printf 'FAIL %s\n' "$1"; fail=1; }
 
 bash -n "$runner" || bad "runner syntax"
 bash -n "$root/tools/tests/release-acceptance-selftest.sh" || bad "selftest syntax"
+bash "$root/tools/tests/release-acceptance-receipts.sh" || bad "per-scenario raw receipt isolation"
 
 if grep -E 'tools/bin/suite' "$runner" >/dev/null; then
   bad "runner names the suite wrapper"

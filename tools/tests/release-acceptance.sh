@@ -194,8 +194,8 @@ while IFS=$'\x1f' read -r contour scenario selector disposition path command || 
     continue
   fi
 
-  receipt="$work/receipt.json"
-  rm -f "$receipt"
+  receipt="$work/receipt-$total.json"
+  rm -rf "$receipt" "$receipt.raw"
   if [[ "$command" == *'{receipt}'* ]]; then
     cmd=${command//\{receipt\}/$receipt}
   else

@@ -42,13 +42,18 @@ for path in apps/school/{composer.json,composer.lock,service.json,bootstrap/cata
   packages/{kernel,runtime,testing}/src/Example.php packages/kernel/composer.json \
   architecture/manifests/{private-packages,profiles,modules,capabilities,data-ownership,unavailable-capabilities}.json \
   architecture/schemas/{service,unavailable-capabilities}.schema.json architecture/generated/modules/Journal.json \
-  contracts/example/schema.json .private/package/packages/core/composer.json compose.yaml tools/bin/workspace; do
+  contracts/example/schema.json .private/package/packages/core/composer.json \
+  .private/agentools-platform/packages/agentools-core/composer.json \
+  .private/agentools-platform/php/composer.json .private/vaulter/packages/media/composer.json \
+  '.private/a space/packages/a package/composer.json' compose.yaml tools/bin/workspace; do
   put "$path" yes
 done
 for path in apps/school/vendor/package/.gitignore apps/school/vendor/package/src/Skip.php \
   apps/school/node_modules/nested/index.js apps/school/storage/logs/runtime.log \
   apps/school/bootstrap/cache/config.php modules/school/Journal/vendor/package/Skip.php \
-  modules/school/Journal/README.md .private/package/vendor/Unused.php; do
+  modules/school/Journal/README.md .private/package/vendor/Unused.php \
+  .private/package/composer.json .private/package/php/src/Unused.php \
+  .private/package/packages/core/src/Unused.php; do
   put "$path" no
 done
 mkdir -p "$ROOT/architecture/generated/empty" "$EXPECTED/architecture/generated/empty"
