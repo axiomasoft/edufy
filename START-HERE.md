@@ -1,50 +1,46 @@
-# Edufy: текущая работа
+# START-HERE — Точка входа в активный план Edufy
 
-> Актуализация 2026-11-06: владелец разрешил baseline и доработку SKM. Baseline
-> `129442d5c`; в SKM `fce72271d` добавлен отдельный opt-in для AGY reviewer с явно
-> неограниченными сетью/IPC и чтением хоста. Невключённый режим остаётся закрытым.
-> Native `foreign_untracked=keep` сохраняет audit evidence; итоговые допуски и
-> результаты проверяются по текущему run, а не по историческому состоянию ниже.
+Дата актуализации: `2026-11-08`
+Текущая ветка: `feat/target-architecture` (`HEAD` = `815d65a5c`)
 
-Работаем в существующем [ECOSYSTEM-EVOLUTION](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/plan.md).
-**Начинать с [полного остатка](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/remaining.md).**
-Там разделены старый TARGET-ARCH,32 новые карточки и13 legacy HYBRID outcomes; видны
-готовые части, незакрытые результаты, внешние зависимости и конечные7 outcomes текущего T.2.
-[История](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/progress-history.md) и
-[проверки](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md) сохраняются вне очереди.
+---
 
-## Подготовленный запуск через SKM orch
+## 1. Статус программ разработки
 
-[Промпт координатора](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/orchestration/START-ORCH.md) ·
-[пакет и условия запуска](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/orchestration/README.md) ·
-[47 итераций](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/orchestration/ITERATIONS.md).
-Используется штатный `swissknifeman orch conduct run --input`, без нового native плана/controller.
-Ревизия 2026-11-06: `inputs-v2/` + `options-*-v2.json` + scenario `full`.
-Основная сессия `gpt-6.1-terra` управляет conductor; executor/corrections — `gpt-6.1-sol/xhigh`,
-обязательный reviewer — `antigravity/gemini-4-argon-high/high` (Argon 4 через agy).
-AGY reviewer доступен с явно разрешённым owner opt-in; сеть, IPC и чтение хоста не изолированы.
-Baseline создан, чужие untracked audit evidence сохраняются штатным `foreign_untracked=keep`.
-Перед каждым новым input проверяются actual preflight и clean handoff; fallback reviewer не используется.
+1. **Завершены и перенесены в `plans/archive/` (НЕ перечитывать и НЕ перезапускать)**:
+   - `plans/archive/2026.10.30-№1-ECOSYSTEM-EVOLUTION` — все 47 итераций (`I01`–`I47`) и все 12 укрупнённых пакетов (`P01`–`P12`) выполнены на 100%, прошли независимое ревью (`GREEN: 0 findings`) и влиты в `HEAD` (`815d65a5c`).
+   - `plans/archive/2026.10.08-№2-EDUFY-HYBRID` — поглощён целевой архитектурой `ADR-007`, все 13 предикатов `H01`–`H13` закрыты.
+   - `plans/archive/2026.09.23-№1-EDUFY-FOUNDATION` — все 33 карточки `P0.1`–`P7.3` закрыты.
+   - `plans/archive/2026.10.19-№1-TARGET-ARCH-history` — исторические JSON-фазы `P1`–`P8` убраны в архив, чтобы исключить информационный шум при старте задач.
 
-## Ближайший блок
+2. **Единственный активный план — `plans/2026.10.19-№1-TARGET-ARCH` (цепочка `F01`–`F06`)**:
+   - В плане оставлена только чистая, последовательная цепочка из **6 финальных пакетов (`F01` → `F06`)**, использующая проверенную в `ECOSYSTEM-EVOLUTION` гибридную систему автопилота (`Variant A`, `codex/gpt-6.1-sol/xhigh` executor + `antigravity/gemini-4-argon-high/high` reviewer, `scout_enabled: false`, самодостаточные капсулы `fast-briefs/F01..F06.md`).
+   - После выполнения `F01`–`F06` план `2026.10.19-№1-TARGET-ARCH` также переносится в `plans/archive/`.
 
-**T.2 / следующий независимый outcome — I05 authority/policy design.**
-I02 source-completeness design принят в `6d7ab93e9`, run `cnd-20261106T081003Z-970ef1`,
-independent AGY GREEN. I01/I02 не повторять. I03 требует реальных исторических inputs M1–M6. SchoolOrg retained group membership принят
-в ограниченном scope и сохранён в `e65873b10`; см. validation-map. По DAG сначала проверить
-реальные inputs и выбрать следующий независимый domain outcome. Готовые draft core/context/
-roster/session/membership повторно не реализовывать без изменённого поведения. Inventory
-остаётся partial; production report admission закрыт, counts null, preview nonconfirmable.
+---
 
-## Порядок работы
+## 2. Что читать при старте
 
-Самостоятельная Edufy разработка идёт первой; внешние
-[package integrations](plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/package-integrations.md) — в финале.
-Работать по исходным DoD; фиксировать, какой оставшийся outcome завершён. При реальном blocked
-input брать независимый результат из remaining.md. Новый master plan/controller не создавать.
-Scoped checks — по Test_Strategy и affected consumers; unchanged GREEN не повторять.
-Сохранять чужой worktree; без upstream edits, pin/lock updates, staging/commit/merge/deploy.
+- **Если вы — Координатор / Оркестратор сессии**:
+  1. [`plans/ACTIVE.md`](file:///home/vostrikov/projects/edufy/plans/ACTIVE.md)
+  2. [`plans/2026.10.19-№1-TARGET-ARCH/plan.md`](file:///home/vostrikov/projects/edufy/plans/2026.10.19-№1-TARGET-ARCH/plan.md)
+  3. [`plans/2026.10.19-№1-TARGET-ARCH/orchestration/NEXT-SESSION.md`](file:///home/vostrikov/projects/edufy/plans/2026.10.19-№1-TARGET-ARCH/orchestration/NEXT-SESSION.md)
+  4. [`plans/2026.10.19-№1-TARGET-ARCH/orchestration/START-ORCH.md`](file:///home/vostrikov/projects/edufy/plans/2026.10.19-№1-TARGET-ARCH/orchestration/START-ORCH.md)
 
-TARGET-ARCH не текущая очередь: P8.3/C2 blocked/unaccepted, P8.4/C3 todo/result=null.
-Исторические результаты, бюджеты и запреты cleanup сохранены; поиск originals/backups,
-полные closure/images/release campaigns и повтор очистки isolation cache не возобновлять.
+- **Если вы — Исполнитель конкретного пакета `FXX` (`F01`–`F06`)**:
+  1. Читайте **только** свою капсулу `plans/2026.10.19-№1-TARGET-ARCH/orchestration/fast-briefs/FXX.md`, `plans/2026.10.19-№1-TARGET-ARCH/orchestration/MODULE-GUARDS-CHEATSHEET.md` и файлы из секции `reads` вашего `inputs-v2/FXX.json`.
+  2. **Запрещено** читать `plans/archive/**`, искать удалённые октябрьские логи (`s1949581547609`) или добавлять записи в `tools/deptrac/baseline.yaml`.
+
+---
+
+## 3. Быстрый запуск следующего пакета (`F01`)
+
+```bash
+SKM_ORCH_AGY_UNSAFE_REVIEWER=accept-unisolated-network-docker-host-reads \
+  python3 plans/2026.10.19-№1-TARGET-ARCH/orchestration/validate.py --preflight F01 && \
+SKM_ORCH_AGY_UNSAFE_REVIEWER=accept-unisolated-network-docker-host-reads \
+  swissknifeman orch --project /home/vostrikov/projects/edufy conduct run \
+  --input /home/vostrikov/projects/edufy/plans/2026.10.19-№1-TARGET-ARCH/orchestration/inputs-v2/F01.json \
+  --options /home/vostrikov/projects/edufy/plans/2026.10.19-№1-TARGET-ARCH/orchestration/options-implementation-fast-v2.json \
+  --scenario full
+```
