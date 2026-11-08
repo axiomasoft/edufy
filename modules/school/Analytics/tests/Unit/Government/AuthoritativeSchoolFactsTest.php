@@ -6,7 +6,7 @@ namespace Analytics\Tests\Unit\Government;
 
 use Analytics\Domain\Government\CellSuppression;
 use Analytics\Infrastructure\Government\AuthoritativeSchoolFactsService;
-use Analytics\Infrastructure\Unavailable\UnavailableAuthoritativeSchoolFactsAuthority;
+use Analytics\Infrastructure\Unavailable\Domain\UnavailableAuthoritativeSchoolFactsAuthority;
 use Analytics\Tests\Support\SyntheticAuthoritativeSchoolFactsAuthority;
 use LogicException;
 use PHPUnit\Framework\TestCase;

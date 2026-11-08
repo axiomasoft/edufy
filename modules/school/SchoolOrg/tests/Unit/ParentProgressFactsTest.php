@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableParentProgressVisibility;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableParentProgressVisibility;
 
 it('fails closed in UnavailableParentProgressVisibility with school.parent_progress.visibility_authority_unavailable', function (): void {
     $adapter = new UnavailableParentProgressVisibility;

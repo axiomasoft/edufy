@@ -9,7 +9,7 @@ use Analytics\Application\Ports\Commerce\CreditGateSubject;
 use Analytics\Application\Ports\Commerce\CreditLedgerQuery;
 use Analytics\Application\Sources\BillingSource;
 use Analytics\Application\Usage\ReadSchoolAiUsageSummary;
-use Analytics\Infrastructure\Unavailable\AiSchoolAiUsageReader;
+use Analytics\Infrastructure\Unavailable\Domain\AiSchoolAiUsageReader;
 use Analytics\Tests\Support\SyntheticSchoolAiUsageReader;
 use DateTimeImmutable;
 use DateTimeInterface;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableTextJourneyRecovery;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableTextJourneyRecovery;
 use AiCore\Tests\Support\SyntheticP09TextJourneyWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

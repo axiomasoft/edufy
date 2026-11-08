@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableAssistantTranscriptBridge;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge;
 use AiCore\Tests\Support\SyntheticP08RuntimeWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Analytics\Application\Ports\Ai\SchoolAiUsageReader;
 use Analytics\Application\Usage\ReadSchoolAiUsageSummary;
-use Analytics\Infrastructure\Unavailable\AiSchoolAiUsageReader;
+use Analytics\Infrastructure\Unavailable\Domain\AiSchoolAiUsageReader;
 use Analytics\Tests\Support\SyntheticSchoolAiUsageReader;
 use DateTimeImmutable;
 use Edufy\Runtime\CapabilityUnavailable;

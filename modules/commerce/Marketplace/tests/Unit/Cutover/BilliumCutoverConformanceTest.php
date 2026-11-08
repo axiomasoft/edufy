@@ -7,7 +7,7 @@ namespace Marketplace\Tests\Unit\Cutover;
 use Edufy\Runtime\CapabilityUnavailable;
 use InvalidArgumentException;
 use Marketplace\Application\Cutover\QualifyMarketplaceMoneyCutover;
-use Marketplace\Infrastructure\Unavailable\UnavailableMarketplaceMoneyCutover;
+use Marketplace\Infrastructure\Unavailable\Domain\UnavailableMarketplaceMoneyCutover;
 use Marketplace\Tests\Support\SyntheticP12MarketplaceCutoverWitnesses;
 use PHPUnit\Framework\TestCase;
 

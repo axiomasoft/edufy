@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\Observations\LearningHumanHandoff;
-use AiCore\Infrastructure\Unavailable\UnavailableHumanHandoffReceiver;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableHumanHandoffReceiver;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

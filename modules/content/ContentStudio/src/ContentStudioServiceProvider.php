@@ -117,13 +117,13 @@ use ContentStudio\Infrastructure\Tenancy\ContentStudioTenantSqlExemption;
 use ContentStudio\Infrastructure\Unavailable\AiAgentRunner;
 use ContentStudio\Infrastructure\Unavailable\AiAgentTaskReader;
 use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
-use ContentStudio\Infrastructure\Unavailable\AzguardMaterialRightsAuthority;
+use ContentStudio\Infrastructure\Unavailable\Domain\AzguardMaterialRightsAuthority;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservationRelease;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
 use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
-use ContentStudio\Infrastructure\Unavailable\VaulterMaterialOriginalCustody;
+use ContentStudio\Infrastructure\Unavailable\Domain\VaulterMaterialOriginalCustody;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
@@ -403,8 +403,8 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
         $this->app->bind(MaterialOriginalCustodyPort::class, VaulterMaterialOriginalCustody::class);
         $this->app->bind(MaterialRightsAuthorityPort::class, AzguardMaterialRightsAuthority::class);
-        $this->app->bindIf(Contracts\FilesBinding\ContentOriginalFilesBindingPort::class, Infrastructure\Unavailable\UnavailableContentOriginalFilesBinding::class);
-        $this->app->bindIf(Contracts\KnowKit\KnowKitBookExtractionPort::class, Infrastructure\Unavailable\UnavailableKnowKitBookExtraction::class);
+        $this->app->bindIf(Contracts\FilesBinding\ContentOriginalFilesBindingPort::class, Infrastructure\Unavailable\Domain\UnavailableContentOriginalFilesBinding::class);
+        $this->app->bindIf(Contracts\KnowKit\KnowKitBookExtractionPort::class, Infrastructure\Unavailable\Domain\UnavailableKnowKitBookExtraction::class);
         $this->app->scoped(Application\FilesBinding\BindContentOriginalToFiles::class, Application\FilesBinding\BindContentOriginalToFiles::class);
         $this->app->scoped(Application\KnowKit\ExtractAndReviewBookFragments::class, Application\KnowKit\ExtractAndReviewBookFragments::class);
     }

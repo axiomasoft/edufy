@@ -127,18 +127,18 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
         $this->app->bind(Contracts\ClassTermContextReader::class, Infrastructure\ClassTermContextEloquentReader::class);
         $this->app->bind(Contracts\AttendanceRosterReadAdmission::class, Application\Reports\UnavailableAttendanceRosterReadAdmission::class);
-        $this->app->bindIf(Contracts\LessonPackSubjectAuthorityPort::class, Infrastructure\Unavailable\UnavailableLessonPackSubjectAuthority::class);
+        $this->app->bindIf(Contracts\LessonPackSubjectAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonPackSubjectAuthority::class);
         $this->app->bind(Contracts\LessonTeachingBindingReader::class, Infrastructure\LessonTeachingBindingEloquentReader::class);
-        $this->app->bindIf(Contracts\ParentProgressVisibilityPort::class, Infrastructure\Unavailable\UnavailableParentProgressVisibility::class);
-        $this->app->bindIf(Contracts\ReportAuthorityPort::class, Infrastructure\Unavailable\UnavailableReportAuthorityPort::class);
-        $this->app->bindIf(Contracts\ReportPolicyPort::class, Infrastructure\Unavailable\UnavailableReportPolicyPort::class);
-        $this->app->bindIf(Contracts\SchoolProcessAuthorityPort::class, Infrastructure\Unavailable\UnavailableSchoolProcessAuthorityPort::class);
-        $this->app->bindIf(Contracts\SchoolProcessPolicyPort::class, Infrastructure\Unavailable\UnavailableSchoolProcessPolicyPort::class);
-        $this->app->bindIf(Contracts\SchoolProcessNotificationPort::class, Infrastructure\Unavailable\UnavailableSchoolProcessNotificationPort::class);
-        $this->app->bindIf(Contracts\PublicCardAuthorityPort::class, Infrastructure\Unavailable\UnavailablePublicCardAuthorityPort::class);
-        $this->app->bindIf(Contracts\FilesExport\SchoolReportFilesExportPort::class, Infrastructure\Unavailable\UnavailableSchoolReportFilesExport::class);
+        $this->app->bindIf(Contracts\ParentProgressVisibilityPort::class, Infrastructure\Unavailable\Domain\UnavailableParentProgressVisibility::class);
+        $this->app->bindIf(Contracts\ReportAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableReportAuthorityPort::class);
+        $this->app->bindIf(Contracts\ReportPolicyPort::class, Infrastructure\Unavailable\Domain\UnavailableReportPolicyPort::class);
+        $this->app->bindIf(Contracts\SchoolProcessAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableSchoolProcessAuthorityPort::class);
+        $this->app->bindIf(Contracts\SchoolProcessPolicyPort::class, Infrastructure\Unavailable\Domain\UnavailableSchoolProcessPolicyPort::class);
+        $this->app->bindIf(Contracts\SchoolProcessNotificationPort::class, Infrastructure\Unavailable\Domain\UnavailableSchoolProcessNotificationPort::class);
+        $this->app->bindIf(Contracts\PublicCardAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailablePublicCardAuthorityPort::class);
+        $this->app->bindIf(Contracts\FilesExport\SchoolReportFilesExportPort::class, Infrastructure\Unavailable\Domain\UnavailableSchoolReportFilesExport::class);
         $this->app->scoped(Application\FilesExport\ExportSchoolReportVersionToFiles::class, Application\FilesExport\ExportSchoolReportVersionToFiles::class);
-        $this->app->bindIf(Contracts\AssistedProcess\SchoolAssistedProcessPort::class, Infrastructure\Unavailable\UnavailableSchoolAssistedProcess::class);
+        $this->app->bindIf(Contracts\AssistedProcess\SchoolAssistedProcessPort::class, Infrastructure\Unavailable\Domain\UnavailableSchoolAssistedProcess::class);
         $this->app->scoped(Application\ParentProgress\ResolveParentProgressScope::class, Application\ParentProgress\ResolveParentProgressScope::class);
         $this->app->scoped(Application\AssistedProcess\SchoolAssistedProcessCoordinator::class, Application\AssistedProcess\SchoolAssistedProcessCoordinator::class);
     }

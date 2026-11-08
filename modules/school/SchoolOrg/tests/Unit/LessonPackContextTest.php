@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
 use SchoolOrg\Contracts\LessonTeachingBindingObservation;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableLessonPackSubjectAuthority;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableLessonPackSubjectAuthority;
 
 it('fails closed in UnavailableLessonPackSubjectAuthority with school.lesson_pack.subject_authority_unavailable', function (): void {
     $adapter = new UnavailableLessonPackSubjectAuthority;

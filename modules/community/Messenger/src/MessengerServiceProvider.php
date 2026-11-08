@@ -173,11 +173,11 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
         $this->app->bind(AccountFacts::class, HttpAccountFacts::class);
         $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
-        $this->app->bindIf(Contracts\ChatomDriverQualificationPort::class, Infrastructure\Unavailable\UnavailableChatomDriverQualification::class);
-        $this->app->bindIf(Contracts\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\UnavailableAssistantTranscriptBridge::class);
-        $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class, Infrastructure\Unavailable\UnavailableTextJourneyTranscript::class);
-        $this->app->bindIf(Contracts\TextJourneySafetyMatrixPort::class, Infrastructure\Unavailable\UnavailableTextJourneySafetyMatrix::class);
-        $this->app->bindIf(Contracts\Voice\VoiceTranscriptPlayoutPort::class, Infrastructure\Unavailable\UnavailableVoiceTranscriptPlayout::class);
+        $this->app->bindIf(Contracts\ChatomDriverQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableChatomDriverQualification::class);
+        $this->app->bindIf(Contracts\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge::class);
+        $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyTranscript::class);
+        $this->app->bindIf(Contracts\TextJourneySafetyMatrixPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneySafetyMatrix::class);
+        $this->app->bindIf(Contracts\Voice\VoiceTranscriptPlayoutPort::class, Infrastructure\Unavailable\Domain\UnavailableVoiceTranscriptPlayout::class);
         $this->app->scoped(Application\ChatTranscript\QualifyChatomDriver::class, Application\ChatTranscript\QualifyChatomDriver::class);
         $this->app->scoped(Application\ChatTranscript\DeliverAssistantTranscriptReply::class, Application\ChatTranscript\DeliverAssistantTranscriptReply::class);
         $this->app->scoped(Application\ChatTranscript\CoordinateTextJourneyTranscript::class, Application\ChatTranscript\CoordinateTextJourneyTranscript::class);

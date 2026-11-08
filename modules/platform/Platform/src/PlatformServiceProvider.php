@@ -74,7 +74,7 @@ final class PlatformServiceProvider extends ServiceProvider
     {
         $this->app->bind(Contracts\CarrierInventory::class, Infrastructure\Lifecycle\CarrierReconciler::class);
         $this->app->bind(Contracts\AuditRetention::class, Infrastructure\Erasure\AuditLogRetainHandler::class);
-        $this->app->bindIf(Contracts\LifecycleAuthorityPort::class, Infrastructure\Unavailable\UnavailableLifecycleAuthority::class);
+        $this->app->bindIf(Contracts\LifecycleAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableLifecycleAuthority::class);
         $this->app->scoped(Application\Lifecycle\QualifiedLifecycleCascade::class, Application\Lifecycle\QualifiedLifecycleCascade::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/settings.php', 'settings');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'platform.wire');

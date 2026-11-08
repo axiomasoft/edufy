@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Billing\Infrastructure\Unavailable\UnavailablePackageUsageSettlement;
+use Billing\Infrastructure\Unavailable\Domain\UnavailablePackageUsageSettlement;
 use Billing\Tests\Support\SyntheticPackageUsageWitness;
 use Edufy\Runtime\CapabilityUnavailable;
 

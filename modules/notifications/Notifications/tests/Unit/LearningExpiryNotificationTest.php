@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
-use Notifications\Infrastructure\Unavailable\UnavailableRecipientDisclosureAuthority;
+use Notifications\Infrastructure\Unavailable\Domain\UnavailableRecipientDisclosureAuthority;
 
 it('fails closed in UnavailableRecipientDisclosureAuthority when authorizing recipient disclosure', function (): void {
     $adapter = new UnavailableRecipientDisclosureAuthority;

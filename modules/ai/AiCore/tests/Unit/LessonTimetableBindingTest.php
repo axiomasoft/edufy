@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\Lessons\BindLessonTimetable;
-use AiCore\Infrastructure\Unavailable\UnavailableLessonTimetableSlot;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLessonTimetableSlot;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

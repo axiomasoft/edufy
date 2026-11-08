@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\AssistedProcess\AssistedProcessProposalService;
-use AiCore\Infrastructure\Unavailable\UnavailableAssistedProcessProposal;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableAssistedProcessProposal;
 use AiCore\Tests\Support\SyntheticP10ActionsWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

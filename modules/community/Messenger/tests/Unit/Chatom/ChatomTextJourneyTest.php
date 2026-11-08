@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Application\ChatTranscript\QualifyChatomDriver;
-use Messenger\Infrastructure\Unavailable\UnavailableChatomDriverQualification;
+use Messenger\Infrastructure\Unavailable\Domain\UnavailableChatomDriverQualification;
 use Messenger\Tests\Support\SyntheticP08ChatomWitnesses;
 
 it('fails closed on the default UnavailableChatomDriverQualification binding', function (): void {

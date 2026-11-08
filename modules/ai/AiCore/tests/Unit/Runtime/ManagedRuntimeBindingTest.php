@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableManagedRuntime;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableManagedRuntime;
 use AiCore\Tests\Support\SyntheticP08RuntimeWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

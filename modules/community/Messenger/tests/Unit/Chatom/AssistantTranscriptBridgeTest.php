@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
-use Messenger\Infrastructure\Unavailable\UnavailableAssistantTranscriptBridge;
+use Messenger\Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge;
 use Messenger\Tests\Support\SyntheticP08ChatomWitnesses;
 
 it('fails closed on the default UnavailableAssistantTranscriptBridge binding in Messenger', function (): void {

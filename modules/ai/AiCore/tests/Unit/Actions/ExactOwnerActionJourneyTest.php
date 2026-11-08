@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\Actions\ConfirmedActionEffectOrchestrator;
-use AiCore\Infrastructure\Unavailable\UnavailableConfirmedActionEffect;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect;
 use AiCore\Tests\Support\SyntheticP10ActionsWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

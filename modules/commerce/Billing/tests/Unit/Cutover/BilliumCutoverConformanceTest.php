@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Billing\Tests\Unit\Cutover;
 
 use Billing\Application\Cutover\QualifyBilliumMoneyCutover;
-use Billing\Infrastructure\Unavailable\UnavailableBilliumCutoverQualification;
+use Billing\Infrastructure\Unavailable\Domain\UnavailableBilliumCutoverQualification;
 use Billing\Tests\Support\SyntheticP12BilliumCutoverWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 use InvalidArgumentException;

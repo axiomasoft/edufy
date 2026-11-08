@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Contingent\Application\FilesExport\QualifyContingentExportFileAuthority;
-use Contingent\Infrastructure\Unavailable\UnavailableContingentExportFiles;
+use Contingent\Infrastructure\Unavailable\Domain\UnavailableContingentExportFiles;
 use Contingent\Tests\Support\SyntheticP11ContingentFilesWitnesses;
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;

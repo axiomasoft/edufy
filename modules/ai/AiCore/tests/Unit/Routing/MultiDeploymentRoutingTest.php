@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableMultiDeploymentRouting;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableMultiDeploymentRouting;
 use AiCore\Tests\Support\SyntheticP09TextJourneyWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

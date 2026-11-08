@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Social\Application\Qualification\ExecuteSocialPrivacyCascade;
-use Social\Infrastructure\Unavailable\UnavailableSocialPrivacyCascade;
+use Social\Infrastructure\Unavailable\Domain\UnavailableSocialPrivacyCascade;
 use Social\Tests\Support\SyntheticP12SocialWitnesses;
 
 require_once dirname(__DIR__, 2).'/Support/SyntheticP12SocialWitnesses.php';

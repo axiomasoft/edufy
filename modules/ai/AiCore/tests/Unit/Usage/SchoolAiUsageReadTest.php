@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use AiCore\Application\Usage\ReadSchoolAiUsage;
-use AiCore\Infrastructure\Unavailable\UnavailableAgentRuntimeUsageFeed;
-use AiCore\Infrastructure\Unavailable\UnavailableProviderMonetaryCost;
-use AiCore\Infrastructure\Unavailable\UnavailableSchoolAiUsageReadAuthority;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableAgentRuntimeUsageFeed;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableProviderMonetaryCost;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableSchoolAiUsageReadAuthority;
 use AiCore\Tests\Support\SyntheticSchoolAiUsageStubs;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Auth\Access\AuthorizationException;

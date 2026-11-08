@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableLearningExpiryProducer;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLearningExpiryProducer;
 use Edufy\Runtime\CapabilityUnavailable;
 
 it('fails closed on default UnavailableLearningExpiryProducer adapter for LD9', function (): void {

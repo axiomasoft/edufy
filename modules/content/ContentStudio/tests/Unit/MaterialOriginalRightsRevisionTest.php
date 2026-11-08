@@ -7,13 +7,50 @@ namespace ContentStudio\Tests\Unit;
 use Carbon\CarbonImmutable;
 use ContentStudio\Application\Knowledge\Rights\MaterialRightsLifecycleService;
 use ContentStudio\Domain\Knowledge\Models\KbMaterialRightsRevision;
-use ContentStudio\Infrastructure\Unavailable\AzguardMaterialRightsAuthority;
-use ContentStudio\Infrastructure\Unavailable\VaulterMaterialOriginalCustody;
+use ContentStudio\Infrastructure\Unavailable\Domain\AzguardMaterialRightsAuthority;
+use ContentStudio\Infrastructure\Unavailable\Domain\VaulterMaterialOriginalCustody;
 use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\TestCase;
 
 final class MaterialOriginalRightsRevisionTest extends TestCase
 {
+    private mixed $previousDatabase;
+
+    private ?ConnectionResolverInterface $previousConnectionResolver;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->previousDatabase = DB::getFacadeRoot();
+        $this->previousConnectionResolver = Model::getConnectionResolver();
+
+        // Pure unit tests must not inherit a database manager from a torn-down app.
+        DB::swap(new class
+        {
+            public function transactionLevel(): int
+            {
+                return 0;
+            }
+        });
+        Model::unsetConnectionResolver();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->previousDatabase === null
+            ? DB::clearResolvedInstance('db')
+            : DB::swap($this->previousDatabase);
+        if ($this->previousConnectionResolver !== null) {
+            Model::setConnectionResolver($this->previousConnectionResolver);
+        }
+
+        parent::tearDown();
+    }
+
     public function test_default_vaulter_and_azguard_ports_fail_closed_with_capability_unavailable(): void
     {
         $vaulter = new VaulterMaterialOriginalCustody;

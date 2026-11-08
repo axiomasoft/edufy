@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
 use SchoolOrg\Application\AssistedProcess\SchoolAssistedProcessCoordinator;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableSchoolAssistedProcess;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableSchoolAssistedProcess;
 use SchoolOrg\Tests\Support\SyntheticP10SchoolProcessWitnesses;
 
 it('fails closed on unconfigured qualified_actions_protocol and handles replay, reconcile, lost-commit recovery, and revoke in SchoolOrg', function (): void {

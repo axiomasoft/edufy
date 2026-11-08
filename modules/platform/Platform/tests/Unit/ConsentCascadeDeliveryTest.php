@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
-use Platform\Infrastructure\Unavailable\UnavailableLifecycleAuthority;
+use Platform\Infrastructure\Unavailable\Domain\UnavailableLifecycleAuthority;
 
 it('fails closed in UnavailableLifecycleAuthority across submit, ack, and remote dispatch', function (): void {
     $adapter = new UnavailableLifecycleAuthority;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableAsyncSourceCustody;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableAsyncSourceCustody;
 use AiCore\Tests\Support\SyntheticP08RuntimeWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use AiCore\Application\Lifecycle\ConsentCascadeDelivery;
-use AiCore\Infrastructure\Unavailable\UnavailableConsentCascadeAuthority;
-use AiCore\Infrastructure\Unavailable\UnavailableContentTopicTombstone;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableConsentCascadeAuthority;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableContentTopicTombstone;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

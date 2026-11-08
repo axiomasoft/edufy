@@ -82,10 +82,10 @@ use Moderation\Infrastructure\Unavailable\AiAgentRunner;
 use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
 use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
 use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
-use Moderation\Infrastructure\Unavailable\AzguardHeldReviewAuthority;
+use Moderation\Infrastructure\Unavailable\Domain\AzguardHeldReviewAuthority;
 use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
-use Moderation\Infrastructure\Unavailable\OwnerHeldReviewObjectObserver;
-use Moderation\Infrastructure\Unavailable\OwnerHeldReviewPostApprovalRevoke;
+use Moderation\Infrastructure\Unavailable\Domain\OwnerHeldReviewObjectObserver;
+use Moderation\Infrastructure\Unavailable\Domain\OwnerHeldReviewPostApprovalRevoke;
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
@@ -217,7 +217,7 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(HeldReviewAuthorityPort::class, AzguardHeldReviewAuthority::class);
         $this->app->bind(HeldReviewObjectObserverPort::class, OwnerHeldReviewObjectObserver::class);
         $this->app->bind(HeldReviewPostApprovalRevokePort::class, OwnerHeldReviewPostApprovalRevoke::class);
-        $this->app->bindIf(Contracts\SocialSafety\ModKitSocialSafetyQualificationPort::class, Infrastructure\Unavailable\UnavailableModKitSocialSafetyQualification::class);
+        $this->app->bindIf(Contracts\SocialSafety\ModKitSocialSafetyQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableModKitSocialSafetyQualification::class);
         $this->app->scoped(Application\SocialSafety\QualifyModKitSocialSafety::class, Application\SocialSafety\QualifyModKitSocialSafety::class);
     }
 

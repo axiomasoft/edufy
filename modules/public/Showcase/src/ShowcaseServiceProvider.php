@@ -28,7 +28,7 @@ use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\PublicSchoolCardOwnerPort;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
-use Showcase\Infrastructure\Unavailable\UnavailablePublicSchoolCardOwnerPort;
+use Showcase\Infrastructure\Unavailable\Domain\UnavailablePublicSchoolCardOwnerPort;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
 use Showcase\Infrastructure\Clients\Identity\HttpParentRelationshipReader;

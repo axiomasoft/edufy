@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use AiCore\Application\Observations\LearningObservationLifecycle;
-use AiCore\Infrastructure\Unavailable\UnavailableObservationDecisionAuthority;
-use AiCore\Infrastructure\Unavailable\UnavailableObservationSourceCustody;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableObservationDecisionAuthority;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableObservationSourceCustody;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Auth\Access\AuthorizationException;

@@ -6,7 +6,7 @@ namespace Moderation\Tests\Unit\SocialSafety;
 
 use Edufy\Runtime\CapabilityUnavailable;
 use Moderation\Application\SocialSafety\QualifyModKitSocialSafety;
-use Moderation\Infrastructure\Unavailable\UnavailableModKitSocialSafetyQualification;
+use Moderation\Infrastructure\Unavailable\Domain\UnavailableModKitSocialSafetyQualification;
 use Moderation\Tests\Support\SyntheticP12ModerationSocialWitnesses;
 use PHPUnit\Framework\TestCase;
 

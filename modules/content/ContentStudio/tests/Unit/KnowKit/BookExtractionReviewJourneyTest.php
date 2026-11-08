@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use ContentStudio\Application\KnowKit\ExtractAndReviewBookFragments;
-use ContentStudio\Infrastructure\Unavailable\UnavailableKnowKitBookExtraction;
+use ContentStudio\Infrastructure\Unavailable\Domain\UnavailableKnowKitBookExtraction;
 use ContentStudio\Tests\Support\SyntheticP11ContentKnowKitWitnesses;
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;

@@ -172,8 +172,8 @@ final class SocialServiceProvider extends ServiceProvider
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
         $this->app->bind(SchoolAudience::class, fn (): SchoolAudience => new HttpSchoolAudience($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(AccountFacts::class, HttpAccountFacts::class);
-        $this->app->bindIf(Contracts\Qualification\SocKitFoundationQualificationPort::class, Infrastructure\Unavailable\UnavailableSocKitFoundationQualification::class);
-        $this->app->bindIf(Contracts\Qualification\SocialPrivacyCascadePort::class, Infrastructure\Unavailable\UnavailableSocialPrivacyCascade::class);
+        $this->app->bindIf(Contracts\Qualification\SocKitFoundationQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableSocKitFoundationQualification::class);
+        $this->app->bindIf(Contracts\Qualification\SocialPrivacyCascadePort::class, Infrastructure\Unavailable\Domain\UnavailableSocialPrivacyCascade::class);
         $this->app->scoped(Application\Qualification\QualifySocialFoundationConformance::class, Application\Qualification\QualifySocialFoundationConformance::class);
         $this->app->scoped(Application\Qualification\ExecuteSocialPrivacyCascade::class, Application\Qualification\ExecuteSocialPrivacyCascade::class);
     }

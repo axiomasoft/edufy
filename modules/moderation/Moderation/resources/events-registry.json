@@ -115,7 +115,7 @@
                 {"name": "decision_id", "type": "uuid", "required": true},
                 {"name": "verdict_id", "type": "uuid", "required": true},
                 {"name": "held_id", "type": "uuid", "required": true},
-                {"name": "owner", "type": "enum", "required": true, "values": ["academy", "ai", "commerce", "community", "content", "files", "government", "identity", "learning", "marketplace", "classroom", "notifications", "platform", "public", "school"]},
+                {"name": "owner", "type": "enum", "required": true, "values": ["ai", "commerce", "community", "content", "files", "government", "identity", "moderation", "notifications", "platform", "public", "school"]},
                 {"name": "object_revision", "type": "integer", "required": true},
                 {"name": "verdict", "type": "enum", "required": true, "values": ["allowed", "rejected"]},
                 {"name": "revision", "type": "integer", "required": true},

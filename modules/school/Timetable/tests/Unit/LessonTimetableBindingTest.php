@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
 use Timetable\Contracts\LessonScheduleSlotObservation;
-use Timetable\Infrastructure\Unavailable\UnavailableLessonSchedulePolicy;
+use Timetable\Infrastructure\Unavailable\Domain\UnavailableLessonSchedulePolicy;
 
 it('fails closed in UnavailableLessonSchedulePolicy with school.timetable.lesson_schedule_policy_unavailable', function (): void {
     $adapter = new UnavailableLessonSchedulePolicy;

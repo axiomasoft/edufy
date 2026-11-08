@@ -7,7 +7,7 @@ namespace SchoolOrg\Tests\Unit\Processes;
 use Edufy\Runtime\CapabilityUnavailable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableSchoolProcessAuthorityPort;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableSchoolProcessAuthorityPort;
 
 final class StudentCharacteristicProcessTest extends TestCase
 {

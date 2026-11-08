@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use ContentStudio\Application\FilesBinding\BindContentOriginalToFiles;
-use ContentStudio\Infrastructure\Unavailable\UnavailableContentOriginalFilesBinding;
+use ContentStudio\Infrastructure\Unavailable\Domain\UnavailableContentOriginalFilesBinding;
 use ContentStudio\Tests\Support\SyntheticP11ContentKnowKitWitnesses;
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;

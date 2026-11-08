@@ -6,7 +6,7 @@ namespace Analytics\Tests\Feature\Boundary;
 
 use Analytics\Contracts\AuthoritativeSchoolFacts;
 use Analytics\Contracts\AuthoritativeSchoolFactsAuthority;
-use Analytics\Infrastructure\Unavailable\UnavailableAuthoritativeSchoolFactsAuthority;
+use Analytics\Infrastructure\Unavailable\Domain\UnavailableAuthoritativeSchoolFactsAuthority;
 use Analytics\Tests\Support\SyntheticAuthoritativeSchoolFactsAuthority;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\SchoolEnrollment;

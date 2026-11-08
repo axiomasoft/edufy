@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\HomeworkDecision\HomeworkTeacherDecisionService;
-use Journal\Infrastructure\Unavailable\UnavailableHomeworkTeacherDecision;
+use Journal\Infrastructure\Unavailable\Domain\UnavailableHomeworkTeacherDecision;
 use Journal\Tests\Support\SyntheticP10JournalHomeworkWitnesses;
 
 it('fails closed on unconfigured homework_result_artifact_decision_protocol and handles replay, reconcile, lost-commit, and revoke in Journal', function (): void {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
-use Messenger\Infrastructure\Unavailable\UnavailableTextJourneySafetyMatrix;
+use Messenger\Infrastructure\Unavailable\Domain\UnavailableTextJourneySafetyMatrix;
 use Messenger\Tests\Support\SyntheticP09MessengerJourneyWitnesses;
 
 it('evaluates transcript safety qualification scenarios and fails closed when unconfigured', function (): void {

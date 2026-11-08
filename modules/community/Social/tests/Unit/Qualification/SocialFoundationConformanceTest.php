@@ -7,7 +7,7 @@ namespace Social\Tests\Unit\Qualification;
 use Edufy\Runtime\CapabilityUnavailable;
 use PHPUnit\Framework\TestCase;
 use Social\Application\Qualification\QualifySocialFoundationConformance;
-use Social\Infrastructure\Unavailable\UnavailableSocKitFoundationQualification;
+use Social\Infrastructure\Unavailable\Domain\UnavailableSocKitFoundationQualification;
 use Social\Tests\Support\SyntheticP12SocialWitnesses;
 
 require_once dirname(__DIR__, 2).'/Support/SyntheticP12SocialWitnesses.php';

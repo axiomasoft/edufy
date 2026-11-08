@@ -5,9 +5,9 @@ declare(strict_types=1);
 use AgenToolsPlatform\Core\Profiles\BundleState;
 use AiCore\Application\Profiles\SchoolOverlayComposer;
 use AiCore\Infrastructure\AgenTools\SdkCanonicalJson;
-use AiCore\Infrastructure\Unavailable\UnavailablePedagogicalEvaluationGate;
-use AiCore\Infrastructure\Unavailable\UnavailablePedagogicalReleaseAuthority;
-use AiCore\Infrastructure\Unavailable\UnavailablePedagogicalRuntimePin;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailablePedagogicalEvaluationGate;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailablePedagogicalReleaseAuthority;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailablePedagogicalRuntimePin;
 use Edufy\Runtime\CapabilityUnavailable;
 
 it('fails closed on default Unavailable RP1, RP2, and RP6 adapters and preserves package BundleState cases without inventing Revoked', function (): void {

@@ -10,8 +10,8 @@ use AiCore\Contracts\Usage\SchoolAiUsageReadAuthorityPort;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
 use AiCore\Infrastructure\Unavailable\CommerceReservationsUnavailable;
-use AiCore\Infrastructure\Unavailable\UnavailableProviderMonetaryCost;
-use AiCore\Infrastructure\Unavailable\UnavailableSchoolAiUsageReadAuthority;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableProviderMonetaryCost;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableSchoolAiUsageReadAuthority;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 

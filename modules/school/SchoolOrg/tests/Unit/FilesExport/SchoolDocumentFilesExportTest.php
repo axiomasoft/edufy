@@ -5,7 +5,7 @@ declare(strict_types=1);
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;
 use SchoolOrg\Application\FilesExport\ExportSchoolReportVersionToFiles;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableSchoolReportFilesExport;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableSchoolReportFilesExport;
 use SchoolOrg\Tests\Support\SyntheticP11SchoolFilesWitnesses;
 
 it('fails closed when school report Files export protocol is unavailable', function (): void {

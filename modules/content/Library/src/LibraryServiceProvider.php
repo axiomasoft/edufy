@@ -10,7 +10,7 @@ final class LibraryServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bindIf(Contracts\CorpusReleasePort::class, Infrastructure\Unavailable\UnavailableCorpusRelease::class);
+        $this->app->bindIf(Contracts\CorpusReleasePort::class, Infrastructure\Unavailable\Domain\UnavailableCorpusRelease::class);
         $this->app->scoped(Application\ResolveCorpusRelease::class, Application\ResolveCorpusRelease::class);
     }
 

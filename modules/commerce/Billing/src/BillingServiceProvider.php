@@ -68,7 +68,7 @@ use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
-use Billing\Infrastructure\Unavailable\UnavailableCreditAccountAuthority;
+use Billing\Infrastructure\Unavailable\Domain\UnavailableCreditAccountAuthority;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -234,9 +234,9 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(CreditAccountAuthorityPort::class, UnavailableCreditAccountAuthority::class);
-        $this->app->bindIf(Contracts\PackageUsageSettlementPort::class, Infrastructure\Unavailable\UnavailablePackageUsageSettlement::class);
+        $this->app->bindIf(Contracts\PackageUsageSettlementPort::class, Infrastructure\Unavailable\Domain\UnavailablePackageUsageSettlement::class);
         $this->app->scoped(Application\Reservations\SettlePackageUsage::class, Application\Reservations\SettlePackageUsage::class);
-        $this->app->bindIf(Contracts\Cutover\BilliumCutoverQualificationPort::class, Infrastructure\Unavailable\UnavailableBilliumCutoverQualification::class);
+        $this->app->bindIf(Contracts\Cutover\BilliumCutoverQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableBilliumCutoverQualification::class);
         $this->app->scoped(Application\Cutover\QualifyBilliumMoneyCutover::class, Application\Cutover\QualifyBilliumMoneyCutover::class);
     }
 

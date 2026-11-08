@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
-use Messenger\Infrastructure\Unavailable\UnavailableTextJourneyTranscript;
+use Messenger\Infrastructure\Unavailable\Domain\UnavailableTextJourneyTranscript;
 use Messenger\Tests\Support\SyntheticP09MessengerJourneyWitnesses;
 
 it('fails closed when admitted text journey deployment is not configured and records turns via synthetic witness', function (): void {

@@ -7,7 +7,7 @@ namespace Showcase\Tests\Unit;
 use Edufy\Runtime\CapabilityUnavailable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Showcase\Infrastructure\Unavailable\UnavailablePublicSchoolCardOwnerPort;
+use Showcase\Infrastructure\Unavailable\Domain\UnavailablePublicSchoolCardOwnerPort;
 
 final class PublicSchoolCardTest extends TestCase
 {

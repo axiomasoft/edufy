@@ -7,8 +7,8 @@ namespace SchoolOrg\Tests\Unit\Reports;
 use Edufy\Runtime\CapabilityUnavailable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableReportAuthorityPort;
-use SchoolOrg\Infrastructure\Unavailable\UnavailableReportPolicyPort;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableReportAuthorityPort;
+use SchoolOrg\Infrastructure\Unavailable\Domain\UnavailableReportPolicyPort;
 
 final class AttendanceReportAdmissionTest extends TestCase
 {

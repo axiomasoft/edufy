@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Tests\Unit\Voice;
 
 use AiCore\Application\Voice\CoordinateLiveVoiceContinuity;
-use AiCore\Infrastructure\Unavailable\UnavailableLiveVoiceContinuity;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLiveVoiceContinuity;
 use AiCore\Tests\Support\SyntheticP12VoiceWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 use InvalidArgumentException;

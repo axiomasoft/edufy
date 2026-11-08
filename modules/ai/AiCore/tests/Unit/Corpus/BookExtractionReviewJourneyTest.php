@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\Corpus\RetrieveAndInvalidateCorpus;
-use AiCore\Infrastructure\Unavailable\UnavailableCorpusRetrievalInvalidation;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation;
 use AiCore\Tests\Support\SyntheticP11CorpusWitnesses;
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;

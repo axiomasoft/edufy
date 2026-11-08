@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Infrastructure\Unavailable\UnavailableTextPilotAdmission;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission;
 use AiCore\Tests\Support\SyntheticP09TextJourneyWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

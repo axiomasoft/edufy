@@ -5,7 +5,7 @@ declare(strict_types=1);
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;
 use Library\Application\ResolveCorpusRelease;
-use Library\Infrastructure\Unavailable\UnavailableCorpusRelease;
+use Library\Infrastructure\Unavailable\Domain\UnavailableCorpusRelease;
 use Library\Tests\Support\SyntheticP11LibraryCorpusWitness;
 
 it('fails closed when Library corpus release capability is unavailable', function (): void {

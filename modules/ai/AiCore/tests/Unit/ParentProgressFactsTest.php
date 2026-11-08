@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\ParentProgress\ReadParentProgressFacts;
-use AiCore\Infrastructure\Unavailable\UnavailableGuardianProgressAuthority;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableGuardianProgressAuthority;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;

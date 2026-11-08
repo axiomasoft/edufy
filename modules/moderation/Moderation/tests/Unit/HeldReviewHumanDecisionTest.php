@@ -22,9 +22,9 @@ use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\PrescreenVerdict;
-use Moderation\Infrastructure\Unavailable\AzguardHeldReviewAuthority;
-use Moderation\Infrastructure\Unavailable\OwnerHeldReviewObjectObserver;
-use Moderation\Infrastructure\Unavailable\OwnerHeldReviewPostApprovalRevoke;
+use Moderation\Infrastructure\Unavailable\Domain\AzguardHeldReviewAuthority;
+use Moderation\Infrastructure\Unavailable\Domain\OwnerHeldReviewObjectObserver;
+use Moderation\Infrastructure\Unavailable\Domain\OwnerHeldReviewPostApprovalRevoke;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -38,6 +38,27 @@ final class HeldReviewHumanDecisionTest extends TestCase
     private const string HELD_ID = '01920000-0000-7000-8000-0000000000b2';
 
     private const string COMMAND_ID = '01920000-0000-7000-8000-0000000000c1';
+
+    public function test_held_review_event_uses_canonical_owners_and_preserves_revoked_verdict_v1_owners(): void
+    {
+        $registry = json_decode(
+            file_get_contents(dirname(__DIR__, 2).'/resources/events-registry.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        $events = array_column($registry['events'], null, 'name');
+        $heldReviewFields = array_column($events['moderation.held_review.decided']['payload_fields'], null, 'name');
+        $revokedVerdictFields = array_column($events['moderation.verdict.revoked']['payload_fields'], null, 'name');
+
+        self::assertSame([
+            'ai', 'commerce', 'community', 'content', 'files', 'government', 'identity',
+            'moderation', 'notifications', 'platform', 'public', 'school',
+        ], $heldReviewFields['owner']['values']);
+        self::assertSame([
+            'academy', 'ai', 'commerce', 'community', 'content', 'files', 'government',
+            'identity', 'learning', 'notifications', 'platform', 'public', 'school',
+        ], $revokedVerdictFields['owner']['values']);
+    }
 
     public function test_default_unavailable_ports_fail_closed_with_capability_unavailable(): void
     {

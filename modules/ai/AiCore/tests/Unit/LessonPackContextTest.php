@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use AiCore\Application\Lessons\BindLessonPackContext;
 use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
-use AiCore\Infrastructure\Unavailable\UnavailableCompleteSolutionPolicy;
-use AiCore\Infrastructure\Unavailable\UnavailableLessonAssignmentSource;
-use AiCore\Infrastructure\Unavailable\UnavailableLessonPackProducer;
-use AiCore\Infrastructure\Unavailable\UnavailableLessonProcessingAdmission;
-use AiCore\Infrastructure\Unavailable\UnavailableLessonSubjectAudience;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableCompleteSolutionPolicy;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLessonAssignmentSource;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLessonPackProducer;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLessonProcessingAdmission;
+use AiCore\Infrastructure\Unavailable\Domain\UnavailableLessonSubjectAudience;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
 

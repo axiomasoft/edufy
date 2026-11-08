@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Billing\Contracts\CreditAccountAuthorityDecision;
-use Billing\Infrastructure\Unavailable\UnavailableCreditAccountAuthority;
+use Billing\Infrastructure\Unavailable\Domain\UnavailableCreditAccountAuthority;
 use Billing\Tests\Support\SyntheticCreditAccountAuthority;
 use Edufy\Runtime\CapabilityUnavailable;
 

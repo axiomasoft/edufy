@@ -7,7 +7,7 @@ namespace Messenger\Tests\Unit\Voice;
 use Edufy\Runtime\CapabilityUnavailable;
 use InvalidArgumentException;
 use Messenger\Application\Voice\ProjectVoiceTranscriptPlayout;
-use Messenger\Infrastructure\Unavailable\UnavailableVoiceTranscriptPlayout;
+use Messenger\Infrastructure\Unavailable\Domain\UnavailableVoiceTranscriptPlayout;
 use Messenger\Tests\Support\SyntheticP12MessengerVoiceWitnesses;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

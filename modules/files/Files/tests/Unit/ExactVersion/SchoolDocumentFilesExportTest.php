@@ -5,7 +5,7 @@ declare(strict_types=1);
 use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;
 use Files\Application\ExactVersion\BindExactVersionFile;
-use Files\Infrastructure\Unavailable\UnavailableExactVersionBinding;
+use Files\Infrastructure\Unavailable\Domain\UnavailableExactVersionBinding;
 use Files\Tests\Support\SyntheticP11FilesWitnesses;
 use InvalidArgumentException;
 
