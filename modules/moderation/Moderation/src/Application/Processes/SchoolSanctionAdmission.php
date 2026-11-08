@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
+use Moderation\Contracts\SchoolSanctionAdmissionPort;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
 
 /** Invocation-local owner observations, never a payload proof or a reusable grant. */
-final class SchoolSanctionAdmission
+final class SchoolSanctionAdmission implements SchoolSanctionAdmissionPort
 {
     private const REPORT_FIELDS = ['id', 'school_id', 'reportable_type', 'reportable_id', 'status', 'resolution', 'resolved_by', 'updated_at'];
 

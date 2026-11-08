@@ -15,7 +15,7 @@ use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\TextJourneyTranscriptPort;
 use Messenger\Contracts\TextJourneyTranscriptReceipt;
 use Messenger\Domain\Models\ChannelMeta;
-use Messenger\Infrastructure\Chatom\HeldMessageIdentity;
+use Messenger\Domain\Support\HeldMessageIdentity;
 
 /**
  * Coordinates the Messenger-owned transcript turn history, idempotent student message intake,

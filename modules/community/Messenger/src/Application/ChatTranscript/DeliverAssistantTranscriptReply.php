@@ -15,7 +15,7 @@ use Messenger\Contracts\AssistantTranscriptDeliveryReceipt;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Domain\Models\ChannelMeta;
-use Messenger\Infrastructure\Chatom\HeldMessageIdentity;
+use Messenger\Domain\Support\HeldMessageIdentity;
 
 /**
  * Coordinates the Messenger-owned side of the single durable transcript bridge:

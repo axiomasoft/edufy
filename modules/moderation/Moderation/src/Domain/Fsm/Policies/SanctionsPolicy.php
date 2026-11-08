@@ -8,7 +8,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Container\Container;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Ports\School\SchoolPermissionReader;
-use Moderation\Application\Processes\SchoolSanctionAdmission;
+use Moderation\Contracts\SchoolSanctionAdmissionPort;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Sanction;
@@ -21,7 +21,7 @@ final readonly class SanctionsPolicy
     /** @param array<string, mixed> $payload */
     public function reporter(?string $actorId, array $payload): bool
     {
-        $this->container->make(SchoolSanctionAdmission::class)->reporter($actorId, $payload);
+        $this->container->make(SchoolSanctionAdmissionPort::class)->reporter($actorId, $payload);
 
         return $actorId !== null && $actorId !== 'system';
     }
@@ -30,7 +30,7 @@ final readonly class SanctionsPolicy
     public function schoolReviewer(?string $actorId, array $subject, ?string $edge = null, array $payload = []): bool
     {
         if ($edge !== null) {
-            $prepared = $this->container->make(SchoolSanctionAdmission::class)->reviewer('school', $edge, $actorId, $subject, $payload);
+            $prepared = $this->container->make(SchoolSanctionAdmissionPort::class)->reviewer('school', $edge, $actorId, $subject, $payload);
             if ($prepared !== null) {
                 return $prepared;
             }
@@ -50,7 +50,7 @@ final readonly class SanctionsPolicy
         OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.platformModerator');
 
         if ($edge !== null) {
-            $prepared = $this->container->make(SchoolSanctionAdmission::class)->reviewer('platform', $edge, $actorId, $subject, $payload);
+            $prepared = $this->container->make(SchoolSanctionAdmissionPort::class)->reviewer('platform', $edge, $actorId, $subject, $payload);
             if ($prepared !== null) {
                 return $prepared;
             }
@@ -109,7 +109,7 @@ final readonly class SanctionsPolicy
     /** @param array<string, mixed> $subject */
     public function system(?string $actorId, array $subject, array $payload = []): bool
     {
-        $this->container->make(SchoolSanctionAdmission::class)->expiry($actorId, $subject, $payload);
+        $this->container->make(SchoolSanctionAdmissionPort::class)->expiry($actorId, $subject, $payload);
 
         return $actorId === null || $actorId === 'system';
     }

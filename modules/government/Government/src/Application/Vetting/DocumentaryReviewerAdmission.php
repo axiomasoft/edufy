@@ -13,13 +13,13 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 use Government\Contracts\MinistryVettingProcess;
+use Government\Contracts\VettingExecutionAdmissionPort;
 use Government\Domain\Events\MinistryVerificationUpdated;
 use Government\Domain\Events\MinistryVettingNotificationRequested;
 use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Domain\Models\VettingApprovalIntent;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -51,8 +51,9 @@ final readonly class DocumentaryReviewerAdmission
         private EventRegistry $registry,
         private TenantContext $tenant,
         private PlatformAdministratorDirectory $administrators,
+        VettingExecutionAdmissionPort $executionAdmission,
     ) {
-        GovernmentAdmission::require('government.vetting.execute');
+        $executionAdmission->requireExecution();
     }
 
     /**

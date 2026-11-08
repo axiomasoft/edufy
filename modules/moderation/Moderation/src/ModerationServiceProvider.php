@@ -54,6 +54,7 @@ use Moderation\Application\Queue\ModerationQueueService;
 use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Contracts\PrescreenGate;
+use Moderation\Contracts\SchoolSanctionAdmissionPort;
 use Moderation\Contracts\SchoolModerationAnalyticsReader;
 use Moderation\Domain\Fsm\AppealMachine;
 use Moderation\Domain\Fsm\ComplaintMachine;
@@ -97,6 +98,7 @@ final class ModerationServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Application\Processes\SchoolSanctionAdmission::class);
+        $this->app->bind(abstract: SchoolSanctionAdmissionPort::class, concrete: static fn ($app) => $app->make(Application\Processes\SchoolSanctionAdmission::class));
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'moderation.wire');
         $this->registerUnavailableAdapters();
         $this->registerWire();

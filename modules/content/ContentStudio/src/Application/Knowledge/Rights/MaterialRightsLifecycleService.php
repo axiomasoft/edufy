@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Knowledge\Rights;
 
 use Carbon\CarbonImmutable;
+use ContentStudio\Application\Ports\Knowledge\KbCacheInvalidatorPort;
 use ContentStudio\Application\Ports\Knowledge\MaterialOriginalCustodyPort;
 use ContentStudio\Application\Ports\Knowledge\MaterialRightsAuthorityPort;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
@@ -13,7 +14,6 @@ use ContentStudio\Domain\Knowledge\Models\KbMaterialOriginal;
 use ContentStudio\Domain\Knowledge\Models\KbMaterialProcessingAttempt;
 use ContentStudio\Domain\Knowledge\Models\KbMaterialRightsRevision;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
-use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use DomainException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
@@ -61,7 +61,7 @@ final class MaterialRightsLifecycleService
     public function __construct(
         private readonly MaterialOriginalCustodyPort $originalCustody,
         private readonly MaterialRightsAuthorityPort $rightsAuthority,
-        private readonly KbCacheInvalidator $cacheInvalidator,
+        private readonly KbCacheInvalidatorPort $cacheInvalidator,
         private readonly AuditPort $audit,
     ) {}
 

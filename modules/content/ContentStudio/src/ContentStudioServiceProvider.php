@@ -67,6 +67,7 @@ use ContentStudio\Application\Ports\Commerce\CreditReservationRelease;
 use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Identity\AnonymizedActors;
+use ContentStudio\Application\Ports\Knowledge\KbCacheInvalidatorPort;
 use ContentStudio\Application\Ports\Knowledge\KbWithdrawalCache;
 use ContentStudio\Application\Ports\Knowledge\MaterialOriginalCustodyPort;
 use ContentStudio\Application\Ports\Knowledge\MaterialRightsAuthorityPort;
@@ -153,6 +154,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->register(ContentTranscriptServiceProvider::class);
         $this->app->singleton(KbCacheKey::class);
         $this->app->singleton(KbCacheInvalidator::class);
+        $this->app->bind(abstract: KbCacheInvalidatorPort::class, concrete: KbCacheInvalidator::class);
         $this->app->bind(KbWithdrawalCache::class, fn (Application $app): KbWithdrawalCache => $app->make(KbCacheInvalidator::class));
         $this->app->singleton(KbCandidateQuery::class);
         $this->app->singleton(KbResolver::class);

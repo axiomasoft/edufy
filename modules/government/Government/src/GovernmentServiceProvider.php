@@ -97,6 +97,7 @@ final class GovernmentServiceProvider extends ServiceProvider
             }
         });
         $this->app->bind(Contracts\MinistryVettingProcess::class, Application\Vetting\MinistryVettingProcessHandler::class);
+        $this->app->bind(abstract: Contracts\VettingExecutionAdmissionPort::class, concrete: Infrastructure\Composition\VettingExecutionAdmission::class);
         $this->app->singleton(Application\Vetting\VettingClock::class, Infrastructure\Time\SystemVettingClock::class);
         $this->app->bindIf(Application\Vetting\DocumentaryApplicantAuthorityPort::class, Application\Vetting\UnavailableDocumentaryApplicantAuthority::class);
         $this->app->bindIf(Application\Vetting\DocumentaryAttachmentStagePort::class, Application\Vetting\UnavailableDocumentaryAttachmentStage::class);

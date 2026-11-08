@@ -29,7 +29,9 @@ final readonly class ReconcileRunIntents
             ->where('ai_run_intents.school_id', $schoolId)
             ->whereIn('state', [AiRunIntent::PENDING, AiRunIntent::UNKNOWN])
             // Parked obligations retain custody but must not occupy the bounded automatic queue.
-            ->whereRaw('ai_run_intents.reason IS DISTINCT FROM ?', ['operator_needed'])
+            // NOT(non-null AND parked) includes NULL reasons without an OR rejected by TenantSqlGuard.
+            ->whereNot(static fn ($query) => $query->whereNotNull('ai_run_intents.reason')
+                ->where(column: 'ai_run_intents.reason', operator: '=', value: 'operator_needed'))
             ->where('updated_at', '<=', now()->subSeconds(self::STALE_SECONDS))
             ->orderBy('updated_at')->limit(100)->pluck('id');
         foreach ($ids as $id) {
