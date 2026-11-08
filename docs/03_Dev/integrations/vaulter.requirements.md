@@ -2,15 +2,17 @@
 
 ## Статус
 
-Проверено 2026-10-19. Checkout: `/home/vostrikov/projects/packages/vaulter`.
-Команда `git -C /home/vostrikov/projects/packages/vaulter rev-parse --short=12 HEAD`
-завершилась с exit 0, revision: `0be50fd325d7`.
-Pin Vaulter в [манифесте Edufy](../../../architecture/manifests/private-packages.json)
-отсутствует.
+F04, 2026-11-08: в [манифесте Edufy](../../../architecture/manifests/private-packages.json)
+зафиксирован `.private/vaulter` на `03dce04bbb5fd1c21e72454facc39f05723f3b63`.
+`axioma-studio/vaulter-core` и `axioma-studio/vaulter-media` подключены только в
+`files/Files` и `apps/files` через точные path repositories. Chatom синхронизирован
+на `909d11e148ec9991bc83527891f8c3b4f5552f8f`; SocKit остаётся `not_yet_required`.
 
 README и `composer.json` описывают core/media/drive/documents; collaboration
 подключается отдельно. Workspace — `axioma-studio/vaulter-monorepo`, PHP `^8.4`.
-Соответствие профилю Files и K2 не доказано; пакет не подключается.
+Подключён subset CAS/immutable identity; полный переход Files/K2 на Vaulter
+не квалифицирован. `VaulterServiceProvider` и `VaulterMediaServiceProvider`
+отложены: Files явно собирает нужные primitives без миграций и runtime пакета.
 
 ## Предмет
 
@@ -25,7 +27,7 @@ Files. Владельцы объектов Edufy сохраняют доменн
 | Роль | FQCN или операция | Состояние |
 | --- | --- | --- |
 | Внутренний custody | `Files\Application\Ports\FileCustody` | Планируемый порт; код не создаётся |
-| Адаптер | `Files\Infrastructure\Vaulter\VaulterFileCustody` | Будущий адаптер |
+| Адаптер | `Files\Infrastructure\Vaulter\VaulterFileCustody` | Внутренний CAS subset: stage, SHA-256, promotion, immutable identity |
 | Публичная привязка | `Files\Contracts\AttachFile` | Сохраняется |
 | Публичная замена привязок | `Files\Contracts\ReplaceAttachments` | Сохраняется |
 | Публичная выдача скачивания | `Files\Contracts\ResolveDownload` | Сохраняется |
@@ -37,6 +39,21 @@ Files. Владельцы объектов Edufy сохраняют доменн
 K2, callbacks `visibility.check` и текущие upload/download пути. Решение владельца
 о видимости остаётся обязательным. Capability ticket не реализуется до интеграции
 Vaulter; существующие K2 и visibility callbacks продолжают действовать.
+
+`FilesServiceProvider` регистрирует `VaulterFileCustody` отдельно от существующих
+`FilesDisk` и `UnavailableExactVersionBinding`. Метод
+`stageAndVerifyBytes(bytes, expectedSha256, scopeId, storageKey)` проверяет
+`DB::transactionLevel() === 0` до IO, создаёт core `ScopeRef('tenant', scopeId)` и
+media `BlobScope::tenant(scopeId)`. Ключ обязан совпадать с
+`Sha256ContentStore::keyFor(scope, expectedSha256)`, digest — lowercase SHA-256.
+`Sha256ContentStore` стадирует байты; `FlysystemStorageDriver` сохраняет их на диск
+`MediaConfig::disk()` (`vaulter-media.disk`, default `local`). Повторное чтение
+сверяет digest и размер, в том числе при переиспользовании существующего объекта;
+несовпадение отклоняется без выдачи identity и без перезаписи старого объекта.
+Временный staged object освобождается и при отказе. `ImmutableContentIdentity`
+содержит digest как непрозрачный blob id, tenant scope, диск, canonical storage key,
+`storageVersion = null`, digest и размер; одинаковые входы дают тот же fingerprint.
+Это не строка `v_blobs` и не подтверждение K2 binding, scan или права скачать.
 
 ## Требования к пакету
 
@@ -89,6 +106,13 @@ constraints{maxBytes,mimeTypes}, expiresAt, nonce`. Files проверяет п�
 определены вместе с пакетом до реализации протокола.
 
 ## Conformance
+
+`modules/files/Files/tests/Unit/VaulterFileCustodyTest.php` проверяет installed
+core/media classes, сохранённые байты и repeatable fingerprint, разные tenant keys,
+empty content, отказ при неверном digest/tenant key, повреждённом существующем
+объекте и активной SQL-транзакции, а также сохранение старых bindings и deferred
+providers. SQL transaction level в unit-тесте задаётся double; PG16/K2 race
+qualification не объявляется результатом этого теста.
 
 Один будущий набор запускается против текущего Files и адаптера Vaulter с
 одинаковыми версиями, scope и конкурентными действиями. Сравниваются доступность,

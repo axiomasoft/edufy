@@ -4,8 +4,178 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4d18675bc38f962c03e28da2860337f0",
+    "content-hash": "f749b08fce0879841d6d790c1c6d01b2",
     "packages": [
+        {
+            "name": "axioma-studio/vaulter-core",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter/packages/core",
+                "reference": "ba82ee6dc265b1c6239903d7d024c59ba44d06a6"
+            },
+            "require": {
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/http-message": "^1.1|^2.0",
+                "spatie/laravel-package-tools": "^1.92",
+                "staudenmeir/laravel-cte": "^1.12"
+            },
+            "require-dev": {
+                "opis/json-schema": "^2.4",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^4.0",
+                "pestphp/pest-plugin-laravel": "^4.0"
+            },
+            "suggest": {
+                "axioma-studio/vaulter-documents": "Document-node behaviour: document types and codecs, revisions, comments and export. Required for Vaulter::registerHandler()/registerExporter() and the document REST surface.",
+                "axioma-studio/vaulter-drive": "File/folder tree behaviour + resumable uploads: StorageManager, the DriveHandle factory, PurgeTrash/SweepUploads. Required for Vaulter::for()/forStorage() and the Drive REST surface.",
+                "axioma-studio/vaulter-filament": "Filament admin UI for documents, folders and permissions.",
+                "axioma-studio/vaulter-media": "Content-addressed file/blob layer (CAS): the concrete ContentStore/StorageDriver/BlobStore engine behind the Contracts\\Cas seam. Required for Drive file upload/download/versioning.",
+                "opis/json-schema": "Testing kit: the OpenAPI contract check (VAULTER_OPENAPI_VALIDATE=1).",
+                "orchestra/testbench": "Testing kit (Vaulter\\Testing\\*): the base of every suite and of FreshApplication; the kit is loaded by tests only.",
+                "symfony/yaml": "Testing kit: reads openapi/vaulter-v1.yaml for the contract check."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\VaulterServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter kernel: module registry, operation pipeline, idempotency, events and outbox, problem details, tenancy and diagnostics. Install axioma-studio/vaulter for the full product.",
+            "homepage": "https://github.com/axiomasoft/vaulter",
+            "keywords": [
+                "idempotency",
+                "kernel",
+                "laravel",
+                "modules",
+                "outbox",
+                "tenancy"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter/issues",
+                "source": "https://github.com/axiomasoft/vaulter"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axioma-studio/vaulter-media",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter/packages/media",
+                "reference": "873eda812b56ce845af4ee0ed5ed805c4f602484"
+            },
+            "require": {
+                "axioma-studio/vaulter-core": "self.version",
+                "php": "^8.4",
+                "spatie/laravel-package-tools": "^1.92"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.0",
+                "laravel/pint": "^1.13",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^4.0",
+                "pestphp/pest-plugin-laravel": "^4.0",
+                "pestphp/pest-plugin-type-coverage": "^4.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Media\\VaulterMediaServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Media\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Media\\Tests\\": "tests/",
+                    "Vaulter\\Drive\\": "../drive/src/",
+                    "Vaulter\\Drive\\Database\\Factories\\": "../drive/database/factories/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "../../scripts/t sqlite -p media"
+                ],
+                "test:types": [
+                    "vendor/bin/pest --type-coverage --min=100"
+                ],
+                "lint": [
+                    "vendor/bin/pint"
+                ],
+                "lint:check": [
+                    "vendor/bin/pint --test"
+                ],
+                "analyse": [
+                    "vendor/bin/phpstan analyse --memory-limit=512M"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Content-addressed file/blob layer (CAS) for Vaulter — sha256 dedup, race-free commit, two-phase GC over Flysystem.",
+            "homepage": "https://github.com/axiomasoft/vaulter",
+            "keywords": [
+                "blob",
+                "cas",
+                "content-addressed",
+                "dedup",
+                "laravel",
+                "storage",
+                "vaulter"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter/issues",
+                "source": "https://github.com/axiomasoft/vaulter"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
         {
             "name": "brick/math",
             "version": "1.0.0",
@@ -450,9 +620,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/files/Files",
-                "reference": "cc301ebd84e61e8803d1dc268d7e620e0c2c0404"
+                "reference": "85ce6a8feaee49e690b61978a13204cbd2884f33"
             },
             "require": {
+                "axioma-studio/vaulter-core": "dev-main",
+                "axioma-studio/vaulter-media": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
@@ -3463,6 +3635,127 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.9.4"
             },
             "time": "2026-09-16T11:39:30+00:00"
+        },
+        {
+            "name": "spatie/laravel-package-tools",
+            "version": "1.93.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/spatie/laravel-package-tools.git",
+                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/spatie/laravel-package-tools/zipball/7aeef26bd8d4909bec744dbf47aee7d1395588c1",
+                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "mockery/mockery": "^1.5",
+                "orchestra/testbench": "^8.0|^9.2|^10.0|^11.0",
+                "pestphp/pest": "^2.1|^3.1|^4.0",
+                "phpunit/php-code-coverage": "^10.0|^11.0|^12.0",
+                "phpunit/phpunit": "^10.5|^11.5|^12.5",
+                "spatie/pest-plugin-test-time": "^2.2|^3.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Spatie\\LaravelPackageTools\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Freek Van der Herten",
+                    "email": "freek@spatie.be",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Tools for creating Laravel packages",
+            "homepage": "https://github.com/spatie/laravel-package-tools",
+            "keywords": [
+                "laravel-package-tools",
+                "spatie"
+            ],
+            "support": {
+                "issues": "https://github.com/spatie/laravel-package-tools/issues",
+                "source": "https://github.com/spatie/laravel-package-tools/tree/1.93.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/spatie",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-09-28T07:16:50+00:00"
+        },
+        {
+            "name": "staudenmeir/laravel-cte",
+            "version": "v1.13.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/staudenmeir/laravel-cte.git",
+                "reference": "cf59f3b842e411cb22d7446ad40c92e4b5143bbe"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/staudenmeir/laravel-cte/zipball/cf59f3b842e411cb22d7446ad40c92e4b5143bbe",
+                "reference": "cf59f3b842e411cb22d7446ad40c92e4b5143bbe",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/database": "^13.0",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "laravel/framework": "^13.0",
+                "orchestra/testbench-core": "^11.0",
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Staudenmeir\\LaravelCte\\DatabaseServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Staudenmeir\\LaravelCte\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jonas Staudenmeir",
+                    "email": "mail@jonas-staudenmeir.de"
+                }
+            ],
+            "description": "Laravel queries with common table expressions",
+            "support": {
+                "issues": "https://github.com/staudenmeir/laravel-cte/issues",
+                "source": "https://github.com/staudenmeir/laravel-cte/tree/v1.13.0"
+            },
+            "funding": [
+                {
+                    "url": "https://paypal.me/JonasStaudenmeir",
+                    "type": "custom"
+                }
+            ],
+            "time": "2026-02-28T20:58:05+00:00"
         },
         {
             "name": "symfony/clock",
@@ -9846,6 +10139,8 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "axioma-studio/vaulter-core": 20,
+        "axioma-studio/vaulter-media": 20,
         "edufy/files": 20,
         "edufy/kernel": 20,
         "edufy/outbox": 20,

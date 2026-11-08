@@ -13,30 +13,6 @@
   },
   "repositories": [
     {
-      "id": "agentools-platform",
-      "url": "https://github.com/axiomasoft/agentools.git",
-      "commit": "c35c2762ee693eb75f29208806cb5e4665c97413",
-      "commit_note": "N1.3 isolated core/compiler subset from clean immutable checkout; no managed runtime, provider or deployment activation.",
-      "token_env": "AGENTOOLS_TOKEN",
-      "consumers": [
-        "ai"
-      ],
-      "packages": [
-        {
-          "name": "agentools/platform-core",
-          "subdir": "packages/agentools-core",
-          "branch_alias": null
-        },
-        {
-          "name": "agentools/sdk",
-          "subdir": "php",
-          "branch_alias": null
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
       "id": "azguard-private",
       "url": "https://github.com/axiomasoft/azguard-private.git",
       "aliases": [
@@ -68,9 +44,9 @@
       "aliases": [
         "https://github.com/axioma-studio/chatom.git"
       ],
-      "commit": "a55111c6eccabf3eeb180e8bfa058ce65a5b1918",
-      "commit_date": "2026-11-02T15:24:21+03:00",
-      "commit_note": "Package9 targeted immutable core pin for existing native host APIs; only packages/core is ordinary. No transcript package, version alias or runtime activation is promoted.",
+      "commit": "909d11e148ec9991bc83527891f8c3b4f5552f8f",
+      "commit_date": "2026-11-06T22:49:29+03:00",
+      "commit_note": "F04 pin sync for the existing Community host APIs; package providers remain deferred and SocKit remains not_yet_required.",
       "token_env": "CHATOM_TOKEN",
       "consumers": [
         "community"
@@ -88,6 +64,61 @@
       "public": false,
       "track": "default_branch",
       "api_changes": "Package renamed axioma-studio/chatom -> axiomasoft/chatom; since 1281b975 ConfigurationCompiler rejects panels sharing storage ('Panel [school_messenger] shares storage with [default]'), panels became spaces with aliasOf()/aliasOfId(). The messaging-owning service (community) adapts: either aliasOf('default') or dedicated tables per space."
+    },
+    {
+      "id": "agentools-platform",
+      "url": "https://github.com/axiomasoft/agentools.git",
+      "commit": "c35c2762ee693eb75f29208806cb5e4665c97413",
+      "commit_note": "N1.3 isolated core/compiler subset from clean immutable checkout; no managed runtime, provider or deployment activation.",
+      "token_env": "AGENTOOLS_TOKEN",
+      "consumers": [
+        "ai"
+      ],
+      "packages": [
+        {
+          "name": "agentools/platform-core",
+          "subdir": "packages/agentools-core",
+          "branch_alias": null
+        },
+        {
+          "name": "agentools/sdk",
+          "subdir": "php",
+          "branch_alias": null
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "vaulter",
+      "url": "https://github.com/axioma-studio/vaulter.git",
+      "commit": "03dce04bbb5fd1c21e72454facc39f05723f3b63",
+      "commit_date": "2026-10-28T14:23:49+04:00",
+      "commit_note": "PLAN4.P8.2 candidate SHA for Files CAS/storage/immutable content identity integration.",
+      "token_env": "VAULTER_TOKEN",
+      "consumers": [
+        "files"
+      ],
+      "packages": [
+        {
+          "name": "axioma-studio/vaulter-core",
+          "subdir": "packages/core",
+          "branch_alias": null,
+          "providers_deferred": {
+            "files": "Vaulter core primitives are wired explicitly by FilesServiceProvider; VaulterServiceProvider is deferred so Files retains its att_* schema and K2 contract."
+          }
+        },
+        {
+          "name": "axioma-studio/vaulter-media",
+          "subdir": "packages/media",
+          "branch_alias": null,
+          "providers_deferred": {
+            "files": "Vaulter media CAS (Sha256ContentStore, FlysystemStorageDriver, ImmutableContentIdentity, BlobScope) is wired explicitly by FilesServiceProvider."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
     }
   ],
   "not_yet_required": [
@@ -135,6 +166,23 @@
       ],
       "used_by": "P0 legacy baseline (root composer.lock at 94bae3c5)",
       "commit_note": "newest chatom commit before edufy 69e8ef5e (2026-09-19T09:21, wrote the chatom lock entry) whose packages/core/composer.json equals the lock entry; newer metadata-identical commits from 1281b975 (2026-09-24) add the ConfigurationCompiler check 'Panel [school_messenger] shares storage with [default]' that rejects edufy's current panel config (P0 baseline preflight at 5975bf4d)"
+    },
+    {
+      "id": "chatom",
+      "commit": "a55111c6eccabf3eeb180e8bfa058ce65a5b1918",
+      "commit_date": "2026-11-02T15:24:21+03:00",
+      "packages": [
+        {
+          "name": "axiomasoft/chatom",
+          "subdir": "packages/core",
+          "branch_alias": null,
+          "providers_deferred": {
+            "community": "The Chatom provider is not registered while the community realtime role (SocKit) is unavailable; historical removal commit f280a3ed."
+          }
+        }
+      ],
+      "used_by": "Community before F04 pin sync",
+      "commit_note": "Package9 targeted immutable core pin for existing native host APIs; only packages/core is ordinary. No transcript package, version alias or runtime activation is promoted."
     }
   ],
   "provenance": "verified_private_package_pins"

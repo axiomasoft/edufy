@@ -31,6 +31,9 @@ $app = $root.'/apps/'.$id;
 $out = rtrim((string) ($opts['out'] ?? 'storage/hybrid/isolation'), '/');
 $out = str_starts_with($out, '/') ? $out : $root.'/'.$out;
 $level = (int) ($opts['level'] ?? 0);
+// App vendors require PHP 8.5; the host's unqualified php may still be 8.4.
+// In the tools image, retain the current compatible interpreter and its path.
+$phpBinary = escapeshellarg(PHP_VERSION_ID >= 80500 ? PHP_BINARY : 'php8.5');
 $work = $out.'/'.$id;
 @mkdir($work, 0777, true);
 
@@ -60,7 +63,7 @@ $ownerOf = static function (string $class) use ($owners, $service, $id): string 
             return $svc;
         }
     }
-    foreach (['App\\' => 'root:app', 'Tests\\' => 'root:tests', 'Database\\' => 'root:database', 'AzGuard\\Context\\' => 'private:azguard-context(removed)', 'AzGuard\\' => 'private:azguard(api)', 'Chatom\\' => 'private:chatom(api)'] as $ns => $label) {
+    foreach (['App\\' => 'root:app', 'Tests\\' => 'root:tests', 'Database\\' => 'root:database', 'AzGuard\\Context\\' => 'private:azguard-context(removed)', 'AzGuard\\' => 'private:azguard(api)', 'Chatom\\' => 'private:chatom(api)', 'Vaulter\\' => 'private:vaulter(api)'] as $ns => $label) {
         if (str_starts_with($class, $ns)) {
             return $label;
         }
@@ -114,7 +117,7 @@ if ($paths !== []) {
     // Larastan's own Testbench application (cwd without bootstrap/app.php): the service app's providers are not
     // executed here; its boot is checked by apps/<s>/tests/Boot and the image boot.
     $lines = [];
-    $cmd = 'cd '.escapeshellarg($work).' && php -d memory_limit=3G '.escapeshellarg($root.'/tools/vendor/bin/phpstan')
+    $cmd = 'cd '.escapeshellarg($work).' && '.$phpBinary.' -d memory_limit=3G '.escapeshellarg($root.'/tools/vendor/bin/phpstan')
         .' analyse --no-progress --error-format=json -c '.escapeshellarg($work.'/phpstan.neon').' 2>'.escapeshellarg($work.'/phpstan.stderr');
     exec($cmd, $lines, $code);
     // Stability (2026-10-15): a crashed PHPStan parallel worker ("Child process error ... while running parallel
@@ -202,7 +205,7 @@ foreach ($service['modules'] as $module) {
     // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
     $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())"
         .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";
-    $cmd = 'php -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
+    $cmd = $phpBinary.' -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
         .' --config='.escapeshellarg($tmp.'/config.php')
         .' --format=junit 2>'.escapeshellarg($tmp.'/stderr.txt');
     file_put_contents($tmp.'/config.php', $cfg(true));

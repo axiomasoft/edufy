@@ -37,10 +37,14 @@ use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
+use Files\Infrastructure\Vaulter\VaulterFileCustody;
 use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Vaulter\Media\Cas\FlysystemStorageDriver;
+use Vaulter\Media\Cas\Sha256ContentStore;
+use Vaulter\Media\Configuration\MediaConfig;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -49,6 +53,11 @@ final class FilesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
+            $config = new MediaConfig($this->app['config']);
+
+            return new VaulterFileCustody(new Sha256ContentStore(new FlysystemStorageDriver($config)), $config->disk());
+        });
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
         $this->registerUnavailableAdapters();
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));

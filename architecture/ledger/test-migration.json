@@ -28016,6 +28016,38 @@
         "original_sha256": null
       },
       {
+        "file": "modules/files/Files/tests/Unit/VaulterFileCustodyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 1,
+              "skipped": 0
+            },
+            "run_id": "s2144101016835",
+            "receipt": "storage/hybrid/suite/s2144101016835.json",
+            "filter": "VaulterFileCustodyTest",
+            "note": "Initial scoped run: ten cases passed; the transaction case errored in DB mock teardown. Corrected in the next scoped receipt; no whole-module PASS claimed."
+          },
+          {
+            "unit": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2144391019988",
+            "receipt": "storage/hybrid/suite/s2144391019988.json",
+            "filter": "VaulterFileCustodyTest::test_refuses_io_inside_a_sql_transaction",
+            "note": "Only the previously failing transaction case reran after preserving getConnections() on the DB double; passed. The ten unchanged GREEN cases were not repeated."
+          }
+        ]
+      },
+      {
         "file": "modules/files/Files/tests/a2-composition.php",
         "status": "removed",
         "runner_results": [],

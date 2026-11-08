@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Files\Tests\Unit;
+
+use DomainException;
+use Edufy\Testing\ServiceTestCase;
+use Files\Contracts\ExactVersion\ExactVersionBindingPort;
+use Files\Contracts\FileBytes;
+use Files\Infrastructure\Storage\FilesDisk;
+use Files\Infrastructure\Unavailable\Domain\UnavailableExactVersionBinding;
+use Files\Infrastructure\Vaulter\VaulterFileCustody;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Vaulter\Media\Cas\FlysystemStorageDriver;
+use Vaulter\Media\Cas\Sha256ContentStore;
+use Vaulter\Media\Configuration\MediaConfig;
+use Vaulter\Media\Content\ImmutableContentIdentity;
+use Vaulter\Media\ValueObjects\Cas\BlobScope;
+use Vaulter\Media\VaulterMediaServiceProvider;
+use Vaulter\ValueObjects\Operations\ScopeRef;
+use Vaulter\VaulterServiceProvider;
+
+final class VaulterFileCustodyTest extends ServiceTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['vaulter-media.disk' => 'files-custody']);
+        Storage::fake('files-custody');
+    }
+
+    public function test_stages_real_vaulter_bytes_and_returns_a_repeatable_identity(): void
+    {
+        $bytes = "immutable\0file bytes\n";
+        $sha256 = hash('sha256', $bytes);
+        $scope = new ScopeRef(kind: 'tenant', id: 'school/42');
+        $blobScope = BlobScope::tenant($scope->id);
+        $key = $this->key($scope->id, $sha256);
+        $custody = app(VaulterFileCustody::class);
+
+        $identity = $custody->stageAndVerifyBytes($bytes, $sha256, $scope->id, $key);
+        self::assertInstanceOf(ImmutableContentIdentity::class, $identity);
+        self::assertSame($scope->kind.':'.$scope->id, $blobScope->key());
+        self::assertSame($scope->id, $blobScope->tenantId());
+        self::assertSame($blobScope->key(), $identity->scopeKey);
+        self::assertSame($key, $identity->storageKey);
+        self::assertSame('files-custody', $identity->disk);
+        self::assertSame($sha256, $identity->sha256);
+        self::assertSame($sha256, $identity->blobId);
+        self::assertSame(strlen($bytes), $identity->size);
+        self::assertNull($identity->storageVersion);
+        self::assertSame($bytes, Storage::disk('files-custody')->get($key));
+        $expected = new ImmutableContentIdentity($sha256, $blobScope->key(), 'files-custody', $key, null, $sha256, strlen($bytes));
+        self::assertSame($expected->fingerprint(), $identity->fingerprint());
+        self::assertMatchesRegularExpression('/^[a-f0-9]{64}$/D', $identity->fingerprint());
+        self::assertSame($identity->fingerprint(), $custody->stageAndVerifyBytes($bytes, $sha256, $scope->id, $key)->fingerprint());
+
+        $otherKey = $this->key('school/43', $sha256);
+        $other = $custody->stageAndVerifyBytes($bytes, $sha256, 'school/43', $otherKey);
+        self::assertNotSame($key, $other->storageKey);
+        self::assertNotSame($identity->fingerprint(), $other->fingerprint());
+        self::assertCount(2, Storage::disk('files-custody')->allFiles());
+    }
+
+    public function test_rejects_mismatched_sha256_without_promoting_bytes(): void
+    {
+        $sha256 = hash('sha256', 'expected bytes');
+        try {
+            app(VaulterFileCustody::class)->stageAndVerifyBytes('different bytes', $sha256, '42', $this->key('42', $sha256));
+            self::fail('A mismatched digest was accepted.');
+        } catch (DomainException $error) {
+            self::assertStringContainsString('Staged file bytes', $error->getMessage());
+        }
+        self::assertSame([], Storage::disk('files-custody')->allFiles());
+    }
+
+    public function test_refuses_io_inside_a_sql_transaction(): void
+    {
+        $connections = DB::getConnections();
+        DB::shouldReceive('getConnections')->andReturn($connections);
+        DB::shouldReceive('transactionLevel')->once()->andReturn(1);
+        try {
+            $sha256 = hash('sha256', 'bytes');
+            app(VaulterFileCustody::class)->stageAndVerifyBytes('bytes', $sha256, '42', $this->key('42', $sha256));
+            self::fail('File IO ran inside a SQL transaction.');
+        } catch (DomainException $error) {
+            self::assertStringContainsString('outside a SQL transaction', $error->getMessage());
+        }
+        self::assertSame([], Storage::disk('files-custody')->allFiles());
+    }
+
+    public function test_rejects_a_key_for_another_tenant_without_writing_bytes(): void
+    {
+        $sha256 = hash('sha256', 'bytes');
+        try {
+            app(VaulterFileCustody::class)->stageAndVerifyBytes('bytes', $sha256, '42', $this->key('43', $sha256));
+            self::fail('A key outside the tenant CAS scope was accepted.');
+        } catch (DomainException $error) {
+            self::assertStringContainsString('canonical tenant CAS key', $error->getMessage());
+        }
+        self::assertSame([], Storage::disk('files-custody')->allFiles());
+    }
+
+    public function test_refuses_to_issue_an_identity_for_a_corrupt_existing_object(): void
+    {
+        $sha256 = hash('sha256', 'bytes');
+        $key = $this->key('42', $sha256);
+        Storage::disk('files-custody')->put($key, 'corrupt');
+        try {
+            app(VaulterFileCustody::class)->stageAndVerifyBytes('bytes', $sha256, '42', $key);
+            self::fail('An existing corrupt object was trusted.');
+        } catch (DomainException $error) {
+            self::assertStringContainsString('Stored file bytes', $error->getMessage());
+        }
+        self::assertSame('corrupt', Storage::disk('files-custody')->get($key));
+    }
+
+    public function test_accepts_empty_content(): void
+    {
+        $sha256 = hash('sha256', '');
+        $identity = app(VaulterFileCustody::class)->stageAndVerifyBytes('', $sha256, '42', $this->key('42', $sha256));
+        self::assertSame(0, $identity->size);
+        self::assertSame('', Storage::disk('files-custody')->get($identity->storageKey));
+    }
+
+    #[DataProvider('invalidDigests')]
+    public function test_rejects_noncanonical_digests(string $sha256): void
+    {
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('Expected SHA-256');
+        app(VaulterFileCustody::class)->stageAndVerifyBytes('bytes', $sha256, '42', 'unused');
+    }
+
+    public static function invalidDigests(): array
+    {
+        return [[''], [str_repeat('A', 64)], [str_repeat('a', 63)], [str_repeat('a', 64)."\n"]];
+    }
+
+    public function test_registration_preserves_existing_files_bindings_and_defers_package_providers(): void
+    {
+        self::assertSame(app(VaulterFileCustody::class), app(VaulterFileCustody::class));
+        self::assertInstanceOf(FilesDisk::class, app(FileBytes::class));
+        self::assertInstanceOf(UnavailableExactVersionBinding::class, app(ExactVersionBindingPort::class));
+        self::assertNull(app()->getProvider(VaulterServiceProvider::class));
+        self::assertNull(app()->getProvider(VaulterMediaServiceProvider::class));
+    }
+
+    private function key(string $scopeId, string $sha256): string
+    {
+        $store = new Sha256ContentStore(new FlysystemStorageDriver(new MediaConfig(app('config'))));
+
+        return $store->keyFor(BlobScope::tenant($scopeId), $sha256);
+    }
+}

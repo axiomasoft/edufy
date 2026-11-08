@@ -8,6 +8,35 @@
 
 ## Уровни доказательств
 
+### Дополнение F04 — 2026-11-08
+
+Текущие pins в `architecture/manifests/private-packages.json`:
+Vaulter `03dce04bbb5fd1c21e72454facc39f05723f3b63` и Chatom
+`909d11e148ec9991bc83527891f8c3b4f5552f8f`. Checkout `.private/{vaulter,chatom}`
+подготовлен координатором; исторические срезы ниже сохраняются как датированные факты.
+Порядок repositories: azguard-private, chatom, agentools-platform, vaulter.
+SocKit остаётся в `not_yet_required`; новые зависимости AgenTools/KnowKit/Loqum/Billium
+этим дополнением не вводятся.
+
+Files устанавливает `axioma-studio/vaulter-core` и `axioma-studio/vaulter-media`
+из pinned path repositories. Package providers deferred: `FilesServiceProvider`
+явно собирает `VaulterFileCustody` из `MediaConfig`, `FlysystemStorageDriver` и
+`Sha256ContentStore`. Core `ScopeRef`, media `BlobScope` и
+`ImmutableContentIdentity` задают tenant CAS custody и стабильный fingerprint.
+Stage/promotion/read-back verification запрещены внутри SQL-транзакции; неверный
+digest, чужой tenant key и повреждённый объект отклоняются. Тест этого subset:
+`modules/files/Files/tests/Unit/VaulterFileCustodyTest.php`.
+Сохраняются `att_*`, FilesDisk, fail-closed exact-version binding и K2; это не
+полный storage cutover, scan/hold/race qualification или capability ticket.
+Подробности: [Vaulter requirements](vaulter.requirements.md).
+
+Chatom pin относится к существующему community adapter; providers остаются deferred.
+Metadata выбранного core требует `opis/json-schema ^2.3`, совместимый с host wire
+`^2.4`; исторический exact `2.3.0` blocker ниже описывает прежний checkout, а не
+этот pin. Repin сам по себе не доказывает PG16 message/runtime qualification,
+durable agent bridge, SocKit readiness или rollout. Composer path reference не
+является Git SHA.
+
 ### Дополнение N1.3 — 2026-11-04
 
 Исторический срез 2026-10-30 ниже сохранён. Текущий выбранный incoming pin:
