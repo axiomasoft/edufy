@@ -558,9 +558,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/content/Library",
-                "reference": "3665e6adcfa1009f7d7e51b1ebd75ade32a65433"
+                "reference": "a95770f939c546934dd320c3dab88bd40ae336dd"
             },
             "require": {
+                "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },

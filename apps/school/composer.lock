@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8b9ddf23cd2d090e6a7d843872c039c5",
+    "content-hash": "85480b36452d8dbd9cfd806e493f36b2",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -906,7 +906,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "b216a157e913df7eaff8a306c22cbc29fbec8aa2"
+                "reference": "499063275c76d18d4e347ef52fa321128672a520"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -915,6 +915,8 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-intl": "*",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -967,11 +969,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "605219d3079f2ee7856f25ef80e7d0cb1ce8d14a"
+                "reference": "751e4fc7d53618a6fb806a71cf25a79fb889783f"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
+                "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "ext-ctype": "*",
                 "laravel/framework": "^13.8",
@@ -10271,6 +10274,6 @@
         "ext-mbstring": "*",
         "ext-pdo": "*"
     },
-    "platform-dev": {},
+    "platform-dev": [],
     "plugin-api-version": "2.9.0"
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio;
 
 use BackedEnum;
+use ContentStudio\Application as ContentStudioApplication;
 use ContentStudio\Application\Content\Classification\ClassifyModuleAge;
 use ContentStudio\Application\Content\Classification\CourseAgeRating;
 use ContentStudio\Application\Content\Library\ResolveLibrarySegment;
@@ -407,8 +408,8 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(MaterialRightsAuthorityPort::class, AzguardMaterialRightsAuthority::class);
         $this->app->bindIf(Contracts\FilesBinding\ContentOriginalFilesBindingPort::class, Infrastructure\Unavailable\Domain\UnavailableContentOriginalFilesBinding::class);
         $this->app->bindIf(Contracts\KnowKit\KnowKitBookExtractionPort::class, Infrastructure\Unavailable\Domain\UnavailableKnowKitBookExtraction::class);
-        $this->app->scoped(Application\FilesBinding\BindContentOriginalToFiles::class, Application\FilesBinding\BindContentOriginalToFiles::class);
-        $this->app->scoped(Application\KnowKit\ExtractAndReviewBookFragments::class, Application\KnowKit\ExtractAndReviewBookFragments::class);
+        $this->app->scoped(ContentStudioApplication\FilesBinding\BindContentOriginalToFiles::class, ContentStudioApplication\FilesBinding\BindContentOriginalToFiles::class);
+        $this->app->scoped(ContentStudioApplication\KnowKit\ExtractAndReviewBookFragments::class, ContentStudioApplication\KnowKit\ExtractAndReviewBookFragments::class);
     }
 
     /** Persisted context is supplied with makeWith(CreditReservations::class, ['context' => $context]). */

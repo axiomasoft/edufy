@@ -30,6 +30,7 @@ use Illuminate\Support\ServiceProvider;
 use JsonException;
 use Platform\Application\Events\EventRegistryReader;
 use Platform\Application\Events\PublishDomainEvent;
+use Platform\Application\Lifecycle\QualifiedLifecycleCascade;
 use Platform\Application\Lifecycle\ResolveEffectiveRetention;
 use Platform\Application\Registry\ModuleRegistryReader;
 use Platform\Application\Settings\SettingsCatalogCompatibility;
@@ -75,7 +76,7 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->bind(Contracts\CarrierInventory::class, Infrastructure\Lifecycle\CarrierReconciler::class);
         $this->app->bind(Contracts\AuditRetention::class, Infrastructure\Erasure\AuditLogRetainHandler::class);
         $this->app->bindIf(Contracts\LifecycleAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableLifecycleAuthority::class);
-        $this->app->scoped(Application\Lifecycle\QualifiedLifecycleCascade::class, Application\Lifecycle\QualifiedLifecycleCascade::class);
+        $this->app->scoped(QualifiedLifecycleCascade::class, QualifiedLifecycleCascade::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/settings.php', 'settings');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'platform.wire');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/transcript-cleanup.php', 'platform.transcript_cleanup');

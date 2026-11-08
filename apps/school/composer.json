@@ -8,6 +8,7 @@
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-filter": "*",
+        "ext-intl": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",
         "axiomasoft/azguard": "dev-main",

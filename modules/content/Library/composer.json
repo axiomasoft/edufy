@@ -4,8 +4,9 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
-        "laravel/framework": "^13.8"
+        "edufy/runtime": "dev-main",
+        "laravel/framework": "^13.8",
+        "php": "^8.4"
     },
     "require-dev": {
         "edufy/content-studio": "dev-main",

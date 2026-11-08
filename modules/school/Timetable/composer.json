@@ -6,6 +6,7 @@
     "require": {
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
+        "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
         "ext-ctype": "*",
         "laravel/framework": "^13.8",
