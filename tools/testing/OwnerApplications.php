@@ -176,9 +176,9 @@ final class OwnerApplications
                 $children = new Process(['ps', '--no-headers', '-o', 'pid', '--ppid', (string) $status['pid']]);
                 $children->run();
                 foreach (preg_split('/\s+/', trim($children->getOutput()), flags: PREG_SPLIT_NO_EMPTY) as $pid) {
-                    posix_kill((int) $pid, SIGTERM);
+                    posix_kill((int) $pid, SIGKILL);
                 }
-                proc_terminate($process);
+                proc_terminate($process, SIGKILL);
             }
             proc_close($process);
         }

@@ -20,6 +20,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class CanonicalReferenceDouble
 {
+    private static ?string $real = null;
+
+    private static bool $replaced = false;
+
     /**
      * ServiceTestCase setUp hook. A present real function (tools/bin/db) never leaks away: inside the test transaction
      * the replacement is rolled back; outside one (DatabaseMigrations, owner fixtures) the returned cleanup restores it.
@@ -28,14 +32,43 @@ final class CanonicalReferenceDouble
      */
     public static function setUpHook(array $test): ?callable
     {
-        $database = array_intersect([RefreshDatabase::class, DatabaseTransactions::class, DatabaseMigrations::class, DatabaseTruncation::class], $test['uses']);
-        if ($database === [] || ! $test['database'] || $test['service'] === 'identity' || in_array('k1-real', $test['groups'], true)) {
+        if (! $test['database'] || $test['service'] === 'identity') {
             return null;
         }
-        $real = self::missing() || DB::transactionLevel() > 0 ? null : self::definition();
-        self::accept();
+        $database = array_intersect([RefreshDatabase::class, DatabaseTransactions::class, DatabaseMigrations::class, DatabaseTruncation::class], $test['uses']);
+        if ($database !== [] && ! in_array('k1-real', $test['groups'], true)) {
+            self::accept();
+        } else {
+            self::restoreReal();
+        }
 
-        return $real === null ? null : static fn () => DB::unprepared($real);
+        return static function (): void {
+            self::restoreReal();
+        };
+    }
+
+    private static function rememberReal(): void
+    {
+        if (self::$real !== null || self::missing()) {
+            return;
+        }
+        $def = self::definition();
+        if (str_contains($def, 'SECURITY DEFINER')) {
+            self::$real = $def;
+        }
+    }
+
+    public static function restoreReal(): void
+    {
+        if (! self::$replaced || self::$real === null) {
+            return;
+        }
+        if (DB::transactionLevel() === 0 && ! self::missing()) {
+            if (! str_contains(self::definition(), 'SECURITY DEFINER')) {
+                DB::unprepared(self::$real);
+            }
+            self::$replaced = false;
+        }
     }
 
     public static function missing(): bool
@@ -52,6 +85,7 @@ final class CanonicalReferenceDouble
     /** Accept every account id except those declared absent(). */
     public static function accept(): void
     {
+        self::rememberReal();
         DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
         DB::unprepared(<<<'SQL'
 CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
@@ -62,6 +96,7 @@ BEGIN
     END IF;
 END $$;
 SQL);
+        self::$replaced = true;
     }
 
     /** Declares an account the identity owner does not know (transaction-local): K1 raises 23503, as the owner does. */
@@ -78,11 +113,13 @@ SQL);
     /** @param list<string> $accountIds ids the double rejects as not canonical (everything else is accepted). */
     public static function reject(array $accountIds): void
     {
+        self::rememberReal();
         DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
         $list = $accountIds === [] ? 'NULL' : implode(',', array_map(static fn (string $id): string => DB::getPdo()->quote($id).'::uuid', $accountIds));
         DB::unprepared(<<<SQL
 CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
 LANGUAGE plpgsql AS \$\$ BEGIN IF account_id IN ({$list}) THEN RAISE EXCEPTION 'not canonical'; END IF; END \$\$;
 SQL);
+        self::$replaced = true;
     }
 }

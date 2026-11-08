@@ -11,6 +11,7 @@ OwnerApplications::boot('identity');
 $input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
 switch ($input['action']) {
     case 'parents':
+        ParentLink::query()->where('student_id', $input['student'])->whereNotIn('parent_id', $input['parents'])->delete();
         foreach ($input['parents'] as $parent) {
             ParentLink::query()->firstOrCreate(['student_id' => $input['student'], 'parent_id' => $parent], ['relation' => 'parent', 'consent_given' => false, 'is_primary' => true]);
         }

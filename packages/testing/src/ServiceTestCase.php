@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Edufy\Testing;
 
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Facade;
 use RuntimeException;
 
 /**
@@ -118,6 +121,11 @@ abstract class ServiceTestCase extends TestCase
         try {
             parent::tearDown();
         } finally {
+            Model::unsetConnectionResolver();
+            Model::unsetEventDispatcher();
+            Facade::clearResolvedInstances();
+            Facade::setFacadeApplication(null);
+            Container::setInstance(null);
             if (in_array(DatabaseMigrations::class, class_uses_recursive($this), true)) {
                 RefreshDatabaseState::$migrated = false;
             }

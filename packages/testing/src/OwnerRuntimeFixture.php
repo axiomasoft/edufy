@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Edufy\Testing;
 
 use Illuminate\Database\Connection;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -119,6 +120,7 @@ final class OwnerRuntimeFixture
             DB::purge('pgsql');
             DB::purge('fixture_admin');
             self::$administrator = null;
+            RefreshDatabaseState::$migrated = false;
         }
     }
 }

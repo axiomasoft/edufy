@@ -20,9 +20,11 @@ use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Journal\JournalServiceProvider;
 use LogicException;
 use Mockery;
 use PDO;
+use Pdo\Pgsql;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -33,6 +35,7 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Tests\Support\SchoolPolicy;
 use Symfony\Component\Process\Process;
+use Timetable\TimetableServiceProvider;
 
 /** Synthetic accounts/reviewer policy prove local mechanics only, never production report authority. */
 final class StaffCaptureOwnerTest extends ServiceTestCase
@@ -46,6 +49,8 @@ final class StaffCaptureOwnerTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->register(TimetableServiceProvider::class);
+        $this->app->register(JournalServiceProvider::class);
         $this->artisan('migrate:fresh')->assertSuccessful();
         OwnerRuntimeFixture::connect();
         [$this->actor, $this->user] = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
@@ -371,7 +376,7 @@ CREATE TABLE school.staff_capture_bad (LIKE school.idt_school_staff);
 CREATE TRIGGER bad BEFORE INSERT ON school.staff_capture_bad FOR EACH STATEMENT EXECUTE FUNCTION school.idt_staff_capture_begin();
 SQL);
         OwnerRuntimeFixture::connect();
-        foreach (["INSERT INTO school.staff_capture_spoof VALUES (1)", 'INSERT INTO school.staff_capture_bad SELECT * FROM school.idt_school_staff',
+        foreach (['INSERT INTO school.staff_capture_spoof VALUES (1)', 'INSERT INTO school.staff_capture_bad SELECT * FROM school.idt_school_staff',
             "SELECT school.org_reporting_capture_assert('school.idt_school_staff')", "SELECT school.org_reporting_capture_begin('school.idt_school_staff')",
             "SELECT school.org_reporting_capture_next('school.idt_school_staff')", "SELECT school.org_reporting_capture_current('school.idt_school_staff')",
             'SELECT school.idt_staff_capture_begin()', 'SELECT school.idt_staff_capture_row()', 'SELECT school.idt_staff_capture_custody()',
@@ -506,11 +511,11 @@ SQL);
         return DB::connection()->getPdo();
     }
 
-    private function observer(): \Pdo\Pgsql
+    private function observer(): Pgsql
     {
         $c = DB::connection()->getConfig();
 
-        return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
     private function markers(): array

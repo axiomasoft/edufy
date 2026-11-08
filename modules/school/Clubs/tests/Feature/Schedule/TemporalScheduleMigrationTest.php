@@ -8,9 +8,9 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSchedule;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -19,7 +19,7 @@ require_once dirname(__DIR__, 2).'/Support/functions.php';
 
 final class TemporalScheduleMigrationTest extends ServiceTestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_apply_rollback_and_reapply_the_temporal_exclusion_constraint(): void
     {

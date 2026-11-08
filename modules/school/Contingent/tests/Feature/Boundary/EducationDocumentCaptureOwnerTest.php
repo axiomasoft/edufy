@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Contingent\Tests\Feature\Boundary;
 
+use Analytics\AnalyticsServiceProvider;
+use Analytics\Contracts\GovernmentSchoolFacts;
 use Closure;
 use Contingent\Domain\Models\EducationDocument;
+use Contingent\Domain\Models\EnrollmentOrder;
+use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\OwnerRuntimeFixture;
@@ -13,17 +17,29 @@ use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Journal\Domain\Models\Attendance;
+use Journal\Domain\Models\ClassSession;
+use Journal\Domain\Models\GiaAdmission;
+use Journal\Domain\Models\GiaResult;
+use Journal\Domain\Models\GradeScale;
+use Journal\Domain\Models\Mark;
+use Journal\JournalServiceProvider;
 use LogicException;
 use PDO;
+use Pdo\Pgsql;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use SchoolOrg\Contracts\ReportingCapture;
 use SchoolOrg\Contracts\ReportingCaptureCut;
 use SchoolOrg\Domain\Models\AcademicYear;
+use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Tests\Support\SchoolPolicy;
 use Symfony\Component\Process\Process;
+use Timetable\TimetableServiceProvider;
 
 /** Explicit synthetic canonical accounts/policy qualify local SQL only, never report authority. */
 final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
@@ -37,6 +53,9 @@ final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->register(TimetableServiceProvider::class);
+        $this->app->register(JournalServiceProvider::class);
+        $this->app->register(AnalyticsServiceProvider::class);
         $this->artisan('migrate:fresh')->assertSuccessful();
         OwnerRuntimeFixture::connect();
         [$this->actor, $this->user] = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
@@ -109,7 +128,7 @@ final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
     {
         [$school, $document, $year] = $this->document();
         $this->tenant($school->id, function () use ($school, $document, $year): void {
-            $facts = app(\Analytics\Contracts\GovernmentSchoolFacts::class);
+            $facts = app(GovernmentSchoolFacts::class);
             $counts = fn (): array => $facts->reportCounts($school->id, $year->id, '2026-06-30', '2025-09-01');
             self::assertSame(1, $counts()['certificates_issued_count']);
             self::assertSame(0, $counts()['certificates_with_honors_count']);
@@ -124,7 +143,7 @@ final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
             $duplicate = EducationDocument::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id, 'student_id' => $this->user, 'issued_by' => $this->actor, 'doc_kind' => 'duplicate', 'replaces_document_id' => $document->id, 'with_honors' => true]);
             self::assertSame(1, $counts()['certificates_issued_count']);
             $cut = $this->cut();
-            self::assertSame('retain', app(\Contingent\Infrastructure\Erasure\ContingentRetainHandler::class)->erase($this->user)->action);
+            self::assertSame('retain', app(ContingentRetainHandler::class)->erase($this->user)->action);
             self::assertTrue($cut->equals($this->cut()));
             $duplicate->delete();
         });
@@ -139,7 +158,7 @@ final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
     public function test_installed_fk_graph_restricts_parent_mutations_and_failed_writes_roll_back(): void
     {
         [$school, $document, $year] = $this->document();
-        $order = $this->tenant($school->id, fn () => \Contingent\Domain\Models\EnrollmentOrder::factory()->create(['school_id' => $school->id, 'signed_by' => $this->actor]));
+        $order = $this->tenant($school->id, fn () => EnrollmentOrder::factory()->create(['school_id' => $school->id, 'signed_by' => $this->actor]));
         $this->pdo()->prepare('UPDATE school.idt_education_documents SET order_id=? WHERE id=?')->execute([$order->id, $document->id]);
         $this->tenant($school->id, fn () => EducationDocument::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id, 'student_id' => $this->user, 'issued_by' => $this->actor, 'doc_kind' => 'duplicate', 'replaces_document_id' => $document->id]));
         $policies = $this->pdo()->query("SELECT sn.nspname||'.'||s.relname AS source,pn.nspname||'.'||p.relname AS parent,confdeltype,confupdtype FROM pg_constraint fk JOIN pg_class s ON s.oid=fk.conrelid JOIN pg_namespace sn ON sn.oid=s.relnamespace JOIN pg_class p ON p.oid=fk.confrelid JOIN pg_namespace pn ON pn.oid=p.relnamespace WHERE contype='f' AND (conrelid='school.idt_education_documents'::regclass OR confrelid='school.idt_education_documents'::regclass) ORDER BY parent")->fetchAll(PDO::FETCH_ASSOC);
@@ -165,17 +184,17 @@ final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
     public function test_shared_prefix_provisional_cut_rollback_and_savepoints(): void
     {
         [$school, $document, $year] = $this->document();
-        $class = $this->tenant($school->id, fn () => \SchoolOrg\Domain\Models\SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]));
+        $class = $this->tenant($school->id, fn () => SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]));
         $this->tenant($school->id, function () use ($school, $class, $year): void {
             // Explicit source fixtures exercise real SQL participation, not live Journal/Files IO.
-            $scale = \Journal\Domain\Models\GradeScale::factory()->create(['school_id' => $school->id]);
-            $discipline = \SchoolOrg\Domain\Models\Discipline::factory()->create();
-            $subject = \SchoolOrg\Domain\Models\ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => $class->id, 'group_id' => null, 'teacher_id' => $this->actor, 'scale_id' => $scale->id, 'discipline_id' => $discipline->id]);
-            $session = \Journal\Domain\Models\ClassSession::factory()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id]);
-            \Journal\Domain\Models\Attendance::factory()->create(['school_id' => $school->id, 'class_session_id' => $session->id, 'student_id' => $this->user, 'marked_by' => $this->actor]);
-            \Journal\Domain\Models\Mark::factory()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id, 'scale_id' => $scale->id, 'student_id' => $this->user, 'graded_by' => $this->actor]);
-            $admission = \Journal\Domain\Models\GiaAdmission::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id, 'student_id' => $this->user]);
-            \Journal\Domain\Models\GiaResult::factory()->create(['school_id' => $school->id, 'student_id' => $this->user, 'admission_id' => $admission->id, 'discipline_id' => $discipline->id]);
+            $scale = GradeScale::factory()->create(['school_id' => $school->id]);
+            $discipline = Discipline::factory()->create();
+            $subject = ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => $class->id, 'group_id' => null, 'teacher_id' => $this->actor, 'scale_id' => $scale->id, 'discipline_id' => $discipline->id]);
+            $session = ClassSession::factory()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id]);
+            Attendance::factory()->create(['school_id' => $school->id, 'class_session_id' => $session->id, 'student_id' => $this->user, 'marked_by' => $this->actor]);
+            Mark::factory()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id, 'scale_id' => $scale->id, 'student_id' => $this->user, 'graded_by' => $this->actor]);
+            $admission = GiaAdmission::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id, 'student_id' => $this->user]);
+            GiaResult::factory()->create(['school_id' => $school->id, 'student_id' => $this->user, 'admission_id' => $admission->id, 'discipline_id' => $discipline->id]);
         });
         $cut = $this->cut();
         $markers = $this->markers();
@@ -318,7 +337,7 @@ CREATE TABLE school.document_capture_bad (LIKE school.idt_education_documents);
 CREATE TRIGGER bad BEFORE INSERT ON school.document_capture_bad FOR EACH STATEMENT EXECUTE FUNCTION school.idt_document_capture_begin();
 SQL);
         OwnerRuntimeFixture::connect();
-        foreach (["INSERT INTO school.document_capture_spoof VALUES (1)", 'INSERT INTO school.document_capture_bad SELECT * FROM school.idt_education_documents',
+        foreach (['INSERT INTO school.document_capture_spoof VALUES (1)', 'INSERT INTO school.document_capture_bad SELECT * FROM school.idt_education_documents',
             "SELECT school.org_reporting_capture_assert('school.idt_education_documents')", "SELECT school.org_reporting_capture_begin('school.idt_education_documents')",
             "SELECT school.org_reporting_capture_next('school.idt_education_documents')", "SELECT school.org_reporting_capture_current('school.idt_education_documents')",
             'SELECT school.idt_document_capture_begin()', 'SELECT school.idt_document_capture_row()', 'SELECT school.idt_document_capture_custody()',
@@ -467,11 +486,11 @@ SQL);
         return DB::connection()->getPdo();
     }
 
-    private function observer(): \Pdo\Pgsql
+    private function observer(): Pgsql
     {
         $c = DB::connection()->getConfig();
 
-        return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
     private function markers(): array

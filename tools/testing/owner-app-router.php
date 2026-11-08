@@ -14,6 +14,12 @@ if (! is_string($service) || preg_match('/^[a-z][a-z0-9_]*$/D', $service) !== 1)
 OwnerApplications::boot($service);
 $kernel = app(Kernel::class);
 $request = Request::capture();
-$response = $kernel->handle($request);
-$response->send();
-$kernel->terminate($request, $response);
+try {
+    $response = $kernel->handle($request);
+    $response->send();
+    $kernel->terminate($request, $response);
+} finally {
+    foreach (app('db')->getConnections() as $connection) {
+        $connection->disconnect();
+    }
+}
