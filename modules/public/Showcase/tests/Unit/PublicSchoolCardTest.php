@@ -14,7 +14,7 @@ final class PublicSchoolCardTest extends TestCase
     #[Test]
     public function default_public_school_card_owner_port_fails_closed(): void
     {
-        $port = new UnavailablePublicSchoolCardOwnerPort();
+        $port = new UnavailablePublicSchoolCardOwnerPort;
         try {
             $port->read('school-1', 'ref-1', 1, 'op-1');
             self::fail('Expected CapabilityUnavailable.');

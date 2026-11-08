@@ -25,7 +25,8 @@ it('fails closed on default AiSchoolAiUsageReader until external agentools and b
 it('preserves null burn rate and marks revision gaps or conflicts as unreconciled on the synthetic stub', function (): void {
     $aiReader = new SyntheticSchoolAiUsageReader;
     $billing = new BillingSource(
-        ledger: new class implements CreditLedgerQuery {
+        ledger: new class implements CreditLedgerQuery
+        {
             public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): iterable
             {
                 return [
@@ -33,7 +34,8 @@ it('preserves null burn rate and marks revision gaps or conflicts as unreconcile
                 ];
             }
         },
-        accounts: new class implements CreditAccountResolver {
+        accounts: new class implements CreditAccountResolver
+        {
             public function resolve(CreditGateSubject $subject): ?string
             {
                 return 'acc-1';

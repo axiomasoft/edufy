@@ -15,7 +15,7 @@ final class AttendanceReportAdmissionTest extends TestCase
     #[Test]
     public function default_report_authority_port_fails_closed(): void
     {
-        $port = new UnavailableReportAuthorityPort();
+        $port = new UnavailableReportAuthorityPort;
         try {
             $port->authorizePrincipalAndAction('actor-1', 'school-1', 'create', []);
             self::fail('Expected CapabilityUnavailable.');
@@ -28,7 +28,7 @@ final class AttendanceReportAdmissionTest extends TestCase
     #[Test]
     public function default_report_policy_port_fails_closed(): void
     {
-        $port = new UnavailableReportPolicyPort();
+        $port = new UnavailableReportPolicyPort;
         try {
             $port->validatePolicyInputs('school-1', 'class-1', 'year-1', 'term-1', []);
             self::fail('Expected CapabilityUnavailable.');

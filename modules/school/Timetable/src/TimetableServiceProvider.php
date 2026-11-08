@@ -9,6 +9,7 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use SchoolOrg\Contracts\ScheduleRecalculator;
+use SchoolOrg\Contracts\TimetableAttendanceMaterializationReader;
 use Timetable\Application\Materialization\RecalculateSchedule;
 use Timetable\Application\Materialization\ScheduleSlotReader;
 use Timetable\Application\Ports\Platform\SettingsPort;
@@ -30,7 +31,7 @@ final class TimetableServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->app->bind(abstract: ScheduleRecalculator::class, concrete: RecalculateSchedule::class);
         $this->app->bind(abstract: ScheduleSlots::class, concrete: ScheduleSlotReader::class);
-        $this->app->bind(abstract: \SchoolOrg\Contracts\TimetableAttendanceMaterializationReader::class, concrete: Application\Materialization\TimetableAttendanceMaterializationEloquentReader::class);
+        $this->app->bind(abstract: TimetableAttendanceMaterializationReader::class, concrete: Application\Materialization\TimetableAttendanceMaterializationEloquentReader::class);
         $this->app->scoped(abstract: TimetableWriterContract::class, concrete: TimetableWriter::class);
         $this->app->scoped(abstract: LessonWindowReader::class, concrete: Infrastructure\LessonWindowReader::class);
         $this->app->bindIf(Contracts\LessonSchedulePolicyPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonSchedulePolicy::class);

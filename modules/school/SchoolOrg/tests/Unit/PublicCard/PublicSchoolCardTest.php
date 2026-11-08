@@ -14,7 +14,7 @@ final class PublicSchoolCardTest extends TestCase
     #[Test]
     public function default_public_card_authority_port_fails_closed(): void
     {
-        $port = new UnavailablePublicCardAuthorityPort();
+        $port = new UnavailablePublicCardAuthorityPort;
         try {
             $port->authorizePublicCardMutation('admin-1', 'school-1', 'publish');
             self::fail('Expected CapabilityUnavailable.');

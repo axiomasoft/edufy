@@ -14,7 +14,7 @@ final class StudentCharacteristicProcessTest extends TestCase
     #[Test]
     public function recipient_visibility_port_fails_closed_by_default(): void
     {
-        $port = new UnavailableSchoolProcessAuthorityPort();
+        $port = new UnavailableSchoolProcessAuthorityPort;
         try {
             $port->authorizeRecipientVisibility('guardian-1', 'student-1', 'school-1', 'school.characteristic.read');
             self::fail('Expected CapabilityUnavailable.');

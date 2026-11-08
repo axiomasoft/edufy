@@ -5,7 +5,6 @@ declare(strict_types=1);
 use AiCore\Application\Corpus\RetrieveAndInvalidateCorpus;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation;
 use AiCore\Tests\Support\SyntheticP11CorpusWitnesses;
-use DomainException;
 use Edufy\Runtime\CapabilityUnavailable;
 
 it('fails closed when AiCore corpus retrieval capability is unavailable', function (): void {

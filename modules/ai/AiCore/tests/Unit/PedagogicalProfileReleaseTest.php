@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use AgenToolsPlatform\Core\Profiles\BundleState;
+use AgenToolsPlatform\Core\Profiles\UseBoundary;
 use AiCore\Application\Profiles\SchoolOverlayComposer;
-use AiCore\Infrastructure\AgenTools\SdkCanonicalJson;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailablePedagogicalEvaluationGate;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailablePedagogicalReleaseAuthority;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailablePedagogicalRuntimePin;
@@ -15,7 +15,7 @@ it('fails closed on default Unavailable RP1, RP2, and RP6 adapters and preserves
         ->toThrow(CapabilityUnavailable::class);
     expect(fn () => (new UnavailablePedagogicalEvaluationGate)->verifyCandidateEvaluation('p1', 'v1', 'dig', '1.0.0', 'eval-1'))
         ->toThrow(CapabilityUnavailable::class);
-    expect(fn () => (new UnavailablePedagogicalRuntimePin)->verifyBoundaryAdmission('sess-1', 'p1', 'v1', 'dig', \AgenToolsPlatform\Core\Profiles\UseBoundary::Invocation))
+    expect(fn () => (new UnavailablePedagogicalRuntimePin)->verifyBoundaryAdmission('sess-1', 'p1', 'v1', 'dig', UseBoundary::Invocation))
         ->toThrow(CapabilityUnavailable::class);
 
     $cases = array_map(static fn (BundleState $s): string => $s->value, BundleState::cases());

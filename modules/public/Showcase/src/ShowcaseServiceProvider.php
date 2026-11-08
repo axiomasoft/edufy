@@ -28,7 +28,6 @@ use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\PublicSchoolCardOwnerPort;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
-use Showcase\Infrastructure\Unavailable\Domain\UnavailablePublicSchoolCardOwnerPort;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
 use Showcase\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
@@ -38,6 +37,7 @@ use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
 use Showcase\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Showcase\Infrastructure\Tenancy\ShowcaseTenantSqlCarrierRule;
+use Showcase\Infrastructure\Unavailable\Domain\UnavailablePublicSchoolCardOwnerPort;
 use Showcase\Infrastructure\Unavailable\PlatformTombstoneRetention;
 
 final class ShowcaseServiceProvider extends ServiceProvider

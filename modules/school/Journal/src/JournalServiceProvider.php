@@ -108,7 +108,9 @@ use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
 use Journal\Presentation\Internal\VisibilityWireHandlers;
+use SchoolOrg\Contracts\ClassTermAttendanceOpportunitiesReader;
 use SchoolOrg\Contracts\ClassTermSessionInventoryReader;
+use SchoolOrg\Contracts\JournalAttendanceMaterializationClosureReader;
 use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
 use SchoolOrg\SchoolOrgServiceProvider;
 
@@ -129,8 +131,8 @@ final class JournalServiceProvider extends ServiceProvider
         });
         $this->registerUnavailableAdapters();
         $this->app->bind(ClassTermSessionInventoryReader::class, Infrastructure\Reporting\ClassTermSessionInventoryEloquentReader::class);
-        $this->app->bind(\SchoolOrg\Contracts\JournalAttendanceMaterializationClosureReader::class, Infrastructure\Reporting\JournalAttendanceMaterializationClosureEloquentReader::class);
-        $this->app->bind(\SchoolOrg\Contracts\ClassTermAttendanceOpportunitiesReader::class, Infrastructure\Reporting\ClassTermAttendanceOpportunitiesEloquentReader::class);
+        $this->app->bind(JournalAttendanceMaterializationClosureReader::class, Infrastructure\Reporting\JournalAttendanceMaterializationClosureEloquentReader::class);
+        $this->app->bind(ClassTermAttendanceOpportunitiesReader::class, Infrastructure\Reporting\ClassTermAttendanceOpportunitiesEloquentReader::class);
         $this->app->bind(Contracts\JournalSourceCheckpoints::class, Infrastructure\Reporting\JournalSourceCheckpoints::class);
         $this->app->bind(Contracts\JournalReportingCaptureChangesReader::class, Infrastructure\Reporting\JournalReportingCaptureChangesEloquentReader::class);
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);

@@ -18,7 +18,11 @@ rc=0
 for mode in other-branch no-git; do
   d="$REL/$mode"; mkdir -p "$d/apps"
   cp -r packages modules "$d/"; cp -r "apps/$SERVICE" "$d/apps/"; rm -rf "$d/apps/$SERVICE/vendor"
-  mkdir -p "$d/.private"; for p in .private/*; do mkdir -p "$d/.private/$(basename "$p")/packages"; cp -r "$p/packages/core" "$d/.private/$(basename "$p")/packages/"; done
+  mkdir -p "$d/.private"
+  for p in .private/*; do
+    [ -d "$p/packages" ] && { mkdir -p "$d/.private/$(basename "$p")/packages"; cp -r "$p"/packages/* "$d/.private/$(basename "$p")/packages/"; }
+    [ -d "$p/php" ] && cp -r "$p/php" "$d/.private/$(basename "$p")/php"
+  done
   if [ "$mode" = other-branch ]; then
     branch="feature/not-main-$RANDOM"
     git -C "$d" init -q -b "$branch" && git -C "$d" add -A && git -C "$d" -c user.name=t -c user.email=t@t commit -qm t \
@@ -27,7 +31,7 @@ for mode in other-branch no-git; do
   fi
   # Only path packages depend on workspace Git metadata. Keep third-party releases pinned: a new upstream
   # release must not turn this branch-independence probe into an unrelated dependency upgrade.
-  if COMPOSER_MIRROR_PATH_REPOS=1 ${COMPOSER_CMD:-composer} -d "$d/apps/$SERVICE" update 'edufy/*' 'axiomasoft/*' --no-install --no-scripts --no-interaction --no-progress >"$ROOT/$REL/$mode.log" 2>&1 \
+  if COMPOSER_MIRROR_PATH_REPOS=1 ${COMPOSER_CMD:-composer} -d "$d/apps/$SERVICE" update 'edufy/*' 'axiomasoft/*' 'axioma-studio/*' 'agentools/*' 'knowkit/*' --no-install --no-scripts --no-interaction --no-progress >"$ROOT/$REL/$mode.log" 2>&1 \
      && diff <(summary "apps/$SERVICE/composer.lock") <(summary "$d/apps/$SERVICE/composer.lock") >"$ROOT/$REL/$mode.diff"; then
     echo "PASS $SERVICE lock identical when re-resolved ($mode${branch:+ on $branch}): $(summary "$d/apps/$SERVICE/composer.lock" | wc -l) packages"
   else

@@ -50,7 +50,7 @@ final class HeldMessageIdentity
     }
 
     /**
-     * @param array<array-key, mixed> $attachments
+     * @param  array<array-key, mixed>  $attachments
      * @return list<array{file_id: string}>
      */
     private static function normalizeAttachments(array $attachments): array
