@@ -1272,6 +1272,10 @@
         {
           "path": "Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
           "sha256": "963cb25c5bba5686931920f5bdca791a253d817b94f355e234f18b8f90dd6e2b"
+        },
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+          "sha256": "228bf06520bb71e062a08d2e1fd4ffe685175a4863bb40b99ae0947385ea91d5"
         }
       ],
       "models": [
@@ -2370,6 +2374,28 @@
       "owning_slice": "P4",
       "availability": "source-declared object; existence/applied migration state not queried",
       "parent_object": "table:ai_run_request_admissions"
+    },
+    {
+      "id": "function:guard_ai_session_learning_context",
+      "name": "guard_ai_session_learning_context",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+        "line": 34,
+        "sha256": "228bf06520bb71e062a08d2e1fd4ffe685175a4863bb40b99ae0947385ea91d5"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
     }
   ],
   "migrations": [
@@ -3032,6 +3058,28 @@
         "table:ai_tasks"
       ],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+      "sha256": "228bf06520bb71e062a08d2e1fd4ffe685175a4863bb40b99ae0947385ea91d5",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:guard_ai_session_learning_context"
+      ],
+      "alters": [
+        "table:ai_sessions"
+      ],
+      "references": [
+        "table:ai_sessions"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

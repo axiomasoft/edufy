@@ -1302,6 +1302,94 @@
       "owning_slice": "P4",
       "availability": "source-declared object; existence/applied migration state not queried",
       "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "table:mod_held_review_admissions",
+      "name": "mod_held_review_admissions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 14,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:mod_held_review_decisions",
+      "name": "mod_held_review_decisions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 30,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:mod_held_review_admission_custody",
+      "name": "mod_held_review_admission_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 79,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:mod_held_review_decision_custody",
+      "name": "mod_held_review_decision_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 124,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
     }
   ],
   "migrations": [
@@ -1533,6 +1621,30 @@
       ],
       "alters": [],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+      "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_held_review_admissions",
+        "table:mod_held_review_decisions",
+        "function:mod_held_review_admission_custody",
+        "function:mod_held_review_decision_custody"
+      ],
+      "alters": [],
+      "references": [
+        "table:mod_held_content",
+        "table:mod_prescreen_verdicts"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

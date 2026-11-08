@@ -176,7 +176,21 @@
         "org_calendar_days",
         "edu_disciplines",
         "idt_class_subjects",
-        "org_school_census_generation"
+        "org_school_census_generation",
+        "org_report_assignments",
+        "org_attendance_reports",
+        "org_attendance_report_versions",
+        "org_attendance_report_subject_maps",
+        "org_attendance_report_audits",
+        "org_report_command_outcomes",
+        "org_process_instances",
+        "org_process_versions",
+        "org_process_work_items",
+        "org_process_reminders",
+        "org_process_audits",
+        "org_public_school_cards",
+        "org_public_school_card_journal",
+        "org_public_school_card_commands"
       ],
       "not_owned": [
         "org_clubs",
@@ -387,7 +401,9 @@
       "owns_tables": [
         "mod_sanction_source",
         "mod_sanction_changes",
-        "mod_sanction_snapshots"
+        "mod_sanction_snapshots",
+        "mod_held_review_admissions",
+        "mod_held_review_decisions"
       ],
       "not_owned": [],
       "packages": [
@@ -662,7 +678,11 @@
       "owns_prefixes": [
         "pub_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "pub_school_cards",
+        "pub_school_card_inbox",
+        "pub_school_card_rebuilds"
+      ],
       "not_owned": [],
       "packages": [],
       "service": "public",
@@ -698,7 +718,11 @@
         "cnt_",
         "vid_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "kb_material_originals",
+        "kb_material_rights_revisions",
+        "kb_material_processing_attempts"
+      ],
       "not_owned": [],
       "packages": [],
       "service": "content",

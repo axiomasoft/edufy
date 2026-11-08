@@ -116,7 +116,11 @@
   ],
   "module": "ContentStudio",
   "namespace": "ContentStudio\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "kb_material_originals",
+    "kb_material_processing_attempts",
+    "kb_material_rights_revisions"
+  ],
   "passport": "modules/content/ContentStudio/CONTEXT.md",
   "path": "modules/content/ContentStudio/src/",
   "provider": {

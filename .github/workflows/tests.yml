@@ -580,6 +580,7 @@ jobs:
           - apps/platform
           - apps/public
           - apps/school
+          - apps/student
           - tools
     steps:
       - name: Checkout code

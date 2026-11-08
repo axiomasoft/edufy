@@ -30,7 +30,11 @@
       "owns_prefixes": [
         "pub_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "pub_school_cards",
+        "pub_school_card_inbox",
+        "pub_school_card_rebuilds"
+      ],
       "not_owned": [],
       "packages": [],
       "service": "public",

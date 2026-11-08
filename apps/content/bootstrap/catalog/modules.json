@@ -103,7 +103,11 @@
         "cnt_",
         "vid_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "kb_material_originals",
+        "kb_material_rights_revisions",
+        "kb_material_processing_attempts"
+      ],
       "not_owned": [],
       "packages": [],
       "service": "content",

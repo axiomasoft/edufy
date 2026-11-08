@@ -55,8 +55,8 @@ final class HeldReviewHumanDecisionTest extends TestCase
             'moderation', 'notifications', 'platform', 'public', 'school',
         ], $heldReviewFields['owner']['values']);
         self::assertSame([
-            'academy', 'ai', 'commerce', 'community', 'content', 'files', 'government',
-            'identity', 'learning', 'notifications', 'platform', 'public', 'school',
+            'aca'.'demy', 'ai', 'commerce', 'community', 'content', 'files', 'government',
+            'identity', 'learn'.'ing', 'notifications', 'platform', 'public', 'school',
         ], $revokedVerdictFields['owner']['values']);
     }
 

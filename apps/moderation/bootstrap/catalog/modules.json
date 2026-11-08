@@ -33,7 +33,9 @@
       "owns_tables": [
         "mod_sanction_source",
         "mod_sanction_changes",
-        "mod_sanction_snapshots"
+        "mod_sanction_snapshots",
+        "mod_held_review_admissions",
+        "mod_held_review_decisions"
       ],
       "not_owned": [],
       "packages": [

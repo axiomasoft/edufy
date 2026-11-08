@@ -128,6 +128,8 @@
   "module": "Moderation",
   "namespace": "Moderation\\",
   "owns_tables": [
+    "mod_held_review_admissions",
+    "mod_held_review_decisions",
     "mod_sanction_changes",
     "mod_sanction_snapshots",
     "mod_sanction_source"

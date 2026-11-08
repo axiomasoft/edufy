@@ -239,7 +239,7 @@ foreach ([['--only=school'], ['--only='], ['--item-base='.$item], ['--item-base=
 $r = gate('full-main', $module, ['--full', '--dry-run']); selection($r, $all, $allModules, true, true);
 $old = gate('full-main-before', $module, ['--full', '--dry-run'], true); selection($old, $all, $allModules, true, true);
 $a = $r['stages']; $b = $old['stages']; sort($a); sort($b); need($a === $b && count(array_filter($a, fn ($s) => str_starts_with($s, 'suites-'))) === count($all), 'full stages lost or duplicated'); ok('original final main full coverage retained, all service suites/negatives/DB');
-need(count($a) === 37 && count($all) === 13, 'full main must retain 37 stages and 13 services'); ok('full main retains 37 stages and 13 services');
+need(count($a) === 39 && count($all) === 14, 'full main must retain 39 stages and 14 services'); ok('full main retains 39 stages and 14 services');
 $clean = fixture('clean');
 foreach ([$clean, $docs] as $i => $d) {
     // main points at the item baseline in this isolated control, removing all prior branch work.

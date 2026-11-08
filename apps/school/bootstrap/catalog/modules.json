@@ -39,7 +39,21 @@
         "org_calendar_days",
         "edu_disciplines",
         "idt_class_subjects",
-        "org_school_census_generation"
+        "org_school_census_generation",
+        "org_report_assignments",
+        "org_attendance_reports",
+        "org_attendance_report_versions",
+        "org_attendance_report_subject_maps",
+        "org_attendance_report_audits",
+        "org_report_command_outcomes",
+        "org_process_instances",
+        "org_process_versions",
+        "org_process_work_items",
+        "org_process_reminders",
+        "org_process_audits",
+        "org_public_school_cards",
+        "org_public_school_card_journal",
+        "org_public_school_card_commands"
       ],
       "not_owned": [
         "org_clubs",

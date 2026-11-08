@@ -13,7 +13,7 @@ supersedes-part-of: ADR-006 (состав сервисов)
 
 **Accepted — 2026-10-19.** Частично заменяет
 [ADR-006](ADR-006_apps_per_service_monorepo.md) в части состава сервисов:
-13 приложений вместо 15, Clubs переходит из academy в school, Tutoring —
+14 приложений вместо 15 (12 owner-cells и два BFF: admin и student), Clubs переходит из academy в school, Tutoring —
 из learning в content. Модель apps-per-service, физическая изоляция Composer
 и образов, правило «каталог модуля = владелец», K1/K2 и outbox/inbox сохраняются.
 Самодостаточное описание цели —
@@ -42,7 +42,7 @@ contracts check/compat/doubles уже используют operations.json и JS
 1. **D1 — гибридная миграция на месте.** Работа выполняется в текущих каталогах.
    Единственные переносы модулей — Clubs и Tutoring через `git mv`; старый путь
    удаляется в том же пункте, где новый привязан и проверен.
-2. **D2 — 12 owner-cells и один BFF.** Технические id сохраняются; имена аудита
+2. **D2 — 12 owner-cells и два BFF.** Технические id сохраняются; имена аудита
    записываются в `service.json.display_name`. Service cell — единица совместной
    сборки, развёртывания и релиза, представленная одним `apps/<id>`; process role —
    способ запуска того же приложения, а не отдельный владелец.
@@ -62,6 +62,10 @@ contracts check/compat/doubles уже используют operations.json и JS
    | government | `government` | owner | Government |
    | public-showcase | `public` | owner | Showcase |
    | edge-staff | `admin` | bff | — |
+   | edge-student | `student` | bff | — |
+
+   `apps/admin` и `apps/student` имеют `modules: []` и `db.schema: null`;
+   оба BFF запускают только `http` и `console` и не владеют доменными данными.
 
 3. **D3 — каталог модуля показывает владельца.** Целевые пути —
    `modules/school/Clubs` и `modules/content/Tutoring`. Namespaces `Clubs\`,
@@ -109,8 +113,9 @@ contracts check/compat/doubles уже используют operations.json и JS
     через `school.audience.resolve`, `identity.guardianship.read`,
     `school.parent_visibility.check`. Producer-side intents с recipients
     отложены до отдельного плана после запуска.
-13. **D14 — один edge.** `admin` (kind `bff`, display_name `edge-staff`) —
-    единственный BFF. Новые BFF появятся при реальном клиенте с отдельным циклом
+13. **D14 — staff и student edge.** `admin` (kind `bff`, display_name `edge-staff`)
+    и `student` (kind `bff`, display_name `edge-student`) — два BFF.
+    Остальные BFF появятся при реальном клиенте с отдельным циклом
     релизов или отдельными security/latency требованиями.
 14. **D15 — вывод миграционных ledger-ов из гейтов.** `tools/bin/contracts check`
     вместо ручной разметки `architecture/ledger/hybrid-progress.json → runtime_links`
@@ -144,7 +149,7 @@ transactional outbox, at-least-once и inbox-дедупликация, поря�
 | 21 bounded context | Принято | 21 модуль; skeleton-статус отмечается (Tutoring, Library) |
 | 12 service cells | Принято по составу | academy→school, learning→content; технические id сохраняются, имена аудита → `display_name` |
 | Имена platform-control, school-core, trust-safety, content-learning, public-showcase | Отклонено как id | Дефис недопустим в service id, schema, ролях, producer |
-| Edge-слой из 5–6 BFF | Отложено | Один `admin` (bff); новые BFF по триггеру |
+| Edge-слой из 5–6 BFF | Частично реализован | `admin` и `student` (bff); остальные BFF по триггеру |
 | Дерево `modules/academy/Clubs`, `modules/learning/Tutoring` | Отклонено | Каталог = владелец: `modules/school/Clubs`, `modules/content/Tutoring` |
 | Logical DB на cell, запрет FK через границу модуля | Отложено/отклонено | Одна DB, schema на owner, K1/K2, FK внутри schema по объявленным зависимостям |
 | OpenAPI/AsyncAPI как источник | Изменено | `operations.json` + JSON Schema 2020-12 — источник; OpenAPI 3.1/AsyncAPI 3.0 генерируются |
@@ -192,7 +197,7 @@ academy/learning допускаются `contracts compat` только при �
 
 ## Последствия
 
-- 21 bounded context сохраняет модель и namespace; 13 приложений задают
+- 21 bounded context сохраняет модель и namespace; 14 приложений задают
   эксплуатационные границы. Состав образа по-прежнему определяется Composer
   и `modules/<service>`, а не runtime guard.
 - Удалённые API укрупняются, каталоги заменяют runtime-регистрации,
@@ -214,7 +219,7 @@ academy/learning допускаются `contracts compat` только при �
 точечная проверка реализованной секции —
 `php tools/tests/target-architecture.php --section=<id>`.
 
-Наблюдаемые результаты перехода: 13 приложений с составом из таблицы; Clubs и
+Наблюдаемые результаты перехода: 14 приложений с составом из таблицы; Clubs и
 Tutoring только у новых владельцев; K2 grants только для school/government;
 валидный cutover-реестр без фиктивных записей; воспроизводимые generated-контракты
 и каталог; отсутствие HTTP внутри транзакций; доказанные опасные зоны и восемь
@@ -223,15 +228,18 @@ multi-service compose-прогон требуют отдельных доказ�
 
 ## Реализация
 
-Числа сняты с дерева.
+Числа сняты с дерева; состав приложений и операций синхронизирован 2026-11-08.
 
 | Объект | Число | Где смотреть |
 |---|---:|---|
-| Приложения | 13 | каталоги `apps/*` |
+| Приложения | 14 | каталоги `apps/*`, включая `apps/student` (`edge-student`) |
 | Модули | 21 | каталоги `modules/*/*` |
-| Операции | 97 | поле `id` в `contracts/*/http/v1/operations.json` |
+| Операции | 103 | поле `id` в `contracts/*/http/v1/operations.json`, включая `content.passages.read` |
 | События | 54 | каталоги `contracts/*/events/<name>` |
 | Записи cutover | 173 | `contracts/_cutover/adr-007.json`: 168 `operations` и 5 `events` |
+
+`content.passages.read` — 103-я HTTP-операция, query владельца `content` для
+чтения фрагментов материалов через порт AiCore; student BFF не становится владельцем контракта.
 
 У трёх событий рядом лежат `v1.schema.json` и `v2.schema.json`
 (`moderation.appeal.resolved`, `moderation.sanction.issued`,

@@ -18,7 +18,7 @@ decision: ADR-007
 ## Краткое решение
 
 21 bounded context реализован 21 модулем и группируется в **12 owner-cells +
-один admin BFF = 13 приложений**. Миграция идёт на месте поверх apps-per-service
+два BFF (admin и student) = 14 приложений**. Миграция идёт на месте поверх apps-per-service
 из ADR-006. Только Clubs и Tutoring меняют каталог владельца; их namespace
 и Composer-имя сохраняются. Модель контекста устойчива, состав cell меняется
 только при измеренной эксплуатационной необходимости.
@@ -111,6 +111,11 @@ Composer — `edufy/<module-kebab>`.
 | government | `government` | owner | Government | `government` | http, worker, scheduler, console | tier-1 |
 | public-showcase | `public` | owner | Showcase | `public_portal` | http, worker, console | tier-2 |
 | edge-staff | `admin` | bff | — | `null` | http, console | tier-2 |
+| edge-student | `student` | bff | — | `null` | http, console | tier-2 |
+
+У `apps/admin` и `apps/student` состав `modules: []`, `db.schema: null`.
+Текущий каталог содержит 103 HTTP-операции; 103-я — `content.passages.read`,
+query владельца `content` для чтения фрагментов материалов через порт AiCore.
 
 Удаляются `apps/academy`, `apps/learning`, `contracts/academy`, `contracts/learning`,
 schemas `academy`, `learning`, роли `academy_*`, `learning_*`, compose-сервисы
@@ -130,12 +135,13 @@ realtime throughput, самостоятельный B2C-продукт, lifecycl
 
 # Edge и клиенты
 
-`admin` (kind `bff`, display_name `edge-staff`) остаётся единственным BFF.
-Он агрегирует API владельцев для клиента, не владеет таблицами, не принимает
-доменных решений и не копирует правила авторизации. Окончательное решение
+`admin` (kind `bff`, display_name `edge-staff`) и `student` (kind `bff`,
+display_name `edge-student`) — два BFF. Они агрегируют API владельцев для клиента,
+не владеют таблицами, не принимают
+доменных решений и не копируют правила авторизации. Окончательное решение
 о допустимости эффекта принимает owner.
 
-Новые public/student/parent/government/mobile BFF и `/api/mobile/v1/*` отложены
+Новые public/parent/government/mobile BFF и `/api/mobile/v1/*` отложены
 до первого реального клиента с отдельным циклом релизов либо особыми требованиями
 security/latency. Пустые composition roots заранее не создаются.
 
@@ -357,7 +363,7 @@ UUID и отсутствие hardcoded endpoints уже дают техниче�
 `service.json.db.schema`. Роли: `<s>_owner` (NOLOGIN), `<s>_migrator`,
 `<s>_maintenance`, `<s>_runtime`, управление — `tools/bin/db`.
 Технический транспорт находится в schema `integration` с узкими функциями.
-`admin` не имеет бизнес-schema.
+`admin` и `student` не имеют бизнес-schema.
 
 Единственные бизнес-SQL исключения — K1
 `identity.assert_canonical_reference_v1` (роль `identity_k1`) и K2
@@ -590,7 +596,7 @@ Notifications продолжает потреблять бизнес-событ�
 | 21 bounded context | Принято | 21 модуль, skeleton-статус Tutoring/Library отмечается |
 | 12 service cells | Принято по составу | academy→school, learning→content; технические id сохраняются |
 | Имена platform-control/school-core/trust-safety/content-learning/public-showcase | Отклонено как id | Только `display_name`; дефисы запрещены в id/schema/ролях/producer |
-| 5–6 edge BFF | Отложено | Только `admin`; новые по клиентскому триггеру |
+| 5–6 edge BFF | Частично реализован | `admin` и `student`; остальные по клиентскому триггеру |
 | `modules/academy/Clubs`, `modules/learning/Tutoring` | Отклонено | `modules/school/Clubs`, `modules/content/Tutoring` |
 | Logical DB на cell, запрет FK через модуль | Отложено/отклонено | Одна DB, schema на owner, K1/K2; FK внутри schema по Composer-зависимостям |
 | OpenAPI/AsyncAPI как источник | Изменено | Генерация из `operations.json` + JSON Schema 2020-12 |
@@ -645,7 +651,7 @@ Notifications продолжает потреблять бизнес-событ�
 # Репозиторий
 
 ```text
-apps/<id>/                         13 Laravel composition roots; service.json
+apps/<id>/                         14 Laravel composition roots; service.json
 modules/<service>/<Module>/         21 Composer-пакет, каталог = владелец
 modules/school/Clubs/               Clubs\, edufy/clubs
 modules/content/Tutoring/           Tutoring\, edufy/tutoring
@@ -707,7 +713,7 @@ Clubs/Tutoring перемещаются на месте, старый путь �
 
 | Что | Триггер возврата |
 |---|---|
-| Edge-* BFF и `/api/mobile/v1/*` | Первый реальный клиент с отдельным циклом релизов или отдельные security/latency требования |
+| Дополнительные Edge-* BFF сверх admin/student и `/api/mobile/v1/*` | Первый реальный клиент с отдельным циклом релизов или отдельные security/latency требования |
 | Отдельная database/кластер на cell; schema на модуль; запрет FK внутри cell | Измеренный конфликт ресурсов или требование изоляции/PITR; предусловие — замена K1/K2 |
 | Выделение Analytics/Messenger/Tutoring/Marketplace/Clubs/Library/Audit | ≥3 измеренных условия из раздела «Правила выделения сервиса» |
 | Новые chassis-пакеты (`observability`, `azguard-bridge`, …) | ≥2 независимых потребителя с отдельным lifecycle |
@@ -746,7 +752,7 @@ end-to-end contours остаются отдельными доказательс
 
 ## Окончательный вид
 
-21 bounded context, 12 owner-cells и один admin BFF; одна PostgreSQL со schema
+21 bounded context, 12 owner-cells и два BFF (admin и student); одна PostgreSQL со schema
 на owner и явными K1/K2; крупные owner API, асинхронные факты и локальные projections;
 пять chassis-пакетов; машинный каталог без дублирования источников. Модульные
 границы позволяют позднее менять эксплуатационную группировку по измерениям,

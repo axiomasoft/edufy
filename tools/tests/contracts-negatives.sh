@@ -65,8 +65,8 @@ CUTOVER=contracts/_cutover/adr-007.json
 if [ "$selection" = all ]; then
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
-# ADR-007: 132 - 35 legacy + 4 transcript authority/visibility + 1 cleanup operation = 102.
-d=$(copy); expect "domain metadata accepted" 0 '"operations":102,.*"errors":0' "$d"
+# ADR-007: 132 - 35 legacy + 4 transcript authority/visibility + 1 cleanup + content.passages.read = 103.
+d=$(copy); expect "domain metadata accepted" 0 '"operations":103,.*"errors":0' "$d"
 
 # Independent oracle: the existing owner service declarations, never the catalog under test.
 # Compare exact identities as well as cardinality, so an equal-size substitution cannot pass.
@@ -84,7 +84,7 @@ inventory() {
     sort($expected); sort($actual);
     $added=array_values(array_diff($actual,$expected)); $removed=array_values(array_diff($expected,$actual));
     echo json_encode(["added"=>$added,"removed"=>$removed],JSON_UNESCAPED_SLASHES).PHP_EOL;
-    exit(count($expected)===102 && count(array_unique($expected))===102 && $actual===$expected ? 0 : 1);
+    exit(count($expected)===103 && count(array_unique($expected))===103 && $actual===$expected ? 0 : 1);
   ' "$ROOT" "$1"
 }
 d=$(copy)

@@ -12729,6 +12729,314 @@
       },
       "parent_object": "table:idt_document_capture_changes",
       "constraint_kind": "check"
+    },
+    {
+      "id": "table:org_report_assignments",
+      "name": "org_report_assignments",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 13,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_attendance_reports",
+      "name": "org_attendance_reports",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 30,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_attendance_report_versions",
+      "name": "org_attendance_report_versions",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 49,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_attendance_report_subject_maps",
+      "name": "org_attendance_report_subject_maps",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 72,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_attendance_report_audits",
+      "name": "org_attendance_report_audits",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 86,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_report_command_outcomes",
+      "name": "org_report_command_outcomes",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 103,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_process_instances",
+      "name": "org_process_instances",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 119,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_process_versions",
+      "name": "org_process_versions",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 159,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_process_work_items",
+      "name": "org_process_work_items",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 181,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_process_reminders",
+      "name": "org_process_reminders",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 196,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_process_audits",
+      "name": "org_process_audits",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 211,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_public_school_cards",
+      "name": "org_public_school_cards",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 226,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_public_school_card_journal",
+      "name": "org_public_school_card_journal",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 241,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:org_public_school_card_commands",
+      "name": "org_public_school_card_commands",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+        "line": 257,
+        "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
     }
   ],
   "migrations": [
@@ -15322,6 +15630,37 @@
         "function:org_reporting_capture_next",
         "function:org_reporting_capture_current"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_11_07_120000_create_org_school_governance_and_workflows.php",
+      "sha256": "0b75ce15ae3026101418b3c3c7a95e4a710d757bd5d25bb94ee419227eccdb4b",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:org_report_assignments",
+        "table:org_attendance_reports",
+        "table:org_attendance_report_versions",
+        "table:org_attendance_report_subject_maps",
+        "table:org_attendance_report_audits",
+        "table:org_report_command_outcomes",
+        "table:org_process_instances",
+        "table:org_process_versions",
+        "table:org_process_work_items",
+        "table:org_process_reminders",
+        "table:org_process_audits",
+        "table:org_public_school_cards",
+        "table:org_public_school_card_journal",
+        "table:org_public_school_card_commands"
+      ],
+      "alters": [],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

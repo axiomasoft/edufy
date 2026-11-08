@@ -1147,6 +1147,10 @@
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
           "sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92"
+        },
+        {
+          "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+          "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
         }
       ],
       "models": [
@@ -3008,6 +3012,160 @@
           "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntGenerationIntent.php"
         }
       ]
+    },
+    {
+      "id": "table:kb_material_originals",
+      "name": "kb_material_originals",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 21,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:kb_material_rights_revisions",
+      "name": "kb_material_rights_revisions",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 43,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:kb_material_processing_attempts",
+      "name": "kb_material_processing_attempts",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 84,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_source_edition_revision_guard",
+      "name": "kb_source_edition_revision_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 113,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_material_original_custody",
+      "name": "kb_material_original_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 160,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_material_rights_custody",
+      "name": "kb_material_rights_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 216,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_material_processing_attempt_custody",
+      "name": "kb_material_processing_attempt_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 289,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
     }
   ],
   "migrations": [
@@ -3772,6 +3930,36 @@
       "alters": [],
       "references": [
         "table:cnt_modules"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:kb_material_originals",
+        "table:kb_material_rights_revisions",
+        "table:kb_material_processing_attempts",
+        "function:kb_source_edition_revision_guard",
+        "function:kb_material_original_custody",
+        "function:kb_material_rights_custody",
+        "function:kb_material_processing_attempt_custody"
+      ],
+      "alters": [
+        "table:kb_sources"
+      ],
+      "references": [
+        "table:kb_material_originals",
+        "table:kb_material_rights_revisions",
+        "table:kb_sources"
       ],
       "candidates": [],
       "up_reachable_methods": [

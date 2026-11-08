@@ -44,7 +44,11 @@
   "handlers": [],
   "module": "Showcase",
   "namespace": "Showcase\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "pub_school_card_inbox",
+    "pub_school_card_rebuilds",
+    "pub_school_cards"
+  ],
   "passport": "modules/public/Showcase/CONTEXT.md",
   "path": "modules/public/Showcase/src/",
   "provider": {

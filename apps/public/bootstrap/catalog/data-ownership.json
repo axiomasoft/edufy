@@ -286,6 +286,72 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:pub_school_cards",
+      "name": "pub_school_cards",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "line": 13,
+        "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:pub_school_card_inbox",
+      "name": "pub_school_card_inbox",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "line": 29,
+        "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:pub_school_card_rebuilds",
+      "name": "pub_school_card_rebuilds",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "line": 42,
+        "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
     }
   ],
   "migrations": [
@@ -362,6 +428,26 @@
       "up_reachable_methods": [
         "enumValues",
         "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+      "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:pub_school_cards",
+        "table:pub_school_card_inbox",
+        "table:pub_school_card_rebuilds"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
         "up"
       ],
       "effect": "schema"
