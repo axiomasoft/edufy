@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+// Blocking gate over a tools/bin/isolation JSON report. The module list comes from the service
+// manifest (apps/<service>/service.json), never from the report: the report is only evidence to check against it.
+// Fails unless the report is named after its service, covers exactly the manifest modules, analysed at least one
+// PHP file, has 0 unknown class references and 0 other PHPStan errors, and composer-dependency-analyser exits 0 for
+// every module. A service without modules or app presentation providers (e.g. admin) needs no PHPStan run.
+// Limit (review r2 R-2): "analysed at least one PHP file" is checked via scanned_php_files, which counts the *.php
+// files under the paths handed to PHPStan, not the files PHPStan actually parsed (its JSON output lists only files
+// with findings). An excludePaths/ignore that drops every input file is therefore not detected by this gate.
+// Usage: php tools/tests/isolation-gate.php <report.json>   (exit 1 FAIL, 2 unreadable input)
+
+$file = $argv[1] ?? '';
+$report = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+if (! is_array($report)) {
+    fwrite(STDERR, "isolation-gate: report {$file} missing or invalid\n");
+    exit(2);
+}
+$service = (string) ($report['service'] ?? '');
+$name = basename($file, '.json');
+$manifestFile = dirname(__DIR__, 2).'/apps/'.$name.'/service.json';
+$manifest = preg_match('/^[a-z][a-z0-9-]*$/', $name) === 1 && is_file($manifestFile) ? json_decode((string) file_get_contents($manifestFile), true) : null;
+if (! is_array($manifest) || ! is_array($manifest['modules'] ?? null)) {
+    fwrite(STDERR, "isolation-gate: no apps/{$name}/service.json for report file {$name}.json\n");
+    exit(2);
+}
+$failures = [];
+if ($service !== $name) {
+    $failures[] = "report.service '{$service}' does not match the report file name '{$name}'";
+}
+$expected = array_values($manifest['modules']);
+$reported = array_values($report['modules'] ?? []);
+sort($expected);
+sort($reported);
+if ($expected !== $reported) {
+    $failures[] = 'report modules '.json_encode($reported).' differ from service.json '.json_encode($expected);
+}
+$phpstan = $report['phpstan'] ?? null;
+if ($expected === [] && ($manifest['app_providers'] ?? []) === []) {
+    if ($phpstan !== null) {
+        $failures[] = 'phpstan result present for a service without modules';
+    }
+} elseif (! is_array($phpstan)) {
+    $failures[] = 'phpstan did not run although the service has production modules/presentation';
+} else {
+    if (($phpstan['exit'] ?? 1) !== 0) {
+        $failures[] = 'phpstan exit '.json_encode($phpstan['exit'] ?? null);
+    }
+    if (! is_int($phpstan['scanned_php_files'] ?? null) || $phpstan['scanned_php_files'] < 1) {
+        $failures[] = 'phpstan analysed no PHP files (scanned_php_files='.json_encode($phpstan['scanned_php_files'] ?? null).')';
+    }
+    foreach (['unknown_class_refs', 'other_errors'] as $key) {
+        if (($phpstan[$key] ?? null) !== 0) {
+            $failures[] = "{$key}=".json_encode($phpstan[$key] ?? null);
+        }
+    }
+    if (($phpstan['general_errors'] ?? null) !== []) {
+        $failures[] = 'general errors: '.json_encode($phpstan['general_errors'] ?? null);
+    }
+}
+foreach ($expected as $module) {
+    $cda = $report['dependency_analyser'][$module] ?? null;
+    if (! is_array($cda) || ($cda['exit'] ?? 1) !== 0) {
+        $failures[] = "dependency analyser {$module}: ".json_encode($cda);
+    }
+}
+if ($failures !== []) {
+    fwrite(STDERR, "isolation-gate {$name}: FAIL\n  ".implode("\n  ", $failures)."\n");
+    exit(1);
+}
+fwrite(STDOUT, "isolation-gate {$name}: OK\n");

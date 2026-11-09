@@ -1,0 +1,3670 @@
+{
+  "schema_version": 1,
+  "capabilities": {
+    "notifications.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "school.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "school",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "ai.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "school.queue.delivery": {
+      "available": false,
+      "owner": "school",
+      "reason": "json_dispatcher_pending"
+    },
+    "school.view.render": {
+      "available": false,
+      "owner": "school",
+      "reason": "compiled_view_seal_pending"
+    },
+    "government.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "government",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "government.queue.delivery": {
+      "available": false,
+      "owner": "government",
+      "reason": "json_dispatcher_pending"
+    },
+    "government.view.render": {
+      "available": false,
+      "owner": "government",
+      "reason": "compiled_view_seal_pending"
+    },
+    "content.queue.delivery": {
+      "available": false,
+      "owner": "content",
+      "reason": "json_dispatcher_pending"
+    },
+    "content.view.render": {
+      "available": false,
+      "owner": "content",
+      "reason": "compiled_view_seal_pending"
+    },
+    "community.queue.delivery": {
+      "available": false,
+      "owner": "community",
+      "reason": "json_dispatcher_pending"
+    },
+    "community.view.render": {
+      "available": false,
+      "owner": "community",
+      "reason": "compiled_view_seal_pending"
+    },
+    "moderation.queue.delivery": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "json_dispatcher_pending"
+    },
+    "moderation.view.render": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "compiled_view_seal_pending"
+    },
+    "commerce.queue.delivery": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "json_dispatcher_pending"
+    },
+    "commerce.view.render": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "compiled_view_seal_pending"
+    },
+    "ai.queue.delivery": {
+      "available": false,
+      "owner": "ai",
+      "reason": "json_dispatcher_pending"
+    },
+    "ai.view.render": {
+      "available": false,
+      "owner": "ai",
+      "reason": "compiled_view_seal_pending"
+    },
+    "identity.queue.delivery": {
+      "available": false,
+      "owner": "identity",
+      "reason": "json_dispatcher_pending"
+    },
+    "identity.view.render": {
+      "available": false,
+      "owner": "identity",
+      "reason": "compiled_view_seal_pending"
+    },
+    "files.queue.delivery": {
+      "available": false,
+      "owner": "files",
+      "reason": "json_dispatcher_pending"
+    },
+    "files.view.render": {
+      "available": false,
+      "owner": "files",
+      "reason": "compiled_view_seal_pending"
+    },
+    "notifications.queue.delivery": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "json_dispatcher_pending"
+    },
+    "notifications.view.render": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "compiled_view_seal_pending"
+    },
+    "public.queue.delivery": {
+      "available": false,
+      "owner": "public",
+      "reason": "json_dispatcher_pending"
+    },
+    "public.view.render": {
+      "available": false,
+      "owner": "public",
+      "reason": "compiled_view_seal_pending"
+    },
+    "platform.queue.delivery": {
+      "available": false,
+      "owner": "platform",
+      "reason": "json_dispatcher_pending"
+    },
+    "platform.view.render": {
+      "available": false,
+      "owner": "platform",
+      "reason": "compiled_view_seal_pending"
+    },
+    "admin.queue.delivery": {
+      "available": false,
+      "owner": "admin",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "admin.view.render": {
+      "available": false,
+      "owner": "admin",
+      "reason": "compiled_view_seal_pending"
+    },
+    "school.business": {
+      "available": false,
+      "owner": "school",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "school.identity_account_validation": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local membership/permission layer over the school's own memberships; canonical account references through Identity K1 (identity.assert_canonical_reference_v1)."
+    },
+    "school.contingent.expire_prescreen_holds": {
+      "available": true,
+      "owner": "school",
+      "reason": "Prescreen holds expire in the school service per active school (module schedule loaded by the school app); verdicts come from moderation.prescreen.request."
+    },
+    "school.analytics.backfill": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.authorization.guard.install": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.role": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_role": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.explain": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.files.attachments": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.files.named_references": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.transfer": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.class_group_membership": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.class_transfer": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.leave": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.promotion": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.leave_episode": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.enrollment": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.attestation": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.vetting": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.education_form": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.expulsion": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.journal.submission.policy": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.journal.submission.events": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.onboarding.create": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.vetting.fast_track": {
+      "available": true,
+      "owner": "school",
+      "reason": "Fast-track asks the moderation owner (moderation.sanctions.check, wire client) and the school's own approved verification; an unanswered lookup fails closed."
+    },
+    "government.vetting.execute": {
+      "available": true,
+      "owner": "government",
+      "reason": "Vetting reads online Identity (identity.principal.resolve), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)"
+    },
+    "government.vetting.guard_expiry": {
+      "available": true,
+      "owner": "government",
+      "reason": "Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+    },
+    "government.aggregate.settings": {
+      "available": true,
+      "owner": "government",
+      "reason": "Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+    },
+    "government.settings.school_reference": {
+      "available": false,
+      "owner": "school",
+      "reason": "school_reference_projection_pending"
+    },
+    "government.files.verification_visibility": {
+      "available": false,
+      "owner": "files",
+      "reason": "files_capability_protocol_pending"
+    },
+    "government.lifecycle.staff_retention": {
+      "available": false,
+      "owner": "platform",
+      "reason": "retention_protocol_pending"
+    },
+    "government.lifecycle.staff_erasure": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_erasure_protocol_pending"
+    },
+    "government.school.daily_projection": {
+      "available": true,
+      "owner": "government",
+      "reason": "Daily stats rebuilt from school.facts.read into durable generations (checkpointed, resumable; visible only when complete)"
+    },
+    "government.school.contingent_projection": {
+      "available": true,
+      "owner": "government",
+      "reason": "Snapshot builder reads school aggregates (school.facts.read) with provenance; incomplete periods stay marked incomplete"
+    },
+    "government.identity.ministry_context": {
+      "available": true,
+      "owner": "government",
+      "reason": "Ministry grants are read from government tables through AzGuard 0.6. Identity is not asked."
+    },
+    "government.dashboard.read": {
+      "available": true,
+      "owner": "government",
+      "reason": "The reader checks jurisdiction and the ministry permission at read time, audits the read and shows only complete daily generations."
+    },
+    "government.contingent.export": {
+      "available": true,
+      "owner": "government",
+      "reason": "Export bytes go to Files bound to gov_contingent_exports; every download re-checks jurisdiction and ministry permission via government.visibility.check. Closed while any period is incomplete."
+    },
+    "government.jurisdiction.change": {
+      "available": true,
+      "owner": "government",
+      "reason": "Government owns history/current/outbox atomically; school keeps a revisioned projection from gov.school.jurisdiction_changed"
+    },
+    "government.membership.expire": {
+      "available": false,
+      "owner": "government",
+      "reason": "B_C_membership_expiry_protocol_pending"
+    },
+    "government.notifications.category": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B_C_category_registration_protocol_pending"
+    },
+    "government.perimeter.discovery": {
+      "available": false,
+      "owner": "government",
+      "reason": "perimeter_reference_manifest_pending"
+    },
+    "government.business": {
+      "available": false,
+      "owner": "government",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "government.authorization.guard.install": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "government.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.role": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_role": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "government.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.grants": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.explain": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.abilities": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "government.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "government",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.membership.execute": {
+      "available": true,
+      "owner": "school",
+      "reason": "Membership FSM, events and audit are local to Clubs in school (kernel state machine); parent relationship and settings stay separate capabilities"
+    },
+    "school.membership.parent_relationship": {
+      "available": true,
+      "owner": "school",
+      "reason": "Parent links via identity.guardianship.read (served); age via the student age port, unavailable fails closed"
+    },
+    "school.membership.settings": {
+      "available": true,
+      "owner": "school",
+      "reason": "Clubs settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+    },
+    "school.vetting.execute": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs admission is school-local; production vetting still depends on admitted Identity, moderation and local school facts and review authority."
+    },
+    "school.vetting.school_sanctions": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs admission consumes school-local staff verification and sanction facts plus moderation-owned teaching sanctions; complete vetting acceptance remains pending."
+    },
+    "school.vetting.review_authority": {
+      "available": true,
+      "owner": "school",
+      "reason": "Reviewer rights are school-local (SchoolPermissionReader); the platform moderator branch fails closed on the unavailable identity adapter"
+    },
+    "school.vetting.prescreen": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs admission is school-local; production prescreen admission through moderation.prescreen.request remains pending."
+    },
+    "school.files.verification_visibility": {
+      "available": true,
+      "owner": "school",
+      "reason": "School owner handler for school.visibility.check (Clubs contribution for the exact ClubStaffVerification object type): applicant or reviewer view, applicant-only attach, publish denied, rights re-evaluated on every request"
+    },
+    "school.files.replacement": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs owns the school approval-attachment K2 flow; production replacement acceptance remains pending."
+    },
+    "school.sessions.materialize": {
+      "available": true,
+      "owner": "school",
+      "reason": "Schedule facts through the local ScheduleSource port (SchoolOrg contracts); overlap through the local SchoolIntervals port"
+    },
+    "school.sessions.ad_hoc": {
+      "available": true,
+      "owner": "school",
+      "reason": "Rooms and school facts through the local ScheduleSource/SchoolReader ports; lesson details through the local StudentLessonReader port"
+    },
+    "school.sessions.attendance": {
+      "available": true,
+      "owner": "school",
+      "reason": "Leaders mark via ClubLeadership with the school timezone from the local SchoolReader port; the school-admin fallback reads the local school membership reader"
+    },
+    "school.sessions.lesson_overlap": {
+      "available": true,
+      "owner": "school",
+      "reason": "Overlap outcome through the local SchoolIntervals port; an unavailable school yields 'unavailable', never 'clear'"
+    },
+    "school.sessions.calendar": {
+      "available": true,
+      "owner": "school",
+      "reason": "School calendar days through the local ScheduleSource port (fail closed)"
+    },
+    "school.vetting.expire_holds": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs hold expiry runs in school; production prescreen admission and expiry acceptance remain pending."
+    },
+    "school.detectors.run": {
+      "available": false,
+      "owner": "school",
+      "reason": "aggregate_detector_boundary_pending"
+    },
+    "school.detectors.parent_age": {
+      "available": true,
+      "owner": "school",
+      "reason": "Minor flag via identity.principal.resolve (served); an unavailable identity fails the run"
+    },
+    "school.detectors.school_calendar": {
+      "available": true,
+      "owner": "school",
+      "reason": "School calendar days through the local ScheduleSource port per school scope (no foreign SQL); an unavailable school fails the run"
+    },
+    "school.detectors.school_enrollment": {
+      "available": true,
+      "owner": "school",
+      "reason": "Participants come from the local SchoolParticipants port (school owns enrollment); an unavailable school fails the run"
+    },
+    "school.events.school_enrollment_closed": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs is a school-local consumer; enrollment-closed event delivery acceptance remains pending."
+    },
+    "school.events.notifications_category": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs is a school-local consumer; Notifications category registry protocol admission remains pending."
+    },
+    "school.commerce.entitlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Readiness metadata only; no current executable entrypoint."
+    },
+    "content.business": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.runAgent": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount": {
+      "available": true,
+      "owner": "content",
+      "reason": "P12 (owner decision 2026-10-11): the detector reads content's own outbox carrier; no foreign capability."
+    },
+    "content.infrastructure.moderation.kbprescreenadapter.screen": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.generatestoryboard.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.contentevents.publish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.dispatchgenerationjobs.canAfford": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.generatescript.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.assemblemodule.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.runconsistencycheck.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.retrygenerationjob.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.selecttemplate.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.estimateproductioncost.forModule": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.firecontentmoduleedge.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.providers.resolveprovider.resolveDescriptor": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.providers.crossbordertransfergate.authorize": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.manifest.collectmoduleproductionsnapshot.collect": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.publication.publicationguards.entitlementAllowsPublication": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.classification.classifymoduleage.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.library.resolvelibrarysegment.resolveForTopic": {
+      "available": true,
+      "owner": "content",
+      "reason": "Native Content selection prerequisite; existing owning read query, no foreign records or publication claim"
+    },
+    "content.application.knowledge.ispretrainingsatisfied.isSatisfied": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.submitforlegalreview.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.rejectsource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.approvesource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.reopensource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.kbresolver.resolve": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.resolvetopicbykey.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.resolvetopicbykey.byId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.publication.publishentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.rejectentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.archiveentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.submitentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.lifecycle.erasurehandler.anonymizedActorId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.lifecycle.contenterasurehandler.anonymizedActorId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.migrations.execute": {
+      "available": true,
+      "owner": "content",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.moduleIdFromSubject": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.content.publishedmoduleeloquentreader.isPublished": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.knowledge.legalpublicationgateimpl.isCleared": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.knowledge.cachedkbresolver.resolve": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.knowledge.kbcacheinvalidator.touchTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutmoderationdetector.entryIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutlegalapprovaldetector.entryIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.vidjobswithoutaitaskdetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedcontentwithoutlegalapprovaldetector.moduleIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.vidjobswithoutstyleprofiledetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutapprovedqadetector.moduleIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.dispatchgenerationjobs.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canScript": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canStoryboard": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canGenerate": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canSubmitQa": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.hasSucceededModuleJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.resolvestyleprofile.forModule": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.restartmodule.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.decomposecourse.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.providers.dispatchvidgenerationjob.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.publication.publicationguards.canPublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.publication.publicationguards.hasApprovedQaReview": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.publication.contentpublicationreport.violatingPublishedModuleCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.classification.courseagerating.of": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.recordpretrainingcompletion.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.legal.cataloguelegalreport.byLegalStatus": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.legal.cataloguelegalreport.violatingPublishedEntryCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.publication.publicationguards.canPublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.kbentrypublicationactions.preparePublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.kbcandidatequery.publishedForTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.lifecycle.erasurehandler.erase": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.lifecycle.contenterasurehandler.erase": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.providers.fakevideogenadapter.generate": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.providers.fakettsadapter.generate": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.package.sockit": {
+      "available": false,
+      "owner": "community",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "community.business": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "community.infrastructure.drivers.socialdrivermanager.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.drivers.fakesocialdriver.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.lifecycle.abstractsocialretentionpolicy.purge": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.erasure.socialerasurehandler.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.groups.groupmembershipgate.authorizeJoin": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.actorresolver.resolve": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.actorresolver.ageBand": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.actorresolver.assertServiceActorGrant": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.contourresolver.classAudience": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.contourresolver.schoolAudience": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.contourresolver.parentIdsForStudents": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.surfaces.archiveclasssurface.execute": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.socialevents.publish": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.queue": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.pending": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.resolve": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.overdue": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.posts.postmetaservice.assertMediaPublicationConsents": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.posts.postmetaservice.assertAboutStudentMembership": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.drivers.messengerdrivermanager.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.drivers.fakemessengerdriver.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.handle": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.senderAgeBand": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.lifecycle.messengerretentionholdreader.skipReason": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.lifecycle.abstractmessengerretentionpolicy.purge": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.erasure.messengererasurehandler.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.authorizeConnection": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.checkScope": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.hasLegitimateAdultChildRelationship": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.actorLinkedToStudentClass": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.actorLinkedToStudentClub": {
+      "available": true,
+      "owner": "community",
+      "reason": "Club leadership and membership facts use school.club_membership.read over the wire (school scope)."
+    },
+    "community.application.policies.agegate.check": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.messengerevents.publish": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.holding.holdingqueue.enqueueForHumanReview": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.migrations.execute": {
+      "available": true,
+      "owner": "community",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "community.infrastructure.persistence.classsurfacestorerepository.archive": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.postmetapresencedetector.exists": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.aitasklinkedpostmetadetector.postMetaIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.promotedwithoutpendingdetector.postMetaIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.promotepost.handle": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.promotepost.confirm": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.publishpost.handle": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.postmetaservice.createWithPost": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.channelmetastorerepository.create": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.channelmetastorerepository.findByChatomRef": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.moderationrecordstorerepository.createForMessage": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.moderationrecordstorerepository.hiddenByMessageRefs": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.messagepolicystorerepository.storeSchoolPolicy": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.rejectHard": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.rejectHeld": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.lifecycle.messengerretentionholdreader.linkedReportId": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.schoolpolicytoosoftdetector.policyIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.schoolmintargetagetoolowdetector.policyIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.heldmessagewithoutreportdetector.heldMessageIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.hiddenwithoutmoderatordetector.recordIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.bridge.bridgeinbox.ingest": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.policies.connectionpolicyresolver.findPolicy": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.policies.connectionpolicyresolver.findPlatformPolicy": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.moderation.hidemessage.execute": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.createChannel": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.direct": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.addMember": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.removeMember": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.send": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.delete": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.hide": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.history": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.reviewHistory": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.heldmessagestorerepository.markReleased": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "moderation.package.modkit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "moderation.business": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.infrastructure.erasure.moderationerasurehandler.erase": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.appealprocess.submit": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.appealprocess.fire": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.complaintprocess.report": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.complaintprocess.fire": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.reportAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.issueAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealResolveAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealOverturnAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionprocess.issue": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionprocess.fire": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.prescreen.heldwithoutcase.enqueue": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.prescreen.prescreenadapter.screen": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.pendingsnapshotreaddetector.violations": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.queueslametric.snapshot": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.readpendingsnapshot.execute": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.readpendingsnapshot.ttlHours": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.crisis.crisissourceresolver.resolve": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.crisis.manualcrisisescalation.fromDangerReport": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.crisis.manualcrisisescalation.report": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.crisis.crisisfork.maybeForkFromPrescreen": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.crisis.crisisfork.forkFromPrescreen": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.ports.prescreenportadapter.start": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.platformModerator": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.permissions": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.migrations.execute": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.infrastructure.schoolmoderationanalyticseloquentreader.openReportCount": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.dismissAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.revokeAction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealSubmit": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.requireSanction": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.requireReport": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.reports.heldmessagereportwriter.open": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.rescreenheldjob.handle": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.moderationqueueservice.resolve": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.moderationqueueservice.overdueHeldIds": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.application.queue.readpendingsnapshot.validate": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.teacherSubject": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.appealReviewer": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+    },
+    "commerce.package.tariffler": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "commerce.business": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.isolation.billingperimetermodellist.models": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing perimeter listing"
+    },
+    "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Manual ledger authority"
+    },
+    "commerce.application.ledger.appendentry.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.application.ledger.appendentry.insert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.application.ledger.writecheckpoints.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.cancelinvoice.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.issueinvoice.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.sweepoverdueinvoices.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.markinvoicepaid.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.gate.computeavailablecredits.available": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.gate.escalateexpiredreservations.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.application.grants.applyplanchangegrant.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.grants.resetgrants.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.alerts.burnratealerts.afterConsume": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.application.alerts.lowbalancealerts.evaluate": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.application.topup.autotopupguard.allows": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.topup.autotopupguard.blocksTopup": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.topup.runautotopup.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.reconciliation.chainbreakincident.record": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.entitlements.resolveentitlement.isAgentEnabled": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.entitlements.assignentitlement.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.application.payments.refundpayment.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+    },
+    "commerce.application.payments.confirmpayment.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.payments.registerpayment.executeForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.infrastructure.market.marketplacepaymentregistrar.registerPending": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.run.composecoursetransition.publish": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.run.composecoursetransition.returnToDraft": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.policies.marketpolicy.moderator": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.policies.marketpolicy.moderatorIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.models.mktpurchase.buyer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktpurchase.student": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktsubmission.submitter": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktauthorprofile.user": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.forCreate": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.purchaseguard.isBuyerAdult": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.purchaseguard.adultThresholdYears": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.purchaseguard.buyerLinkedToStudent": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketnotice.authorVerified": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketnotice.authorSuspended": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketnotice.listingPublished": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketnotice.moderators": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketnotice.authorStatus": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketnotice.publish": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.listingpublicationguard.hasOpenReport": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.livepurchaseconsentgate.allows": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketprescreenrunner.run": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.marketprescreenrunner.recordStart": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.submitauthorforverification.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.submitauthorforverification.archive": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.resubmit": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.withdraw": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.fire": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.approvesubmission.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.relistlisting.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.rejectsubmission.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.rejectsubmission.requestChanges": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.revokepurchaseaccess.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.refundpurchase.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.removelisting.edge": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.withdrawlisting.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.recordauthorpayout.recordConfirmed": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Author payout recorded on owner mkt_author_ledger (idempotent by payout ref); identity facts via ports"
+    },
+    "commerce.domain.market.actions.verifyauthor.transition": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.suspendauthor.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.purchaselisting.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.lifecycle.authorprofileretentionpolicy.purge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace erasure handlers"
+    },
+    "commerce.domain.live.services.livesessionguard.assertCanStart": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.live.services.livesessionguard.requiresRecording": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.console.processwebhookscommand": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.console.reconcilechaincommand": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.console.runbillingdetectorscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.assignentitlementcommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.resetgrantscommand": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.console.writebalancecheckpointscommand": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.console.escalatereservationscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.sweepoverduecommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.backfillledgerseqcommand": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.migrations.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.balanceAt": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.lastCheckpoint": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.entriesAfterCheckpoint": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.tailEntryCount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.consumeEntryId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.chunkConsumeEntriesByReferenceType": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.schoolHolderId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.ledger.ledgertailquery.tail": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.infrastructure.ledger.accountrowlock.lock": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.infrastructure.gate.creditaccountresolverimpl.accountId": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.manualentryviolationdetector.entryIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.b2cbillingholderexposuredetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.detectors.consumewithoutreferencedetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.chainbreakdetector.accountIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.findForAccount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned entitlement read served by commerce.entitlements.check (tested)"
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned entitlement read served by commerce.entitlements.check (tested)"
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.enabledAiCreditsEntitlements": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.upsert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.payments.invoicenumbergenerator.assertAssigned": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.ledger.backfillledgerseq.inspect": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
+    },
+    "commerce.application.ledger.backfillledgerseq.apply": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
+    },
+    "commerce.application.ledger.backfillledgerseq.planForAccount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
+    },
+    "commerce.application.ledger.writecheckpoints.writeForAccount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.ledger.creditledgerservice.inTransaction": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onIssue": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onPaid": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onCancel": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+    },
+    "commerce.application.invoices.invoicetransitionwriter.resolveAccount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.gate.escalateexpiredreservations.schoolIdForSlot": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.application.gate.reservecredits.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.grants.computegrantremainder.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+    },
+    "commerce.application.topup.autotopupguard.hasInflightAutoTopup": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.reconciliation.reconcilechain.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.reconciliation.reconcilechain.reconcileAccount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.reconciliation.reconcilechain.anchor": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.webhooks.receiveproviderwebhook.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.webhooks.processwebhookevent.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.webhooks.processwebhookevent.dispatch": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.webhooks.processwebhookevent.settleInvoice": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.webhooks.processwebhookevent.recordFailure": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.payments.registerpayment.execute": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+    },
+    "commerce.application.payments.registerpayment.executeForBuyer": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.payments.paymenttransitionwriter.transitionAction": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.payments.paymenttransitionwriter.resolveAccount": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+    },
+    "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Payments credits resolution"
+    },
+    "commerce.infrastructure.market.mktpurchasereadrepository.idForPayment": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.market.mktpurchasereadrepository.find": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.infrastructure.market.mktpurchasestorerepository.insertPending": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.market.mktpurchasestorerepository.markPaidAt": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.insert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Payments credits resolution"
+    },
+    "commerce.infrastructure.market.mktcommissionschedulestorerepository.insert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.market.authorstandingreader.isVerified": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace erasure handlers"
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.listingsWithMultipleOpenSubmissions": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.policies.marketpolicy.ownerId": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.machines.authorverificationmachine.profileIsComplete": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.listingpublicationguard.readyForModeration": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.listingpublicationguard.listingIsComplete": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Course facts only via Learning CourseReader port; learning skeleton -> unavailable -> course listing blocked."
+    },
+    "commerce.domain.market.services.listingpublicationguard.authorVerified": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.listingpublicationguard.latest": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.commissionresolver.assertAnnouncedRate": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commission rate check on owner mkt_commission_schedule"
+    },
+    "commerce.domain.market.services.commissionresolver.applyListingCommissionRate": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Listing commission override on owner mkt_listings (INV99 snapshot)"
+    },
+    "commerce.domain.market.services.commissionresolver.resolveRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.domain.market.services.authorledger.appendIdempotent": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.authorledger.existing": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.services.settlementstatement.entriesForAuthor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.domain.market.services.settlementstatement.closingBalance": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.domain.market.actions.confirmpurchasepayment.recorded": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.publishlisting.recorded": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.openSubmission": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.withdrawRecorded": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.approvesubmission.recorded": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.relistlisting.openSubmission": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.rejectsubmission.rejected": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.rejectsubmission.notes": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.refundpurchase.recorded": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.verifyauthor.recorded": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.market.actions.purchaselistingwriter.createFromPayload": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.lifecycle.livesessionerasurehandler.erase": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace erasure handlers"
+    },
+    "commerce.domain.lifecycle.authorprofileerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "commerce.domain.lifecycle.purchaseerasurehandler.erase": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace erasure handlers"
+    },
+    "commerce.domain.live.services.recordingretentionhandler.recordDestruction": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference"
+    },
+    "commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference"
+    },
+    "commerce.domain.live.services.liveparticipantresolver.studentIdsForListing": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.live.actions.cancellivesession.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.live.actions.startlivesession.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.live.actions.schedulelivesession.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.domain.live.actions.completelivesession.handle": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.billing.receive_webhook": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.application.topup.autotopupguard.disableAfterFailures": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.package.agentools": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.controllm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.loqum": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.business": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "ai.infrastructure.persistence.knowledgemapstorerepository.upsert": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local capability ai.infrastructure.persistence.knowledgemapstorerepository.upsert; availability flag retained."
+    },
+    "ai.infrastructure.persistence.aitaskwriteguard.assertAllowed": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.lifecycle.crisisretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.consentrevocationhandler.assertProfileUpdatesAllowed": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.lifecycle.aisessionretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.aitaskpayloadretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.crisis.crisisauditreader.readEvent": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.infrastructure.crisis.crisisauditreader.readFragment": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.infrastructure.crisis.crisisslametrics.slaMinutes": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.crisis.crisisreporterimpl.report": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.billing.eloquentagentdefaultstatereader.find": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.infrastructure.erasure.aierasurehandler.erase": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.interactive.startsession.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.startsession.createFromTransition": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.media.upgrademode.restore": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native adjacent media restoration; current consent and owner-selected library facts"
+    },
+    "ai.application.interactive.media.resolvestartmode.requestedVariant": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.media.degrademode.forNetwork": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native adjacent media degradation; AI-owned sessions and normal state machine audit"
+    },
+    "ai.application.interactive.consent.resolveconsentceiling.maximum": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.consent.resolveconsentceiling.platform": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.consent.interactiveconsentgate.enforceActive": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local capability ai.application.interactive.consent.interactiveconsentgate.enforceActive; availability flag retained."
+    },
+    "ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local capability ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling; availability flag retained."
+    },
+    "ai.application.interactive.abortsession.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native saved session actor before transition and idempotent return"
+    },
+    "ai.application.interactive.abortsession.transitionAction": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native saved session actor before transition and idempotent return"
+    },
+    "ai.application.interactive.closesession.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Durable local closure intent and native actor custody"
+    },
+    "ai.application.interactive.closesession.transitionAction": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Durable local closure intent and native actor custody"
+    },
+    "ai.application.interactive.closesession.recordGuardHit": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.lifecycle.interactiveerasurehandler.erase": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.compliance.crossborderinteractivegate.authorize": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.compliance.crossborderinteractivegate.representativeConsented": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.profile.consentexclusionreview.queue": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.pending": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.resolve": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.overdue": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.targets": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-approved legacy audit/operator only; explicit school/account; no money writes"
+    },
+    "ai.application.reconciliation.creditspendreport.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native school-scoped report over bounded current Commerce facts; no money writes"
+    },
+    "ai.application.dictation.confirmdictation.confirm": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local capability ai.application.dictation.confirmdictation.confirm; availability flag retained."
+    },
+    "ai.application.registry.resolveeffectiveautonomy.resolve": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.run.aitaskevents.publish": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.run.cancelagentrun.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.application.run.confirmagentrun.confirm": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local capability ai.application.run.confirmagentrun.confirm; availability flag retained."
+    },
+    "ai.application.run.confirmagentrun.reject": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native task rejection with durable execution; local owner transition only"
+    },
+    "ai.application.run.startagentrun.run": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.run.startagentrun.dispatchLlm": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.run.aitaskrunwriter.writeOutput": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.run.aitaskrunwriter.transitionAction": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.run.completeagentrun.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.jobs.sweepidlesessionsjob.sweep": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native local expiry with deferred session closure worker"
+    },
+    "ai.application.jobs.sweepstalerunsjob.sweep": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.policies.crisiseventpolicy.canAccess": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Current crisis object authorization with owning AI policy and explicit Identity doubles"
+    },
+    "ai.console.sweepaitaskscommand": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native stale execution quarantine; no automatic timeout/money/slot release"
+    },
+    "ai.console.creditspendreportcommand": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Platform operator report requires explicit school/account; current Commerce owner read, no ledger mutation"
+    },
+    "ai.console.ensureaipartitionscommand": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
+    },
+    "ai.console.crossborderreportcommand": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.console.runaidetectorscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.evaltutorcommand": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.console.reconcilecreditscommand": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Explicit school/account audit only, global scheduled repair retired"
+    },
+    "ai.console.sweepaisessionscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.migrations.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.status": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native current-school task status read for the durable runner; no foreign lookup"
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.output": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Paid output guard"
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.isAwaitingConfirmation": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.isAttested": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Capture before attestation"
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.isCancellable": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Local cancellation readiness shares terminal provider/payment fences"
+    },
+    "ai.infrastructure.persistence.atriskstudentsreaderimpl.countBelowThreshold": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.lifecycle.aivlmsessionsubjectresolver.subjectUserIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.crisisawaitingconfirmationdetector.taskIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.crisiseventwithoutnotificationdetector.eventIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.publishedwithoutentitlementdetector.recommendationIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.publishedwithoutentitlementdetector.lessonSummaryIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.infrastructure.detectors.unconfirmeddomainattestationdetector.unattestedIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.detectors.creditaccountxorviolationdetector.taskIds": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.infrastructure.crisis.crisisauditreader.find": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.sumActiveEstimates": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.insert": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.deleteByTaskId": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.markEscalated": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.explainAggregatePlan": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.application.interactive.readcrisisevent.readReviewQueue": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.interactive.recordvlmresult.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local capability ai.application.interactive.recordvlmresult.execute; availability flag retained."
+    },
+    "ai.application.compliance.registerrecipientassessment.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.compliance.dispatchinteractivetransfer.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+    },
+    "ai.application.compliance.recordrknnotification.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests (pass 2)"
+    },
+    "ai.application.compliance.crossborderreport.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native compliance dossier report on AI-owned assessment/notification rows; no external provider acceptance"
+    },
+    "ai.application.profile.readknowledgeaggregate.forStudent": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native person aggregate over AI-owned rows; explicit nonempty school origins and no per-topic export"
+    },
+    "ai.application.crisis.reviewcrisisevent.pendingQueue": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native crisis review queue preserves source assertions"
+    },
+    "ai.application.crisis.reviewcrisisevent.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native crisis review with current owning policy"
+    },
+    "ai.application.crisis.escalatecrisisnotification.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "ai.application.dictation.startdictation.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Voice admission validates owner capability and native session/student before provider IO"
+    },
+    "ai.application.run.resolvesubjectscope.lookupOwnedSubject": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.run.startagentrun.findActiveTask": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.run.aitaskrunwriter.create": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner task lifecycle"
+    },
+    "ai.application.run.aitaskrunwriter.writePayload": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner task lifecycle"
+    },
+    "ai.application.run.aitaskrunwriter.recordMetering": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+    },
+    "ai.application.maintenance.ensuretaskpartitions.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
+    },
+    "ai.application.maintenance.ensuretaskpartitions.partitionExists": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
+    },
+    "identity.business": {
+      "available": false,
+      "owner": "identity",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "identity.school_context": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_protocol_pending"
+    },
+    "identity.school_onboarding": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_protocol_pending"
+    },
+    "identity.platform_moderation": {
+      "available": false,
+      "owner": "identity",
+      "reason": "No implemented positive platform moderation provider; explicit unavailable, not a fabricated denial/grant."
+    },
+    "identity.privacy_review": {
+      "available": true,
+      "owner": "identity",
+      "reason": "Native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable."
+    },
+    "identity.school_creation": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_protocol_pending"
+    },
+    "identity.account_merge": {
+      "available": true,
+      "owner": "identity",
+      "reason": "Merge checks the admin panel through AzGuard 0.6 (account.merge) and revokes the login session."
+    },
+    "identity.audited_school_read": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_protocol_pending"
+    },
+    "identity.school_memberships": {
+      "available": false,
+      "owner": "school",
+      "reason": "membership_protocol_pending"
+    },
+    "identity.school_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "permission_protocol_pending"
+    },
+    "identity.consent_audit": {
+      "available": true,
+      "owner": "identity",
+      "reason": "Consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection remains a separate owner capability."
+    },
+    "identity.authorization.guard.install": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "identity.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.role": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_role": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "identity.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.grants": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.explain": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.abilities": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "identity",
+      "reason": "owner_grant_scope_pending"
+    },
+    "files.business": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "files.attachments.owner-contract": {
+      "available": true,
+      "owner": "files",
+      "reason": "Owner authorization API is available. Approval binds with files.commit_binding_v1."
+    },
+    "files.retention.settings": {
+      "available": false,
+      "owner": "files",
+      "reason": "Retention settings owner contract pending."
+    },
+    "files.erasure.coordinator": {
+      "available": false,
+      "owner": "files",
+      "reason": "Lifecycle context coordinator owner contract pending."
+    },
+    "notifications.business": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "notifications.delivery.send": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.transfer": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.parent": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.prepare": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.enqueue": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.relay": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.recipients.resolve": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Recipient ids come from the owner payload. Journal, Clubs and School are not read."
+    },
+    "notifications.events.route": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.categories.synchronize": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.recipients.identity": {
+      "available": false,
+      "owner": "identity",
+      "reason": "Canonical contacts, recipients and parent/crisis facts pending."
+    },
+    "notifications.recipients.school_audience": {
+      "available": false,
+      "owner": "school",
+      "reason": "School audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.visibility": {
+      "available": false,
+      "owner": "school",
+      "reason": "School audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.school_membership": {
+      "available": false,
+      "owner": "school",
+      "reason": "School audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.academy_audience": {
+      "available": false,
+      "owner": "school",
+      "reason": "Club vetting producer audience contract pending."
+    },
+    "notifications.settings.resolve": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.recipient": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.crisis": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.channel": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.categories.producer_identity": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.events.attest": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Local EventRegistry for transport envelope validation; no foreign catalog."
+    },
+    "notifications.lifecycle.contexts": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.purge": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.erase": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.retention": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.channels.push": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Real external push channel provider is unconfigured."
+    },
+    "notifications.channels.email": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Real external email channel provider is unconfigured."
+    },
+    "notifications.channels.sms": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Real external sms channel provider is unconfigured."
+    },
+    "notifications.detectors.source_audit": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Closed source audit requires admitted artifact inventory; global shell scanning pending."
+    },
+    "notifications.migrations.execute": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "notifications.files": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner file protocol pending; readiness metadata only, no current executable Files seam."
+    },
+    "public.business": {
+      "available": false,
+      "owner": "public",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "public.showcase.private_site_lookup": {
+      "available": false,
+      "owner": "public",
+      "reason": "Private platform site-owner lookup contract and admission are pending."
+    },
+    "public.showcase.enrollment_authorization": {
+      "available": false,
+      "owner": "public",
+      "reason": "SchoolOrg membership and Identity parent relationship contracts are pending."
+    },
+    "public.showcase.state_machine_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "State-machine execution protocol is pending."
+    },
+    "public.showcase.retention_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Retention execution port and protocol are pending."
+    },
+    "public.showcase.erasure_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Lifecycle erasure execution port and protocol are pending."
+    },
+    "platform.package.statecraft": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "platform.business": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "platform.console.makemodulecommand": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "platform.console.catalogsynccommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Catalog sync is the release-job owner command; idempotent, absent definitions become inactive."
+    },
+    "platform.console.relaysweepcommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Relay sweep is open; a replica without the owner lease reports blocked and does not sweep."
+    },
+    "platform.console.runerasurecommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Erasure run dispatches durable owner commands and does not delete foreign rows."
+    },
+    "platform.console.retentionpurgecommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Retention purge detaches platform audit partitions only as platform_maintenance."
+    },
+    "platform.migrations.execute": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "platform.isolation.source_audit": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Closed owner source audit requires explicit admitted artifact inventory."
+    },
+    "admin.business": {
+      "available": false,
+      "owner": "admin",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "notifications.crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "ai.application.crisis.applycrisisinboxreceipt.handle": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Source-bound native Notifications receipt; owning crisis/source/school validation before local timestamp and inbox ACK"
+    },
+    "ai.application.interactive.processsessionclosure.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native durable session worker with explicit owner fact doubles; no external principal grant"
+    },
+    "ai.application.interactive.finalizesessionclosure.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "Native durable session worker with explicit owner fact doubles; no external principal grant"
+    },
+    "moderation.crisis.manual_signal.record": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "Retained mandatory school/report signal independent of AI"
+    },
+    "notifications.moderation_crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Authenticated producer declaration and retained native staff inbox intent"
+    },
+    "notifications.moderation_crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Current staff/contact facts before atomic native floor"
+    },
+    "notifications.moderation_crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Current staff/contact facts before atomic native floor"
+    },
+    "school.contingent.sanction_events": {
+      "available": false,
+      "owner": "school",
+      "reason": "Prepared exact Moderation SQL relay subscription. Production ACCEPT is missing; application requires explicit default-off opt-in, admitted availability and durable school/platform bootstrap coverage. Legacy membership operations remain active."
+    },
+    "community.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "community",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    }
+  }
+}

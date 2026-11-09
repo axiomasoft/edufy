@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/_shared/success.schema.json",
+  "title": "Success envelope",
+  "type": "object",
+  "required": [
+    "operation_id",
+    "status",
+    "revision",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "operation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "done",
+        "pending"
+      ]
+    },
+    "revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

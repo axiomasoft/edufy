@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/held-prescreen-queue.enqueue.request.schema.json",
+  "title": "moderation.held_prescreen_queue.enqueue request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "type": "object",
+          "required": [
+            "school_id",
+            "surface",
+            "content_ref",
+            "body",
+            "request_id",
+            "minor_surface"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "school_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "surface": {
+              "enum": [
+                "tenant_default",
+                "class_community",
+                "school_community",
+                "club",
+                "subject",
+                "school_public",
+                "platform_announcements",
+                "school_messenger",
+                "unknown"
+              ]
+            },
+            "content_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "body": {
+              "type": "string",
+              "maxLength": 100000
+            },
+            "original_body": {
+              "type": "string",
+              "maxLength": 100000
+            },
+            "age_band": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "subject_type": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "subject_id": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "minor_surface": {
+              "type": "boolean"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

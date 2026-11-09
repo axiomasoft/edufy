@@ -1,0 +1,61 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Legacy root boot measurement (audit §19), run inside the tooling container by
+ * tools/bin/legacy-baseline. One fresh process per sample:
+ *   php tools/bin/legacy-boot-probe console|http
+ * Prints one JSON line: wall ms, peak memory, SQL statements executed during boot.
+ * Goes through TestResourceGuard (TEST_RUN_ID, disposable pgsql:5432 only).
+ */
+
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Http\Request;
+use Tests\Support\TestResourceGuard;
+
+$root = dirname(__DIR__, 2);
+$mode = $argv[1] ?? '';
+if (! in_array($mode, ['console', 'http'], true)) {
+    fwrite(STDERR, "Usage: legacy-boot-probe console|http\n");
+    exit(64);
+}
+
+require_once $root.'/tests/Support/TestResourceGuard.php';
+TestResourceGuard::configure();
+
+$start = hrtime(true);
+require $root.'/vendor/autoload.php';
+$app = require $root.'/bootstrap/app.php';
+$queries = 0;
+$app['events']->listen(QueryExecuted::class, static function () use (&$queries): void {
+    $queries++;
+});
+
+$status = null;
+if ($mode === 'console') {
+    $app->make(ConsoleKernel::class)->bootstrap();
+} else {
+    $kernel = $app->make(HttpKernel::class);
+    $response = $kernel->handle(Request::create('/up', 'GET'));
+    $status = $response->getStatusCode();
+}
+$elapsedMs = (hrtime(true) - $start) / 1e6;
+$bootQueries = $queries;
+$peak = memory_get_peak_usage(true);
+
+TestResourceGuard::assertSafe($app);
+
+echo json_encode([
+    'mode' => $mode,
+    'wall_ms' => round($elapsedMs, 1),
+    'peak_memory_bytes' => $peak,
+    'boot_sql_statements' => $bootQueries,
+    'http_status' => $status,
+    'providers_loaded' => count($app->getLoadedProviders()),
+    'php' => PHP_VERSION,
+    'opcache_cli' => (bool) ini_get('opcache.enable_cli'),
+], JSON_THROW_ON_ERROR).PHP_EOL;

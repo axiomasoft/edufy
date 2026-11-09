@@ -1,0 +1,17 @@
+{
+  "isolated_tests": [
+    "AcademicArchiveLifecycleTest", "ClubVettingAttachmentsTest", "FileLifecycleTest",
+    "FilesTest", "FilesDetectorsTest", "UploadProtocolTest", "FilesCommandMigrationTest", "ClubVisibilityBridgeTest"
+  ],
+  "tests": [
+    {
+      "class": "FilesCommandRuntimeTest",
+      "owners": ["identity", "files"],
+      "runtime_apps": ["identity"]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000c1",
+    "01920000-0000-7000-8000-0000000000c2"
+  ]
+}

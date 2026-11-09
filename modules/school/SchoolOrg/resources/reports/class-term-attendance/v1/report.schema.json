@@ -1,0 +1,1478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:edufy:design:schoolorg:class-term-attendance:1",
+  "title": "T.1 design data; no wire endpoint or runtime admission",
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "enum": [
+            "SchoolOrg",
+            "Contingent",
+            "Journal"
+          ]
+        },
+        "existing_port": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_input": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "returned_scope": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "school_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "class_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "academic_year_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "term_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "school_id",
+                "class_id",
+                "academic_year_id",
+                "term_id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validity": {
+          "enum": [
+            "current",
+            "stale",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "missing",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "source_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoint": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fetched_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completeness": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "gaps"
+          ],
+          "additionalProperties": false
+        },
+        "unit": {
+          "enum": [
+            "context",
+            "student_interval",
+            "student_session"
+          ]
+        }
+      },
+      "required": [
+        "owner",
+        "existing_port",
+        "missing_input",
+        "returned_scope",
+        "validity",
+        "availability",
+        "source_revision",
+        "checkpoint",
+        "observed_at",
+        "fetched_at",
+        "completeness",
+        "coverage",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "completeness": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "availability": {
+                "const": "available"
+              },
+              "missing_input": {
+                "type": "null"
+              },
+              "returned_scope": {
+                "type": "object"
+              },
+              "source_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "checkpoint": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "fetched_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "coverage": {
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "gaps": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "enum": [
+                  "missing",
+                  "unavailable",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "completeness": {
+                "enum": [
+                  "partial",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "present": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "late": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remote": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "absent": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "excused": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unmarked": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "held_sessions": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancelled_sessions": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unresolved_planned_sessions": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expected",
+        "present",
+        "late",
+        "remote",
+        "absent",
+        "excused",
+        "unmarked",
+        "held_sessions",
+        "cancelled_sessions",
+        "unresolved_planned_sessions"
+      ],
+      "additionalProperties": false
+    },
+    "assertion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "enum": [
+            "author_observation",
+            "correction_request"
+          ]
+        },
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disputed_field": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "enum": [
+                "context",
+                "roster",
+                "attendance"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "unresolved",
+            "excluded_from_document",
+            "owner_corrected",
+            "accepted_as_assertion"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "actor_id",
+        "at",
+        "text",
+        "disputed_field",
+        "source_ref",
+        "resolution"
+      ],
+      "additionalProperties": false
+    },
+    "inference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "context",
+              "roster",
+              "attendance"
+            ]
+          }
+        },
+        "generator_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accepted_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "evidence_refs",
+        "generator_ref",
+        "accepted_by",
+        "accepted_at"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_binding_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "result": {
+          "enum": [
+            "accepted",
+            "returned"
+          ]
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "actor_id",
+        "at",
+        "document_sha256",
+        "source_binding_sha256",
+        "result",
+        "comment"
+      ],
+      "additionalProperties": false
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "effect": {
+          "const": "approve_school_document_version"
+        },
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "acting_as": {
+          "const": "self"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "binding_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "operation_id",
+        "effect",
+        "actor_id",
+        "acting_as",
+        "issued_at",
+        "expires_at",
+        "binding_sha256",
+        "blockers"
+      ],
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "preview_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "binding_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "approved_version_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "actor_id",
+        "at",
+        "preview_id",
+        "operation_id",
+        "binding_sha256",
+        "approved_version_id"
+      ],
+      "additionalProperties": false
+    },
+    "export": {
+      "type": "object",
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "approved_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_binding_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "audience_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "renderer_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "renderer_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "enum": [
+            "application/pdf"
+          ]
+        },
+        "bytes_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "file_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file_version_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version_number": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "enum": [
+            "admitted",
+            "upload",
+            "bytes",
+            "bind",
+            "ready"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "not_applied",
+            "in_progress",
+            "applied",
+            "rejected",
+            "unknown"
+          ]
+        },
+        "disclosed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "operation_id",
+        "actor_id",
+        "approved_version_id",
+        "document_sha256",
+        "source_binding_sha256",
+        "audience_sha256",
+        "renderer_key",
+        "renderer_version",
+        "media_type",
+        "bytes_sha256",
+        "size_bytes",
+        "file_id",
+        "file_version_id",
+        "version_number",
+        "binding_id",
+        "object_revision",
+        "phase",
+        "outcome",
+        "disclosed_at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "schoolorg.class-term-attendance/1"
+    },
+    "evidence_kind": {
+      "enum": [
+        "illustrative",
+        "owner_observation"
+      ]
+    },
+    "template": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "const": "class_term_attendance"
+        },
+        "version": {
+          "const": 1
+        },
+        "sha256": {
+          "const": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        }
+      },
+      "required": [
+        "key",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "predecessor_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "in_review",
+            "approved"
+          ]
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "predecessor_sha256",
+        "state",
+        "content_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "class_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "academic_year_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "term_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "period_kind": {
+          "const": "org_term"
+        },
+        "term_type": {
+          "const": "quarter"
+        },
+        "term_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "grade": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 11
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "starts_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "ends_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "purpose": {
+          "const": "internal_class_term_attendance_review"
+        },
+        "audience": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "assigned_school_staff"
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assignment_revision": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "school_id",
+            "assignment_revision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "school_id",
+        "class_id",
+        "academic_year_id",
+        "term_id",
+        "period_kind",
+        "term_type",
+        "term_number",
+        "grade",
+        "timezone",
+        "starts_on",
+        "ends_on",
+        "purpose",
+        "audience"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "owner": {
+                  "const": "SchoolOrg"
+                },
+                "unit": {
+                  "const": "context"
+                }
+              }
+            }
+          ]
+        },
+        "roster": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "owner": {
+                  "const": "Contingent"
+                },
+                "unit": {
+                  "const": "student_interval"
+                }
+              }
+            }
+          ]
+        },
+        "attendance": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "owner": {
+                  "const": "Journal"
+                },
+                "unit": {
+                  "const": "student_session"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "context",
+        "roster",
+        "attendance"
+      ],
+      "additionalProperties": false
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "const": "attended_held_opportunities_percent_v1"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "percent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:100\\.00|[0-9]{1,2}\\.[0-9]{2})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "incomplete",
+            "not_applicable",
+            "calculated"
+          ]
+        },
+        "rounding": {
+          "const": "decimal_half_up_2"
+        }
+      },
+      "required": [
+        "key",
+        "numerator",
+        "denominator",
+        "percent",
+        "status",
+        "rounding"
+      ],
+      "additionalProperties": false
+    },
+    "author_assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assertion"
+      }
+    },
+    "ai_inferences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/inference"
+      }
+    },
+    "policy_inputs": {
+      "type": "object",
+      "properties": {
+        "processing_basis_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retention_policy_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject_map_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hold_policy_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preview_policy_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "processing_basis_ref",
+        "retention_policy_revision",
+        "subject_map_revision",
+        "hold_policy_ref",
+        "preview_policy_revision"
+      ],
+      "additionalProperties": false
+    },
+    "audit": {
+      "type": "object",
+      "properties": {
+        "author_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "editor_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "author_confirmation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "document_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "actor_id",
+                "at",
+                "document_sha256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/review"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "author_id",
+        "editor_ids",
+        "author_confirmation",
+        "review"
+      ],
+      "additionalProperties": false
+    },
+    "source_binding_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "preview": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/preview"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "school_approval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/approval"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "files_export": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/export"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "contract_version",
+    "evidence_kind",
+    "template",
+    "document",
+    "scope",
+    "sources",
+    "counts",
+    "metric",
+    "author_assertions",
+    "ai_inferences",
+    "policy_inputs",
+    "audit",
+    "source_binding_sha256",
+    "preview",
+    "school_approval",
+    "files_export"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "document": {
+            "properties": {
+              "state": {
+                "const": "approved"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_kind": {
+            "const": "owner_observation"
+          },
+          "school_approval": {
+            "$ref": "#/$defs/approval"
+          },
+          "preview": {
+            "$ref": "#/$defs/preview"
+          },
+          "audit": {
+            "properties": {
+              "review": {
+                "$ref": "#/$defs/review"
+              },
+              "author_confirmation": {
+                "type": "object"
+              }
+            }
+          },
+          "metric": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "calculated",
+                  "not_applicable"
+                ]
+              }
+            }
+          },
+          "policy_inputs": {
+            "properties": {
+              "processing_basis_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retention_policy_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject_map_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hold_policy_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview_policy_revision": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "sources": {
+            "properties": {
+              "context": {
+                "properties": {
+                  "completeness": {
+                    "const": "complete"
+                  }
+                }
+              },
+              "roster": {
+                "properties": {
+                  "completeness": {
+                    "const": "complete"
+                  }
+                }
+              },
+              "attendance": {
+                "properties": {
+                  "completeness": {
+                    "const": "complete"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_kind": {
+            "const": "illustrative"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "school_approval": {
+            "type": "null"
+          },
+          "files_export": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "document": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "draft",
+                  "in_review"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "school_approval": {
+            "type": "null"
+          },
+          "files_export": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

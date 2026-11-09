@@ -1,0 +1,517 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/new-service <id> [--kind=owner|bff] [--force] | --all [--force] | --check
+ *
+ * Creates apps/<id> (Service_Monorepo_Standard §2/§4/§6): composer.json with path repositories for
+ * ../../packages/* and ../../modules/<id>/* only (+ pinned private checkouts the service's modules need),
+ * explicit internal versions (options.versions, reference=config: independent of the Git branch),
+ * dont-discover ["*"], artisan, bootstrap/app.php via edufy/runtime, bootstrap/providers.php (explicit),
+ * service.json, public/index.php (http role), phpunit.xml, tests/Boot, tests/Component (tools/bin/test service <id>
+ * --suite boot|component).
+ *
+ * Source of the service metadata: an existing apps/<id>/service.json (the only manual manifest);
+ * otherwise the boundary entry in architecture/manifests/profiles.json (bootstrap); otherwise defaults.
+ * Without --force existing generated files are left untouched; service.json is never overwritten.
+ * --check (P13): generates every service in memory and compares with the tree (generated files and the compose.yaml
+ * block); writes nothing, exit 1 on drift. Run by tools/bin/workspace check, hence by gate and CI.
+ * require is sorted like `composer require` with sort-packages (php, ext-*, lib-*, then packages), so a later
+ * composer require/update keeps the generated order.
+ * Exit: 0 ok, 1 error or drift, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$args, $opts] = parseArgs($argv);
+if (isset($opts['check'])) {
+    $opts['all'] = true;
+    $GLOBALS['newServiceCheck'] = [];
+}
+if (isset($opts['help']) || (! isset($opts['all']) && count($args) !== 1)) {
+    fwrite(STDOUT, "Usage: tools/bin/new-service <id> [--kind=owner|bff] [--force] | --all [--force] | --check\n");
+    exit(isset($opts['help']) ? 0 : 64);
+}
+$force = isset($opts['force']);
+
+$profiles = [];
+$profilesFile = root().'/architecture/manifests/profiles.json';
+$profilesDoc = is_file($profilesFile) ? readJson($profilesFile) : ['profiles' => []];
+foreach ($profilesDoc['profiles'] as $profile) {
+    $profiles[$profile['id']] = $profile;
+}
+$ids = isset($opts['all']) ? array_keys($profiles) : $args;
+
+$modules = modules();
+$chassis = chassis();
+$private = privatePackages();
+
+foreach ($ids as $id) {
+    if (preg_match(SERVICE_ID, $id) !== 1) {
+        fail("new-service: invalid service id '{$id}' (expected [a-z][a-z0-9]*)", 64);
+    }
+    generate($id, $profiles[$id] ?? null, $opts['kind'] ?? null, $force, $modules, $chassis, $private, $profilesDoc);
+}
+writeComposeProfiles(services());
+if (isset($GLOBALS['newServiceCheck'])) {
+    foreach ($GLOBALS['newServiceCheck'] as $drift) {
+        fwrite(STDERR, "new-service --check: {$drift} differs from the generator (run tools/bin/new-service --all --force)\n");
+    }
+    $n = count($GLOBALS['newServiceCheck']);
+    fwrite(STDOUT, 'new-service check: '.($n === 0 ? 'OK' : "{$n} drifted file(s)")."\n");
+    exit($n === 0 ? 0 : 1);
+}
+exit(0);
+
+/**
+ * Regenerates the marked block of compose.yaml: one dev profile per apps/<id>/service.json
+ * (http role -> svc-<id>, worker role -> svc-<id>-worker on queue(s) from service.json).
+ * Local dev: the repository is mounted at /repo, path packages stay symlinked (standard §4).
+ */
+function writeComposeProfiles(array $services): void
+{
+    $file = root().'/compose.yaml';
+    $begin = "  # BEGIN generated service profiles (tools/bin/new-service; do not edit by hand)\n";
+    $end = "  # END generated service profiles\n";
+    $yaml = (string) file_get_contents($file);
+    $block = $begin."  # Run one service: docker compose --profile <id> up (needs pgsql/redis; vendor via\n"
+        ."  # composer -d apps/<id> install). Host port is ephemeral: docker compose port svc-<id> 8080.\n";
+    foreach ($services as $id => $service) {
+        $roles = array_keys((array) $service['processes']);
+        $common = "    profiles: [\"{$id}\", \"services\"]\n"
+            ."    build:\n      context: .\n      dockerfile: docker/php/Dockerfile\n      target: development\n"
+            ."    volumes:\n      - ./:/repo\n"
+            ."    depends_on:\n      pgsql: { condition: service_healthy }\n      redis: { condition: service_healthy }\n"
+            ."    networks:\n      - edufy_network\n";
+        if (in_array('http', $roles, true)) {
+            $block .= "  svc-{$id}:\n    working_dir: /repo/apps/{$id}\n    ports:\n      - \"127.0.0.1::8080\"\n".$common;
+        }
+        if (in_array('worker', $roles, true)) {
+            $queues = implode(',', (array) ($service['processes']['worker']['queues'] ?? [$id]));
+            $block .= "  svc-{$id}-worker:\n    working_dir: /repo/apps/{$id}\n    healthcheck:\n      disable: true\n"
+                ."    command: [\"php\", \"artisan\", \"queue:work\", \"--queue={$queues}\", \"--sleep=3\", \"--tries=3\"]\n".$common;
+        }
+    }
+    $block .= $end;
+    $start = strpos($yaml, $begin);
+    if ($start !== false) {
+        $stop = strpos($yaml, $end, $start);
+        if ($stop === false) {
+            fail('new-service: compose.yaml has BEGIN marker without END marker');
+        }
+        $yaml = substr($yaml, 0, $start).$block.substr($yaml, $stop + strlen($end));
+    } else {
+        $anchor = "  pgsql:\n";
+        if (substr_count($yaml, $anchor) !== 1) {
+            fail('new-service: cannot place service profiles in compose.yaml (no unique pgsql service)');
+        }
+        $yaml = str_replace($anchor, $block."\n".$anchor, $yaml);
+    }
+    if (isset($GLOBALS['newServiceCheck'])) {
+        if ($yaml !== (string) file_get_contents($file)) {
+            $GLOBALS['newServiceCheck'][] = 'compose.yaml (generated service profiles)';
+        }
+
+        return;
+    }
+    file_put_contents($file, $yaml);
+}
+
+function generate(string $id, ?array $profile, ?string $kind, bool $force, array $modules, array $chassis, array $private, array $profilesDoc): void
+{
+    $app = root().'/apps/'.$id;
+    $serviceFile = $app.'/service.json';
+    $own = array_values(array_map(static fn (array $m): string => $m['module'], array_filter($modules, static fn (array $m): bool => $m['service'] === $id)));
+
+    if (is_file($serviceFile)) {
+        $service = readJson($serviceFile);
+    } else {
+        if (isset($GLOBALS['newServiceCheck'])) {
+            fail("new-service --check: apps/{$id}/service.json is missing (run tools/bin/new-service --all --force)");
+        }
+        $roles = $profile['process_roles'] ?? ['http', 'console'];
+        $kind ??= $profile['kind'] ?? ($own === [] ? 'bff' : 'owner');
+        $order = $profile['modules'] ?? orderModules($own, $modules);
+        $processes = [];
+        foreach ($roles as $role) {
+            $processes[$role] = $role === 'worker' ? ['queues' => [$id]] : (object) [];
+        }
+        $capabilities = [];
+        foreach ($profilesDoc['business_sql_capabilities'] ?? [] as $capability) {
+            if ($capability['owner'] === $id) {
+                $capabilities[] = $capability['id'];
+            }
+        }
+        $service = [
+            'id' => $id,
+            'kind' => $kind,
+            'modules' => array_values($order),
+            'skeleton_modules' => $profile['skeleton_modules'] ?? [],
+            'db' => ['schema' => $kind === 'bff' ? null : ($profile['schema'] ?? $id), 'sql_capabilities' => $capabilities],
+            'processes' => $processes,
+            'provides' => ['http' => [], 'events' => []],
+            'consumes' => ['http' => [], 'events' => []],
+        ];
+        writeJson($serviceFile, $service, 2);
+        fwrite(STDOUT, "created apps/{$id}/service.json\n");
+    }
+    if (! in_array($service['kind'], ['owner', 'bff'], true)) {
+        fail("new-service: apps/{$id}/service.json kind must be owner|bff");
+    }
+    sort($own);
+    $declared = $service['modules'];
+    $sortedDeclared = $declared;
+    sort($sortedDeclared);
+    if ($sortedDeclared !== $own) {
+        fail("new-service: apps/{$id}/service.json modules [".implode(', ', $declared).'] != modules/'.$id.'/* ['.implode(', ', $own).']');
+    }
+
+    // BFF presentation providers are app-local, explicit and have no module ownership.
+    $appProviders = $service['app_providers'] ?? [];
+
+    // composer.json
+    $require = ['php' => '~8.5.0'];
+    // Module tests run in the app (tools/bin/test) and use factories (fake()) and Laravel's mock helpers.
+    $requireDev = ['edufy/testing' => INTERNAL_VERSION, 'fakerphp/faker' => '^1.24', 'mockery/mockery' => '^1.6', 'phpunit/phpunit' => '^13.2.6'];
+    $privateUsed = [];
+    $thirdParty = ['laravel/framework' => '^13.8'];
+    foreach ($declared as $module) {
+        $composer = $modules[$module]['composer'];
+        foreach ($composer['require'] ?? [] as $package => $constraint) {
+            if ($package === 'php' || str_starts_with($package, 'edufy/')) {
+                continue;
+            }
+            if (isset($private[$package])) {
+                $privateUsed[$package] = $private[$package];
+            }
+            $thirdParty[$package] ??= $constraint;
+        }
+        foreach ($composer['require-dev'] ?? [] as $package => $constraint) {
+            if (! str_starts_with($package, 'edufy/') && ! isset($thirdParty[$package])) {
+                $requireDev[$package] ??= $constraint;
+            }
+        }
+    }
+    $require += $thirdParty;
+    $require['edufy/kernel'] = INTERNAL_VERSION;
+    $require['edufy/runtime'] = INTERNAL_VERSION;
+    // Every owner service with its own schema owns its carriers (edufy/outbox; ported from mirror main 9dc18af4).
+    $ownsSchema = $service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null);
+    if ($ownsSchema) {
+        $require['edufy/outbox'] = INTERNAL_VERSION;
+    }
+    // Chassis packages (packages/*) a module requires are required by the app too (edufy/wire for SchoolOrg).
+    foreach ($declared as $module) {
+        foreach (array_keys($modules[$module]['composer']['require'] ?? []) as $package) {
+            if (isset($chassis[$package])) {
+                $require[$package] = INTERNAL_VERSION;
+            }
+        }
+    }
+    foreach ($declared as $module) {
+        $require[$modules[$module]['name']] = INTERNAL_VERSION;
+    }
+    // Root stability flags must also cover internal dependencies of dev chassis packages.
+    $pendingChassis = array_keys($requireDev);
+    for ($index = 0; $index < count($pendingChassis); $index++) {
+        foreach (array_keys($chassis[$pendingChassis[$index]]['composer']['require'] ?? []) as $dependency) {
+            if (isset($chassis[$dependency]) && ! isset($require[$dependency]) && ! isset($requireDev[$dependency])) {
+                $requireDev[$dependency] = INTERNAL_VERSION;
+                $pendingChassis[] = $dependency;
+            }
+        }
+    }
+    $requireDev = array_diff_key($requireDev, $require);
+    ksort($requireDev);
+    $require = composerSorted($require);
+
+    $chassisVersions = [];
+    foreach ($chassis as $name => $_) {
+        $chassisVersions[$name] = INTERNAL_VERSION;
+    }
+    $repositories = [['type' => 'path', 'url' => '../../packages/*', 'options' => ['reference' => 'config', 'versions' => $chassisVersions]]];
+    if ($declared !== []) {
+        $moduleVersions = [];
+        foreach ($declared as $module) {
+            $moduleVersions[$modules[$module]['name']] = INTERNAL_VERSION;
+        }
+        ksort($moduleVersions);
+        $repositories[] = ['type' => 'path', 'url' => '../../modules/'.$id.'/*', 'options' => ['reference' => 'config', 'versions' => $moduleVersions]];
+    }
+    ksort($privateUsed);
+    foreach ($privateUsed as $name => $package) {
+        if (! in_array($id, $package['consumers'], true)) {
+            fail("new-service: {$name} is not pinned for consumer '{$id}' in architecture/manifests/private-packages.json");
+        }
+        $repositories[] = ['type' => 'path', 'url' => '../../'.$package['path'], 'options' => ['reference' => 'config', 'versions' => [$name => INTERNAL_VERSION]]];
+    }
+
+    $composer = [
+        'name' => 'edufy/app-'.$id,
+        'description' => "Edufy service '{$id}': thin Laravel composition root (ADR-006). Generated by tools/bin/new-service.",
+        'type' => 'project',
+        'license' => 'proprietary',
+        'require' => $require,
+        'require-dev' => $requireDev,
+        'autoload-dev' => ['psr-4' => ['Tests\\' => 'tests/']],
+        'repositories' => $repositories,
+        'extra' => ['laravel' => ['dont-discover' => ['*']], 'edufy' => ['service' => $id]],
+        'config' => ['sort-packages' => true, 'optimize-autoloader' => true, 'allow-plugins' => ['pestphp/pest-plugin' => true, 'php-http/discovery' => false]],
+        'minimum-stability' => 'stable',
+        'prefer-stable' => true,
+    ];
+
+    if ($appProviders !== []) {
+        $composer['autoload'] = ['psr-4' => ['App\\' => 'src/']];
+    }
+
+    // Providers: chassis kernel (owner services) and outbox (owner services with a schema), third-party providers of pinned private packages, modules in service.json order.
+    $providers = [];
+    if ($service['kind'] === 'owner') {
+        $providers[] = 'Edufy\\Kernel\\KernelServiceProvider';
+    }
+    if ($ownsSchema) {
+        $providers[] = 'Edufy\\Outbox\\OutboxServiceProvider';
+    }
+    foreach ($privateUsed as $package) {
+        if (isset($package['providers_deferred'][$id])) {
+            continue; // architecture/manifests/private-packages.json providers_deferred: the package is required, its provider is not registered yet
+        }
+        $pc = readJson(root().'/'.$package['path'].'/composer.json');
+        foreach ($pc['extra']['laravel']['providers'] ?? [] as $provider) {
+            $providers[] = $provider;
+        }
+    }
+    foreach ($declared as $module) {
+        foreach ($modules[$module]['composer']['extra']['laravel']['providers'] ?? [] as $provider) {
+            $providers[] = $provider;
+        }
+    }
+    $providers = [...$providers, ...$appProviders];
+    // Pint-clean output (laravel preset, root pint.json): imported short names, imports sorted case-insensitively.
+    $imports = $providers;
+    usort($imports, static fn (string $a, string $b): int => strcasecmp($a, $b));
+    $useLines = implode('', array_map(static fn (string $p): string => 'use '.$p.";\n", array_unique($imports)));
+    $providerLines = implode('', array_map(static fn (string $p): string => '    '.substr($p, (int) strrpos('\\'.$p, '\\'))."::class,\n", $providers));
+
+    $roles = array_keys((array) $service['processes']);
+    $files = [
+        'composer.json' => encodeJson($composer),
+        'artisan' => <<<'PHP'
+            #!/usr/bin/env php
+            <?php
+
+            declare(strict_types=1);
+
+            use Symfony\Component\Console\Input\ArgvInput;
+
+            define('LARAVEL_START', microtime(true));
+
+            require __DIR__.'/vendor/autoload.php';
+
+            /** @var Illuminate\Foundation\Application $app */
+            $app = require_once __DIR__.'/bootstrap/app.php';
+
+            exit($app->handleCommand(new ArgvInput));
+
+            PHP,
+        'bootstrap/app.php' => "<?php\n\ndeclare(strict_types=1);\n\nuse Edufy\\Runtime\\Service;\n\n// Service '{$id}' composition root (ADR-006): defaults come from edufy/runtime; providers from bootstrap/providers.php.\nreturn Service::configure(basePath: dirname(__DIR__), id: '{$id}')->create();\n",
+        'bootstrap/providers.php' => "<?php\n\ndeclare(strict_types=1);\n\n".($useLines === '' ? '' : $useLines."\n")."// Explicit provider list of service '{$id}' (extra.laravel.dont-discover: [\"*\"]). Generated by tools/bin/new-service;\n// order: chassis, pinned third-party, modules in service.json order. Edufy\\Runtime\\RuntimeServiceProvider is added by Service::configure().\nreturn [\n{$providerLines}];\n",
+        'bootstrap/cache/.gitignore' => "*\n!.gitignore\n",
+        'storage/app/.gitignore' => "*\n!.gitignore\n",
+        'storage/framework/cache/.gitignore' => "*\n!.gitignore\n",
+        'storage/framework/sessions/.gitignore' => "*\n!.gitignore\n",
+        'storage/framework/views/.gitignore' => "*\n!.gitignore\n",
+        'storage/logs/.gitignore' => "*\n!.gitignore\n",
+        'phpunit.xml' => <<<'XML'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                     xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+                     bootstrap="vendor/autoload.php" colors="false" cacheDirectory="storage/framework/phpunit"
+                     failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true" failOnSkipped="true">
+                <testsuites>
+                    <testsuite name="Boot"><directory>tests/Boot</directory></testsuite>
+                    <testsuite name="Component"><directory>tests/Component</directory></testsuite>
+                </testsuites>
+                <php>
+                    <env name="APP_ENV" value="testing"/>
+                    <env name="LOG_CHANNEL" value="stderr"/>
+                </php>
+            </phpunit>
+
+            XML,
+        'tests/Boot/BootTest.php' => bootTest($id, in_array('http', $roles, true)),
+        'tests/Component/ComponentTest.php' => <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Tests\Component;
+
+            use Edufy\Testing\ServiceComponentTestCase;
+
+            /**
+             * Component contour of service '{$id}' (generated by tools/bin/new-service): the whole app on the real schema and
+             * roles of the service, connected as its runtime LOGIN. Run only through `tools/bin/test service {$id} --suite component`.
+             */
+            final class ComponentTest extends ServiceComponentTestCase {}
+
+            PHP,
+    ];
+    if (in_array('http', $roles, true)) {
+        $files['public/index.php'] = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            use Illuminate\Http\Request;
+
+            define('LARAVEL_START', microtime(true));
+
+            if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+                require $maintenance;
+            }
+
+            require __DIR__.'/../vendor/autoload.php';
+
+            (require_once __DIR__.'/../bootstrap/app.php')->handleRequest(Request::capture());
+
+            PHP;
+    }
+    foreach ($files as $relative => $contents) {
+        $path = $app.'/'.$relative;
+        if (isset($GLOBALS['newServiceCheck'])) {
+            if (! is_file($path) || (string) file_get_contents($path) !== $contents) {
+                $GLOBALS['newServiceCheck'][] = "apps/{$id}/{$relative}";
+            }
+
+            continue;
+        }
+        if (is_file($path) && ! $force) {
+            continue;
+        }
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0777, true);
+        }
+        file_put_contents($path, $contents);
+        if ($relative === 'artisan') {
+            chmod($path, 0755);
+        }
+    }
+    if (! isset($GLOBALS['newServiceCheck'])) {
+        fwrite(STDOUT, "apps/{$id}: ".count($declared).' module(s), '.count($providers)." provider(s)\n");
+    }
+}
+
+/**
+ * The order `composer require` writes with config.sort-packages (Composer JsonManipulator::sortPackages): php, hhvm,
+ * ext-*, lib-*, other platform packages, then packages, each compared with strnatcmp.
+ *
+ * @param  array<string, string>  $require
+ * @return array<string, string>
+ */
+function composerSorted(array $require): array
+{
+    $key = static function (string $name): string {
+        if (preg_match('/^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9](?:[_.-]?[a-z0-9]+)*|composer(?:-(?:plugin|runtime))?-api)$/iD', $name) === 1) {
+            return (string) preg_replace(['/^php/', '/^hhvm/', '/^ext/', '/^lib/', '/^\\D/'], ['0-$0', '1-$0', '2-$0', '3-$0', '4-$0'], $name, 1);
+        }
+
+        return '5-'.$name;
+    };
+    uksort($require, static fn (string $a, string $b): int => strnatcmp($key($a), $key($b)));
+
+    return $require;
+}
+
+function bootTest(string $id, bool $http): string
+{
+    $httpTest = $http ? <<<'PHP'
+
+            public function test_http_health_answers_for_this_service(): void
+            {
+                $app = $this->app();
+                $response = $app->make(\Illuminate\Contracts\Http\Kernel::class)->handle(Request::create('/up'));
+
+                self::assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+                self::assertSame(['status' => 'up', 'service' => self::SERVICE], json_decode((string) $response->getContent(), true));
+            }
+
+            public function test_http_ready_answers_for_this_service(): void
+            {
+                $app = $this->app();
+                $response = $app->make(\Illuminate\Contracts\Http\Kernel::class)->handle(Request::create('/ready'));
+                $body = json_decode((string) $response->getContent(), true);
+
+                // The boot test has no database: a service with a schema may answer 503, but always with its own JSON verdict.
+                self::assertContains($response->getStatusCode(), [200, 503], (string) $response->getContent());
+                self::assertSame(self::SERVICE, $body['service']);
+                self::assertSame(['status' => 'ok'], $body['checks']['process']);
+                self::assertSame($response->getStatusCode() === 200 ? 'ready' : 'not_ready', $body['status']);
+            }
+
+        PHP : '';
+
+    $requestImport = $http ? "use Illuminate\\Http\\Request;\n" : '';
+
+    return <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        namespace Tests\\Boot;
+
+        use Edufy\\Runtime\\RuntimeServiceProvider;
+        use Edufy\\Runtime\\ServiceIdentity;
+        use Illuminate\\Contracts\\Console\\Kernel;
+        use Illuminate\\Foundation\\Application;
+        use Illuminate\\Foundation\\Bootstrap\\HandleExceptions;
+        {$requestImport}use PHPUnit\\Framework\\TestCase;
+
+        /** Boot of service '{$id}' from its own vendor (generated by tools/bin/new-service). */
+        final class BootTest extends TestCase
+        {
+            private const SERVICE = '{$id}';
+
+            protected function tearDown(): void
+            {
+                // Laravel's bootstrapper installs global error/exception handlers; release them per test.
+                HandleExceptions::flushState(\$this);
+                parent::tearDown();
+            }
+
+            private function app(): Application
+            {
+                /** @var Application \$app */
+                \$app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+                \$app->make(Kernel::class)->bootstrap();
+
+                return \$app;
+            }
+
+            public function test_registers_exactly_the_declared_providers(): void
+            {
+                \$app = \$this->app();
+                \$declared = require dirname(__DIR__, 2).'/bootstrap/providers.php';
+
+                foreach (\$declared as \$provider) {
+                    self::assertNotNull(\$app->getProvider(\$provider), "provider {\$provider} not registered");
+                }
+                self::assertNotNull(\$app->getProvider(RuntimeServiceProvider::class));
+                self::assertSame(self::SERVICE, \$app->make(ServiceIdentity::class)->id);
+            }
+        {$httpTest}
+            public function test_console_kernel_lists_commands(): void
+            {
+                \$app = \$this->app();
+
+                self::assertSame(0, \$app->make(Kernel::class)->call('list'));
+            }
+        }
+
+        PHP;
+}

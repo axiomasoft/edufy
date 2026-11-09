@@ -1,0 +1,77 @@
+{
+  "consumes_http": [
+    {
+      "method": "countBelowThreshold",
+      "operation": "ai.at_risk_students_reader.count_below_threshold",
+      "owner": "ai",
+      "port": "Analytics\\Application\\Ports\\Ai\\AtRiskStudentsReader"
+    },
+    {
+      "method": "forTask",
+      "operation": "ai.parent_digest_artifact_reader.for_task",
+      "owner": "ai",
+      "port": "Analytics\\Application\\Ports\\Ai\\ParentDigestArtifactReader"
+    },
+    {
+      "method": "resolve",
+      "operation": "commerce.credit_accounts.resolve",
+      "owner": "commerce",
+      "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
+    },
+    {
+      "method": "entriesFor",
+      "operation": "commerce.ledger.read",
+      "owner": "commerce",
+      "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "openReportCount",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "pendingRequestCount",
+      "operation": "public.enrollment_funnel_reader.pending_request_count",
+      "owner": "public",
+      "port": "Analytics\\Application\\Ports\\Public\\EnrollmentFunnelReader"
+    }
+  ],
+  "events_produced": [
+    "analytics.school_facts.published"
+  ],
+  "handlers": [
+    "school.facts.read"
+  ],
+  "module": "Analytics",
+  "namespace": "Analytics\\",
+  "owns_tables": [
+    "jrn_parent_digest",
+    "jrn_school_analytics_daily",
+    "jrn_school_fact_publications"
+  ],
+  "passport": "modules/school/Analytics/CONTEXT.md",
+  "path": "modules/school/Analytics/src/",
+  "provider": {
+    "class": "Analytics\\AnalyticsServiceProvider",
+    "path": "modules/school/Analytics/src/AnalyticsServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 12,
+    "Integration": 0,
+    "Unit": 7
+  }
+}

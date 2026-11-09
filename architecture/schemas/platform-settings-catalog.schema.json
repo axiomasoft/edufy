@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Platform settings catalog contracts/<service>/platform/v1/settings.json: SettingsCatalog Entry 1:1 (PLAN2.P4.6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["service", "definitions"],
+  "properties": {
+    "service": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "category", "value_type", "default_value", "constraints", "scope_levels", "value_schema", "schema_version", "resolution", "minimum_key"],
+        "properties": {
+          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+          "category": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "value_type": {"enum": ["bool", "int", "decimal", "string", "enum", "json", "array", "object"]},
+          "default_value": true,
+          "constraints": {"type": ["object", "null"]},
+          "scope_levels": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z_]+$"}},
+          "value_schema": {"type": "object"},
+          "schema_version": {"type": "integer"},
+          "resolution": {"enum": ["replace", "maximum"]},
+          "minimum_key": {"type": ["string", "null"]},
+          "freshness": {"enum": ["strict", "eventual"]}
+        }
+      }
+    }
+  }
+}

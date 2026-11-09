@@ -1,0 +1,19 @@
+{
+    "service": "files",
+    "policies": [
+        {
+            "model": "Files\\Domain\\Models\\File",
+            "policy": "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "att_files",
+            "handler": "Files\\Infrastructure\\Erasure\\FileErasureHandler",
+            "models": [
+                "Files\\Domain\\Models\\File"
+            ],
+            "retention_basis": null
+        }
+    ]
+}

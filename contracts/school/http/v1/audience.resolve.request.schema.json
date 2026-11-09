@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/audience.resolve.request.schema.json",
+  "title": "school.audience.resolve request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "selector"
+      ],
+      "properties": {
+        "school_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "selector": {
+          "enum": [
+            "school_staff",
+            "school_admins",
+            "school_students",
+            "class_students",
+            "class_teachers",
+            "permission_holders",
+            "crisis_stakeholders",
+            "club_vetting_recipients"
+          ]
+        },
+        "class_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "student_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "permission": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string"
+          }
+        },
+        "include_historical": {
+          "type": "boolean"
+        },
+        "club_vetting": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "verification_id",
+            "status",
+            "resolution_kind"
+          ],
+          "properties": {
+            "verification_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resolution_kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

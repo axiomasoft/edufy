@@ -1,0 +1,12 @@
+name: Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  uneditable:
+    uses: laravel/.github/.github/workflows/pull-requests.yml@eea7f59599a45c7e78e50b846e0ea19b9e92d818 # main

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/prescreen-gate.resolve-held.request.schema.json",
+  "title": "moderation.prescreen_gate.resolve_held request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "resolution"
+      ],
+      "properties": {
+        "resolution": {
+          "type": "object",
+          "required": [
+            "verdict"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "content_out": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100000
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 20
+            },
+            "original_body": {
+              "type": "string",
+              "maxLength": 100000
+            },
+            "case_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 40
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

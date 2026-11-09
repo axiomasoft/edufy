@@ -1,0 +1,68 @@
+{
+  "consumes_http": [
+    {
+      "method": "collect",
+      "operation": "school.tenants.census",
+      "owner": "school",
+      "port": "Platform\\Contracts\\SchoolTenantCensus"
+    },
+    {
+      "method": "revalidate",
+      "operation": "school.tenants.census",
+      "owner": "school",
+      "port": "Platform\\Contracts\\SchoolTenantCensus"
+    }
+  ],
+  "events_produced": [
+    "platform.settings.snapshot_changed"
+  ],
+  "handlers": [
+    "platform.audit_read_feed.for_action",
+    "platform.erasure_review_source.requests",
+    "platform.lifecycle.ack",
+    "platform.lifecycle.status",
+    "platform.lifecycle.submit",
+    "platform.lifecycle_school_directory.read",
+    "platform.policy_intents.acquire",
+    "platform.policy_intents.read",
+    "platform.scope_level_registry.active_levels_for",
+    "platform.settings.snapshot",
+    "platform.settings.snapshot_v2",
+    "platform.tenants.read",
+    "platform.transcript_cleanup.authorize"
+  ],
+  "module": "Platform",
+  "namespace": "Platform\\",
+  "owns_tables": [
+    "audit_log",
+    "audit_projection",
+    "audit_projection_cursor",
+    "domain_event_inbox",
+    "domain_event_outbox",
+    "erasure_requests",
+    "lifecycle_acknowledgements",
+    "lifecycle_commands",
+    "lifecycle_directory_entries",
+    "lifecycle_operations",
+    "lifecycle_subject_evidence",
+    "platform_wire_commands",
+    "retention_partition_steps",
+    "retention_policy_intents",
+    "set_definitions",
+    "set_scope_levels",
+    "set_values",
+    "transcript_cleanup_grants"
+  ],
+  "passport": "modules/platform/Platform/CONTEXT.md",
+  "path": "modules/platform/Platform/src/",
+  "provider": {
+    "class": "Platform\\PlatformServiceProvider",
+    "path": "modules/platform/Platform/src/PlatformServiceProvider.php"
+  },
+  "service": "platform",
+  "tests": {
+    "Feature": 34,
+    "Integration": 0,
+    "Unit": 5
+  }
+}

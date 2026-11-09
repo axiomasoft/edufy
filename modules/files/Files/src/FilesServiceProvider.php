@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Files;
+
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\IdempotencyRegistry;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
+use Files\Application\Permissions\CanonicalActor;
+use Files\Application\Permissions\ObjectPermission;
+use Files\Application\Ports\Platform\DataLifecycleRegistry;
+use Files\Contracts\ArchiveAttachments;
+use Files\Contracts\AttachableRegistry;
+use Files\Contracts\AttachFile;
+use Files\Contracts\AttachmentRetentionFacts;
+use Files\Contracts\HasAttachment;
+use Files\Contracts\Hold;
+use Files\Contracts\PublishFile;
+use Files\Contracts\ReleaseHold;
+use Files\Contracts\ResolveDownload;
+use Files\Contracts\UploadFile;
+use Files\Domain\Models\File;
+use Files\Domain\Models\WireCommand;
+use Files\Infrastructure\Clients\HttpCanonicalActor;
+use Files\Infrastructure\Clients\HttpObjectPermission;
+use Files\Infrastructure\Erasure\FileErasureHandler;
+use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
+use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
+use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
+use Files\Infrastructure\Registry\AttachableRegistryImpl;
+use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
+use Files\Infrastructure\Vaulter\VaulterFileCustody;
+use Files\Presentation\Internal\FilesHandlers;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\ServiceProvider;
+use Vaulter\Media\Cas\FlysystemStorageDriver;
+use Vaulter\Media\Cas\Sha256ContentStore;
+use Vaulter\Media\Configuration\MediaConfig;
+
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
+final class FilesServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
+            $config = new MediaConfig($this->app['config']);
+
+            return new VaulterFileCustody(new Sha256ContentStore(new FlysystemStorageDriver($config)), $config->disk());
+        });
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
+        $this->registerUnavailableAdapters();
+        $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
+        $this->app->singleton(CredentialStore::class, function (): CredentialStore {
+            $entries = config('files.wire.credentials');
+
+            return new CredentialStore('files', is_array($entries) ? $entries : [], $this->app->environment('production'));
+        });
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+            transaction: static fn (callable $operation) => DB::transaction($operation),
+            table: (new WireCommand)->getTable(), owner: 'files',
+        ));
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = $this->app->make(ContractCatalog::class);
+            $handlers = new HandlerRegistry($catalog, 'files');
+            $handler = $this->app->make(FilesHandlers::class);
+            // Authorization prepares current remote facts before the registry transaction. Each local handler gets a
+            // savepoint: a terminal rejection rolls back its partial effects before WireKernel remembers that outcome.
+            $handlers->bind('files.uploads.create', fn ($request) => DB::transaction(fn () => $handler->createUpload($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.attachments.prepare', fn ($request) => DB::transaction(fn () => $handler->prepare($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.attachments.status', fn ($request) => $this->app->make(Application\Prepare\PreparedStatus::class)->query($request));
+            $handlers->bind('files.downloads.authorize', fn ($request) => $handler->authorizeDownload($request));
+            $handlers->bind('files.references.visibility', fn ($request) => $this->app->make(Presentation\Internal\ReferenceVisibilityHandler::class)->check($request));
+            $handlers->bind('files.attach_file.attach', fn ($request) => DB::transaction(fn () => $handler->attach($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.replace_attachments.replace', fn ($request) => DB::transaction(fn () => $handler->replace($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.archive_attachments.archive', fn ($request) => DB::transaction(fn () => $handler->archive($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.archive_attachments.archive_file_if_archived', fn ($request) => DB::transaction(fn () => $handler->archiveFileIfArchived($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.archive_attachments.release_expired', fn ($request) => DB::transaction(fn () => $handler->releaseExpired($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.has_attachment.has_attachment', fn ($request) => $handler->hasAttachment($request));
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'files',
+                credentials: $this->app->make(CredentialStore::class),
+                handlers: $handlers,
+                registry: $this->app->make(IdempotencyRegistry::class),
+                reporter: static function (string $event, array $context): void {
+                    if (getenv('EDUFY_GDET_DIAGNOSTIC') === '1' && getenv('APP_ENV') === 'testing'
+                        && getenv('EDUFY_TEST_SERVICE') === 'files' && ($context['operation'] ?? null) === 'files.attachments.prepare') {
+                        error_log('gdet.files.failure '.json_encode([
+                            'event' => $event, 'operation_id' => $context['operation_id'] ?? null,
+                            'failure' => $context['failure'] ?? null, 'code' => $context['code'] ?? null,
+                            'exception' => $context['exception'] ?? null, 'sqlstate' => $context['sqlstate'] ?? null,
+                        ], JSON_THROW_ON_ERROR));
+                    }
+                },
+            );
+        });
+        $this->app->bind(ObjectPermission::class, HttpObjectPermission::class);
+        $this->app->bind(CanonicalActor::class, HttpCanonicalActor::class);
+        $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachments::class);
+        $this->app->singleton(abstract: AttachableRegistry::class, concrete: AttachableRegistryImpl::class);
+        $this->app->bind(abstract: UploadFile::class, concrete: Application\UploadFile::class);
+        $this->app->bind(abstract: AttachFile::class, concrete: Application\AttachFile::class);
+        $this->app->bind(abstract: ArchiveAttachments::class, concrete: Application\ArchiveAttachments::class);
+        $this->app->bind(abstract: ResolveDownload::class, concrete: Application\ResolveDownload::class);
+        $this->app->bind(abstract: PublishFile::class, concrete: Application\PublishFile::class);
+        $this->app->bind(abstract: Hold::class, concrete: Application\Hold::class);
+        $this->app->bind(abstract: ReleaseHold::class, concrete: Application\ReleaseHold::class);
+        $this->app->bind(abstract: HasAttachment::class, concrete: Application\AttachFile::class);
+        $this->app->scoped(abstract: AttachmentRetentionFacts::class, concrete: AttachmentRetentionHoldReader::class);
+        $this->app->bind(abstract: Application\ResolveDownload::class, concrete: Application\ResolveDownload::class);
+        $this->app->bind(abstract: Application\PublishFile::class, concrete: Application\PublishFile::class);
+        $this->app->bind(abstract: FileRetentionPolicy::class, concrete: FileRetentionPolicy::class);
+        $this->app->bind(abstract: FileErasureHandler::class, concrete: FileErasureHandler::class);
+        foreach ([
+            ResolveDownload::class => 'files.attachments.owner-contract',
+            Application\ResolveDownload::class => 'files.attachments.owner-contract',
+            PublishFile::class => 'files.attachments.owner-contract',
+            Application\PublishFile::class => 'files.attachments.owner-contract',
+            FileRetentionPolicy::class => 'files.retention.settings',
+            FileErasureHandler::class => 'files.erasure.coordinator',
+        ] as $abstract => $capability) {
+            $this->app->beforeResolving($abstract, function () use ($capability): void {
+                ServiceCatalog::requireCapability($capability);
+            });
+        }
+    }
+
+    public function boot(): void
+    {
+        $this->app->make(RetentionReaderRegistrar::class)->register(
+            id: 'files.retention.attachment-holds',
+            readerClass: AttachmentRetentionHoldReader::class,
+            factory: fn () => $this->app->make(AttachmentRetentionHoldReader::class),
+        );
+        $this->app->make(LifecycleRegistrar::class)->register(model: File::class, policy: FileRetentionPolicy::class);
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new FilesTenantSqlExemption);
+        $this->app['events']->listen(ConnectionEstablished::class, Infrastructure\Composition\RegisterFileSqlGuard::class);
+
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'att_files', handler: FileErasureHandler::class, models: [File::class]);
+        $modulePath = dirname(__DIR__);
+
+        $this->loadMigrationsFrom($modulePath.'/database/migrations');
+        $this->loadRoutesFrom($modulePath.'/routes.php');
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
+    }
+
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
+        $this->app->bindIf(Contracts\ExactVersion\ExactVersionBindingPort::class, Infrastructure\Unavailable\Domain\UnavailableExactVersionBinding::class);
+        $this->app->scoped(Application\ExactVersion\BindExactVersionFile::class, Application\ExactVersion\BindExactVersionFile::class);
+        $this->app->scoped(Application\ExactVersion\ReconcileExactVersionReceipt::class, Application\ExactVersion\ReconcileExactVersionReceipt::class);
+    }
+}

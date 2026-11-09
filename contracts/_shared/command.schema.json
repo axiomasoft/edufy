@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/_shared/command.schema.json",
+  "title": "Command/query envelope",
+  "$comment": "Caller service is established by authentication, never by a field. actor_credential is opaque and must never be logged.",
+  "type": "object",
+  "required": [
+    "operation_id",
+    "correlation_id",
+    "causation_id",
+    "actor_credential",
+    "scope",
+    "payload"
+  ],
+  "properties": {
+    "operation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "actor_credential": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "writeOnly": true,
+      "maxLength": 4096
+    },
+    "scope": {
+      "$ref": "https://contracts.edufy.internal/_shared/scope.schema.json"
+    },
+    "expected_revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

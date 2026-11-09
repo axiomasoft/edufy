@@ -1,0 +1,85 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "platform.settings.snapshot_changed.v1": {
+            "address": "platform.settings.snapshot_changed",
+            "messages": {
+                "platform.settings.snapshot_changed.v1": {
+                    "contentType": "application/json",
+                    "name": "platform.settings.snapshot_changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "platform.settings.snapshot_changed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "ai",
+                "commerce",
+                "community",
+                "content",
+                "government",
+                "identity",
+                "moderation",
+                "notifications",
+                "school"
+            ]
+        },
+        "platform.settings.snapshot_changed.v2": {
+            "address": "platform.settings.snapshot_changed",
+            "messages": {
+                "platform.settings.snapshot_changed.v2": {
+                    "contentType": "application/json",
+                    "name": "platform.settings.snapshot_changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "platform.settings.snapshot_changed/v2.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "ai",
+                "commerce",
+                "community",
+                "content",
+                "government",
+                "identity",
+                "moderation",
+                "notifications",
+                "school"
+            ]
+        }
+    },
+    "info": {
+        "title": "platform events",
+        "version": "v1"
+    },
+    "operations": {
+        "platform.settings.snapshot_changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/platform.settings.snapshot_changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/platform.settings.snapshot_changed.v1/messages/platform.settings.snapshot_changed.v1"
+                }
+            ]
+        },
+        "platform.settings.snapshot_changed.v2": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/platform.settings.snapshot_changed.v2"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/platform.settings.snapshot_changed.v2/messages/platform.settings.snapshot_changed.v2"
+                }
+            ]
+        }
+    }
+}

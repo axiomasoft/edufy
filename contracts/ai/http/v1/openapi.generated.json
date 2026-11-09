@@ -1,0 +1,464 @@
+{
+    "info": {
+        "title": "ai internal API",
+        "version": "v1"
+    },
+    "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+    "openapi": "3.1.0",
+    "paths": {
+        "/internal/v1/agents/read": {
+            "post": {
+                "operationId": "ai.agents.read",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "agents.read.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "agents.read.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "content/ContentStudio"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/artifacts/visibility": {
+            "post": {
+                "operationId": "ai.artifacts.visibility",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "artifacts.visibility.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "artifacts.visibility.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/at-risk-students-reader/count-below-threshold": {
+            "post": {
+                "operationId": "ai.at_risk_students_reader.count_below_threshold",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "at-risk-students-reader.count-below-threshold.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "at-risk-students-reader.count-below-threshold.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "school/Analytics"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/chat-transcript/authority": {
+            "post": {
+                "operationId": "ai.chat_transcript.authority",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "chat-transcript.authority.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "chat-transcript.authority.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/crisis-detection-parser/parse": {
+            "post": {
+                "operationId": "ai.crisis_detection_parser.parse",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "crisis-detection-parser.parse.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "crisis-detection-parser.parse.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "moderation/Moderation"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/crisis-reporter/report": {
+            "post": {
+                "operationId": "ai.crisis_reporter.report",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "crisis-reporter.report.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "crisis-reporter.report.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "moderation/Moderation"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/parent-digest-artifact-reader/for-task": {
+            "post": {
+                "operationId": "ai.parent_digest_artifact_reader.for_task",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "parent-digest-artifact-reader.for-task.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "parent-digest-artifact-reader.for-task.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "school/Analytics"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/runs/decide": {
+            "post": {
+                "operationId": "ai.runs.decide",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "runs.decide.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "runs.decide.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "school/Journal"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/runs/read": {
+            "post": {
+                "operationId": "ai.runs.read",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "runs.read.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "runs.read.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "content/ContentStudio",
+                    "moderation/Moderation",
+                    "school/Journal"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/runs/request": {
+            "post": {
+                "operationId": "ai.runs.request",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "runs.request.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "runs.request.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "content/ContentStudio",
+                    "moderation/Moderation",
+                    "school/Journal"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        }
+    }
+}

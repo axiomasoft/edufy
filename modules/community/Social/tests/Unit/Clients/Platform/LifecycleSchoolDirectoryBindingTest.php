@@ -1,0 +1,279 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Social\Tests\Unit\Clients\Platform;
+
+use Closure;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\WireConfigurationError;
+use GuzzleHttp\Client;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\Response;
+use Illuminate\Database\Connection;
+use Illuminate\Database\DatabaseManager;
+use Mockery;
+use Psr\Http\Message\RequestInterface;
+use Social\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Social\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
+
+final class LifecycleSchoolDirectoryBindingTest extends ServiceTestCase
+{
+    private const ACK = '01920000-0000-7000-8000-000000000001';
+
+    private array $requests = [];
+
+    public function test_ack_read_is_the_default_and_does_not_require_cleanup_admission(): void
+    {
+        $this->configureBinding();
+        $defaults = require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php';
+        $this->assertTrue($defaults['enabled']);
+        $this->assertSame(['platform.lifecycle_school_directory.read'], $defaults['credential']['operations']);
+        $root = dirname(__DIR__, 7);
+        foreach (['architecture/manifests/capabilities.json', 'apps/community/bootstrap/catalog/capabilities.json'] as $path) {
+            $catalog = json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertTrue($catalog['capabilities']['community.platform.lifecycle_school_directory.read']['available']);
+        }
+        $this->approval(['available' => true, 'owner' => 'community']);
+        $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
+        config(['social.lifecycle_school_directory.enabled' => false]);
+        $this->bindingRefuses('ack_directory_configuration_incomplete');
+    }
+
+    public function test_requires_exact_available_community_owned_operation_approval(): void
+    {
+        $this->configureBinding();
+        $this->bindingRefuses('not_in_service_catalog');
+        foreach ([false, null, 1, 'true'] as $available) {
+            $this->approval(['available' => $available, 'owner' => 'community', 'reason' => 'fixture_not_approved']);
+            $this->bindingRefuses('fixture_not_approved');
+        }
+        foreach (['platform', 'ai', null] as $owner) {
+            $this->approval(['available' => true, 'owner' => $owner]);
+            $this->bindingRefuses('ack_directory_approval_owner_mismatch');
+        }
+    }
+
+    public function test_rejects_invalid_or_reused_credentials_without_legacy_fallback(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'community']);
+        $configuration = config('social.lifecycle_school_directory');
+        foreach ([
+            'enabled' => [false, null, 'true', 1, 'false'],
+            'url' => [null, '', 'invalid', 'ftp://platform.invalid', 'https://user:pass@platform.invalid',
+                'https://platform.invalid?credential=hidden', 'https://platform.invalid#fragment', "https://platform.invalid\n"],
+            'credential' => [null, [], 'invalid'],
+            'credential.secret' => [null, '', 'short', str_repeat(' ', 40), str_repeat('a', 31),
+                ' '.str_repeat('a', 40), str_repeat('a', 40).' ', str_repeat('a', 40)."\n",
+                str_repeat('a', 40)."\r\nX-Test: injected", str_repeat('a', 40)."\0", str_repeat('l', 40)],
+            'credential.caller' => [null, 'ai', 'COMMUNITY'],
+            'credential.owner' => [null, 'commerce'],
+            'credential.operations' => [null, [], ['*'], ['platform.lifecycle_school_directory.school_ids'],
+                ['platform.lifecycle_school_directory.read', 'platform.tenants.read'],
+                ['platform.lifecycle_school_directory.read', 'platform.lifecycle_school_directory.read'],
+                ['operation' => 'platform.lifecycle_school_directory.read']],
+        ] as $field => $values) {
+            foreach ($values as $value) {
+                config(['social.lifecycle_school_directory' => $configuration]);
+                config(['social.lifecycle_school_directory.'.$field => $value]);
+                $this->bindingRefuses('ack_directory_configuration_incomplete');
+            }
+        }
+    }
+
+    public function test_ack_read_runs_in_production_and_staging_with_dedicated_configuration(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'community']);
+        foreach (['production', 'staging', 'local', 'testing'] as $environment) {
+            $this->app->instance('env', $environment);
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $this->app->make(LifecycleSchoolDirectory::class));
+        }
+    }
+
+    public function test_uses_dedicated_machine_transport_and_buffers_before_first_action(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'community']);
+        $ids = array_map(self::school(...), array_reverse(range(1, 1001)));
+        foreach (['local', 'testing'] as $environment) {
+            $this->app->instance('env', $environment);
+            $this->requests = [];
+            $this->transport([self::page(array_slice($ids, 0, 1000), 1000, 1001), self::page([$ids[1000]], null, 1001)]);
+            $directory = $this->app->make(LifecycleSchoolDirectory::class);
+            $this->assertInstanceOf(HttpAcknowledgedLifecycleSchoolDirectory::class, $directory);
+            $schools = $directory->schoolIds();
+            $this->assertIsArray($schools);
+            $this->assertCount(2, $this->requests);
+            $this->assertSame($ids, $schools);
+            foreach ($this->requests as $index => $request) {
+                $this->assertSame('ack-platform.invalid', $request['host']);
+                $this->assertSame('Bearer '.str_repeat('a', 40), $request['authorization']);
+                $this->assertSame('/internal/v1/lifecycle-school-directory/read', $request['path']);
+                $this->assertSame(['acknowledgement_id' => $index === 0 ? null : self::ACK,
+                    'offset' => $index * 1000, 'limit' => 1000], $request['body']['payload']);
+                $this->assertSame(['type' => 'platform', 'owner' => 'platform', 'id' => null,
+                    'purpose' => 'lifecycle_school_directory.read'], $request['body']['scope']);
+                $this->assertNull($request['body']['actor_credential']);
+            }
+        }
+    }
+
+    public function test_refuses_owner_denials_incomplete_pages_and_overflow_without_yielding(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'community']);
+        $first = self::page([self::school(1)], 1, 2);
+        foreach ([
+            [self::page([self::school(1)], null, 100001)],
+            [$first, array_replace(self::page([self::school(2)], null, 2), ['acknowledgement_id' => self::school(2)])],
+            [$first, new Response(401)], [$first, new Response(403)], [$first, new Response(503)],
+            [$first, self::page([], null, 2)],
+        ] as $pages) {
+            $this->requests = [];
+            $this->transport($pages);
+            $this->assertUnavailableBeforeAction();
+            $this->assertCount(count($pages), $this->requests);
+        }
+    }
+
+    public function test_uses_chassis_transaction_guard_on_every_page(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'community']);
+        $level = 0;
+        $connection = Mockery::mock(Connection::class);
+        $connection->shouldReceive('transactionLevel')->andReturnUsing(static function () use (&$level): int {
+            return $level;
+        });
+        $connection->shouldReceive('disconnect')->andReturnNull();
+        $manager = Mockery::mock(DatabaseManager::class);
+        $manager->shouldReceive('getConnections')->andReturn(['ack_fixture' => $connection]);
+        $this->app->instance('db', $manager);
+        foreach ([true, false] as $alreadyOpen) {
+            $this->requests = [];
+            $level = $alreadyOpen ? 1 : 0;
+            $this->transport([static function (array $request) use (&$level): Response {
+                $level = 1;
+
+                return self::response($request, self::page([self::school(1)], 1, 2));
+            }]);
+            $this->assertUnavailableBeforeAction();
+            $this->assertCount($alreadyOpen ? 0 : 1, $this->requests);
+        }
+    }
+
+    public function test_ack_read_requires_https_outside_explicit_test_transport(): void
+    {
+        $this->configureBinding();
+        $this->approval(['available' => true, 'owner' => 'community']);
+        $this->app->instance('env', 'production');
+        config(['social.lifecycle_school_directory.url' => 'http://platform.invalid']);
+        $this->expectException(WireConfigurationError::class);
+        $this->app->make(LifecycleSchoolDirectory::class);
+    }
+
+    private function configureBinding(): void
+    {
+        $basePath = $this->app->basePath();
+        $this->beforeApplicationDestroyed(fn () => $this->app->setBasePath($basePath));
+        foreach (['COMMUNITY_PLATFORM_URL', 'COMMUNITY_PLATFORM_CREDENTIAL', 'EDUFY_WIRE_CONTRACTS',
+            'COMMUNITY_PLATFORM_ACK_DIRECTORY_ENABLED', 'COMMUNITY_PLATFORM_ACK_DIRECTORY_URL', 'COMMUNITY_PLATFORM_ACK_DIRECTORY_CREDENTIAL'] as $name) {
+            $saved = getenv($name);
+            $this->beforeApplicationDestroyed(static fn () => putenv($saved === false ? $name : $name.'='.$saved));
+            putenv($name);
+        }
+        putenv('COMMUNITY_PLATFORM_URL=https://legacy-platform.invalid');
+        putenv('COMMUNITY_PLATFORM_CREDENTIAL='.str_repeat('l', 40));
+        putenv('EDUFY_WIRE_CONTRACTS='.dirname($basePath, 2).'/contracts');
+        config(['social.lifecycle_school_directory' => require dirname(__DIR__, 4).'/config/lifecycle-school-directory.php']);
+        config(['social.lifecycle_school_directory.enabled' => true,
+            'social.lifecycle_school_directory.url' => 'https://ack-platform.invalid',
+            'social.lifecycle_school_directory.credential.secret' => str_repeat('a', 40)]);
+        $this->approval(null);
+    }
+
+    private function approval(?array $entry): void
+    {
+        $fixture = storage_path('ack-directory-fixture');
+        $directory = $fixture.'/bootstrap/catalog';
+        if (! is_dir($directory)) {
+            mkdir($directory, 0o700, true);
+        }
+        file_put_contents($directory.'/capabilities.json', json_encode(['capabilities' => $entry === null ? [] : [
+            'community.platform.lifecycle_school_directory.read' => $entry,
+        ]], JSON_THROW_ON_ERROR));
+        $this->app->setBasePath($fixture);
+    }
+
+    private function bindingRefuses(string $reason): void
+    {
+        $this->app->bind(WireClient::class, function (): never {
+            $this->fail('Invalid opt-in must refuse before transport creation.');
+        });
+        try {
+            $this->app->make(LifecycleSchoolDirectory::class);
+            $this->fail('Invalid opt-in must refuse without legacy fallback.');
+        } catch (CapabilityUnavailable $error) {
+            $this->assertSame('community.platform.lifecycle_school_directory.read', $error->operation);
+            $this->assertSame($reason, $error->reason);
+        }
+    }
+
+    private function transport(array $pages): void
+    {
+        $this->app->bind(WireClient::class, function ($app, array $parameters) use ($pages): WireClient {
+            return new WireClient($parameters['catalog'], $parameters['endpoint'], http: new Client([
+                'handler' => function (RequestInterface $request) use ($pages): PromiseInterface {
+                    $index = count($this->requests);
+                    $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+                    $this->requests[] = ['path' => $request->getUri()->getPath(), 'body' => $body,
+                        'host' => $request->getUri()->getHost(), 'authorization' => $request->getHeaderLine('Authorization')];
+                    $this->assertArrayHasKey($index, $pages, 'Unexpected retry or fallback request.');
+                    $reply = $pages[$index];
+                    if ($reply instanceof Closure) {
+                        $reply = $reply($body);
+                    }
+
+                    return Create::promiseFor($reply instanceof Response ? $reply : self::response($body, $reply));
+                },
+            ]));
+        });
+    }
+
+    private function assertUnavailableBeforeAction(): void
+    {
+        $actedOn = [];
+        try {
+            foreach ($this->app->make(LifecycleSchoolDirectory::class)->schoolIds() as $id) {
+                $actedOn[] = $id;
+            }
+            $this->fail('An incomplete or invalid ACK supplied schools for consumer actions.');
+        } catch (CapabilityUnavailable $error) {
+            $this->assertSame([], $actedOn);
+            $this->assertSame('platform', $error->owner);
+            $this->assertSame('community.platform.lifecycle_school_directory.read', $error->operation);
+        }
+    }
+
+    private static function page(array $ids, ?int $next = null, int $total = 1): array
+    {
+        return ['acknowledgement_id' => self::ACK, 'version' => 1, 'total' => $total, 'school_ids' => $ids, 'next_offset' => $next];
+    }
+
+    private static function school(int $number): string
+    {
+        return sprintf('01920000-0000-7000-8000-%012x', $number);
+    }
+
+    private static function response(array $request, array $page): Response
+    {
+        return new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'operation_id' => $request['operation_id'], 'status' => 'done', 'revision' => null, 'data' => ['result' => $page],
+        ], JSON_THROW_ON_ERROR));
+    }
+}

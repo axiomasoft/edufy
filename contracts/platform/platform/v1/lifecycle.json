@@ -1,0 +1,20 @@
+{
+    "service": "platform",
+    "policies": [
+        {
+            "model": "Platform\\Domain\\Models\\AuditLog",
+            "policy": "Platform\\Infrastructure\\Lifecycle\\AuditLogRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "audit_log",
+            "handler": "Platform\\Infrastructure\\Erasure\\AuditLogRetainHandler",
+            "models": [
+                "Platform\\Domain\\Models\\AuditLog",
+                "Platform\\Domain\\Models\\ErasureRequest"
+            ],
+            "retention_basis": "DP-08 §0.3: доказательства исполнения заявки на удаление."
+        }
+    ]
+}

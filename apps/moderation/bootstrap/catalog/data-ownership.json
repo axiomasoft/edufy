@@ -1,0 +1,1827 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:mod_appeals_status_domain",
+      "name": "mod_appeals_status_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+        "line": 30,
+        "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+          "line": 30,
+          "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_appeals",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_held_content_status_domain",
+      "name": "mod_held_content_status_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+        "line": 35,
+        "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+          "line": 35,
+          "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_held_content",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reportable_types_carrier_chk",
+      "name": "mod_reportable_types_carrier_chk",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+        "line": 28,
+        "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "line": 28,
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_reportable_types",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reportable_types_table_sync",
+      "name": "mod_reportable_types_table_sync",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+        "line": 29,
+        "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "line": 29,
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_reportable_types",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reports_reason_domain",
+      "name": "mod_reports_reason_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "line": 43,
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "line": 43,
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reports_resolution_domain",
+      "name": "mod_reports_resolution_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "line": 45,
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "line": 45,
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reports_status_domain",
+      "name": "mod_reports_status_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "line": 44,
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "line": 44,
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reports_target_xor",
+      "name": "mod_reports_target_xor",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "line": 46,
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "line": 46,
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_reports_type_fk",
+      "name": "mod_reports_type_fk",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "line": 48,
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "line": 48,
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:mod_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_sanctions_kind_domain",
+      "name": "mod_sanctions_kind_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+        "line": 41,
+        "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "line": 41,
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_sanctions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mod_sanctions_status_domain",
+      "name": "mod_sanctions_status_domain",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+        "line": 42,
+        "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "line": 42,
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mod_sanctions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:moderation",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "table:mod_appeals",
+      "name": "mod_appeals",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+        "line": 17,
+        "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+          "line": 17,
+          "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+          "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
+        }
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\Appeal",
+          "path": "Modules/Moderation/src/Domain/Models/Appeal.php",
+          "line": 29,
+          "sha256": "a0b36833f41d8b10d1837b6dbd3e465c676e1ee22f6c4abb1651db77140a8349"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_held_content",
+      "name": "mod_held_content",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+        "line": 17,
+        "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+          "line": 17,
+          "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+          "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
+        }
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\HeldContent",
+          "path": "Modules/Moderation/src/Domain/Models/HeldContent.php",
+          "line": 30,
+          "sha256": "1aeb4574cdf4feaf2f16c971a084aae411690e03a8c814f3b47aef6b62da7945"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_reportable_types",
+      "name": "mod_reportable_types",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+        "line": 16,
+        "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "line": 16,
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
+        }
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\ReportableType",
+          "path": "Modules/Moderation/src/Domain/Models/ReportableType.php",
+          "line": 24,
+          "sha256": "edd7ca224ceceaa5e8b033ca07fbc7f87a7dfc943edeb5ab07e055f283e21918"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_reports",
+      "name": "mod_reports",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "line": 20,
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "line": 20,
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
+        }
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\Report",
+          "path": "Modules/Moderation/src/Domain/Models/Report.php",
+          "line": 38,
+          "sha256": "a6da4dc4c20bf9ede0e5f8c3a8146378775724f6283b5fe897b47478cf01b1a3"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_sanctions",
+      "name": "mod_sanctions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Moderation",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+        "line": 19,
+        "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "line": 19,
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
+        }
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\Sanction",
+          "path": "Modules/Moderation/src/Domain/Models/Sanction.php",
+          "line": 37,
+          "sha256": "457cbc3f417643d2f0c9fa32e643e6b9528fef62baf02fd6df7ab2f54f66ee11"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_appeals.idt_canonical_reference",
+      "name": "mod_appeals.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mod_appeals",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_held_content.idt_canonical_reference",
+      "name": "mod_held_content.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mod_held_content",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_reports.idt_canonical_reference",
+      "name": "mod_reports.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mod_reports",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.idt_canonical_reference",
+      "name": "mod_sanctions.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mod_sanctions",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_manual_crisis_signals",
+      "name": "mod_manual_crisis_signals",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_16_200000_create_manual_crisis_signals.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "one retained school/report human delivery signal and authenticated outbox independently of optional AI",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\ManualCrisisSignal",
+          "path": "modules/moderation/Moderation/src/Domain/Models/ManualCrisisSignal.php",
+          "line": 13,
+          "sha256": "70124a8047ae749f3b810717af1589075498de6b6e4f227685b6739a92439213"
+        }
+      ]
+    },
+    {
+      "id": "table:mod_prescreen_verdicts",
+      "name": "mod_prescreen_verdicts",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_11_130000_create_mod_prescreen_verdicts_table.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "moderation owns the verdict of one product object revision (owner/object/revision/hash/policy); the product owner keeps exposure",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\PrescreenVerdict",
+          "path": "modules/moderation/Moderation/src/Domain/Models/PrescreenVerdict.php",
+          "line": 36,
+          "sha256": "58590d8cdfcf13759ddfaf73059e36b572c679a86f2199c1f7e77526d7c86153"
+        }
+      ]
+    },
+    {
+      "id": "table:mod_wire_commands",
+      "name": "mod_wire_commands",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\WireCommand",
+          "path": "modules/moderation/Moderation/src/Domain/Models/WireCommand.php",
+          "line": 12,
+          "sha256": "619979e7350392c19f970669469203c2563de30d68990dff155ac4f899650562"
+        }
+      ]
+    },
+    {
+      "id": "table:mod_wire_admissions",
+      "name": "mod_wire_admissions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\WireAdmission",
+          "path": "modules/moderation/Moderation/src/Domain/Models/WireAdmission.php",
+          "line": 12,
+          "sha256": "516f78fa2a27004abecaf86cc9b1fcd440904d909ec7dd29b5066ce2c3f3aff8"
+        }
+      ]
+    },
+    {
+      "id": "table:mod_report_preparations",
+      "name": "mod_report_preparations",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\ReportPreparation",
+          "path": "modules/moderation/Moderation/src/Domain/Models/ReportPreparation.php",
+          "line": 13,
+          "sha256": "7f98a17b6831e5890f2d6525a209d2ec38fcd3e13610ce1b68c098e4b6464063"
+        }
+      ]
+    },
+    {
+      "id": "function:mod_wire_command_custody",
+      "name": "mod_wire_command_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:mod_report_preparation_custody",
+      "name": "mod_report_preparation_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:mod_wire_commands.mod_wire_command_custody",
+      "name": "mod_wire_commands.mod_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:mod_wire_admissions.mod_wire_admission_custody",
+      "name": "mod_wire_admissions.mod_wire_admission_custody",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:mod_report_preparations.mod_report_preparation_custody",
+      "name": "mod_report_preparations.mod_report_preparation_custody",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:mod_wire_commands_terminal",
+      "name": "mod_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:mod_report_preparation_phase",
+      "name": "mod_report_preparation_phase",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:mod_sanctions_revision_positive",
+      "name": "mod_sanctions_revision_positive",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 23,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:mod_sanction_revision",
+      "name": "mod_sanction_revision",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 24,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_revision",
+      "name": "mod_sanctions.mod_sanction_revision",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 41,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "table:mod_sanction_source",
+      "name": "mod_sanction_source",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 20,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_sanction_changes",
+      "name": "mod_sanction_changes",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 26,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\SanctionChange",
+          "path": "modules/moderation/Moderation/src/Domain/Models/SanctionChange.php",
+          "line": 11,
+          "sha256": "2ba3f12e58490f0aeb5452af53103472be455a8d8d827f18f720dde0c53c9925"
+        }
+      ]
+    },
+    {
+      "id": "index:mod_sanction_changes_school_id_sanction_id_position_index",
+      "name": "mod_sanction_changes_school_id_sanction_id_position_index",
+      "kind": "index",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 35,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanction_changes"
+    },
+    {
+      "id": "table:mod_sanction_snapshots",
+      "name": "mod_sanction_snapshots",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 37,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:mod_sanction_capture_change",
+      "name": "mod_sanction_capture_change",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 47,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_capture_change",
+      "name": "mod_sanctions.mod_sanction_capture_change",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 86,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_capture_truncate",
+      "name": "mod_sanctions.mod_sanction_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 88,
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "table:mod_held_review_admissions",
+      "name": "mod_held_review_admissions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 14,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\HeldReviewAdmission",
+          "path": "modules/moderation/Moderation/src/Domain/Models/HeldReviewAdmission.php",
+          "line": 27,
+          "sha256": "57f0724860524526418c1de6c6215c3113e8c14efb23400840b5b9397eb66e40"
+        }
+      ]
+    },
+    {
+      "id": "table:mod_held_review_decisions",
+      "name": "mod_held_review_decisions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 30,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\HeldReviewDecision",
+          "path": "modules/moderation/Moderation/src/Domain/Models/HeldReviewDecision.php",
+          "line": 47,
+          "sha256": "2258649ef8e806cecf14de06dc293621a8ab0b0e6a73c2bcc30bf5f46c57f5ac"
+        }
+      ]
+    },
+    {
+      "id": "function:mod_held_review_admission_custody",
+      "name": "mod_held_review_admission_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 79,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:mod_held_review_decision_custody",
+      "name": "mod_held_review_decision_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "target_role": "moderation_migrator"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+        "line": 124,
+        "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+      "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mod_reportable_types_carrier_chk",
+        "constraint:mod_reportable_types_table_sync",
+        "table:mod_reportable_types"
+      ],
+      "alters": [
+        "table:mod_reportable_types"
+      ],
+      "references": [
+        "table:mkt_listings",
+        "table:mod_reportable_types",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+      "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mod_reports_reason_domain",
+        "constraint:mod_reports_resolution_domain",
+        "constraint:mod_reports_status_domain",
+        "constraint:mod_reports_target_xor",
+        "constraint:mod_reports_type_fk",
+        "table:mod_reports"
+      ],
+      "alters": [
+        "table:mod_reports"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:mod_reportable_types",
+        "table:mod_reports",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+      "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mod_sanctions_kind_domain",
+        "constraint:mod_sanctions_status_domain",
+        "table:mod_sanctions"
+      ],
+      "alters": [
+        "table:mod_sanctions"
+      ],
+      "references": [
+        "table:mod_reports",
+        "table:mod_sanctions",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+      "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mod_appeals_status_domain",
+        "table:mod_appeals"
+      ],
+      "alters": [
+        "table:mod_appeals"
+      ],
+      "references": [
+        "table:mod_appeals",
+        "table:mod_sanctions",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+      "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mod_held_content_status_domain",
+        "table:mod_held_content"
+      ],
+      "alters": [
+        "table:mod_held_content"
+      ],
+      "references": [
+        "table:mod_held_content",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Moderation/database/migrations/2026_09_21_150080_register_marketplace_enum_deltas.php",
+      "sha256": "96efe5b58dd4dad9a07d31765ce2268f450fcb05306e469e892e797fff504354",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:mkt_listings",
+        "table:mod_reportable_types"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+      "sha256": "0b1e8f794a956e11dba9c3316ee4d92205eb8c73603acaf6e8cf5c76d377859b",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_wire_commands",
+        "table:mod_wire_admissions",
+        "table:mod_report_preparations",
+        "function:mod_wire_command_custody",
+        "function:mod_report_preparation_custody",
+        "trigger:mod_wire_commands.mod_wire_command_custody",
+        "trigger:mod_wire_admissions.mod_wire_admission_custody",
+        "trigger:mod_report_preparations.mod_report_preparation_custody",
+        "constraint:mod_wire_commands_terminal",
+        "constraint:mod_report_preparation_phase"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+      "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:mod_sanctions_revision_positive",
+        "function:mod_sanction_revision",
+        "trigger:mod_sanctions.mod_sanction_revision"
+      ],
+      "alters": [
+        "table:mod_sanctions"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+      "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_sanction_source",
+        "table:mod_sanction_changes",
+        "index:mod_sanction_changes_school_id_sanction_id_position_index",
+        "table:mod_sanction_snapshots",
+        "function:mod_sanction_capture_change",
+        "trigger:mod_sanctions.mod_sanction_capture_change",
+        "trigger:mod_sanctions.mod_sanction_capture_truncate"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+      "sha256": "b969887ef99ff5b7d87f60cc893371b4cccb7f0e5fcc7c9e82ee272642c55633",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_held_review_admissions",
+        "table:mod_held_review_decisions",
+        "function:mod_held_review_admission_custody",
+        "function:mod_held_review_decision_custody"
+      ],
+      "alters": [],
+      "references": [
+        "table:mod_held_content",
+        "table:mod_prescreen_verdicts"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service moderation)"
+}

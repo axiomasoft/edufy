@@ -1,0 +1,19 @@
+{
+    "events": [],
+    "handlers": {
+        "school.jurisdiction_projection": "SchoolOrg\\Infrastructure\\Messaging\\JurisdictionChangedConsumer"
+    },
+    "imports": [
+        {
+            "name": "gov.school.jurisdiction_changed",
+            "schema_version": 1,
+            "owner_module": "Government",
+            "class": "Government\\Domain\\Ministry\\Events\\SchoolJurisdictionChanged",
+            "payload_fields": [],
+            "emitters": [],
+            "subscribers": ["school.jurisdiction_projection"],
+            "scope": "school",
+            "status": "active"
+        }
+    ]
+}

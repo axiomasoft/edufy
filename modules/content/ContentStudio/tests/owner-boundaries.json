@@ -1,0 +1,154 @@
+{
+  "tests": [
+    {
+      "class": "AiCatalogOwnerWireTest",
+      "owners": [
+        "identity",
+        "content",
+        "ai"
+      ],
+      "runtime_apps": [
+        "ai"
+      ]
+    },
+    {
+      "class": "KbProducerDeliveryTest",
+      "owners": [
+        "identity",
+        "content",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
+    },
+    {
+      "class": "KbProductionClosureTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbPublicationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbResolverTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbResolverCacheTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbResolverIsolationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "HttpPublicationPrescreenTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbRevisionWithdrawalTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ModuleMaterialQaTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ModuleMaterialQaMigrationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ModulePrescreenPublicationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ModuleRevisionWithdrawalTest",
+      "owners": [
+        "identity",
+        "content",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
+    },
+    {
+      "class": "LibrarySegmentSelectionTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "GenerationIntentTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbPassageWireTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbSourceRightsLifecycleTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ContentStudio\\Tests\\Feature\\MaterialOriginalRightsRevisionTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ContentStudio\\Tests\\Feature\\MaterialRightsExpiryTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000b1",
+    "01920000-0000-7000-8000-0000000000b2",
+    "01920000-0000-7000-8000-0000000000b3"
+  ]
+}

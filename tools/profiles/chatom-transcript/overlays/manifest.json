@@ -1,0 +1,50 @@
+[
+  {
+    "target": "modules/identity/Identity/tests/Fixtures/chatom-transcript-principal.php",
+    "overlay": "overlays/identity/tests/Fixtures/chatom-transcript-principal.php",
+    "base_sha256": null,
+    "candidate_sha256": "22707444a4f6fe5f95ee09e5b73407bcebd596e70b38204ba787da2ac512c615"
+  },
+  {
+    "target": "modules/school/Contingent/tests/Fixtures/chatom-transcript-school.php",
+    "overlay": "overlays/school/tests/Fixtures/chatom-transcript-school.php",
+    "base_sha256": null,
+    "candidate_sha256": "fd9f469acf5d9e288f53a046381333b1ce0ff3ed405a45e6f056a43c24958f29"
+  },
+  {
+    "target": "modules/moderation/Moderation/tests/Fixtures/ChatomPrescreenProvider.php",
+    "overlay": "overlays/moderation/tests/Fixtures/ChatomPrescreenProvider.php",
+    "base_sha256": null,
+    "candidate_sha256": "73ae5d5a5d5cf56fc6641c47f73e43f03b89a33fd5325aad34ddcc3584dfa059"
+  },
+  {
+    "target": "modules/moderation/Moderation/tests/Fixtures/chatom-transcript-prescreen.php",
+    "overlay": "overlays/moderation/tests/Fixtures/chatom-transcript-prescreen.php",
+    "base_sha256": null,
+    "candidate_sha256": "e183164f3c70b689467e0c6500c325c58675a983aa29a42dc005f5db980076c3"
+  },
+  {
+    "target": "apps/moderation/bootstrap/providers.php",
+    "overlay": "overlays/moderation/bootstrap/providers.php",
+    "base_sha256": "3f80f0e6c36085bf1d9c6ad9a68865f0dbaaeacd3d26dad05a318ed409d0ba68",
+    "candidate_sha256": "ec1b7b4806d6b5d0d007f08b679941c2f9f95fa41beecb63c0c50b58921604c6"
+  },
+  {
+    "target": "contracts/moderation/events/moderation.provider.unconfigured/v1.schema.json",
+    "overlay": "overlays/moderation/contracts/provider-unconfigured.schema.json",
+    "base_sha256": "c6652496a52ba5959cb749c42c919b73ae4e712066fc290d5acf74ef452296d1",
+    "candidate_sha256": "f3ad180f5326aaad44c28dd4135838e5f68bf0ee484886fa1bd1f63cb0b422ab"
+  },
+  {
+    "target": "modules/moderation/Moderation/resources/events-registry.json",
+    "overlay": "overlays/moderation/resources/events-registry.json",
+    "base_sha256": "269d22d5f9eac19fe3f94061a8c72fdae39b6a61853e50cb8d09efb80c4832e5",
+    "candidate_sha256": "c85913ee1e801259e64d254a4d297e350454e6643d959c6a4418fe4222e86339"
+  },
+  {
+    "target": "apps/community/service.json",
+    "overlay": "overlays/community/service.json",
+    "base_sha256": "b494bdf1b07707947abf8187cd13c997a6351ee954cfbaa9164fe5414e1aabbe",
+    "candidate_sha256": "dd1d954b753007b44e2fc4778a4b0b18cf9dd48e8cc174412397d16f38007242"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "consumes_http": [
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [],
+  "module": "Timetable",
+  "namespace": "Timetable\\",
+  "owns_tables": [],
+  "passport": "modules/school/Timetable/CONTEXT.md",
+  "path": "modules/school/Timetable/src/",
+  "provider": {
+    "class": "Timetable\\TimetableServiceProvider",
+    "path": "modules/school/Timetable/src/TimetableServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 12,
+    "Integration": 3,
+    "Unit": 2
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "tests": [
+    {
+      "class": "EducationDocumentCaptureOwnerTest",
+      "owners": [
+        "school",
+        "identity"
+      ]
+    },
+    {
+      "class": "StaffCaptureOwnerTest",
+      "owners": [
+        "school",
+        "identity"
+      ]
+    },
+    {
+      "class": "EnrollmentCaptureOwnerTest",
+      "owners": [
+        "school",
+        "identity"
+      ]
+    },
+    {
+      "class": "SanctionProductionWiringTest",
+      "owners": [
+        "identity",
+        "school",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
+    },
+    {
+      "class": "SanctionOwnerDeliveryTest",
+      "owners": [
+        "identity",
+        "school",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
+    },
+    {
+      "class": "EnrollmentActivateWireTest",
+      "owners": [
+        "identity",
+        "school"
+      ]
+    },
+    {
+      "class": "EnrollmentContourTest",
+      "owners": [
+        "identity",
+        "school"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000d1",
+    "01920000-0000-7000-8000-0000000000d2"
+  ]
+}

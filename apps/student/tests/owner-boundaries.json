@@ -1,0 +1,13 @@
+{
+  "tests": [
+    {
+      "class": "Tests\\Component\\StudentAuthHostTest",
+      "owners": [
+        "identity"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_service_boundaries",
+  "composition_status": "service_manifest_boundaries_current",
+  "boundary_input": {
+    "path": "apps/*/service.json",
+    "revision": 2,
+    "sha256": "535eb006166701b0cee13846333581ce731cfbde89fadd52020e0e997ce83ba3",
+    "purpose": "permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file"
+  },
+  "module_count": 21,
+  "profile_count": 14,
+  "runtime_process_pair_count": 52,
+  "profiles": [
+    {
+      "id": "school",
+      "modules": [
+        "SchoolOrg",
+        "Contingent",
+        "Timetable",
+        "Journal",
+        "Analytics",
+        "Clubs"
+      ],
+      "schema": "school",
+      "foundation_slice": "A2",
+      "behavior_slice": "C1",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "government",
+      "modules": [
+        "Government"
+      ],
+      "schema": "government",
+      "foundation_slice": "A2",
+      "behavior_slice": "C2",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "content",
+      "modules": [
+        "ContentStudio",
+        "Library",
+        "Tutoring"
+      ],
+      "schema": "content",
+      "foundation_slice": "A2",
+      "behavior_slice": "C4",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [
+        "Library",
+        "Tutoring"
+      ],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "community",
+      "modules": [
+        "Social",
+        "Messenger"
+      ],
+      "schema": "community",
+      "foundation_slice": "A2",
+      "behavior_slice": "C5",
+      "process_roles": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "moderation",
+      "modules": [
+        "Moderation"
+      ],
+      "schema": "moderation",
+      "foundation_slice": "A2",
+      "behavior_slice": "C5",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "commerce",
+      "modules": [
+        "Billing",
+        "Marketplace"
+      ],
+      "schema": "commerce",
+      "foundation_slice": "A2",
+      "behavior_slice": "C4",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "ai",
+      "modules": [
+        "AiCore"
+      ],
+      "schema": "ai",
+      "foundation_slice": "A2",
+      "behavior_slice": "C4",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "identity",
+      "modules": [
+        "Identity"
+      ],
+      "schema": "identity",
+      "foundation_slice": "A2",
+      "behavior_slice": "B2",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "files",
+      "modules": [
+        "Files"
+      ],
+      "schema": "files",
+      "foundation_slice": "A2",
+      "behavior_slice": "B3",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "notifications",
+      "modules": [
+        "Notifications"
+      ],
+      "schema": "notifications",
+      "foundation_slice": "A2",
+      "behavior_slice": "B5",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "public",
+      "modules": [
+        "Showcase"
+      ],
+      "schema": "public_portal",
+      "foundation_slice": "A2",
+      "behavior_slice": "C6",
+      "process_roles": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "platform",
+      "modules": [
+        "Platform"
+      ],
+      "schema": "platform",
+      "foundation_slice": "A2",
+      "behavior_slice": "B4",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "owner",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "admin",
+      "modules": [],
+      "schema": null,
+      "foundation_slice": "A2",
+      "behavior_slice": "C6",
+      "process_roles": [
+        "http",
+        "console"
+      ],
+      "structure_status": "planned",
+      "behavior_status": "planned",
+      "release_status": "planned",
+      "kind": "bff",
+      "skeleton_modules": [],
+      "composition_ready": false,
+      "behavior_ready": false,
+      "release_ready": false
+    },
+    {
+      "id": "student",
+      "modules": [],
+      "schema": null,
+      "process_roles": [
+        "http",
+        "console"
+      ],
+      "kind": "bff",
+      "skeleton_modules": []
+    }
+  ],
+  "business_sql_capabilities": [
+    {
+      "id": "K1",
+      "owner": "identity",
+      "purpose": "canonical_reference_merge_serialization"
+    },
+    {
+      "id": "K2",
+      "owner": "files",
+      "purpose": "commit_time_clean_attachment_binding"
+    }
+  ],
+  "technical_sql_transport_owner": "platform",
+  "generated_by": "tools/bin/workspace manifest --write (from apps/*/service.json; descriptive status fields kept)"
+}

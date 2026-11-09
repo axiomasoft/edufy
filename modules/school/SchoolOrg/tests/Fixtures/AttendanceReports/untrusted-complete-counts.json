@@ -1,0 +1,1062 @@
+{
+  "meaning": "Synthetic arithmetic/adversarial source claims only; no actual owner observation or closure",
+  "fixtures": [
+    {
+      "id": "normal",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "e2e1d031482ccb08df16091b7e8c5e39bda8eac533f846ce17a19224f525d504"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 100,
+          "present": 80,
+          "late": 5,
+          "remote": 5,
+          "absent": 6,
+          "excused": 4,
+          "unmarked": 0,
+          "held_sessions": 1,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 90,
+          "denominator": 100,
+          "percent": "90.00",
+          "status": "calculated",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    },
+    {
+      "id": "half_up",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "65c660161c0a12a35b73248bded4f2eb375c0a14353e7465317812ce8a97f2d8"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 32,
+          "present": 1,
+          "late": 0,
+          "remote": 0,
+          "absent": 31,
+          "excused": 0,
+          "unmarked": 0,
+          "held_sessions": 1,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 1,
+          "denominator": 32,
+          "percent": "3.13",
+          "status": "calculated",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    },
+    {
+      "id": "excused",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "a3c2404f4dc9f455d8ce5a138a799c9c64af1f389e8f83ee4f21b351c55526ca"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 10,
+          "present": 0,
+          "late": 0,
+          "remote": 0,
+          "absent": 0,
+          "excused": 10,
+          "unmarked": 0,
+          "held_sessions": 1,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 0,
+          "denominator": 10,
+          "percent": "0.00",
+          "status": "calculated",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    },
+    {
+      "id": "zero",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "e99b370605cbfd6afa357c92be435edb12bc6742ab47276730578b82a13ea482"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 0,
+          "present": 0,
+          "late": 0,
+          "remote": 0,
+          "absent": 0,
+          "excused": 0,
+          "unmarked": 0,
+          "held_sessions": 0,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 0,
+          "denominator": 0,
+          "percent": null,
+          "status": "not_applicable",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    },
+    {
+      "id": "safe_integer_max",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "f64af0b67fdf0e1a526fe1af197957c6571f0faebe47b6128bb9b13b490e21d3"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 9007199254740991,
+          "present": 9007199254740990,
+          "late": 0,
+          "remote": 0,
+          "absent": 1,
+          "excused": 0,
+          "unmarked": 0,
+          "held_sessions": 1,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 9007199254740990,
+          "denominator": 9007199254740991,
+          "percent": "100.00",
+          "status": "calculated",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    },
+    {
+      "id": "small_ratio",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "541ab56e79dcf54904886fc32d8b437196170047467b59d89be4ac8c96d28871"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 9007199254740991,
+          "present": 1,
+          "late": 0,
+          "remote": 0,
+          "absent": 9007199254740990,
+          "excused": 0,
+          "unmarked": 0,
+          "held_sessions": 1,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 1,
+          "denominator": 9007199254740991,
+          "percent": "0.00",
+          "status": "calculated",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    },
+    {
+      "id": "unequal_daily_denominators",
+      "document": {
+        "contract_version": "schoolorg.class-term-attendance/1",
+        "evidence_kind": "owner_observation",
+        "template": {
+          "key": "class_term_attendance",
+          "version": 1,
+          "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+        },
+        "document": {
+          "id": "019a0000-0000-7000-8000-000000000005",
+          "revision": 1,
+          "predecessor_sha256": null,
+          "state": "draft",
+          "content_sha256": "dc33afb5e53ce98cffd0790aabdbc03db4827fd18997a42ed380320f27f5fbb5"
+        },
+        "scope": {
+          "school_id": "019a0000-0000-7000-8000-000000000001",
+          "class_id": "019a0000-0000-7000-8000-000000000002",
+          "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+          "term_id": "019a0000-0000-7000-8000-000000000004",
+          "period_kind": "org_term",
+          "term_type": "quarter",
+          "term_number": 1,
+          "grade": 7,
+          "timezone": "Europe/Astrakhan",
+          "starts_on": "2026-09-01",
+          "ends_on": "2026-10-30",
+          "purpose": "internal_class_term_attendance_review",
+          "audience": {
+            "kind": "assigned_school_staff",
+            "school_id": "019a0000-0000-7000-8000-000000000001",
+            "assignment_revision": "fixture-untrusted-assignment"
+          }
+        },
+        "sources": {
+          "context": {
+            "owner": "SchoolOrg",
+            "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-context",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "context"
+          },
+          "roster": {
+            "owner": "Contingent",
+            "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-roster",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_interval"
+          },
+          "attendance": {
+            "owner": "Journal",
+            "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+            "missing_input": null,
+            "availability": "available",
+            "returned_scope": {
+              "school_id": "019a0000-0000-7000-8000-000000000001",
+              "class_id": "019a0000-0000-7000-8000-000000000002",
+              "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+              "term_id": "019a0000-0000-7000-8000-000000000004"
+            },
+            "validity": "current",
+            "source_revision": "fixture-untrusted-attendance",
+            "checkpoint": "fixture-untrusted-closure",
+            "observed_at": "2026-11-05T10:00:00Z",
+            "fetched_at": "2026-11-05T10:01:00Z",
+            "completeness": "complete",
+            "coverage": {
+              "from": "2026-09-01",
+              "to": "2026-10-30",
+              "gaps": []
+            },
+            "unit": "student_session"
+          }
+        },
+        "counts": {
+          "expected": 10,
+          "present": 1,
+          "late": 0,
+          "remote": 0,
+          "absent": 9,
+          "excused": 0,
+          "unmarked": 0,
+          "held_sessions": 1,
+          "cancelled_sessions": 0,
+          "unresolved_planned_sessions": 0
+        },
+        "metric": {
+          "key": "attended_held_opportunities_percent_v1",
+          "numerator": 1,
+          "denominator": 10,
+          "percent": "10.00",
+          "status": "calculated",
+          "rounding": "decimal_half_up_2"
+        },
+        "author_assertions": [],
+        "ai_inferences": [],
+        "policy_inputs": {
+          "processing_basis_ref": "fixture-untrusted-policy",
+          "retention_policy_revision": "fixture-untrusted-policy",
+          "subject_map_revision": "fixture-untrusted-policy",
+          "hold_policy_ref": "fixture-untrusted-policy",
+          "preview_policy_revision": "fixture-untrusted-policy"
+        },
+        "audit": {
+          "author_id": "019a0000-0000-7000-8000-000000000006",
+          "editor_ids": [],
+          "author_confirmation": null,
+          "review": null
+        },
+        "source_binding_sha256": "c7d8460cb52e0bec3ddcad27ab3da3c794bbd6cd8e6a35600b9e1f344c090000",
+        "preview": null,
+        "school_approval": null,
+        "files_export": null
+      }
+    }
+  ]
+}

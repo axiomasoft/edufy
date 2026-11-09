@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SchoolOrg\Application\Onboarding;
+
+use Closure;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\ServiceCatalog;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+use SchoolOrg\Application\Ports\Government\TerritoryReader;
+use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
+use SchoolOrg\Contracts\SchoolOnboarder;
+use SchoolOrg\Domain\Models\School;
+
+final readonly class EnsureSchool implements SchoolOnboarder
+{
+    public function __construct(
+        private TerritoryReader|Closure|null $territories = null,
+        private SchoolCreationAuthorizer|Closure|null $authorizer = null,
+        private AuditPort|Closure|null $audit = null,
+        private TenantContext|Closure|null $tenant = null,
+    ) {}
+
+    public function ensure(string $actorId, string $countryCode, string $regionCode, string $schoolKey, ?string $name = null): string
+    {
+        ServiceCatalog::requireCapability('school.onboarding.create');
+        if (preg_match('/^[a-z0-9][a-z0-9-]{2,63}$/D', $schoolKey) !== 1) {
+            throw new RuntimeException('School key must use 3–64 lowercase letters, digits or hyphens.');
+        }
+
+        $territory = $this->resolveTerritories()->activePair(countryCode: $countryCode, regionCode: $regionCode);
+        if ($territory === null) {
+            throw new RuntimeException('Country and region must be an active reference pair.');
+        }
+
+        $this->resolveAuthorizer()->assertAllowed(actorId: $actorId, countryId: $territory->countryId);
+
+        return DB::transaction(function () use ($actorId, $territory, $countryCode, $regionCode, $schoolKey, $name): string {
+            $school = School::query()->firstOrCreate(
+                attributes: ['public_slug' => $schoolKey],
+                values: [
+                    'name' => $name ?: $schoolKey,
+                    'country_id' => $territory->countryId,
+                    'region_id' => $territory->regionId,
+                    'onboarded_at' => now(),
+                ],
+            );
+
+            if ($school->country_id !== $territory->countryId || $school->region_id !== $territory->regionId) {
+                throw new RuntimeException('Existing school key belongs to another territory.');
+            }
+
+            if ($school->wasRecentlyCreated) {
+                $this->resolveTenant()->runFor(new TenantKey('school', $school->id), function () use ($actorId, $school, $territory, $countryCode, $regionCode, $schoolKey): void {
+                    $this->resolveAudit()->write(new AuditRecord(
+                        action: 'admin.school.create',
+                        actorId: $actorId,
+                        actorRole: 'platform_admin',
+                        panel: 'admin',
+                        schoolId: $school->id,
+                        objectType: 'school',
+                        objectId: $school->id,
+                        scopeType: 'region',
+                        scopeId: $territory->regionId,
+                        payload: [
+                            'country_code' => $countryCode,
+                            'region_code' => $regionCode,
+                            'school_key' => $schoolKey,
+                        ],
+                    ));
+                });
+            }
+
+            return $school->id;
+        });
+    }
+
+    private function resolveTerritories(): TerritoryReader
+    {
+        $dependency = $this->territories;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TerritoryReader::class));
+    }
+
+    private function resolveAuthorizer(): SchoolCreationAuthorizer
+    {
+        $dependency = $this->authorizer;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SchoolCreationAuthorizer::class));
+    }
+
+    private function resolveAudit(): AuditPort
+    {
+        $dependency = $this->audit;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuditPort::class));
+    }
+
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
+    }
+}

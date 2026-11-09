@@ -1,0 +1,38 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "files.binding.revoked.v1": {
+            "address": "files.binding.revoked",
+            "messages": {
+                "files.binding.revoked.v1": {
+                    "contentType": "application/json",
+                    "name": "files.binding.revoked",
+                    "payload": {
+                        "schema": {
+                            "$ref": "files.binding.revoked/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": []
+        }
+    },
+    "info": {
+        "title": "files events",
+        "version": "v1"
+    },
+    "operations": {
+        "files.binding.revoked.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/files.binding.revoked.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/files.binding.revoked.v1/messages/files.binding.revoked.v1"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+use AiCore\Domain\Enums\RecommendationStatus;
+use AiCore\Domain\Models\AiRecommendation;
+use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        OwnerAdmission::require('ai.migrations.execute');
+        Schema::create($this->table(), function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('student_id');
+            $table->foreignUuid('school_id')->nullable()->index();
+            $table->string('kind', 20);
+            $table->string('title');
+            $table->text('body');
+            $table->jsonb('evidence');
+            $table->float('confidence')->nullable();
+            $table->date('period_from')->nullable();
+            $table->date('period_to')->nullable();
+            $table->foreignUuid('ai_task_id')->constrained(table: (new AiTask)->getTable())->restrictOnDelete();
+            $table->string('status', 10)->default(RecommendationStatus::Draft->value);
+            $table->boolean('is_premium')->default(true);
+            $table->timestampTz('published_at')->nullable();
+            $table->timestampTz('parent_viewed_at')->nullable();
+            $table->timestampsTz();
+            $table->index(['student_id', 'status'], 'ai_recommendations_student_status_idx');
+        });
+
+        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT ai_recommendations_kind_domain CHECK (kind IN ('study_method','focus_topics','methodology_change','aptitude','schedule_adjust'))");
+        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT ai_recommendations_status_domain CHECK (status IN ({$this->enumValues(RecommendationStatus::cases())}))");
+    }
+
+    public function down(): void
+    {
+        OwnerAdmission::require('ai.migrations.execute');
+        Schema::dropIfExists($this->table());
+    }
+
+    private function table(): string
+    {
+        return (new AiRecommendation)->getTable();
+    }
+
+    /** @param array<BackedEnum> $cases */
+    private function enumValues(array $cases): string
+    {
+        return implode(',', array_map(fn (BackedEnum $case): string => "'{$case->value}'", $cases));
+    }
+};

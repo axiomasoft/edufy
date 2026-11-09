@@ -1,0 +1,4 @@
+{
+    "_comment": "Closed baseline (owner decision R2, 2026-10-09): StateMachinePort is bound in every service by edufy/runtime (NamedStateMachine), so no class fails the container sweep for a missing binding. tools/tests/container-sweep.php fails when this list is not empty; bind the port (or a named CapabilityUnavailable adapter) instead of listing a class.",
+    "classes": {}
+}

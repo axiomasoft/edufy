@@ -1,0 +1,16 @@
+{
+    "producer": "government",
+    "categories": [
+        {
+            "key": "government",
+            "module_short": "gov",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Government: government",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        }
+    ]
+}

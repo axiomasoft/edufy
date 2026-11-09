@@ -1,0 +1,146 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * tools/bin/probe <obligation> <service> [--apply --note=<text>] [--keep-log=<file>] [--only=<substring>]
+ *
+ * Trial run of every active `pending:<obligation>` ledger row of <service>. Flips those rows to moved
+ * in a scratch copy of architecture/ledger/test-migration.json, runs `php tools/bin/test <service>`, restores the
+ * ledger byte for byte, and reports per file PASS / FAIL / not-run from canonical per-file JUnit summaries.
+ * --apply marks only the green files moved (note + actual integration counts), rewriting only active in the
+ * ledger's own layout (2-space JSON). Red files stay pending; the log groups their first error lines by cause.
+ */
+
+$root = dirname(__DIR__);
+$root = dirname($root);
+require_once __DIR__.'/lib/probe-results.php';
+require_once __DIR__.'/lib/test-ledger.php';
+$args = array_values(array_filter(array_slice($argv, 1), fn (string $a): bool => ! str_starts_with($a, '--')));
+$opts = [];
+foreach (array_slice($argv, 1) as $a) {
+    if (str_starts_with($a, '--')) {
+        [$k, $v] = array_pad(explode('=', substr($a, 2), 2), 2, true);
+        $opts[$k] = $v;
+    }
+}
+if (count($args) !== 2) {
+    fwrite(STDERR, "Usage: tools/bin/probe <obligation> <service> [--apply --note=<text>] [--keep-log=<file>] [--only=<substring>]\n");
+    exit(64);
+}
+[$id, $service] = $args;
+$ledgerPath = "{$root}/architecture/ledger/test-migration.json";
+$original = (string) file_get_contents($ledgerPath);
+$ledger = json_decode($original, true, flags: JSON_THROW_ON_ERROR);
+try {
+    $decoded = EdufyTools\decodeTestLedger($ledger);
+    EdufyTools\decodeTestLedger($ledger, array_values(array_filter(array_keys($decoded['files']), static fn (string $file): bool => is_file($root.'/'.$file))));
+} catch (RuntimeException $error) {
+    fwrite(STDERR, $error->getMessage().PHP_EOL);
+    exit(1);
+}
+
+$pending = [];
+$elsewhere = [];
+foreach ($ledger['active']['files'] as $i => $row) {
+    if ($row['status'] === "pending:{$id}" && str_starts_with($row['file'], "modules/{$service}/")) {
+        $pending[$row['file']] = $i;
+    } elseif ($row['status'] === "pending:{$id}") {
+        $elsewhere[] = $row['file'];
+    }
+}
+// Rows outside modules/<service> (root tests/ to relocate, other services) are not probed;
+// list them so the pre-flight count never misses them.
+foreach ($elsewhere as $file) {
+    echo "probe: NOTE pending:{$id} outside modules/{$service} (relocate or probe elsewhere): {$file}\n";
+}
+// --only=<substring>: flip and run only the matching pending files for a single-file diagnosis.
+if (is_string($opts['only'] ?? null) && $opts['only'] !== '') {
+    $pending = array_filter($pending, fn (string $f): bool => str_contains($f, (string) $opts['only']), ARRAY_FILTER_USE_KEY);
+}
+if ($pending === []) {
+    echo "probe: no pending:{$id} rows for {$service}\n";
+    exit(0);
+}
+
+$serialize = EdufyTools\Probe\ledgerSections(...);
+
+$log = is_string($opts['keep-log'] ?? null) ? $opts['keep-log'] : sys_get_temp_dir()."/probe-{$id}-{$service}-".getmypid().'.log';
+// A file that dies while loading (missing trait/class) aborts the whole Pest run; it is marked red with its
+// cause and the run is repeated without it (at most 15 times), so one fatal file never hides the others.
+$fatal = [];
+for ($attempt = 0; $attempt < 15; $attempt++) {
+    $flipped = $ledger;
+    foreach (array_diff_key($pending, $fatal) as $i) {
+        $flipped['active']['files'][$i]['status'] = 'moved';
+    }
+    try {
+        file_put_contents($ledgerPath, $serialize($flipped, ['active'], $original));
+        passthru('php '.escapeshellarg("{$root}/tools/bin/test").' '.escapeshellarg($service).' > '.escapeshellarg($log).' 2>&1');
+    } finally {
+        file_put_contents($ledgerPath, $original);
+    }
+    $raw = (string) preg_replace('/\e\[[0-9;]*m/', '', (string) file_get_contents($log));
+    if (preg_match('/^\s+(PASS|FAIL|WARN)\s+\S+\s*$/m', $raw) === 1
+        || preg_match('/^\s+(?:Error|\S*Exception)\s*\n\s*(.+)\n\s*at \/app\/(modules\/\S+?\.php):\d+/m', $raw, $fm) !== 1
+        || ! isset($pending[$fm[2]]) || isset($fatal[$fm[2]])) {
+        break;
+    }
+    $fatal[$fm[2]] = trim($fm[1]);
+    echo "probe: fatal while loading {$fm[2]}: {$fatal[$fm[2]]} — rerun without it\n";
+}
+
+// Console headers/declaration counts do not certify discovery or dataset execution: use actual per-file JUnit facts.
+$out = (string) preg_replace('/\e\[[0-9;]*m/', '', (string) file_get_contents($log));
+$result = [];
+try {
+    $actual = EdufyTools\Probe\runnerFiles($root, $service, $out);
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage().PHP_EOL);
+    exit(1);
+}
+foreach (array_keys($pending) as $file) {
+    if (isset($actual[$file])) {
+        $result[$file] = EdufyTools\Probe\green($actual[$file]) ? 'PASS' : 'FAIL';
+    }
+}
+if ($actual === []) {
+    // The run stopped before any test (pint fail-fast, vendor sync, pgsql): never report that as "not run" silently.
+    fwrite(STDERR, "probe: no test ran; tail of {$log}:\n".implode("\n", array_slice(explode("\n", trim($out)), -6))."\n");
+    exit(1);
+}
+foreach ($fatal as $file => $cause) {
+    $result[$file] = 'FAIL';
+}
+$green = array_keys(array_filter($result, fn (string $s): bool => $s === 'PASS'));
+foreach (array_keys($pending) as $file) {
+    printf("  %-7s %s\n", $result[$file] ?? 'not-run', $file);
+}
+preg_match_all('/FAILED .*\n\s*(.+)/', $out, $em);
+$causes = array_count_values(array_map(fn (string $l): string => substr((string) preg_replace('/[0-9a-f-]{36}/', '<id>', trim($l)), 0, 120), $em[1]));
+foreach ($fatal as $cause) {
+    $causes['fatal: '.$cause] = ($causes['fatal: '.$cause] ?? 0) + 1;
+}
+arsort($causes);
+echo 'probe: '.count($pending)." pending:{$id}, ".count($green).' green, '.count(array_filter($result, fn ($s) => $s === 'FAIL')).' red, '
+    .(count($pending) - count($result))." not run; log {$log}\n";
+foreach (array_slice($causes, 0, 12, true) as $cause => $n) {
+    printf("  %3d %s\n", $n, $cause);
+}
+
+if (isset($opts['apply']) && $green !== []) {
+    $note = is_string($opts['note'] ?? null) && $opts['note'] !== '' ? $opts['note'] : "{$id}: green on the {$service} owner runtime (tools/bin/probe)";
+    foreach ($green as $file) {
+        $row = &$ledger['active']['files'][$pending[$file]];
+        $row['status'] = 'moved';
+        $row['note'] = $note;
+        $row['runner_results'][] = ['integration' => $actual[$file]];
+        unset($row);
+    }
+    file_put_contents($ledgerPath, $serialize($ledger, ['active'], $original));
+    echo 'probe: moved '.count($green)." file(s) in the ledger\n";
+    exec('git -C '.escapeshellarg($root).' add -- '.escapeshellarg($ledgerPath), $o, $rc);
+    echo $rc === 0 ? "probe: staged the ledger\n" : "probe: WARNING could not stage the ledger (git add exit {$rc})\n";
+}
+exit(0);

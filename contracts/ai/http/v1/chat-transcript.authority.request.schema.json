@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/chat-transcript.authority.request.schema.json",
+  "title": "ai.chat_transcript.authority request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "channel_ref",
+        "subject_ref",
+        "purpose"
+      ],
+      "properties": {
+        "channel_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "subject_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "purpose": {
+          "enum": [
+            "chatom.bind",
+            "chatom.intake",
+            "chatom.delivery",
+            "chatom.display"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

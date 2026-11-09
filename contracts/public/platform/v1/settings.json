@@ -1,0 +1,22 @@
+{
+    "service": "public",
+    "definitions": [
+        {
+            "key": "pub.site_enabled",
+            "category": "showcase",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        }
+    ]
+}

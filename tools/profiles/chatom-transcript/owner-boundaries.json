@@ -1,0 +1,36 @@
+{
+  "tests": [
+    {
+      "class": "Messenger\\CandidateTests\\TranscriptCandidateProfileTest",
+      "owners": [
+        "identity",
+        "community",
+        "school",
+        "moderation",
+        "files",
+        "ai",
+        "commerce",
+        "platform",
+        "content"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "moderation",
+        "files",
+        "ai",
+        "commerce",
+        "platform",
+        "content"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-000000000001",
+    "01920000-0000-7000-8000-000000000002",
+    "01920000-0000-7000-8000-000000000003",
+    "01920000-0000-7000-8000-000000000004",
+    "01920000-0000-7000-8000-000000000005",
+    "01920000-0000-7000-8000-000000000006"
+  ]
+}

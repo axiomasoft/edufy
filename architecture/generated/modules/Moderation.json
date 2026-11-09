@@ -1,0 +1,149 @@
+{
+  "consumes_http": [
+    {
+      "method": "parse",
+      "operation": "ai.crisis_detection_parser.parse",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\CrisisDetectionParser"
+    },
+    {
+      "method": "report",
+      "operation": "ai.crisis_reporter.report",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\CrisisReporter"
+    },
+    {
+      "method": "isAttested",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "run",
+      "operation": "ai.runs.request",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentRunner"
+    },
+    {
+      "method": "creditGrant",
+      "operation": "commerce.entitlement_port.credit_grant",
+      "owner": "commerce",
+      "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "isAgentEnabled",
+      "operation": "commerce.entitlements.check",
+      "owner": "commerce",
+      "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "canReviewClubVetting",
+      "operation": "identity.global_grants.evaluate",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "authorize",
+      "operation": "identity.global_grants.evaluate",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+    },
+    {
+      "method": "forAction",
+      "operation": "platform.audit_read_feed.for_action",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "roleFor",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
+    },
+    {
+      "method": "isStaff",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory"
+    },
+    {
+      "method": "actorIdsFor",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
+    }
+  ],
+  "events_produced": [
+    "moderation.appeal.resolved",
+    "moderation.complaint.reported",
+    "moderation.crisis.fork_failed",
+    "moderation.crisis.manual_required",
+    "moderation.provider.unconfigured",
+    "moderation.sanction.expired",
+    "moderation.sanction.issued",
+    "moderation.sanction.revoked",
+    "moderation.verdict.revoked"
+  ],
+  "handlers": [
+    "moderation.case_status.read",
+    "moderation.held_message_reports.open",
+    "moderation.held_prescreen_queue.enqueue",
+    "moderation.prescreen.request",
+    "moderation.prescreen.status",
+    "moderation.prescreen_gate.resolve_held",
+    "moderation.reports.submit",
+    "moderation.sanctions.check",
+    "moderation.verdicts.revoke"
+  ],
+  "module": "Moderation",
+  "namespace": "Moderation\\",
+  "owns_tables": [
+    "mod_held_review_admissions",
+    "mod_held_review_decisions",
+    "mod_sanction_changes",
+    "mod_sanction_snapshots",
+    "mod_sanction_source"
+  ],
+  "passport": "modules/moderation/Moderation/CONTEXT.md",
+  "path": "modules/moderation/Moderation/src/",
+  "provider": {
+    "class": "Moderation\\ModerationServiceProvider",
+    "path": "modules/moderation/Moderation/src/ModerationServiceProvider.php"
+  },
+  "service": "moderation",
+  "tests": {
+    "Feature": 31,
+    "Integration": 0,
+    "Unit": 10
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "consumes_http": [
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Identity\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "roleFor",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Identity\\Contracts\\SchoolPermissionReader"
+    }
+  ],
+  "events_produced": [
+    "identity.biometric_consent.revoked"
+  ],
+  "handlers": [
+    "identity.consent.grant",
+    "identity.consent.read",
+    "identity.consent.revoke",
+    "identity.contacts.resolve",
+    "identity.global_grants.evaluate",
+    "identity.global_grants.holders",
+    "identity.guardianship.read",
+    "identity.principal.resolve",
+    "identity.principals.exchange",
+    "identity.principals.validate"
+  ],
+  "module": "Identity",
+  "namespace": "Identity\\",
+  "owns_tables": [
+    "idt_actor_credentials",
+    "idt_consents",
+    "idt_login_sessions",
+    "idt_parent_links",
+    "idt_student_profiles",
+    "idt_wire_commands",
+    "password_reset_tokens",
+    "sessions",
+    "users"
+  ],
+  "passport": "modules/identity/Identity/CONTEXT.md",
+  "path": "modules/identity/Identity/src/",
+  "provider": {
+    "class": "Identity\\IdentityServiceProvider",
+    "path": "modules/identity/Identity/src/IdentityServiceProvider.php"
+  },
+  "service": "identity",
+  "tests": {
+    "Feature": 27,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

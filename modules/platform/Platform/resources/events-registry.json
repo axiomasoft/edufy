@@ -1,0 +1,118 @@
+{
+    "phase": "P4",
+    "events": [
+        {
+            "name": "platform.settings.snapshot_changed",
+            "schema_version": 1,
+            "owner_module": "Platform",
+            "class": "Platform\\Domain\\Events\\SettingsSnapshotChangedV1",
+            "scope": "platform",
+            "payload_fields": [
+                {
+                    "name": "scope_level",
+                    "type": "enum",
+                    "values": [
+                        "user",
+                        "class_subject",
+                        "class",
+                        "school",
+                        "network",
+                        "school_type",
+                        "region",
+                        "country",
+                        "club",
+                        "ministry",
+                        "platform"
+                    ],
+                    "required": true
+                },
+                {
+                    "name": "scope_id",
+                    "type": "uuid",
+                    "required": false
+                },
+                {
+                    "name": "revision",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "changed_keys",
+                    "type": "string_list",
+                    "required": true
+                }
+            ],
+            "emitters": [],
+            "subscribers": [
+                "platform.policy_snapshot_invalidator"
+            ],
+            "cancellable": false,
+            "status": "deprecated",
+            "deprecated_since": "P4",
+            "replaced_by": "platform.settings.snapshot_changed:2"
+        },
+        {
+            "name": "platform.settings.snapshot_changed",
+            "schema_version": 2,
+            "owner_module": "Platform",
+            "class": "Platform\\Domain\\Events\\SettingsSnapshotChanged",
+            "scope": "platform",
+            "payload_fields": [
+                {
+                    "name": "scope_level",
+                    "type": "enum",
+                    "values": [
+                        "user",
+                        "class_subject",
+                        "class",
+                        "school",
+                        "network",
+                        "school_type",
+                        "region",
+                        "country",
+                        "club",
+                        "ministry",
+                        "platform"
+                    ],
+                    "required": true
+                },
+                {
+                    "name": "scope_id",
+                    "type": "uuid",
+                    "required": false
+                },
+                {
+                    "name": "revision",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "changed_keys",
+                    "type": "string_list",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Platform"
+            ],
+            "subscribers": [
+                "ai.policy_snapshot_invalidator",
+                "commerce.policy_snapshot_invalidator",
+                "community.policy_snapshot_invalidator",
+                "content.policy_snapshot_invalidator",
+                "government.policy_snapshot_invalidator",
+                "identity.policy_snapshot_invalidator",
+                "moderation.policy_snapshot_invalidator",
+                "notifications.policy_snapshot_invalidator",
+                "school.policy_snapshot_invalidator"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ],
+    "handlers": {
+        "platform.policy_snapshot_invalidator": "Edufy\\Outbox\\PolicySnapshotInvalidator"
+    }
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/content/http/v1/visibility.check.request.schema.json",
+  "title": "content.visibility.check request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "object_type",
+            "object_id",
+            "account_id"
+          ],
+          "properties": {
+            "object_type": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "object_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "account_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "object_type",
+            "object_id",
+            "account_id",
+            "learner_id",
+            "class_id",
+            "section_index",
+            "requested_revision",
+            "purpose"
+          ],
+          "properties": {
+            "object_type": {
+              "const": "kb_entry"
+            },
+            "object_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "account_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "learner_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "class_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "section_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "requested_revision": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "purpose": {
+              "enum": [
+                "transcript.export",
+                "transcript.display"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

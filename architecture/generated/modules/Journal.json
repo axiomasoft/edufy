@@ -1,0 +1,144 @@
+{
+  "consumes_http": [
+    {
+      "method": "cancel",
+      "operation": "ai.runs.decide",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
+    },
+    {
+      "method": "confirm",
+      "operation": "ai.runs.decide",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+    },
+    {
+      "method": "reject",
+      "operation": "ai.runs.decide",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+    },
+    {
+      "method": "isAttested",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "run",
+      "operation": "ai.runs.request",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentRunner"
+    },
+    {
+      "method": "archive",
+      "operation": "files.archive_attachments.archive",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+    },
+    {
+      "method": "archiveFileIfArchived",
+      "operation": "files.archive_attachments.archive_file_if_archived",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+    },
+    {
+      "method": "releaseExpired",
+      "operation": "files.archive_attachments.release_expired",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+    },
+    {
+      "method": "attach",
+      "operation": "files.attach_file.attach",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\AttachFile"
+    },
+    {
+      "method": "hasAttachment",
+      "operation": "files.has_attachment.has_attachment",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\HasAttachment"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "historyIds",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "journal.absence.marked",
+    "journal.behavior.recorded",
+    "journal.dispute.resolved",
+    "journal.homework.issued",
+    "journal.homework.returned",
+    "journal.lesson.amended",
+    "journal.lesson.cancelled",
+    "journal.mark.corrected",
+    "journal.mark.published"
+  ],
+  "handlers": [
+    "school.parent_visibility.check"
+  ],
+  "module": "Journal",
+  "namespace": "Journal\\",
+  "owns_tables": [
+    "jrn_reporting_source_observations",
+    "lsn_assignments"
+  ],
+  "passport": "modules/school/Journal/CONTEXT.md",
+  "path": "modules/school/Journal/src/",
+  "provider": {
+    "class": "Journal\\JournalServiceProvider",
+    "path": "modules/school/Journal/src/JournalServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 43,
+    "Integration": 0,
+    "Unit": 12
+  }
+}

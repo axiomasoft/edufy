@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/principals.exchange.request.schema.json",
+  "title": "identity.principals.exchange request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "audience"
+      ],
+      "properties": {
+        "audience": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "permissions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^app\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+          }
+        }
+      },
+      "dependentRequired": {
+        "school_id": ["permissions"],
+        "permissions": ["school_id"]
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

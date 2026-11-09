@@ -1,0 +1,6 @@
+# The suite allocator owns this network's lifecycle and records its exact ID.
+# Full replacement removes base labels/IPAM, which are invalid for external networks.
+networks:
+  tools: !override
+    external: true
+    name: ${EDUFY_SUITE_NETWORK_ID:?suite must reserve its own network first}

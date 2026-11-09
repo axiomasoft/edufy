@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/enrollment.verify.response.schema.json",
+  "title": "school.enrollment.verify response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "students"
+          ],
+          "properties": {
+            "students": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "student_id",
+                  "enrolled",
+                  "class_ids"
+                ],
+                "properties": {
+                  "student_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "enrolled": {
+                    "type": "boolean"
+                  },
+                  "class_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

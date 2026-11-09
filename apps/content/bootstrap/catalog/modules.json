@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_module_metadata",
+  "boundary_input": {
+    "path": "apps/*/service.json + modules/*/*/composer.json",
+    "revision": 2,
+    "sha256": "7f49312a5fa62e438749ab46f9bbe4424106e73ae6e0cd4f96b2bdb53ab4a405",
+    "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
+  },
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {
+      "name": "Library",
+      "module_short": "library",
+      "namespace": "Library\\",
+      "path": "modules/content/Library/src/",
+      "depends_on": [
+        "Platform",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "lib_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "content",
+      "schema": "content",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": true,
+      "provider": {
+        "class": "Library\\LibraryServiceProvider",
+        "path": "modules/content/Library/src/LibraryServiceProvider.php"
+      },
+      "passport": "modules/content/Library/CONTEXT.md"
+    },
+    {
+      "name": "Tutoring",
+      "module_short": "tutoring",
+      "namespace": "Tutoring\\",
+      "path": "modules/content/Tutoring/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "Billing",
+        "Library",
+        "AiCore"
+      ],
+      "owns_prefixes": [
+        "tut_",
+        "crs_",
+        "lsn_"
+      ],
+      "owns_tables": [],
+      "not_owned": [
+        "lsn_assignments",
+        "ai_sessions",
+        "ai_vlm_results",
+        "idt_knowledge_map"
+      ],
+      "packages": [],
+      "service": "content",
+      "schema": "content",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": true,
+      "provider": {
+        "class": "Tutoring\\TutoringServiceProvider",
+        "path": "modules/content/Tutoring/src/TutoringServiceProvider.php"
+      },
+      "passport": "modules/content/Tutoring/CONTEXT.md"
+    },
+    {
+      "name": "ContentStudio",
+      "module_short": "studio",
+      "namespace": "ContentStudio\\",
+      "path": "modules/content/ContentStudio/src/",
+      "depends_on": [
+        "Platform",
+        "Library",
+        "AiCore",
+        "Files",
+        "Identity",
+        "Billing",
+        "Contingent"
+      ],
+      "owns_prefixes": [
+        "kb_",
+        "cnt_",
+        "vid_"
+      ],
+      "owns_tables": [
+        "kb_material_originals",
+        "kb_material_rights_revisions",
+        "kb_material_processing_attempts"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "content",
+      "schema": "content",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "ContentStudio\\ContentStudioServiceProvider",
+        "path": "modules/content/ContentStudio/src/ContentStudioServiceProvider.php"
+      },
+      "passport": "modules/content/ContentStudio/CONTEXT.md"
+    }
+  ],
+  "table_access_mode": "explicit",
+  "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service content)"
+}

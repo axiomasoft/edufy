@@ -1,0 +1,86 @@
+{
+  "consumes_http": [
+    {
+      "method": "replace",
+      "operation": "files.replace_attachments.replace",
+      "owner": "files",
+      "port": "Clubs\\Application\\Ports\\Files\\ReplaceAttachments"
+    },
+    {
+      "method": "canReviewClubVetting",
+      "operation": "identity.global_grants.evaluate",
+      "owner": "identity",
+      "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "actorIdsForClubVetting",
+      "operation": "identity.global_grants.holders",
+      "owner": "identity",
+      "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "isMinor",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.read",
+      "owner": "platform",
+      "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "clubs.attendance.recorded",
+    "clubs.membership.changed",
+    "clubs.sessions.materialized",
+    "clubs.staff_verification.resolved",
+    "clubs.staff_verification.updated"
+  ],
+  "handlers": [
+    "school.club_membership.change",
+    "school.club_membership.read"
+  ],
+  "module": "Clubs",
+  "namespace": "Clubs\\",
+  "owns_tables": [
+    "org_club_attendance",
+    "org_club_members",
+    "org_club_schedules",
+    "org_club_sessions",
+    "org_club_staff",
+    "org_club_staff_verifications",
+    "org_clubs"
+  ],
+  "passport": "modules/school/Clubs/CONTEXT.md",
+  "path": "modules/school/Clubs/src/",
+  "provider": {
+    "class": "Clubs\\ClubsServiceProvider",
+    "path": "modules/school/Clubs/src/ClubsServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 30,
+    "Integration": 0,
+    "Unit": 7
+  }
+}

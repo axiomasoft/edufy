@@ -1,0 +1,69 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "gov.school.jurisdiction_changed.v1": {
+            "address": "gov.school.jurisdiction_changed",
+            "messages": {
+                "gov.school.jurisdiction_changed.v1": {
+                    "contentType": "application/json",
+                    "name": "gov.school.jurisdiction_changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "gov.school.jurisdiction_changed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "school"
+            ]
+        },
+        "gov.vetting_notification.requested.v1": {
+            "address": "gov.vetting_notification.requested",
+            "messages": {
+                "gov.vetting_notification.requested.v1": {
+                    "contentType": "application/json",
+                    "name": "gov.vetting_notification.requested",
+                    "payload": {
+                        "schema": {
+                            "$ref": "gov.vetting_notification.requested/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        }
+    },
+    "info": {
+        "title": "government events",
+        "version": "v1"
+    },
+    "operations": {
+        "gov.school.jurisdiction_changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/gov.school.jurisdiction_changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/gov.school.jurisdiction_changed.v1/messages/gov.school.jurisdiction_changed.v1"
+                }
+            ]
+        },
+        "gov.vetting_notification.requested.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/gov.vetting_notification.requested.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/gov.vetting_notification.requested.v1/messages/gov.vetting_notification.requested.v1"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,424 @@
+{
+    "service": "platform",
+    "definitions": [
+        {
+            "key": "audit.retention_days",
+            "category": "audit",
+            "value_type": "int",
+            "default_value": 1095,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1095,
+                "platform_minimum": 1095
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "platform.outbox_relay_batch_size",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 100,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 1000
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "platform.outbox_max_attempts",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 8,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 20
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "platform.outbox_backoff_base_seconds",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 300
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "platform.outbox_delivered_retention_hours",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 72,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 720
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "platform.outbox_dead_letter_alert_after_minutes",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 15,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 1440
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "platform.inbox_retention_days",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 14,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 90
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.msg_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 1095,
+            "scope_levels": [],
+            "constraints": {
+                "min": 180,
+                "max": 3650,
+                "platform_minimum": 180
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.msg_metadata_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 1095,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1095,
+                "max": 3650,
+                "platform_minimum": 1095
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.soc_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 1095,
+            "scope_levels": [],
+            "constraints": {
+                "min": 365,
+                "max": 3650,
+                "platform_minimum": 365
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.crisis_event_retention_years",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 3,
+            "scope_levels": [],
+            "constraints": {
+                "min": 3,
+                "max": 10,
+                "platform_minimum": 3
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.ai_profile_revocation_review_sla_hours",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 72,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 720
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.kb_pretraining_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 3650,
+                "platform_minimum": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.ai_session_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 3650,
+                "platform_minimum": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.ai_vlm_result_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 3650,
+                "platform_minimum": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.ai_task_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 90,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 365
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.ai_prescreen_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 180,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 730
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.att_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 730,
+            "scope_levels": [
+                "school",
+                "region",
+                "country"
+            ],
+            "constraints": {
+                "min": 365,
+                "platform_minimum": 365
+            },
+            "minimum_key": "privacy.att_retention_floor_days",
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer",
+                "minimum": 365
+            },
+            "schema_version": 1,
+            "resolution": "replace"
+        },
+        {
+            "key": "privacy.att_retention_floor_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [
+                "region",
+                "country"
+            ],
+            "constraints": {
+                "min": 0
+            },
+            "resolution": "maximum",
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer",
+                "minimum": 0
+            },
+            "schema_version": 1,
+            "minimum_key": null
+        },
+        {
+            "key": "privacy.mkt_author_profile_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 36500,
+                "platform_minimum": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "privacy.mkt_live_recording_retention_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 365,
+            "scope_levels": [],
+            "constraints": {
+                "min": 90,
+                "max": 1825,
+                "platform_minimum": 90
+            },
+            "minimum_key": "privacy.mkt_live_recording_floor_days",
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer",
+                "minimum": 90
+            },
+            "schema_version": 1,
+            "resolution": "replace"
+        },
+        {
+            "key": "privacy.mkt_live_recording_floor_days",
+            "category": "privacy",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [
+                "region",
+                "country"
+            ],
+            "constraints": {
+                "min": 0
+            },
+            "resolution": "maximum",
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer",
+                "minimum": 0
+            },
+            "schema_version": 1,
+            "minimum_key": null
+        }
+    ]
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/government/http/v1/vetting.approval_status.request.schema.json",
+  "title": "government.vetting.approval_status request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "required": [
+    "reason"
+  ],
+  "properties": {
+    "actor_credential": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "writeOnly": true
+    },
+    "scope": {
+      "properties": {
+        "type": {
+          "const": "government"
+        },
+        "owner": {
+          "const": "government"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "purpose": {
+          "const": "vetting.approval_status"
+        }
+      }
+    },
+    "reason": {
+      "type": "null"
+    },
+    "expected_revision": {
+      "type": "null"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "verification_id",
+        "approval_operation_id"
+      ],
+      "properties": {
+        "verification_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "approval_operation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

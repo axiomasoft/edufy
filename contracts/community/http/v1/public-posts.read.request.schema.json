@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/community/http/v1/public-posts.read.request.schema.json",
+  "title": "community.public_posts.read request",
+  "$comment": "school_id must match the community school scope; null selects platform rows only. Nonempty post_refs select those refs; an empty list with a school selects its latest 200 news refs. Only currently public, published, tenant-owned refs are returned. viewer_id=null requests refs only; a UUID hydrates those public refs using the existing SocialPort.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "post_refs",
+        "viewer_id"
+      ],
+      "properties": {
+        "school_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "post_refs": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "viewer_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

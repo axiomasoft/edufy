@@ -1,0 +1,89 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.docker
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+*.bak
+.mcp.json
+/.context/
+/plans/
+
+/.swissknifeman
+.serena
+.swissknifeman-codex-links.json
+.swissknife
+/.agents/plugins/
+/.agents/.swissknifeman-codex-links.json
+
+# Provider-generated skills and runtime state
+/.claude/skills/
+/.claude/.maind-feature-log.last
+.grok/config.toml
+.grok/state/
+.claude/settings.local.json
+.claude/agent-pack.lock.json
+
+# Hybrid generated build/scan subjects stay local; keep only curated tracked inputs.
+/storage/hybrid*/
+/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/**
+# Removed from tree 2026-10-10 (see handoff.md "Removed from tree"): historical A2 execution notes (LIVE/STOP/leases,
+# cheap-model prompts, detail/review drafts). The 27 still-referenced files stay tracked; nothing new is added here.
+/plans/2026.10.08-№2-EDUFY-HYBRID/execution/**
+# Removed from tree 2026-10-10, batch 2 (owner decision; handoff.md "Removed from tree"): retired historical bundles
+/plans/archive/
+/audits/2026-09-19-execution/
+/plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/
+
+# Service monorepo workspace (ADR-006, P0): private sources, per-project vendors and caches.
+/.private/
+/tools/vendor/
+/apps/*/vendor/
+/apps/*/bootstrap/cache/*.php
+/apps/*/storage/**
+!/apps/*/storage/**/
+!/apps/*/storage/**/.gitignore
+/modules/*/*/vendor/
+
+# Chassis packages: per-package dev installs and run-owned test storage are local only
+/packages/*/vendor/
+/packages/*/composer.lock
+/packages/*/.phpunit.cache/
+/packages/*/storage/
+/tools/deptrac/.deptrac.cache
+
+# Leftovers of the removed legacy root app: never part of the repository
+/bootstrap/
+/scripts/hybrid/
+__pycache__/
+# Generated outputs of the removed legacy root harness (deptrac cache, phpstan reports): never tracked again
+/.deptrac.cache
+/.phpstan-errors.json
+/.phpstan-report.txt
+*.pyc
+.claude/maind-*.sh
+/.grok/hooks/lifecycle.py
+/.grok/hooks/swissknifeman.json
+.claude/settings.json

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.capture.request.schema.json",
+  "title": "commerce.reservations.capture request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "reservation_id",
+        "amount"
+      ],
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "description": "Commerce credits: integer minor_units; 1 credit = 10000 minor_units. Canonical unit is credit; XCR remains accepted during the pre-cutover compatibility window.",
+          "type": "object",
+          "required": [
+            "minor_units",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minor_units": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "enum": [
+                "credit",
+                "XCR"
+              ]
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

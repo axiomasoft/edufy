@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service school)",
+  "capabilities": {
+    "government.settings.school_reference": {
+      "available": false,
+      "owner": "school",
+      "reason": "school_reference_projection_pending"
+    },
+    "identity.school_memberships": {
+      "available": false,
+      "owner": "school",
+      "reason": "membership_protocol_pending"
+    },
+    "identity.school_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "permission_protocol_pending"
+    },
+    "notifications.recipients.academy_audience": {
+      "available": false,
+      "owner": "school",
+      "reason": "Club vetting producer audience contract pending."
+    },
+    "notifications.recipients.school_audience": {
+      "available": false,
+      "owner": "school",
+      "reason": "School audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.school_membership": {
+      "available": false,
+      "owner": "school",
+      "reason": "School audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.visibility": {
+      "available": false,
+      "owner": "school",
+      "reason": "School audience and current sensitive visibility contract pending."
+    },
+    "school.analytics.backfill": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.authorization.guard.abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.explain": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.install": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.role": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_grant_scope_pending"
+    },
+    "school.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_role": {
+      "available": false,
+      "owner": "school",
+      "reason": "owner_tooling_scope_pending"
+    },
+    "school.business": {
+      "available": false,
+      "owner": "school",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "school.contingent.attestation": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.class_group_membership": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.class_transfer": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.education_form": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.enrollment": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.expire_prescreen_holds": {
+      "available": true,
+      "owner": "school",
+      "reason": "Prescreen holds expire in the school service per active school (module schedule loaded by the school app); verdicts come from moderation.prescreen.request."
+    },
+    "school.contingent.expulsion": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.leave": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.leave_episode": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.promotion": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.sanction_events": {
+      "available": false,
+      "owner": "school",
+      "reason": "Prepared exact Moderation SQL relay subscription. Production ACCEPT is missing; application requires explicit default-off opt-in, admitted availability and durable school/platform bootstrap coverage. Legacy membership operations remain active."
+    },
+    "school.contingent.transfer": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.vetting": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.contingent.vetting.fast_track": {
+      "available": true,
+      "owner": "school",
+      "reason": "Fast-track asks the moderation owner (moderation.sanctions.check, wire client) and the school's own approved verification; an unanswered lookup fails closed."
+    },
+    "school.detectors.parent_age": {
+      "available": true,
+      "owner": "school",
+      "reason": "Minor flag via identity.principal.resolve (served); an unavailable identity fails the run"
+    },
+    "school.detectors.run": {
+      "available": false,
+      "owner": "school",
+      "reason": "aggregate_detector_boundary_pending"
+    },
+    "school.detectors.school_calendar": {
+      "available": true,
+      "owner": "school",
+      "reason": "School calendar days through the local ScheduleSource port per school scope (no foreign SQL); an unavailable school fails the run"
+    },
+    "school.detectors.school_enrollment": {
+      "available": true,
+      "owner": "school",
+      "reason": "Participants come from the local SchoolParticipants port (school owns enrollment); an unavailable school fails the run"
+    },
+    "school.events.notifications_category": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs is a school-local consumer; Notifications category registry protocol admission remains pending."
+    },
+    "school.events.school_enrollment_closed": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs is a school-local consumer; enrollment-closed event delivery acceptance remains pending."
+    },
+    "school.files.attachments": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.files.named_references": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.files.replacement": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs owns the school approval-attachment K2 flow; production replacement acceptance remains pending."
+    },
+    "school.files.verification_visibility": {
+      "available": true,
+      "owner": "school",
+      "reason": "School owner handler for school.visibility.check (Clubs contribution for the exact ClubStaffVerification object type): applicant or reviewer view, applicant-only attach, publish denied, rights re-evaluated on every request"
+    },
+    "school.identity_account_validation": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local membership/permission layer over the school's own memberships; canonical account references through Identity K1 (identity.assert_canonical_reference_v1)."
+    },
+    "school.journal.submission.events": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.journal.submission.policy": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.membership.execute": {
+      "available": true,
+      "owner": "school",
+      "reason": "Membership FSM, events and audit are local to Clubs in school (kernel state machine); parent relationship and settings stay separate capabilities"
+    },
+    "school.membership.parent_relationship": {
+      "available": true,
+      "owner": "school",
+      "reason": "Parent links via identity.guardianship.read (served); age via the student age port, unavailable fails closed"
+    },
+    "school.membership.settings": {
+      "available": true,
+      "owner": "school",
+      "reason": "Clubs settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+    },
+    "school.onboarding.create": {
+      "available": true,
+      "owner": "school",
+      "reason": "School-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
+    },
+    "school.platform.lifecycle_school_directory.read": {
+      "available": true,
+      "owner": "school",
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "school.queue.delivery": {
+      "available": false,
+      "owner": "school",
+      "reason": "json_dispatcher_pending"
+    },
+    "school.sessions.ad_hoc": {
+      "available": true,
+      "owner": "school",
+      "reason": "Rooms and school facts through the local ScheduleSource/SchoolReader ports; lesson details through the local StudentLessonReader port"
+    },
+    "school.sessions.attendance": {
+      "available": true,
+      "owner": "school",
+      "reason": "Leaders mark via ClubLeadership with the school timezone from the local SchoolReader port; the school-admin fallback reads the local school membership reader"
+    },
+    "school.sessions.calendar": {
+      "available": true,
+      "owner": "school",
+      "reason": "School calendar days through the local ScheduleSource port (fail closed)"
+    },
+    "school.sessions.lesson_overlap": {
+      "available": true,
+      "owner": "school",
+      "reason": "Overlap outcome through the local SchoolIntervals port; an unavailable school yields 'unavailable', never 'clear'"
+    },
+    "school.sessions.materialize": {
+      "available": true,
+      "owner": "school",
+      "reason": "Schedule facts through the local ScheduleSource port (SchoolOrg contracts); overlap through the local SchoolIntervals port"
+    },
+    "school.vetting.execute": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs admission is school-local; production vetting still depends on admitted Identity, moderation and local school facts and review authority."
+    },
+    "school.vetting.expire_holds": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs hold expiry runs in school; production prescreen admission and expiry acceptance remain pending."
+    },
+    "school.vetting.prescreen": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs admission is school-local; production prescreen admission through moderation.prescreen.request remains pending."
+    },
+    "school.vetting.review_authority": {
+      "available": true,
+      "owner": "school",
+      "reason": "Reviewer rights are school-local (SchoolPermissionReader); the platform moderator branch fails closed on the unavailable identity adapter"
+    },
+    "school.vetting.school_sanctions": {
+      "available": false,
+      "owner": "school",
+      "reason": "Clubs admission consumes school-local staff verification and sanction facts plus moderation-owned teaching sanctions; complete vetting acceptance remains pending."
+    },
+    "school.view.render": {
+      "available": false,
+      "owner": "school",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+    "service": "government",
+    "policies": [
+        {
+            "model": "Government\\Domain\\Models\\MinistryStaff",
+            "policy": "Government\\Domain\\Lifecycle\\MinistryStaffRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "gov_ministry_staff",
+            "handler": "Government\\Domain\\Lifecycle\\MinistryStaffErasureHandler",
+            "models": [
+                "Government\\Domain\\Models\\MinistryStaff"
+            ],
+            "retention_basis": "Аудируемость полномочий чиновника (idt_ministry_staff); срок хранения — gov.ministry_staff_retention_days (вердикт P0.13, до вердикта пол = 0)."
+        },
+        {
+            "contour": "gov_staff_verifications",
+            "handler": "Government\\Infrastructure\\Vetting\\MinistryVerificationRetainHandler",
+            "models": [
+                "Government\\Domain\\Models\\MinistryStaffVerification"
+            ],
+            "retention_basis": "FSM-23 / INV-137: preserve the historical documentary basis of government access."
+        },
+        {
+            "contour": "gov_showcase_vitrine",
+            "handler": "Government\\Domain\\Lifecycle\\GovShowcaseLifecycleVerdict",
+            "models": [
+                "Government\\Domain\\Models\\GovMinistrySchoolStatsDaily",
+                "Government\\Domain\\Models\\GovSchoolContingentSnapshot"
+            ],
+            "retention_basis": "Gov vitrine rows are school-level aggregates and legal contingent snapshots; they are not personal-data carriers and are not erased when a child subject is erased."
+        }
+    ]
+}

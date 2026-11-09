@@ -1,0 +1,182 @@
+{
+  "isolated_tests": [
+    "GovernmentRunsAloneTest"
+  ],
+  "tests": [
+    {
+      "class": "GovernmentSchoolDeliveryTest",
+      "owners": ["identity", "government", "school"],
+      "runtime_apps": ["school"]
+    },
+    {
+      "class": "MinistryAzGuardGrantTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Inv83JurisdictionHistoryTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "JurisdictionAuthorityOwnerTest",
+      "owners": ["identity", "government"]
+    },
+    {
+      "class": "VettingOwnerTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "ReferenceWireTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "AnnualDurableWorkerTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "ContingentProvenanceTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "DailyGenerationTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "DailyDurableWorkerTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "DirectorySnapshotOwnerTest",
+      "owners": [
+        "identity",
+        "government",
+        "platform"
+      ],
+      "runtime_apps": [
+        "platform"
+      ]
+    },
+    {
+      "class": "ContingentExportFilesTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "ContingentExportRuntimeTest",
+      "owners": [
+        "identity",
+        "government",
+        "files"
+      ],
+      "runtime_apps": [
+        "identity",
+        "files"
+      ]
+    },
+    {
+      "class": "ReviewerAdmissionOwnerTest",
+      "owners": [
+        "identity",
+        "government",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "identity",
+        "moderation"
+      ]
+    },
+    {
+      "class": "ReviewerPreparationOwnerTest",
+      "owners": [
+        "identity",
+        "government",
+        "files",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "identity",
+        "files",
+        "moderation"
+      ]
+    },
+    {
+      "class": "FilelessVettingStagingOwnerTest",
+      "owners": [
+        "identity",
+        "government"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
+    },
+    {
+      "class": "CurrentModerationObservationOwnerTest",
+      "owners": ["identity", "government", "moderation"],
+      "runtime_apps": ["identity", "moderation"]
+    },
+    {
+      "class": "TenantDirectoryWireTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Reporting\\AnnualReportHeadPublicationTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Reporting\\GovernmentAnnualReportSourceTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Reporting\\AuthoritativeSchoolFactsTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    },
+    {
+      "class": "Government\\Tests\\Feature\\Vetting\\DocumentaryReviewerAdmissionTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000c1",
+    "01920000-0000-7000-8000-0000000000c2"
+  ]
+}

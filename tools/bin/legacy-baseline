@@ -1,0 +1,244 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * One-off legacy root baseline (P0 step 4): runs the existing root suite and the
+ * root boot probe on a disposable PostgreSQL 16 through TestResourceGuard.
+ *
+ *   TEST_RUN_ID=p0_<suffix> php tools/bin/legacy-baseline --out=<file.json> [--samples=5] [--keep]
+ *
+ * Host needs php, git and docker compose. Everything runs in the project
+ * "edufy-p0-<run>" of docker/compose.tools.yaml (profile baseline) and is removed
+ * at the end (only that project's labelled containers/network). Never reads .env.
+ * Logs and JUnit go to storage/hybrid/P0-<run>/ (ignored). The JSON summary keeps
+ * only counts, exit codes, timings and short excerpts.
+ */
+
+$root = dirname(__DIR__, 2);
+$options = getopt('', ['out:', 'samples:', 'keep']);
+$id = getenv('TEST_RUN_ID');
+if (! is_string($id) || preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $id) !== 1) {
+    fwrite(STDERR, "legacy-baseline: TEST_RUN_ID must match ^[a-z][a-z0-9_]{0,31}$\n");
+    exit(64);
+}
+if (getenv('DB_URL') !== false && getenv('DB_URL') !== '') {
+    fwrite(STDERR, "legacy-baseline: DB_URL is forbidden\n");
+    exit(64);
+}
+$out = $options['out'] ?? null;
+if (! is_string($out)) {
+    fwrite(STDERR, "legacy-baseline: --out=<file.json> is required\n");
+    exit(64);
+}
+$samples = max(1, (int) ($options['samples'] ?? 5));
+$project = 'edufy-p0-'.str_replace('_', '-', $id);
+$work = $root.'/storage/hybrid/P0-'.$id;
+$runRoot = $root.'/storage/framework/testing/runs/'.$id;
+$database = 'edufy_'.$id.'_test';
+@mkdir($work, 0o755, true);
+
+$env = array_merge(getenv(), [
+    'TEST_RUN_ID' => $id,
+    'EDUFY_TOOLS_UID' => (string) getmyuid(),
+    'EDUFY_TOOLS_GID' => (string) getmygid(),
+]);
+$compose = ['docker', 'compose', '--project-directory', $root.'/docker', '-f', $root.'/docker/compose.tools.yaml', '-p', $project, '--profile', 'baseline'];
+
+/** @return array{exit:int, seconds:float, log:string} */
+function step(string $name, array $command, array $env, string $work, int $timeout = 7200): array
+{
+    $log = $work.'/'.$name.'.log';
+    $start = microtime(true);
+    $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['file', $log, 'w'], 2 => ['file', $log, 'a']], $pipes, null, $env);
+    $status = proc_get_status($process);
+    while ($status['running']) {
+        if (microtime(true) - $start > $timeout) {
+            proc_terminate($process, 9);
+            file_put_contents($log, "\nlegacy-baseline: timeout after {$timeout}s\n", FILE_APPEND);
+        }
+        usleep(200000);
+        $status = proc_get_status($process);
+    }
+    proc_close($process);
+    $exit = $status['exitcode'];
+    $seconds = round(microtime(true) - $start, 1);
+    fwrite(STDOUT, sprintf("%-14s exit=%d %.1fs\n", $name, $exit, $seconds));
+
+    return ['exit' => $exit, 'seconds' => $seconds, 'log' => $log];
+}
+
+function excerpt(string $file, int $lines = 12): string
+{
+    $content = is_file($file) ? (string) file_get_contents($file) : '';
+    $content = preg_replace('/\e\[[0-9;]*m/', '', $content) ?? $content;
+    $all = preg_split('/\R/', trim($content)) ?: [];
+
+    return mb_substr(implode("\n", array_slice($all, -$lines)), 0, 2000);
+}
+
+$result = [
+    'id' => 'P0-legacy-baseline',
+    'test_run_id' => $id,
+    'source_head' => trim((string) shell_exec('git -C '.escapeshellarg($root).' rev-parse HEAD')),
+    'started_at' => gmdate('c'),
+    'environment' => [
+        'image' => 'edufy/tools:local (docker/php/Dockerfile target runtime, serversideup/php:8.5-fpm-nginx@sha256:185968e9…)',
+        'postgres' => 'pgvector/pgvector:pg16@sha256:7b822b0a… (tmpfs, compose project '.$project.')',
+        'guard' => 'tests/Support/TestResourceGuard.php (pgsql:5432/'.$database.', owner + marker edufy-test-run:'.$id.')',
+    ],
+    'steps' => [],
+];
+$finish = static function (int $code) use (&$result, $out, $compose, $env, $work, $runRoot, $id, $options): never {
+    if (! isset($options['keep'])) {
+        $result['steps']['teardown'] = step('teardown', array_merge($compose, ['down', '-v', '--remove-orphans', '--timeout', '5']), $env, $work, 300);
+        $marker = $runRoot.'/.edufy-test-run';
+        if (is_dir($runRoot) && ! is_link($runRoot) && is_file($marker) && trim((string) file_get_contents($marker)) === $id) {
+            exec('rm -rf '.escapeshellarg($runRoot));
+        }
+    }
+    foreach ($result['steps'] as &$step) {
+        $step['log'] = str_replace(dirname(__DIR__, 2).'/', '', $step['log']);
+    }
+    $result['finished_at'] = gmdate('c');
+    $result['exit_code'] = $code;
+    @mkdir(dirname($out), 0o755, true);
+    file_put_contents($out, json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL);
+    fwrite(STDOUT, "summary: {$out} (exit {$code})\n");
+    exit($code);
+};
+
+// 1. Pinned private sources must already be present (no network, no tokens here).
+$check = step('private-check', [PHP_BINARY, $root.'/tools/bin/fetch-private', '--check'], $env, $work, 60);
+$result['steps']['private-check'] = $check;
+if ($check['exit'] !== 0) {
+    $result['reason'] = 'private sources missing: '.excerpt($check['log'], 4);
+    $finish(2);
+}
+
+// 2. Disposable PostgreSQL and run-owned database (same contract as scripts/test-resource-run.sh create).
+if (is_link($runRoot) || (is_dir($runRoot) && trim((string) @file_get_contents($runRoot.'/.edufy-test-run')) !== $id)) {
+    $result['reason'] = "refusing unowned storage {$runRoot}";
+    $finish(65);
+}
+foreach (['framework/testing', 'framework/cache/data', 'framework/sessions', 'framework/views', 'app/private', 'app/public', 'app/s3', 'logs', 'bootstrap'] as $dir) {
+    @mkdir($runRoot.'/'.$dir, 0o755, true);
+}
+file_put_contents($runRoot.'/.edufy-test-run', $id."\n");
+
+$result['steps']['build'] = step('build', array_merge($compose, ['build', 'tools']), $env, $work, 3600);
+$result['steps']['pgsql-up'] = step('pgsql-up', array_merge($compose, ['up', '-d', '--wait', 'pgsql']), $env, $work, 600);
+if ($result['steps']['build']['exit'] !== 0 || $result['steps']['pgsql-up']['exit'] !== 0) {
+    $result['reason'] = 'environment start failed';
+    $finish(1);
+}
+$sql = sprintf(
+    'createdb -U edufy_baseline -O edufy_baseline %1$s && psql -U edufy_baseline -d postgres -v ON_ERROR_STOP=1 -qc "COMMENT ON DATABASE %1$s IS \'edufy-test-run:%2$s\'" && psql -U edufy_baseline -d %1$s -v ON_ERROR_STOP=1 -qc "CREATE EXTENSION IF NOT EXISTS vector"',
+    $database,
+    $id,
+);
+$result['steps']['db-create'] = step('db-create', array_merge($compose, ['exec', '-T', 'pgsql', 'sh', '-euc', $sql]), $env, $work, 120);
+
+// 3. Root vendor from the existing root composer.lock (legacy, ignored /vendor).
+// Path packages are mirrored copies whose lock reference does not change with the pinned commit:
+// drop them so Composer re-mirrors exactly the .private checkouts.
+exec('rm -rf '.escapeshellarg($root.'/vendor/axioma-studio'));
+$result['steps']['root-install'] = step('root-install', array_merge($compose, ['run', '--rm', '--no-deps', '--entrypoint', 'composer', 'legacy', 'install', '--no-interaction', '--no-progress', '--no-scripts', '--prefer-dist']), $env, $work, 3600);
+if ($result['steps']['db-create']['exit'] !== 0 || $result['steps']['root-install']['exit'] !== 0) {
+    $result['reason'] = 'db-create/root-install failed: '.excerpt($result['steps']['root-install']['log'], 6);
+    $finish(1);
+}
+
+// 4. Guard preflight, then the suite.
+$pre = step('preflight', array_merge($compose, ['run', '--rm', '--no-deps', 'legacy', 'scripts/test-resource-guard.php']), $env, $work, 300);
+$result['steps']['preflight'] = $pre + ['excerpt' => excerpt($pre['log'], 2)];
+if ($pre['exit'] !== 0) {
+    $result['reason'] = 'TestResourceGuard preflight failed';
+    $finish(1);
+}
+$junitRel = 'storage/hybrid/P0-'.$id.'/junit.xml';
+$suite = step('suite', array_merge($compose, ['run', '--rm', '--no-deps', 'legacy', 'scripts/test-artisan.php', '--no-tia', '--log-junit='.$junitRel]), $env, $work, 14400);
+$result['steps']['suite'] = $suite + ['excerpt' => excerpt($suite['log'], 15)];
+
+// 5. Boot probes (fresh process per sample).
+$boot = [];
+foreach (['console', 'http'] as $mode) {
+    $runs = [];
+    for ($i = 1; $i <= $samples; $i++) {
+        $probe = step("boot-{$mode}-{$i}", array_merge($compose, ['run', '--rm', '--no-deps', 'legacy', 'tools/bin/legacy-boot-probe', $mode]), $env, $work, 300);
+        $lines = preg_split('/\R/', trim((string) file_get_contents($probe['log']))) ?: [];
+        $json = json_decode((string) end($lines), true);
+        $runs[] = is_array($json) ? $json + ['exit' => $probe['exit']] : ['exit' => $probe['exit'], 'error' => excerpt($probe['log'], 4)];
+    }
+    $ok = array_values(array_filter($runs, static fn (array $r): bool => $r['exit'] === 0 && isset($r['wall_ms'])));
+    $median = static function (array $values): ?float {
+        if ($values === []) {
+            return null;
+        }
+        sort($values);
+
+        return (float) $values[intdiv(count($values), 2)];
+    };
+    $boot[$mode] = [
+        'samples' => count($runs),
+        'ok' => count($ok),
+        'wall_ms_median' => $median(array_column($ok, 'wall_ms')),
+        'wall_ms_min' => $ok === [] ? null : min(array_column($ok, 'wall_ms')),
+        'wall_ms_max' => $ok === [] ? null : max(array_column($ok, 'wall_ms')),
+        'peak_memory_bytes_median' => $median(array_column($ok, 'peak_memory_bytes')),
+        'boot_sql_statements' => array_values(array_unique(array_column($ok, 'boot_sql_statements'))),
+        'http_status' => array_values(array_unique(array_filter(array_column($ok, 'http_status')))),
+        'providers_loaded' => array_values(array_unique(array_column($ok, 'providers_loaded'))),
+        'php' => $ok[0]['php'] ?? null,
+        'opcache_cli' => $ok[0]['opcache_cli'] ?? null,
+        'errors' => array_slice(array_column(array_filter($runs, static fn (array $r): bool => isset($r['error'])), 'error'), 0, 2),
+    ];
+}
+$result['boot'] = $boot;
+
+// 6. Per-file results from JUnit.
+$junit = $root.'/'.$junitRel;
+$files = [];
+$failures = [];
+if (is_file($junit)) {
+    $xml = simplexml_load_file($junit);
+    foreach ($xml->xpath('//testcase') ?: [] as $case) {
+        $parent = $case->xpath('..')[0] ?? null;
+        $file = (string) ($case['file'] ?? '') ?: (string) ($parent['file'] ?? 'unknown');
+        $file = preg_replace('#^/app/#', '', preg_replace('#::.*$#', '', $file));
+        $files[$file] ??= ['pass' => 0, 'fail' => 0, 'error' => 0, 'skip' => 0];
+        $status = isset($case->failure) ? 'fail' : (isset($case->error) ? 'error' : (isset($case->skipped) ? 'skip' : 'pass'));
+        $files[$file][$status]++;
+        if ($status === 'fail' || $status === 'error') {
+            $node = $status === 'fail' ? $case->failure : $case->error;
+            $failures[] = [
+                'file' => $file,
+                'test' => mb_substr((string) $case['name'], 0, 200),
+                'status' => $status,
+                'excerpt' => mb_substr(trim(preg_replace('/\s+/', ' ', (string) ($node['message'] ?? '') ?: (string) $node) ?? ''), 0, 300),
+            ];
+        }
+    }
+}
+ksort($files);
+$totals = ['files' => count($files), 'tests' => 0, 'pass' => 0, 'fail' => 0, 'error' => 0, 'skip' => 0];
+foreach ($files as $file => $counts) {
+    foreach (['pass', 'fail', 'error', 'skip'] as $k) {
+        $totals[$k] += $counts[$k];
+        $totals['tests'] += $counts[$k];
+    }
+    $files[$file]['status'] = $counts['error'] > 0 ? 'error' : ($counts['fail'] > 0 ? 'fail' : ($counts['pass'] === 0 && $counts['skip'] > 0 ? 'skip' : 'pass'));
+}
+$result['suite'] = [
+    'command' => 'php scripts/test-artisan.php --no-tia --log-junit=… (artisan test via TestResourceGuard; --no-tia = full suite, no Pest impact selection)',
+    'exit_code' => $suite['exit'],
+    'seconds' => $suite['seconds'],
+    'junit_present' => is_file($junit),
+    'junit_sha256' => is_file($junit) ? hash_file('sha256', $junit) : null,
+    'totals' => $totals,
+    'failures' => array_slice($failures, 0, 150),
+    'failures_truncated' => max(0, count($failures) - 150),
+];
+$result['files'] = $files;
+$finish($suite['exit'] === 0 && $totals['tests'] > 0 ? 0 : 1);

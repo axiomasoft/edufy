@@ -1,0 +1,972 @@
+{
+  "original_files": [
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
+      "sha256": "c936b84e1deaf69cee9ce97b29c5ab285c28d2a95fc0053db0c35782de367a14"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
+      "sha256": "a6078dd43f385183e7b60e4868b9bd66a246812c779414175b6351ed1e4ed76f"
+    }
+  ],
+  "original_test_methods": 9,
+  "original_helper_methods": 1,
+  "original_assertions": 60,
+  "successors": [
+    {
+      "id": "N1",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 91,
+      "method": "test_production_review_and_erasure_capabilities_remain_unavailable",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N2",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 105,
+      "method": "test_revocation_blocks_new_profile_rows_but_preserves_existing_rows",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N3",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 117,
+      "method": "test_cross_school_aggregate_exposes_only_original_person_totals",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N4",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 144,
+      "method": "test_scoped_episodes_regrant_and_per_target_exclusion_preserve_history",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N5",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 189,
+      "method": "test_human_tombstones_all_personal_artifacts_and_erasure_retains_crisis_and_skeletons",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N6",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 244,
+      "method": "test_lawful_hold_excludes_content_and_sql_resolutions_are_append_only",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N7",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 275,
+      "method": "test_current_authority_denies_pending_queue_and_resolution_without_mutating_rows",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "N8",
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+      "line": 296,
+      "method": "test_two_runtime_processes_serialize_resolution_and_leave_the_next_episode_pending",
+      "file_sha256": "8c91713d9e982c96a65a66363a621c474e32d8c312753e9cbfa89bf9a8491149",
+      "run": "l7a79be4dca",
+      "canonical": "storage/hybrid/local/l7a79be4dca/AiCore.json"
+    },
+    {
+      "id": "D1",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/LifecycleRegistryCoverageTest.php",
+      "line": 21,
+      "declaration": "declares retention and erasure for every existing AiCore personal-data model",
+      "run": "l41bbe9e82e",
+      "canonical": "storage/hybrid/local/l41bbe9e82e/AiCore.json",
+      "file_sha256": "807ac3238070a7c626bf4efcc8fd50cd3aa40033a1a9f1479e4f701817ffb12f"
+    },
+    {
+      "id": "P1",
+      "path": "modules/platform/Platform/tests/Feature/AiPrivacyRetentionSettingsTest.php",
+      "line": 14,
+      "declaration": "rejects zero AI task and prescreen retention days through the canonical Platform catalog and writer",
+      "run": "l610ed81744",
+      "canonical": "storage/hybrid/local/l610ed81744/Platform.json",
+      "file_sha256": "2ce22d13f1fbd2bf472b84bf8eb0036ecc077c75d8be19ba4d3634ade3bfc8ec"
+    }
+  ],
+  "originals": [
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
+      "method": "test_covers_every_aicore_personal_data_model_with_retention_and_erasure_handlers",
+      "line": 64,
+      "sha256": "5c784e53d788bf16c78a1c4d97af58af8e248fb349dac2069b1376360620c939",
+      "assertions": [
+        {
+          "line": 76,
+          "end_line": 77,
+          "predicate": "toBeInstanceOf",
+          "sha256": "602e7fa33bdedf4c15a013aedcc5ac9365aec705993ef5c4d418552e378b4f34",
+          "source": "expect($registry->policyFor(model: $model)->model())->toBe($model)\n                ->and($registry->erasureFor(model: $model))->toBeInstanceOf(ErasureHandler::class)",
+          "id": "O1.A1",
+          "successors": [
+            "D1"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 76,
+          "end_line": 76,
+          "predicate": "toBe",
+          "sha256": "5a9fd7f21d1502b90db7f68c33ee316a0ceee12fb799ea57a18d29c77af9e491",
+          "source": "expect($registry->policyFor(model: $model)->model())->toBe($model)",
+          "id": "O1.A2",
+          "successors": [
+            "D1"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O1",
+      "successors": [
+        "D1"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "native declarations only; real Platform registry/traversal/scheduling remains open"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
+      "method": "test_tombstones_reviewed_person_level_ai_rows_but_retains_crisis_events_with_legal_basis",
+      "line": 81,
+      "sha256": "5db91d2999e55468ed10f03cc1fca393c13d95f086809081cae9f6cf7c15cbca",
+      "assertions": [
+        {
+          "line": 137,
+          "end_line": 137,
+          "predicate": "toBe",
+          "sha256": "1c47ee066453de0f2cff248b5daa4afe476bc8974c5f21665a2bad0747412b34",
+          "source": "expect(KnowledgeMapEntry::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1)",
+          "id": "O2.A1",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 140,
+          "end_line": 141,
+          "predicate": "toBe",
+          "sha256": "f0e68f75d43b604deca5ab339fd169a657777ec51c627b1d415db09ad216ed25",
+          "source": "expect(AiRecommendation::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1)\n                ->and(AiLessonSummary::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1)",
+          "id": "O2.A2",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 140,
+          "end_line": 140,
+          "predicate": "toBe",
+          "sha256": "7debad130adb2a1dac1233e9c6686116e7c0cea5dfa6aa503aeb7692ba730c8c",
+          "source": "expect(AiRecommendation::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1)",
+          "id": "O2.A3",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 144,
+          "end_line": 146,
+          "predicate": "toContain",
+          "sha256": "471358597845940480eafd7779efc1717b6408f4e745a6f0f9a574692270f933",
+          "source": "expect(AiCrisisEvent::query()->where('student_id', $this->student->id)->count())->toBe(1)\n            ->and($report->counts['crisis_events_retained'])->toBeGreaterThanOrEqual(1)\n            ->and($report->retentionBasis)->toContain('кризис')",
+          "id": "O2.A4",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 144,
+          "end_line": 145,
+          "predicate": "toBeGreaterThanOrEqual",
+          "sha256": "6f99f36a7061e3113774aedeef15b5e7fab2bd816c3250646a06cece6eb614fa",
+          "source": "expect(AiCrisisEvent::query()->where('student_id', $this->student->id)->count())->toBe(1)\n            ->and($report->counts['crisis_events_retained'])->toBeGreaterThanOrEqual(1)",
+          "id": "O2.A5",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 144,
+          "end_line": 144,
+          "predicate": "toBe",
+          "sha256": "bdcf268a7b1e921f456a85c1f641c179aabad215b549873f075cd5089995fad6",
+          "source": "expect(AiCrisisEvent::query()->where('student_id', $this->student->id)->count())->toBe(1)",
+          "id": "O2.A6",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O2",
+      "successors": [
+        "N5"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "AI-local tombstone/erasure proven; real Platform request, authority, traversal and holds remain open"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
+      "method": "test_blocks_new_knowledge_map_rows_after_ai_behavior_analysis_consent_revocation_but_keeps_old_rows",
+      "line": 149,
+      "sha256": "4a1381d8ae48f8b1c4a162f4a056bb5a1a151bb012615d9626d46e052d00cf38",
+      "assertions": [
+        {
+          "line": 188,
+          "end_line": 192,
+          "predicate": "toThrow",
+          "sha256": "17cd514ae28217e13c18c3b050f2ceb52564367910ec116e00be6cd6b279ec16",
+          "source": "expect(fn () => app(UpdateKnowledgeMap::class)->applyRunResult(\n            studentId: $this->student->id,\n            disciplineId: $this->discipline->id,\n            delta: new KnowledgeRunDelta(topic: 'decimals', subtopic: null, mastery: 0.2),\n        ))->toThrow(ValidationException::class)",
+          "id": "O3.A1",
+          "successors": [
+            "N2"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 194,
+          "end_line": 195,
+          "predicate": "toBe",
+          "sha256": "c6f1788de980db75a8a867c43f9dab4211c2731725a03928d33981c704b8ca0d",
+          "source": "expect(KnowledgeMapEntry::query()->whereKey($existing->id)->exists())->toBeTrue()\n            ->and(KnowledgeMapEntry::query()->where('student_id', $this->student->id)->count())->toBe(1)",
+          "id": "O3.A2",
+          "successors": [
+            "N2"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 194,
+          "end_line": 194,
+          "predicate": "toBeTrue",
+          "sha256": "a6ced90a13f4f9bfd0c4fb2b4747f2941abac43021f66836d01eff34d4b1eff6",
+          "source": "expect(KnowledgeMapEntry::query()->whereKey($existing->id)->exists())->toBeTrue()",
+          "id": "O3.A3",
+          "successors": [
+            "N2"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O3",
+      "successors": [
+        "N2"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "AI-local admission and retention proven; actual Identity grant/revoke through current authorized parent remains open"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
+      "method": "test_returns_cross_school_aggregate_only_without_per_topic_rows",
+      "line": 198,
+      "sha256": "ebc57ed5aeefd7e2f7880c1f313e66758754459b0d309427ff9f95347188725c",
+      "assertions": [
+        {
+          "line": 220,
+          "end_line": 224,
+          "predicate": "toBe",
+          "sha256": "001a5d39672aa15c19358a881dc9b2520a9621d9d31d35ef7ae682f15b5c55eb",
+          "source": "expect($aggregate)->toBeInstanceOf(KnowledgeAggregate::class)\n            ->and($aggregate->topicCount)->toBe(2)\n            ->and($aggregate->disciplineCount)->toBe(2)\n            ->and($aggregate->totalSessions)->toBe(5)\n            ->and($aggregate->averageMastery)->toBe(0.7)",
+          "id": "O4.A1",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 220,
+          "end_line": 223,
+          "predicate": "toBe",
+          "sha256": "5652fc3655ddecbcd227d09a754b85fcb005150dc2282f3a1157258291a19646",
+          "source": "expect($aggregate)->toBeInstanceOf(KnowledgeAggregate::class)\n            ->and($aggregate->topicCount)->toBe(2)\n            ->and($aggregate->disciplineCount)->toBe(2)\n            ->and($aggregate->totalSessions)->toBe(5)",
+          "id": "O4.A2",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 220,
+          "end_line": 222,
+          "predicate": "toBe",
+          "sha256": "07a2152dc067d395500e16936efced3ab263c438872fe780cc8ef212aa21cb52",
+          "source": "expect($aggregate)->toBeInstanceOf(KnowledgeAggregate::class)\n            ->and($aggregate->topicCount)->toBe(2)\n            ->and($aggregate->disciplineCount)->toBe(2)",
+          "id": "O4.A3",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 220,
+          "end_line": 221,
+          "predicate": "toBe",
+          "sha256": "357331a15bece99725df126cedb675ab43eabfe5492d58122f0bf8a9d3d65e44",
+          "source": "expect($aggregate)->toBeInstanceOf(KnowledgeAggregate::class)\n            ->and($aggregate->topicCount)->toBe(2)",
+          "id": "O4.A4",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 220,
+          "end_line": 220,
+          "predicate": "toBeInstanceOf",
+          "sha256": "1dffc7886d9c8735150b21f261fec993c0bcc53f94daac7dd0860ca0e20ee065",
+          "source": "expect($aggregate)->toBeInstanceOf(KnowledgeAggregate::class)",
+          "id": "O4.A5",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 227,
+          "end_line": 227,
+          "predicate": "toBeTrue",
+          "sha256": "4fdecd31a2706e20095888c4b6634604b9f0c1916051626564b2e80ae2f6ce3f",
+          "source": "expect($reflection->hasMethod('forStudent'))->toBeTrue()",
+          "id": "O4.A6",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 229,
+          "end_line": 229,
+          "predicate": "toContain",
+          "sha256": "4c55b0f6dfc550c2ad57aa3b4df560dcd97384d4e31140705d1f26706e510026",
+          "source": "expect($method->getName())->not->toContain('topic')",
+          "id": "O4.A7",
+          "successors": [
+            "N3"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "id": "O4",
+      "successors": [
+        "N3"
+      ],
+      "disposition": "native",
+      "open": null
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php",
+      "method": "test_rejects_zero_retention_days_for_new_privacy_ai_task_settings",
+      "line": 233,
+      "sha256": "e1e17e7e325afc416b320e5f9a3fefc2bf803962039d281d7ace3de08ea1c8e0",
+      "assertions": [
+        {
+          "line": 242,
+          "end_line": 242,
+          "predicate": "toBe",
+          "sha256": "b4d670c67a50523d5c78680aef93715a8a05ae747b02d5fae3e4bc14f520882d",
+          "source": "expect($definition->constraints['min'] ?? null)->toBe(1)",
+          "id": "O5.A1",
+          "successors": [
+            "P1"
+          ],
+          "disposition": "native"
+        },
+        {
+          "line": 244,
+          "end_line": 245,
+          "predicate": "toThrow",
+          "sha256": "935dda6e761601853d00a3825d15f127c7900f50033c0e21a4a59f4330f30b8a",
+          "source": "expect(fn () => $settings->put(key: $key, level: 'platform', scopeId: null, value: 0))\n                    ->toThrow(ValidationException::class)",
+          "id": "O5.A2",
+          "successors": [
+            "P1"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "id": "O5",
+      "successors": [
+        "P1"
+      ],
+      "disposition": "native",
+      "open": null
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
+      "method": "test_school_platform_scopes_regrant_future_writes_and_per_target_exclusion",
+      "line": 48,
+      "sha256": "b7416844b53e07406db69f00873008c4201aec277da4d3c93fbd489123061f81",
+      "assertions": [
+        {
+          "line": 58,
+          "end_line": 58,
+          "predicate": "assertNotSame",
+          "sha256": "e2f6301b168435c96441d92e4a828a15034e05f6e7205ce24804fc59fee54bb2",
+          "source": "self::assertNotSame($a->id, $b->id)",
+          "id": "O6.A1",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 62,
+          "end_line": 62,
+          "predicate": "rejected",
+          "sha256": "59994064e14fdfcd73c47a34dd10f642d7271bd2015b53d0265ca4cc9d836327",
+          "source": "$this->rejected(fn () => $write($this->schoolA, 'blocked'))",
+          "id": "O6.A2",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 64,
+          "end_line": 64,
+          "predicate": "assertSame",
+          "sha256": "40193769fa1644511b42ad7d7a4244953657aad11a52b3f56a7c1b34fe3f0efc",
+          "source": "self::assertSame(3, app(ReadKnowledgeAggregate::class)->forStudent($this->student)->topicCount)",
+          "id": "O6.A3",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 67,
+          "end_line": 67,
+          "predicate": "assertCount",
+          "sha256": "e32cd98c347ecaad1082998d19bdf8a592fedca647a1de5a61148593b0c836f5",
+          "source": "self::assertCount(1, $review->pending($this->student, $this->reviewer))",
+          "id": "O6.A4",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 68,
+          "end_line": 68,
+          "predicate": "assertCount",
+          "sha256": "0adf8f5ffba37cc4bf08aa7114ff56c05cee45b7fc7d04bffee1c46b674158b2",
+          "source": "self::assertCount(1, $review->queue($this->reviewer))",
+          "id": "O6.A5",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 69,
+          "end_line": 69,
+          "predicate": "assertCount",
+          "sha256": "6a0afe83b844b27c7de0ec11300f4a924fbef58aa380a7bbc204c83acf9ca3ea",
+          "source": "self::assertCount(1, $review->queue($this->reviewer, overdueOnly: true))",
+          "id": "O6.A6",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 70,
+          "end_line": 70,
+          "predicate": "assertCount",
+          "sha256": "0971bf002791ab51ab5bac7a89946445dfd6fd9a047787bb2cea8c181a338a90",
+          "source": "self::assertCount(1, $review->overdue($this->student, $this->reviewer))",
+          "id": "O6.A7",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 72,
+          "end_line": 72,
+          "predicate": "assertSame",
+          "sha256": "1548e1d0234d444e9ce1757177a37dab7ab0892ab9c6b51ac7fd02dd8fc6ca19",
+          "source": "self::assertSame($resolution->id, $review->resolve($this->student, $episode, 'knowledge', $a->id, $this->reviewer, 'exclude', 'Revoked', $this->schoolA)->id)",
+          "id": "O6.A8",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 73,
+          "end_line": 73,
+          "predicate": "assertSame",
+          "sha256": "4e46dd8cc879a1ce12552635a200f8c9d9d0ef360856f57ee4bdbd6d76c0b148",
+          "source": "self::assertSame([], $review->overdue($this->student, $this->reviewer))",
+          "id": "O6.A9",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 75,
+          "end_line": 75,
+          "predicate": "assertSame",
+          "sha256": "285bf98dfc15939128d6e5410a9fd0d9c95e3c85e18b49de9f24c82ec85ba554",
+          "source": "self::assertSame(2, app(ReadKnowledgeAggregate::class)->forStudent($this->student)->topicCount)",
+          "id": "O6.A10",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 76,
+          "end_line": 76,
+          "predicate": "assertTrue",
+          "sha256": "897a9be0ad8a519188962e34d3fb8319949a9bb020e800c7c2f5b060dd582b09",
+          "source": "self::assertTrue(KnowledgeMapEntry::query()->whereKey($a->id)->exists())",
+          "id": "O6.A11",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 82,
+          "end_line": 82,
+          "predicate": "assertCount",
+          "sha256": "7c688b5b5953c1e6270b7a79bb694c444f26f70dabf09ea0099018f8ca74e65f",
+          "source": "self::assertCount(2, $rows)",
+          "id": "O6.A12",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 83,
+          "end_line": 83,
+          "predicate": "assertSame",
+          "sha256": "692e62823442fa50d920ba003a982e6de7b3afda61ddaf8ce2e17cb6a753e613",
+          "source": "self::assertSame([$newEpisode], array_values(array_unique(array_column($rows, 'episode_id'))))",
+          "id": "O6.A13",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 86,
+          "end_line": 86,
+          "predicate": "rejected",
+          "sha256": "ff9a480d9b19a986ea9b077e75256e4212784f7619172032715f76a0792a8249",
+          "source": "$this->rejected(fn () => $write($this->schoolB, 'platform blocked'))",
+          "id": "O6.A14",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 89,
+          "end_line": 91,
+          "predicate": "rejected",
+          "sha256": "6d7f46e79d1fc31b7807a008545465f491f4e6d14451414a83b2e9f592c8871c",
+          "source": "$this->rejected(fn () => $tenant->runFor(new TenantKey('school', $this->schoolB), fn () => $model::query()->create([\n                'student_id' => $this->student, 'school_id' => $this->schoolB,\n            ])))",
+          "id": "O6.A15",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 93,
+          "end_line": 93,
+          "predicate": "expectException",
+          "sha256": "267bee1e1c3bc4c46b66a238937b53c9a53d9fe1d87a95e8ab767abd6d484d06",
+          "source": "$this->expectException(AuthorizationException::class)",
+          "id": "O6.A16",
+          "successors": [
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O6",
+      "successors": [
+        "N4"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "Explicit current/history facts; repeated Identity revoke deduplication, real School/Identity authority and user principal remain open"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
+      "method": "test_erasure_requires_human_tombstone_preserves_skeleton_and_lawful_crisis_archive",
+      "line": 97,
+      "sha256": "65e474a47777dc1a55c373fe4b5767209d25db2546d2c704cf0b759b9a05d3b2",
+      "assertions": [
+        {
+          "line": 106,
+          "end_line": 106,
+          "predicate": "assertCount",
+          "sha256": "15f3c51d22dfc73fbf72c98d8834d0f70382e410e53f2f1c1f6e9f639c52700e",
+          "source": "self::assertCount(1, $review->pending($this->student, $this->platformReviewer))",
+          "id": "O7.A1",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 109,
+          "end_line": 109,
+          "predicate": "fail",
+          "sha256": "af01646a98648111ff6a61be96694201b65778098d6f6cac16974484f3f7f358",
+          "source": "self::fail('Automatic erasure skipped human review')",
+          "id": "O7.A2",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 111,
+          "end_line": 111,
+          "predicate": "assertNull",
+          "sha256": "752b5ca0ac7d1ed60045deedc069f25f1c06ee4fe605259b231caf6248806474",
+          "source": "self::assertNull($entry->refresh()->tombstoned_at)",
+          "id": "O7.A3",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 114,
+          "end_line": 114,
+          "predicate": "assertCount",
+          "sha256": "f755d69477a54264ec52c71c4bd4ebd8ee7933f3ba0e610a4e81dbab19aa345e",
+          "source": "self::assertCount(1, $review->overdue($this->student, $this->platformReviewer))",
+          "id": "O7.A4",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 116,
+          "end_line": 116,
+          "predicate": "assertSame",
+          "sha256": "03f44973a3cebb8a6aac48f1b032ce224a25379400b5efb4d02c4d8c434aa393",
+          "source": "self::assertSame([], $review->overdue($this->student, $this->platformReviewer))",
+          "id": "O7.A5",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 118,
+          "end_line": 118,
+          "predicate": "assertNotNull",
+          "sha256": "f866c053f78d24fdd0544728d09be39d03486ba1561001fd8a71d8255908e494",
+          "source": "self::assertNotNull($entry->refresh()->tombstoned_at)",
+          "id": "O7.A6",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 119,
+          "end_line": 119,
+          "predicate": "assertSame",
+          "sha256": "38b68c18d3d0db3d10fff0f2b9a1ca9fe2adc3f9fb30091348db79ba75f7ee0b",
+          "source": "self::assertSame(0.0, $entry->refresh()->mastery)",
+          "id": "O7.A7",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 120,
+          "end_line": 120,
+          "predicate": "assertSame",
+          "sha256": "73b601857ec3f63807b11450d85fc848fc159a0af9435801c6dd8cbaf0d4049c",
+          "source": "self::assertSame(0, app(ReadKnowledgeAggregate::class)->forStudent($this->student)->topicCount)",
+          "id": "O7.A8",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 121,
+          "end_line": 121,
+          "predicate": "assertTrue",
+          "sha256": "b875909392446d7ec4081ebfc1c6e62bb4214b1d0f310b45e48ded3aa00dd427",
+          "source": "self::assertTrue(AiCrisisEvent::query()->whereKey($crisis->id)->exists())",
+          "id": "O7.A9",
+          "successors": [
+            "N5"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O7",
+      "successors": [
+        "N5"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "Human review mechanics proven; actual SubmitErasureRequest, Platform scheduler and current moderator authority remain open"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
+      "method": "test_lawful_hold_preserves_content_but_excludes_it_and_resolutions_are_append_only",
+      "line": 125,
+      "sha256": "2267c8105d78c1def0508cbe41cf8927c37d15e301c5fe17c7f36a884ae829be",
+      "assertions": [
+        {
+          "line": 137,
+          "end_line": 137,
+          "predicate": "assertSame",
+          "sha256": "bc43a899efda66ee4a6659ce4dae07c8896a452f198b6c41b0feeb6097299258",
+          "source": "self::assertSame('lawful evidence', $entry->refresh()->topic)",
+          "id": "O8.A1",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 138,
+          "end_line": 138,
+          "predicate": "assertSame",
+          "sha256": "d72bcc933b4732c5998c94ce7ce336518f240afae5efcbbde573ad634c1e5adb",
+          "source": "self::assertSame(0.75, $entry->mastery)",
+          "id": "O8.A2",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 139,
+          "end_line": 139,
+          "predicate": "assertTrue",
+          "sha256": "7350765359a04d020f64761dc23d47ac2e2baf238e46469873a381e14e38c106",
+          "source": "self::assertTrue($entry->excluded_from_aggregate)",
+          "id": "O8.A3",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 140,
+          "end_line": 140,
+          "predicate": "assertNull",
+          "sha256": "430e7480d2e9bdef4ec01c28034b9451b0c7f82e319fa1b8ac8b65e511cf2b1c",
+          "source": "self::assertNull($entry->tombstoned_at)",
+          "id": "O8.A4",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 141,
+          "end_line": 141,
+          "predicate": "assertSame",
+          "sha256": "d19b934683ea651c6103fcd1c02e878c3b65b5457576d7cb05ea61377de495b5",
+          "source": "self::assertSame([], $review->pending($this->student, $this->platformReviewer))",
+          "id": "O8.A5",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 152,
+          "end_line": 152,
+          "predicate": "fail",
+          "sha256": "a9c8bc173e0de6290e25b6d82f16d458f8ebe8894f1c37e15f5087880f119b20",
+          "source": "self::fail('Immutable human decision mutated')",
+          "id": "O8.A6",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 154,
+          "end_line": 154,
+          "predicate": "assertStringContainsString",
+          "sha256": "311a19f3d7b2986eb1fd98d124e626fd30108e07fbbd2cf8026a2511f5cf61e7",
+          "source": "self::assertStringContainsString('append-only', $exception->getMessage())",
+          "id": "O8.A7",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 157,
+          "end_line": 157,
+          "predicate": "assertSame",
+          "sha256": "f94789aaaa73c5d2594be355e472f1ae411147b11aa8c1d1a070d6c8c337e5f1",
+          "source": "self::assertSame(1, app(AiErasureHandler::class)->erase($this->student)->counts['personal_artifacts_retained'])",
+          "id": "O8.A8",
+          "successors": [
+            "N6"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O8",
+      "successors": [
+        "N6"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "Actual AI hold/exclusion and append-only SQL proven; real Platform lawful-hold authority remains open"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
+      "method": "test_two_connections_serialize_revoke_and_resolution_without_reusing_prior_episode",
+      "line": 161,
+      "sha256": "233c6aa750d187315b0bd4c7a4d241dec065ca475e6661ffd6c8eb582ddc61dd",
+      "assertions": [
+        {
+          "line": 202,
+          "end_line": 202,
+          "predicate": "assertTrue",
+          "sha256": "b0324e2c11c7b96e2c43689687e01a3f6c650aae3558967f4e02c209b6c8ae7b",
+          "source": "self::assertTrue($blocked, $worker->getErrorOutput())",
+          "id": "O9.A1",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 204,
+          "end_line": 204,
+          "predicate": "assertSame",
+          "sha256": "a8392c3678de5f5ca25033e08ee2859df322e6dc34ac5d740bd4daec352155db",
+          "source": "self::assertSame(0, $worker->wait(), $worker->getErrorOutput())",
+          "id": "O9.A2",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 205,
+          "end_line": 205,
+          "predicate": "assertSame",
+          "sha256": "069f01e833fce3ac785195d728f817a41628a3bf1715b3764094a803cf0aa876",
+          "source": "self::assertSame($episode, $worker->getOutput())",
+          "id": "O9.A3",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 207,
+          "end_line": 207,
+          "predicate": "assertCount",
+          "sha256": "18143517dbdd6a838fa5ae25a4330120721de4e6c11c9ad06ce8552584601d9e",
+          "source": "self::assertCount(1, $pending)",
+          "id": "O9.A4",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 208,
+          "end_line": 208,
+          "predicate": "assertSame",
+          "sha256": "23f57644edc3e489a20affad796c5f05e5bbe6f2303a6e0878fe61f422b733e9",
+          "source": "self::assertSame($next, $pending[0]['episode_id'])",
+          "id": "O9.A5",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "O9",
+      "successors": [
+        "N8"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "Two ai_runtime processes and real lock wait proven; Identity revoke transaction is an owner fact, not an atomic cross-owner lock"
+    },
+    {
+      "path": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
+      "method": "rejected",
+      "line": 219,
+      "sha256": "1368139870450168a10b2329930bc0f3a8089cc68f8dfdeb6515f92b51fa413b",
+      "assertions": [
+        {
+          "line": 223,
+          "end_line": 223,
+          "predicate": "fail",
+          "sha256": "ebe0aa682d7530a98f7d36822c01b9d47606254929deb98562145322f9279c77",
+          "source": "self::fail('Revocation did not prevent new AI artifact')",
+          "id": "H1.A1",
+          "successors": [
+            "N2",
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        },
+        {
+          "line": 225,
+          "end_line": 225,
+          "predicate": "assertArrayHasKey",
+          "sha256": "dff275f93de3a1eeb67f86aa9e4c7b940ee0e260c2b7bbd043a3cfa45dce9f32",
+          "source": "self::assertArrayHasKey('consent', $exception->errors())",
+          "id": "H1.A2",
+          "successors": [
+            "N2",
+            "N4"
+          ],
+          "disposition": "component_or_declaration_only"
+        }
+      ],
+      "id": "H1",
+      "successors": [
+        "N2",
+        "N4"
+      ],
+      "disposition": "component_or_declaration_only",
+      "open": "Shared original rejection helper predicates retained in native rejection helper; external consent authority remains open"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "student",
+  "display_name": "edge-student",
+  "domain": "edge",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors"
+    ]
+  },
+  "kind": "bff",
+  "modules": [],
+  "skeleton_modules": [],
+  "suites_absent": [],
+  "db": {
+    "schema": null,
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [
+      "identity.principals.exchange",
+      "identity.principals.validate"
+    ],
+    "events": []
+  },
+  "app_providers": [
+    "App\\StudentServiceProvider"
+  ]
+}

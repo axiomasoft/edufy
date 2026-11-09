@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/tenants.census.response.schema.json",
+  "title": "school.tenants.census response",
+  "allOf": [{"$ref": "https://contracts.edufy.internal/_shared/success.schema.json"}],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["result"],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": ["tenants", "census_id", "generation", "count", "digest", "complete", "next_cursor", "proof"],
+          "properties": {
+            "tenants": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "required": ["id", "is_active"],
+                "properties": {
+                  "id": {"type": "string", "format": "uuid"},
+                  "is_active": {"type": "boolean"}
+                },
+                "additionalProperties": false
+              }
+            },
+            "census_id": {"type": "string", "format": "uuid"},
+            "generation": {"type": "string", "format": "uuid"},
+            "count": {"type": "integer", "minimum": 0},
+            "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "complete": {"type": "boolean"},
+            "next_cursor": {"type": ["string", "null"], "minLength": 1, "maxLength": 2048},
+            "proof": {"type": "string", "minLength": 1, "maxLength": 2048}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"complete": {"const": true}}},
+              "then": {"properties": {"next_cursor": {"type": "null"}}},
+              "else": {"properties": {"next_cursor": {"type": "string"}, "tenants": {"minItems": 1}}}
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

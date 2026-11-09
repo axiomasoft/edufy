@@ -1,0 +1,25 @@
+{
+  "isolated_tests": ["JournalRunsAloneTest"],
+  "tests": [
+    {
+      "class": "JournalReportingCaptureOwnerTest",
+      "owners": ["identity", "school"]
+    },
+    {
+      "class": "HomeworkAiRequestTransactionTest",
+      "owners": ["identity", "school"]
+    },
+    {
+      "class": "NativeHomeworkAcceptanceTest",
+      "owners": ["identity", "school"]
+    },
+    {
+      "class": "NativeHomeworkOwnerBoundaryTest",
+      "owners": ["identity", "school"]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000d1",
+    "01920000-0000-7000-8000-0000000000d2"
+  ]
+}

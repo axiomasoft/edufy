@@ -1,0 +1,120 @@
+{
+  "consumes_http": [
+    {
+      "method": "revocations",
+      "operation": "identity.consent.read",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentHistory"
+    },
+    {
+      "method": "current",
+      "operation": "identity.consent.read",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "authorize",
+      "operation": "identity.global_grants.evaluate",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
+    },
+    {
+      "method": "ageBand",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.read",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "inSchool",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "classStudentIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "classTeacherUserIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "schoolStaffUserIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "schoolStudentIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "isStudentEnrolled",
+      "operation": "school.enrollment.verify",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "classArchiveFacts",
+      "operation": "school.structure.read",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [
+    "community.public_posts.read"
+  ],
+  "module": "Social",
+  "namespace": "Social\\",
+  "owns_tables": [
+    "soc_class_surfaces",
+    "soc_consent_review_resolutions",
+    "soc_poll_votes",
+    "soc_polls",
+    "soc_post_meta",
+    "soc_post_promotions"
+  ],
+  "passport": "modules/community/Social/CONTEXT.md",
+  "path": "modules/community/Social/src/",
+  "provider": {
+    "class": "Social\\SocialServiceProvider",
+    "path": "modules/community/Social/src/SocialServiceProvider.php"
+  },
+  "service": "community",
+  "tests": {
+    "Feature": 12,
+    "Integration": 0,
+    "Unit": 6
+  }
+}

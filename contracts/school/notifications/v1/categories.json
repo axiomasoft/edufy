@@ -1,0 +1,122 @@
+{
+    "producer": "school",
+    "categories": [
+        {
+            "key": "enrollment",
+            "module_short": "contingent",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Contingent: enrollment",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "contingent_schedule",
+            "module_short": "contingent",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Contingent: contingent_schedule",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "contingent_vetting",
+            "module_short": "contingent",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Contingent: contingent_vetting",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "grades",
+            "module_short": "journal",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Journal: grades",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "homework",
+            "module_short": "journal",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Journal: homework",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "attendance",
+            "module_short": "journal",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Journal: attendance",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "behavior",
+            "module_short": "journal",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Journal: behavior",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "schedule",
+            "module_short": "journal",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Journal: schedule",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "clubs",
+            "module_short": "clubs",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Clubs: clubs",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        }
+    ]
+}

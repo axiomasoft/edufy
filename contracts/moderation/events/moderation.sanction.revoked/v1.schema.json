@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.sanction.revoked/v1.schema.json",
+  "title": "moderation.sanction.revoked",
+  "$comment": "Owner sanction facts with persisted per-sanction revision. Named state transitions, revision and outbox commit atomically; verdict.revoked remains prescreen-only.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.sanction.revoked"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "sanction_id",
+        "user_id",
+        "school_id",
+        "kind",
+        "scope",
+        "sanction_status",
+        "sanction_revision"
+      ],
+      "properties": {
+        "sanction_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "kind": {
+          "enum": [
+            "mute",
+            "post_ban",
+            "messaging_ban",
+            "community_ban",
+            "platform_ban",
+            "warning",
+            "teaching_suspension"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "school",
+            "platform"
+          ]
+        },
+        "sanction_status": {
+          "enum": [
+            "revoked"
+          ]
+        },
+        "sanction_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "platform"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "school_id": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "school_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.sanction.revoked",
+      "version": 1,
+      "producer": "moderation",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": "01920000-0000-7000-8000-000000000001",
+      "revision": 2,
+      "payload": {
+        "sanction_id": "01920000-0000-7000-8000-000000000001",
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "kind": "teaching_suspension",
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "scope": "school",
+        "sanction_status": "revoked",
+        "sanction_revision": 2
+      }
+    }
+  ],
+  "x-edufy-consumers": [
+    "school"
+  ]
+}

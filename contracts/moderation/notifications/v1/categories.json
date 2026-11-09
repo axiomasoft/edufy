@@ -1,0 +1,30 @@
+{
+    "producer": "moderation",
+    "categories": [
+        {
+            "key": "moderation",
+            "module_short": "moderation",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Moderation: moderation",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "moderation_crisis",
+            "module_short": "moderation",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Mandatory manual moderation review",
+            "is_crisis_floor": true,
+            "default_enabled": true,
+            "is_active": true
+        }
+    ]
+}

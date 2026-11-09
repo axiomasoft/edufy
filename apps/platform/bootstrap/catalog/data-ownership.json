@@ -1,0 +1,4453 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:audit_log_access_kind_check",
+      "name": "audit_log_access_kind_check",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "line": 31,
+        "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "line": 31,
+          "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:audit_log",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:audit_log_actor_id_fk",
+      "name": "audit_log_actor_id_fk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "line": 13,
+        "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "line": 13,
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:audit_log",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:audit_log_school_id_fk",
+      "name": "audit_log_school_id_fk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "line": 14,
+        "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "line": 14,
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:audit_log",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_actor_id_fk",
+      "name": "domain_event_outbox_actor_id_fk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "line": 15,
+        "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "line": 15,
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_actor_sync",
+      "name": "domain_event_outbox_actor_sync",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 37,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 37,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_actor_type_chk",
+      "name": "domain_event_outbox_actor_type_chk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 36,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 36,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_attempts_chk",
+      "name": "domain_event_outbox_attempts_chk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 40,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 40,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_delivered_sync",
+      "name": "domain_event_outbox_delivered_sync",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 38,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 38,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_school_id_fk",
+      "name": "domain_event_outbox_school_id_fk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "line": 16,
+        "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "line": 16,
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_status_chk",
+      "name": "domain_event_outbox_status_chk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 35,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 35,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:domain_event_outbox_version_chk",
+      "name": "domain_event_outbox_version_chk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 39,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 39,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:domain_event_outbox",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:erasure_requests_status_check",
+      "name": "erasure_requests_status_check",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+        "line": 29,
+        "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "line": 29,
+          "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:erasure_requests",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:erasure_requests_terminal_check",
+      "name": "erasure_requests_terminal_check",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+        "line": 30,
+        "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "line": 30,
+          "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:erasure_requests",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:retention_step_bounds",
+      "name": "retention_step_bounds",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "line": 28,
+        "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "line": 28,
+          "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:retention_partition_steps",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:retention_step_state",
+      "name": "retention_step_state",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "line": 27,
+        "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "line": 27,
+          "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:retention_partition_steps",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_definition_contract",
+      "name": "set_definition_contract",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+        "line": 30,
+        "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "line": 30,
+          "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_definitions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_definitions_category_check",
+      "name": "set_definitions_category_check",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+        "line": 27,
+        "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "line": 27,
+          "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_definitions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_definitions_value_type_check",
+      "name": "set_definitions_value_type_check",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+        "line": 26,
+        "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "line": 26,
+          "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_definitions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_scope_levels_platform_carrier_sync",
+      "name": "set_scope_levels_platform_carrier_sync",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+        "line": 25,
+        "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+          "line": 25,
+          "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_scope_levels",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_value_version",
+      "name": "set_value_version",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+        "line": 31,
+        "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "line": 31,
+          "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_values",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_values_platform_scope_sync",
+      "name": "set_values_platform_scope_sync",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "line": 28,
+        "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "line": 28,
+          "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_values",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_values_scope_pair_sync",
+      "name": "set_values_scope_pair_sync",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "line": 29,
+        "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "line": 29,
+          "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:set_values",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_values_scope_uniq",
+      "name": "set_values_scope_uniq",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "line": 30,
+        "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "line": 30,
+          "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "unique",
+      "parent_object": "table:set_values",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:set_values_updated_by_fk",
+      "name": "set_values_updated_by_fk",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "line": 12,
+        "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "line": 12,
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:set_values",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:platform",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "partition_family:audit_log_y{YEAR}_m{MONTH}",
+      "name": "audit_log_y{YEAR}_m{MONTH}",
+      "kind": "partition_family",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "line": 46,
+        "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "line": 46,
+          "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "reviewed constructor and authoritative parent table; manual family, not finite table count",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:audit_log",
+      "name_pattern": "^audit_log_y[0-9]{4}_m[0-9]{2}$",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "audit_log_y2026_m10",
+        "audit_log_y2026_m11"
+      ]
+    },
+    {
+      "id": "sequence:audit_log_id_seq",
+      "name": "audit_log_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "line": 16,
+        "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "line": 16,
+          "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:audit_log",
+      "derivation": "PostgreSQL identity column implicit sequence; A3 verifies catalog name",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:az_direct_grants_id_seq",
+      "name": "az_direct_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+        "line": 37,
+        "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+          "line": 37,
+          "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "parent_object": "table:az_direct_grants",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:az_guard_context_roles_id_seq",
+      "name": "az_guard_context_roles_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-context"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000010_create_az_guard_context_roles_table.php",
+        "line": 23,
+        "sha256": "f187fdddb1168cf3b62fd34746d12a72b513d5eb6b00b3fd7db3c7f899a47a5d"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000010_create_az_guard_context_roles_table.php",
+          "line": 23,
+          "sha256": "f187fdddb1168cf3b62fd34746d12a72b513d5eb6b00b3fd7db3c7f899a47a5d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "parent_object": "table:az_guard_context_roles",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:az_guard_role_permissions_id_seq",
+      "name": "az_guard_role_permissions_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+        "line": 23,
+        "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+          "line": 23,
+          "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "parent_object": "table:az_guard_role_permissions",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:failed_jobs_id_seq",
+      "name": "failed_jobs_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+        "line": 37,
+        "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
+      },
+      "creation_sources": [
+        {
+          "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+          "line": 37,
+          "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:failed_jobs",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:jobs_id_seq",
+      "name": "jobs_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+        "line": 14,
+        "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
+      },
+      "creation_sources": [
+        {
+          "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+          "line": 14,
+          "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:jobs",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:migrations_id_seq",
+      "name": "migrations_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
+        "line": 162,
+        "sha256": "990bcb6511427df50de4a8de8cdddd70bb5d46c0d2a2ae082df950671197300f"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
+          "line": 162,
+          "sha256": "990bcb6511427df50de4a8de8cdddd70bb5d46c0d2a2ae082df950671197300f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:migrations",
+      "derivation": "Laravel increments(id), PostgreSQL inferred name; A3 catalog verification",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:model_has_scopes_id_seq",
+      "name": "model_has_scopes_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+        "line": 25,
+        "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+          "line": 25,
+          "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "parent_object": "table:model_has_scopes",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:retention_partition_steps_id_seq",
+      "name": "retention_partition_steps_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "line": 16,
+        "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "line": 16,
+          "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:retention_partition_steps",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:roles_id_seq",
+      "name": "roles_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+        "line": 14,
+        "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+          "line": 14,
+          "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "parent_object": "table:roles",
+      "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:set_value_revisions",
+      "name": "set_value_revisions",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+        "line": 16,
+        "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "line": 16,
+          "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:audit_log",
+      "name": "audit_log",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "line": 15,
+        "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "line": 15,
+          "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\AuditLog",
+          "path": "Modules/Platform/src/Domain/Models/AuditLog.php",
+          "line": 32,
+          "sha256": "c569080c0c5a0c15a3e7d68dae7bc957bd922be596245f1cf0448b9e64dc05b5"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "technical_carrier": true,
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "school_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "government_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "content",
+          "schema": "content",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "content_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "community",
+          "schema": "community",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "community_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "moderation",
+          "schema": "moderation",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "moderation_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "commerce",
+          "schema": "commerce",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "commerce_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "ai",
+          "schema": "ai",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "ai_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "identity_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "files",
+          "schema": "files",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "files_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "notifications",
+          "schema": "notifications",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "notifications_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "public",
+          "schema": "public_portal",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "public_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "platform",
+          "schema": "platform",
+          "object": "audit_log",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "platform_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:az_direct_grants",
+      "name": "az_direct_grants",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": null,
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+        "line": 36,
+        "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+          "line": 36,
+          "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "AzGuard\\Models\\DirectGrant",
+          "path": "vendor/axioma-studio/azguard-core/src/Models/DirectGrant.php",
+          "line": 84,
+          "sha256": "b81fccb3fd5aaaf904e2613c2580d91db7a247ac0379977e4107c284e1f7f8d4"
+        }
+      ],
+      "ownership_basis": "Legacy package carrier, Platform technical inventory stewardship; grant semantics belong to protected domain, not Identity",
+      "owning_slice": "B2",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "schema_assignment": "target_instances; no universal grant schema",
+      "grant_semantics": {
+        "school": "SchoolOrg/Contingent local membership and protected-object owner",
+        "government": "Government current jurisdiction and staff",
+        "platform": "Platform control-plane grants",
+        "other_domains": "protected object owning module; no inherited school wildcard"
+      },
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "az_direct_grants",
+          "creator_role": "school_migrator",
+          "semantic_owner_modules": [
+            "SchoolOrg",
+            "Contingent"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "az_direct_grants",
+          "creator_role": "government_migrator",
+          "semantic_owner_modules": [
+            "Government"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "az_direct_grants",
+          "creator_role": "identity_migrator",
+          "semantic_owner_modules": [
+            "Identity"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:az_guard_context_roles",
+      "name": "az_guard_context_roles",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": null,
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-context"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000010_create_az_guard_context_roles_table.php",
+        "line": 22,
+        "sha256": "f187fdddb1168cf3b62fd34746d12a72b513d5eb6b00b3fd7db3c7f899a47a5d"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000010_create_az_guard_context_roles_table.php",
+          "line": 22,
+          "sha256": "f187fdddb1168cf3b62fd34746d12a72b513d5eb6b00b3fd7db3c7f899a47a5d"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000011_add_expires_at_to_az_guard_context_roles_table.php",
+          "sha256": "f24f636a272bcf2fe889d87af4e683838cf7fcfe28dfcd2e54d6ce2f4452d4a5"
+        }
+      ],
+      "models": [
+        {
+          "class": "AzGuard\\Context\\Models\\ContextRole",
+          "path": "vendor/axioma-studio/azguard-context/src/Models/ContextRole.php",
+          "line": 74,
+          "sha256": "eead17309aa453d1c594f278088885494a7236d639161630bdc8f358c6f8144d"
+        }
+      ],
+      "ownership_basis": "Legacy package carrier, Platform technical inventory stewardship; grant semantics belong to protected domain, not Identity",
+      "owning_slice": "B2",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "schema_assignment": "target_instances; no universal grant schema",
+      "grant_semantics": {
+        "school": "SchoolOrg/Contingent local membership and protected-object owner",
+        "government": "Government current jurisdiction and staff",
+        "platform": "Platform control-plane grants",
+        "other_domains": "protected object owning module; no inherited school wildcard"
+      },
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "az_guard_context_roles",
+          "creator_role": "school_migrator",
+          "semantic_owner_modules": [
+            "SchoolOrg",
+            "Contingent"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "az_guard_context_roles",
+          "creator_role": "government_migrator",
+          "semantic_owner_modules": [
+            "Government"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "az_guard_context_roles",
+          "creator_role": "identity_migrator",
+          "semantic_owner_modules": [
+            "Identity"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:az_guard_role_permissions",
+      "name": "az_guard_role_permissions",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": null,
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+        "line": 22,
+        "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+          "line": 22,
+          "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "AzGuard\\Models\\RolePermission",
+          "path": "vendor/axioma-studio/azguard-core/src/Models/RolePermission.php",
+          "line": 29,
+          "sha256": "8ac17c140516b371ba1e4bb94719247ef936736abeb6c06889b527f62f88aa27"
+        }
+      ],
+      "ownership_basis": "Legacy package carrier, Platform technical inventory stewardship; grant semantics belong to protected domain, not Identity",
+      "owning_slice": "B2",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "schema_assignment": "target_instances; no universal grant schema",
+      "grant_semantics": {
+        "school": "SchoolOrg/Contingent local membership and protected-object owner",
+        "government": "Government current jurisdiction and staff",
+        "platform": "Platform control-plane grants",
+        "other_domains": "protected object owning module; no inherited school wildcard"
+      },
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "az_guard_role_permissions",
+          "creator_role": "school_migrator",
+          "semantic_owner_modules": [
+            "SchoolOrg",
+            "Contingent"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "az_guard_role_permissions",
+          "creator_role": "government_migrator",
+          "semantic_owner_modules": [
+            "Government"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "az_guard_role_permissions",
+          "creator_role": "identity_migrator",
+          "semantic_owner_modules": [
+            "Identity"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:domain_event_inbox",
+      "name": "domain_event_inbox",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+        "line": 13,
+        "sha256": "b3652311c0841986fc6f2af564b1e097da4055ccb6f0c994f09d04ac5108dbc0"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+          "line": 13,
+          "sha256": "b3652311c0841986fc6f2af564b1e097da4055ccb6f0c994f09d04ac5108dbc0"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\DomainEventInbox",
+          "path": "Modules/Platform/src/Domain/Models/DomainEventInbox.php",
+          "line": 13,
+          "sha256": "c477d69003bfdd92b3d1f5a39fa92c249735ce321c7b5dd84e5437deaa5441de"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "technical_carrier": true,
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "school_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "government_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "content",
+          "schema": "content",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "content_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "community",
+          "schema": "community",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "community_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "moderation",
+          "schema": "moderation",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "moderation_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "commerce",
+          "schema": "commerce",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "commerce_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "ai",
+          "schema": "ai",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "ai_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "identity_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "files",
+          "schema": "files",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "files_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "notifications",
+          "schema": "notifications",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "notifications_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "public",
+          "schema": "public_portal",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "public_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "platform",
+          "schema": "platform",
+          "object": "domain_event_inbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "platform_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:domain_event_outbox",
+      "name": "domain_event_outbox",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "line": 15,
+        "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "line": 15,
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
+        },
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\DomainEventOutbox",
+          "path": "Modules/Platform/src/Domain/Models/DomainEventOutbox.php",
+          "line": 25,
+          "sha256": "8245a306a36981273d86388c81c493bf1731c269196b594bb5bd1ab26d15d758"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "technical_carrier": true,
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "school_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "government_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "content",
+          "schema": "content",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "content_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "community",
+          "schema": "community",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "community_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "moderation",
+          "schema": "moderation",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "moderation_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "commerce",
+          "schema": "commerce",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "commerce_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "ai",
+          "schema": "ai",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "ai_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "identity_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "files",
+          "schema": "files",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "files_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "notifications",
+          "schema": "notifications",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "notifications_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "public",
+          "schema": "public_portal",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "public_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        },
+        {
+          "service": "platform",
+          "schema": "platform",
+          "object": "domain_event_outbox",
+          "ownership_kind": "service_owned_technical_carrier",
+          "code_owner": "kernel",
+          "migration_owner": "service composition technical migrations",
+          "creator_role": "platform_migrator",
+          "state": "planned_A3",
+          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:erasure_requests",
+      "name": "erasure_requests",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+        "line": 14,
+        "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "line": 14,
+          "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\ErasureRequest",
+          "path": "Modules/Platform/src/Domain/Models/ErasureRequest.php",
+          "line": 27,
+          "sha256": "7b5d1ab879d352b0101182a0feb18155cd248b77656fa89f309a0de84568e35a"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:model_has_roles",
+      "name": "model_has_roles",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": null,
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+        "line": 20,
+        "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+          "line": 20,
+          "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000005_add_unique_constraints_to_model_has_roles_and_scopes.php",
+          "sha256": "a8d698a3b68f03283a6a47b419f43bbf7830d9a48bebc2b45b94b8783bd53308"
+        }
+      ],
+      "models": [],
+      "ownership_basis": "Legacy package carrier, Platform technical inventory stewardship; grant semantics belong to protected domain, not Identity",
+      "owning_slice": "B2",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "schema_assignment": "target_instances; no universal grant schema",
+      "grant_semantics": {
+        "school": "SchoolOrg/Contingent local membership and protected-object owner",
+        "government": "Government current jurisdiction and staff",
+        "platform": "Platform control-plane grants",
+        "other_domains": "protected object owning module; no inherited school wildcard"
+      },
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "model_has_roles",
+          "creator_role": "school_migrator",
+          "semantic_owner_modules": [
+            "SchoolOrg",
+            "Contingent"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "model_has_roles",
+          "creator_role": "government_migrator",
+          "semantic_owner_modules": [
+            "Government"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "model_has_roles",
+          "creator_role": "identity_migrator",
+          "semantic_owner_modules": [
+            "Identity"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:model_has_scopes",
+      "name": "model_has_scopes",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": null,
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+        "line": 24,
+        "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+          "line": 24,
+          "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000001_add_role_id_to_model_has_scopes.php",
+          "sha256": "57f0e4d30f63db94b62c402f5f5608d04b92f2dba942d9237ebedcfb6f30c7c7"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000003_add_panel_id_to_model_has_scopes.php",
+          "sha256": "6cfc761ac97d079839d630a5ae74af59f0365fbd2a57cf04c7e28024fc505017"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000004_make_scope_class_nullable_on_model_has_scopes.php",
+          "sha256": "cbeb9f34de7d984729759c780730e862558e0dafb19aca3a77b198062c6944c8"
+        }
+      ],
+      "models": [
+        {
+          "class": "AzGuard\\Models\\ModelHasScope",
+          "path": "vendor/axioma-studio/azguard-core/src/Models/ModelHasScope.php",
+          "line": 28,
+          "sha256": "7bd58f37110b207675b1e1b88b5d99910c073fa56cb0813941638cd7249e929d"
+        }
+      ],
+      "ownership_basis": "Legacy package carrier, Platform technical inventory stewardship; grant semantics belong to protected domain, not Identity",
+      "owning_slice": "B2",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "schema_assignment": "target_instances; no universal grant schema",
+      "grant_semantics": {
+        "school": "SchoolOrg/Contingent local membership and protected-object owner",
+        "government": "Government current jurisdiction and staff",
+        "platform": "Platform control-plane grants",
+        "other_domains": "protected object owning module; no inherited school wildcard"
+      },
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "model_has_scopes",
+          "creator_role": "school_migrator",
+          "semantic_owner_modules": [
+            "SchoolOrg",
+            "Contingent"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "model_has_scopes",
+          "creator_role": "government_migrator",
+          "semantic_owner_modules": [
+            "Government"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "model_has_scopes",
+          "creator_role": "identity_migrator",
+          "semantic_owner_modules": [
+            "Identity"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:retention_partition_steps",
+      "name": "retention_partition_steps",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "line": 15,
+        "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "line": 15,
+          "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\RetentionPartitionStep",
+          "path": "Modules/Platform/src/Domain/Models/RetentionPartitionStep.php",
+          "line": 21,
+          "sha256": "3aff18dad6d4fea04faedf92671ae3a5199f97ccf164199bcd6db8ea55590db0"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:roles",
+      "name": "roles",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": null,
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator",
+        "package": "axioma-studio/azguard-core"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+        "line": 13,
+        "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+          "line": 13,
+          "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "AzGuard\\Models\\Role",
+          "path": "vendor/axioma-studio/azguard-core/src/Models/Role.php",
+          "line": 22,
+          "sha256": "372fe3a14e360d5fcc82dbfe7d55da417a477de7b2676494d619086919fdf2d5"
+        }
+      ],
+      "ownership_basis": "Legacy package carrier, Platform technical inventory stewardship; grant semantics belong to protected domain, not Identity",
+      "owning_slice": "B2",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "superseded_package_version_not_installed",
+      "schema_assignment": "target_instances; no universal grant schema",
+      "grant_semantics": {
+        "school": "SchoolOrg/Contingent local membership and protected-object owner",
+        "government": "Government current jurisdiction and staff",
+        "platform": "Platform control-plane grants",
+        "other_domains": "protected object owning module; no inherited school wildcard"
+      },
+      "target_instances": [
+        {
+          "service": "school",
+          "schema": "school",
+          "object": "roles",
+          "creator_role": "school_migrator",
+          "semantic_owner_modules": [
+            "SchoolOrg",
+            "Contingent"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "government",
+          "schema": "government",
+          "object": "roles",
+          "creator_role": "government_migrator",
+          "semantic_owner_modules": [
+            "Government"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        },
+        {
+          "service": "identity",
+          "schema": "identity",
+          "object": "roles",
+          "creator_role": "identity_migrator",
+          "semantic_owner_modules": [
+            "Identity"
+          ],
+          "state": "B2_split_by_domain_not_shared_DML"
+        }
+      ],
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:set_definitions",
+      "name": "set_definitions",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+        "line": 14,
+        "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "line": 14,
+          "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
+        },
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\SetDefinition",
+          "path": "Modules/Platform/src/Domain/Models/SetDefinition.php",
+          "line": 27,
+          "sha256": "d4466d4d169954453745cd91de77fee3b4cd0da76d4b1334dad6a2a040f0dcb1"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:set_scope_levels",
+      "name": "set_scope_levels",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+        "line": 14,
+        "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+          "line": 14,
+          "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+          "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\SetScopeLevel",
+          "path": "Modules/Platform/src/Domain/Models/SetScopeLevel.php",
+          "line": 19,
+          "sha256": "ffba91c46839379c36e61c2fdbdd99b7cca416ff32c9a2e1cdf325bcbef54bd3"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:set_values",
+      "name": "set_values",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Platform",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "line": 14,
+        "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "line": 14,
+          "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
+        },
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
+        },
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
+        }
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\SetValue",
+          "path": "Modules/Platform/src/Domain/Models/SetValue.php",
+          "line": 31,
+          "sha256": "5d0bb22f3d39a44efd8738d3eed0f4c5ccc5298738907deac06a455d97c2855d"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:audit_log.idt_canonical_reference",
+      "name": "audit_log.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:audit_log",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:domain_event_outbox.idt_canonical_reference",
+      "name": "domain_event_outbox.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:domain_event_outbox",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:erasure_requests.idt_canonical_reference",
+      "name": "erasure_requests.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:erasure_requests",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:set_values.idt_canonical_reference",
+      "name": "set_values.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:set_values",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:lifecycle_commands",
+      "name": "lifecycle_commands",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "platform stores one durable command per required owner and does not delete foreign tables",
+      "status": "installed",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\LifecycleCommand",
+          "path": "modules/platform/Platform/src/Domain/Models/LifecycleCommand.php",
+          "line": 24,
+          "sha256": "e32bf716c1497a31534a247f341ccdf100197ea74c8c81132610f7c82cbd224d"
+        }
+      ]
+    },
+    {
+      "id": "table:lifecycle_acknowledgements",
+      "name": "lifecycle_acknowledgements",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "owner acknowledgements of the current command version",
+      "status": "installed",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\LifecycleAcknowledgement",
+          "path": "modules/platform/Platform/src/Domain/Models/LifecycleAcknowledgement.php",
+          "line": 24,
+          "sha256": "c5391c177747ddda0845cba6bcd81ab0a39f51f4b9317541e46b99e33a79dd44"
+        }
+      ]
+    },
+    {
+      "id": "table:lifecycle_operations",
+      "name": "lifecycle_operations",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "idempotency registry for lifecycle submit and ack",
+      "status": "installed",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:lifecycle_subject_evidence",
+      "name": "lifecycle_subject_evidence",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "local copy of an identity deletion acknowledgement; platform does not read identity.users",
+      "status": "installed",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:platform_wire_commands",
+      "name": "platform_wire_commands",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_16_210000_create_platform_wire_commands.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "local SQL command effect and retained outcome in one guarded owner transaction; no provider or directory IO in handlers",
+      "status": "installed",
+      "owning_slice": "B1",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:lifecycle_directory_entries",
+      "name": "lifecycle_directory_entries",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "local copy of a school directory acknowledgement; platform does not read org_schools",
+      "status": "installed",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:audit_projection",
+      "name": "audit_projection",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:audit_projection_cursor",
+      "name": "audit_projection_cursor",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:set_scope_ancestry",
+      "name": "set_scope_ancestry",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "sequence:set_change_seq",
+      "name": "set_change_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:set_value_tombstones",
+      "name": "set_value_tombstones",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:set_change_seq_bump",
+      "name": "set_change_seq_bump",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:set_value_tombstone",
+      "name": "set_value_tombstone",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_values.set_values_change_seq",
+      "name": "set_values.set_values_change_seq",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_definitions.set_definitions_change_seq",
+      "name": "set_definitions.set_definitions_change_seq",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_values.set_values_tombstone",
+      "name": "set_values.set_values_tombstone",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:set_change_seq_lock",
+      "name": "set_change_seq_lock",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "S3 commit-ordered settings versions: first exclusive catalog statement lock, before tuple locks and nextval",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotCoherenceTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_values.set_values_change_seq_lock",
+      "name": "set_values.set_values_change_seq_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "S3 commit-ordered settings versions: first exclusive catalog statement lock, before tuple locks and nextval",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotCoherenceTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "trigger:set_definitions.set_definitions_change_seq_lock",
+      "name": "set_definitions.set_definitions_change_seq_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "S3 commit-ordered settings versions: first exclusive catalog statement lock, before tuple locks and nextval",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotCoherenceTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "table:retention_policy_intents",
+      "name": "retention_policy_intents",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 16,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\RetentionPolicyIntent",
+          "path": "modules/platform/Platform/src/Domain/Models/RetentionPolicyIntent.php",
+          "line": 13,
+          "sha256": "652b9fbf25d0a3c551642c8ab1683f1939ee5c3b846bfa49b8ea4d6d88ca61bf"
+        }
+      ]
+    },
+    {
+      "id": "index:retention_policy_intents_school_id_operation_id_index",
+      "name": "retention_policy_intents_school_id_operation_id_index",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 28,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "constraint:retention_policy_intent_shape",
+      "name": "retention_policy_intent_shape",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 31,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "index:retention_policy_intent_active_guards",
+      "name": "retention_policy_intent_active_guards",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 40,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "index:retention_policy_intent_active_school",
+      "name": "retention_policy_intent_active_school",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 42,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_lock",
+      "name": "retention_policy_intents.retention_policy_intent_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 46,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_ancestry_lock",
+      "name": "set_scope_ancestry.retention_policy_ancestry_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 48,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_levels_lock",
+      "name": "set_scope_levels.retention_policy_levels_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 50,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "function:retention_policy_intent_custody",
+      "name": "retention_policy_intent_custody",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 53,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_custody",
+      "name": "retention_policy_intents.retention_policy_intent_custody",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 70,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "function:retention_policy_intent_guard",
+      "name": "retention_policy_intent_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 73,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:set_values.retention_policy_intent_guard",
+      "name": "set_values.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 107,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "trigger:set_definitions.retention_policy_intent_guard",
+      "name": "set_definitions.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 109,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_intent_guard",
+      "name": "set_scope_levels.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 111,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_intent_guard",
+      "name": "set_scope_ancestry.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 113,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "function:retention_policy_intent_truncate_guard",
+      "name": "retention_policy_intent_truncate_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 116,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_truncate",
+      "name": "retention_policy_intents.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:set_definitions.retention_policy_intent_truncate",
+      "name": "set_definitions.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_intent_truncate",
+      "name": "set_scope_ancestry.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_intent_truncate",
+      "name": "set_scope_levels.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "trigger:set_values.retention_policy_intent_truncate",
+      "name": "set_values.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "constraint:retention_policy_intent_caller_shape",
+      "name": "retention_policy_intent_caller_shape",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php",
+        "line": 16,
+        "sha256": "362c88cc57896e694d0c40b4f8addd94ec4bff9c03c6a25a338c35b4de27a1a1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:transcript_cleanup_grants",
+      "name": "transcript_cleanup_grants",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "line": 16,
+        "sha256": "c0de104f8661a194af5c404c564cbc525a311200472bf4b15fb08a31a3aacc97"
+      },
+      "ownership_basis": "Platform cleanup authority records; local runtime CRUD remains subject to shape check and immutable revocation tombstone trigger; owning migration and canonical module/service declarations, never name-prefix inference",
+      "status": "source_declared",
+      "owning_slice": "PLAN2.P8.17",
+      "availability": "source-declared object; runtime installation qualified separately by guarded clean install",
+      "models": [
+        {
+          "class": "Platform\\Domain\\Models\\TranscriptCleanupGrant",
+          "path": "modules/platform/Platform/src/Domain/Models/TranscriptCleanupGrant.php",
+          "line": 24,
+          "sha256": "e29f88b34e8180e7c27b764bb739f4706e81690b58938a4be5dfedacc83d0a2c"
+        }
+      ]
+    },
+    {
+      "id": "function:transcript_cleanup_grant_guard",
+      "name": "transcript_cleanup_grant_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "target_role": "platform_migrator"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+        "line": 34,
+        "sha256": "c0de104f8661a194af5c404c564cbc525a311200472bf4b15fb08a31a3aacc97"
+      },
+      "ownership_basis": "Platform local zero-argument trigger function; immutable cleanup authority with one-way revocation and retained tombstone; owning migration and canonical module/service declarations, never name-prefix inference",
+      "status": "source_declared",
+      "owning_slice": "PLAN2.P8.17",
+      "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+      "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:set_scope_levels_platform_carrier_sync",
+        "table:set_scope_levels"
+      ],
+      "alters": [
+        "table:set_scope_levels"
+      ],
+      "references": [
+        "table:set_scope_levels"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+      "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:set_definitions_category_check",
+        "constraint:set_definitions_value_type_check",
+        "table:set_definitions"
+      ],
+      "alters": [
+        "table:set_definitions"
+      ],
+      "references": [
+        "table:notifications",
+        "table:set_definitions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+      "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:set_values_platform_scope_sync",
+        "constraint:set_values_scope_pair_sync",
+        "constraint:set_values_scope_uniq",
+        "table:set_values"
+      ],
+      "alters": [
+        "table:set_values"
+      ],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+      "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:audit_log_access_kind_check",
+        "partition_family:audit_log_y{YEAR}_m{MONTH}",
+        "sequence:audit_log_id_seq",
+        "table:audit_log"
+      ],
+      "alters": [],
+      "references": [
+        "partition_family:audit_log_y{YEAR}_m{MONTH}",
+        "table:audit_log"
+      ],
+      "candidates": [
+        {
+          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "line": 47,
+          "sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3"
+        }
+      ],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+      "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:domain_event_outbox_actor_sync",
+        "constraint:domain_event_outbox_actor_type_chk",
+        "constraint:domain_event_outbox_attempts_chk",
+        "constraint:domain_event_outbox_delivered_sync",
+        "constraint:domain_event_outbox_status_chk",
+        "constraint:domain_event_outbox_version_chk",
+        "table:domain_event_outbox"
+      ],
+      "alters": [
+        "table:domain_event_outbox"
+      ],
+      "references": [
+        "table:domain_event_outbox"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+      "sha256": "b3652311c0841986fc6f2af564b1e097da4055ccb6f0c994f09d04ac5108dbc0",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:domain_event_inbox"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+      "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:audit_log_actor_id_fk",
+        "constraint:audit_log_school_id_fk",
+        "constraint:domain_event_outbox_actor_id_fk",
+        "constraint:domain_event_outbox_school_id_fk",
+        "constraint:set_values_updated_by_fk"
+      ],
+      "alters": [
+        "table:audit_log",
+        "table:domain_event_outbox",
+        "table:set_values"
+      ],
+      "references": [
+        "table:audit_log",
+        "table:domain_event_outbox",
+        "table:org_schools",
+        "table:set_values",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+      "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:set_definition_contract",
+        "constraint:set_value_version",
+        "sequence:set_value_revisions"
+      ],
+      "alters": [
+        "table:set_definitions",
+        "table:set_values"
+      ],
+      "references": [
+        "sequence:set_value_revisions",
+        "table:set_definitions",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+      "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:retention_step_bounds",
+        "constraint:retention_step_state",
+        "sequence:retention_partition_steps_id_seq",
+        "table:retention_partition_steps"
+      ],
+      "alters": [
+        "table:retention_partition_steps"
+      ],
+      "references": [
+        "table:retention_partition_steps"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+      "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:erasure_requests_status_check",
+        "constraint:erasure_requests_terminal_check",
+        "table:erasure_requests"
+      ],
+      "alters": [
+        "table:erasure_requests"
+      ],
+      "references": [
+        "table:erasure_requests",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Platform/database/migrations/2026_09_19_130180_register_region_resolution_level.php",
+      "sha256": "1f59b1f34a3831721ce64ce32fc34eab5271eb0636bc96b9895ba88525615b6f",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_scope_levels"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000010_create_az_guard_context_roles_table.php",
+      "sha256": "f187fdddb1168cf3b62fd34746d12a72b513d5eb6b00b3fd7db3c7f899a47a5d",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [
+        "sequence:az_guard_context_roles_id_seq",
+        "table:az_guard_context_roles"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "keyString",
+        "mysqlBinaryCollation",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "line": 99,
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000011_add_expires_at_to_az_guard_context_roles_table.php",
+      "sha256": "f24f636a272bcf2fe889d87af4e683838cf7fcfe28dfcd2e54d6ce2f4452d4a5",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [],
+      "alters": [
+        "table:az_guard_context_roles"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "line": 99,
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000000_create_az_guard_tables.php",
+      "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [
+        "sequence:model_has_scopes_id_seq",
+        "sequence:roles_id_seq",
+        "table:model_has_roles",
+        "table:model_has_scopes",
+        "table:roles"
+      ],
+      "alters": [],
+      "references": [
+        "table:roles"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "line": 175,
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000001_add_role_id_to_model_has_scopes.php",
+      "sha256": "57f0e4d30f63db94b62c402f5f5608d04b92f2dba942d9237ebedcfb6f30c7c7",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [],
+      "alters": [
+        "table:model_has_scopes"
+      ],
+      "references": [
+        "table:roles"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "line": 175,
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+      "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [
+        "sequence:az_direct_grants_id_seq",
+        "sequence:az_guard_role_permissions_id_seq",
+        "table:az_direct_grants",
+        "table:az_guard_role_permissions"
+      ],
+      "alters": [],
+      "references": [
+        "table:roles"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "keyString",
+        "mysqlBinaryCollation",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "line": 175,
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000003_add_panel_id_to_model_has_scopes.php",
+      "sha256": "6cfc761ac97d079839d630a5ae74af59f0365fbd2a57cf04c7e28024fc505017",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [],
+      "alters": [
+        "table:model_has_scopes"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "line": 175,
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000004_make_scope_class_nullable_on_model_has_scopes.php",
+      "sha256": "cbeb9f34de7d984729759c780730e862558e0dafb19aca3a77b198062c6944c8",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [],
+      "alters": [
+        "table:model_has_scopes"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "line": 175,
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000005_add_unique_constraints_to_model_has_roles_and_scopes.php",
+      "sha256": "a8d698a3b68f03283a6a47b419f43bbf7830d9a48bebc2b45b94b8783bd53308",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "package",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
+      "creates": [],
+      "alters": [
+        "table:model_has_roles"
+      ],
+      "references": [
+        "table:model_has_roles",
+        "table:model_has_scopes"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "dedupeModelHasRoles",
+        "dedupeModelHasScopes",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "line": 175,
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+      "sha256": "bcb5c8566cfd100748e033c5eb0035906cba371e95a1aa477fd7044e5e227cdd",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:set_change_seq_lock",
+        "trigger:set_values.set_values_change_seq_lock",
+        "trigger:set_definitions.set_definitions_change_seq_lock"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+      "sha256": "fe9017e3d405b063e0e2e53a9d36760f67eca9211f802aa7ea32e9f0958a85e6",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:retention_policy_intents",
+        "index:retention_policy_intents_school_id_operation_id_index",
+        "constraint:retention_policy_intent_shape",
+        "index:retention_policy_intent_active_guards",
+        "index:retention_policy_intent_active_school",
+        "trigger:retention_policy_intents.retention_policy_intent_lock",
+        "trigger:set_scope_ancestry.retention_policy_ancestry_lock",
+        "trigger:set_scope_levels.retention_policy_levels_lock",
+        "function:retention_policy_intent_custody",
+        "trigger:retention_policy_intents.retention_policy_intent_custody",
+        "function:retention_policy_intent_guard",
+        "trigger:set_values.retention_policy_intent_guard",
+        "trigger:set_definitions.retention_policy_intent_guard",
+        "trigger:set_scope_levels.retention_policy_intent_guard",
+        "trigger:set_scope_ancestry.retention_policy_intent_guard",
+        "function:retention_policy_intent_truncate_guard",
+        "trigger:retention_policy_intents.retention_policy_intent_truncate",
+        "trigger:set_definitions.retention_policy_intent_truncate",
+        "trigger:set_scope_ancestry.retention_policy_intent_truncate",
+        "trigger:set_scope_levels.retention_policy_intent_truncate",
+        "trigger:set_values.retention_policy_intent_truncate"
+      ],
+      "alters": [],
+      "references": [
+        "function:set_change_seq_lock"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php",
+      "sha256": "362c88cc57896e694d0c40b4f8addd94ec4bff9c03c6a25a338c35b4de27a1a1",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:retention_policy_intent_caller_shape"
+      ],
+      "alters": [
+        "table:retention_policy_intents"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service platform)"
+}

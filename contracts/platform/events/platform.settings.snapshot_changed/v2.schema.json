@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/events/platform.settings.snapshot_changed/v2.schema.json",
+  "title": "platform.settings.snapshot_changed",
+  "$comment": "Version2 fixes the immutable integration catalog recipient set using service-owned consumer keys; v1 remains available for legacy catalog drainage. Payload and platform scope are unchanged. S4 (settings-invariants): platform-scoped event (registry scope=platform, school_id null), written to the Platform outbox in the settings write transaction; consumers mark snapshots covering changed_keys stale. scope_id is absent or null for the platform level.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "platform.settings.snapshot_changed"
+    },
+    "version": {
+      "const": 2
+    },
+    "producer": {
+      "const": "platform"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "scope_level",
+        "revision",
+        "changed_keys"
+      ],
+      "properties": {
+        "scope_level": {
+          "enum": [
+            "user",
+            "class_subject",
+            "class",
+            "school",
+            "network",
+            "school_type",
+            "region",
+            "country",
+            "club",
+            "ministry",
+            "platform"
+          ]
+        },
+        "scope_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changed_keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]{0,79}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "platform.settings.snapshot_changed",
+      "version": 2,
+      "producer": "platform",
+      "occurred_at": "2026-10-22T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "platform",
+        "owner": "platform",
+        "id": null,
+        "purpose": "settings.snapshot"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "scope_level": "platform",
+        "revision": 42,
+        "changed_keys": [
+          "privacy.att_retention_days"
+        ]
+      }
+    }
+  ]
+}

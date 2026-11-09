@@ -1,0 +1,675 @@
+{
+    "service": "ai",
+    "definitions": [
+        {
+            "key": "ai.summary_publication",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "draft_review_window",
+            "scope_levels": [
+                "school",
+                "user"
+            ],
+            "constraints": {
+                "enum": [
+                    "immediate",
+                    "on_request",
+                    "after_teacher_review",
+                    "draft_review_window"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "immediate",
+                    "on_request",
+                    "after_teacher_review",
+                    "draft_review_window"
+                ]
+            }
+        },
+        {
+            "key": "ai.homework_check_mode",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto_on_submit",
+            "scope_levels": [
+                "school",
+                "class",
+                "class_subject"
+            ],
+            "constraints": {
+                "enum": [
+                    "auto_on_submit",
+                    "on_teacher_request",
+                    "off"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "auto_on_submit",
+                    "on_teacher_request",
+                    "off"
+                ]
+            }
+        },
+        {
+            "key": "ai.recommendation_frequency",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "monthly",
+            "scope_levels": [
+                "school",
+                "user"
+            ],
+            "constraints": {
+                "enum": [
+                    "weekly",
+                    "monthly",
+                    "on_demand"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "weekly",
+                    "monthly",
+                    "on_demand"
+                ]
+            }
+        },
+        {
+            "key": "ai.report_dictation_enabled",
+            "category": "ai",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "ai.task_running_timeout_minutes",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 10,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 120
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.vetting_prescreen_hold_timeout_minutes",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 60,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 10080
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.summary_review_window_hours",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 2,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 0,
+                "max": 24
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.crisis_escalation_sla_minutes",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "max": 15
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.lsn_events_retention_days",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 90,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 365
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.confirmation_reservation_ttl_hours",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 24,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 168
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.confirmation_escalation_days",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 7,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 30
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.homework_check",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "confirm",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "confirm"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.lesson_summary",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "auto"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.report_dictation",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "confirm",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "confirm"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.recommendations",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "auto"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.moderation",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "auto"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.crisis",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "auto"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.tutor",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "auto"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.tutor_realtime_media",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "auto",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "auto"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.session_idle_timeout_minutes",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 30,
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 240
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.allow_cross_border_interactive",
+            "category": "ai",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "realtime_tutor.require_biometric_consent_for_avatar",
+            "category": "ai",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "realtime_tutor.default_variant",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "library_assist",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "hybrid",
+                    "avatar_stream",
+                    "library_assist",
+                    "audio_only"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "hybrid",
+                    "avatar_stream",
+                    "library_assist",
+                    "audio_only"
+                ]
+            }
+        },
+        {
+            "key": "ai.agent_autonomy.school_copilot",
+            "category": "ai",
+            "value_type": "enum",
+            "default_value": "assist",
+            "scope_levels": [
+                "platform",
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ],
+                "platform_minimum": "assist"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "confirm",
+                    "assist",
+                    "auto"
+                ]
+            }
+        },
+        {
+            "key": "ai.ai_task_payloads_retention_days",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 90,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 365
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.knowledge_map_retention_days",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 1095,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 3650
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ai.derived_artifacts_retention_days",
+            "category": "ai",
+            "value_type": "int",
+            "default_value": 1095,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 3650
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "kb.pretraining_gate_enabled",
+            "category": "ai",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        }
+    ]
+}

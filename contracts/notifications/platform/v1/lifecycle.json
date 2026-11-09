@@ -1,0 +1,21 @@
+{
+    "service": "notifications",
+    "policies": [
+        {
+            "model": "Notifications\\Domain\\Models\\Notification",
+            "policy": "Notifications\\Infrastructure\\Lifecycle\\NotificationRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "notifications",
+            "handler": "Notifications\\Infrastructure\\Erasure\\NotificationErasureHandler",
+            "models": [
+                "Notifications\\Domain\\Models\\Notification",
+                "Notifications\\Domain\\Models\\NotificationPreference",
+                "Notifications\\Domain\\Models\\NotificationDeliveryIntent"
+            ],
+            "retention_basis": "DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление."
+        }
+    ]
+}

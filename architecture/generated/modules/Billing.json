@@ -1,0 +1,41 @@
+{
+  "consumes_http": [
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "billing.balance.low",
+    "billing.burn.threshold",
+    "billing.chain.break",
+    "billing.reservation.expired"
+  ],
+  "handlers": [
+    "commerce.credit_accounts.resolve",
+    "commerce.entitlements.check",
+    "commerce.ledger.read",
+    "commerce.reservations.capture",
+    "commerce.reservations.release",
+    "commerce.reservations.renew",
+    "commerce.reservations.reserve",
+    "commerce.reservations.status"
+  ],
+  "module": "Billing",
+  "namespace": "Billing\\",
+  "owns_tables": [],
+  "passport": "modules/commerce/Billing/CONTEXT.md",
+  "path": "modules/commerce/Billing/src/",
+  "provider": {
+    "class": "Billing\\BillingServiceProvider",
+    "path": "modules/commerce/Billing/src/BillingServiceProvider.php"
+  },
+  "service": "commerce",
+  "tests": {
+    "Feature": 61,
+    "Integration": 0,
+    "Unit": 5
+  }
+}

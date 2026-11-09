@@ -1,0 +1,47 @@
+{
+  "consumes_http": [
+    {
+      "method": "acquire",
+      "operation": "platform.policy_intents.acquire",
+      "owner": "platform",
+      "port": "Files\\Application\\Ports\\Platform\\PolicyIntents"
+    },
+    {
+      "method": "read",
+      "operation": "platform.policy_intents.read",
+      "owner": "platform",
+      "port": "Files\\Application\\Ports\\Platform\\PolicyIntents"
+    }
+  ],
+  "events_produced": [
+    "files.binding.revoked"
+  ],
+  "handlers": [
+    "files.archive_attachments.archive",
+    "files.archive_attachments.archive_file_if_archived",
+    "files.archive_attachments.release_expired",
+    "files.attach_file.attach",
+    "files.attachments.prepare",
+    "files.attachments.status",
+    "files.downloads.authorize",
+    "files.has_attachment.has_attachment",
+    "files.references.visibility",
+    "files.replace_attachments.replace",
+    "files.uploads.create"
+  ],
+  "module": "Files",
+  "namespace": "Files\\",
+  "owns_tables": [],
+  "passport": "modules/files/Files/CONTEXT.md",
+  "path": "modules/files/Files/src/",
+  "provider": {
+    "class": "Files\\FilesServiceProvider",
+    "path": "modules/files/Files/src/FilesServiceProvider.php"
+  },
+  "service": "files",
+  "tests": {
+    "Feature": 15,
+    "Integration": 0,
+    "Unit": 9
+  }
+}

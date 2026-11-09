@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "maind": {
+      "command": "maind",
+      "args": [
+        "mcp",
+        "--scope",
+        "project:edufy"
+      ]
+    },
+    "codegraph": {
+      "command": "php",
+      "args": [
+        "artisan",
+        "boost:mcp"
+      ]
+    },
+    "perplexity": {
+      "command": "<HOME>/projects/packages/perplexity-web-mcp/start.sh",
+      "args": [
+        "--pool=default"
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/events/clubs.sessions.materialized/v1.schema.json",
+  "title": "clubs.sessions.materialized",
+  "$comment": "E1 event; payload from Clubs events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "clubs.sessions.materialized"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "school"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "club_id",
+        "created",
+        "updated"
+      ],
+      "properties": {
+        "club_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "updated": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "clubs.sessions.materialized",
+      "version": 1,
+      "producer": "school",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "academy",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "club_id": "01920000-0000-7000-8000-000000000001",
+        "created": 1,
+        "updated": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+    "phase": "P9",
+    "handlers": {},
+    "events": [
+        {
+            "name": "billing.entry.appended",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\CreditEntryAppended",
+            "payload_fields": [
+                {"name": "entry_id", "type": "uuid", "required": true},
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "entry_type", "type": "enum", "required": true, "values": ["purchase", "plan_grant", "consume", "refund", "adjustment", "expiry"]},
+                {"name": "delta", "type": "number", "required": true},
+                {"name": "balance_after", "type": "number", "required": true}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "billing.reservation.expired",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\ReservationExpired",
+            "payload_fields": [
+                {"name": "task_id", "type": "uuid", "required": true},
+                {
+                    "name": "agent_code",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "homework_check",
+                        "lesson_summary",
+                        "report_dictation",
+                        "recommendations",
+                        "moderation",
+                        "crisis",
+                        "tutor",
+                        "school_copilot"
+                    ]
+                },
+                {"name": "credit_account_id", "type": "uuid", "required": false},
+                {"name": "initiated_by", "type": "uuid", "required": false}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "billing.grant.applied",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\GrantApplied",
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "entry_id", "type": "uuid", "required": true},
+                {"name": "delta", "type": "number", "required": true},
+                {"name": "source", "type": "enum", "required": true, "values": ["monthly_reset", "plan_change"]}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "billing.grant.expired",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\GrantExpired",
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "entry_id", "type": "uuid", "required": true},
+                {"name": "amount", "type": "number", "required": true}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "billing.balance.low",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\CreditBalanceLow",
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "balance_after", "type": "number", "required": true},
+                {"name": "threshold", "type": "number", "required": true}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "billing.chain.break",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\ChainBreakDetected",
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "entry_id", "type": "uuid", "required": true},
+                {"name": "reason", "type": "enum", "required": true, "values": ["prev_entry_mismatch", "balance_delta_mismatch", "account_balance_mismatch"]}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "billing.burn.threshold",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Billing\\Domain\\Events\\CreditBurnRateAlert",
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "period_start", "type": "date", "required": true},
+                {"name": "threshold_percent", "type": "integer", "required": true},
+                {"name": "percent_used", "type": "number", "required": true},
+                {"name": "grant_amount", "type": "number", "required": true},
+                {"name": "consumed_amount", "type": "number", "required": true}
+            ],
+            "emitters": ["Billing"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}

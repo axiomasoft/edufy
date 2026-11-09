@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.response.schema.json",
+  "title": "school.government_school_facts.daily_facts response",
+  "$defs": {
+    "sourceCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["journal", "contingent", "school_org"],
+      "properties": {
+        "journal": {"$ref": "#/$defs/sourceProof"},
+        "contingent": {"$ref": "#/$defs/sourceProof"},
+        "school_org": {"$ref": "#/$defs/sourceProof"}
+      }
+    },
+    "sourceProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["school_id", "period", "completeness", "source_revision", "facts_revision"],
+      "properties": {
+        "school_id": {"type": "string", "format": "uuid"},
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": {"type": "string", "format": "date"},
+            "to": {"type": "string", "format": "date"}
+          }
+        },
+        "completeness": {"enum": ["complete", "partial", "missing"]},
+        "source_revision": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "facts_revision": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "facts",
+            "meta"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "facts": {
+              "type": "object",
+              "required": [
+                "attendance_rate",
+                "avg_mark",
+                "students_active_count",
+                "students_active_by_class",
+                "classes_count",
+                "staff_active_count"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "attendance_rate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "avg_mark": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "students_active_count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "students_active_by_class": {
+                  "type": "object",
+                  "propertyNames": {
+                    "format": "uuid"
+                  },
+                  "additionalProperties": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "classes_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "staff_active_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "meta": {
+              "type": "object",
+              "required": [
+                "school_id",
+                "period",
+                "form",
+                "source_version",
+                "as_of",
+                "computed_at",
+                "completeness",
+                "revision",
+                "generation",
+                "suppression"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "school_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "period": {
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                },
+                "form": {
+                  "type": "string",
+                  "enum": [
+                    "daily_dashboard",
+                    "academic_year",
+                    "contingent_counts",
+                    "report_counts"
+                  ]
+                },
+                "source_version": {
+                  "type": "string",
+                  "const": "school.government_school_facts/1"
+                },
+                "as_of": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "completeness": {
+                  "type": "string",
+                  "enum": [
+                    "complete",
+                    "partial",
+                    "missing"
+                  ]
+                },
+                "source_coverage": {
+                  "$ref": "#/$defs/sourceCoverage"
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suppression": {
+                  "type": "object",
+                  "required": [
+                    "min_cell",
+                    "cells"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "min_cell": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    },
+                    "cells": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

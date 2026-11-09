@@ -1,0 +1,27 @@
+{
+    "name": "edufy/outbox",
+    "description": "Owner-local outbox, inbox and audit carriers plus integration-schema relay; no business rules or module types",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo": "*",
+        "edufy/kernel": "dev-main",
+        "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
+        "laravel/framework": "^13.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Edufy\\Outbox\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

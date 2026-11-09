@@ -1,0 +1,69 @@
+{
+  "tests": [
+    {
+      "class": "Moderation\\Tests\\Feature\\CurrentPrescreenVerdictTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
+      "class": "Moderation\\Tests\\Feature\\HeldReviewHumanDecisionTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
+      "class": "Moderation\\Tests\\Feature\\SanctionMembershipEffectTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
+      "class": "SchoolAuthorityIoBoundaryTest",
+      "owners": ["identity", "school", "moderation"],
+      "runtime_apps": ["school"]
+    },
+    {
+      "class": "ModerationCommandRuntimeTest",
+      "owners": [
+        "identity",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
+    },
+    {
+      "class": "PrescreenIoBoundaryTest",
+      "owners": [
+        "identity",
+        "moderation"
+      ]
+    },
+    {
+      "class": "ManualCrisisContourTest",
+      "owners": [
+        "identity",
+        "school",
+        "notifications",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "notifications"
+      ]
+    },
+    {
+      "class": "PolicySnapshotDeliveryTest",
+      "owners": [
+        "platform",
+        "identity"
+      ],
+      "runtime_apps": [
+        "platform",
+        "identity"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000b1",
+    "01920000-0000-7000-8000-0000000000b2",
+    "01920000-0000-7000-8000-0000000000b3",
+    "01920000-0000-7000-8000-0000000000b4"
+  ]
+}

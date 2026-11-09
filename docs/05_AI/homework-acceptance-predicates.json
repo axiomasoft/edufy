@@ -1,0 +1,1213 @@
+{
+  "schema": "homework-acceptance-predicates/v1",
+  "child": "homework-acceptance-predicates",
+  "original": {
+    "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+    "sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+    "frozen": "storage/hybrid/c42-native-homework-acceptance-predicates/source/modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+    "declarations": 13,
+    "dataset_cases": 17,
+    "assertion_expressions": 22,
+    "predicate_parts": 53
+  },
+  "limits": [
+    "No production source, schema, SQL, grants, transport, provider or principal contract changed.",
+    "Named owner facts establish consumer behavior only; they are not AI, provider, financial or delivery authority.",
+    "Original file remains unchanged and pending:C4.2; no original criterion is declared obsolete."
+  ],
+  "originals": [
+    {
+      "id": "O1",
+      "name": "creates one ai_confirmed mark and returns the submission after teacher confirmation",
+      "line": 82,
+      "block_sha256": "54fcdd4545e38de65cc4d1af6c5d3543559bc44829c510094c17becf1ec8163a",
+      "block": "    it('creates one ai_confirmed mark and returns the submission after teacher confirmation', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission): void {\n            expect($submission->status->value)->toBe('ai_checked')\n                ->and($submission->ai_task_id)->not->toBeNull()\n                ->and($submission->ai_suggested_value)->toBe('5');\n\n            app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '4',\n                feedback: 'Почти верно.',\n            );\n\n            $returned = Submission::query()->findOrFail($submission->id);\n            $task = AiTask::query()->findOrFail($submission->ai_task_id);\n            $marks = Mark::query()->where('submission_id', $submission->id)->get();\n\n            expect($returned->status->value)->toBe('returned')\n                ->and($task->status)->toBe(AiTaskStatus::Completed)\n                ->and($marks)->toHaveCount(1)\n                ->and($marks->first()->source->value)->toBe('ai_confirmed')\n                ->and($marks->first()->ai_task_id)->toBe($submission->ai_task_id)\n                ->and($marks->first()->value)->toBe('4');\n        });\n    });",
+      "expressions": [
+        {
+          "line": 88,
+          "expression": "expect($submission->status->value)->toBe('ai_checked')\n                ->and($submission->ai_task_id)->not->toBeNull()\n                ->and($submission->ai_suggested_value)->toBe('5');",
+          "sha256": "7a3723f7bc4d653b5b610b0bc01a89099bf5b771182424c6d18533cb44db329d",
+          "predicates": [
+            {
+              "expression": "expect($submission->status->value)->toBe('ai_checked')\n                ",
+              "sha256": "cde4d276ddd77d1cc332c788ec00994d02e741a2fbe5d881baae823664aa56a9",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ],
+              "remaining": "Journal preview/return and native AI completion are proved independently. Automatic production admission, authorized School-to-AI principal and actual command delivery are unavailable."
+            },
+            {
+              "expression": "->and($submission->ai_task_id)->not->toBeNull()\n                ",
+              "sha256": "e5eda6d1a7d34d4885340409c05c214e8a243662f3314aba554a3189868e6322",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ],
+              "remaining": "Journal preview/return and native AI completion are proved independently. Automatic production admission, authorized School-to-AI principal and actual command delivery are unavailable."
+            },
+            {
+              "expression": "->and($submission->ai_suggested_value)->toBe('5');",
+              "sha256": "2f0422655daf6ce6f35519867052054ef0c8ec79862fbb51566bec9a52bc3980",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ],
+              "remaining": "Journal preview/return and native AI completion are proved independently. Automatic production admission, authorized School-to-AI principal and actual command delivery are unavailable."
+            }
+          ]
+        },
+        {
+          "line": 103,
+          "expression": "expect($returned->status->value)->toBe('returned')\n                ->and($task->status)->toBe(AiTaskStatus::Completed)\n                ->and($marks)->toHaveCount(1)\n                ->and($marks->first()->source->value)->toBe('ai_confirmed')\n                ->and($marks->first()->ai_task_id)->toBe($submission->ai_task_id)\n                ->and($marks->first()->value)->toBe('4');",
+          "sha256": "339321e38ba64a35543e4b4adf4f0f6297ef7f398c2403f33fcd90eaa1912440",
+          "predicates": [
+            {
+              "expression": "expect($returned->status->value)->toBe('returned')\n                ",
+              "sha256": "16d1cd16341788bb36cd7ba6811f1da58881f25f61c76a44fc191f3ff1400ff8",
+              "disposition": "native_local",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ]
+            },
+            {
+              "expression": "->and($task->status)->toBe(AiTaskStatus::Completed)\n                ",
+              "sha256": "89f12618ee7001708f3678c7e468bc43cbc8a46dbce55381ce181cd2752c0fef",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ],
+              "remaining": "Journal preview/return and native AI completion are proved independently. Automatic production admission, authorized School-to-AI principal and actual command delivery are unavailable."
+            },
+            {
+              "expression": "->and($marks)->toHaveCount(1)\n                ",
+              "sha256": "2d7690a27276f15ef1bb2e80a168ea223e9cace2a31dc5cb385f047cf14cb207",
+              "disposition": "native_local",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ]
+            },
+            {
+              "expression": "->and($marks->first()->source->value)->toBe('ai_confirmed')\n                ",
+              "sha256": "cb50c55fc5bc89198978cf320496493e59627880732b6c6c1a364d88bc92e50d",
+              "disposition": "native_local",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ]
+            },
+            {
+              "expression": "->and($marks->first()->ai_task_id)->toBe($submission->ai_task_id)\n                ",
+              "sha256": "d4c0c925f91f9948330651ffe422d54f2ae4b97a4eed97463d167657c943b70b",
+              "disposition": "native_local",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ]
+            },
+            {
+              "expression": "->and($marks->first()->value)->toBe('4');",
+              "sha256": "ea975108ce5eaf4a416a5ca7d2b30f82137b3ec73a5139c8d94c098e47777e6a",
+              "disposition": "native_local",
+              "successors": [
+                "J8",
+                "J1",
+                "P1",
+                "F2"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "J8",
+        "J1",
+        "P1",
+        "F2"
+      ],
+      "remaining": "Journal preview/return and native AI completion are proved independently. Automatic production admission, authorized School-to-AI principal and actual command delivery are unavailable."
+    },
+    {
+      "id": "O2",
+      "name": "rolls back task confirmation when ai_confirmed mark insert fails",
+      "line": 112,
+      "block_sha256": "27f494b95e9fd4a3c465c1e3fe54c8c4f5cba1a652dd5ea9e86897512372572a",
+      "block": "    it('rolls back task confirmation when ai_confirmed mark insert fails', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission): void {\n            app()->instance(MarkWriter::class, new class(app(MarkWriter::class)) implements MarkWriter\n            {\n                public function __construct(private MarkWriter $inner) {}\n\n                public function record(MarkInput $input, string $actorId): MarkData\n                {\n                    return $this->inner->record(input: $input, actorId: $actorId);\n                }\n\n                public function correct(string $markId, string $value, string $actorId, ?string $comment = null): MarkData\n                {\n                    return $this->inner->correct(markId: $markId, value: $value, actorId: $actorId, comment: $comment);\n                }\n\n                public function effective(array $rootIds): array\n                {\n                    return $this->inner->effective($rootIds);\n                }\n\n                public function recordAiConfirmed(MarkInput $input, string $actorId, string $aiTaskId): MarkData\n                {\n                    throw new JournalException('Имитация сбоя INSERT ai_confirmed.');\n                }\n            });\n\n            expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class);\n\n            $task = AiTask::query()->findOrFail($submission->ai_task_id);\n            expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');\n        });\n    });",
+      "expressions": [
+        {
+          "line": 143,
+          "expression": "expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class);",
+          "sha256": "84e27639f5282d9d96c63dbde3c2bf01cfdb267cdfec63375206ed18e9167d26",
+          "predicates": [
+            {
+              "expression": "expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class);",
+              "sha256": "84e27639f5282d9d96c63dbde3c2bf01cfdb267cdfec63375206ed18e9167d26",
+              "disposition": "native_local",
+              "successors": [
+                "J2",
+                "BN5",
+                "D2"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 150,
+          "expression": "expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+          "sha256": "3dfb4270381d22c5fe7df150d810af4dc6a34ff4e4a9171ac4ddcf03668c09a6",
+          "predicates": [
+            {
+              "expression": "expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ",
+              "sha256": "407007e6d48f1bb317b49799eb2c7d31f6c5871ac1e3c41232549d0aed24b181",
+              "disposition": "open",
+              "successors": [
+                "J2",
+                "BN5",
+                "D2"
+              ],
+              "remaining": "The exact original AI AwaitingConfirmation predicate after Journal mark INSERT failure is OPEN. An answered AI confirmation survives local Journal rollback; independent AI outbox rollback does not undo a remote commit. No adopted command/recovery/compensation contract exists."
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()\n                ",
+              "sha256": "3515b8ba51d5d81d112dabd6867d37194fffee387dac2a6ddc0be40a1f00bff3",
+              "disposition": "native_local",
+              "successors": [
+                "J2",
+                "BN5",
+                "D2"
+              ]
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+              "sha256": "586cafddbdb19dfa44058c267b47395d33bb816cb81f1414d74b706c6f9c13de",
+              "disposition": "native_local",
+              "successors": [
+                "J2",
+                "BN5",
+                "D2"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "open",
+      "successors": [
+        "J2",
+        "BN5",
+        "D2"
+      ],
+      "remaining": "The exact original AI AwaitingConfirmation predicate after Journal mark INSERT failure is OPEN. An answered AI confirmation survives local Journal rollback; independent AI outbox rollback does not undo a remote commit. No adopted command/recovery/compensation contract exists."
+    },
+    {
+      "id": "O3",
+      "name": "keeps ai_tasks.output unchanged when teacher overrides the mark value",
+      "line": 156,
+      "block_sha256": "6e462d31363e4a5a8d6760a5abb742b655bddc7052706457728a87fb722649f6",
+      "block": "    it('keeps ai_tasks.output unchanged when teacher overrides the mark value', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission): void {\n            $outputBefore = app(AgentTaskReader::class)->output(taskId: $submission->ai_task_id);\n            app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '3',\n            );\n            $outputAfter = app(AgentTaskReader::class)->output(taskId: $submission->ai_task_id);\n\n            expect($outputAfter)->toBe($outputBefore)\n                ->and(Mark::query()->where('submission_id', $submission->id)->value('value'))->toBe('3')\n                ->and($submission->ai_suggested_value)->toBe('5');\n        });\n    });",
+      "expressions": [
+        {
+          "line": 170,
+          "expression": "expect($outputAfter)->toBe($outputBefore)\n                ->and(Mark::query()->where('submission_id', $submission->id)->value('value'))->toBe('3')\n                ->and($submission->ai_suggested_value)->toBe('5');",
+          "sha256": "0933c2ca63992f5d7a5808609a71600347e17f1128265274bb488f75a5b6dc07",
+          "predicates": [
+            {
+              "expression": "expect($outputAfter)->toBe($outputBefore)\n                ",
+              "sha256": "5b5a6423c877263ccf3cc90bbf733a1c9de2f43acabf89be5fd64b6ec945de49",
+              "disposition": "native_local",
+              "successors": [
+                "J1",
+                "P1"
+              ]
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $submission->id)->value('value'))->toBe('3')\n                ",
+              "sha256": "4899b0df0c8bdd1f1724df07285dd455496d6434e2e5fadc9da9949932edd3b7",
+              "disposition": "native_local",
+              "successors": [
+                "J1",
+                "P1"
+              ]
+            },
+            {
+              "expression": "->and($submission->ai_suggested_value)->toBe('5');",
+              "sha256": "2f0422655daf6ce6f35519867052054ef0c8ec79862fbb51566bec9a52bc3980",
+              "disposition": "native_local",
+              "successors": [
+                "J1",
+                "P1"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "J1",
+        "P1"
+      ],
+      "remaining": "Native AI reader output remains byte-equivalent after actual confirmation, and Journal preserves its named preview while recording override 3. These are independent owner proofs; the original connected workflow remains unavailable."
+    },
+    {
+      "id": "O4",
+      "name": "rejects AI without creating a mark and allows a subsequent manual grade",
+      "line": 176,
+      "block_sha256": "9efece9660a92b1af697f1fabaa15f6c1dab939be947edf8ff208f01b1987dac",
+      "block": "    it('rejects AI without creating a mark and allows a subsequent manual grade', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission): void {\n            $taskId = $submission->ai_task_id;\n            app(RejectAiCheck::class)->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Нужна ручная проверка.',\n            );\n\n            $task = AiTask::query()->findOrFail($taskId);\n            $updated = Submission::query()->findOrFail($submission->id);\n\n            expect($task->status)->toBe(AiTaskStatus::Rejected)\n                ->and($task->rejected_reason)->toBe('Нужна ручная проверка.')\n                ->and($updated->status->value)->toBe('teacher_reviewed')\n                ->and($updated->ai_task_id)->toBeNull()\n                ->and($updated->ai_feedback)->not->toBeNull()\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();\n\n            app(ReviewAndReturn::class)->return(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '2',\n            );\n\n            expect(Mark::query()->where('submission_id', $submission->id)->firstOrFail()->source)->toBe(MarkSource::Manual);\n        });\n    });",
+      "expressions": [
+        {
+          "line": 192,
+          "expression": "expect($task->status)->toBe(AiTaskStatus::Rejected)\n                ->and($task->rejected_reason)->toBe('Нужна ручная проверка.')\n                ->and($updated->status->value)->toBe('teacher_reviewed')\n                ->and($updated->ai_task_id)->toBeNull()\n                ->and($updated->ai_feedback)->not->toBeNull()\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();",
+          "sha256": "c3a2046880b0e3ebd2018650aa9f71354b9d99aab3eb99f4a5bb9dd4b1d2841f",
+          "predicates": [
+            {
+              "expression": "expect($task->status)->toBe(AiTaskStatus::Rejected)\n                ",
+              "sha256": "e33c9cb24185b9558260f5a649e54fef29bd7bdc539ec83d1583062447795a76",
+              "disposition": "component_only",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ],
+              "remaining": "Journal rejection/manual mark and actual native AI rejection/reason retention execute independently. Named reject answers do not prove remote authorization or delivery."
+            },
+            {
+              "expression": "->and($task->rejected_reason)->toBe('Нужна ручная проверка.')\n                ",
+              "sha256": "feb0f142efe39a4a57de13346d03bcf39f85a0900294cf56bde3298e6172289c",
+              "disposition": "component_only",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ],
+              "remaining": "Journal rejection/manual mark and actual native AI rejection/reason retention execute independently. Named reject answers do not prove remote authorization or delivery."
+            },
+            {
+              "expression": "->and($updated->status->value)->toBe('teacher_reviewed')\n                ",
+              "sha256": "65d32e6f10e34b1f2bc9d77a5c0a7d561039a95415d01d1f4db0a0011246d61c",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ]
+            },
+            {
+              "expression": "->and($updated->ai_task_id)->toBeNull()\n                ",
+              "sha256": "f1ac216d0c47bf969f982713137c5053cfc680a994e689c66b2b39bc1f325a35",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ]
+            },
+            {
+              "expression": "->and($updated->ai_feedback)->not->toBeNull()\n                ",
+              "sha256": "1647def8315a33311c859131646bb7105ebf66a65d84d58b34f5d6710226ad3e",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ]
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();",
+              "sha256": "d8b7f12f265a25b857ebe190693a498dec50761cdee6e4f5f2398ea33040cb01",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 205,
+          "expression": "expect(Mark::query()->where('submission_id', $submission->id)->firstOrFail()->source)->toBe(MarkSource::Manual);",
+          "sha256": "326d30c8928e3a58fae4bf26b4bb9441bfbeb36d0d0e124b7b29742261ab5850",
+          "predicates": [
+            {
+              "expression": "expect(Mark::query()->where('submission_id', $submission->id)->firstOrFail()->source)->toBe(MarkSource::Manual);",
+              "sha256": "326d30c8928e3a58fae4bf26b4bb9441bfbeb36d0d0e124b7b29742261ab5850",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F3",
+                "F4"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "J3",
+        "F3",
+        "F4"
+      ],
+      "remaining": "Journal rejection/manual mark and actual native AI rejection/reason retention execute independently. Named reject answers do not prove remote authorization or delivery."
+    },
+    {
+      "id": "O5",
+      "name": "respects homework_check_mode degradation without losing submissions",
+      "line": 209,
+      "block_sha256": "6cccabfcd1fd16425d5b087fd05e6527749cb244d2409ab6386e0dad9a0ab579",
+      "block": "    it('respects homework_check_mode degradation without losing submissions', function (string $mode, string $expectedStatus, bool $teacherRequest): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: $mode);\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission, $expectedStatus, $teacherRequest): void {\n            expect($submission->status->value)->toBe($expectedStatus);\n\n            if ($teacherRequest) {\n                app(RequestAiCheck::class)->request(submissionId: $submission->id, actorId: $fixture['teacher']->id);\n                expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');\n            }\n        });\n    })->with([\n        'off' => ['off', 'submitted', false],\n        'on_teacher_request' => ['on_teacher_request', 'submitted', true],\n        'auto_on_submit' => ['auto_on_submit', 'ai_checked', false],\n    ]);",
+      "expressions": [
+        {
+          "line": 215,
+          "expression": "expect($submission->status->value)->toBe($expectedStatus);",
+          "sha256": "9d1c2441b94bb2198704333c61d7955f07114af9ddf37a24687fd814a139010d",
+          "predicates": [
+            {
+              "expression": "expect($submission->status->value)->toBe($expectedStatus);",
+              "sha256": "9d1c2441b94bb2198704333c61d7955f07114af9ddf37a24687fd814a139010d",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "M1"
+              ],
+              "remaining": "All three local modes execute with explicit owner replies; off makes no request, teacher mode waits for request, auto mirrors preview. Actual default unavailability also preserves submissions. Named success is component-only; production automatic/teacher admission is still unavailable."
+            }
+          ]
+        },
+        {
+          "line": 219,
+          "expression": "expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+          "sha256": "a74452927a883090eec3d803397936320ad21ed0610d349a836b6781ed9b720b",
+          "predicates": [
+            {
+              "expression": "expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+              "sha256": "a74452927a883090eec3d803397936320ad21ed0610d349a836b6781ed9b720b",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "M1"
+              ],
+              "remaining": "All three local modes execute with explicit owner replies; off makes no request, teacher mode waits for request, auto mirrors preview. Actual default unavailability also preserves submissions. Named success is component-only; production automatic/teacher admission is still unavailable."
+            }
+          ]
+        }
+      ],
+      "cases": 3,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "J8",
+        "M1"
+      ],
+      "remaining": "All three local modes execute with explicit owner replies; off makes no request, teacher mode waits for request, auto mirrors preview. Actual default unavailability also preserves submissions. Named success is component-only; production automatic/teacher admission is still unavailable."
+    },
+    {
+      "id": "O6",
+      "name": "returns the same active task on duplicate AI check requests",
+      "line": 228,
+      "block_sha256": "fb8336adbfd281019f90426e98ffb67a53e1cce2d8ef5ef8318f47f22f230973",
+      "block": "    it('returns the same active task on duplicate AI check requests', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $assignmentId): void {\n            app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $fixture['subject']->id, value: 'on_teacher_request');\n            $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();\n            app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $fixture['student']->id, contentText: 'Ответ');\n\n            app(RequestAiCheck::class)->request(submissionId: $submission->id, actorId: $fixture['teacher']->id);\n            $firstTaskId = Submission::query()->findOrFail($submission->id)->ai_task_id;\n            app(RequestAiCheck::class)->request(submissionId: $submission->id, actorId: $fixture['teacher']->id);\n\n            expect(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBe($firstTaskId)\n                ->and(AiTask::query()->count())->toBe(1);\n        });\n    });",
+      "expressions": [
+        {
+          "line": 241,
+          "expression": "expect(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBe($firstTaskId)\n                ->and(AiTask::query()->count())->toBe(1);",
+          "sha256": "94438d54a5236fb657b288ec9f0a36a5813b7eefa7cc1144250dddc7cda4d794",
+          "predicates": [
+            {
+              "expression": "expect(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBe($firstTaskId)\n                ",
+              "sha256": "a06ee2c12f6214dea6302d147edec46aa090a5fb23ab90d69e8b7be4d32929d1",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "D1"
+              ],
+              "remaining": "Journal retains an explicitly reused owner task ID and native AI independently retains one active task. No AI deduplication algorithm is copied into the double. The actual School-to-AI round trip is OPEN."
+            },
+            {
+              "expression": "->and(AiTask::query()->count())->toBe(1);",
+              "sha256": "ab79090f99930756ec2ef435870eba06666461f42de2b0fe5d0864c2965039ba",
+              "disposition": "component_only",
+              "successors": [
+                "J8",
+                "D1"
+              ],
+              "remaining": "Journal retains an explicitly reused owner task ID and native AI independently retains one active task. No AI deduplication algorithm is copied into the double. The actual School-to-AI round trip is OPEN."
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "J8",
+        "D1"
+      ],
+      "remaining": "Journal retains an explicitly reused owner task ID and native AI independently retains one active task. No AI deduplication algorithm is copied into the double. The actual School-to-AI round trip is OPEN."
+    },
+    {
+      "id": "O7",
+      "name": "refuses ai_confirmed marks when the ai task is not attested",
+      "line": 246,
+      "block_sha256": "5f962a1b562b892e97ab0ee4f1a43ef23cf1d8006ba73a8521836bc68a4c42d2",
+      "block": "    it('refuses ai_confirmed marks when the ai task is not attested', function (): void {\n        $fixture = homeworkCheckFixture();\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {\n            expect(fn () => app(MarkWriter::class)->recordAiConfirmed(\n                input: JournalFixture::input(fixture: $fixture, value: '5'),\n                actorId: $fixture['teacher']->id,\n                aiTaskId: (string) str()->uuid7(),\n            ))->toThrow(JournalException::class);\n        });\n    });",
+      "expressions": [
+        {
+          "line": 250,
+          "expression": "expect(fn () => app(MarkWriter::class)->recordAiConfirmed(\n                input: JournalFixture::input(fixture: $fixture, value: '5'),\n                actorId: $fixture['teacher']->id,\n                aiTaskId: (string) str()->uuid7(),\n            ))->toThrow(JournalException::class);",
+          "sha256": "7a17ea3ce6abae3dcdb590322146a9f76bbba4eee4e885742f887e08c05fb09a",
+          "predicates": [
+            {
+              "expression": "expect(fn () => app(MarkWriter::class)->recordAiConfirmed(\n                input: JournalFixture::input(fixture: $fixture, value: '5'),\n                actorId: $fixture['teacher']->id,\n                aiTaskId: (string) str()->uuid7(),\n            ))->toThrow(JournalException::class);",
+              "sha256": "7a17ea3ce6abae3dcdb590322146a9f76bbba4eee4e885742f887e08c05fb09a",
+              "disposition": "native_local",
+              "successors": [
+                "BJ1",
+                "BN2",
+                "P1"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "native_local",
+      "successors": [
+        "BJ1",
+        "BN2",
+        "P1"
+      ],
+      "remaining": null
+    },
+    {
+      "id": "O8",
+      "name": "cancels an active AI run for a submission",
+      "line": 258,
+      "block_sha256": "5051f887baa5de4fb89ba174b313da629e83ee035256d89f1079c50cbbe98d26",
+      "block": "    it('cancels an active AI run for a submission', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($submission): void {\n            $taskId = $submission->ai_task_id;\n            app(CancelAiCheckForSubmission::class)->execute(submissionId: $submission->id);\n\n            expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::Cancelled)\n                ->and(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBeNull();\n        });\n    });",
+      "expressions": [
+        {
+          "line": 267,
+          "expression": "expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::Cancelled)\n                ->and(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBeNull();",
+          "sha256": "3ea5e400dca39de5e80172ce2c537077dfa802e30e6b04c65758869ebcffb4ce",
+          "predicates": [
+            {
+              "expression": "expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::Cancelled)\n                ",
+              "sha256": "ab820b9b648a70fb4d59c991bdd6b4a3d4eec242e34b26cccba852391ff0203e",
+              "disposition": "component_only",
+              "successors": [
+                "BN3",
+                "BN4",
+                "F1"
+              ],
+              "remaining": "Journal clears its link only after a named cancellation answer; actual native AI cancellation is independent. Failed/non-cancellable/lost replies retain the link. Production cancellation/principal/durable recovery remain unavailable."
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBeNull();",
+              "sha256": "6a68b246752b48a6f4c0071d646a01ef1c08d98bdcbbbc3656a3febfb841cc35",
+              "disposition": "native_local",
+              "successors": [
+                "BN3",
+                "BN4",
+                "F1"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "BN3",
+        "BN4",
+        "F1"
+      ],
+      "remaining": "Journal clears its link only after a named cancellation answer; actual native AI cancellation is independent. Failed/non-cancellable/lost replies retain the link. Production cancellation/principal/durable recovery remain unavailable."
+    },
+    {
+      "id": "O9",
+      "name": "rolls back task reject and submission review when a later reject step fails",
+      "line": 272,
+      "block_sha256": "0b2728fadc54b7c974bb8076e3e32d737af52a6b0bc4252e8c10bdf790cfe95a",
+      "block": "    it('rolls back task reject and submission review when a later reject step fails', function (string $step): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission, $step): void {\n            app(HomeworkAiCheckObserver::class)->failAt(\n                step: $step,\n                error: new RuntimeException(\"fault:{$step}\"),\n            );\n\n            expect(fn () => app(RejectAiCheck::class)->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Нужна ручная проверка.',\n            ))->toThrow(RuntimeException::class, \"fault:{$step}\");\n\n            $task = AiTask::query()->findOrFail($submission->ai_task_id);\n            $fresh = Submission::query()->findOrFail($submission->id);\n\n            expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ->and($fresh->status->value)->toBe('ai_checked')\n                ->and($fresh->ai_task_id)->toBe($submission->ai_task_id);\n\n            app(HomeworkAiCheckObserver::class)->reset();\n            app(RejectAiCheck::class)->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Нужна ручная проверка.',\n            );\n\n            expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::Rejected)\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('teacher_reviewed')\n                ->and(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBeNull();\n        });\n    })->with(['task', 'review', 'cleared']);",
+      "expressions": [
+        {
+          "line": 283,
+          "expression": "expect(fn () => app(RejectAiCheck::class)->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Нужна ручная проверка.',\n            ))->toThrow(RuntimeException::class, \"fault:{$step}\");",
+          "sha256": "f56fbc99800aa7642f29b72551cf70a58fe8a0c7691f10a13cfb4d1ee174dc0e",
+          "predicates": [
+            {
+              "expression": "expect(fn () => app(RejectAiCheck::class)->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Нужна ручная проверка.',\n            ))->toThrow(RuntimeException::class, \"fault:{$step}\");",
+              "sha256": "f56fbc99800aa7642f29b72551cf70a58fe8a0c7691f10a13cfb4d1ee174dc0e",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 292,
+          "expression": "expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ->and($fresh->status->value)->toBe('ai_checked')\n                ->and($fresh->ai_task_id)->toBe($submission->ai_task_id);",
+          "sha256": "4eabe08df80611d6cefd12100b0d2c10a7c500849a16c13046d1b2e42e206419",
+          "predicates": [
+            {
+              "expression": "expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ",
+              "sha256": "407007e6d48f1bb317b49799eb2c7d31f6c5871ac1e3c41232549d0aed24b181",
+              "disposition": "open",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ],
+              "remaining": "All task/review/cleared faults preserve the Journal row and retry finishes an already answered rejection without sending it twice. The exact remote AI AwaitingConfirmation rollback predicate remains OPEN for all three datasets; the answered AI fact stays rejected."
+            },
+            {
+              "expression": "->and($fresh->status->value)->toBe('ai_checked')\n                ",
+              "sha256": "2d9867eee016ee20907e89adcdcea47ecaa87ea47932dc19e7897ae347640fdc",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ]
+            },
+            {
+              "expression": "->and($fresh->ai_task_id)->toBe($submission->ai_task_id);",
+              "sha256": "b598992b1434636482035aa8c9da8bc7ce00d6732a268a80d25ad492d2b19074",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 303,
+          "expression": "expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::Rejected)\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('teacher_reviewed')\n                ->and(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBeNull();",
+          "sha256": "9c87d7b5b6b05c79d0bd92f63d108a3e207c1e72a79b8e2f087cad2e09ffffef",
+          "predicates": [
+            {
+              "expression": "expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::Rejected)\n                ",
+              "sha256": "bb4513f06c58322b9a9e593d27c9d439704d315f3ef312f7e47162586dd5571c",
+              "disposition": "component_only",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ],
+              "remaining": "All task/review/cleared faults preserve the Journal row and retry finishes an already answered rejection without sending it twice. The exact remote AI AwaitingConfirmation rollback predicate remains OPEN for all three datasets; the answered AI fact stays rejected."
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('teacher_reviewed')\n                ",
+              "sha256": "a037a1fd10d972e31fc50b957072ae63133fd0b43e9147f6ada7483b97b55e7b",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ]
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($submission->id)->ai_task_id)->toBeNull();",
+              "sha256": "6a68b246752b48a6f4c0071d646a01ef1c08d98bdcbbbc3656a3febfb841cc35",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "D2"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 3,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "open",
+      "successors": [
+        "J4",
+        "F3",
+        "D2"
+      ],
+      "remaining": "All task/review/cleared faults preserve the Journal row and retry finishes an already answered rejection without sending it twice. The exact remote AI AwaitingConfirmation rollback predicate remains OPEN for all three datasets; the answered AI fact stays rejected."
+    },
+    {
+      "id": "O10",
+      "name": "recovers a rejected task left on an ai_checked submission",
+      "line": 309,
+      "block_sha256": "bd868b0fecac8c27b493056f75d6f578b1bcb26c17a7c78a61f0033ddb311907",
+      "block": "    it('recovers a rejected task left on an ai_checked submission', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission): void {\n            app(RejectAgentRun::class)->execute(\n                taskId: $submission->ai_task_id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Частичный отказ.',\n            );\n\n            expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::Rejected)\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');\n\n            app(RejectAiCheck::class)->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Довести отклонение.',\n            );\n\n            $fresh = Submission::query()->findOrFail($submission->id);\n            expect($fresh->status->value)->toBe('teacher_reviewed')\n                ->and($fresh->ai_task_id)->toBeNull()\n                ->and(AiTask::query()->findOrFail($submission->ai_task_id)->rejected_reason)->toBe('Частичный отказ.')\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();\n        });\n    });",
+      "expressions": [
+        {
+          "line": 321,
+          "expression": "expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::Rejected)\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+          "sha256": "e7dba74166c00f1aa53f858de9ed2d340d5b64a634283a0cdf7dea101c653322",
+          "predicates": [
+            {
+              "expression": "expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::Rejected)\n                ",
+              "sha256": "bb4513f06c58322b9a9e593d27c9d439704d315f3ef312f7e47162586dd5571c",
+              "disposition": "component_only",
+              "successors": [
+                "J4",
+                "F3",
+                "F4"
+              ],
+              "remaining": "All three rejection-fault retries recover a Journal ai_checked row with a named already-rejected fact, preserve the original request reason and write no mark. Actual AI reason retention is independently proved. The original direct remote-reject-plus-owner-recovery workflow remains OPEN."
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+              "sha256": "586cafddbdb19dfa44058c267b47395d33bb816cb81f1414d74b706c6f9c13de",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "F4"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 331,
+          "expression": "expect($fresh->status->value)->toBe('teacher_reviewed')\n                ->and($fresh->ai_task_id)->toBeNull()\n                ->and(AiTask::query()->findOrFail($submission->ai_task_id)->rejected_reason)->toBe('Частичный отказ.')\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();",
+          "sha256": "9474c19f17ba394b4adad4551de6c4503012798b2ab5cbb761969d44cf8fa80c",
+          "predicates": [
+            {
+              "expression": "expect($fresh->status->value)->toBe('teacher_reviewed')\n                ",
+              "sha256": "74a99c16d399f796fe7217e60668dca52ea714422ed0b4c525f3c886832c9e96",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "F4"
+              ]
+            },
+            {
+              "expression": "->and($fresh->ai_task_id)->toBeNull()\n                ",
+              "sha256": "383f12a01d1620ae629168eed59ffa16703ccedaac72338384246fe60eacb143",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "F4"
+              ]
+            },
+            {
+              "expression": "->and(AiTask::query()->findOrFail($submission->ai_task_id)->rejected_reason)->toBe('Частичный отказ.')\n                ",
+              "sha256": "9a9dc0cc65a7ec8c7e09ff4a4a260b7f56a51dfe45ecde8cef61466a51aa9989",
+              "disposition": "component_only",
+              "successors": [
+                "J4",
+                "F3",
+                "F4"
+              ],
+              "remaining": "All three rejection-fault retries recover a Journal ai_checked row with a named already-rejected fact, preserve the original request reason and write no mark. Actual AI reason retention is independently proved. The original direct remote-reject-plus-owner-recovery workflow remains OPEN."
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();",
+              "sha256": "d8b7f12f265a25b857ebe190693a498dec50761cdee6e4f5f2398ea33040cb01",
+              "disposition": "native_local",
+              "successors": [
+                "J4",
+                "F3",
+                "F4"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "partial",
+      "successors": [
+        "J4",
+        "F3",
+        "F4"
+      ],
+      "remaining": "All three rejection-fault retries recover a Journal ai_checked row with a named already-rejected fact, preserve the original request reason and write no mark. Actual AI reason retention is independently proved. The original direct remote-reject-plus-owner-recovery workflow remains OPEN."
+    },
+    {
+      "id": "O11",
+      "name": "is safe to reject an already rejected AI check twice",
+      "line": 338,
+      "block_sha256": "be161d31cb544a69468237b8425eb92eb4f167ffc2c03f75bd92df69417ce227",
+      "block": "    it('is safe to reject an already rejected AI check twice', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $submission): void {\n            $action = app(RejectAiCheck::class);\n            $action->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Нужна ручная проверка.',\n            );\n            $action->reject(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Повтор.',\n            );\n\n            expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('teacher_reviewed')\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();\n        });\n    });",
+      "expressions": [
+        {
+          "line": 356,
+          "expression": "expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('teacher_reviewed')\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();",
+          "sha256": "29777f71e86f399bc5a02cf258ba2544e361182a3ad141756bdf775a8dd5b482",
+          "predicates": [
+            {
+              "expression": "expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('teacher_reviewed')\n                ",
+              "sha256": "b5e9f1bc7939a44f54ff613a1c0f252ec72e68484d590fbffbe2f57fa4e4481a",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F4",
+                "F6"
+              ]
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();",
+              "sha256": "d8b7f12f265a25b857ebe190693a498dec50761cdee6e4f5f2398ea33040cb01",
+              "disposition": "native_local",
+              "successors": [
+                "J3",
+                "F4",
+                "F6"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "native_local",
+      "successors": [
+        "J3",
+        "F4",
+        "F6"
+      ],
+      "remaining": null
+    },
+    {
+      "id": "O12",
+      "name": "does not confirm after reject or reject after confirm",
+      "line": 361,
+      "block_sha256": "ba081da5bc26dfd37a5e47188572d8bc764b6ce77207a8c4ebdd3c09c40536b5",
+      "block": "    it('does not confirm after reject or reject after confirm', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $rejected = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $rejected): void {\n            app(RejectAiCheck::class)->reject(\n                submissionId: $rejected->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Отказ.',\n            );\n\n            expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $rejected->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class);\n        });\n\n        $confirmedAssignment = homeworkCheckIssue(fixture: $fixture);\n        $confirmed = homeworkCheckSubmit(fixture: $fixture, assignmentId: $confirmedAssignment, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $confirmed): void {\n            app(ConfirmAiCheck::class)->confirm(\n                submissionId: $confirmed->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            );\n\n            expect(fn () => app(RejectAiCheck::class)->reject(\n                submissionId: $confirmed->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Поздно.',\n            ))->toThrow(JournalException::class)\n                ->and(Submission::query()->findOrFail($confirmed->id)->status->value)->toBe('returned')\n                ->and(Mark::query()->where('submission_id', $confirmed->id)->count())->toBe(1);\n        });\n    });",
+      "expressions": [
+        {
+          "line": 373,
+          "expression": "expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $rejected->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class);",
+          "sha256": "a98bebb0ea7892434424eb7f2d072ff84428707bfbf26ca549509da8eaf347a2",
+          "predicates": [
+            {
+              "expression": "expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $rejected->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class);",
+              "sha256": "a98bebb0ea7892434424eb7f2d072ff84428707bfbf26ca549509da8eaf347a2",
+              "disposition": "native_local",
+              "successors": [
+                "J5",
+                "F5"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 390,
+          "expression": "expect(fn () => app(RejectAiCheck::class)->reject(\n                submissionId: $confirmed->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Поздно.',\n            ))->toThrow(JournalException::class)\n                ->and(Submission::query()->findOrFail($confirmed->id)->status->value)->toBe('returned')\n                ->and(Mark::query()->where('submission_id', $confirmed->id)->count())->toBe(1);",
+          "sha256": "6c61a22a27401ba518061eb49031576aa4971e85632f649e7bf1df99eda1b60d",
+          "predicates": [
+            {
+              "expression": "expect(fn () => app(RejectAiCheck::class)->reject(\n                submissionId: $confirmed->id,\n                actorId: $fixture['teacher']->id,\n                reason: 'Поздно.',\n            ))->toThrow(JournalException::class)\n                ",
+              "sha256": "db01e03f0f604864971371b350a4d8125d68883640a433c7279233e4bae82bb6",
+              "disposition": "native_local",
+              "successors": [
+                "J5",
+                "F5"
+              ]
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($confirmed->id)->status->value)->toBe('returned')\n                ",
+              "sha256": "1b76e433f12918bf458705c1757d7b7b5297891c640a488f997142249231f797",
+              "disposition": "native_local",
+              "successors": [
+                "J5",
+                "F5"
+              ]
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $confirmed->id)->count())->toBe(1);",
+              "sha256": "f95862de5138f86178902f45e325758292b4cc08af72595e7131dc35dbb58c9e",
+              "disposition": "native_local",
+              "successors": [
+                "J5",
+                "F5"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "native_local",
+      "successors": [
+        "J5",
+        "F5"
+      ],
+      "remaining": null
+    },
+    {
+      "id": "O13",
+      "name": "rejects AI confirmation when assignment and submission terms diverge",
+      "line": 400,
+      "block_sha256": "e9fc0ee2353a1275fdcaae30d1397871c8c51597a8794a7b3c4bed90f574c59b",
+      "block": "    it('rejects AI confirmation when assignment and submission terms diverge', function (): void {\n        $fixture = homeworkCheckFixture();\n        $assignmentId = homeworkCheckIssue(fixture: $fixture);\n        $submission = homeworkCheckSubmit(fixture: $fixture, assignmentId: $assignmentId, mode: 'auto_on_submit');\n\n        JournalFixture::run(fixture: $fixture, operation: function () use ($fixture, $assignmentId, $submission): void {\n            $otherTerm = AcademicTerm::factory()->create([\n                'school_id' => $fixture['school']->id,\n                'academic_year_id' => $fixture['year']->id,\n                'number' => 2,\n                'name' => 'Second quarter',\n                'starts_on' => '2026-11-01',\n                'ends_on' => '2026-12-31',\n            ]);\n            Assignment::query()->whereKey($assignmentId)->update(['term_id' => $fixture['term']->id]);\n            Submission::query()->whereKey($submission->id)->update(['term_id' => $otherTerm->id]);\n\n            expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class, 'Сдача и задание должны хранить один учебный период.');\n\n            expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');\n        });\n    });",
+      "expressions": [
+        {
+          "line": 417,
+          "expression": "expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class, 'Сдача и задание должны хранить один учебный период.');",
+          "sha256": "f253cb236e58df4b13f8365f7a1f3910379f2e3da0b1d7477364fee35e627be5",
+          "predicates": [
+            {
+              "expression": "expect(fn () => app(ConfirmAiCheck::class)->confirm(\n                submissionId: $submission->id,\n                actorId: $fixture['teacher']->id,\n                value: '5',\n            ))->toThrow(JournalException::class, 'Сдача и задание должны хранить один учебный период.');",
+              "sha256": "f253cb236e58df4b13f8365f7a1f3910379f2e3da0b1d7477364fee35e627be5",
+              "disposition": "native_local",
+              "successors": [
+                "J6"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 423,
+          "expression": "expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()\n                ->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+          "sha256": "b1f2edf7e109469ee218be78dd2535dcaee5d5356fac71f8e3f6e808a32d0cb2",
+          "predicates": [
+            {
+              "expression": "expect(AiTask::query()->findOrFail($submission->ai_task_id)->status)->toBe(AiTaskStatus::AwaitingConfirmation)\n                ",
+              "sha256": "ed6f84d447a285fabf3a43b4b7393a46bf67f1c8c95163c7af5a2ab618f6b43a",
+              "disposition": "open",
+              "successors": [
+                "J6"
+              ],
+              "remaining": "Exact term-mismatch exception and unchanged Journal submission/no mark are proved. Current ConfirmAiCheck sends AI confirmation before ResolveSubmissionTerm. The exact original remote AwaitingConfirmation predicate remains OPEN; no ordering/recovery policy is invented."
+            },
+            {
+              "expression": "->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()\n                ",
+              "sha256": "3515b8ba51d5d81d112dabd6867d37194fffee387dac2a6ddc0be40a1f00bff3",
+              "disposition": "native_local",
+              "successors": [
+                "J6"
+              ]
+            },
+            {
+              "expression": "->and(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');",
+              "sha256": "586cafddbdb19dfa44058c267b47395d33bb816cb81f1414d74b706c6f9c13de",
+              "disposition": "native_local",
+              "successors": [
+                "J6"
+              ]
+            }
+          ]
+        }
+      ],
+      "cases": 1,
+      "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
+      "source_sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",
+      "status": "open",
+      "successors": [
+        "J6"
+      ],
+      "remaining": "Exact term-mismatch exception and unchanged Journal submission/no mark are proved. Current ConfirmAiCheck sends AI confirmation before ResolveSubmissionTerm. The exact original remote AwaitingConfirmation predicate remains OPEN; no ordering/recovery policy is invented."
+    }
+  ],
+  "successors": [
+    {
+      "id": "J1",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_confirmation_returns_one_mark_with_the_teacher_override_and_retains_the_proposal",
+      "line": 60,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J2",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_mark_insert_failure_rolls_back_journal_but_cannot_undo_an_answered_ai_confirmation",
+      "line": 150,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J3",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_rejection_preserves_feedback_allows_manual_grading_and_repeats_without_another_command",
+      "line": 197,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J4",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_rejection_fault_rolls_back_local_steps_and_retry_finishes_an_answered_rejection",
+      "line": 224,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J5",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_confirm_and_reject_cannot_reverse_each_others_terminal_owner_outcome",
+      "line": 262,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J6",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_divergent_terms_preserve_journal_but_do_not_roll_back_the_answered_ai_fact",
+      "line": 296,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J7",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_current_teacher_authority_is_checked_before_commands_and_before_idempotent_rejection",
+      "line": 320,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "J8",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+      "name": "test_modes_and_repeated_requests_keep_the_submission_and_mirror_only_named_owner_answers",
+      "line": 94,
+      "source_sha256": "d02f690af2686c8c602744d57868f5621ef50ece8a09bad9b949811ccd32e525",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "P1",
+      "path": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+      "name": "keeps a captured paid homework proposal unattested until its initiator confirms without another capture",
+      "line": 559,
+      "source_sha256": "2face16cf83427aacdc0b38c82ed5590b09807c7bb17ef59ab8f1d5ea84f3a1d",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "F1",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "passes task.cancel from awaiting_confirmation",
+      "line": 131,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "F2",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "passes task.complete from confirmed after teacher confirmation",
+      "line": 191,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "F3",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "passes task.reject from awaiting_confirmation",
+      "line": 298,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "F4",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "treats a repeated task.reject as a no-op once already rejected",
+      "line": 325,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "F5",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "rejects confirm after reject without leaving a confirmed status",
+      "line": 354,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "F6",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "denies rejecting another initiator proposal including after an idempotent rejection",
+      "line": 382,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "D1",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AgentRunnerLifecycleTest.php",
+      "name": "returns the same task_id when rerunning on an active subject",
+      "line": 34,
+      "source_sha256": "f0fabfad1f5a6da9a85778675967b6198f1731d3d0c4562cfd0a20a0820ac5d5",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "D2",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AgentRunnerLifecycleTest.php",
+      "name": "rolls back a terminal transition and keeps the active subject slot intact",
+      "line": 94,
+      "source_sha256": "f0fabfad1f5a6da9a85778675967b6198f1731d3d0c4562cfd0a20a0820ac5d5",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "P2",
+      "path": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+      "name": "retains terminal mismatch and retries a known capture through expired custody with the same command",
+      "line": 767,
+      "source_sha256": "2face16cf83427aacdc0b38c82ed5590b09807c7bb17ef59ab8f1d5ea84f3a1d",
+      "evidence": "storage/hybrid/local/lc641d9043c/AiCore.json"
+    },
+    {
+      "id": "BN2",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_default_owner_ports_deny_confirm_reject_and_withdrawal_without_local_effects",
+      "line": 78,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BN3",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_withdrawal_clears_only_the_owner_link_after_an_answer_and_is_idempotent",
+      "line": 108,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BN4",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_failed_or_non_cancellable_answer_retains_the_link",
+      "line": 127,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BN5",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_confirmation_rolls_back_only_journal_on_return_persistence_loss",
+      "line": 153,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BN6",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_unauthorized_student_cannot_confirm_or_reject_even_with_positive_component_facts",
+      "line": 191,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BN7",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_confirm_winner_serializes_reject_on_the_journal_row",
+      "line": 212,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BN8",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_reject_winner_serializes_confirm_on_the_journal_row",
+      "line": 217,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "BJ1",
+      "path": "modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+      "name": "keeps a populated attested mark clean and refuses an unconfirmed owner fact before writing",
+      "line": 25,
+      "source_sha256": "b9f6c3d9b2b81eafe7a31c4ef20e8a50012750d00eb880d1293303e7f6e0f9f3",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    },
+    {
+      "id": "M1",
+      "path": "modules/school/Journal/tests/Feature/Homework/HomeworkWorkflowTest.php",
+      "name": "uses the explicit degradation behaviour for all AI modes without losing a submission",
+      "line": 103,
+      "source_sha256": "1b4696a32c746e5a706be579562988feda40099415aa39fd6131de92e87303a6",
+      "evidence": "storage/hybrid/local/l90453f57ff/Journal.json"
+    }
+  ],
+  "additional_controls": [
+    "J7: current responsible-teacher denial before either command and before idempotent rejection.",
+    "BN6: existing unauthorized student denial. BN7/BN8: existing two-runtime-LOGIN committed-row lock races reexecuted by full School.",
+    "P2: existing expired custody and exact settlement operation retention reexecuted by scoped AI."
+  ],
+  "accounting": {
+    "pending_paths_before": 11,
+    "pending_paths_after": 11,
+    "original_files_promoted": 0,
+    "new_journal_cases": 13,
+    "strengthened_ai_cases": 1,
+    "school": {
+      "run": "l90453f57ff",
+      "cases": 510,
+      "assertions": 3134
+    },
+    "ai": {
+      "run": "lc641d9043c",
+      "cases": 103,
+      "assertions": 698
+    },
+    "current_nonoverlapping": {
+      "cases": 613,
+      "assertions": 3832
+    },
+    "excluded_from_sum": [
+      "Earlier/failed scoped attempts",
+      "Scoped School 13/164 (included in full School)",
+      "Prior full AI 472/3663 (historical unchanged closure, not a new run)"
+    ]
+  },
+  "authority_boundary_observation": {
+    "status": "open",
+    "text": "Automatic Submit uses student actor; AiCheckPortAdapter records it as initiatedBy. Journal confirmation uses current teacher, but native AI confirmation/rejection requires task initiator. Component answers are not an adopted authority policy.",
+    "evidence": [
+      "modules/school/Journal/src/Application/Homework/Submit.php:46",
+      "modules/school/Journal/src/Infrastructure/Ai/AiCheckPortAdapter.php:43",
+      "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php:48",
+      "modules/ai/AiCore/src/Application/Run/ConfirmAgentRun.php:86"
+    ],
+    "resumption": "Approved current/deferred principal and actor/initiator acceptance policy, with actual owner delivery proof."
+  }
+}

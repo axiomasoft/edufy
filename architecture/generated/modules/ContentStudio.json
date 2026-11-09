@@ -1,0 +1,136 @@
+{
+  "consumes_http": [
+    {
+      "method": "agentCreditPrice",
+      "operation": "ai.agents.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+    },
+    {
+      "method": "isAttested",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "promptHashes",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+    },
+    {
+      "method": "taskSummaries",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+    },
+    {
+      "method": "run",
+      "operation": "ai.runs.request",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentRunner"
+    },
+    {
+      "method": "creditGrant",
+      "operation": "commerce.entitlement_port.credit_grant",
+      "owner": "commerce",
+      "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "isAgentEnabled",
+      "operation": "commerce.entitlements.check",
+      "owner": "commerce",
+      "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "release",
+      "operation": "commerce.reservations.release",
+      "owner": "commerce",
+      "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservationRelease"
+    },
+    {
+      "method": "reserve",
+      "operation": "commerce.reservations.reserve",
+      "owner": "commerce",
+      "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations"
+    },
+    {
+      "method": "firstOrCreateByEmail",
+      "operation": "identity.anonymized_actors.first_or_create_by_email",
+      "owner": "identity",
+      "port": "ContentStudio\\Application\\Ports\\Identity\\AnonymizedActors"
+    },
+    {
+      "method": "enqueue",
+      "operation": "moderation.held_prescreen_queue.enqueue",
+      "owner": "moderation",
+      "port": "ContentStudio\\Application\\Ports\\Moderation\\HeldPrescreenQueue"
+    },
+    {
+      "method": "activeLevelsFor",
+      "operation": "platform.scope_level_registry.active_levels_for",
+      "owner": "platform",
+      "port": "ContentStudio\\Application\\Ports\\Platform\\ScopeLevelRegistry"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "schoolIdOfClass",
+      "operation": "school.structure.read",
+      "owner": "school",
+      "port": "ContentStudio\\Application\\Ports\\School\\ClassDirectory"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [
+    "content.passages.read",
+    "content.visibility.check"
+  ],
+  "module": "ContentStudio",
+  "namespace": "ContentStudio\\",
+  "owns_tables": [
+    "kb_material_originals",
+    "kb_material_processing_attempts",
+    "kb_material_rights_revisions"
+  ],
+  "passport": "modules/content/ContentStudio/CONTEXT.md",
+  "path": "modules/content/ContentStudio/src/",
+  "provider": {
+    "class": "ContentStudio\\ContentStudioServiceProvider",
+    "path": "modules/content/ContentStudio/src/ContentStudioServiceProvider.php"
+  },
+  "service": "content",
+  "tests": {
+    "Feature": 52,
+    "Integration": 0,
+    "Unit": 16
+  }
+}

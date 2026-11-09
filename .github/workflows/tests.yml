@@ -1,0 +1,673 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+      - '*.x'
+  pull_request:
+    paths-ignore:
+      - 'helper/**'
+      - 'docs/**'
+      - 'plans/**'
+      - '**/*.md'
+
+permissions:
+  contents: read
+
+# A newer push to the same ref supersedes the running checks (saves CI minutes; every check still runs on the latest head).
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Impact selection (Service_Monorepo_Standard §10, tools/bin/impact). Pull request -> base sha of the target,
+  # push -> the previous head, schedule / new branch / unusable base -> every service. Unknown paths select everything;
+  # an unresolvable base fails the job (never "nothing changed"). Scoped jobs below consume its outputs.
+  impact:
+    runs-on: ubuntu-latest
+    name: Impact selection
+    outputs:
+      services: ${{ steps.impact.outputs.services }}
+      any: ${{ steps.impact.outputs.any }}
+      full: ${{ steps.impact.outputs.full }}
+      php_files: ${{ steps.impact.outputs.php_files }}
+      base: ${{ steps.base.outputs.base }}
+    steps:
+      - name: Checkout code (full history for the diff)
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Base of the change
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"; fi
+          if [ "$EVENT" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base="$BEFORE"; fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      - name: tools/bin/impact
+        id: impact
+        env:
+          BASE: ${{ steps.base.outputs.base }}
+        run: |
+          if [ -n "$BASE" ]; then
+            php tools/bin/impact "$BASE" HEAD --out=impact.json --github-output="$GITHUB_OUTPUT"
+          else
+            php tools/bin/impact --full --out=impact.json --github-output="$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload impact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: impact
+          path: impact.json
+
+  # Apps-per-service workspace rules (Service_Monorepo_Standard §3/§4/§10). Blocking.
+  workspace:
+    runs-on: ubuntu-latest
+    name: Workspace rules
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, intl, bcmath
+          coverage: none
+          tools: composer:v2
+
+      # Workspace checks every app, including the private Chatom path in Community.
+      - name: Fetch pinned AzGuard and Chatom
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: |
+          php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
+          php tools/bin/fetch-private --check --only=azguard-private,chatom,agentools-platform
+
+      - name: workspace check (W1-W11, incl. new-service --check)
+        run: php tools/bin/workspace check
+
+      - name: manifests generated from service.json + module composer.json
+        run: php tools/bin/workspace manifest --check
+
+      - name: Workspace schema, context, read-only generator check and retired-id regressions
+        run: |
+          php tools/tests/workspace-schema.php
+          php tools/tests/workspace-context.php
+          php tools/tests/new-service-check-readonly.php
+          php tools/tests/target-architecture-retired-ids.php
+
+      - name: Disposable workspace copies and suite cleanup (mock Docker)
+        run: |
+          bash tools/tests/workspace-copy.sh
+          python3 tools/tests/suite-network.py
+          bash tools/tests/suite-cleanup.sh
+          bash tools/tests/suite-batch.sh
+          bash tools/tests/gate-vendor-freshness.sh
+
+      - name: Gate selection and native ledger impact (controlled immutable CLI fixtures)
+        run: |
+          bash tools/tests/gate-check-selection.sh
+          bash tools/tests/impact-native-ledger.sh
+
+      - name: Negatives (each rule really fails, incl. Composer refusing a foreign module)
+        env:
+          COMPOSER_NEGATIVE: '1'
+        run: bash tools/tests/workspace-negatives.sh
+
+      - name: tools/bin/install re-run check (owner commands, resumable)
+        run: bash tools/tests/install-rerun.sh
+
+      - name: Locks independent of the Git branch (government, admin)
+        run: |
+          bash tools/tests/lock-branch-independence.sh government
+          bash tools/tests/lock-branch-independence.sh admin
+
+  # Per-service isolation (blocking report gate): tools/bin/isolation writes the JSON report,
+  # tools/tests/isolation-gate.php fails the job on any unknown class reference, other PHPStan error or
+  # composer-dependency-analyser finding. No continue-on-error.
+  # Scoped by impact (all 15 on schedule / global or unknown paths).
+  isolation:
+    needs: impact
+    if: needs.impact.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    name: Isolation ${{ matrix.service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.impact.outputs.services) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, intl, bcmath, gd, exif, sockets, pcntl, pdo, pgsql, pdo_pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Fetch pinned private packages of this service
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: |
+          case "${{ matrix.service }}" in
+            identity|school|government) php tools/bin/fetch-private --only=azguard-private ;;
+            community) php tools/bin/fetch-private --only=chatom ;;
+            ai) php tools/bin/fetch-private --only=agentools-platform ;;
+            *) echo "no private packages" ;;
+          esac
+
+      - name: Install QA tools (tools/composer.lock)
+        run: composer -d tools install --prefer-dist --no-interaction --no-progress
+
+      - name: Install apps/${{ matrix.service }} (mirrored path repos, own lock)
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+        run: composer -d apps/${{ matrix.service }} install --prefer-dist --no-interaction --no-progress
+
+      - name: Isolation report
+        run: php tools/bin/isolation ${{ matrix.service }} --out=isolation-report
+
+      - name: Isolation gate (blocking)
+        run: php tools/tests/isolation-gate.php isolation-report/${{ matrix.service }}.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: isolation-${{ matrix.service }}
+          path: isolation-report/
+
+  # Clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db) with the LOGIN
+  # role model (<schema>_owner NOLOGIN, _migrator, _maintenance, _runtime): each app migrates only its own schema as its
+  # migrator; catalog vs data-ownership (V1-V6), 0 cross-schema FKs, school-local FKs kept, re-migrating one service
+  # leaves the other schemas byte-identical, privilege matrix under the real LOGINs, maintenance-only DDL, worker
+  # connection hygiene; every check has a negative. LOGIN passwords are generated per run by the script (in memory).
+  db-clean-install:
+    runs-on: ubuntu-latest
+    name: DB clean install (owner schemas, roles, grants)
+    services:
+      pgsql:
+        image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+        env:
+          POSTGRES_USER: edufy_ci_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U edufy_ci_admin -d postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, intl, bcmath, gd, exif, sockets, pcntl, pdo, pgsql, pdo_pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Fetch pinned AzGuard and Chatom
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
+
+      - name: Install every app with an owner schema (mirrored path repos, own locks)
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+        run: |
+          for s in platform identity files notifications moderation ai commerce school government content community public; do
+            composer -d apps/$s install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Provision, migrate per service, verify, negatives
+        env:
+          EDUFY_DB_HOST: 127.0.0.1
+          EDUFY_DB_PORT: '5432'
+          EDUFY_DB_ADMIN_USER: edufy_ci_admin
+          EDUFY_DB_ADMIN_PASSWORD: disposable-ci-only
+          TEST_RUN_ID: ci_${{ github.run_id }}
+          DB_TEST_OUT: db-clean-install
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          LOG_CHANNEL: stderr
+        run: bash tools/tests/db-clean-install.sh
+
+      - name: Owner transport proof (carriers, publication append, pinned recipients, claim grants, after-commit job)
+        env:
+          EDUFY_DB_HOST: 127.0.0.1
+          EDUFY_DB_PORT: '5432'
+          EDUFY_DB_ADMIN_USER: edufy_ci_admin
+          EDUFY_DB_ADMIN_PASSWORD: disposable-ci-only
+          TEST_RUN_ID: ci_${{ github.run_id }}_tr
+        run: bash tools/tests/outbox-transport.sh
+
+      - name: Upload catalog / verify reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: db-clean-install
+          path: db-clean-install/
+
+  # Retired root app: the legacy root-harness job (php artisan test on the all-module root app, deptrac/phpstan/pint with
+  # continue-on-error) was removed together with the root Laravel app. Module tests run per service in app context
+  # (tools/tests/module-tests-in-app.sh; CI job per service, test-migration ledger).
+
+  test-contours:
+    runs-on: ubuntu-latest
+    name: Test contours (resource guard / runner negatives, ledger, module independence)
+    # Module independence. Always runs (guards every service). Service boot/component and module suites moved to the
+    # impact-scoped `service-suites` job.
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Fetch pinned AzGuard and Chatom
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
+
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Set up Buildx (layer cache for the tools image)
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+            --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
+
+      - name: Install every app (own locks, mirrored path repos)
+        run: |
+          for s in $(ls apps); do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$s install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Chassis packages kernel, runtime, testing (unit; owner decisions R1/R2 — SQL guards and state machine are chassis)
+        run: |
+          for p in kernel runtime testing; do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d packages/$p install --prefer-dist --no-interaction --no-progress
+            docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_pkg_$p --entrypoint bash tools -c "cd packages/$p && vendor/bin/phpunit"
+          done
+
+      - name: Disposable PostgreSQL 16
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db up -d --wait pgsql
+
+      - name: Chassis database suites (runtime tenant guard + metadata cache, testing guarded ModuleTestCase) on run-owned databases
+        run: |
+          docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime test package runtime --suite pgsql
+          docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing test package testing --suite pgsql
+
+      - name: Test-migration ledger is complete
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_ledger test ledger
+
+      - name: Resource guard (dev DSN, foreign run DB/storage, empty discovery is no-tests) and runner positives
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_runner --entrypoint bash test tools/tests/test-runner.sh
+
+      - name: Independent work of modules (Journal/Government in parallel, 2x Journal, negatives)
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_indep --entrypoint bash test tools/tests/module-independence.sh
+
+
+  contracts:
+    needs: impact
+    runs-on: ubuntu-latest
+    name: Wire contracts (schemas, provides/consumes, consumer ports, N/N-1 compatibility, doubles × 6 scenarios)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+
+      - name: N-1 contracts from the impact base (empty when the base has none)
+        env:
+          BASE: ${{ needs.impact.outputs.base }}
+        run: |
+          mkdir -p storage/hybrid/ci/contracts-base
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:contracts/_shared" 2>/dev/null; then
+            git archive "$BASE" contracts | tar -x -C storage/hybrid/ci/contracts-base --strip-components=1
+          fi
+          ls storage/hybrid/ci/contracts-base
+
+      - name: Fetch pinned AzGuard (apps/school for the pilot consumer test)
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Set up Buildx (layer cache for the tools image)
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+            --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
+
+      - name: Install tools, packages/wire and apps/school (own locks)
+        run: |
+          for d in tools packages/wire apps/school; do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Contract check (invalid consumer port, provides/consumes drift, invalid schema or example = failure)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts check
+
+      - name: Generated OpenAPI 3.1 and AsyncAPI 3.0 have no drift
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts export --check
+
+      - name: Contract exporter (source mapping, determinism, drift and obsolete documents)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_export --entrypoint php tools tools/tests/contracts-export.php
+
+      - name: Contract compatibility N/N-1 (request may only widen, response/event may only narrow)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base
+
+      - name: D20 exact eight capabilities (registry, bindings and refusal before IO)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/tests/unavailable-capabilities.php
+
+      - name: Contract check + compat negatives
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/contracts-negatives.sh
+
+      - name: packages/wire unit + HTTP tests
+        run: docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_wire --entrypoint bash tools -c 'cd packages/wire && vendor/bin/phpunit'
+
+      - name: Every owner operation × 6 scenarios through the real client against owner-schema doubles
+        run: docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_doubles --entrypoint php tools tools/bin/contracts doubles
+
+      - name: Pilot consumer adapter (SchoolOrg → government.territories.read) over HTTP
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-contracts --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pilot test module SchoolOrg --suite unit
+
+  # Every test contour of each impacted service (service boot/component, module unit/application/integration).
+  # no-tests (all files deferred in the test-migration ledger) is reported and never counted as passed; failures block.
+  service-suites:
+    needs: impact
+    if: needs.impact.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    name: Suites ${{ matrix.service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.impact.outputs.services) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Fetch pinned private packages for the service fixtures
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+        run: |
+          php tools/bin/fetch-private --only=azguard-private
+          if [ "${{ matrix.service }}" = community ]; then php tools/bin/fetch-private --only=chatom; fi
+          if [ "${{ matrix.service }}" = ai ] || [[ " $(php tools/tests/owner-fixture-apps.php '${{ matrix.service }}') " = *" ai "* ]]; then
+            php tools/bin/fetch-private --only=agentools-platform
+          fi
+
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Set up Buildx (layer cache for the tools image)
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+            --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
+
+      - name: Install tools, service and declared fixture-owner apps (independent locks)
+        run: |
+          for d in tools apps/${{ matrix.service }}; do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
+          done
+          fixture_owners=$(php tools/tests/owner-fixture-apps.php "${{ matrix.service }}")
+          for owner in $fixture_owners; do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$owner install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Disposable PostgreSQL 16
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db up -d --wait pgsql
+
+      - name: Service and module suites
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_${{ matrix.service }} --entrypoint bash test tools/tests/service-suites.sh ${{ matrix.service }}
+
+      - name: Upload suite reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: suites-${{ matrix.service }}
+          path: storage/hybrid/ci/
+
+  # Module layer direction inside modules (deptrac ratchet: tools/deptrac/baseline.yaml). Owner 2026-10-09: after the
+  # one-time mass reformat, pint checks the whole codebase (root pint.json). PHPStan runs per app in the isolation job.
+  quality:
+    needs: impact
+    runs-on: ubuntu-latest
+    name: Deptrac layers, static architecture rules, pint (whole codebase)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Set up Buildx (layer cache for the tools image)
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+            --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
+
+      - name: Install QA tools
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
+
+      - name: Deptrac (new layer violation = failure; baseline only shrinks)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
+
+      - name: Workspace static architecture rules (ported root tests/Arch scans; a missing tree is an error)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/tests/static-arch/run.php
+
+      - name: Pint on the whole codebase (root pint.json, laravel preset) and the extensionless tools/bin scripts
+        run: |
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(for f in tools/bin/*; do [ -f "$f" ] && head -1 "$f" | grep -Eq "^(#!.*php|<\?php)" && echo "$f"; done)'
+
+  # Intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
+  # formatting). Independent of the impact selection.
+  ci-negatives:
+    runs-on: ubuntu-latest
+    name: CI negatives (intentional breakages)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Fetch pinned AzGuard
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Set up Buildx (layer cache for the tools image)
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+            --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
+
+      - name: Install tools and apps/school (mirrored path repos)
+        run: |
+          for d in tools apps/school; do
+            docker compose -f docker/compose.tools.yaml run --rm -T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Breakages
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/ci-negatives.sh
+
+  # Supply chain: every app lockfile plus tools. Not skipped when impact selects nothing.
+  composer-audit:
+    runs-on: ubuntu-latest
+    name: Composer audit (${{ matrix.directory }})
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - apps/admin
+          - apps/ai
+          - apps/commerce
+          - apps/community
+          - apps/content
+          - apps/files
+          - apps/government
+          - apps/identity
+          - apps/moderation
+          - apps/notifications
+          - apps/platform
+          - apps/public
+          - apps/school
+          - apps/student
+          - tools
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - name: composer audit
+        working-directory: ${{ matrix.directory }}
+        run: composer audit --locked
+
+  # OSS gitleaks CLI (gitleaks-action is under a commercial EULA). --no-git scans the checkout tree.
+  secret-scan:
+    runs-on: ubuntu-latest
+    name: Secret scan
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install gitleaks 8.30.1
+        run: |
+          archive="gitleaks_8.30.1_linux_x64.tar.gz"
+          curl -sSLf -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${archive}"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+
+      - name: gitleaks
+        run: gitleaks detect --no-git --source . --config .gitleaks.toml --redact --verbose
+
+  # Paused 2026-11-01 until cordbox has GitHub Code Security. The private mirror
+  # cannot run this API on the free plan. Restore the job, the ci-gate needs
+  # entry, tools/tests/ci-gate.php REQUIRED, and the B9 fixture together.
+  # A commented job is not a passed dependency review.
+  # dependency-review:
+  #   runs-on: ubuntu-latest
+  #   name: Dependency review
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+  #
+  #     - name: Dependency review
+  #       if: github.event_name == 'pull_request'
+  #       uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+
+  # ADR-007 target-architecture oracle. Blocking structural check; a failure is not ignored.
+  target-architecture:
+    runs-on: ubuntu-latest
+    name: Target architecture
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Target architecture oracle
+        run: php tools/tests/target-architecture.php
+
+  # Review F4: the ONE required check. `skipped` counts as success for branch protection and the matrix jobs have
+  # dynamic names, so protection requires only this job (rules and negatives: tools/tests/ci-gate.php, ci-negatives B9).
+  ci-gate:
+    # dependency-review returns here with the job above when Code Security is available.
+    needs: [impact, workspace, isolation, db-clean-install, test-contours, contracts, service-suites, quality, ci-negatives, composer-audit, secret-scan, target-architecture]
+    if: always()
+    runs-on: ubuntu-latest
+    name: CI gate
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Every blocking job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          IMPACT_ANY: ${{ needs.impact.outputs.any }}
+        run: php tools/tests/ci-gate.php

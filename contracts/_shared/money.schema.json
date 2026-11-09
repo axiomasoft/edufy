@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/_shared/money.schema.json",
+  "title": "Money (integer minor units)",
+  "type": "object",
+  "required": [
+    "amount",
+    "currency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "amount": {
+      "type": "integer"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    }
+  }
+}

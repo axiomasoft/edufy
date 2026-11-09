@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_module_metadata",
+  "boundary_input": {
+    "path": "apps/*/service.json + modules/*/*/composer.json",
+    "revision": 2,
+    "sha256": "7f49312a5fa62e438749ab46f9bbe4424106e73ae6e0cd4f96b2bdb53ab4a405",
+    "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
+  },
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {
+      "name": "SchoolOrg",
+      "module_short": "schoolorg",
+      "namespace": "SchoolOrg\\",
+      "path": "modules/school/SchoolOrg/src/",
+      "depends_on": [
+        "Platform",
+        "Identity"
+      ],
+      "owns_prefixes": [
+        "org_"
+      ],
+      "owns_tables": [
+        "org_school_types",
+        "org_school_networks",
+        "org_schools",
+        "org_academic_years",
+        "org_buildings",
+        "org_rooms",
+        "org_classes",
+        "org_class_groups",
+        "org_terms",
+        "org_calendar_days",
+        "edu_disciplines",
+        "idt_class_subjects",
+        "org_school_census_generation",
+        "org_report_assignments",
+        "org_attendance_reports",
+        "org_attendance_report_versions",
+        "org_attendance_report_subject_maps",
+        "org_attendance_report_audits",
+        "org_report_command_outcomes",
+        "org_process_instances",
+        "org_process_versions",
+        "org_process_work_items",
+        "org_process_reminders",
+        "org_process_audits",
+        "org_public_school_cards",
+        "org_public_school_card_journal",
+        "org_public_school_card_commands"
+      ],
+      "not_owned": [
+        "org_clubs",
+        "org_club_staff",
+        "org_club_members",
+        "org_club_schedules",
+        "org_club_sessions",
+        "org_club_attendance",
+        "org_club_staff_verifications",
+        "org_countries",
+        "org_ministries",
+        "org_regions",
+        "org_school_ministry_history",
+        "org_class_transfers"
+      ],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "SchoolOrg\\SchoolOrgServiceProvider",
+        "path": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php"
+      },
+      "passport": "modules/school/SchoolOrg/CONTEXT.md"
+    },
+    {
+      "name": "Contingent",
+      "module_short": "contingent",
+      "namespace": "Contingent\\",
+      "path": "modules/school/Contingent/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Files"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "idt_school_staff",
+        "idt_student_enrollments",
+        "idt_school_enrollments",
+        "idt_student_transfers",
+        "idt_enrollment_leaves",
+        "idt_staff_verifications",
+        "idt_student_expulsions",
+        "idt_enrollment_orders",
+        "idt_education_documents",
+        "idt_promotion_facts",
+        "org_class_transfers",
+        "idt_staff_sanctions",
+        "idt_sanction_projection_source",
+        "idt_sanction_projection_runs",
+        "idt_sanction_projection_records",
+        "idt_reporting_source_observations",
+        "idt_enrollment_capture_changes",
+        "idt_staff_capture_changes",
+        "idt_document_capture_changes"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Contingent\\ContingentServiceProvider",
+        "path": "modules/school/Contingent/src/ContingentServiceProvider.php"
+      },
+      "passport": "modules/school/Contingent/CONTEXT.md"
+    },
+    {
+      "name": "Timetable",
+      "module_short": "timetable",
+      "namespace": "Timetable\\",
+      "path": "modules/school/Timetable/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg"
+      ],
+      "owns_prefixes": [
+        "sch_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Timetable\\TimetableServiceProvider",
+        "path": "modules/school/Timetable/src/TimetableServiceProvider.php"
+      },
+      "passport": "modules/school/Timetable/CONTEXT.md"
+    },
+    {
+      "name": "Journal",
+      "module_short": "journal",
+      "namespace": "Journal\\",
+      "path": "modules/school/Journal/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Timetable",
+        "Contingent",
+        "AiCore",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "jrn_"
+      ],
+      "owns_tables": [
+        "lsn_assignments",
+        "jrn_reporting_source_observations"
+      ],
+      "not_owned": [
+        "jrn_parent_digest",
+        "jrn_school_analytics_daily",
+        "jrn_school_fact_publications"
+      ],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Journal\\JournalServiceProvider",
+        "path": "modules/school/Journal/src/JournalServiceProvider.php"
+      },
+      "passport": "modules/school/Journal/CONTEXT.md"
+    },
+    {
+      "name": "Clubs",
+      "module_short": "clubs",
+      "namespace": "Clubs\\",
+      "path": "modules/school/Clubs/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Journal",
+        "Social",
+        "Files"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "org_clubs",
+        "org_club_staff",
+        "org_club_members",
+        "org_club_schedules",
+        "org_club_sessions",
+        "org_club_attendance",
+        "org_club_staff_verifications"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Clubs\\ClubsServiceProvider",
+        "path": "modules/school/Clubs/src/ClubsServiceProvider.php"
+      },
+      "passport": "modules/school/Clubs/CONTEXT.md"
+    },
+    {
+      "name": "Analytics",
+      "module_short": "analytics",
+      "namespace": "Analytics\\",
+      "path": "modules/school/Analytics/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Journal",
+        "Clubs",
+        "Tutoring",
+        "AiCore",
+        "Moderation",
+        "Showcase",
+        "Billing"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "jrn_parent_digest",
+        "jrn_school_analytics_daily",
+        "jrn_school_fact_publications"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Analytics\\AnalyticsServiceProvider",
+        "path": "modules/school/Analytics/src/AnalyticsServiceProvider.php"
+      },
+      "passport": "modules/school/Analytics/CONTEXT.md"
+    }
+  ],
+  "table_access_mode": "explicit",
+  "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service school)"
+}

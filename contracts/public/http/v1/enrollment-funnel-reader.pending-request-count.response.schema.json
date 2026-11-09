@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/public/http/v1/enrollment-funnel-reader.pending-request-count.response.schema.json",
+  "title": "public.enrollment_funnel_reader.pending_request_count response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "files",
+  "display_name": "files",
+  "domain": "storage",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "user_content",
+      "pii"
+    ]
+  },
+  "kind": "owner",
+  "modules": [
+    "Files"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [],
+  "db": {
+    "schema": "files",
+    "sql_capabilities": [
+      "K2"
+    ]
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "files"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "files.archive_attachments.archive",
+      "files.archive_attachments.archive_file_if_archived",
+      "files.archive_attachments.release_expired",
+      "files.attach_file.attach",
+      "files.attachments.prepare",
+      "files.attachments.status",
+      "files.downloads.authorize",
+      "files.has_attachment.has_attachment",
+      "files.references.visibility",
+      "files.replace_attachments.replace",
+      "files.uploads.create"
+    ],
+    "events": [
+      "files.binding.revoked"
+    ]
+  },
+  "consumes": {
+    "http": [
+      "community.visibility.check",
+      "content.visibility.check",
+      "government.visibility.check",
+      "identity.principals.validate",
+      "platform.policy_intents.acquire",
+      "platform.policy_intents.read",
+      "school.visibility.check"
+    ],
+    "events": []
+  }
+}

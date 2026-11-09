@@ -1,0 +1,160 @@
+{
+  "consumes_http": [
+    {
+      "method": "attach",
+      "operation": "files.attach_file.attach",
+      "owner": "files",
+      "port": "Contingent\\Application\\Ports\\Files\\AttachFile"
+    },
+    {
+      "method": "replace",
+      "operation": "files.replace_attachments.replace",
+      "owner": "files",
+      "port": "Contingent\\Application\\Ports\\Files\\ReplaceAttachments"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Contingent\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "historyIds",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "start",
+      "operation": "moderation.prescreen.request",
+      "owner": "moderation",
+      "port": "Contingent\\Contracts\\PrescreenPort"
+    },
+    {
+      "method": "changes",
+      "operation": "moderation.sanctions.changes",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
+      "method": "permitsFastTrack",
+      "operation": "moderation.sanctions.check",
+      "owner": "moderation",
+      "port": "Contingent\\Contracts\\SanctionGate"
+    },
+    {
+      "method": "hasNoActiveTeachingSanction",
+      "operation": "moderation.sanctions.check",
+      "owner": "moderation",
+      "port": "Contingent\\Contracts\\TeachingSanctionReader"
+    },
+    {
+      "method": "changes",
+      "operation": "moderation.sanctions.platform_changes",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
+      "method": "snapshot",
+      "operation": "moderation.sanctions.platform_snapshot",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
+      "method": "snapshot",
+      "operation": "moderation.sanctions.snapshot",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
+      "method": "notifyRecipients",
+      "operation": "notifications.intents.submit",
+      "owner": "notifications",
+      "port": "Contingent\\Contracts\\TransferNotifier"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "contingent.class_enrollment.reassigned",
+    "contingent.class_group_membership.changed",
+    "contingent.education_form.changed",
+    "contingent.enrollment.activated",
+    "contingent.leave.granted",
+    "contingent.leave.returned",
+    "contingent.promotion.applied",
+    "contingent.school_enrollment.closed",
+    "contingent.school_enrollment.opened",
+    "contingent.staff_verification.resolved",
+    "contingent.transfer.completed"
+  ],
+  "handlers": [
+    "school.actor_context.resolve",
+    "school.audience.resolve",
+    "school.enrollment.activate",
+    "school.enrollment.verify"
+  ],
+  "module": "Contingent",
+  "namespace": "Contingent\\",
+  "owns_tables": [
+    "idt_document_capture_changes",
+    "idt_education_documents",
+    "idt_enrollment_capture_changes",
+    "idt_enrollment_leaves",
+    "idt_enrollment_orders",
+    "idt_promotion_facts",
+    "idt_reporting_source_observations",
+    "idt_sanction_projection_records",
+    "idt_sanction_projection_runs",
+    "idt_sanction_projection_source",
+    "idt_school_enrollments",
+    "idt_school_staff",
+    "idt_staff_capture_changes",
+    "idt_staff_sanctions",
+    "idt_staff_verifications",
+    "idt_student_enrollments",
+    "idt_student_expulsions",
+    "idt_student_transfers",
+    "org_class_transfers"
+  ],
+  "passport": "modules/school/Contingent/CONTEXT.md",
+  "path": "modules/school/Contingent/src/",
+  "provider": {
+    "class": "Contingent\\ContingentServiceProvider",
+    "path": "modules/school/Contingent/src/ContingentServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 49,
+    "Integration": 6,
+    "Unit": 10
+  }
+}

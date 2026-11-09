@@ -1,0 +1,27 @@
+{
+  "consumes_http": [
+    {
+      "method": "isEntitled",
+      "operation": "commerce.entitlements.check",
+      "owner": "commerce",
+      "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [],
+  "module": "Tutoring",
+  "namespace": "Tutoring\\",
+  "owns_tables": [],
+  "passport": "modules/content/Tutoring/CONTEXT.md",
+  "path": "modules/content/Tutoring/src/",
+  "provider": {
+    "class": "Tutoring\\TutoringServiceProvider",
+    "path": "modules/content/Tutoring/src/TutoringServiceProvider.php"
+  },
+  "service": "content",
+  "tests": {
+    "Feature": 2,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

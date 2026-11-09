@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/events/files.binding.revoked/v1.schema.json",
+  "title": "files.binding.revoked",
+  "$comment": "E1 owner event after a committed binding is revoked. It blocks new downloads. It does not undo the domain approval.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "files.binding.revoked"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "files"
+    },
+    "payload": {
+      "type": "object",
+      "required": ["file_version_id", "object_id", "binding_id", "caller_service"],
+      "properties": {
+        "file_version_id": {"type": "string", "format": "uuid"},
+        "object_id": {"type": "string", "format": "uuid"},
+        "binding_id": {"type": "string", "format": "uuid"},
+        "caller_service": {"enum": ["academy", "school", "government"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000f001",
+      "name": "files.binding.revoked",
+      "version": 1,
+      "producer": "files",
+      "occurred_at": "2026-10-11T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "files",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "binding.revoke"
+      },
+      "aggregate_id": "01920000-0000-7000-8000-000000000001",
+      "revision": 1,
+      "payload": {
+        "file_version_id": "01920000-0000-7000-8000-000000000002",
+        "object_id": "01920000-0000-7000-8000-000000000003",
+        "binding_id": "01920000-0000-7000-8000-000000000004",
+        "caller_service": "school"
+      }
+    }
+  ]
+}

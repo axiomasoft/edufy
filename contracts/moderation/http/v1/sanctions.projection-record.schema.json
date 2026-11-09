@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/sanctions.projection-record.schema.json",
+  "title": "sanctions.projection-record",
+  "type": "object",
+  "required": [
+    "sanction_id",
+    "user_id",
+    "school_id",
+    "scope",
+    "kind",
+    "sanction_status",
+    "sanction_revision",
+    "deleted"
+  ],
+  "properties": {
+    "sanction_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "school_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "scope": {
+      "enum": [
+        "school",
+        "platform"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "platform_ban",
+        "teaching_suspension"
+      ]
+    },
+    "sanction_status": {
+      "enum": [
+        "active",
+        "expired",
+        "revoked"
+      ]
+    },
+    "sanction_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "deleted": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+{
+    "name": "edufy/kernel",
+    "description": "Edufy chassis kernel: in-process registries, state-machine/lifecycle/tenancy primitives shared by every service. No domain modules, no business rules.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.2"
+    },
+    "autoload": {
+        "psr-4": { "Edufy\\Kernel\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Edufy\\Kernel\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": { "providers": ["Edufy\\Kernel\\KernelServiceProvider"] }
+    },
+    "config": { "sort-packages": true },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

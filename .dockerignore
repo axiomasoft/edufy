@@ -1,0 +1,24 @@
+# Build context allowlist (Service_Monorepo_Standard §7, P0): service images receive only
+# packages/, contracts/, modules/, apps/ and the docker/ build inputs. Everything else
+# (root legacy app, plans/, docs/, tools/, .private/, storage/, .git) stays out.
+*
+!packages/
+!contracts/
+!modules/
+!apps/
+!docker/
+
+# Never in any image, even inside allowed directories.
+**/.git
+**/vendor
+**/node_modules
+**/.env
+**/.env.*
+**/tests
+**/CONTEXT.md
+apps/*/storage/**
+!apps/*/storage/**/.gitignore
+apps/*/bootstrap/cache/*.php
+docker/**/*.md
+docker/compose*.yaml
+docker/tests

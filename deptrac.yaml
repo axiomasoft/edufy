@@ -1,0 +1,121 @@
+# LEGACY: root app removed, see tools/bin/* (this file describes the removed root app; workspace tooling lives in tools/ and docker/compose.tools.yaml).
+deptrac:
+  paths:
+    - ./modules
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+  layers:
+    - { name: SettingsValidationLibraries, collectors: [{ type: classLike, value: '^(Opis\\JsonSchema|Brick\\Math)\\.*' }] }
+    - { name: CarbonLibraries, collectors: [{ type: classLike, value: '^Carbon\\.*' }] }
+    - { name: ChatomPackage, collectors: [{ type: classLike, value: '^Chatom\\.*' }] }
+    - { name: SymfonyHttpFoundation, collectors: [{ type: classLike, value: '^Symfony\\Component\\HttpFoundation\\.*' }] }
+    - { name: AuthorizationPackage, collectors: [{ type: classLike, value: '^AzGuard\\.*' }] }
+    - { name: Framework, collectors: [{ type: classLike, value: '^Illuminate\\.*' }] }
+    - { name: Platform, collectors: [{ type: bool, must: [{ type: classLike, value: '^(?:Platform\\(?!Contracts\\).*|Edufy\\Kernel\\Tenancy\\(?:BelongsToRelatedSchool|RelatedSchoolQueryBuilder|RelatedSchoolRecord|TenantContextResolver|TenantSqlOwnerExemptionRegistry|TenantSqlWriteOwnerRegistry))$' }], must_not: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder|ModelSnapshot)|Infrastructure\\Tenancy\\BelongsToSchoolScope|Infrastructure\\Lifecycle\\.*|Infrastructure\\StateMachine\\.*|Support\\.*)$' }] }] }
+    - { name: PlatformSupport, collectors: [{ type: classLike, value: '^Platform\\Support\\.*' }] }
+    - { name: PlatformSharedDomain, collectors: [{ type: classLike, value: '^Edufy\\Kernel\\Support\\ModelSnapshot$' }] }
+    - { name: PlatformLifecycle, collectors: [{ type: classLike, value: '^Platform\\Infrastructure\\Lifecycle\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\Lifecycle\\(?:PersonalDataSubjectResolverRegistry|Concerns\\PurgesRowsByRetentionDays)$' }] }
+    - { name: PlatformStateMachine, collectors: [{ type: classLike, value: '^Platform\\Infrastructure\\StateMachine\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\StateMachine\\(?:HasStateMachine|StateMachinePolicyDenied|StateMachineRegistry|StateMachineSqlGuard)$' }] }
+    - { name: PlatformContracts, collectors: [{ type: classLike, value: '^Platform\\Contracts\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\(?:Audit\\.*|Events\\.*|Lifecycle\\(?:ErasureHandler|ErasureReport|PersonalData|PersonalDataSubjectResolver|PersonalDataSubjectResolvers|RetentionHoldLookupFailed|RetentionHoldReader|RetentionPolicy|RetentionResult)|StateMachine\\(?:NamedCreationTransition|NamedStateCarrier|NamedTransition|StateMachinePort)|Settings\\SettingsScopeRegistrar|Support\\ModulePath|Tenancy\\(?:TenantContext|TenantSqlOwnerExemption|TenantSqlOwnerExemptions))$' }] }
+    - { name: Identity, collectors: [{ type: classLike, value: '^Identity\\(?!Contracts\\).*' }] }
+    - { name: IdentityContracts, collectors: [{ type: classLike, value: '^Identity\\Contracts\\.*' }] }
+    - { name: Files, collectors: [{ type: classLike, value: '^Files\\(?!Contracts\\).*' }] }
+    - { name: FilesContracts, collectors: [{ type: classLike, value: '^Files\\Contracts\\.*' }] }
+    - { name: Billing, collectors: [{ type: classLike, value: '^Billing\\(?!Contracts\\).*' }] }
+    - { name: BillingContracts, collectors: [{ type: classLike, value: '^Billing\\Contracts\\.*' }] }
+    - { name: SchoolOrg, collectors: [{ type: bool, must: [{ type: classLike, value: '^SchoolOrg\\(?!Contracts\\).*' }], must_not: [{ type: classLike, value: '^SchoolOrg\\Domain\\Models\\School$' }] }] }
+    - { name: SchoolOrgContracts, collectors: [{ type: classLike, value: '^SchoolOrg\\Contracts\\.*' }] }
+    # Compatibility seam for Billing's existing school relation. Exact class only;
+    # new SchoolOrg internals remain forbidden until an owner Contract replaces it.
+    - { name: SchoolOrgSchoolModel, collectors: [{ type: classLike, value: '^SchoolOrg\\Domain\\Models\\School$' }] }
+    - { name: AiCore, collectors: [{ type: classLike, value: '^AiCore\\(?!Contracts\\).*' }] }
+    - { name: AiCoreContracts, collectors: [{ type: classLike, value: '^AiCore\\Contracts\\.*' }] }
+    - { name: Library, collectors: [{ type: classLike, value: '^Library\\(?!Contracts\\).*' }] }
+    - { name: LibraryContracts, collectors: [{ type: classLike, value: '^Library\\Contracts\\.*' }] }
+    - { name: Contingent, collectors: [{ type: classLike, value: '^Contingent\\(?!Contracts\\).*' }] }
+    - { name: ContingentContracts, collectors: [{ type: classLike, value: '^Contingent\\Contracts\\(?!TransferNotifier$).*' }] }
+    - { name: Timetable, collectors: [{ type: classLike, value: '^Timetable\\(?!Contracts\\).*' }] }
+    - { name: TimetableContracts, collectors: [{ type: classLike, value: '^Timetable\\Contracts\\.*' }] }
+    - { name: Moderation, collectors: [{ type: classLike, value: '^Moderation\\(?!Contracts\\).*' }] }
+    - { name: ModerationContracts, collectors: [{ type: classLike, value: '^Moderation\\Contracts\\.*' }] }
+    - { name: Tutoring, collectors: [{ type: classLike, value: '^Tutoring\\(?!Contracts\\).*' }] }
+    - { name: TutoringContracts, collectors: [{ type: classLike, value: '^Tutoring\\Contracts\\.*' }] }
+    - { name: Journal, collectors: [{ type: classLike, value: '^Journal\\(?!Contracts\\).*' }] }
+    - { name: JournalContracts, collectors: [{ type: classLike, value: '^Journal\\Contracts\\.*' }] }
+    - { name: Social, collectors: [{ type: classLike, value: '^Social\\(?!Contracts\\).*' }] }
+    - { name: SocialContracts, collectors: [{ type: classLike, value: '^Social\\Contracts\\.*' }] }
+    - { name: Clubs, collectors: [{ type: classLike, value: '^Clubs\\(?!Contracts\\).*' }] }
+    - { name: ClubsContracts, collectors: [{ type: classLike, value: '^Clubs\\Contracts\\.*' }] }
+    - { name: Messenger, collectors: [{ type: classLike, value: '^Messenger\\(?!Contracts\\).*' }] }
+    - { name: MessengerContracts, collectors: [{ type: classLike, value: '^Messenger\\Contracts\\.*' }] }
+    - { name: Marketplace, collectors: [{ type: classLike, value: '^Marketplace\\(?!Contracts\\).*' }] }
+    - { name: MarketplaceContracts, collectors: [{ type: classLike, value: '^Marketplace\\Contracts\\.*' }] }
+    - { name: Showcase, collectors: [{ type: classLike, value: '^Showcase\\(?!Contracts\\).*' }] }
+    - { name: ShowcaseContracts, collectors: [{ type: classLike, value: '^Showcase\\Contracts\\.*' }] }
+    - { name: ContentStudio, collectors: [{ type: classLike, value: '^ContentStudio\\(?!Contracts\\).*' }] }
+    - { name: ContentStudioContracts, collectors: [{ type: classLike, value: '^ContentStudio\\Contracts\\.*' }] }
+    - { name: Analytics, collectors: [{ type: classLike, value: '^Analytics\\(?!Contracts\\).*' }] }
+    - { name: AnalyticsContracts, collectors: [{ type: classLike, value: '^Analytics\\Contracts\\.*' }] }
+    - { name: Government, collectors: [{ type: classLike, value: '^Government\\(?!Contracts\\).*' }] }
+    - { name: GovernmentContracts, collectors: [{ type: classLike, value: '^Government\\Contracts\\.*' }] }
+    - { name: Notifications, collectors: [{ type: classLike, value: '^Notifications\\(?!Contracts\\).*' }] }
+    - { name: NotificationsContracts, collectors: [{ type: classLike, value: '^Notifications\\Contracts\\.*' }] }
+    # Общий tenancy-scope P1.4; не доступ к прочему Platform.
+    - { name: SchoolTenancy, collectors: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }, { type: classLike, value: '^Edufy\\Kernel\\Tenancy\\(?:BelongsToSchool|SchoolQueryBuilder|BelongsToSchoolScope)$' }] }
+    - { name: TransferNotificationPort, collectors: [{ type: classLike, value: '^Contingent\\Contracts\\TransferNotifier$' }] }
+  ruleset:
+    TransferNotificationPort: ~
+    CarbonLibraries: ~
+    ChatomPackage: ~
+    SymfonyHttpFoundation: ~
+    Platform: [PlatformContracts, Framework, SchoolTenancy, PlatformLifecycle, PlatformStateMachine, PlatformSharedDomain, PlatformSupport, SettingsValidationLibraries, CarbonLibraries]
+    PlatformLifecycle: [PlatformContracts, Framework, SchoolTenancy, CarbonLibraries, Platform]
+    PlatformSupport: [PlatformContracts, Framework, CarbonLibraries]
+    PlatformSharedDomain: [PlatformContracts, Framework, CarbonLibraries]
+    PlatformStateMachine: [PlatformContracts, PlatformSharedDomain, Framework]
+    PlatformContracts: [CarbonLibraries, Framework]
+    Identity: [IdentityContracts, Platform, PlatformContracts, PlatformSharedDomain, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries, ChatomPackage]
+    IdentityContracts: ~
+    Files: [FilesContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Framework, SchoolTenancy, CarbonLibraries]
+    FilesContracts: [PlatformContracts]
+    Billing: [BillingContracts, PlatformContracts, PlatformSharedDomain, PlatformSupport, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrgSchoolModel, Framework, CarbonLibraries]
+    BillingContracts: [Framework, CarbonLibraries]
+    SchoolOrg: [SchoolOrgContracts, SchoolOrgSchoolModel, Platform, PlatformContracts, PlatformSharedDomain, IdentityContracts, Framework, SchoolTenancy, CarbonLibraries]
+    SchoolOrgContracts: ~
+    SchoolOrgSchoolModel: [SchoolOrg, Framework, CarbonLibraries]
+    AiCore: [AiCoreContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, BillingContracts, Billing, Framework, SchoolTenancy, CarbonLibraries]
+    AiCoreContracts: [CarbonLibraries]
+    Library: [LibraryContracts, PlatformContracts, FilesContracts, Framework, CarbonLibraries]
+    LibraryContracts: ~
+    Contingent: [ContingentContracts, TransferNotificationPort, Platform, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrg, SchoolOrgContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
+    ContingentContracts: ~
+    Timetable: [TimetableContracts, PlatformContracts, PlatformSharedDomain, IdentityContracts, SchoolOrg, SchoolOrgContracts, SchoolOrgSchoolModel, Framework, SchoolTenancy, CarbonLibraries]
+    TimetableContracts: ~
+    Moderation: [ModerationContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, Identity, ContingentContracts, Contingent, AiCoreContracts, AiCore, BillingContracts, FilesContracts, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries]
+    ModerationContracts: [PlatformContracts]
+    Tutoring: [TutoringContracts, PlatformContracts, IdentityContracts, BillingContracts, LibraryContracts, AiCoreContracts, Framework, CarbonLibraries]
+    TutoringContracts: ~
+    Journal: [JournalContracts, PlatformContracts, PlatformSharedDomain, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, TimetableContracts, ContingentContracts, AiCoreContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
+    JournalContracts: ~
+    Social: [SocialContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Identity, SchoolOrg, SchoolOrgContracts, Contingent, ContingentContracts, ModerationContracts, AiCoreContracts, Framework, SchoolTenancy, CarbonLibraries]
+    SocialContracts: [PlatformContracts]
+    Clubs: [ClubsContracts, Platform, PlatformContracts, PlatformSharedDomain, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, SocialContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
+    ClubsContracts: ~
+    Messenger: [MessengerContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Identity, ContingentContracts, ModerationContracts, Moderation, SocialContracts, SchoolOrgContracts, ClubsContracts, Framework, SchoolTenancy, CarbonLibraries, ChatomPackage, SymfonyHttpFoundation]
+    MessengerContracts: [PlatformContracts]
+    Marketplace: [MarketplaceContracts, PlatformContracts, PlatformLifecycle, PlatformStateMachine, IdentityContracts, Identity, TutoringContracts, BillingContracts, Billing, ModerationContracts, Moderation, ContingentContracts, FilesContracts, Framework, CarbonLibraries]
+    MarketplaceContracts: ~
+    Showcase: [ShowcaseContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, Social, SocialContracts, ContingentContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
+    ShowcaseContracts: ~
+    ContentStudio: [ContentStudioContracts, Platform, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, LibraryContracts, AiCoreContracts, AiCore, IdentityContracts, Identity, SchoolOrg, SchoolOrgSchoolModel, BillingContracts, Billing, ContingentContracts, Moderation, FilesContracts, Framework, CarbonLibraries]
+    ContentStudioContracts: ~
+    Analytics: [AnalyticsContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, AiCoreContracts, ModerationContracts, ShowcaseContracts, BillingContracts, Framework, SchoolTenancy, CarbonLibraries]
+    AnalyticsContracts: ~
+    Government: [GovernmentContracts, PlatformContracts, PlatformSharedDomain, PlatformStateMachine, FilesContracts, PlatformLifecycle, IdentityContracts, Identity, SchoolOrg, SchoolOrgContracts, Contingent, ContingentContracts, JournalContracts, Analytics, AnalyticsContracts, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries, SettingsValidationLibraries]
+    GovernmentContracts: ~
+    Notifications: [NotificationsContracts, TransferNotificationPort, PlatformContracts, IdentityContracts, JournalContracts, ClubsContracts, Framework, SchoolTenancy, CarbonLibraries]
+    NotificationsContracts: ~
+    AuthorizationPackage: ~
+    Framework: ~
+    SchoolTenancy: [PlatformContracts, Framework, Platform, CarbonLibraries]

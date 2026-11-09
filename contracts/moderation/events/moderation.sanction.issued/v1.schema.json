@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.sanction.issued/v1.schema.json",
+  "title": "moderation.sanction.issued",
+  "$comment": "E1 event; payload from Moderation events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.sanction.issued"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "sanction_id",
+        "user_id",
+        "kind"
+      ],
+      "properties": {
+        "sanction_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "mute",
+            "post_ban",
+            "messaging_ban",
+            "community_ban",
+            "platform_ban",
+            "warning",
+            "teaching_suspension"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.sanction.issued",
+      "version": 1,
+      "producer": "moderation",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "sanction_id": "01920000-0000-7000-8000-000000000001",
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "kind": "mute"
+      }
+    }
+  ],
+  "x-edufy-consumers": [
+    "notifications"
+  ]
+}

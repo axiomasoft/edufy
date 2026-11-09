@@ -1,0 +1,36 @@
+{
+  "tests": [
+    {
+      "class": "AcademicStructureCaptureOwnerTest",
+      "owners": [
+        "school",
+        "identity"
+      ]
+    },
+    {
+      "class": "RegistryCaptureOwnerTest",
+      "owners": [
+        "school"
+      ]
+    },
+    {
+      "class": "PreparedPlatformCensusWireTest",
+      "owners": [
+        "school"
+      ]
+    },
+    {
+      "class": "TenantCensusWireTest",
+      "owners": [
+        "school"
+      ]
+    },
+    {
+      "class": "TenantDirectoryWireTest",
+      "owners": [
+        "school"
+      ]
+    }
+  ],
+  "canonical_accounts": ["01920000-0000-7000-8000-0000000000e1"]
+}

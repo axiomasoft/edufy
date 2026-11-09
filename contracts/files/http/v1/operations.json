@@ -1,0 +1,675 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "files",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "files.archive_attachments.archive",
+      "method": "POST",
+      "path": "/internal/v1/archive-attachments/archive",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "archive-attachments.archive.request.schema.json",
+      "responses": {
+        "200": "archive-attachments.archive.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.archive_attachments.archive",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments",
+          "method": "archive",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\FilesArchiveAttachments"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "archive_attachments.archive"
+          },
+          "reason": null,
+          "payload": {
+            "attachable_type": "example",
+            "attachable_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "files.archive_attachments.archive_file_if_archived",
+      "method": "POST",
+      "path": "/internal/v1/archive-attachments/archive-file-if-archived",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "archive-attachments.archive-file-if-archived.request.schema.json",
+      "responses": {
+        "200": "archive-attachments.archive-file-if-archived.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.archive_attachments.archive_file_if_archived",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments",
+          "method": "archiveFileIfArchived",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\FilesArchiveAttachments"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "archive_attachments.archive_file_if_archived"
+          },
+          "reason": null,
+          "payload": {
+            "attachable_type": "example",
+            "attachable_id": "01920000-0000-7000-8000-000000000001",
+            "file_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "files.archive_attachments.release_expired",
+      "method": "POST",
+      "path": "/internal/v1/archive-attachments/release-expired",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "archive-attachments.release-expired.request.schema.json",
+      "responses": {
+        "200": "archive-attachments.release-expired.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.archive_attachments.release_expired",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments",
+          "method": "releaseExpired",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\FilesArchiveAttachments"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "archive_attachments.release_expired"
+          },
+          "reason": null,
+          "payload": {
+            "attachable_type": "example",
+            "attachable_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "files.attach_file.attach",
+      "method": "POST",
+      "path": "/internal/v1/attach-file/attach",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "attach-file.attach.request.schema.json",
+      "responses": {
+        "200": "attach-file.attach.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.attach_file.attach",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Files\\AttachFile",
+          "method": "attach",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\FilesAttachFile"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Files\\AttachFile",
+          "method": "attach",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\FilesAttachFile"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
+          "method": "attach",
+          "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "attach_file.attach"
+          },
+          "reason": null,
+          "payload": {
+            "file_id": "01920000-0000-7000-8000-000000000001",
+            "attachable_type": "example",
+            "attachable_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "uploaded_by": "example",
+              "disk": "example",
+              "storage_key": "example",
+              "original_name": "example",
+              "mime": "example",
+              "size_bytes": 1,
+              "kind": "image",
+              "visibility": "private",
+              "attachable_type": "example",
+              "attachable_id": "01920000-0000-7000-8000-000000000001",
+              "expires_at": "2026-10-09T00:00:00Z",
+              "retention_hold_until": "2026-10-09T00:00:00Z",
+              "retention_hold_reason": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.attachments.prepare",
+      "method": "POST",
+      "path": "/internal/v1/attachments/prepare",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "attachments.prepare.request.schema.json",
+      "responses": {
+        "200": "attachments.prepare.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:files.attachments.prepare",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "attachments.prepare"
+          },
+          "reason": null,
+          "payload": {
+            "file_version_ids": [],
+            "target_type": "example",
+            "target_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "prepared_operation_id": "01920000-0000-7000-8000-000000000001",
+              "expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.attachments.status",
+      "method": "POST",
+      "path": "/internal/v1/attachments/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "attachments.status.request.schema.json",
+      "responses": {
+        "200": "attachments.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:files.attachments.status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "ministry",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "attachments.prepare"
+          },
+          "reason": null,
+          "payload": {
+            "prepared_operation_id": "01920000-0000-7000-8000-000000000002",
+            "target_type": "ministry_staff_verification",
+            "target_id": "01920000-0000-7000-8000-000000000003"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "prepared_operation_id": "01920000-0000-7000-8000-000000000002",
+              "state": "absent",
+              "prepare_input_hash": null,
+              "expires_at": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.downloads.authorize",
+      "method": "POST",
+      "path": "/internal/v1/downloads/authorize",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "downloads.authorize.request.schema.json",
+      "responses": {
+        "200": "downloads.authorize.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.downloads.authorize",
+      "ports": [
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\ResolveDownload",
+          "method": "resolve",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\FilesResolveDownload"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "downloads.authorize"
+          },
+          "reason": null,
+          "payload": {
+            "file_id": "01920000-0000-7000-8000-000000000001",
+            "actor_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "uploaded_by": "example",
+              "disk": "example",
+              "storage_key": "example",
+              "original_name": "example",
+              "mime": "example",
+              "size_bytes": 1,
+              "kind": "image",
+              "visibility": "private",
+              "attachable_type": "example",
+              "attachable_id": "01920000-0000-7000-8000-000000000001",
+              "expires_at": "2026-10-09T00:00:00Z",
+              "retention_hold_until": "2026-10-09T00:00:00Z",
+              "retention_hold_reason": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.has_attachment.has_attachment",
+      "method": "POST",
+      "path": "/internal/v1/has-attachment/has-attachment",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "has-attachment.has-attachment.request.schema.json",
+      "responses": {
+        "200": "has-attachment.has-attachment.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.has_attachment.has_attachment",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Files\\HasAttachment",
+          "method": "hasAttachment",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\FilesHasAttachment"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "has_attachment.has_attachment"
+          },
+          "reason": null,
+          "payload": {
+            "attachable_type": "example",
+            "attachable_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "files.replace_attachments.replace",
+      "method": "POST",
+      "path": "/internal/v1/replace-attachments/replace",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "replace-attachments.replace.request.schema.json",
+      "responses": {
+        "200": "replace-attachments.replace.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.replace_attachments.replace",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Files\\ReplaceAttachments",
+          "method": "replace",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\FilesReplaceAttachments"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\ReplaceAttachments",
+          "method": "replace",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\FilesReplaceAttachments"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Files\\ReplaceAttachments",
+          "method": "replace",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\FilesReplaceAttachments"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "replace_attachments.replace"
+          },
+          "reason": null,
+          "payload": {
+            "attachable_type": "example",
+            "attachable_id": "01920000-0000-7000-8000-000000000001",
+            "file_ids": []
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "files.uploads.create",
+      "method": "POST",
+      "path": "/internal/v1/uploads/create",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "uploads.create.request.schema.json",
+      "responses": {
+        "200": "uploads.create.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:files.uploads.create",
+      "ports": [
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
+          "method": "create",
+          "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "uploads.create"
+          },
+          "reason": null,
+          "payload": {
+            "purpose": "example",
+            "content_type": "example",
+            "size_bytes": 1,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "upload_id": "01920000-0000-7000-8000-000000000001",
+              "expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.references.visibility",
+      "method": "POST",
+      "path": "/internal/v1/references/visibility",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "references.visibility.request.schema.json",
+      "responses": {
+        "200": "references.visibility.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.references.visibility",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "references.visibility"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "file_ids": [
+              "01920000-0000-7000-8000-000000000002"
+            ]
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "grants": [
+                {
+                  "file_id": "01920000-0000-7000-8000-000000000002",
+                  "visible": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "files.attach_file.attach",
+      "change_id": "draft-compatibility:files.attach_file.attach",
+      "reason": "Owner Q05 (2026-10-17) explicitly retires antivirus end-to-end: remove only scan_status from file responses and files.scans.status; current callers migrate together. Q13 requires fresh installation; no production cutover."
+    },
+    {
+      "operation": "files.downloads.authorize",
+      "change_id": "draft-compatibility:files.downloads.authorize",
+      "reason": "Owner Q05 (2026-10-17) explicitly retires antivirus end-to-end: remove only scan_status from file responses and files.scans.status; current callers migrate together. Q13 requires fresh installation; no production cutover."
+    },
+    {
+      "operation": "files.scans.status",
+      "change_id": "draft-compatibility:files.scans.status",
+      "reason": "Owner Q05 (2026-10-17) explicitly retires antivirus end-to-end: remove only scan_status from file responses and files.scans.status; current callers migrate together. Q13 requires fresh installation; no production cutover."
+    }
+  ]
+}

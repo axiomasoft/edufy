@@ -1,0 +1,2623 @@
+{
+  "edges": [
+    {
+      "count": 8,
+      "from": "ai",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
+      "count": 1,
+      "from": "ai",
+      "kind": "http",
+      "to": "community"
+    },
+    {
+      "count": 1,
+      "from": "ai",
+      "kind": "http",
+      "to": "content"
+    },
+    {
+      "count": 1,
+      "from": "ai",
+      "kind": "event",
+      "to": "identity"
+    },
+    {
+      "count": 4,
+      "from": "ai",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 1,
+      "from": "ai",
+      "kind": "event",
+      "to": "notifications"
+    },
+    {
+      "count": 1,
+      "from": "ai",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 6,
+      "from": "ai",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "ai",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
+      "kind": "event",
+      "to": "ai"
+    },
+    {
+      "count": 6,
+      "from": "commerce",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 3,
+      "from": "commerce",
+      "kind": "http",
+      "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "community",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 1,
+      "from": "community",
+      "kind": "http",
+      "to": "content"
+    },
+    {
+      "count": 1,
+      "from": "community",
+      "kind": "http",
+      "to": "files"
+    },
+    {
+      "count": 5,
+      "from": "community",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 5,
+      "from": "community",
+      "kind": "http",
+      "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "community",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 3,
+      "from": "community",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 5,
+      "from": "community",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 3,
+      "from": "content",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 4,
+      "from": "content",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
+      "count": 4,
+      "from": "content",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 1,
+      "from": "content",
+      "kind": "event",
+      "to": "moderation"
+    },
+    {
+      "count": 3,
+      "from": "content",
+      "kind": "http",
+      "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "content",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "content",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 3,
+      "from": "content",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "community"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "content"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 2,
+      "from": "files",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 6,
+      "from": "government",
+      "kind": "http",
+      "to": "files"
+    },
+    {
+      "count": 3,
+      "from": "government",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 2,
+      "from": "government",
+      "kind": "http",
+      "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "government",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "government",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "government",
+      "kind": "event",
+      "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "government",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 2,
+      "from": "identity",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "identity",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "identity",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "identity",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 4,
+      "from": "moderation",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 2,
+      "from": "moderation",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
+      "count": 2,
+      "from": "moderation",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 1,
+      "from": "moderation",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "moderation",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "moderation",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 2,
+      "from": "notifications",
+      "kind": "event",
+      "to": "ai"
+    },
+    {
+      "count": 8,
+      "from": "notifications",
+      "kind": "event",
+      "to": "commerce"
+    },
+    {
+      "count": 1,
+      "from": "notifications",
+      "kind": "event",
+      "to": "government"
+    },
+    {
+      "count": 2,
+      "from": "notifications",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 6,
+      "from": "notifications",
+      "kind": "event",
+      "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "notifications",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 6,
+      "from": "notifications",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "notifications",
+      "kind": "event",
+      "to": "public"
+    },
+    {
+      "count": 25,
+      "from": "notifications",
+      "kind": "event",
+      "to": "school"
+    },
+    {
+      "count": 3,
+      "from": "notifications",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "platform",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 2,
+      "from": "platform",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "public",
+      "kind": "http",
+      "to": "community"
+    },
+    {
+      "count": 1,
+      "from": "public",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 2,
+      "from": "public",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 5,
+      "from": "school",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 2,
+      "from": "school",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
+      "count": 6,
+      "from": "school",
+      "kind": "http",
+      "to": "files"
+    },
+    {
+      "count": 1,
+      "from": "school",
+      "kind": "event",
+      "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "school",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 4,
+      "from": "school",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 4,
+      "from": "school",
+      "kind": "event",
+      "to": "moderation"
+    },
+    {
+      "count": 7,
+      "from": "school",
+      "kind": "http",
+      "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "school",
+      "kind": "http",
+      "to": "notifications"
+    },
+    {
+      "count": 1,
+      "from": "school",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "school",
+      "kind": "http",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "school",
+      "kind": "http",
+      "to": "public"
+    },
+    {
+      "count": 2,
+      "from": "student",
+      "kind": "http",
+      "to": "identity"
+    }
+  ],
+  "modules": {
+    "AiCore": {
+      "local": [],
+      "remote": [
+        {
+          "method": "isAgentEnabled",
+          "operation": "commerce.entitlements.check",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "entriesFor",
+          "operation": "commerce.ledger.read",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+        },
+        {
+          "method": "capture",
+          "operation": "commerce.reservations.capture",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "release",
+          "operation": "commerce.reservations.release",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "renew",
+          "operation": "commerce.reservations.renew",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "reserve",
+          "operation": "commerce.reservations.reserve",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "status",
+          "operation": "commerce.reservations.status",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "read",
+          "operation": "content.passages.read",
+          "owner": "content",
+          "port": "AiCore\\Contracts\\MaterialPassageReader"
+        },
+        {
+          "method": "revocations",
+          "operation": "identity.consent.read",
+          "owner": "identity",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory"
+        },
+        {
+          "method": "current",
+          "operation": "identity.consent.read",
+          "owner": "identity",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
+        },
+        {
+          "method": "isGranted",
+          "operation": "identity.consent.read",
+          "owner": "identity",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
+        },
+        {
+          "method": "authorize",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+        },
+        {
+          "method": "ageYears",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "requests",
+          "operation": "platform.erasure_review_source.requests",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\ErasureReviewSource"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "accountGroups",
+          "operation": "platform.partition_retention_port.account_groups",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort"
+        },
+        {
+          "method": "groups",
+          "operation": "platform.partition_retention_port.groups",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort"
+        },
+        {
+          "method": "skipReason",
+          "operation": "platform.retention_hold_facts.skip_reason",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\RetentionHoldFacts"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "inSchool",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "recipientUserIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "AiCore\\Application\\Ports\\School\\CrisisStakeholderReader"
+        }
+      ],
+      "service": "ai"
+    },
+    "Analytics": {
+      "local": [
+        "Contingent",
+        "Journal",
+        "SchoolOrg"
+      ],
+      "remote": [
+        {
+          "method": "countBelowThreshold",
+          "operation": "ai.at_risk_students_reader.count_below_threshold",
+          "owner": "ai",
+          "port": "Analytics\\Application\\Ports\\Ai\\AtRiskStudentsReader"
+        },
+        {
+          "method": "forTask",
+          "operation": "ai.parent_digest_artifact_reader.for_task",
+          "owner": "ai",
+          "port": "Analytics\\Application\\Ports\\Ai\\ParentDigestArtifactReader"
+        },
+        {
+          "method": "resolve",
+          "operation": "commerce.credit_accounts.resolve",
+          "owner": "commerce",
+          "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
+        },
+        {
+          "method": "entriesFor",
+          "operation": "commerce.ledger.read",
+          "owner": "commerce",
+          "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+        },
+        {
+          "method": "parentsForStudents",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "openReportCount",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "pendingRequestCount",
+          "operation": "public.enrollment_funnel_reader.pending_request_count",
+          "owner": "public",
+          "port": "Analytics\\Application\\Ports\\Public\\EnrollmentFunnelReader"
+        }
+      ],
+      "service": "school"
+    },
+    "Billing": {
+      "local": [],
+      "remote": [
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "commerce"
+    },
+    "Clubs": {
+      "local": [
+        "Contingent",
+        "Journal",
+        "SchoolOrg"
+      ],
+      "remote": [
+        {
+          "method": "replace",
+          "operation": "files.replace_attachments.replace",
+          "owner": "files",
+          "port": "Clubs\\Application\\Ports\\Files\\ReplaceAttachments"
+        },
+        {
+          "method": "canReviewClubVetting",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
+        },
+        {
+          "method": "actorIdsForClubVetting",
+          "operation": "identity.global_grants.holders",
+          "owner": "identity",
+          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
+        },
+        {
+          "method": "childrenAmong",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "parentsForStudents",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "isMinor",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "school"
+    },
+    "ContentStudio": {
+      "local": [],
+      "remote": [
+        {
+          "method": "agentCreditPrice",
+          "operation": "ai.agents.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+        },
+        {
+          "method": "isAttested",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isAwaitingConfirmation",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isCancellable",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "output",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "status",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "promptHashes",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+        },
+        {
+          "method": "taskSummaries",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+        },
+        {
+          "method": "run",
+          "operation": "ai.runs.request",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentRunner"
+        },
+        {
+          "method": "creditGrant",
+          "operation": "commerce.entitlement_port.credit_grant",
+          "owner": "commerce",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "isAgentEnabled",
+          "operation": "commerce.entitlements.check",
+          "owner": "commerce",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "release",
+          "operation": "commerce.reservations.release",
+          "owner": "commerce",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservationRelease"
+        },
+        {
+          "method": "reserve",
+          "operation": "commerce.reservations.reserve",
+          "owner": "commerce",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations"
+        },
+        {
+          "method": "firstOrCreateByEmail",
+          "operation": "identity.anonymized_actors.first_or_create_by_email",
+          "owner": "identity",
+          "port": "ContentStudio\\Application\\Ports\\Identity\\AnonymizedActors"
+        },
+        {
+          "method": "enqueue",
+          "operation": "moderation.held_prescreen_queue.enqueue",
+          "owner": "moderation",
+          "port": "ContentStudio\\Application\\Ports\\Moderation\\HeldPrescreenQueue"
+        },
+        {
+          "method": "activeLevelsFor",
+          "operation": "platform.scope_level_registry.active_levels_for",
+          "owner": "platform",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\ScopeLevelRegistry"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "schoolIdOfClass",
+          "operation": "school.structure.read",
+          "owner": "school",
+          "port": "ContentStudio\\Application\\Ports\\School\\ClassDirectory"
+        }
+      ],
+      "service": "content"
+    },
+    "Contingent": {
+      "local": [
+        "SchoolOrg"
+      ],
+      "remote": [
+        {
+          "method": "attach",
+          "operation": "files.attach_file.attach",
+          "owner": "files",
+          "port": "Contingent\\Application\\Ports\\Files\\AttachFile"
+        },
+        {
+          "method": "replace",
+          "operation": "files.replace_attachments.replace",
+          "owner": "files",
+          "port": "Contingent\\Application\\Ports\\Files\\ReplaceAttachments"
+        },
+        {
+          "method": "childrenAmong",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "linksParentToStudent",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "parentsForStudents",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "studentIdsForParent",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "isPlatformAdministrator",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "historyIds",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+        },
+        {
+          "method": "start",
+          "operation": "moderation.prescreen.request",
+          "owner": "moderation",
+          "port": "Contingent\\Contracts\\PrescreenPort"
+        },
+        {
+          "method": "changes",
+          "operation": "moderation.sanctions.changes",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
+          "method": "permitsFastTrack",
+          "operation": "moderation.sanctions.check",
+          "owner": "moderation",
+          "port": "Contingent\\Contracts\\SanctionGate"
+        },
+        {
+          "method": "hasNoActiveTeachingSanction",
+          "operation": "moderation.sanctions.check",
+          "owner": "moderation",
+          "port": "Contingent\\Contracts\\TeachingSanctionReader"
+        },
+        {
+          "method": "changes",
+          "operation": "moderation.sanctions.platform_changes",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
+          "method": "snapshot",
+          "operation": "moderation.sanctions.platform_snapshot",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
+          "method": "snapshot",
+          "operation": "moderation.sanctions.snapshot",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
+          "method": "notifyRecipients",
+          "operation": "notifications.intents.submit",
+          "owner": "notifications",
+          "port": "Contingent\\Contracts\\TransferNotifier"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "school"
+    },
+    "Files": {
+      "local": [],
+      "remote": [
+        {
+          "method": "acquire",
+          "operation": "platform.policy_intents.acquire",
+          "owner": "platform",
+          "port": "Files\\Application\\Ports\\Platform\\PolicyIntents"
+        },
+        {
+          "method": "read",
+          "operation": "platform.policy_intents.read",
+          "owner": "platform",
+          "port": "Files\\Application\\Ports\\Platform\\PolicyIntents"
+        }
+      ],
+      "service": "files"
+    },
+    "Government": {
+      "local": [],
+      "remote": [
+        {
+          "method": "attach",
+          "operation": "files.attach_file.attach",
+          "owner": "files",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
+        },
+        {
+          "method": "resolve",
+          "operation": "files.downloads.authorize",
+          "owner": "files",
+          "port": "Government\\Application\\Ports\\Files\\ResolveDownload"
+        },
+        {
+          "method": "replace",
+          "operation": "files.replace_attachments.replace",
+          "owner": "files",
+          "port": "Government\\Application\\Ports\\Files\\ReplaceAttachments"
+        },
+        {
+          "method": "create",
+          "operation": "files.uploads.create",
+          "owner": "files",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
+        },
+        {
+          "method": "administratorIds",
+          "operation": "identity.global_grants.holders",
+          "owner": "identity",
+          "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
+        },
+        {
+          "method": "exists",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "isPlatformAdministrator",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "start",
+          "operation": "moderation.prescreen.request",
+          "owner": "moderation",
+          "port": "Government\\Application\\Ports\\School\\PrescreenPort"
+        },
+        {
+          "method": "current",
+          "operation": "moderation.prescreen.status",
+          "owner": "moderation",
+          "port": "Government\\Application\\Ports\\Moderation\\CurrentPrescreen"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "government"
+    },
+    "Identity": {
+      "local": [],
+      "remote": [
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Identity\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "roleFor",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Identity\\Contracts\\SchoolPermissionReader"
+        }
+      ],
+      "service": "identity"
+    },
+    "Journal": {
+      "local": [
+        "Contingent",
+        "SchoolOrg",
+        "Timetable"
+      ],
+      "remote": [
+        {
+          "method": "cancel",
+          "operation": "ai.runs.decide",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
+        },
+        {
+          "method": "confirm",
+          "operation": "ai.runs.decide",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+        },
+        {
+          "method": "reject",
+          "operation": "ai.runs.decide",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+        },
+        {
+          "method": "isAttested",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isAwaitingConfirmation",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isCancellable",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "output",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "status",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "run",
+          "operation": "ai.runs.request",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentRunner"
+        },
+        {
+          "method": "archive",
+          "operation": "files.archive_attachments.archive",
+          "owner": "files",
+          "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+        },
+        {
+          "method": "archiveFileIfArchived",
+          "operation": "files.archive_attachments.archive_file_if_archived",
+          "owner": "files",
+          "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+        },
+        {
+          "method": "releaseExpired",
+          "operation": "files.archive_attachments.release_expired",
+          "owner": "files",
+          "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+        },
+        {
+          "method": "attach",
+          "operation": "files.attach_file.attach",
+          "owner": "files",
+          "port": "Journal\\Application\\Ports\\Files\\AttachFile"
+        },
+        {
+          "method": "hasAttachment",
+          "operation": "files.has_attachment.has_attachment",
+          "owner": "files",
+          "port": "Journal\\Application\\Ports\\Files\\HasAttachment"
+        },
+        {
+          "method": "childrenAmong",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "linksParentToStudent",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "historyIds",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "school"
+    },
+    "Library": {
+      "local": [],
+      "remote": [],
+      "service": "content"
+    },
+    "Marketplace": {
+      "local": [
+        "Billing"
+      ],
+      "remote": [
+        {
+          "method": "currentScoped",
+          "operation": "identity.consent.read",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+        },
+        {
+          "method": "ensureErasureTombstone",
+          "operation": "identity.erasure_tombstones.ensure_erasure_tombstone",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ErasureTombstones"
+        },
+        {
+          "method": "canReviewClubVetting",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+        },
+        {
+          "method": "actorIdsForClubVetting",
+          "operation": "identity.global_grants.holders",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+        },
+        {
+          "method": "linksParentToStudent",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "exists",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "isPlatformAdministrator",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "effectiveId",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+        },
+        {
+          "method": "ageYears",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "isMinor",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "hasConfirmedViolation",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+        },
+        {
+          "method": "hasOpenReport",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+        },
+        {
+          "method": "start",
+          "operation": "moderation.prescreen.request",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\PrescreenPort"
+        },
+        {
+          "method": "hasBlockingSanction",
+          "operation": "moderation.sanctions.check",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "commerce"
+    },
+    "Messenger": {
+      "local": [],
+      "remote": [
+        {
+          "method": "visible",
+          "operation": "ai.artifacts.visibility",
+          "owner": "ai",
+          "port": "Messenger\\Application\\Ports\\Ai\\ArtifactReferenceVisibility"
+        },
+        {
+          "method": "current",
+          "operation": "ai.chat_transcript.authority",
+          "owner": "ai",
+          "port": "Messenger\\Application\\Ports\\Ai\\TranscriptAuthority"
+        },
+        {
+          "method": "read",
+          "operation": "content.visibility.check",
+          "owner": "content",
+          "port": "Messenger\\Application\\Ports\\Content\\ContentReferenceVisibility"
+        },
+        {
+          "method": "childrenAmong",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "parentsForStudents",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "ageYears",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts"
+        },
+        {
+          "method": "ageBand",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "isActive",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
+        },
+        {
+          "method": "open",
+          "operation": "moderation.held_message_reports.open",
+          "owner": "moderation",
+          "port": "Messenger\\Application\\Ports\\Moderation\\HeldMessageReports"
+        },
+        {
+          "method": "screen",
+          "operation": "moderation.prescreen.request",
+          "owner": "moderation",
+          "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate"
+        },
+        {
+          "method": "resolveHeld",
+          "operation": "moderation.prescreen_gate.resolve_held",
+          "owner": "moderation",
+          "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "current",
+          "operation": "platform.transcript_cleanup.authorize",
+          "owner": "platform",
+          "port": "Messenger\\Application\\Ports\\Platform\\TranscriptCleanupGrantReader"
+        },
+        {
+          "method": "teaches",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader"
+        },
+        {
+          "method": "inSchool",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "studentIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\ClassStudentReader"
+        },
+        {
+          "method": "canLead",
+          "operation": "school.club_membership.read",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\ClubLeadership"
+        },
+        {
+          "method": "belongsToSchool",
+          "operation": "school.club_membership.read",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader"
+        },
+        {
+          "method": "isActiveMember",
+          "operation": "school.club_membership.read",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader"
+        },
+        {
+          "method": "enrolled",
+          "operation": "school.enrollment.verify",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
+        },
+        {
+          "method": "get",
+          "operation": "school.structure.read",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
+        }
+      ],
+      "service": "community"
+    },
+    "Moderation": {
+      "local": [],
+      "remote": [
+        {
+          "method": "parse",
+          "operation": "ai.crisis_detection_parser.parse",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\CrisisDetectionParser"
+        },
+        {
+          "method": "report",
+          "operation": "ai.crisis_reporter.report",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\CrisisReporter"
+        },
+        {
+          "method": "isAttested",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isAwaitingConfirmation",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isCancellable",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "output",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "status",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "run",
+          "operation": "ai.runs.request",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentRunner"
+        },
+        {
+          "method": "creditGrant",
+          "operation": "commerce.entitlement_port.credit_grant",
+          "owner": "commerce",
+          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "isAgentEnabled",
+          "operation": "commerce.entitlements.check",
+          "owner": "commerce",
+          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "canReviewClubVetting",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
+        },
+        {
+          "method": "authorize",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+        },
+        {
+          "method": "forAction",
+          "operation": "platform.audit_read_feed.for_action",
+          "owner": "platform",
+          "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "roleFor",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
+        },
+        {
+          "method": "isStaff",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory"
+        },
+        {
+          "method": "actorIdsFor",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
+        }
+      ],
+      "service": "moderation"
+    },
+    "Notifications": {
+      "local": [],
+      "remote": [
+        {
+          "method": "notificationRecipientIds",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "accountGroups",
+          "operation": "platform.partition_retention_port.account_groups",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
+        },
+        {
+          "method": "groups",
+          "operation": "platform.partition_retention_port.groups",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
+        },
+        {
+          "method": "acquire",
+          "operation": "platform.policy_intents.acquire",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents"
+        },
+        {
+          "method": "read",
+          "operation": "platform.policy_intents.read",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "recipientIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader"
+        },
+        {
+          "method": "recipientUserIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\School\\CrisisStakeholderReader"
+        },
+        {
+          "method": "currentAdminIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\School\\ManualCrisisStaffAudience"
+        },
+        {
+          "method": "behavior",
+          "operation": "school.parent_visibility.check",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
+        },
+        {
+          "method": "marks",
+          "operation": "school.parent_visibility.check",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
+        }
+      ],
+      "service": "notifications"
+    },
+    "Platform": {
+      "local": [],
+      "remote": [
+        {
+          "method": "collect",
+          "operation": "school.tenants.census",
+          "owner": "school",
+          "port": "Platform\\Contracts\\SchoolTenantCensus"
+        },
+        {
+          "method": "revalidate",
+          "operation": "school.tenants.census",
+          "owner": "school",
+          "port": "Platform\\Contracts\\SchoolTenantCensus"
+        }
+      ],
+      "service": "platform"
+    },
+    "SchoolOrg": {
+      "local": [
+        "Contingent"
+      ],
+      "remote": [
+        {
+          "method": "activePair",
+          "operation": "government.territories.read",
+          "owner": "government",
+          "port": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader"
+        },
+        {
+          "method": "assertAllowed",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer"
+        }
+      ],
+      "service": "school"
+    },
+    "Showcase": {
+      "local": [],
+      "remote": [
+        {
+          "method": "newsPostRefs",
+          "operation": "community.public_posts.read",
+          "owner": "community",
+          "port": "Showcase\\Application\\Ports\\Community\\NewsFeed"
+        },
+        {
+          "method": "hydrate",
+          "operation": "community.public_posts.read",
+          "owner": "community",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
+        },
+        {
+          "method": "publicPostRefs",
+          "operation": "community.public_posts.read",
+          "owner": "community",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
+        },
+        {
+          "method": "childrenAmong",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "inSchool",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Showcase\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "activate",
+          "operation": "school.enrollment.activate",
+          "owner": "school",
+          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
+        }
+      ],
+      "service": "public"
+    },
+    "Social": {
+      "local": [],
+      "remote": [
+        {
+          "method": "revocations",
+          "operation": "identity.consent.read",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\ConsentHistory"
+        },
+        {
+          "method": "current",
+          "operation": "identity.consent.read",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+        },
+        {
+          "method": "authorize",
+          "operation": "identity.global_grants.evaluate",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+        },
+        {
+          "method": "parentsForStudents",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "exists",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
+        },
+        {
+          "method": "ageBand",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "inSchool",
+          "operation": "school.actor_context.resolve",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolMembershipReader"
+        },
+        {
+          "method": "classStudentIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+        },
+        {
+          "method": "classTeacherUserIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+        },
+        {
+          "method": "schoolStaffUserIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+        },
+        {
+          "method": "schoolStudentIds",
+          "operation": "school.audience.resolve",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+        },
+        {
+          "method": "isStudentEnrolled",
+          "operation": "school.enrollment.verify",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+        },
+        {
+          "method": "classArchiveFacts",
+          "operation": "school.structure.read",
+          "owner": "school",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+        }
+      ],
+      "service": "community"
+    },
+    "Timetable": {
+      "local": [
+        "SchoolOrg"
+      ],
+      "remote": [
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
+      "service": "school"
+    },
+    "Tutoring": {
+      "local": [],
+      "remote": [
+        {
+          "method": "isEntitled",
+          "operation": "commerce.entitlements.check",
+          "owner": "commerce",
+          "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader"
+        }
+      ],
+      "service": "content"
+    }
+  },
+  "services": {
+    "admin": {
+      "consumes": {
+        "events": {},
+        "http": {}
+      },
+      "modules": [],
+      "provides": {
+        "events": [],
+        "http": []
+      }
+    },
+    "ai": {
+      "consumes": {
+        "events": {
+          "identity": [
+            "identity.biometric_consent.revoked"
+          ],
+          "notifications": [
+            "notifications.crisis.inbox_delivered"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "commerce": [
+            "commerce.credit_accounts.resolve",
+            "commerce.entitlements.check",
+            "commerce.ledger.read",
+            "commerce.reservations.capture",
+            "commerce.reservations.release",
+            "commerce.reservations.renew",
+            "commerce.reservations.reserve",
+            "commerce.reservations.status"
+          ],
+          "community": [
+            "community.visibility.check"
+          ],
+          "content": [
+            "content.passages.read"
+          ],
+          "identity": [
+            "identity.consent.read",
+            "identity.global_grants.evaluate",
+            "identity.principal.resolve",
+            "identity.principals.validate"
+          ],
+          "platform": [
+            "platform.erasure_review_source.requests",
+            "platform.lifecycle_school_directory.read",
+            "platform.partition_retention_port.account_groups",
+            "platform.partition_retention_port.groups",
+            "platform.retention_hold_facts.skip_reason",
+            "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.audience.resolve"
+          ]
+        }
+      },
+      "modules": [
+        "AiCore"
+      ],
+      "provides": {
+        "events": [
+          "aicore.credit.bijection_repair",
+          "aicore.crisis.detected",
+          "aicore.run.completed"
+        ],
+        "http": [
+          "ai.agents.read",
+          "ai.artifacts.visibility",
+          "ai.at_risk_students_reader.count_below_threshold",
+          "ai.chat_transcript.authority",
+          "ai.crisis_detection_parser.parse",
+          "ai.crisis_reporter.report",
+          "ai.parent_digest_artifact_reader.for_task",
+          "ai.runs.decide",
+          "ai.runs.read",
+          "ai.runs.request"
+        ]
+      }
+    },
+    "commerce": {
+      "consumes": {
+        "events": {
+          "ai": [
+            "aicore.credit.bijection_repair"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "identity": [
+            "identity.consent.read",
+            "identity.erasure_tombstones.ensure_erasure_tombstone",
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve"
+          ],
+          "moderation": [
+            "moderation.case_status.read",
+            "moderation.prescreen.request",
+            "moderation.sanctions.check"
+          ],
+          "platform": [
+            "platform.settings.snapshot_v2"
+          ]
+        }
+      },
+      "modules": [
+        "Billing",
+        "Marketplace"
+      ],
+      "provides": {
+        "events": [
+          "billing.balance.low",
+          "billing.burn.threshold",
+          "billing.chain.break",
+          "billing.reservation.expired",
+          "marketplace.author.suspended",
+          "marketplace.author.verified",
+          "marketplace.listing.published",
+          "marketplace.moderation.requested"
+        ],
+        "http": [
+          "commerce.credit_accounts.resolve",
+          "commerce.entitlement_port.credit_grant",
+          "commerce.entitlements.check",
+          "commerce.ledger.read",
+          "commerce.reservations.capture",
+          "commerce.reservations.release",
+          "commerce.reservations.renew",
+          "commerce.reservations.reserve",
+          "commerce.reservations.status"
+        ]
+      }
+    },
+    "community": {
+      "consumes": {
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "ai": [
+            "ai.artifacts.visibility",
+            "ai.chat_transcript.authority"
+          ],
+          "content": [
+            "content.visibility.check"
+          ],
+          "files": [
+            "files.references.visibility"
+          ],
+          "identity": [
+            "identity.consent.read",
+            "identity.global_grants.evaluate",
+            "identity.guardianship.read",
+            "identity.principal.resolve",
+            "identity.principals.validate"
+          ],
+          "moderation": [
+            "moderation.case_status.read",
+            "moderation.held_message_reports.open",
+            "moderation.prescreen.request",
+            "moderation.prescreen.status",
+            "moderation.prescreen_gate.resolve_held"
+          ],
+          "platform": [
+            "platform.lifecycle_school_directory.read",
+            "platform.settings.snapshot_v2",
+            "platform.transcript_cleanup.authorize"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.audience.resolve",
+            "school.club_membership.read",
+            "school.enrollment.verify",
+            "school.structure.read"
+          ]
+        }
+      },
+      "modules": [
+        "Messenger",
+        "Social"
+      ],
+      "provides": {
+        "events": [],
+        "http": [
+          "community.public_posts.read",
+          "community.visibility.check"
+        ]
+      }
+    },
+    "content": {
+      "consumes": {
+        "events": {
+          "moderation": [
+            "moderation.verdict.revoked"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "ai": [
+            "ai.agents.read",
+            "ai.runs.read",
+            "ai.runs.request"
+          ],
+          "commerce": [
+            "commerce.entitlement_port.credit_grant",
+            "commerce.entitlements.check",
+            "commerce.reservations.release",
+            "commerce.reservations.reserve"
+          ],
+          "identity": [
+            "identity.anonymized_actors.first_or_create_by_email",
+            "identity.guardianship.read",
+            "identity.principal.resolve",
+            "identity.principals.validate"
+          ],
+          "moderation": [
+            "moderation.held_prescreen_queue.enqueue",
+            "moderation.prescreen.request",
+            "moderation.prescreen.status"
+          ],
+          "platform": [
+            "platform.scope_level_registry.active_levels_for",
+            "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.enrollment.verify",
+            "school.structure.read"
+          ]
+        }
+      },
+      "modules": [
+        "ContentStudio",
+        "Library",
+        "Tutoring"
+      ],
+      "provides": {
+        "events": [],
+        "http": [
+          "content.passages.read",
+          "content.publications.status",
+          "content.versions.read",
+          "content.visibility.check"
+        ]
+      }
+    },
+    "files": {
+      "consumes": {
+        "events": {},
+        "http": {
+          "community": [
+            "community.visibility.check"
+          ],
+          "content": [
+            "content.visibility.check"
+          ],
+          "government": [
+            "government.visibility.check"
+          ],
+          "identity": [
+            "identity.principals.validate"
+          ],
+          "platform": [
+            "platform.policy_intents.acquire",
+            "platform.policy_intents.read"
+          ],
+          "school": [
+            "school.visibility.check"
+          ]
+        }
+      },
+      "modules": [
+        "Files"
+      ],
+      "provides": {
+        "events": [
+          "files.binding.revoked"
+        ],
+        "http": [
+          "files.archive_attachments.archive",
+          "files.archive_attachments.archive_file_if_archived",
+          "files.archive_attachments.release_expired",
+          "files.attach_file.attach",
+          "files.attachments.prepare",
+          "files.attachments.status",
+          "files.downloads.authorize",
+          "files.has_attachment.has_attachment",
+          "files.references.visibility",
+          "files.replace_attachments.replace",
+          "files.uploads.create"
+        ]
+      }
+    },
+    "government": {
+      "consumes": {
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ],
+          "school": [
+            "analytics.school_facts.published"
+          ]
+        },
+        "http": {
+          "files": [
+            "files.attach_file.attach",
+            "files.attachments.prepare",
+            "files.attachments.status",
+            "files.downloads.authorize",
+            "files.replace_attachments.replace",
+            "files.uploads.create"
+          ],
+          "identity": [
+            "identity.global_grants.holders",
+            "identity.principal.resolve",
+            "identity.principals.validate"
+          ],
+          "moderation": [
+            "moderation.prescreen.request",
+            "moderation.prescreen.status"
+          ],
+          "platform": [
+            "platform.lifecycle_school_directory.read",
+            "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.facts.read"
+          ]
+        }
+      },
+      "modules": [
+        "Government"
+      ],
+      "provides": {
+        "events": [
+          "gov.school.jurisdiction_changed",
+          "gov.vetting_notification.requested"
+        ],
+        "http": [
+          "government.jurisdictions.change",
+          "government.jurisdictions.read",
+          "government.reports.request",
+          "government.reports.status",
+          "government.tenants.read",
+          "government.territories.read",
+          "government.vetting.approval_status",
+          "government.vetting.approve",
+          "government.visibility.check"
+        ]
+      }
+    },
+    "identity": {
+      "consumes": {
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "government": [
+            "government.vetting.approval_status",
+            "government.vetting.approve"
+          ],
+          "platform": [
+            "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.actor_context.resolve"
+          ]
+        }
+      },
+      "modules": [
+        "Identity"
+      ],
+      "provides": {
+        "events": [
+          "identity.biometric_consent.revoked"
+        ],
+        "http": [
+          "identity.anonymized_actors.first_or_create_by_email",
+          "identity.consent.grant",
+          "identity.consent.read",
+          "identity.consent.revoke",
+          "identity.contacts.resolve",
+          "identity.erasure_tombstones.ensure_erasure_tombstone",
+          "identity.global_grants.evaluate",
+          "identity.global_grants.holders",
+          "identity.guardianship.read",
+          "identity.principal.resolve",
+          "identity.principals.exchange",
+          "identity.principals.validate"
+        ]
+      }
+    },
+    "moderation": {
+      "consumes": {
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "ai": [
+            "ai.crisis_detection_parser.parse",
+            "ai.crisis_reporter.report",
+            "ai.runs.read",
+            "ai.runs.request"
+          ],
+          "commerce": [
+            "commerce.entitlement_port.credit_grant",
+            "commerce.entitlements.check"
+          ],
+          "identity": [
+            "identity.global_grants.evaluate",
+            "identity.principals.validate"
+          ],
+          "platform": [
+            "platform.audit_read_feed.for_action",
+            "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.audience.resolve"
+          ]
+        }
+      },
+      "modules": [
+        "Moderation"
+      ],
+      "provides": {
+        "events": [
+          "moderation.appeal.resolved",
+          "moderation.complaint.reported",
+          "moderation.crisis.fork_failed",
+          "moderation.crisis.manual_required",
+          "moderation.provider.unconfigured",
+          "moderation.sanction.expired",
+          "moderation.sanction.issued",
+          "moderation.sanction.revoked",
+          "moderation.verdict.revoked"
+        ],
+        "http": [
+          "moderation.case_status.read",
+          "moderation.held_message_reports.open",
+          "moderation.held_prescreen_queue.enqueue",
+          "moderation.prescreen.request",
+          "moderation.prescreen.status",
+          "moderation.prescreen_gate.resolve_held",
+          "moderation.reports.submit",
+          "moderation.sanctions.changes",
+          "moderation.sanctions.check",
+          "moderation.sanctions.platform_changes",
+          "moderation.sanctions.platform_snapshot",
+          "moderation.sanctions.snapshot",
+          "moderation.verdicts.revoke"
+        ]
+      }
+    },
+    "notifications": {
+      "consumes": {
+        "events": {
+          "ai": [
+            "aicore.credit.bijection_repair",
+            "aicore.crisis.detected"
+          ],
+          "commerce": [
+            "billing.balance.low",
+            "billing.burn.threshold",
+            "billing.chain.break",
+            "billing.reservation.expired",
+            "marketplace.author.suspended",
+            "marketplace.author.verified",
+            "marketplace.listing.published",
+            "marketplace.moderation.requested"
+          ],
+          "government": [
+            "gov.vetting_notification.requested"
+          ],
+          "moderation": [
+            "moderation.appeal.resolved",
+            "moderation.complaint.reported",
+            "moderation.crisis.fork_failed",
+            "moderation.crisis.manual_required",
+            "moderation.provider.unconfigured",
+            "moderation.sanction.issued"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ],
+          "public": [
+            "showcase.enrollment_request.created",
+            "showcase.enrollment_request.decided"
+          ],
+          "school": [
+            "clubs.attendance.recorded",
+            "clubs.membership.changed",
+            "clubs.sessions.materialized",
+            "clubs.staff_verification.resolved",
+            "clubs.staff_verification.updated",
+            "contingent.class_enrollment.reassigned",
+            "contingent.class_group_membership.changed",
+            "contingent.education_form.changed",
+            "contingent.enrollment.activated",
+            "contingent.leave.granted",
+            "contingent.leave.returned",
+            "contingent.promotion.applied",
+            "contingent.school_enrollment.closed",
+            "contingent.school_enrollment.opened",
+            "contingent.staff_verification.resolved",
+            "contingent.transfer.completed",
+            "journal.absence.marked",
+            "journal.behavior.recorded",
+            "journal.dispute.resolved",
+            "journal.homework.issued",
+            "journal.homework.returned",
+            "journal.lesson.amended",
+            "journal.lesson.cancelled",
+            "journal.mark.corrected",
+            "journal.mark.published"
+          ]
+        },
+        "http": {
+          "identity": [
+            "identity.contacts.resolve",
+            "identity.principal.resolve"
+          ],
+          "platform": [
+            "platform.lifecycle_school_directory.read",
+            "platform.partition_retention_port.account_groups",
+            "platform.partition_retention_port.groups",
+            "platform.policy_intents.acquire",
+            "platform.policy_intents.read",
+            "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.audience.resolve",
+            "school.parent_visibility.check"
+          ]
+        }
+      },
+      "modules": [
+        "Notifications"
+      ],
+      "provides": {
+        "events": [
+          "notifications.crisis.inbox_delivered"
+        ],
+        "http": [
+          "notifications.intents.status",
+          "notifications.intents.submit"
+        ]
+      }
+    },
+    "platform": {
+      "consumes": {
+        "events": {},
+        "http": {
+          "government": [
+            "government.tenants.read"
+          ],
+          "school": [
+            "school.tenants.census",
+            "school.tenants.read"
+          ]
+        }
+      },
+      "modules": [
+        "Platform"
+      ],
+      "provides": {
+        "events": [
+          "platform.settings.snapshot_changed"
+        ],
+        "http": [
+          "platform.audit_read_feed.for_action",
+          "platform.erasure_review_source.requests",
+          "platform.lifecycle.ack",
+          "platform.lifecycle.status",
+          "platform.lifecycle.submit",
+          "platform.lifecycle_school_directory.read",
+          "platform.partition_retention_port.account_groups",
+          "platform.partition_retention_port.groups",
+          "platform.policy_intents.acquire",
+          "platform.policy_intents.read",
+          "platform.retention_hold_facts.skip_reason",
+          "platform.scope_level_registry.active_levels_for",
+          "platform.settings.snapshot",
+          "platform.settings.snapshot_v2",
+          "platform.tenants.read",
+          "platform.transcript_cleanup.authorize"
+        ]
+      }
+    },
+    "public": {
+      "consumes": {
+        "events": {},
+        "http": {
+          "community": [
+            "community.public_posts.read"
+          ],
+          "identity": [
+            "identity.guardianship.read"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.enrollment.activate"
+          ]
+        }
+      },
+      "modules": [
+        "Showcase"
+      ],
+      "provides": {
+        "events": [
+          "showcase.enrollment_request.created",
+          "showcase.enrollment_request.decided"
+        ],
+        "http": [
+          "public.enrollment_funnel_reader.pending_request_count",
+          "public.projections.read"
+        ]
+      }
+    },
+    "school": {
+      "consumes": {
+        "events": {
+          "government": [
+            "gov.school.jurisdiction_changed"
+          ],
+          "moderation": [
+            "moderation.appeal.resolved",
+            "moderation.sanction.expired",
+            "moderation.sanction.issued",
+            "moderation.sanction.revoked"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
+        "http": {
+          "ai": [
+            "ai.at_risk_students_reader.count_below_threshold",
+            "ai.parent_digest_artifact_reader.for_task",
+            "ai.runs.decide",
+            "ai.runs.read",
+            "ai.runs.request"
+          ],
+          "commerce": [
+            "commerce.credit_accounts.resolve",
+            "commerce.ledger.read"
+          ],
+          "files": [
+            "files.archive_attachments.archive",
+            "files.archive_attachments.archive_file_if_archived",
+            "files.archive_attachments.release_expired",
+            "files.attach_file.attach",
+            "files.has_attachment.has_attachment",
+            "files.replace_attachments.replace"
+          ],
+          "government": [
+            "government.territories.read"
+          ],
+          "identity": [
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve"
+          ],
+          "moderation": [
+            "moderation.case_status.read",
+            "moderation.prescreen.request",
+            "moderation.sanctions.changes",
+            "moderation.sanctions.check",
+            "moderation.sanctions.platform_changes",
+            "moderation.sanctions.platform_snapshot",
+            "moderation.sanctions.snapshot"
+          ],
+          "notifications": [
+            "notifications.intents.submit"
+          ],
+          "platform": [
+            "platform.lifecycle_school_directory.read",
+            "platform.settings.snapshot_v2"
+          ],
+          "public": [
+            "public.enrollment_funnel_reader.pending_request_count"
+          ]
+        }
+      },
+      "modules": [
+        "Analytics",
+        "Clubs",
+        "Contingent",
+        "Journal",
+        "SchoolOrg",
+        "Timetable"
+      ],
+      "provides": {
+        "events": [
+          "analytics.school_facts.published",
+          "clubs.attendance.recorded",
+          "clubs.membership.changed",
+          "clubs.sessions.materialized",
+          "clubs.staff_verification.resolved",
+          "clubs.staff_verification.updated",
+          "contingent.class_enrollment.reassigned",
+          "contingent.class_group_membership.changed",
+          "contingent.education_form.changed",
+          "contingent.enrollment.activated",
+          "contingent.leave.granted",
+          "contingent.leave.returned",
+          "contingent.promotion.applied",
+          "contingent.school_enrollment.closed",
+          "contingent.school_enrollment.opened",
+          "contingent.staff_verification.resolved",
+          "contingent.transfer.completed",
+          "journal.absence.marked",
+          "journal.behavior.recorded",
+          "journal.dispute.resolved",
+          "journal.homework.issued",
+          "journal.homework.returned",
+          "journal.lesson.amended",
+          "journal.lesson.cancelled",
+          "journal.mark.corrected",
+          "journal.mark.published"
+        ],
+        "http": [
+          "school.actor_context.resolve",
+          "school.aggregates.read",
+          "school.audience.resolve",
+          "school.club_membership.change",
+          "school.club_membership.read",
+          "school.enrollment.activate",
+          "school.enrollment.verify",
+          "school.facts.read",
+          "school.parent_visibility.check",
+          "school.structure.read",
+          "school.tenants.census",
+          "school.tenants.read",
+          "school.visibility.check"
+        ]
+      }
+    },
+    "student": {
+      "consumes": {
+        "events": {},
+        "http": {
+          "identity": [
+            "identity.principals.exchange",
+            "identity.principals.validate"
+          ]
+        }
+      },
+      "modules": [],
+      "provides": {
+        "events": [],
+        "http": []
+      }
+    }
+  }
+}

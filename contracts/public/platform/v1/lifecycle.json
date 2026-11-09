@@ -1,0 +1,19 @@
+{
+    "service": "public",
+    "policies": [
+        {
+            "model": "Showcase\\Domain\\Models\\EnrollmentRequest",
+            "policy": "Showcase\\Infrastructure\\Lifecycle\\EnrollmentRequestRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "pub_host",
+            "handler": "Showcase\\Infrastructure\\Erasure\\ShowcaseErasureHandler",
+            "models": [
+                "Showcase\\Domain\\Models\\EnrollmentRequest"
+            ],
+            "retention_basis": null
+        }
+    ]
+}

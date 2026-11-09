@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Platform lifecycle catalog (contracts/<service>/platform/v1/lifecycle.json), loaded by platform:catalog:sync (PLAN2.P4.6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["service", "policies", "erasure"],
+  "properties": {
+    "service": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "policies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["model", "policy"],
+        "properties": {"model": {"type": "string", "pattern": "\\S"}, "policy": {"type": "string", "pattern": "\\S"}}
+      }
+    },
+    "erasure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contour", "handler", "models", "retention_basis"],
+        "properties": {
+          "contour": {"type": "string", "pattern": "\\S"},
+          "handler": {"type": "string", "pattern": "\\S"},
+          "models": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}},
+          "retention_basis": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

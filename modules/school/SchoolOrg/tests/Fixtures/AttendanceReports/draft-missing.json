@@ -1,0 +1,139 @@
+{
+  "contract_version": "schoolorg.class-term-attendance/1",
+  "evidence_kind": "illustrative",
+  "template": {
+    "key": "class_term_attendance",
+    "version": 1,
+    "sha256": "8b90e6a7f77b661ca0460099bf9734fcc82a6e23ec6cdd9b2cb989aba6ddc108"
+  },
+  "document": {
+    "id": "019a0000-0000-7000-8000-000000000005",
+    "revision": 1,
+    "predecessor_sha256": null,
+    "state": "draft",
+    "content_sha256": "9ea44530b5af1f68d87688487c23e8e823bc298d0d6c043bff00d450076dc610"
+  },
+  "scope": {
+    "school_id": "019a0000-0000-7000-8000-000000000001",
+    "class_id": "019a0000-0000-7000-8000-000000000002",
+    "academic_year_id": "019a0000-0000-7000-8000-000000000003",
+    "term_id": "019a0000-0000-7000-8000-000000000004",
+    "period_kind": "org_term",
+    "term_type": "quarter",
+    "term_number": 1,
+    "grade": 7,
+    "timezone": "Europe/Astrakhan",
+    "starts_on": "2026-09-01",
+    "ends_on": "2026-10-30",
+    "purpose": "internal_class_term_attendance_review",
+    "audience": {
+      "kind": "assigned_school_staff",
+      "school_id": "019a0000-0000-7000-8000-000000000001",
+      "assignment_revision": null
+    }
+  },
+  "sources": {
+    "context": {
+      "owner": "SchoolOrg",
+      "existing_port": "SchoolReader.get; SchoolClassReader.get; JournalSubjectReader.term/yearPeriod; ScheduleSource.calendar",
+      "missing_input": "Exact versioned school/class/year/quarter/calendar snapshot, labels and coherent revision; term_type not in JournalTermData",
+      "availability": "missing",
+      "returned_scope": null,
+      "validity": "unknown",
+      "source_revision": null,
+      "checkpoint": null,
+      "observed_at": null,
+      "fetched_at": null,
+      "completeness": "unknown",
+      "coverage": {
+        "from": null,
+        "to": null,
+        "gaps": [
+          "Exact versioned school/class/year/quarter/calendar snapshot, labels and coherent revision; term_type not in JournalTermData"
+        ]
+      },
+      "unit": "context"
+    },
+    "roster": {
+      "owner": "Contingent",
+      "existing_port": "JournalStudentReader.enrolledAmong; ActiveStudentRoster.forClass; ContingentSourceCheckpoints.observe",
+      "missing_input": "Historical eligible roster enumeration/intervals and opening baseline/change frontier for the class/term",
+      "availability": "missing",
+      "returned_scope": null,
+      "validity": "unknown",
+      "source_revision": null,
+      "checkpoint": null,
+      "observed_at": null,
+      "fetched_at": null,
+      "completeness": "unknown",
+      "coverage": {
+        "from": null,
+        "to": null,
+        "gaps": [
+          "Historical eligible roster enumeration/intervals and opening baseline/change frontier for the class/term"
+        ]
+      },
+      "unit": "student_interval"
+    },
+    "attendance": {
+      "owner": "Journal",
+      "existing_port": "SchoolJournalAnalyticsReader.dailyMetrics; JournalSourceCheckpoints.observe",
+      "missing_input": "Authorized class/term held-session opportunities and status counts; exact roster/calendar binding and authoritative closure",
+      "availability": "missing",
+      "returned_scope": null,
+      "validity": "unknown",
+      "source_revision": null,
+      "checkpoint": null,
+      "observed_at": null,
+      "fetched_at": null,
+      "completeness": "unknown",
+      "coverage": {
+        "from": null,
+        "to": null,
+        "gaps": [
+          "Authorized class/term held-session opportunities and status counts; exact roster/calendar binding and authoritative closure"
+        ]
+      },
+      "unit": "student_session"
+    }
+  },
+  "counts": {
+    "expected": null,
+    "present": null,
+    "late": null,
+    "remote": null,
+    "absent": null,
+    "excused": null,
+    "unmarked": null,
+    "held_sessions": null,
+    "cancelled_sessions": null,
+    "unresolved_planned_sessions": null
+  },
+  "metric": {
+    "key": "attended_held_opportunities_percent_v1",
+    "numerator": null,
+    "denominator": null,
+    "percent": null,
+    "status": "incomplete",
+    "rounding": "decimal_half_up_2"
+  },
+  "author_assertions": [],
+  "ai_inferences": [],
+  "policy_inputs": {
+    "processing_basis_ref": null,
+    "retention_policy_revision": null,
+    "subject_map_revision": null,
+    "hold_policy_ref": null,
+    "preview_policy_revision": null
+  },
+  "audit": {
+    "author_id": "019a0000-0000-7000-8000-000000000006",
+    "editor_ids": [],
+    "author_confirmation": null,
+    "review": null
+  },
+  "source_binding_sha256": "5c72ed9bfe9a3f3a1b668e94e59d315846df950c7bf704a4f4eddd71f4743945",
+  "preview": null,
+  "school_approval": null,
+  "files_export": null
+}

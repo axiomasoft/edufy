@@ -1,0 +1,106 @@
+{
+  "consumes_http": [
+    {
+      "method": "attach",
+      "operation": "files.attach_file.attach",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
+    },
+    {
+      "method": "resolve",
+      "operation": "files.downloads.authorize",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\ResolveDownload"
+    },
+    {
+      "method": "replace",
+      "operation": "files.replace_attachments.replace",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\ReplaceAttachments"
+    },
+    {
+      "method": "create",
+      "operation": "files.uploads.create",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
+    },
+    {
+      "method": "administratorIds",
+      "operation": "identity.global_grants.holders",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "start",
+      "operation": "moderation.prescreen.request",
+      "owner": "moderation",
+      "port": "Government\\Application\\Ports\\School\\PrescreenPort"
+    },
+    {
+      "method": "current",
+      "operation": "moderation.prescreen.status",
+      "owner": "moderation",
+      "port": "Government\\Application\\Ports\\Moderation\\CurrentPrescreen"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.read",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "gov.school.jurisdiction_changed",
+    "gov.vetting_notification.requested"
+  ],
+  "handlers": [
+    "government.jurisdictions.read",
+    "government.tenants.read",
+    "government.territories.read",
+    "government.vetting.approval_status",
+    "government.vetting.approve",
+    "government.visibility.check"
+  ],
+  "module": "Government",
+  "namespace": "Government\\",
+  "owns_tables": [
+    "gov_school_fact_backfills",
+    "gov_school_fact_inputs",
+    "idt_ministry_staff",
+    "idt_ministry_staff_verifications",
+    "org_countries",
+    "org_ministries",
+    "org_regions",
+    "org_school_ministry_history"
+  ],
+  "passport": "modules/government/Government/CONTEXT.md",
+  "path": "modules/government/Government/src/",
+  "provider": {
+    "class": "Government\\GovernmentServiceProvider",
+    "path": "modules/government/Government/src/GovernmentServiceProvider.php"
+  },
+  "service": "government",
+  "tests": {
+    "Feature": 47,
+    "Integration": 0,
+    "Unit": 11
+  }
+}

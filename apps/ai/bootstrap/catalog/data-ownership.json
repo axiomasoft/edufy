@@ -1,0 +1,3230 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:ai_agents_autonomy_domain",
+      "name": "ai_agents_autonomy_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+        "line": 29,
+        "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+          "line": 29,
+          "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_agents",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_crisis_events_review_verdict_domain",
+      "name": "ai_crisis_events_review_verdict_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+        "line": 40,
+        "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "line": 40,
+          "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_crisis_events",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_crisis_events_source_xor",
+      "name": "ai_crisis_events_source_xor",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+        "line": 42,
+        "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "line": 42,
+          "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_crisis_events",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_cross_border_notifications_verdict_check",
+      "name": "ai_cross_border_notifications_verdict_check",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+        "line": 38,
+        "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+          "line": 38,
+          "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_cross_border_notifications",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_cross_border_recipients_adequacy_check",
+      "name": "ai_cross_border_recipients_adequacy_check",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+        "line": 37,
+        "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+          "line": 37,
+          "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_cross_border_recipients",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_lesson_summaries_audience_domain",
+      "name": "ai_lesson_summaries_audience_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+        "line": 36,
+        "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "line": 36,
+          "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_lesson_summaries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_lesson_summaries_visibility_domain",
+      "name": "ai_lesson_summaries_visibility_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+        "line": 37,
+        "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "line": 37,
+          "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_lesson_summaries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_primary_collections_kind_check",
+      "name": "ai_primary_collections_kind_check",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+        "line": 31,
+        "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+          "line": 31,
+          "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_primary_collections",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_recommendations_kind_domain",
+      "name": "ai_recommendations_kind_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+        "line": 38,
+        "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "line": 38,
+          "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_recommendations",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_recommendations_status_domain",
+      "name": "ai_recommendations_status_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+        "line": 39,
+        "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "line": 39,
+          "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_recommendations",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_sessions_realtime_media_mode_domain",
+      "name": "ai_sessions_realtime_media_mode_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+        "line": 44,
+        "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "line": 44,
+          "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_sessions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_sessions_status_domain",
+      "name": "ai_sessions_status_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+        "line": 47,
+        "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "line": 47,
+          "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_sessions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_tasks_credit_account_id_foreign",
+      "name": "ai_tasks_credit_account_id_foreign",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+        "line": 27,
+        "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+          "line": 27,
+          "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:ai_tasks",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_tasks_credit_account_xor",
+      "name": "ai_tasks_credit_account_xor",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+        "line": 52,
+        "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "line": 52,
+          "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_tasks",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_tasks_credit_entry_id_foreign",
+      "name": "ai_tasks_credit_entry_id_foreign",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+        "line": 28,
+        "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+          "line": 28,
+          "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:ai_tasks",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_tasks_status_domain",
+      "name": "ai_tasks_status_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+        "line": 51,
+        "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "line": 51,
+          "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:ai_tasks",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:idt_km_topic_unique",
+      "name": "idt_km_topic_unique",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+        "line": 32,
+        "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+          "line": 32,
+          "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "line": 20,
+          "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "unique",
+      "parent_object": "table:idt_knowledge_map",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:tch_reports_kind_domain",
+      "name": "tch_reports_kind_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "line": 37,
+        "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "line": 37,
+          "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:tch_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:tch_reports_source_domain",
+      "name": "tch_reports_source_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "line": 38,
+        "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "line": 38,
+          "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:tch_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:tch_reports_status_domain",
+      "name": "tch_reports_status_domain",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "line": 39,
+        "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "line": 39,
+          "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:tch_reports",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:ai_privacy_review_resolutions_immutable",
+      "name": "ai_privacy_review_resolutions_immutable",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+        "line": 32,
+        "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+          "line": 32,
+          "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:ai",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
+      "name": "ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
+      "kind": "partition_family",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+        "line": 32,
+        "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+          "line": 32,
+          "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "reviewed constructor and authoritative parent table; manual family, not finite table count",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "parent_object": "table:ai_task_payloads",
+      "name_pattern": "^ai_task_payloads_y[0-9]{4}_w[0-9]{2}$",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "ai_task_payloads_y2026_w41"
+      ]
+    },
+    {
+      "id": "table:ai_agents",
+      "name": "ai_agents",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+        "line": 16,
+        "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+          "line": 16,
+          "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+          "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiAgent",
+          "path": "Modules/AiCore/src/Domain/Models/AiAgent.php",
+          "line": 28,
+          "sha256": "b158996f70dd380a3dbdee11c6f94de27c47872ce23dcd5680aba7666a168544"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_crisis_events",
+      "name": "ai_crisis_events",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+        "line": 17,
+        "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "line": 17,
+          "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
+          "sha256": "a45547f41a8eacf5db9c2cf2de2f6cbcc7afbec5e4abe719aee082f3bdc7522d"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiCrisisEvent",
+          "path": "Modules/AiCore/src/Domain/Models/AiCrisisEvent.php",
+          "line": 39,
+          "sha256": "21101cd1c2549fed5c406feec3c54206546ba5cffa773225ddce9e578d3a007e"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_cross_border_notifications",
+      "name": "ai_cross_border_notifications",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+        "line": 19,
+        "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+          "line": 19,
+          "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+          "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Compliance\\Models\\AiCrossBorderNotification",
+          "path": "Modules/AiCore/src/Domain/Compliance/Models/AiCrossBorderNotification.php",
+          "line": 32,
+          "sha256": "2d53e3e25627c89ef188be15d1c7a4dbb4ce67d876ef4b3df96829c28270abc3"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_cross_border_recipients",
+      "name": "ai_cross_border_recipients",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+        "line": 18,
+        "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+          "line": 18,
+          "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+          "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Compliance\\Models\\AiCrossBorderRecipient",
+          "path": "Modules/AiCore/src/Domain/Compliance/Models/AiCrossBorderRecipient.php",
+          "line": 33,
+          "sha256": "85b6d637a5a621b2e0f8a5fb2fbf1b7571938ee953878b4ae0d7dc7241d9489d"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_lesson_summaries",
+      "name": "ai_lesson_summaries",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+        "line": 18,
+        "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "line": 18,
+          "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiLessonSummary",
+          "path": "Modules/AiCore/src/Domain/Models/AiLessonSummary.php",
+          "line": 38,
+          "sha256": "e69269dfd164009a2b37f0d79be113d28c6e68b89b4a6e113aec2535d8df3ffb"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_primary_collections",
+      "name": "ai_primary_collections",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+        "line": 19,
+        "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+          "line": 19,
+          "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+          "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiPrimaryCollection",
+          "path": "Modules/AiCore/src/Domain/Models/AiPrimaryCollection.php",
+          "line": 28,
+          "sha256": "c7c7e5cea3786df61f4afb3fceea2e375bc00f345f88e75250161015097744d4"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_privacy_review_resolutions",
+      "name": "ai_privacy_review_resolutions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+        "line": 17,
+        "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+          "line": 17,
+          "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\PrivacyReviewResolution",
+          "path": "Modules/AiCore/src/Domain/Models/PrivacyReviewResolution.php",
+          "line": 19,
+          "sha256": "af482c6164e2c87229e5e603767515f58d652c4655a5ee31bb2df7cb6508ff78"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_recommendations",
+      "name": "ai_recommendations",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+        "line": 18,
+        "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "line": 18,
+          "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiRecommendation",
+          "path": "Modules/AiCore/src/Domain/Models/AiRecommendation.php",
+          "line": 40,
+          "sha256": "b5b5d2f18492355cf41f2845d7a11e761c1e6752f5662c36fa819eb5e8f4fdf5"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_sessions",
+      "name": "ai_sessions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+        "line": 14,
+        "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "line": 14,
+          "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
+          "sha256": "176c6b070cbcb66a515b661bc4b69c39c8249c9a1e135435b11f8a368e2313f3"
+        },
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+          "sha256": "228bf06520bb71e062a08d2e1fd4ffe685175a4863bb40b99ae0947385ea91d5"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Sessions\\Models\\AiSession",
+          "path": "Modules/AiCore/src/Domain/Sessions/Models/AiSession.php",
+          "line": 45,
+          "sha256": "e9b6ec0fb3717d943ed5ba89cd312ed6d8871bc48e3dc86ecf23ffd5b3748f45"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_task_payloads",
+      "name": "ai_task_payloads",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+        "line": 19,
+        "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+          "line": 19,
+          "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
+          "sha256": "ebf72b0e46d7c6b1ad843faa4c5e4c74b15e1e9338194b6f8b9223ef8f729f60"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiTaskPayload",
+          "path": "Modules/AiCore/src/Domain/Models/AiTaskPayload.php",
+          "line": 25,
+          "sha256": "569953dd3adf00e4094818f570d741ce74ab3bb283f412be00347cf9668ebb73"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_task_slots",
+      "name": "ai_task_slots",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+        "line": 15,
+        "sha256": "76e07cabc30a61819ea10822624216894e39845306d4ee18edbc7a74ac01a5d1"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+          "line": 15,
+          "sha256": "76e07cabc30a61819ea10822624216894e39845306d4ee18edbc7a74ac01a5d1"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiTaskSlot",
+          "path": "Modules/AiCore/src/Domain/Models/AiTaskSlot.php",
+          "line": 23,
+          "sha256": "cdcbb43c6ffe771b1c28d833cebe102ae92033f6471029d97d83b47c9c12c05e"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_tasks",
+      "name": "ai_tasks",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+        "line": 18,
+        "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "line": 18,
+          "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+          "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
+          "sha256": "3c487a71e458e7747607b27935d1ee91908891b0792afa4d120b9762cec8d7fa"
+        },
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_10_28_040000_widen_ai_task_credit_amounts.php",
+          "sha256": "4c3f4b0c390aaa77d8bd5831ddcb0849cbe85a78a34e3db036d0e3b702de2f5d"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiTask",
+          "path": "Modules/AiCore/src/Domain/Models/AiTask.php",
+          "line": 46,
+          "sha256": "8fe1410c52c52823a3cd83dec7adebc635396ec09a7d7bc65ca2875b0ed8932a"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_vlm_results",
+      "name": "ai_vlm_results",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+        "line": 13,
+        "sha256": "53e9c274de8e93024ceb8238bf54d9652c4ec6d54211e660d9608a2211aa4fda"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+          "line": 13,
+          "sha256": "53e9c274de8e93024ceb8238bf54d9652c4ec6d54211e660d9608a2211aa4fda"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Sessions\\Models\\AiVlmResult",
+          "path": "Modules/AiCore/src/Domain/Sessions/Models/AiVlmResult.php",
+          "line": 32,
+          "sha256": "78e8c66afd48a9da07f86107a93551ddfa137a0d864ab3d7f44bf5fa5120b080"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_knowledge_map",
+      "name": "idt_knowledge_map",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+        "line": 16,
+        "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+          "line": 16,
+          "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+          "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
+          "sha256": "2bf341fd77d64f2c19455a86dad18f6192d3e3e37ca5ac03548c7e541ed7af52"
+        },
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\KnowledgeMapEntry",
+          "path": "Modules/AiCore/src/Domain/Models/KnowledgeMapEntry.php",
+          "line": 36,
+          "sha256": "0a9a1e101891610e2d007e6eee7a64d8c1d4fb51a2a40df11abc98aed382c06b"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:tch_reports",
+      "name": "tch_reports",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "line": 18,
+        "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "line": 18,
+          "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
+        }
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\TchReport",
+          "path": "Modules/AiCore/src/Domain/Models/TchReport.php",
+          "line": 35,
+          "sha256": "d8d2b22a0eb9c79b862cce623cb14a8bedabe54bfe389b97af0421ce54245ef7"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_crisis_events.idt_canonical_reference",
+      "name": "ai_crisis_events.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_crisis_events",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_cross_border_notifications.idt_canonical_reference",
+      "name": "ai_cross_border_notifications.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_cross_border_notifications",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_cross_border_recipients.idt_canonical_reference",
+      "name": "ai_cross_border_recipients.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_cross_border_recipients",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_lesson_summaries.idt_canonical_reference",
+      "name": "ai_lesson_summaries.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_lesson_summaries",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_primary_collections.idt_canonical_reference",
+      "name": "ai_primary_collections.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_primary_collections",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_privacy_review_resolutions.privacy_resolution_immutable",
+      "name": "ai_privacy_review_resolutions.privacy_resolution_immutable",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+        "line": 33,
+        "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+          "line": 33,
+          "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:ai_privacy_review_resolutions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_recommendations.idt_canonical_reference",
+      "name": "ai_recommendations.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_recommendations",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_sessions.idt_canonical_reference",
+      "name": "ai_sessions.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_sessions",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_task_payloads.idt_canonical_reference",
+      "name": "ai_task_payloads.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_task_payloads",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_task_slots.idt_canonical_reference",
+      "name": "ai_task_slots.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_task_slots",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_tasks.idt_canonical_reference",
+      "name": "ai_tasks.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:ai_tasks",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_knowledge_map.idt_canonical_reference",
+      "name": "idt_knowledge_map.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:idt_knowledge_map",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:tch_reports.idt_canonical_reference",
+      "name": "tch_reports.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:tch_reports",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_run_executions",
+      "name": "ai_run_executions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_15_150000_create_ai_run_executions_table.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "durable owner-local worker inbox and private provider response/metering; no result exposure before capture",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiRunExecution",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiRunExecution.php",
+          "line": 13,
+          "sha256": "0d1ed408ca32e0f4c232134b9be45c048e14c223332c9eeac93a8456972b53c6"
+        }
+      ]
+    },
+    {
+      "id": "table:ai_run_intents",
+      "name": "ai_run_intents",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_15_120000_create_ai_run_intents_table.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "ai owns the durable intent of a paid run (operation_id = commerce reserve idempotency key, consent/data refs, explicit state); commerce keeps the reservation",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\AiRunIntent",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiRunIntent.php",
+          "line": 40,
+          "sha256": "3ba7bcc44c8038c3f6f4dba2793b7d1a0621f6fc796f6fc78a0dbe67975bf24f"
+        }
+      ]
+    },
+    {
+      "id": "function:guard_ai_task_operation_identity",
+      "name": "guard_ai_task_operation_identity",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_150000_bind_native_run_operations.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "private AI task operation identity immutability guard; no cross-owner SQL capability",
+      "status": "implemented"
+    },
+    {
+      "id": "trigger:ai_tasks.ai_task_operation_identity",
+      "name": "ai_tasks.ai_task_operation_identity",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_150000_bind_native_run_operations.php",
+        "target_role": "ai_migrator"
+      },
+      "parent_object": "table:ai_tasks",
+      "function_object": "function:guard_ai_task_operation_identity",
+      "ownership_basis": "owning task operation/hash never rebound by updates",
+      "status": "implemented"
+    },
+    {
+      "id": "function:guard_ai_session_closure",
+      "name": "guard_ai_session_closure",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_160000_record_session_closure_intents.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "owning session initiator and durable closure custody; no cross-owner SQL capability",
+      "status": "implemented"
+    },
+    {
+      "id": "trigger:ai_sessions.ai_session_closure_custody",
+      "name": "ai_sessions.ai_session_closure_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_160000_record_session_closure_intents.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "owning session initiator and durable closure custody; no cross-owner SQL capability",
+      "status": "implemented",
+      "parent_object": "table:ai_sessions",
+      "function_object": "function:guard_ai_session_closure"
+    },
+    {
+      "id": "table:ai_wire_commands",
+      "name": "ai_wire_commands",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 15,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\WireCommand",
+          "path": "modules/ai/AiCore/src/Domain/Models/WireCommand.php",
+          "line": 14,
+          "sha256": "2e834c6f249a904b303e20e93dc871aab33678647f1c3a848f926dd517a7294c"
+        }
+      ]
+    },
+    {
+      "id": "constraint:ai_wire_commands_terminal",
+      "name": "ai_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 27,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_wire_commands",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:ai_wire_command_custody",
+      "name": "ai_wire_command_custody",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 31,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_wire_commands.ai_wire_command_custody",
+      "name": "ai_wire_commands.ai_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 36,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_wire_commands"
+    },
+    {
+      "id": "table:ai_run_request_admissions",
+      "name": "ai_run_request_admissions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 15,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": [
+        {
+          "class": "AiCore\\Domain\\Models\\RunRequestAdmission",
+          "path": "modules/ai/AiCore/src/Domain/Models/RunRequestAdmission.php",
+          "line": 12,
+          "sha256": "7409f371bc5d5ec2d13fcd39156aa1503abbbffd94f7a7dc2a516b43a9250ed7"
+        }
+      ]
+    },
+    {
+      "id": "constraint:ai_run_request_admissions_run_operation_id_unique",
+      "name": "ai_run_request_admissions_run_operation_id_unique",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 20,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_run_request_admissions",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "function:ai_run_request_admission_custody",
+      "name": "ai_run_request_admission_custody",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 25,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_run_request_admissions.ai_run_request_admission_custody",
+      "name": "ai_run_request_admissions.ai_run_request_admission_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 30,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_run_request_admissions"
+    },
+    {
+      "id": "function:guard_ai_session_learning_context",
+      "name": "guard_ai_session_learning_context",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+        "line": 34,
+        "sha256": "228bf06520bb71e062a08d2e1fd4ffe685175a4863bb40b99ae0947385ea91d5"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+      "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_agents_autonomy_domain",
+        "table:ai_agents"
+      ],
+      "alters": [
+        "table:ai_agents"
+      ],
+      "references": [
+        "table:ai_agents"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+      "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_tasks_credit_account_xor",
+        "constraint:ai_tasks_status_domain",
+        "table:ai_tasks"
+      ],
+      "alters": [
+        "table:ai_tasks"
+      ],
+      "references": [
+        "table:ai_agents",
+        "table:ai_tasks",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+      "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
+        "table:ai_task_payloads"
+      ],
+      "alters": [],
+      "references": [
+        "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
+        "table:ai_task_payloads",
+        "table:ai_tasks"
+      ],
+      "candidates": [
+        {
+          "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+          "line": 35,
+          "sha256": "2e51cbe5db747ce6ad42b2fb03c426765602b43edbdd064099e235b9677240e1"
+        }
+      ],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+      "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_lesson_summaries_audience_domain",
+        "constraint:ai_lesson_summaries_visibility_domain",
+        "table:ai_lesson_summaries"
+      ],
+      "alters": [
+        "table:ai_lesson_summaries"
+      ],
+      "references": [
+        "table:ai_lesson_summaries",
+        "table:ai_tasks",
+        "table:jrn_class_sessions",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+      "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_recommendations_kind_domain",
+        "constraint:ai_recommendations_status_domain",
+        "table:ai_recommendations"
+      ],
+      "alters": [
+        "table:ai_recommendations"
+      ],
+      "references": [
+        "table:ai_recommendations",
+        "table:ai_tasks",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+      "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:tch_reports_kind_domain",
+        "constraint:tch_reports_source_domain",
+        "constraint:tch_reports_status_domain",
+        "table:tch_reports"
+      ],
+      "alters": [
+        "table:tch_reports"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:idt_class_subjects",
+        "table:org_classes",
+        "table:org_schools",
+        "table:tch_reports",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+      "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_crisis_events_review_verdict_domain",
+        "constraint:ai_crisis_events_source_xor",
+        "table:ai_crisis_events"
+      ],
+      "alters": [
+        "table:ai_crisis_events"
+      ],
+      "references": [
+        "table:ai_crisis_events",
+        "table:ai_tasks",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+      "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:idt_km_topic_unique",
+        "table:idt_knowledge_map"
+      ],
+      "alters": [
+        "table:idt_knowledge_map"
+      ],
+      "references": [
+        "table:edu_disciplines",
+        "table:idt_knowledge_map",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
+      "sha256": "ebf72b0e46d7c6b1ad843faa4c5e4c74b15e1e9338194b6f8b9223ef8f729f60",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_task_payloads"
+      ],
+      "references": [
+        "table:ai_task_payloads",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+      "sha256": "76e07cabc30a61819ea10822624216894e39845306d4ee18edbc7a74ac01a5d1",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:ai_task_slots"
+      ],
+      "alters": [],
+      "references": [
+        "table:ai_task_slots",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+      "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_tasks_credit_account_id_foreign",
+        "constraint:ai_tasks_credit_entry_id_foreign"
+      ],
+      "alters": [
+        "table:ai_tasks"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:bil_credit_accounts",
+        "table:bil_credit_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
+      "sha256": "2bf341fd77d64f2c19455a86dad18f6192d3e3e37ca5ac03548c7e541ed7af52",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:idt_knowledge_map"
+      ],
+      "references": [
+        "table:idt_knowledge_map",
+        "table:kb_topics"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+      "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_sessions_realtime_media_mode_domain",
+        "constraint:ai_sessions_status_domain",
+        "table:ai_sessions"
+      ],
+      "alters": [
+        "table:ai_sessions"
+      ],
+      "references": [
+        "table:ai_sessions",
+        "table:ai_tasks",
+        "table:cnt_modules",
+        "table:edu_disciplines",
+        "table:kb_topics",
+        "table:org_classes",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+      "sha256": "53e9c274de8e93024ceb8238bf54d9652c4ec6d54211e660d9608a2211aa4fda",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:ai_vlm_results"
+      ],
+      "alters": [],
+      "references": [
+        "table:ai_sessions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
+      "sha256": "a45547f41a8eacf5db9c2cf2de2f6cbcc7afbec5e4abe719aee082f3bdc7522d",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_crisis_events"
+      ],
+      "references": [
+        "table:ai_sessions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php",
+      "sha256": "b899ae186ee82c03a975e5f8bfe78ec5770670f31ea1e060b043fb3b5ee79784",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
+      "sha256": "176c6b070cbcb66a515b661bc4b69c39c8249c9a1e135435b11f8a368e2313f3",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_sessions"
+      ],
+      "references": [
+        "table:ai_sessions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+      "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_cross_border_recipients_adequacy_check",
+        "table:ai_cross_border_recipients"
+      ],
+      "alters": [
+        "table:ai_cross_border_recipients"
+      ],
+      "references": [
+        "table:ai_cross_border_recipients",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+      "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_cross_border_notifications_verdict_check",
+        "table:ai_cross_border_notifications"
+      ],
+      "alters": [
+        "table:ai_cross_border_notifications"
+      ],
+      "references": [
+        "table:ai_cross_border_notifications",
+        "table:ai_cross_border_recipients",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+      "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:ai_primary_collections_kind_check",
+        "table:ai_primary_collections"
+      ],
+      "alters": [
+        "table:ai_primary_collections"
+      ],
+      "references": [
+        "table:ai_primary_collections",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+      "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "function:ai_privacy_review_resolutions_immutable",
+        "table:ai_privacy_review_resolutions",
+        "trigger:ai_privacy_review_resolutions.privacy_resolution_immutable"
+      ],
+      "alters": [],
+      "references": [
+        "function:ai_privacy_review_resolutions_immutable",
+        "table:ai_privacy_review_resolutions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+      "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:idt_km_topic_unique"
+      ],
+      "alters": [
+        "table:ai_lesson_summaries",
+        "table:ai_recommendations",
+        "table:idt_knowledge_map"
+      ],
+      "references": [
+        "table:ai_lesson_summaries",
+        "table:ai_recommendations",
+        "table:idt_knowledge_map"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
+      "sha256": "3c487a71e458e7747607b27935d1ee91908891b0792afa4d120b9762cec8d7fa",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_tasks"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:bil_credit_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_17_030000_add_run_lease_maintenance.php",
+      "sha256": "9951304ebc7eaf7e155705af510826e4d0fb06545c81dec0429cb4983c8227b2",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_run_intents"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+      "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_wire_commands",
+        "constraint:ai_wire_commands_terminal",
+        "function:ai_wire_command_custody",
+        "trigger:ai_wire_commands.ai_wire_command_custody"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+      "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_run_request_admissions",
+        "constraint:ai_run_request_admissions_run_operation_id_unique",
+        "function:ai_run_request_admission_custody",
+        "trigger:ai_run_request_admissions.ai_run_request_admission_custody"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_28_040000_widen_ai_task_credit_amounts.php",
+      "sha256": "4c3f4b0c390aaa77d8bd5831ddcb0849cbe85a78a34e3db036d0e3b702de2f5d",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_tasks"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+      "sha256": "228bf06520bb71e062a08d2e1fd4ffe685175a4863bb40b99ae0947385ea91d5",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:guard_ai_session_learning_context"
+      ],
+      "alters": [
+        "table:ai_sessions"
+      ],
+      "references": [
+        "table:ai_sessions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service ai)"
+}

@@ -1,0 +1,66 @@
+{
+  "consumes_http": [
+    {
+      "method": "activePair",
+      "operation": "government.territories.read",
+      "owner": "government",
+      "port": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader"
+    },
+    {
+      "method": "assertAllowed",
+      "operation": "identity.global_grants.evaluate",
+      "owner": "identity",
+      "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [
+    "school.structure.read",
+    "school.tenants.census",
+    "school.tenants.read",
+    "school.visibility.check"
+  ],
+  "module": "SchoolOrg",
+  "namespace": "SchoolOrg\\",
+  "owns_tables": [
+    "edu_disciplines",
+    "idt_class_subjects",
+    "org_academic_years",
+    "org_attendance_report_audits",
+    "org_attendance_report_subject_maps",
+    "org_attendance_report_versions",
+    "org_attendance_reports",
+    "org_buildings",
+    "org_calendar_days",
+    "org_class_groups",
+    "org_classes",
+    "org_process_audits",
+    "org_process_instances",
+    "org_process_reminders",
+    "org_process_versions",
+    "org_process_work_items",
+    "org_public_school_card_commands",
+    "org_public_school_card_journal",
+    "org_public_school_cards",
+    "org_report_assignments",
+    "org_report_command_outcomes",
+    "org_rooms",
+    "org_school_census_generation",
+    "org_school_networks",
+    "org_school_types",
+    "org_schools",
+    "org_terms"
+  ],
+  "passport": "modules/school/SchoolOrg/CONTEXT.md",
+  "path": "modules/school/SchoolOrg/src/",
+  "provider": {
+    "class": "SchoolOrg\\SchoolOrgServiceProvider",
+    "path": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 44,
+    "Integration": 0,
+    "Unit": 32
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.crisis.manual_required/v1.schema.json",
+  "title": "moderation.crisis.manual_required",
+  "$comment": "Mandatory school human review. Authenticated Moderation emission declares its moderation_crisis category (owner moderation, mandatory active inapp floor) and requests current admin/director native inbox delivery. No transcript, claimed audience, AI receipt or external delivery.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.crisis.manual_required"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "report_id",
+        "trigger_source"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "trigger_source": {
+          "enum": [
+            "manual_report_danger",
+            "manual_moderator_crisis"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "properties": {
+        "type": {
+          "const": "school"
+        },
+        "owner": {
+          "const": "moderation"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.crisis.manual_required",
+      "version": 1,
+      "producer": "moderation",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "report_id": "01920000-0000-7000-8000-000000000001",
+        "trigger_source": "manual_report_danger"
+      }
+    }
+  ],
+  "x-notification-category": {
+    "key": "moderation_crisis",
+    "owner_module": "moderation",
+    "is_crisis_floor": true,
+    "mandatory_channel": "inapp"
+  }
+}

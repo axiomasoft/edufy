@@ -1,0 +1,119 @@
+# Prebuilt immutable application. See docs/03_Dev/Installation.md.
+# Project-scoped storage/DB volumes; no source, vendor or frontend mounts.
+name: ${EDUFY_PROJECT:-edufy-local}
+
+x-application: &application
+  image: ${EDUFY_IMAGE:?Set EDUFY_IMAGE to the built revision tag or digest}
+  restart: unless-stopped
+  stop_signal: SIGTERM
+  # Longer than Laravel's default 60s job timeout so SIGTERM can finish the current job.
+  stop_grace_period: 90s
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  # mode=1777: writable by image user www-data without pinning a uid.
+  tmpfs:
+    - '/tmp:mode=1777'
+    - '/var/www/html/storage/framework:mode=1777'
+  # resource-budgets.json has no container cpus/memory records; fallback is 1 CPU / 512M.
+  deploy:
+    resources:
+      limits:
+        cpus: "1"
+        memory: 512M
+  working_dir: /var/www/html
+  volumes:
+    - app_storage:/var/www/html/storage
+  environment: &prod_env
+    APP_ENV: production
+    APP_DEBUG: 'false'
+    APP_KEY: ${APP_KEY:?Set APP_KEY}
+    APP_URL: ${APP_URL:-http://localhost:8085}
+    DB_CONNECTION: pgsql
+    DB_HOST: pgsql
+    DB_PORT: 5432
+    DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE}
+    DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+    CACHE_STORE: ${CACHE_STORE:-database}
+    SESSION_DRIVER: ${SESSION_DRIVER:-database}
+    QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: ${LOG_LEVEL:-warning}
+    MAIL_MAILER: log
+    AUTORUN_ENABLED: 'false'
+  networks:
+    - edufy_network
+
+services:
+  app:
+    <<: *application
+    ports:
+      - '127.0.0.1:${APP_PORT:-8085}:8080'
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/up >/dev/null || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  queue:
+    <<: *application
+    command: ['php', 'artisan', 'queue:work', '--queue=ai,commerce,community,content,files,government,identity,moderation,notifications,platform,public,school', '--max-jobs=1000', '--max-time=3600', '--memory=256', '--sleep=3', '--tries=3']
+    healthcheck:
+      disable: true
+    depends_on:
+      app: { condition: service_healthy }
+
+  scheduler:
+    <<: *application
+    entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
+    command: ['php', 'artisan', 'schedule:work']
+    healthcheck:
+      disable: true
+    depends_on:
+      app: { condition: service_healthy }
+
+  pgsql:
+    image: pgvector/pgvector:pg16@sha256:a36250871de0833b8757561c72f2477ef1ddd1101afa4e617fb552e0de514c6b
+    restart: unless-stopped
+    volumes:
+      - pgsql_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    networks:
+      - edufy_network
+
+  redis:
+    image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    networks:
+      - edufy_network
+
+networks:
+  edufy_network:
+    driver: bridge
+
+volumes:
+  pgsql_data:
+  redis_data:
+  app_storage:

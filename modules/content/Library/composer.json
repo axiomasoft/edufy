@@ -1,0 +1,46 @@
+{
+    "name": "edufy/library",
+    "description": "Library module of the content service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "edufy/runtime": "dev-main",
+        "laravel/framework": "^13.8",
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "edufy/content-studio": "dev-main",
+        "edufy/kernel": "dev-main",
+        "pestphp/pest": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Library\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Library\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "content",
+            "module": "Library",
+            "short": "library",
+            "depends_on": [
+                "Platform",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Library\\LibraryServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

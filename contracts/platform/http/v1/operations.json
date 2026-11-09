@@ -1,0 +1,1070 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "platform",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "platform.policy_intents.acquire",
+      "method": "POST",
+      "path": "/internal/v1/policy-intents/acquire",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "policy-intents.acquire.request.schema.json",
+      "responses": {
+        "200": "policy-intents.acquire.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.policy_intents.acquire",
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "acquire",
+          "adapter": "Files\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "acquire",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "policy_intents.acquire"
+          },
+          "reason": null,
+          "payload": {
+            "policy_key": "ntf.retention_days",
+            "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "intent_operation_id": "01920000-0000-7000-8000-00000000a001",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "caller_service": "notifications",
+              "policy_key": "ntf.retention_days",
+              "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "retention_days": 365,
+              "status": "in_flight",
+              "completion_receipt_hash": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.policy_intents.read",
+      "method": "POST",
+      "path": "/internal/v1/policy-intents/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "policy-intents.read.request.schema.json",
+      "responses": {
+        "200": "policy-intents.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.policy_intents.read",
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "read",
+          "adapter": "Files\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "read",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "policy_intents.read"
+          },
+          "reason": null,
+          "payload": {
+            "intent_operation_id": "01920000-0000-7000-8000-00000000a001",
+            "policy_key": "ntf.retention_days",
+            "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "intent_operation_id": "01920000-0000-7000-8000-00000000a001",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "caller_service": "notifications",
+              "policy_key": "ntf.retention_days",
+              "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "retention_days": 365,
+              "status": "in_flight",
+              "completion_receipt_hash": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.audit_read_feed.for_action",
+      "method": "POST",
+      "path": "/internal/v1/audit-read-feed/for-action",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "audit-read-feed.for-action.request.schema.json",
+      "responses": {
+        "200": "audit-read-feed.for-action.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.audit_read_feed.for_action",
+      "ports": [
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed",
+          "method": "forAction",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformAuditReadFeed"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "audit_read_feed.for_action"
+          },
+          "reason": null,
+          "payload": {
+            "action": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.erasure_review_source.requests",
+      "method": "POST",
+      "path": "/internal/v1/erasure-review-source/requests",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "erasure-review-source.requests.request.schema.json",
+      "responses": {
+        "200": "erasure-review-source.requests.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "implemented",
+      "implemented_in": "contract:platform.erasure_review_source.requests",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\ErasureReviewSource",
+          "method": "requests",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformErasureReviewSource"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "erasure_review_source.requests"
+          },
+          "reason": null,
+          "payload": {
+            "student_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.ack",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/ack",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.ack.request.schema.json",
+      "responses": {
+        "200": "lifecycle.ack.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle.ack",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "platform",
+            "id": null,
+            "purpose": "lifecycle.ack"
+          },
+          "reason": null,
+          "payload": {
+            "owner": "identity",
+            "command_id": "01920000-0000-7000-8000-000000000001",
+            "version": 1,
+            "disposition": "deleted"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "command_id": "01920000-0000-7000-8000-000000000001",
+              "version": 1,
+              "disposition": "deleted",
+              "state": "pending"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.status",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.status.request.schema.json",
+      "responses": {
+        "200": "lifecycle.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle.status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "lifecycle.status"
+          },
+          "reason": null,
+          "payload": {
+            "request_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "request_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example",
+              "pending_owners": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.submit",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/submit",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.submit.request.schema.json",
+      "responses": {
+        "202": "lifecycle.submit.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle.submit",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "lifecycle.submit"
+          },
+          "reason": null,
+          "payload": {
+            "request_type": "erasure",
+            "subject_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "pending",
+          "revision": null,
+          "data": {
+            "result": {
+              "request_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.partition_retention_port.account_groups",
+      "method": "POST",
+      "path": "/internal/v1/partition-retention-port/account-groups",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "partition-retention-port.account-groups.request.schema.json",
+      "responses": {
+        "200": "partition-retention-port.account-groups.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.partition_retention_port.account_groups",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "accountGroups",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "accountGroups",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "partition_retention_port.account_groups"
+          },
+          "reason": null,
+          "payload": {
+            "partition": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.partition_retention_port.groups",
+      "method": "POST",
+      "path": "/internal/v1/partition-retention-port/groups",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "partition-retention-port.groups.request.schema.json",
+      "responses": {
+        "200": "partition-retention-port.groups.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.partition_retention_port.groups",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "groups",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "groups",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "partition_retention_port.groups"
+          },
+          "reason": null,
+          "payload": {
+            "partition": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.retention_hold_facts.skip_reason",
+      "method": "POST",
+      "path": "/internal/v1/retention-hold-facts/skip-reason",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "retention-hold-facts.skip-reason.request.schema.json",
+      "responses": {
+        "200": "retention-hold-facts.skip-reason.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.retention_hold_facts.skip_reason",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\RetentionHoldFacts",
+          "method": "skipReason",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformRetentionHoldFacts"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "retention_hold_facts.skip_reason"
+          },
+          "reason": null,
+          "payload": {
+            "model_class": "example",
+            "row_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.scope_level_registry.active_levels_for",
+      "method": "POST",
+      "path": "/internal/v1/scope-level-registry/active-levels-for",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "scope-level-registry.active-levels-for.request.schema.json",
+      "responses": {
+        "200": "scope-level-registry.active-levels-for.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.scope_level_registry.active_levels_for",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\ScopeLevelRegistry",
+          "method": "activeLevelsFor",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformScopeLevelRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "scope_level_registry.active_levels_for"
+          },
+          "reason": null,
+          "payload": {
+            "resolver": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.settings.snapshot",
+      "method": "POST",
+      "path": "/internal/v1/settings/snapshot",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings.snapshot.request.schema.json",
+      "responses": {
+        "200": "settings.snapshot.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings.snapshot",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings.snapshot"
+          },
+          "reason": null,
+          "payload": {
+            "keys": [],
+            "scope_type": "example",
+            "scope_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "version": 1,
+              "values": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.settings.snapshot_v2",
+      "method": "POST",
+      "path": "/internal/v1/settings/snapshot-v2",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings.snapshot_v2.request.schema.json",
+      "responses": {
+        "200": "settings.snapshot_v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:platform.settings.snapshot_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "AiCore\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Billing\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Marketplace\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Messenger\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Social\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "ContentStudio\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Government\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Identity\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Moderation\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Notifications\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Analytics\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Clubs\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Contingent\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Journal\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Timetable\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings.snapshot"
+          },
+          "reason": null,
+          "payload": {
+            "keys": [],
+            "scope_type": "example",
+            "scope_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "version": 1,
+              "values": {},
+              "strict_keys": [],
+              "missing": [],
+              "keyset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle_school_directory.read",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle-school-directory/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle-school-directory.read.request.schema.json",
+      "responses": {
+        "200": "lifecycle-school-directory.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle_school_directory.read",
+      "ports": [
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Government\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Social\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "platform",
+            "id": null,
+            "purpose": "lifecycle_school_directory.read"
+          },
+          "reason": null,
+          "payload": {
+            "acknowledgement_id": null,
+            "offset": 0,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "acknowledgement_id": "01920000-0000-7000-8000-000000000002",
+              "version": 1,
+              "total": 1,
+              "school_ids": [
+                "01920000-0000-7000-8000-000000000001"
+              ],
+              "next_offset": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.tenants.read",
+      "method": "POST",
+      "path": "/internal/v1/tenants/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "tenants.read.request.schema.json",
+      "responses": {
+        "200": "tenants.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.tenants.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "platform",
+            "id": null,
+            "purpose": "tenants.read"
+          },
+          "reason": null,
+          "payload": {
+            "scope_type": "school",
+            "after_id": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "tenants": [
+                {
+                  "id": "01920000-0000-7000-8000-000000000001",
+                  "state": false
+                }
+              ],
+              "next_after_id": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.transcript_cleanup.authorize",
+      "method": "POST",
+      "path": "/internal/v1/transcript-cleanup/authorize",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "transcript-cleanup.authorize.request.schema.json",
+      "responses": {
+        "200": "transcript-cleanup.authorize.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:platform.transcript_cleanup.authorize",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\TranscriptCleanupGrantReader",
+          "method": "current"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000011",
+            "purpose": "transcript_cleanup.authorize"
+          },
+          "reason": null,
+          "payload": {
+            "grant_id": "01920000-0000-7000-8000-000000000001",
+            "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "job_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001",
+              "job_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "policy": "chatom.technical-retention.v1",
+              "job": {
+                "tenant": "school-01920000-0000-7000-8000-000000000011",
+                "session": "edufy:chatom:channel:01920000-0000-7000-8000-000000000001",
+                "source": "chatom:source:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "watermark": 2,
+                "dependency": "context",
+                "operation": "example-cleanup",
+                "hash": "sha-256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "store": "example.isolated-p10",
+                "payloads": [
+                  {
+                    "id": "example:payload",
+                    "hash": "sha-256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "classification": "private-invocation",
+                    "purpose": "chatom.intake",
+                    "retention_until": "2026-11-01T10:00:00Z",
+                    "copies_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "platform.event_outbox_reader.payloads_by_name",
+      "change_id": "draft-compatibility:platform.event_outbox_reader.payloads_by_name",
+      "reason": "P12 (owner decision 2026-10-11, landed before C1.1): ContentStudio reads its own carrier_outbox for the invariant-66 detector, as on main. The draft operation never had a producer endpoint and no consumer calls it."
+    },
+    {
+      "operation": "platform.erasure_review_source.requests",
+      "change_id": "draft-compatibility:platform.erasure_review_source.requests",
+      "reason": "Publish the existing subject review read as a current query with UUID subject and typed bounded review metadata; this is not erasure authority."
+    }
+  ]
+}

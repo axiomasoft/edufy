@@ -1,0 +1,40 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "notifications.crisis.inbox_delivered.v1": {
+            "address": "notifications.crisis.inbox_delivered",
+            "messages": {
+                "notifications.crisis.inbox_delivered.v1": {
+                    "contentType": "application/json",
+                    "name": "notifications.crisis.inbox_delivered",
+                    "payload": {
+                        "schema": {
+                            "$ref": "notifications.crisis.inbox_delivered/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "ai"
+            ]
+        }
+    },
+    "info": {
+        "title": "notifications events",
+        "version": "v1"
+    },
+    "operations": {
+        "notifications.crisis.inbox_delivered.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/notifications.crisis.inbox_delivered.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/notifications.crisis.inbox_delivered.v1/messages/notifications.crisis.inbox_delivered.v1"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/actor-context.resolve.response.schema.json",
+  "title": "school.actor_context.resolve response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "actor_id",
+            "memberships",
+            "roles",
+            "decision_version"
+          ],
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "memberships": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "school_id",
+                  "student",
+                  "parent",
+                  "staff",
+                  "staff_verified",
+                  "positions",
+                  "homeroom_class_ids",
+                  "teaching_class_ids"
+                ],
+                "properties": {
+                  "school_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "student": {
+                    "type": "boolean"
+                  },
+                  "parent": {
+                    "type": "boolean"
+                  },
+                  "staff": {
+                    "type": "boolean"
+                  },
+                  "staff_verified": {
+                    "type": "boolean"
+                  },
+                  "positions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "homeroom_class_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "teaching_class_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "permission",
+                  "role"
+                ],
+                "properties": {
+                  "permission": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "decision_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

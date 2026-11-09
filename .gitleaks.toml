@@ -1,0 +1,23 @@
+# Allowlists cover only known fixture strings and one exact contract digest, not credentials.
+# *-test-bearer-secret-* — bearer strings in Identity and Notifications tests.
+# disposable-baseline-only — password of the disposable baseline/tools database in compose files.
+title = "edufy"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake fixture secrets only: test bearers matching *-test-bearer-secret-* and the disposable compose baseline password disposable-baseline-only. These are not credentials."
+regexTarget = "secret"
+regexes = [
+  '''-test-bearer-secret-''',
+  '''disposable-baseline-only''',
+]
+
+[[allowlists]]
+description = "SHA-256 of the empty requested-key array in the platform settings snapshot contract example."
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)contracts/platform/http/v1/operations\.json$''']
+regexes = ['''^4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945$''']

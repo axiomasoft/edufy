@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ContentStudio\Application\Knowledge;
+
+use ContentStudio\Contracts\LegalPublicationGate;
+use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
+use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Collection;
+
+final class KbCandidateQuery
+{
+    /** @return Collection<int, KbEntry> */
+    public function publishedForTopic(string $topicId, ?int $studentAge, ?string $schoolId = null): Collection
+    {
+        OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
+
+        return KbEntry::query()
+            ->where('topic_id', $topicId)
+            ->where('status', KbEntryStatus::Published)
+            ->where(function (EloquentBuilder $query) use ($studentAge): void {
+                if ($studentAge === null) {
+                    $query->whereNull('age_min')->whereNull('age_max');
+
+                    return;
+                }
+
+                $query->where(function (EloquentBuilder $query): void {
+                    $query->whereNull('age_min')->whereNull('age_max');
+                })->orWhere(function (EloquentBuilder $query) use ($studentAge): void {
+                    $query->where('age_min', '<=', $studentAge)->where('age_max', '>=', $studentAge);
+                });
+            })
+            ->get()
+            ->filter(fn (KbEntry $entry): bool => app(KbReadAuthority::class)->allows($entry, $schoolId)
+                && app(LegalPublicationGate::class)->isCleared($entry->id)->cleared)
+            ->values();
+    }
+}

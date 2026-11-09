@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Showcase\Infrastructure\Clients\School;
+
+use Closure;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Illuminate\Support\Str;
+use Showcase\Application\Ports\School\EnrollmentData;
+use Showcase\Application\Ports\School\EnrollmentService;
+
+/** One activation attempt; unknown outcomes must never be retried under a new intent automatically. */
+final readonly class HttpEnrollmentService implements EnrollmentService
+{
+    /** @param null|Closure(string): CallContext $context Optional retained command context for an explicit replay. */
+    public function __construct(private WireClient $client, private TenantContext $tenant, private ?Closure $context = null) {}
+
+    public function activate(
+        string $studentId,
+        string $schoolId,
+        string $educationForm,
+        string $enrolledAt,
+        string $actorId,
+        ?string $classId = null,
+        ?string $entryOrderId = null,
+    ): EnrollmentData {
+        $this->tenant->assertKey(new TenantKey('school', $schoolId));
+        foreach ([$studentId, $actorId, $classId, $entryOrderId] as $id) {
+            if ($id !== null && ! Str::isUuid($id)) {
+                throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:invalid:not_applied');
+            }
+        }
+        $context = $this->context === null
+            ? new CallContext(CallContext::uuid(), CallContext::uuid(), [
+                'type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'enrollment.activate',
+            ]) : ($this->context)($schoolId);
+        if ($context->scope !== ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'enrollment.activate']) {
+            throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:scope_mismatch');
+        }
+        $reply = $this->client->call('school.enrollment.activate', [
+            'student_id' => $studentId, 'school_id' => $schoolId, 'education_form' => $educationForm,
+            'enrolled_at' => $enrolledAt, 'actor_id' => $actorId, 'class_id' => $classId, 'entry_order_id' => $entryOrderId,
+        ], $context);
+        $data = $reply->data['result'] ?? null;
+        if (! $reply->ok() || $reply->pending() || ! is_array($data)) {
+            throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school',
+                'wire:'.($reply->error->value ?? 'contract_violation').':'.$reply->outcome->value);
+        }
+        if (! Str::isUuid($data['enrollment_id'] ?? '') || ($data['student_id'] ?? null) !== $studentId
+            || ($data['school_id'] ?? null) !== $schoolId || ($data['education_form'] ?? null) !== $educationForm
+            || ($data['enrolled_at'] ?? null) !== $enrolledAt || ($data['entry_basis'] ?? '') === ''
+            || (isset($data['class_enrollment_id']) && ! Str::isUuid($data['class_enrollment_id'])) || ($classId !== null && ($data['class_enrollment_id'] ?? null) === null)) {
+            throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:contract_violation:unknown');
+        }
+
+        return new EnrollmentData(
+            $data['enrollment_id'], $data['student_id'], $data['school_id'], $data['education_form'],
+            $data['entry_basis'], $data['enrolled_at'], $data['class_enrollment_id'] ?? null,
+        );
+    }
+}

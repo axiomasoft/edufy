@@ -1,0 +1,116 @@
+{
+  "consumes_http": [
+    {
+      "method": "currentScoped",
+      "operation": "identity.consent.read",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "ensureErasureTombstone",
+      "operation": "identity.erasure_tombstones.ensure_erasure_tombstone",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ErasureTombstones"
+    },
+    {
+      "method": "canReviewClubVetting",
+      "operation": "identity.global_grants.evaluate",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "actorIdsForClubVetting",
+      "operation": "identity.global_grants.holders",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "effectiveId",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "ageYears",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "isMinor",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "hasConfirmedViolation",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "hasOpenReport",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "start",
+      "operation": "moderation.prescreen.request",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\PrescreenPort"
+    },
+    {
+      "method": "hasBlockingSanction",
+      "operation": "moderation.sanctions.check",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "marketplace.author.suspended",
+    "marketplace.author.verified",
+    "marketplace.listing.published",
+    "marketplace.moderation.requested"
+  ],
+  "handlers": [],
+  "module": "Marketplace",
+  "namespace": "Marketplace\\",
+  "owns_tables": [],
+  "passport": "modules/commerce/Marketplace/CONTEXT.md",
+  "path": "modules/commerce/Marketplace/src/",
+  "provider": {
+    "class": "Marketplace\\MarketplaceServiceProvider",
+    "path": "modules/commerce/Marketplace/src/MarketplaceServiceProvider.php"
+  },
+  "service": "commerce",
+  "tests": {
+    "Feature": 27,
+    "Integration": 0,
+    "Unit": 4
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/events/analytics.school_facts.published/v1.schema.json",
+  "title": "analytics.school_facts.published",
+  "$comment": "School-owned aggregate facts and existing provenance; variants are discriminated by meta.form. No consumer cutover.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "analytics.school_facts.published"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "school"
+    },
+    "scope": {
+      "properties": {
+        "type": {
+          "const": "school"
+        },
+        "owner": {
+          "const": "school"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "payload": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.response.schema.json#/properties/data/properties/result"
+            },
+            {
+              "properties": {
+                "meta": {
+                  "properties": {
+                    "form": {
+                      "const": "daily_dashboard"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.academic-year-on.response.schema.json#/properties/data/properties/result"
+            },
+            {
+              "properties": {
+                "meta": {
+                  "properties": {
+                    "form": {
+                      "const": "academic_year"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.contingent-counts.response.schema.json#/properties/data/properties/result"
+            },
+            {
+              "properties": {
+                "meta": {
+                  "properties": {
+                    "form": {
+                      "const": "contingent_counts"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.report-counts.response.schema.json#/properties/data/properties/result"
+            },
+            {
+              "properties": {
+                "meta": {
+                  "properties": {
+                    "form": {
+                      "const": "report_counts"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "analytics.school_facts.published",
+      "version": 1,
+      "producer": "school",
+      "occurred_at": "2026-10-10T06:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "school",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "analytics.school_facts.published"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "facts": {
+          "attendance_rate": "0.9500",
+          "avg_mark": "4.20",
+          "students_active_count": 24,
+          "students_active_by_class": {
+            "01920000-0000-7000-8000-0000000000c1": 24
+          },
+          "classes_count": 1,
+          "staff_active_count": 3
+        },
+        "meta": {
+          "school_id": "01920000-0000-7000-8000-000000000001",
+          "period": {
+            "from": "2026-10-09",
+            "to": "2026-10-09"
+          },
+          "form": "daily_dashboard",
+          "source_version": "school.government_school_facts/1",
+          "as_of": "2026-10-10T06:00:00.000+00:00",
+          "computed_at": "2026-10-10T06:00:00.000+00:00",
+          "completeness": "partial",
+          "revision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "generation": 1791612000000,
+          "suppression": {
+            "min_cell": 5,
+            "cells": []
+          }
+        }
+      }
+    }
+  ]
+}

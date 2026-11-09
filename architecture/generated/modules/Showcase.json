@@ -1,0 +1,64 @@
+{
+  "consumes_http": [
+    {
+      "method": "newsPostRefs",
+      "operation": "community.public_posts.read",
+      "owner": "community",
+      "port": "Showcase\\Application\\Ports\\Community\\NewsFeed"
+    },
+    {
+      "method": "hydrate",
+      "operation": "community.public_posts.read",
+      "owner": "community",
+      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
+    },
+    {
+      "method": "publicPostRefs",
+      "operation": "community.public_posts.read",
+      "owner": "community",
+      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Showcase\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "activate",
+      "operation": "school.enrollment.activate",
+      "owner": "school",
+      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
+    }
+  ],
+  "events_produced": [
+    "showcase.enrollment_request.created",
+    "showcase.enrollment_request.decided"
+  ],
+  "handlers": [],
+  "module": "Showcase",
+  "namespace": "Showcase\\",
+  "owns_tables": [
+    "pub_school_card_inbox",
+    "pub_school_card_rebuilds",
+    "pub_school_cards"
+  ],
+  "passport": "modules/public/Showcase/CONTEXT.md",
+  "path": "modules/public/Showcase/src/",
+  "provider": {
+    "class": "Showcase\\ShowcaseServiceProvider",
+    "path": "modules/public/Showcase/src/ShowcaseServiceProvider.php"
+  },
+  "service": "public",
+  "tests": {
+    "Feature": 6,
+    "Integration": 0,
+    "Unit": 4
+  }
+}

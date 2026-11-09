@@ -1,0 +1,75 @@
+{
+  "id": "community",
+  "display_name": "community",
+  "domain": "community",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors",
+      "user_content"
+    ]
+  },
+  "kind": "owner",
+  "modules": [
+    "Social",
+    "Messenger"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [],
+  "db": {
+    "schema": "community",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "community"
+      ]
+    },
+    "realtime": {},
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "community.public_posts.read",
+      "community.visibility.check"
+    ],
+    "events": []
+  },
+  "consumes": {
+    "http": [
+      "ai.artifacts.visibility",
+      "ai.chat_transcript.authority",
+      "commerce.reservations.capture",
+      "commerce.reservations.release",
+      "commerce.reservations.renew",
+      "commerce.reservations.reserve",
+      "commerce.reservations.status",
+      "content.visibility.check",
+      "files.references.visibility",
+      "identity.consent.read",
+      "identity.global_grants.evaluate",
+      "identity.guardianship.read",
+      "identity.principal.resolve",
+      "moderation.case_status.read",
+      "moderation.held_message_reports.open",
+      "moderation.prescreen.request",
+      "moderation.prescreen.status",
+      "moderation.prescreen_gate.resolve_held",
+      "platform.lifecycle_school_directory.read",
+      "platform.settings.snapshot_v2",
+      "platform.transcript_cleanup.authorize",
+      "school.actor_context.resolve",
+      "school.audience.resolve",
+      "school.club_membership.read",
+      "school.enrollment.verify",
+      "school.structure.read"
+    ],
+    "events": [
+      "platform.settings.snapshot_changed"
+    ]
+  }
+}

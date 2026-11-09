@@ -1,0 +1,97 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "aicore.credit.bijection_repair.v1": {
+            "address": "aicore.credit.bijection_repair",
+            "messages": {
+                "aicore.credit.bijection_repair.v1": {
+                    "contentType": "application/json",
+                    "name": "aicore.credit.bijection_repair",
+                    "payload": {
+                        "schema": {
+                            "$ref": "aicore.credit.bijection_repair/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "commerce",
+                "notifications"
+            ]
+        },
+        "aicore.crisis.detected.v1": {
+            "address": "aicore.crisis.detected",
+            "messages": {
+                "aicore.crisis.detected.v1": {
+                    "contentType": "application/json",
+                    "name": "aicore.crisis.detected",
+                    "payload": {
+                        "schema": {
+                            "$ref": "aicore.crisis.detected/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "aicore.run.completed.v1": {
+            "address": "aicore.run.completed",
+            "messages": {
+                "aicore.run.completed.v1": {
+                    "contentType": "application/json",
+                    "name": "aicore.run.completed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "aicore.run.completed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": []
+        }
+    },
+    "info": {
+        "title": "ai events",
+        "version": "v1"
+    },
+    "operations": {
+        "aicore.credit.bijection_repair.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/aicore.credit.bijection_repair.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/aicore.credit.bijection_repair.v1/messages/aicore.credit.bijection_repair.v1"
+                }
+            ]
+        },
+        "aicore.crisis.detected.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/aicore.crisis.detected.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/aicore.crisis.detected.v1/messages/aicore.crisis.detected.v1"
+                }
+            ]
+        },
+        "aicore.run.completed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/aicore.run.completed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/aicore.run.completed.v1/messages/aicore.run.completed.v1"
+                }
+            ]
+        }
+    }
+}

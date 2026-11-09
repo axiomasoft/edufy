@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Tutoring\Application\Ports\Commerce\EntitlementReader;
+use Tutoring\Infrastructure\Unavailable\CommerceEntitlementReader;
+
+/** Tutoring skeleton — every foreign port refuses with its declared reason before SQL or HTTP. */
+it('binds every foreign port to an adapter that refuses before any IO', function (string $port, string $adapter, string $method, string $operation, string $owner): void {
+    $queries = [];
+    DB::connection()->beforeExecuting(function (string $sql) use (&$queries): never {
+        $queries[] = $sql;
+
+        throw new LogicException('A skeleton foreign port must refuse before SQL.');
+    });
+    Http::fake();
+    Http::preventStrayRequests();
+
+    $arguments = match ($method) {
+        'isEntitled' => [(string) Str::uuid7(), 'course:x'],
+        default => [(string) Str::uuid7()],
+    };
+    $unavailable = null;
+    $bound = app($port);
+    expect($bound)->toBeInstanceOf($adapter);
+
+    try {
+        $bound->{$method}(...$arguments);
+    } catch (CapabilityUnavailable $error) {
+        $unavailable = $error;
+    }
+
+    expect($unavailable)->toBeInstanceOf(CapabilityUnavailable::class)
+        ->and($unavailable?->operation)->toBe($operation)
+        ->and($unavailable?->owner)->toBe($owner)
+        ->and($unavailable?->reason)->toBe('skeleton_not_implemented')
+        ->and($queries)->toBe([]);
+    Http::assertNothingSent();
+})->with([
+    'commerce' => [EntitlementReader::class, CommerceEntitlementReader::class, 'isEntitled', 'content.commerce.entitlements.check', 'commerce'],
+]);

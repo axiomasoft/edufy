@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/crisis-reporter.report.request.schema.json",
+  "title": "ai.crisis_reporter.report request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "title": "CrisisReportData",
+          "properties": {
+            "student_id": {
+              "type": "string"
+            },
+            "school_id": {
+              "type": "string"
+            },
+            "trigger_source": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "action_taken": {
+              "type": "string"
+            },
+            "transcript_fragment": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confidence": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "source_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ai_task_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ai_session_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "student_id",
+            "school_id",
+            "trigger_source",
+            "category",
+            "action_taken"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

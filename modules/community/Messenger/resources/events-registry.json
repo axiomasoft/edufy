@@ -1,0 +1,72 @@
+{
+    "phase": "P10",
+    "handlers": {},
+    "events": [
+        {
+            "name": "messenger.channel.created",
+            "schema_version": 1,
+            "owner_module": "Messenger",
+            "class": "Messenger\\Domain\\Events\\ChannelCreated",
+            "payload_fields": [
+                {"name": "channel_ref", "type": "uuid", "required": true},
+                {"name": "kind", "type": "enum", "required": true, "values": ["direct", "class", "subject", "group", "announcement", "club", "parent_chat"]}
+            ],
+            "emitters": ["Messenger"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "messenger.member.added",
+            "schema_version": 1,
+            "owner_module": "Messenger",
+            "class": "Messenger\\Domain\\Events\\MemberAdded",
+            "payload_fields": [
+                {"name": "channel_ref", "type": "uuid", "required": true},
+                {"name": "user_id", "type": "uuid", "required": true}
+            ],
+            "emitters": ["Messenger"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "messenger.message.sent",
+            "schema_version": 1,
+            "owner_module": "Messenger",
+            "class": "Messenger\\Domain\\Events\\MessageSent",
+            "payload_fields": [
+                {"name": "channel_ref", "type": "uuid", "required": true},
+                {"name": "message_ref", "type": "uuid", "required": true},
+                {"name": "sender_id", "type": "uuid", "required": true}
+            ],
+            "emitters": ["Messenger"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "messenger.gate.denied",
+            "schema_version": 1,
+            "owner_module": "Messenger",
+            "class": "Messenger\\Domain\\Events\\GateDenied",
+            "payload_fields": [
+                {"name": "deny_code", "type": "enum", "required": true, "values": ["policy_missing", "policy_forbidden", "age_gate_target", "age_unknown", "parent_link_unconfirmed", "club_leadership_unapproved", "own_class_scope", "own_club_scope", "adult_stranger_child", "school_policy_too_soft"]},
+                {"name": "actor_role", "type": "enum", "required": true, "values": ["student", "teacher", "homeroom", "parent", "admin", "director", "methodist", "platform_admin", "ai_agent", "club_leader", "marketplace_author", "ministry_staff"]},
+                {"name": "target_role", "type": "enum", "required": true, "values": ["student", "teacher", "homeroom", "parent", "admin", "director", "methodist", "platform_admin", "ai_agent", "club_leader", "marketplace_author", "ministry_staff"]}
+            ],
+            "emitters": ["Messenger"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}

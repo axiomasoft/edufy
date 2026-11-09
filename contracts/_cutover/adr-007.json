@@ -1,0 +1,876 @@
+{
+  "adr": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
+  "owners_removed": [
+    "learning",
+    "academy"
+  ],
+  "operations": [
+    {
+      "operation": "learning.capabilities.discover",
+      "replacement": null,
+      "reason": "Tutoring merged into the content cell; the skeleton learning service served only capability discovery and had no consumers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_leadership.can_lead",
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_membership_reader.belongs_to_school",
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_membership_reader.is_active_member",
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_vetting_audience_reader.recipient_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "Clubs merged into school; the audience mirror is now consolidated into school.audience.resolve (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.memberships.change",
+      "replacement": "school.club_membership.change",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.change (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.memberships.read",
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.visibility.check",
+      "replacement": "school.visibility.check",
+      "reason": "Clubs merged into the school cell; identical draft visibility metadata merges into the existing school operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.approved_staff_verification_reader.for_user_in_school",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.intervals.check",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.sanction_gate.permits_fast_track",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.schedule_source.active_school_ids",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.schedule_source.assert_rooms",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.schedule_source.audiences",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.schedule_source.calendar",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.schedule_source.term_starts_on",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.school_reader.get",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.student_lesson_reader.for_interval",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "school.teaching_sanction_reader.has_no_active_teaching_sanction",
+      "replacement": null,
+      "reason": "The school-local Clubs port is retired; its local adapter consumes moderation.teaching_sanction_lookup.has_blocking_sanction, whose factual owner remains moderation."
+    },
+    {
+      "operation": "school.participants.read",
+      "replacement": null,
+      "reason": "local port inside cell school"
+    },
+    {
+      "operation": "identity.crisis_stakeholder_reader.recipient_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_membership_reader.active_staff_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_membership_reader.in_school",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_membership_reader.school_ids",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_permission_reader.actor_ids_for",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_permission_reader.role_for",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.class_directory.school_id_of_class",
+      "replacement": "school.structure.read",
+      "reason": "School owns these facts; consolidate the retired mirror into school.structure.read and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.class_teaching_reader.teaches",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_vetting_audience_reader.recipient_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.crisis_stakeholder_reader.recipient_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.journal_student_reader.class_ids_overlapping",
+      "replacement": "school.enrollment.verify",
+      "reason": "School owns these facts; consolidate the retired mirror into school.enrollment.verify and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.journal_student_reader.enrolled",
+      "replacement": "school.enrollment.verify",
+      "reason": "School owns these facts; consolidate the retired mirror into school.enrollment.verify and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.journal_student_reader.enrolled_among",
+      "replacement": "school.enrollment.verify",
+      "reason": "School owns these facts; consolidate the retired mirror into school.enrollment.verify and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_audience.class_archive_facts",
+      "replacement": "school.structure.read",
+      "reason": "School owns these facts; consolidate the retired mirror into school.structure.read and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_audience.class_student_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_audience.class_teacher_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_audience.is_student_enrolled",
+      "replacement": "school.enrollment.verify",
+      "reason": "School owns these facts; consolidate the retired mirror into school.enrollment.verify and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_audience.school_staff_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_audience.school_student_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_class_reader.get",
+      "replacement": "school.structure.read",
+      "reason": "School owns these facts; consolidate the retired mirror into school.structure.read and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_class_reader.max_active_grade",
+      "replacement": "school.structure.read",
+      "reason": "School owns these facts; consolidate the retired mirror into school.structure.read and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_class_reader.next_academic_year_id",
+      "replacement": "school.structure.read",
+      "reason": "School owns these facts; consolidate the retired mirror into school.structure.read and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_membership_reader.active_staff_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_membership_reader.admin_director_staff_user_ids",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_membership_reader.in_school",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_membership_reader.school_ids",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_permission_reader.actor_ids_for",
+      "replacement": "school.audience.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.audience.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_permission_reader.role_for",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.school_staff_directory.is_staff",
+      "replacement": "school.actor_context.resolve",
+      "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.news_feed.news_post_refs",
+      "replacement": "community.public_posts.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.erase",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.hide",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.hydrate",
+      "replacement": "community.public_posts.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.join_group",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.leave_group",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.public_post_refs",
+      "replacement": "community.public_posts.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.publish",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.restore",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_leadership.can_lead",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_membership_reader.belongs_to_school",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_membership_reader.is_active_member",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_memberships.change",
+      "replacement": "school.club_membership.change",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_memberships.read",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.activate",
+      "replacement": "school.enrollment.activate",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.change_education_form",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.close_class_enrollment",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.close_leave_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.close_school_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.extend_leave_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.mark_school_status",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.open_class_enrollment",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.open_leave_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.open_school_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.parent_visibility.behavior",
+      "replacement": "school.parent_visibility.check",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.parent_visibility.marks",
+      "replacement": "school.parent_visibility.check",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_facts.birth_date",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age facts without birth_date on the wire (age.years/band/minor) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_facts.exists",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_grants.grants",
+      "replacement": null,
+      "reason": "P4.3 retires the identity consumer port without a wire replacement: no call sites; the port method was removed (P4.3 U5.2) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_grants.is_merged",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: status=merged; SchoolOrg membership roles use the K1 guard (U5.2b) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_reader.exists",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: school modules keep the K1 SQL check identity.assert_canonical_reference_v1 (D-15) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_reader.is_platform_administrator",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_reader.notification_recipient_ids",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: notifiable flag; Journal keeps the K1 SQL check (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.canonical_account_resolver.assert_writable",
+      "replacement": null,
+      "reason": "P4.3 retires the identity consumer port without a wire replacement: remains the K1 SQL write guard (D-13); no wire operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.canonical_account_resolver.effective_id",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: canonical_id; no remaining call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.canonical_account_resolver.history_ids",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_history.revocations",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: revocations_since (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.current",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.current_scoped",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.grant",
+      "replacement": "identity.consent.grant",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.is_granted",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.revoke",
+      "replacement": "identity.consent.revoke",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.ministry_authorization.grants",
+      "replacement": null,
+      "reason": "P4.3 retires the identity consumer port without a wire replacement: ministry grants are Government-local (MinistryGrantSource, D-3) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.ministry_authorization.is_platform_admin",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.children_among",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.platform_administrator_directory.administrator_ids",
+      "replacement": "identity.global_grants.holders",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission platform.administer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+      "replacement": "identity.global_grants.holders",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission club_vetting.review (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+      "replacement": "identity.global_grants.evaluate",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission club_vetting.review (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.privacy_review_authority.authorize",
+      "replacement": "identity.global_grants.evaluate",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission privacy_review.authorize (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_creation_authorizer.assert_allowed",
+      "replacement": "identity.global_grants.evaluate",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission school.create with context.country_id (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.student_age_reader.age_band",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.student_age_reader.age_years",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.student_age_reader.is_minor",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.explain",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.forget",
+      "replacement": null,
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.put",
+      "replacement": null,
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.resolve",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.resolve_many",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.erasure_handlers",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.policies",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.register",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.register_erasure",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.retention_days.days",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "PLAN2.P4.6: active consumers resolve the existing retention keys through PolicySnapshotSettings; the unused Files port is removed. New retention.<key>.days mapping and during() owner locks remain pending; no defaults, units or callback semantics are changed."
+    },
+    {
+      "operation": "platform.settings_catalog_sync.synchronize",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: contracts/<service>/platform/v1/settings.json is consumed by platform:catalog:sync in the release job; runtime registry mutation is retired."
+    },
+    {
+      "operation": "notifications.category_registry.assert_emitter",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "notifications.category_registry.definition",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "notifications.category_registry.register",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "platform.module_catalog.modules",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "ai.agent_run_cancellation.cancel",
+      "replacement": "ai.runs.decide",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.is_attested",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.is_awaiting_confirmation",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.is_cancellable",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.agent_task_reader.output",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.production_provenance.agent_credit_price",
+      "replacement": "ai.agents.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.production_provenance.prompt_hashes",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.production_provenance.task_summaries",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.runs.status",
+      "replacement": "ai.runs.read",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.task_confirmation.confirm",
+      "replacement": "ai.runs.decide",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "ai.task_confirmation.reject",
+      "replacement": "ai.runs.decide",
+      "reason": "P4.9: consolidate AI consumers onto actor-authorized run operations; unsigned legacy task reads are retired."
+    },
+    {
+      "operation": "moderation.active_complaint_reader.is_active",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: report activity is read through moderation.case_status.read (subject_type=report)."
+    },
+    {
+      "operation": "moderation.listing_report_status.has_open_report",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: listing report status is read through moderation.case_status.read (subject_type=listing)."
+    },
+    {
+      "operation": "moderation.listing_report_status.has_confirmed_violation",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: listing report status is read through moderation.case_status.read (subject_type=listing)."
+    },
+    {
+      "operation": "moderation.school_moderation_analytics_reader.open_report_count",
+      "replacement": "moderation.case_status.read",
+      "reason": "P4.8: school open report count is read through moderation.case_status.read (subject_type=school)."
+    },
+    {
+      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
+      "replacement": "moderation.sanctions.check",
+      "reason": "P4.8: teaching sanction lookup is moderation.sanctions.check (capability=teaching)."
+    },
+    {
+      "operation": "school.prescreen_port.start",
+      "replacement": "moderation.prescreen.request",
+      "reason": "P4.8: the School prescreen relay is removed; consumers call moderation.prescreen.request directly."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.deactivate_all_for_user",
+      "replacement": null,
+      "reason": "P4.8: School applies staff-membership effects from moderation.sanction.issued v2 (SanctionEventsConsumer); no synchronous command."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.deactivate_for_school",
+      "replacement": null,
+      "reason": "P4.8: School applies staff-membership effects from moderation.sanction.issued v2 (SanctionEventsConsumer); no synchronous command."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.restore_all_for_user",
+      "replacement": null,
+      "reason": "P4.8: School restores staff membership from moderation.appeal.resolved v2 and moderation.sanction.revoked/expired events; no synchronous command."
+    },
+    {
+      "operation": "school.platform_ban_staff_membership.restore_for_school",
+      "replacement": null,
+      "reason": "P4.8: School restores staff membership from moderation.appeal.resolved v2 and moderation.sanction.revoked/expired events; no synchronous command."
+    },
+    {
+      "operation": "commerce.credit_gate.reserve",
+      "replacement": "commerce.reservations.reserve",
+      "reason": "P4.10: credit reservation is commerce.reservations.reserve (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_gate.release",
+      "replacement": "commerce.reservations.release",
+      "reason": "P4.10: credit release is commerce.reservations.release (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_reservations.reserve",
+      "replacement": "commerce.reservations.reserve",
+      "reason": "P4.10: credit reservation is commerce.reservations.reserve (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_reservations.release",
+      "replacement": "commerce.reservations.release",
+      "reason": "P4.10: credit release is commerce.reservations.release (Billium seam)."
+    },
+    {
+      "operation": "commerce.credit_ledger.consume",
+      "replacement": "commerce.reservations.capture",
+      "reason": "P4.10: ledger writes are captures of a reservation, never a separate consume call."
+    },
+    {
+      "operation": "commerce.credit_ledger.adjustment",
+      "replacement": "commerce.reservations.capture",
+      "reason": "P4.10: ledger writes are captures of a reservation, never a separate adjustment call."
+    },
+    {
+      "operation": "commerce.credit_ledger.append",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.expiry",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.grant",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.purchase",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger.refund",
+      "replacement": null,
+      "reason": "P4.10: no external consumers; ledger writes stay inside Billing."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.entries_for",
+      "replacement": "commerce.ledger.read",
+      "reason": "P4.10: ledger pages are read through commerce.ledger.read."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.consume_entry_id",
+      "replacement": "commerce.ledger.read",
+      "reason": "P4.10: the consume entry is resolved through commerce.ledger.read (reference)."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.school_holder_id",
+      "replacement": "commerce.ledger.read",
+      "reason": "P4.10: the school holder is returned by commerce.ledger.read."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.balance_at",
+      "replacement": null,
+      "reason": "P4.10: no external consumers."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.last_checkpoint",
+      "replacement": null,
+      "reason": "P4.10: no external consumers."
+    },
+    {
+      "operation": "commerce.credit_ledger_query.tail_entry_count",
+      "replacement": null,
+      "reason": "P4.10: no external consumers."
+    },
+    {
+      "operation": "commerce.credit_account_resolver.resolve",
+      "replacement": "commerce.credit_accounts.resolve",
+      "reason": "P4.10: renamed to commerce.credit_accounts.resolve with the same payload."
+    },
+    {
+      "operation": "commerce.billing_metrics.record_bijection_repair",
+      "replacement": null,
+      "reason": "P4.10: Billing consumes the existing event aicore.credit.bijection_repair instead of a synchronous call."
+    },
+    {
+      "operation": "school.government_school_facts.daily_facts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.government_school_facts.contingent_counts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.government_school_facts.report_counts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.government_school_facts.academic_year_on",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: school facts reach Government as analytics.school_facts.published; backfill reads school.facts.read."
+    },
+    {
+      "operation": "school.school_attestation_counts_reader.counts",
+      "replacement": "school.facts.read",
+      "reason": "P4.11: GIA counts are part of the report fact set (gia_participants_count, gia_passed_count)."
+    },
+    {
+      "operation": "school.school_ministry_denorm_writer.update_ministry",
+      "replacement": null,
+      "reason": "P4.11: SchoolOrg consumes gov.school.jurisdiction_changed through its inbox instead of a synchronous command."
+    },
+    {
+      "operation": "platform.lifecycle_school_directory.school_ids",
+      "replacement": "platform.tenants.read",
+      "reason": "P4.6: the school directory is read from the tenant owner through platform.tenants.read (keyset pages) and the acknowledged lifecycle directory; the legacy remote registry operation is retired."
+    }
+  ],
+  "events": [
+    {
+      "from": "academy/events/clubs.attendance.recorded/v1.schema.json",
+      "to": "school/events/clubs.attendance.recorded/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.membership.changed/v1.schema.json",
+      "to": "school/events/clubs.membership.changed/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.sessions.materialized/v1.schema.json",
+      "to": "school/events/clubs.sessions.materialized/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.staff_verification.resolved/v1.schema.json",
+      "to": "school/events/clubs.staff_verification.resolved/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.staff_verification.updated/v1.schema.json",
+      "to": "school/events/clubs.staff_verification.updated/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    }
+  ]
+}

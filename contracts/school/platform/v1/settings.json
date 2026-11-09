@@ -1,0 +1,490 @@
+{
+    "service": "school",
+    "definitions": [
+        {
+            "key": "jrn.behavior_note_parent_visible_default",
+            "category": "journal",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "jrn.parent_sees_marks_delay_hours",
+            "category": "journal",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 0,
+                "max": 72
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "jrn.grade_rounding_mode",
+            "category": "journal",
+            "value_type": "enum",
+            "default_value": "round_half_up",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "round_half_up",
+                    "round_half_even",
+                    "truncate"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "round_half_up",
+                    "round_half_even",
+                    "truncate"
+                ]
+            }
+        },
+        {
+            "key": "jrn.term_calculation_weighting",
+            "category": "journal",
+            "value_type": "enum",
+            "default_value": "mark_and_category_weight",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "mark_and_category_weight",
+                    "category_weight_only",
+                    "simple_average"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "mark_and_category_weight",
+                    "category_weight_only",
+                    "simple_average"
+                ]
+            }
+        },
+        {
+            "key": "jrn.pass_fail_term_rule",
+            "category": "journal",
+            "value_type": "enum",
+            "default_value": "all_pass_required",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "all_pass_required",
+                    "majority_pass"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "all_pass_required",
+                    "majority_pass"
+                ]
+            }
+        },
+        {
+            "key": "jrn.year_calculation_method",
+            "category": "journal",
+            "value_type": "enum",
+            "default_value": "average_of_terms",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "average_of_terms",
+                    "exam_weighted"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "average_of_terms",
+                    "exam_weighted"
+                ]
+            }
+        },
+        {
+            "key": "jrn.exam_weight_in_year",
+            "category": "journal",
+            "value_type": "decimal",
+            "default_value": "0.2",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": "0",
+                "max": "1"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+            }
+        },
+        {
+            "key": "jrn.term_mark_finalization_mode",
+            "category": "journal",
+            "value_type": "enum",
+            "default_value": "teacher_confirm",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "teacher_confirm",
+                    "auto_publish"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "teacher_confirm",
+                    "auto_publish"
+                ]
+            }
+        },
+        {
+            "key": "jrn.retake_counting_rule",
+            "category": "journal",
+            "value_type": "enum",
+            "default_value": "latest_attempt",
+            "scope_levels": [
+                "school",
+                "class_subject"
+            ],
+            "constraints": {
+                "enum": [
+                    "latest_attempt",
+                    "best_attempt",
+                    "average_attempts"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "latest_attempt",
+                    "best_attempt",
+                    "average_attempts"
+                ]
+            }
+        },
+        {
+            "key": "jrn.excused_absence_requires_proof",
+            "category": "journal",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "jrn.parent_sees_behavior_delay_hours",
+            "category": "journal",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 0,
+                "max": 72
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "jrn.dispute_hides_mark_pending_review",
+            "category": "journal",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "sch.absence_short_term_threshold_days",
+            "category": "schedule",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 30
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "sch.room_overlap_check_mode",
+            "category": "schedule",
+            "value_type": "enum",
+            "default_value": "warn",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "enforce",
+                    "warn",
+                    "off"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "enforce",
+                    "warn",
+                    "off"
+                ]
+            }
+        },
+        {
+            "key": "sch.week_parity_rule",
+            "category": "schedule",
+            "value_type": "enum",
+            "default_value": "iso_calendar_week",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "iso_calendar_week",
+                    "term_relative"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "iso_calendar_week",
+                    "term_relative"
+                ]
+            }
+        },
+        {
+            "key": "sch.materialization_horizon_days",
+            "category": "schedule",
+            "value_type": "int",
+            "default_value": 14,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 90
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "sch.substitute_notice_highlight_hours",
+            "category": "schedule",
+            "value_type": "int",
+            "default_value": 48,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 0,
+                "max": 168
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "clubs.student_self_enroll",
+            "category": "clubs",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "clubs.enrollment_parent_approval",
+            "category": "clubs",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "clubs.soc_facade_auto_create",
+            "category": "clubs",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "clubs.follow_school_calendar",
+            "category": "clubs",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "clubs.lesson_overlap_check_mode",
+            "category": "clubs",
+            "value_type": "enum",
+            "default_value": "warn",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "enforce",
+                    "warn",
+                    "off"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "enforce",
+                    "warn",
+                    "off"
+                ]
+            }
+        }
+    ]
+}

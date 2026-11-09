@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/public/events/showcase.enrollment_request.decided/v1.schema.json",
+  "title": "showcase.enrollment_request.decided",
+  "$comment": "E1 event; payload from Showcase events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "showcase.enrollment_request.decided"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "public"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "school_id",
+        "decision"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected",
+            "cancelled"
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "showcase.enrollment_request.decided",
+      "version": 1,
+      "producer": "public",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "public",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "request_id": "01920000-0000-7000-8000-000000000001",
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "decision": "approved"
+      }
+    }
+  ]
+}

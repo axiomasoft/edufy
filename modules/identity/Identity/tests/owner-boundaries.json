@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {"class": "Identity\\Tests\\Feature\\Boundary\\PrincipalSessionHostTest", "owners": ["identity"], "runtime_apps": []},
+    {
+      "class": "ReviewerRelayOwnerTest",
+      "owners": [
+        "identity"
+      ],
+      "runtime_apps": []
+    },
+    {
+      "class": "SchoolCoreContextOwnerTest",
+      "owners": [
+        "identity"
+      ],
+      "runtime_apps": []
+    }
+  ]
+}

@@ -1,0 +1,4116 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "absent_table_reference:crs_courses",
+      "name": "crs_courses",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "current": "absent",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 102,
+        "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+          "line": 102,
+          "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing capability must not produce publication success"
+      ],
+      "status": "blocked_missing_implementation",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "absent_table_reference:crs_steps",
+      "name": "crs_steps",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "current": "absent",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 108,
+        "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+          "line": 108,
+          "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing capability must not produce publication success"
+      ],
+      "status": "blocked_missing_implementation",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:cnt_modules_age_rating_basis_nonempty",
+      "name": "cnt_modules_age_rating_basis_nonempty",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+        "line": 25,
+        "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+          "line": 25,
+          "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:cnt_modules",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:cnt_modules_age_rating_domain",
+      "name": "cnt_modules_age_rating_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+        "line": 24,
+        "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+          "line": 24,
+          "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:cnt_modules",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:cnt_modules_published_publication_check",
+      "name": "cnt_modules_published_publication_check",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
+        "line": 13,
+        "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
+          "line": 13,
+          "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:cnt_modules",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:cnt_modules_status_domain",
+      "name": "cnt_modules_status_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+        "line": 30,
+        "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+          "line": 30,
+          "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:cnt_modules",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:cnt_qa_reviews_verdict_domain",
+      "name": "cnt_qa_reviews_verdict_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+        "line": 29,
+        "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+          "line": 29,
+          "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:cnt_qa_reviews",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_entries_age_domain",
+      "name": "kb_entries_age_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+        "line": 41,
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+          "line": 41,
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_entries_mode_domain",
+      "name": "kb_entries_mode_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+        "line": 39,
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+          "line": 39,
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_entries_published_moderation_check",
+      "name": "kb_entries_published_moderation_check",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
+        "line": 13,
+        "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
+          "line": 13,
+          "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_entries_scope_sync",
+      "name": "kb_entries_scope_sync",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+        "line": 46,
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+          "line": 46,
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
+          "line": 14,
+          "sha256": "1728c9ccbebc6fa331c625954d5f83ec2798cfaa03ebc47b9326e0fb23069e98"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_entries_status_domain",
+      "name": "kb_entries_status_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+        "line": 40,
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+          "line": 40,
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_sources_edition_kind_domain",
+      "name": "kb_sources_edition_kind_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
+        "line": 30,
+        "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
+          "line": 30,
+          "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_sources",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_sources_legal_status_domain",
+      "name": "kb_sources_legal_status_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+        "line": 34,
+        "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+          "line": 34,
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_sources",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_sources_source_type_domain",
+      "name": "kb_sources_source_type_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+        "line": 33,
+        "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+          "line": 33,
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_sources",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:kb_topics_default_age_domain",
+      "name": "kb_topics_default_age_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+        "line": 28,
+        "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+          "line": 28,
+          "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:kb_topics",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:vid_assets_asset_type_domain",
+      "name": "vid_assets_asset_type_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+        "line": 33,
+        "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+          "line": 33,
+          "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:vid_assets",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:vid_generation_jobs_job_type_domain",
+      "name": "vid_generation_jobs_job_type_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+        "line": 40,
+        "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+          "line": 40,
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:vid_generation_jobs",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:vid_generation_jobs_status_domain",
+      "name": "vid_generation_jobs_status_domain",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+        "line": 41,
+        "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+          "line": 41,
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:vid_generation_jobs",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:content",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "table:cnt_courses",
+      "name": "cnt_courses",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
+        "line": 17,
+        "sha256": "48d99df1920abe0bb0d4fe206ac0fe8cfc0c189bb71547224d37bd042f6c1919"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
+          "line": 17,
+          "sha256": "48d99df1920abe0bb0d4fe206ac0fe8cfc0c189bb71547224d37bd042f6c1919"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntCourse",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/CntCourse.php",
+          "line": 29,
+          "sha256": "9554e1bb7c4ee408e967b38e633d6a3ee4ad0b0658415c11f67a8bea2c75cd05"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:cnt_modules",
+      "name": "cnt_modules",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+        "line": 17,
+        "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+          "line": 17,
+          "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+          "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+          "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100240_add_production_manifest_to_cnt_modules.php",
+          "sha256": "da47236873e641a3750dd1c97f16e9a723d9939424c81d7581456f004663b2b2"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
+          "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModule",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/CntModule.php",
+          "line": 39,
+          "sha256": "fc06e844b17c3372d7d44c2b1ab1a6334455e4fc68f3be929f6178f60878a704"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:cnt_qa_reviews",
+      "name": "cnt_qa_reviews",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+        "line": 17,
+        "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+          "line": 17,
+          "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+          "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntQaReview",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/CntQaReview.php",
+          "line": 29,
+          "sha256": "de285044f8428ab15ede59ff4b2ffbcf368b3e4018d78db658b77c825fec2951"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:cnt_scripts",
+      "name": "cnt_scripts",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
+        "line": 17,
+        "sha256": "1668b086ff3f4de4f791ffd287a806e9b398ae556e72785bff72e81c7090b909"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
+          "line": 17,
+          "sha256": "1668b086ff3f4de4f791ffd287a806e9b398ae556e72785bff72e81c7090b909"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntScript",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/CntScript.php",
+          "line": 30,
+          "sha256": "4aa516d6a05e81a674fa19afee608ac4860482d1b0083d72af91ee619264e805"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:cnt_style_profiles",
+      "name": "cnt_style_profiles",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
+        "line": 14,
+        "sha256": "06ef7d87c6a4a5701feaf6f68dbbc0adb59dc87ed32e4d0046c3133980b0aec3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
+          "line": 14,
+          "sha256": "06ef7d87c6a4a5701feaf6f68dbbc0adb59dc87ed32e4d0046c3133980b0aec3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntStyleProfile",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/CntStyleProfile.php",
+          "line": 29,
+          "sha256": "237c6f89c262851fc3f8327776df780765c853722a1c3cf49e2c66bb77b919c0"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:cnt_templates",
+      "name": "cnt_templates",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
+        "line": 14,
+        "sha256": "e41290e81aebffc3700b74085feb8f06ff7fb1938bcddbf4e60a4e5b8a804a89"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
+          "line": 14,
+          "sha256": "e41290e81aebffc3700b74085feb8f06ff7fb1938bcddbf4e60a4e5b8a804a89"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntTemplate",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/CntTemplate.php",
+          "line": 26,
+          "sha256": "f2cfbaeee95d696157128ab90152c052fd5b0cc2e0e8c59feec7e968dcfcc6b2"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:kb_entries",
+      "name": "kb_entries",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+        "line": 19,
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+          "line": 19,
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
+          "sha256": "1728c9ccbebc6fa331c625954d5f83ec2798cfaa03ebc47b9326e0fb23069e98"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
+          "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbEntry",
+          "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbEntry.php",
+          "line": 41,
+          "sha256": "6f2f1aa52d1093eccbe52f390f26ad92044b8c7b3fd67330d907d9bce0b38cde"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:kb_pretraining_completions",
+      "name": "kb_pretraining_completions",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
+        "line": 15,
+        "sha256": "4e7b22729508b0f5b0afc2661280cde28b279dfc903ce04e7c448a50da13e169"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
+          "line": 15,
+          "sha256": "4e7b22729508b0f5b0afc2661280cde28b279dfc903ce04e7c448a50da13e169"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions.php",
+          "sha256": "be7d03e5c0cb796eccb2884166bb87e61d08c2061e6147cf7d4480d9da1a0001"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion",
+          "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbPretrainingCompletion.php",
+          "line": 26,
+          "sha256": "f11549b08a364e143e1b05a2a6cfd62e50fb5a13fe1f16767e39e5bd35bd2689"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:kb_sources",
+      "name": "kb_sources",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+        "line": 17,
+        "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+          "line": 17,
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
+          "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122"
+        },
+        {
+          "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+          "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbSource",
+          "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbSource.php",
+          "line": 46,
+          "sha256": "eb200ff728d04e282ee6d2d71c1b66ab58616e61c77f2fcf9c9aa0dfca74c519"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:kb_topics",
+      "name": "kb_topics",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+        "line": 16,
+        "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+          "line": 16,
+          "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+          "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbTopic",
+          "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbTopic.php",
+          "line": 23,
+          "sha256": "32859796ad60f77ea557d5313058238ff7fe156fd14c53b31b22a7ca7cb14b68"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:vid_assets",
+      "name": "vid_assets",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+        "line": 19,
+        "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+          "line": 19,
+          "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+          "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\VidAsset",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/VidAsset.php",
+          "line": 28,
+          "sha256": "7a189bfdaf6ae02a6e719395eb002d9cd62203cf18a806766838ea5eea8d18eb"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:vid_generation_jobs",
+      "name": "vid_generation_jobs",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+        "line": 20,
+        "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+          "line": 20,
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
+        },
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs.php",
+          "sha256": "cf8be2fc11837c532835655b91c6d272295841ac2ee6227a4e330ac5b0a4c692"
+        }
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\VidGenerationJob",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/VidGenerationJob.php",
+          "line": 33,
+          "sha256": "4339f8886ddbe2998da0e5592f8d06cdad7cc4d2c67523c62937f92735a1654c"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:vid_scenes",
+      "name": "vid_scenes",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
+        "line": 15,
+        "sha256": "2c340a395a1b2caa3c5e9babcf5d43c0f0b5a9be915652fe6f126514788b2e60"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
+          "line": 15,
+          "sha256": "2c340a395a1b2caa3c5e9babcf5d43c0f0b5a9be915652fe6f126514788b2e60"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\VidScene",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/VidScene.php",
+          "line": 25,
+          "sha256": "4bc25d21ff629f76a046d1f363dfd550e2b407ca3cc9b4e7d37100952fbaa895"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:vid_storyboards",
+      "name": "vid_storyboards",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
+        "line": 17,
+        "sha256": "c29e1a93d124fb13f36b71107a1b81a41f1b368cbfb38c57b2fc591e91c73fcc"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
+          "line": 17,
+          "sha256": "c29e1a93d124fb13f36b71107a1b81a41f1b368cbfb38c57b2fc591e91c73fcc"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\VidStoryboard",
+          "path": "Modules/ContentStudio/src/Domain/Content/Models/VidStoryboard.php",
+          "line": 27,
+          "sha256": "ffcc71bf286de8180e443e17881187d04f50221b9019d3bdd9885259a0f75757"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:cnt_modules.idt_canonical_reference",
+      "name": "cnt_modules.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:cnt_modules",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:cnt_qa_reviews.idt_canonical_reference",
+      "name": "cnt_qa_reviews.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:cnt_qa_reviews",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:cnt_scripts.idt_canonical_reference",
+      "name": "cnt_scripts.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:cnt_scripts",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:cnt_style_profiles.idt_canonical_reference",
+      "name": "cnt_style_profiles.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:cnt_style_profiles",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:kb_entries.idt_canonical_reference",
+      "name": "kb_entries.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:kb_entries",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:kb_pretraining_completions.idt_canonical_reference",
+      "name": "kb_pretraining_completions.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:kb_pretraining_completions",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:kb_sources.idt_canonical_reference",
+      "name": "kb_sources.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:kb_sources",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:vid_storyboards.idt_canonical_reference",
+      "name": "vid_storyboards.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:vid_storyboards",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:kb_publication_bases",
+      "name": "kb_publication_bases",
+      "kind": "table",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPublicationBasis",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbPublicationBasis.php",
+          "sha256": "c3fdfe37f0ba7e5d8135f70acaa3593b012967677bd9da37e42923726353d24f"
+        }
+      ],
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_material_revision_guard",
+      "name": "kb_material_revision_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_publication_basis_custody",
+      "name": "kb_publication_basis_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_entries.kb_material_revision_guard",
+      "name": "kb_entries.kb_material_revision_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_publication_bases.kb_publication_basis_custody",
+      "name": "kb_publication_bases.kb_publication_basis_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:kb_publication_basis_acceptance",
+      "name": "kb_publication_basis_acceptance",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:kb_revision_withdrawals",
+      "name": "kb_revision_withdrawals",
+      "kind": "table",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbRevisionWithdrawal",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbRevisionWithdrawal.php",
+          "sha256": "a0620e7550235d477da7071543d75fd86592f07846326095695d3cdda2ba729c"
+        }
+      ],
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_withdrawal_custody",
+      "name": "kb_withdrawal_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_withdrawn_publication_guard",
+      "name": "kb_withdrawn_publication_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_revision_withdrawals.kb_withdrawal_custody",
+      "name": "kb_revision_withdrawals.kb_withdrawal_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_entries.kb_withdrawn_publication_guard",
+      "name": "kb_entries.kb_withdrawn_publication_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_module_material_bases",
+      "name": "cnt_module_material_bases",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModuleMaterialBasis",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleMaterialBasis.php",
+          "sha256": "5a466ff81e18b9b66ec9b011432328ac9c93ba15e5d9af35490234a6455d8015"
+        }
+      ]
+    },
+    {
+      "id": "sequence:cnt_qa_reviews_decision_sequence_seq",
+      "name": "cnt_qa_reviews_decision_sequence_seq",
+      "kind": "sequence",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_material_snapshot",
+      "name": "cnt_module_material_snapshot",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_revision_guard",
+      "name": "cnt_module_revision_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_dependency_revision",
+      "name": "cnt_module_dependency_revision",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_basis_custody",
+      "name": "cnt_module_basis_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_qa_custody",
+      "name": "cnt_module_qa_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_qa_current",
+      "name": "cnt_module_qa_current",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_modules.cnt_module_revision_guard",
+      "name": "cnt_modules.cnt_module_revision_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_material_bases.cnt_module_basis_custody",
+      "name": "cnt_module_material_bases.cnt_module_basis_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_qa_reviews.cnt_module_qa_custody",
+      "name": "cnt_qa_reviews.cnt_module_qa_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_scripts.cnt_module_dependency_revision",
+      "name": "cnt_scripts.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_storyboards.cnt_module_dependency_revision",
+      "name": "vid_storyboards.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_scenes.cnt_module_dependency_revision",
+      "name": "vid_scenes.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_generation_jobs.cnt_module_dependency_revision",
+      "name": "vid_generation_jobs.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_assets.cnt_module_dependency_revision",
+      "name": "vid_assets.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_courses.cnt_module_dependency_revision",
+      "name": "cnt_courses.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_entries.cnt_module_dependency_revision",
+      "name": "kb_entries.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_sources.cnt_module_dependency_revision",
+      "name": "kb_sources.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_style_profiles.cnt_module_dependency_revision",
+      "name": "cnt_style_profiles.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_templates.cnt_module_dependency_revision",
+      "name": "cnt_templates.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_module_publication_preparations",
+      "name": "cnt_module_publication_preparations",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only exact module publication preparation, request and observed verdict custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePublicationPreparation",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublicationPreparation.php",
+          "sha256": "4e685e1b8abbb09b376f847e06a13bfd7ee8e95cbd1258e116e680adbaac5320"
+        }
+      ]
+    },
+    {
+      "id": "table:cnt_module_prescreen_requests",
+      "name": "cnt_module_prescreen_requests",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only exact module publication preparation, request and observed verdict custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenRequest",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenRequest.php",
+          "sha256": "c37f02e1ccae92437d894eb6e8b0913bbf4d312cda98e4b29f8744e4bfed3e81"
+        }
+      ]
+    },
+    {
+      "id": "table:cnt_module_prescreen_observations",
+      "name": "cnt_module_prescreen_observations",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only exact module publication preparation, request and observed verdict custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenObservation",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenObservation.php",
+          "sha256": "9a6401cc34ec03c9e84e1733702bcc4923471062d6ba7e585685d27d3dfafbab"
+        }
+      ]
+    },
+    {
+      "id": "sequence:cnt_module_prescreen_observations_sequence_seq",
+      "name": "cnt_module_prescreen_observations_sequence_seq",
+      "kind": "sequence",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only module publication custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_publication_custody",
+      "name": "cnt_module_publication_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only module publication custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_publication_preparations.cnt_module_publication_custody",
+      "name": "cnt_module_publication_preparations.cnt_module_publication_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only module publication custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_requests.cnt_module_publication_custody",
+      "name": "cnt_module_prescreen_requests.cnt_module_publication_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only module publication custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_observations.cnt_module_publication_custody",
+      "name": "cnt_module_prescreen_observations.cnt_module_publication_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "append-only module publication custody",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_prescreen_body",
+      "name": "cnt_module_prescreen_body",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact SQL JSONB material/policy body with explicit school; no raw tenancy bypass",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_module_publications",
+      "name": "cnt_module_publications",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePublication",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublication.php",
+          "sha256": "929e73022f22f34eaeca16ea03a647ad32067c13b92e82ee2bc6e26d3f67a5ff"
+        }
+      ]
+    },
+    {
+      "id": "table:cnt_module_revision_withdrawals",
+      "name": "cnt_module_revision_withdrawals",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModuleRevisionWithdrawal",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleRevisionWithdrawal.php",
+          "sha256": "eab3bc525de2806c8b2c3b81fcad59641acb0a1e684a4bc80e85deb8b8d821b2"
+        }
+      ]
+    },
+    {
+      "id": "function:cnt_module_accepted",
+      "name": "cnt_module_accepted",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_publication_current",
+      "name": "cnt_module_publication_current",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_withdrawal_custody",
+      "name": "cnt_module_withdrawal_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_pointer_custody",
+      "name": "cnt_module_pointer_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_late_allow_guard",
+      "name": "cnt_module_late_allow_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_withdrawn_publication_guard",
+      "name": "cnt_module_withdrawn_publication_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_revision_withdrawals.cnt_module_withdrawal_custody",
+      "name": "cnt_module_revision_withdrawals.cnt_module_withdrawal_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_publications.cnt_module_pointer_custody",
+      "name": "cnt_module_publications.cnt_module_pointer_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_observations.cnt_module_late_allow_guard",
+      "name": "cnt_module_prescreen_observations.cnt_module_late_allow_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_modules.cnt_module_withdrawn_publication_guard",
+      "name": "cnt_modules.cnt_module_withdrawn_publication_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_module_prescreen_bindings",
+      "name": "cnt_module_prescreen_bindings",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenBinding",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenBinding.php",
+          "sha256": "0bea2f619a089cb556727cb403f0ea7644b2dfe0a2a9f9547aa994ba430b4f1d"
+        }
+      ]
+    },
+    {
+      "id": "function:cnt_module_response_bound",
+      "name": "cnt_module_response_bound",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_response_custody",
+      "name": "cnt_module_response_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_response_binding_guard",
+      "name": "cnt_module_response_binding_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_bindings.cnt_module_response_custody",
+      "name": "cnt_module_prescreen_bindings.cnt_module_response_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_bindings.cnt_module_response_binding_guard",
+      "name": "cnt_module_prescreen_bindings.cnt_module_response_binding_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_generation_intents",
+      "name": "cnt_generation_intents",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
+        "line": 16,
+        "sha256": "b9b2be50e8164dd0e5e5bf04fa894bf490b3d1e5dbbe9e3730c586f052a013d7"
+      },
+      "ownership_basis": "ContentStudio creating migration; persisted generation command custody, not prefix inference",
+      "status": "source_declared",
+      "owning_slice": "P4.10",
+      "availability": "Source declared; production/staging cutover remains blocked pending mandatory ACCEPT.",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntGenerationIntent",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntGenerationIntent.php",
+          "sha256": "dfc0a4ea93ff43596cd71e335e57d0fb867a970a84c82743c8f59f27bfe3a27c"
+        }
+      ]
+    },
+    {
+      "id": "table:kb_material_originals",
+      "name": "kb_material_originals",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 21,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbMaterialOriginal",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbMaterialOriginal.php",
+          "line": 32,
+          "sha256": "9b4fec774832e37d67bba6323e7f68dd93bf4dd168eb0c3d762b3a0a69e7fdf3"
+        }
+      ]
+    },
+    {
+      "id": "table:kb_material_rights_revisions",
+      "name": "kb_material_rights_revisions",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 43,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbMaterialRightsRevision",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbMaterialRightsRevision.php",
+          "line": 51,
+          "sha256": "8f6ca3a0cea5a987b94e8c2fbc9fe2d572ac69ab3ef823d71ea8186bee427513"
+        }
+      ]
+    },
+    {
+      "id": "table:kb_material_processing_attempts",
+      "name": "kb_material_processing_attempts",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 84,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbMaterialProcessingAttempt",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbMaterialProcessingAttempt.php",
+          "line": 32,
+          "sha256": "3fe619ca7fe9c7c6c87c92fa64713f263b201b5685d8e296e047f21bfebfd132"
+        }
+      ]
+    },
+    {
+      "id": "function:kb_source_edition_revision_guard",
+      "name": "kb_source_edition_revision_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 113,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_material_original_custody",
+      "name": "kb_material_original_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 160,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_material_rights_custody",
+      "name": "kb_material_rights_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 216,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "function:kb_material_processing_attempt_custody",
+      "name": "kb_material_processing_attempt_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+        "line": 289,
+        "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+      "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:kb_sources_legal_status_domain",
+        "constraint:kb_sources_source_type_domain",
+        "table:kb_sources"
+      ],
+      "alters": [
+        "table:kb_sources"
+      ],
+      "references": [
+        "table:kb_sources",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+      "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:kb_topics_default_age_domain",
+        "table:kb_topics"
+      ],
+      "alters": [
+        "table:kb_topics"
+      ],
+      "references": [
+        "table:edu_disciplines",
+        "table:kb_topics"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+      "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:kb_entries_age_domain",
+        "constraint:kb_entries_mode_domain",
+        "constraint:kb_entries_scope_sync",
+        "constraint:kb_entries_status_domain",
+        "table:kb_entries"
+      ],
+      "alters": [
+        "table:kb_entries"
+      ],
+      "references": [
+        "table:kb_entries",
+        "table:kb_sources",
+        "table:kb_topics",
+        "table:org_classes",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
+      "sha256": "4e7b22729508b0f5b0afc2661280cde28b279dfc903ce04e7c448a50da13e169",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:kb_pretraining_completions"
+      ],
+      "alters": [],
+      "references": [
+        "table:kb_pretraining_completions",
+        "table:kb_topics",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100040_seed_kb_settings.php",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
+      "sha256": "1728c9ccbebc6fa331c625954d5f83ec2798cfaa03ebc47b9326e0fb23069e98",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:kb_entries_scope_sync"
+      ],
+      "alters": [
+        "table:kb_entries"
+      ],
+      "references": [
+        "table:kb_entries",
+        "table:org_classes",
+        "table:org_regions",
+        "table:org_school_networks",
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
+      "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:kb_sources_edition_kind_domain"
+      ],
+      "alters": [
+        "table:kb_sources"
+      ],
+      "references": [
+        "table:kb_sources"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
+      "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:kb_entries_published_moderation_check"
+      ],
+      "alters": [
+        "table:kb_entries"
+      ],
+      "references": [
+        "table:kb_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
+      "sha256": "06ef7d87c6a4a5701feaf6f68dbbc0adb59dc87ed32e4d0046c3133980b0aec3",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:cnt_style_profiles"
+      ],
+      "alters": [],
+      "references": [
+        "table:att_files",
+        "table:cnt_style_profiles",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
+      "sha256": "e41290e81aebffc3700b74085feb8f06ff7fb1938bcddbf4e60a4e5b8a804a89",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:cnt_templates"
+      ],
+      "alters": [],
+      "references": [
+        "table:cnt_templates"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
+      "sha256": "48d99df1920abe0bb0d4fe206ac0fe8cfc0c189bb71547224d37bd042f6c1919",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:cnt_courses"
+      ],
+      "alters": [],
+      "references": [
+        "table:cnt_courses",
+        "table:cnt_style_profiles",
+        "table:edu_disciplines",
+        "table:kb_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+      "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:cnt_modules_status_domain",
+        "table:cnt_modules"
+      ],
+      "alters": [
+        "table:cnt_modules"
+      ],
+      "references": [
+        "table:cnt_courses",
+        "table:cnt_modules"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
+      "sha256": "1668b086ff3f4de4f791ffd287a806e9b398ae556e72785bff72e81c7090b909",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:cnt_scripts"
+      ],
+      "alters": [],
+      "references": [
+        "table:ai_tasks",
+        "table:cnt_modules",
+        "table:cnt_scripts",
+        "table:cnt_templates",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
+      "sha256": "c29e1a93d124fb13f36b71107a1b81a41f1b368cbfb38c57b2fc591e91c73fcc",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:vid_storyboards"
+      ],
+      "alters": [],
+      "references": [
+        "table:ai_tasks",
+        "table:cnt_modules",
+        "table:cnt_scripts",
+        "table:users",
+        "table:vid_storyboards"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
+      "sha256": "2c340a395a1b2caa3c5e9babcf5d43c0f0b5a9be915652fe6f126514788b2e60",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:vid_scenes"
+      ],
+      "alters": [],
+      "references": [
+        "table:att_files",
+        "table:vid_scenes",
+        "table:vid_storyboards"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+      "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:vid_generation_jobs_job_type_domain",
+        "constraint:vid_generation_jobs_status_domain",
+        "table:vid_generation_jobs"
+      ],
+      "alters": [
+        "table:vid_generation_jobs"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:cnt_modules",
+        "table:vid_generation_jobs",
+        "table:vid_scenes"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+      "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:vid_assets_asset_type_domain",
+        "table:vid_assets"
+      ],
+      "alters": [
+        "table:vid_assets"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:vid_assets",
+        "table:vid_generation_jobs",
+        "table:vid_scenes"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs.php",
+      "sha256": "cf8be2fc11837c532835655b91c6d272295841ac2ee6227a4e330ac5b0a4c692",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:vid_generation_jobs"
+      ],
+      "references": [
+        "table:vid_assets",
+        "table:vid_generation_jobs"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+      "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:cnt_qa_reviews_verdict_domain",
+        "table:cnt_qa_reviews"
+      ],
+      "alters": [
+        "table:cnt_qa_reviews"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:cnt_qa_reviews",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions.php",
+      "sha256": "be7d03e5c0cb796eccb2884166bb87e61d08c2061e6147cf7d4480d9da1a0001",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:kb_pretraining_completions"
+      ],
+      "references": [
+        "table:kb_pretraining_completions",
+        "table:vid_assets"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100220_seed_content_settings.php",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+      "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:cnt_modules_age_rating_basis_nonempty",
+        "constraint:cnt_modules_age_rating_domain"
+      ],
+      "alters": [
+        "table:cnt_modules"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100240_add_production_manifest_to_cnt_modules.php",
+      "sha256": "da47236873e641a3750dd1c97f16e9a723d9939424c81d7581456f004663b2b2",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:cnt_modules"
+      ],
+      "references": [
+        "table:cnt_modules"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
+      "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:cnt_modules_published_publication_check"
+      ],
+      "alters": [
+        "table:cnt_modules"
+      ],
+      "references": [
+        "table:cnt_modules"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_seed_cross_border_setting.php",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "Modules/ContentStudio/database/migrations/2026_09_19_100260_seed_content_retention_setting.php",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:cnt_module_material_bases",
+        "sequence:cnt_qa_reviews_decision_sequence_seq",
+        "function:cnt_module_material_snapshot",
+        "function:cnt_module_revision_guard",
+        "function:cnt_module_dependency_revision",
+        "function:cnt_module_basis_custody",
+        "function:cnt_module_qa_custody",
+        "function:cnt_module_qa_current",
+        "trigger:cnt_modules.cnt_module_revision_guard",
+        "trigger:cnt_module_material_bases.cnt_module_basis_custody",
+        "trigger:cnt_qa_reviews.cnt_module_qa_custody",
+        "trigger:cnt_scripts.cnt_module_dependency_revision",
+        "trigger:vid_storyboards.cnt_module_dependency_revision",
+        "trigger:vid_scenes.cnt_module_dependency_revision",
+        "trigger:vid_generation_jobs.cnt_module_dependency_revision",
+        "trigger:vid_assets.cnt_module_dependency_revision",
+        "trigger:cnt_courses.cnt_module_dependency_revision",
+        "trigger:kb_entries.cnt_module_dependency_revision",
+        "trigger:kb_sources.cnt_module_dependency_revision",
+        "trigger:cnt_style_profiles.cnt_module_dependency_revision",
+        "trigger:cnt_templates.cnt_module_dependency_revision"
+      ],
+      "alters": [
+        "table:cnt_modules",
+        "table:cnt_qa_reviews"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:cnt_qa_reviews",
+        "table:cnt_courses",
+        "table:cnt_scripts",
+        "table:vid_storyboards",
+        "table:vid_scenes",
+        "table:vid_generation_jobs",
+        "table:vid_assets",
+        "table:kb_entries",
+        "table:kb_sources",
+        "table:cnt_style_profiles",
+        "table:cnt_templates"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema",
+      "sha256": "af966bd5381f7cbb1eb8e903994393c3197d498aa1c5fabd563808fd23290e26"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:cnt_module_publication_preparations",
+        "table:cnt_module_prescreen_requests",
+        "table:cnt_module_prescreen_observations",
+        "sequence:cnt_module_prescreen_observations_sequence_seq",
+        "function:cnt_module_publication_custody",
+        "trigger:cnt_module_publication_preparations.cnt_module_publication_custody",
+        "trigger:cnt_module_prescreen_requests.cnt_module_publication_custody",
+        "trigger:cnt_module_prescreen_observations.cnt_module_publication_custody",
+        "function:cnt_module_prescreen_body"
+      ],
+      "alters": [
+        "function:cnt_module_basis_custody"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:cnt_module_material_bases",
+        "table:cnt_qa_reviews",
+        "table:cnt_module_publication_preparations",
+        "table:cnt_module_prescreen_requests",
+        "table:cnt_module_prescreen_observations"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "basisGuard"
+      ],
+      "effect": "schema",
+      "sha256": "64f51199507d22349a2f7d877b9ead9ac32fbbef9cad84eb3921c6d83d7579a8"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:cnt_generation_intents"
+      ],
+      "alters": [],
+      "references": [
+        "table:cnt_modules"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema",
+      "sha256": "b9b2be50e8164dd0e5e5bf04fa894bf490b3d1e5dbbe9e3730c586f052a013d7"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "sha256": "0d86cf310fcedb8c0ee49a0ffdd355ea51afd0ce3f1d4d6ad39479f99f923d5b",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:kb_material_originals",
+        "table:kb_material_rights_revisions",
+        "table:kb_material_processing_attempts",
+        "function:kb_source_edition_revision_guard",
+        "function:kb_material_original_custody",
+        "function:kb_material_rights_custody",
+        "function:kb_material_processing_attempt_custody"
+      ],
+      "alters": [
+        "table:kb_sources"
+      ],
+      "references": [
+        "table:kb_material_originals",
+        "table:kb_material_rights_revisions",
+        "table:kb_sources"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service content)"
+}

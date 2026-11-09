@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Infrastructure\Clients\Commerce;
+
+use AiCore\Application\Ports\Commerce\CreditEntryData;
+use AiCore\Application\Ports\Commerce\CreditEntryType;
+use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
+use DateTimeImmutable;
+use DateTimeInterface;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/** Read-only current school ledger pages for reports and operator audits. */
+final readonly class HttpCreditActivity implements CreditLedgerQuery
+{
+    public function __construct(private WireClient $wire, private TenantContext $tenant, private int $maxPages = 1000) {}
+
+    public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): iterable
+    {
+        $scope = $this->tenant->key();
+        if ($scope->type !== 'school' || ! Str::isUuid($accountId)) {
+            throw $this->unavailable('explicit_school_and_account_required');
+        }
+        if ($from !== null && $to !== null && $from > $to) {
+            throw new InvalidArgumentException('Reporting window is reversed.');
+        }
+
+        $after = 0;
+        $frontier = null;
+        for ($number = 0; $number < $this->maxPages; $number++) {
+            $this->tenant->assertKey(new TenantKey('school', $scope->id));
+            $reply = $this->wire->call('commerce.ledger.read', [
+                'account_id' => $accountId, 'from' => $from?->format('Y-m-d\TH:i:s.uP'), 'to' => $to?->format('Y-m-d\TH:i:s.uP'),
+                'after_seq' => $after, 'through_seq' => $frontier, 'limit' => 500,
+                'reference' => null,
+            ], new CallContext(CallContext::uuid(), CallContext::uuid(), [
+                'type' => 'school', 'owner' => 'commerce', 'id' => $scope->id, 'purpose' => 'ledger.read',
+            ]));
+            if (! $reply->ok() || $reply->pending() || ! is_array($reply->data['result'] ?? null)) {
+                throw $this->unavailable($reply->error?->value ?? 'contract_violation');
+            }
+            $page = $reply->data['result'];
+            if (($page['school_holder_id'] !== $scope->id || $page['consume_entry_id'] !== null)) {
+                throw $this->unavailable('school_or_reference_mismatch');
+            }
+            if (($frontier !== null && $frontier !== $page['through_seq']) || $page['through_seq'] < $after) {
+                throw $this->unavailable('snapshot_changed');
+            }
+            $frontier = $page['through_seq'];
+            $last = $after;
+            $entries = [];
+            foreach ($page['entries'] as $row) {
+                $at = new DateTimeImmutable($row['created_at']);
+                if ($row['account_id'] !== $accountId || $row['seq'] <= $last || $row['seq'] > $frontier
+                    || ($from !== null && $at < $from) || ($to !== null && $at > $to)) {
+                    throw $this->unavailable('entry_reference_sequence_or_window_mismatch');
+                }
+                $last = $row['seq'];
+                $entries[] = new CreditEntryData($row['id'], $accountId, $row['prev_entry_id'], $row['seq'], $row['delta'], $row['balance_after'],
+                    CreditEntryType::from($row['entry_type']), $at, $row['reference_type'], $row['reference_id']);
+            }
+            $next = $page['next_after_seq'];
+            if ($next !== null && ($entries === [] || $next !== $last || $next <= $after)) {
+                throw $this->unavailable('cursor_not_advancing');
+            }
+            foreach ($entries as $entry) {
+                yield $entry;
+            }
+            if ($next === null) {
+                return;
+            }
+            $after = $next;
+        }
+        throw $this->unavailable('page_budget_exhausted');
+    }
+
+    private function unavailable(string $reason): CapabilityUnavailable
+    {
+        return new CapabilityUnavailable('ai.commerce.ledger.read', 'commerce', 'wire:'.$reason);
+    }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "commerce",
+  "display_name": "commerce",
+  "domain": "commerce",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "financial",
+      "pii"
+    ]
+  },
+  "kind": "owner",
+  "modules": [
+    "Billing",
+    "Marketplace"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [
+    "Billing:unit"
+  ],
+  "db": {
+    "schema": "commerce",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "commerce"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "commerce.credit_accounts.resolve",
+      "commerce.entitlement_port.credit_grant",
+      "commerce.entitlements.check",
+      "commerce.ledger.read",
+      "commerce.reservations.capture",
+      "commerce.reservations.release",
+      "commerce.reservations.renew",
+      "commerce.reservations.reserve",
+      "commerce.reservations.status"
+    ],
+    "events": [
+      "billing.balance.low",
+      "billing.burn.threshold",
+      "billing.chain.break",
+      "billing.reservation.expired",
+      "marketplace.author.suspended",
+      "marketplace.author.verified",
+      "marketplace.listing.published",
+      "marketplace.moderation.requested"
+    ]
+  },
+  "consumes": {
+    "http": [
+      "identity.consent.read",
+      "identity.erasure_tombstones.ensure_erasure_tombstone",
+      "identity.global_grants.evaluate",
+      "identity.global_grants.holders",
+      "identity.guardianship.read",
+      "identity.principal.resolve",
+      "moderation.case_status.read",
+      "moderation.prescreen.request",
+      "moderation.sanctions.check",
+      "platform.settings.snapshot_v2"
+    ],
+    "events": [
+      "aicore.credit.bijection_repair",
+      "platform.settings.snapshot_changed"
+    ]
+  }
+}

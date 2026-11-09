@@ -1,0 +1,555 @@
+#!/usr/bin/env bash
+# tools/bin/gate [<base>] [--suites [--suites-for=<s1,s2>]] [--full] [--only=<s1,s2>] [--item-base=<commit-sha>] [--dry-run] [--keep-going]
+#
+# Modes (Service_Monorepo_Standard §10; mandatory CI checks):
+#   default      impact-scoped static steps for the change; no suites — use while working
+#   --suites     + service suites of impacted services (behaviour change of a service)
+#   --suites-for=a,b  with --suites only: intersect suite selection with a,b; all other steps keep the full impact.
+#                Cannot be combined with --full or --only. An empty intersection explicitly skips suites.
+#   --full       = --suites + negatives + db for the impacted set: ONE run per iteration, right before its final push
+#   --only=a,b   narrow the impacted services to a,b (intermediate runs only; never for the final pre-push run)
+#   --item-base=<full SHA>  immutable item selection base captured before its first dispatched unit;
+#                includes committed, dirty and untracked paths. Contracts still compare against <base>.
+#                Cannot be combined with --full. No prior check results are reused.
+#   --dry-run    print changed paths, impacted services and the steps that would run; no Docker, no checks
+#   docs fast path: when every changed path is docs/**, plans/**, audits/**, root *.md or contracts/*.md (impact
+#                selects no service), only JSON syntax of changed *.json is checked — nothing in Docker
+#   EDUFY_GATE_STEP_TIMEOUT (s, default 1800; suites/db steps 2x): a step over its limit is killed and FAILS (exit 124)
+#
+# Local pre-push gate: the mandatory CI jobs, run before the push on the change
+# <base>..working tree (default base: merge-base with the upstream branch). Same commands and the same PHP 8.5 tools
+# image as .github/workflows/tests.yml; it never weakens or replaces CI (ci-gate stays the only required check).
+#   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 5) — a run must not die on a full disk
+#   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files
+#   3 workspace  workspace check, manifest --check (W1–W11 incl. new-service --check, generated manifests)
+#   4 contracts  contracts check + export --check + compat against <base> (N/N-1)
+#   5 ledger     tools/bin/test ledger (test-migration ledger complete)
+#   6 pint       pint --test on changed PHP files and changed tools/bin scripts (CI checks the whole tree)
+#   7 quality    deptrac ratchet + static-arch rules (when PHP changed)
+#   8 locks      composer validate per impacted app; branch-independence probes when Composer inputs changed
+#   9 negatives  tools/tests/ci-negatives.sh + workspace-negatives.sh when tools/, .github/ or docker/ changed
+#  10 isolation  re-mirrored composer install apps/<s> (own lock) + tools/bin/isolation + isolation-gate
+#  11 suites     (--suites) tools/tests/service-suites.sh per impacted service on a disposable PostgreSQL,
+#                with the declared fixture-owner apps installed, as in CI
+#  12 db         tools/tests/db-clean-install.sh (provision, migrate every owner schema, db verify V1–V6, negatives)
+#                when a migration, data-ownership manifest, tools/bin/db, packages/* or the script itself changed —
+#                the CI job "DB clean install" (requires an ownership entry for every new table)
+# Docker objects use the Compose project edufy-gate-<run> and are removed at exit (also on failure/interrupt).
+# Stops at the first failing step unless --keep-going. Exit: 0 all passed, 1 a step failed, 64 usage, 75 not enough disk or box overloaded (retry).
+# Private sources must already be fetched (tools/bin/fetch-private); the gate does not fetch or need tokens.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+base=""; suites=0; keep=0; full=0; only=""; dry=0; item_base=""; item_requested=0
+suites_for=""; suites_for_requested=0; only_requested=0
+for a in "$@"; do
+  case "$a" in
+    --suites) suites=1 ;;
+    --suites-for=*) suites_for="${a#--suites-for=}"; suites_for_requested=1 ;;
+    --full) suites=1; full=1 ;;
+    --item-base=*) item_base="${a#--item-base=}"; item_requested=1 ;;
+    --only=*) only="${a#--only=}"; only_requested=1 ;;
+    --dry-run) dry=1 ;;
+    --keep-going) keep=1 ;;
+    --help) sed -n '2,/^set -uo pipefail/{ /^#/p; }' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --*) echo "gate: unknown option $a" >&2; exit 64 ;;
+    *) [ -z "$base" ] || { echo "gate: one base only" >&2; exit 64; }; base="$a" ;;
+  esac
+done
+# Validate before empty/docs shortcuts, including an explicitly empty --only.
+if [ "$full" = 1 ]; then
+  for a in "$@"; do
+    case "$a" in
+      --only=*|--item-base=*) echo "gate: --full cannot be combined with --only or --item-base" >&2; exit 64 ;;
+      --suites-for=*) echo "gate: --full cannot be combined with --suites-for" >&2; exit 64 ;;
+    esac
+  done
+fi
+if [ "$suites_for_requested" = 1 ]; then
+  [ "$suites" = 1 ] && [ "$only_requested" = 0 ] \
+    || { echo "gate: --suites-for requires --suites and cannot be combined with --only" >&2; exit 64; }
+  [[ "$suites_for" =~ ^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*)*$ ]] \
+    || { echo "gate: --suites-for requires a nonempty comma-separated service list" >&2; exit 64; }
+  # Read only service manifests: validation precedes empty/docs shortcuts, without vendor or environment loads.
+  php -r '
+    try {
+        $known = [];
+        foreach (glob("apps/*/service.json") as $file) {
+            $service = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+            $known[$service["id"]] = true;
+        }
+        foreach (explode(",", $argv[1]) as $service) {
+            if (! isset($known[$service])) { throw new RuntimeException("unknown service ".$service); }
+        }
+    } catch (Throwable $error) {
+        fwrite(STDERR, "gate: invalid --suites-for: ".$error->getMessage()."\n"); exit(64);
+    }
+  ' "$suites_for" || exit 64
+fi
+if [ "$item_requested" = 1 ]; then
+  [[ "$item_base" =~ ^[a-f0-9]{40}$ ]] \
+    && [ "$(git cat-file -t "$item_base" 2>/dev/null)" = commit ] \
+    && git merge-base --is-ancestor "$item_base" HEAD 2>/dev/null \
+    || { echo "gate: --item-base requires a literal full ancestral commit SHA" >&2; exit 64; }
+fi
+if [ -z "$base" ]; then
+  upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null) \
+    || { echo "gate: no upstream branch; pass the base explicitly (tools/bin/gate <base>)" >&2; exit 64; }
+  base=$(git merge-base HEAD "$upstream") || { echo "gate: no merge-base with $upstream" >&2; exit 64; }
+fi
+git cat-file -e "$base^{commit}" 2>/dev/null || { echo "gate: base $base is not a commit" >&2; exit 64; }
+selection_base="${item_base:-$base}"
+impact_options=()
+[ "$item_requested" = 0 ] || impact_options+=("--ledger-base=$item_base")
+
+RUN="g$(date +%H%M%S)$$"
+OUT="storage/hybrid/gate/$RUN"; mkdir -p "$OUT"
+PROJECT="edufy-gate-$RUN"
+export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
+DC=(docker compose -f docker/compose.tools.yaml -p "$PROJECT")
+# tools --entrypoint <e> tools <args...>: one long-lived tools container per gate run, commands via `docker exec`
+# (same image, user, env, mounts as `compose run`; ~5 s container start on the vfs storage driver saved per call).
+# EDUFY_GATE_REUSE_TOOLS=0 falls back to a fresh `compose run` per call.
+TOOLS_KEEP="${PROJECT}-tools-keep"
+heavy_admitted=0
+tools() {
+  if [ "${EDUFY_GATE_REUSE_TOOLS:-1}" = 1 ] && [ "$1" = --entrypoint ] && [ "$3" = tools ]; then
+    if ! docker inspect -f '{{.State.Running}}' "$TOOLS_KEEP" 2>/dev/null | grep -q true; then
+      "${DC[@]}" run -d --no-deps --name "$TOOLS_KEEP" --entrypoint sleep tools infinity >/dev/null || return 1
+    fi
+    local e="$2"; shift 3
+    docker exec -i -w /app "$TOOLS_KEEP" "$e" "$@" </dev/null
+    return
+  fi
+  "${DC[@]}" run --rm --no-deps -T "$@"
+}
+cleanup() { rm -rf "$OUT/install-app"; [ "$heavy_admitted" = 0 ] || { docker rm -f "$TOOLS_KEEP" >/dev/null 2>&1; "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1; } || true; }
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+failed=(); declare -A took
+STEP_TIMEOUT="${EDUFY_GATE_STEP_TIMEOUT:-1800}"
+killtree() { local c; for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c"; done; kill -TERM "$1" 2>/dev/null || true; }
+# Runs "$@" with a wall-clock limit (a hung step previously held a gate for 3 h). Exit 124 on timeout.
+timed() {
+  local limit=$1; shift
+  "$@" & local pid=$!
+  ( sleep "$limit"; echo "gate: step exceeded ${limit}s — killed" >&2; touch "$OUT/.timeout.$pid"; killtree "$pid" ) & local dog=$!
+  wait "$pid"; local rc=$?
+  # Kill the watchdog subshell before its sleep: killing sleep first lets the subshell run on and
+  # mark a false timeout (spurious instant 124 under load).
+  local kids; kids=$(ps -o pid= --ppid "$dog" 2>/dev/null)
+  kill -TERM "$dog" 2>/dev/null; [ -z "$kids" ] || kill -TERM $kids 2>/dev/null; wait "$dog" 2>/dev/null
+  if [ -e "$OUT/.timeout.$pid" ]; then rm -f "$OUT/.timeout.$pid"; "${DC[@]}" --profile db kill >/dev/null 2>&1; return 124; fi
+  return $rc
+}
+step() { # name, command...
+  local name=$1; shift; local t0=$SECONDS limit=$STEP_TIMEOUT
+  case "$name" in suites-*|db) limit=$((STEP_TIMEOUT*2)) ;; esac
+  if [ "$dry" = 1 ]; then printf '== %-10s (dry-run, limit %ss)\n' "$name" "$limit"; return 0; fi
+  printf '== %-10s %s\n' "$name" "$*"
+  if timed "$limit" "$@" </dev/null >"$OUT/$name.log" 2>&1; then
+    took[$name]=$((SECONDS-t0)); printf '   PASS %ss\n' "${took[$name]}"
+  else
+    local rc=$?; failed+=("$name"); printf '   FAIL exit=%s (%s)\n' "$rc" "$OUT/$name.log"; tail -n 25 "$OUT/$name.log" | sed 's/^/   | /'
+    [ "$keep" = 1 ] || { echo "gate: FAILED at $name — fix the cause, then rerun"; exit 1; }
+  fi
+}
+
+# One path list for impact, locks, negatives and DB. Git failure cannot become an empty change.
+if ! git -c core.quotepath=off diff --name-only --no-renames "$selection_base" -- >"$OUT/tracked.txt" \
+  || ! git -c core.quotepath=off ls-files --others --exclude-standard >"$OUT/untracked.txt"; then
+  echo "gate: cannot determine changed paths" >&2; exit 1
+fi
+sort -u "$OUT/tracked.txt" "$OUT/untracked.txt" >"$OUT/changed.txt"
+# Records must be committed together with the code they describe (including matching ledger/manifest changes).
+mapfile -t unstaged_records < <(git -c core.quotepath=off diff --name-only -- architecture/ledger/test-migration.json architecture/manifests/capabilities.json 'apps/*/bootstrap/catalog/capabilities.json')
+if [ "${#unstaged_records[@]}" -gt 0 ]; then
+  echo "gate: FAIL unstaged record files (git add them with the unit): ${unstaged_records[*]}"; exit 1
+fi
+echo "gate: base $(git rev-parse --short "$base"), selection base $selection_base, $(wc -l <"$OUT/changed.txt") changed paths, run $RUN"
+if [ "$full" = 0 ] && [ ! -s "$OUT/changed.txt" ]; then
+  [ "$suites_for_requested" = 0 ] || echo "suites: skipped, no impacted services match --suites-for [$suites_for]"
+  echo "gate: nothing changed against the base"; exit 0
+fi
+# Full mode never bypasses suites for empty/docs-only changes.
+if [ "$full" = 1 ] && [ ! -s "$OUT/changed.txt" ]; then impact_options+=(--full); fi
+php tools/bin/impact --files="$OUT/changed.txt" "${impact_options[@]}" --out="$OUT/impact.json" >/dev/null || { echo "gate: impact failed (exit $?)"; exit 1; }
+read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"] ?? []);' "$OUT/impact.json")"
+if [ "$full" = 1 ] && [ "${#services[@]}" -eq 0 ]; then
+  php tools/bin/impact --full --out="$OUT/impact.json" >/dev/null || exit 1
+  read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"]);' "$OUT/impact.json")"
+fi
+suite_services=()
+if [ "$suites_for_requested" = 1 ]; then
+  for s in "${services[@]}"; do
+    [[ ",$suites_for," == *",$s,"* ]] && suite_services+=("$s")
+  done
+  echo "gate: --suites-for selects [${suite_services[*]:-}] from impact [${services[*]:-}]"
+  [ "${#suite_services[@]}" -gt 0 ] || echo "suites: skipped, no impacted services match --suites-for [$suites_for]"
+fi
+
+# Docs/plan fast path: impact selected no service and nothing outside docs/plans/audits/*.md changed.
+if [ "$full" = 0 ] && [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|[^/]+\.md$|contracts/[^/]+\.md$)' "$OUT/changed.txt"; then
+  echo "gate: docs/plan-only change — JSON syntax only, no Docker"
+  rc=0
+  while read -r f; do
+    case "$f" in *.json) [ -f "$f" ] && { php -r 'json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);' "$f" 2>/dev/null || { echo "   FAIL invalid JSON: $f"; rc=1; }; } ;; esac
+  done <"$OUT/changed.txt"
+  [ "$rc" = 0 ] && echo "gate: PASS (docs fast path)"; exit $rc
+fi
+if [ -n "$only" ]; then
+  [ "$full" = 0 ] || { echo "gate: --only cannot be combined with --full (the final run covers the whole impact)" >&2; exit 64; }
+  read -r -a services <<<"$(for s in "${services[@]}"; do [[ ",$only," == *",$s,"* ]] && printf '%s ' "$s"; done)"
+  echo "gate: --only narrowed services to [${services[*]:-}] (intermediate run; not valid as the final pre-push gate)"
+fi
+[ "$suites_for_requested" = 1 ] || suite_services=("${services[@]}")
+
+if [ "$dry" != 1 ]; then
+  source "$ROOT/tools/bin/lib/heavy-run.sh" || exit 1
+  heavy_lock || exit 1
+  heavy_admitted=1
+fi
+
+[ "$dry" = 1 ] || php tools/bin/doctor disk || exit 75
+# Overload guard: on a box shared with other runs, Docker steps under load >2×nproc or <1.5 GB available memory
+# time out (negatives: 1800 s on 2026-10-15). Wait up to GATE_LOAD_WAIT s (default 300) re-checking, then exit 75.
+box_busy() {
+  local load cores avail
+  load=$(cut -d' ' -f1 /proc/loadavg); cores=$(nproc)
+  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  busy_reason=""
+  awk -v l="$load" -v c="$cores" 'BEGIN { exit !(l > 2 * c) }' && busy_reason="load $load > 2×$cores"
+  [ "${avail:-0}" -lt "${GATE_MIN_MEM_MB:-1500}" ] && busy_reason="${busy_reason:+$busy_reason, }available memory ${avail} MB < ${GATE_MIN_MEM_MB:-1500} MB"
+  [ -n "$busy_reason" ]
+}
+if [ "$dry" != 1 ] && box_busy; then
+  waited=0
+  while box_busy && [ "$waited" -lt "${GATE_LOAD_WAIT:-300}" ]; do
+    echo "gate: box busy ($busy_reason), re-check in 30s (${waited}/${GATE_LOAD_WAIT:-300}s)"; sleep 30; waited=$((waited+30))
+  done
+  if box_busy; then echo "gate: box overloaded ($busy_reason), retry later"; exit 75; fi
+fi
+[ "$dry" = 1 ] || docker image inspect edufy/tools:local >/dev/null 2>&1 || step tools-image "${DC[@]}" build tools
+# .private must be a real directory inside the tree: containers mount only the worktree, so a symlink to another
+# checkout is unreadable there (detached full-run negatives: composer path repo not found).
+if [ -L .private ] && [[ "$(readlink -f .private)" != "$(pwd -P)"/* ]]; then
+  echo "gate: .private is a symlink outside this tree ($(readlink .private)); copy it (cp -a <main>/.private .) or run tools/bin/fetch-private" >&2; exit 64
+fi
+# tools/vendor (gitignored) before the first step that loads it (contracts); a fresh --full worktree has none (detached full-run workspace).
+[ -f tools/vendor/autoload.php ] || step tools-install tools --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
+mapfile -t php_files < <(grep -E '\.php$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+mapfile -t bin_files < <(grep -E '^tools/bin/[^/]+$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && head -c 64 "$f" | grep -q '<?php' && echo "$f"; done)
+echo "gate: services [${services[*]:-}], PHP files ${#php_files[@]}"
+
+step workspace bash -c 'php tools/bin/workspace check && php tools/bin/workspace manifest --check'
+
+
+contracts() {
+  local nb="storage/hybrid/gate/$RUN/contracts-base"; mkdir -p "$nb"
+  if git cat-file -e "$base:contracts/_shared" 2>/dev/null; then git archive "$base" contracts | tar -x -C "$nb" --strip-components=1; fi
+  tools --entrypoint php tools tools/bin/contracts check \
+    && tools --entrypoint php tools tools/bin/contracts export --check \
+    && tools --entrypoint php tools tools/bin/contracts compat --base-dir="$nb"
+}
+step contracts contracts
+step ledger tools --entrypoint php tools tools/bin/test ledger
+
+if [ "${#php_files[@]}" -gt 0 ] || [ "${#bin_files[@]}" -gt 0 ]; then
+  [ -x tools/vendor/bin/pint ] || step tools-install tools --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
+  step pint tools --entrypoint tools/vendor/bin/pint tools --test "${php_files[@]}" "${bin_files[@]}"
+fi
+if [ "${#php_files[@]}" -gt 0 ]; then
+  step deptrac tools --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
+  step static-arch tools --entrypoint php tools tools/tests/static-arch/run.php
+fi
+
+# Item-mode owner-only probes cover provably local Composer inputs; final full/default runs still require all impact probes.
+lock_services=()
+if grep -qE '(^|/)composer\.(json|lock)$' "$OUT/changed.txt"; then
+  lock_services=("${services[@]}")
+  if [ "$item_requested" = 1 ]; then
+    local_only=1; owners=()
+    impact_full=$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo $j["full"] ? "yes" : "no";' "$OUT/impact.json")
+    [ "$impact_full" = no ] || local_only=0
+    while IFS= read -r path; do
+      case "$path" in
+        apps/*/composer.json|apps/*/composer.lock|modules/*/*/composer.json)
+          IFS=/ read -r _ owner rest <<<"$path"
+          [ -f "apps/$owner/service.json" ] || { local_only=0; break; }
+          owners+=("$owner") ;;
+        docs/*|plans/*|audits/*|*.md) ;;
+        */composer.json|*/composer.lock) local_only=0; break ;;
+        modules/*|apps/*) [ "$impact_full" = no ] || { local_only=0; break; } ;;
+        *) local_only=0; break ;;
+      esac
+    done <"$OUT/changed.txt"
+    if [ "$local_only" = 1 ]; then
+      lock_services=()
+      for s in "${services[@]}"; do
+        [[ " ${owners[*]:-} " == *" $s "* ]] && lock_services+=("$s")
+      done
+    fi
+  fi
+fi
+echo "gate: lock validation [${services[*]:-}], branch probes [${lock_services[*]:-}] (${#lock_services[@]} services, $((2*${#lock_services[@]})) resolver commands)"
+lockcheck() {
+  local s rc=0
+  for s in "${services[@]}"; do
+    tools --entrypoint composer tools -d "apps/$s" validate --no-check-publish --no-check-all --strict || rc=1
+  done
+  local since="$OUT/changed.txt"
+  if grep -qE '(^|/)composer\.(json|lock)$' "$since"; then
+    local composer_cmd="${DC[*]} run --rm --no-deps -T -e COMPOSER_MIRROR_PATH_REPOS=1 -e COMPOSER_DISABLE_NETWORK=1 --entrypoint composer tools"
+    [ "${EDUFY_GATE_REUSE_TOOLS:-1}" != 1 ] || composer_cmd="docker exec -i -w /app -e COMPOSER_MIRROR_PATH_REPOS=1 -e COMPOSER_DISABLE_NETWORK=1 $TOOLS_KEEP composer"
+    for s in "${lock_services[@]}"; do
+      COMPOSER_CMD="$composer_cmd" bash tools/tests/lock-branch-independence.sh "$s" || rc=1
+    done
+  fi
+  return $rc
+}
+[ "${#services[@]}" -eq 0 ] || step locks lockcheck
+
+# Path packages are mirrored into apps/<s>/vendor and their lock reference hashes only composer.json, so a plain
+# `composer install` keeps a stale copy of changed module/chassis sources (CI checks out fresh and never sees it).
+# Drop the mirrored edufy/* and axiomasoft/* copies first: the install then re-mirrors the current tree, as in CI.
+# install_app: --full (and EDUFY_GATE_FRESH_VENDOR=1) re-mirrors every path package with a real composer install, as CI.
+# Intermediate runs rsync the path packages into the existing vendor (tools/bin/lib/vendor-sync.php: byte-identical
+# mirror; lock/package composer.json change or no vendor → the real install). Saves ~40 s per app.
+# Full/FRESH_VENDOR calls may reuse only a successful setup from this invocation, with unchanged inputs AND installed bytes.
+# Files in OUT survive timed() child shells; neither vendor markers nor records from another gate authorize reuse.
+install_app_fingerprint() {
+  if [ "$full" != 1 ] && [ "${EDUFY_GATE_FRESH_VENDOR:-0}" != 1 ]; then
+    echo "install_app fingerprint: requires full/FRESH_VENDOR mode" >&2; return 1
+  fi
+  local image
+  image=$(docker image inspect -f '{{.Id}}' edufy/tools:local) || return 1
+  php -- "$1" "$2" "$full:${EDUFY_GATE_FRESH_VENDOR:-0}:$EDUFY_TOOLS_UID:$EDUFY_TOOLS_GID:$image" <<'PHP'
+<?php
+// No autoloader or application code: hash the locked path sources and the complete installed tree.
+try {
+    $root = realpath(getcwd());
+    $app = 'apps/'.$argv[1];
+    $hash = hash_init('sha256');
+    hash_update($hash, $argv[3]);
+    $resolve = static function (string $path) use ($root): string {
+        if (basename($path) === '.env') {
+            throw new RuntimeException('environment file in install inputs: '.$path);
+        }
+        $resolved = realpath($path);
+        if ($resolved === false || ! str_starts_with($resolved, $root.'/')) {
+            throw new RuntimeException('install input outside workspace or missing: '.$path);
+        }
+        if (basename($resolved) === '.env') {
+            throw new RuntimeException('environment file in install inputs: '.$path);
+        }
+
+        return $resolved;
+    };
+    $visit = static function (string $path, array $skip = []) use (&$visit, $hash, $resolve): void {
+        $name = basename($path);
+        if (in_array($name, $skip, true)) {
+            return;
+        }
+        // Resolve and reject external/sensitive targets before any stat, directory scan or file read.
+        $resolved = $resolve($path);
+        $stat = lstat($path);
+        if ($stat === false) {
+            throw new RuntimeException('cannot stat '.$path);
+        }
+        hash_update($hash, $path."\0".($stat['mode'] & 07777)."\0");
+        if (is_link($path)) {
+            // Bin links are common, directory links are not fresh Composer mirrors.
+            if (! is_file($resolved)) {
+                throw new RuntimeException('non-file symlink in install inputs: '.$path);
+            }
+            hash_update($hash, readlink($path)."\0");
+        }
+        if (is_dir($resolved)) {
+            $entries = scandir($resolved);
+            if ($entries === false) {
+                throw new RuntimeException('cannot list '.$path);
+            }
+            foreach ($entries as $entry) {
+                if ($entry !== '.' && $entry !== '..') {
+                    $visit($resolved.'/'.$entry, $skip);
+                }
+            }
+        } elseif (! is_file($resolved) || ! hash_update_file($hash, $resolved)) {
+            throw new RuntimeException('cannot hash '.$path);
+        }
+    };
+    $appDirectory = $resolve($app);
+    if ($argv[2] === 'installed') {
+        $resolve($app.'/vendor');
+        foreach (['autoload.php', 'composer/installed.json'] as $required) {
+            if (! is_file($resolve($app.'/vendor/'.$required))) {
+                throw new RuntimeException('incomplete vendor: '.$required);
+            }
+        }
+        $visit($app.'/vendor');
+        if (in_array('bootstrap', scandir($appDirectory), true)) {
+            $bootstrap = $resolve($app.'/bootstrap');
+            if (in_array('cache', scandir($bootstrap), true)) {
+                $visit($app.'/bootstrap/cache');
+            }
+        }
+    } else {
+        $lock = json_decode(file_get_contents($resolve($app.'/composer.lock')), true, flags: JSON_THROW_ON_ERROR);
+        $sources = [];
+        foreach ([...($lock['packages'] ?? []), ...($lock['packages-dev'] ?? [])] as $package) {
+            if (($package['dist']['type'] ?? null) === 'path') {
+                $source = $resolve($app.'/'.$package['dist']['url']);
+                $sources[substr($source, strlen($root) + 1)] = true;
+            }
+        }
+        ksort($sources, SORT_STRING);
+        foreach (array_keys($sources) as $source) {
+            $visit($source, ['.git', 'vendor', 'node_modules', 'storage', '.context']);
+        }
+        // Generated bootstrap caches belong to installed state, not Composer's source inputs.
+        foreach (scandir($appDirectory) as $entry) {
+            if (in_array($entry, ['.', '..', 'vendor', 'storage'], true)) {
+                continue;
+            }
+            $visit($app.'/'.$entry, $entry === 'bootstrap' ? ['cache'] : []);
+        }
+        foreach (scandir($resolve('apps')) as $service) {
+            if ($service === '.' || $service === '..') {
+                continue;
+            }
+            $directory = $resolve('apps/'.$service);
+            if (is_dir($directory) && in_array('service.json', scandir($directory), true)) {
+                $visit('apps/'.$service.'/service.json');
+            }
+        }
+        foreach (['architecture/manifests', 'tools/bin/gate', 'tools/bin/lib/vendor-sync.php', 'docker/compose.tools.yaml'] as $input) {
+            $visit($input);
+        }
+    }
+    echo hash_final($hash);
+} catch (Throwable $error) {
+    fwrite(STDERR, 'install_app fingerprint: '.$error->getMessage()."\n");
+    exit(1);
+}
+PHP
+}
+install_app() {
+  # Only the explicit install-needed status (2) permits the ordinary Composer fallback.
+  if [ "$full" = 0 ] && [ "${EDUFY_GATE_FRESH_VENDOR:-0}" != 1 ]; then
+    local rc=0
+    php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || rc=$?
+    case "$rc" in
+      0) echo "install_app $1: vendor synced (rsync)"; return 0 ;;
+      1) return 1 ;;
+      2) ;;
+      *) echo "install_app $1: unexpected vendor-sync exit $rc" >&2; return "$rc" ;;
+    esac
+    rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
+      && php tools/bin/lib/vendor-sync.php mark "$1" \
+      && php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q"
+    return
+  fi
+  local app="$1" state="$OUT/install-app" inputs installed after
+  local record="$OUT/install-app/$1.sha256"
+  mkdir -p "$state" || return 1
+  inputs=$(install_app_fingerprint "$app" sources) || { rm -f "$record"; return 1; }
+  if [ -f "$record" ]; then
+    installed=$(install_app_fingerprint "$app" installed) || { rm -f "$record"; return 1; }
+    if [ "$(<"$record")" = "$inputs $installed" ]; then
+      echo "install_app $app: reusing verified setup from this gate invocation"
+      return 0
+    fi
+  fi
+  # Delete before any mutation: failure, partial install and interruption cannot leave a reusable record.
+  rm -f "$record" || return 1
+  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" \
+    && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
+    && php tools/bin/lib/vendor-sync.php mark "$1" \
+    && php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || return 1
+  after=$(install_app_fingerprint "$app" sources) || return 1
+  [ "$inputs" = "$after" ] || { echo "install_app $app: inputs changed during setup" >&2; return 1; }
+  installed=$(install_app_fingerprint "$app" installed) || return 1
+  printf '%s %s\n' "$inputs" "$installed" >"$record.$BASHPID" \
+    && mv "$record.$BASHPID" "$record"
+}
+isolation_one() {
+  install_app "$1" && tools --entrypoint php tools tools/bin/isolation "$1" --out="$OUT/isolation" && php tools/tests/isolation-gate.php "$OUT/isolation/$1.json"
+}
+suites_one() {
+  local o
+  install_app "$1" || return 1
+  for o in $(php tools/tests/owner-fixture-apps.php "$1"); do install_app "$o" || return 1; done
+  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_$1" -e SUITES_OUT="$OUT/suites" --entrypoint bash test tools/tests/service-suites.sh "$1"
+}
+negatives() {
+  install_app school \
+    && tools --entrypoint php tools tools/tests/workspace-schema.php \
+    && tools --entrypoint php tools tools/tests/workspace-context.php \
+    && tools --entrypoint php tools tools/tests/new-service-check-readonly.php \
+    && tools --entrypoint php tools tools/tests/target-architecture-retired-ids.php \
+    && tools --entrypoint php tools tools/tests/contracts-export.php \
+    && tools --entrypoint php tools tools/tests/unavailable-capabilities.php \
+    && tools --entrypoint bash tools tools/tests/suite-cleanup.sh \
+    && bash tools/tests/gate-vendor-freshness.sh \
+    && bash tools/tests/gate-check-selection.sh \
+    && bash tools/tests/impact-native-ledger.sh \
+    && tools --entrypoint bash tools tools/tests/workspace-copy.sh \
+    && tools --entrypoint bash tools tools/tests/ci-negatives.sh \
+    && tools --entrypoint bash tools tools/tests/workspace-negatives.sh \
+    && tools --entrypoint bash tools tools/tests/contracts-negatives.sh
+}
+# The intentional-breakage suites assert tool diagnostics; a tools/CI change that alters one previously turned CI red.
+# contracts-negatives too (CI runs it): a contracts/ change (an appended operation) broke its compat cases unseen.
+neg_since="$OUT/changed.txt"
+if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/|contracts/)' "$neg_since"; then step negatives negatives; fi
+for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
+
+if [ "$suites" = 1 ] && [ "${#suite_services[@]}" -gt 0 ]; then
+  step pgsql "${DC[@]}" --profile db up -d --wait pgsql
+  for s in "${suite_services[@]}"; do
+    [ "$dry" = 1 ] || php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
+    step "suites-$s" suites_one "$s"
+  done
+fi
+
+# CI job "DB clean install": every owner app installed, all schemas migrated on one disposable database, catalog verified.
+db_clean_install() {
+  local s
+  for s in platform identity files notifications moderation ai commerce school government content community public; do
+    install_app "$s" || return 1
+  done
+  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_db" -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_PORT=5432 \
+    -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only -e DB_TEST_OUT="$OUT/db-clean-install" -e DB_ROLLBACK_SERVICES="${DB_ROLLBACK_SERVICES:-}" \
+    -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array \
+    -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr --entrypoint bash test tools/tests/db-clean-install.sh
+}
+# Full always runs DB. Otherwise use the same paths as impact; --only intersects local schema owners.
+db_needed() {
+  [ "$full" = 1 ] && return 0
+  grep -qE "$DB_GLOBAL" "$OUT/changed.txt" && return 0
+  [ -n "$only" ] || { grep -qE "$DB_LOCAL" "$OUT/changed.txt"; return; }
+  grep -E "$DB_LOCAL" "$OUT/changed.txt" >"$OUT/db-local.txt" || return 1
+  php tools/bin/impact --files="$OUT/db-local.txt" "${impact_options[@]}" --out="$OUT/db-impact.json" >/dev/null || return 0
+  local s hit=1
+  for s in $(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"] ?? []);' "$OUT/db-impact.json"); do
+    [[ " ${services[*]:-} " == *" $s "* ]] && { DB_ROLLBACK_SERVICES="${DB_ROLLBACK_SERVICES:+$DB_ROLLBACK_SERVICES }$s"; hit=0; }
+  done
+  return $hit
+}
+DB_GLOBAL='(^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)'
+DB_LOCAL='(/database/|/migrations/|^apps/[^/]+/bootstrap/catalog/data-ownership\.json$|^apps/[^/]+/composer\.lock$|/schema/)'
+if db_needed; then
+  step pgsql-db "${DC[@]}" --profile db up -d --wait pgsql
+  step db db_clean_install
+else
+  echo "db: skipped, no schema changes"
+fi
+
+if [ "${#failed[@]}" -gt 0 ]; then echo "gate: FAILED [${failed[*]}] — logs in $OUT"; exit 1; fi
+[ "$dry" = 0 ] || { echo "gate: dry-run — nothing executed"; exit 0; }
+if [ "$suites_for_requested" = 1 ] && [ "${#suite_services[@]}" -eq 0 ]; then
+  echo "gate: PASS (non-suite checks only; no impacted service suites matched --suites-for; logs in $OUT; CI on push remains the authority)"; exit 0
+fi
+echo "gate: PASS (logs in $OUT; CI on push remains the authority)"

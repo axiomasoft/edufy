@@ -1,0 +1,126 @@
+# Workspace tooling (ADR-006, P0). Replaces compose.hybrid-tooling.yaml.
+# PHP tools run in the pinned serversideup base from docker/php/Dockerfile (target runtime),
+# never with the dev .env, dev database or published ports.
+#
+#   export EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
+#   docker compose -f docker/compose.tools.yaml build tools
+#   docker compose -f docker/compose.tools.yaml run --rm --entrypoint composer tools -d tools install
+#   docker compose -f docker/compose.tools.yaml run --rm tools tools/vendor/bin/phpstan --version
+#
+# Profile "baseline" adds a disposable PostgreSQL 16 (+pgvector) on tmpfs reachable as pgsql:5432,
+# used by tools/bin/legacy-baseline with a per-run project name (-p edufy-p0-<TEST_RUN_ID>).
+# Private sources are fetched on the host by tools/bin/fetch-private (needs git) into .private/.
+x-labels: &labels
+  net.edufy.purpose: workspace-tools
+  net.edufy.test-run: ${TEST_RUN_ID:-none}
+
+services:
+  tools: &tools
+    build:
+      context: ..
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+      labels: *labels
+    image: edufy/tools:local
+    pull_policy: never
+    user: '${EDUFY_TOOLS_UID:?Set EDUFY_TOOLS_UID=$(id -u)}:${EDUFY_TOOLS_GID:?Set EDUFY_TOOLS_GID=$(id -g)}'
+    working_dir: /app
+    entrypoint: ['php']
+    command: ['--version']
+    labels: *labels
+    environment: &tools-env
+      APP_ENV: testing
+      TEST_RUN_ID: ${TEST_RUN_ID:-}
+      EDUFY_TIMING_FILE: ${EDUFY_TIMING_FILE:-}
+      EDUFY_TIMING_PARENT: ${EDUFY_TIMING_PARENT:-}
+      AUTORUN_ENABLED: 'false'
+      COMPOSER_HOME: /app/storage/hybrid/tools/composer-home
+      COMPOSER_CACHE_DIR: /app/storage/hybrid/tools/composer-cache
+      COMPOSER_MIRROR_PATH_REPOS: '1'
+    volumes:
+      - type: bind
+        source: ..
+        target: /app
+    tmpfs:
+      - /tmp:mode=1777
+    networks: [tools]
+
+  # Retired root suite compatibility: historical locks record path-dist /opt/<repo>;
+  # the pinned .private checkouts are mounted read-only at those paths.
+  legacy:
+    <<: *tools
+    profiles: [baseline]
+    environment:
+      <<: *tools-env
+      TEST_RUN_ID: ${TEST_RUN_ID:-}
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: 'false'
+      APP_URL: http://baseline.invalid
+      DB_CONNECTION: pgsql
+      DB_HOST: pgsql
+      DB_PORT: '5432'
+      DB_USERNAME: edufy_baseline
+      DB_PASSWORD: disposable-baseline-only
+      PGOPTIONS: '-c statement_timeout=120000 -c lock_timeout=15000'
+      MESSENGER_DRIVER: fake
+      SOCIAL_DRIVER: fake
+      BILLING_PAYMENT_DRIVER: fake
+      AICORE_LLM_DRIVER: fake
+      AICORE_VOICE_DRIVER: fake
+    volumes:
+      - type: bind
+        source: ..
+        target: /app
+      - type: bind
+        source: ../.private/azguard-private
+        target: /opt/azguard
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ../.private/chatom
+        target: /opt/chatom
+        read_only: true
+        bind: { create_host_path: false }
+
+  # Test runner: tools/bin/test module|service|ledger against the disposable PostgreSQL of the same project;
+  # the login is the cluster's disposable admin (owner of each run database edufy_<TEST_RUN_ID>_test).
+  #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm test module Journal --suite application
+  test:
+    <<: *tools
+    profiles: [baseline, db]
+    entrypoint: ['php', 'tools/bin/test']
+    command: []
+    depends_on:
+      pgsql: { condition: service_healthy }
+    environment:
+      <<: *tools-env
+      TEST_RUN_ID: ${TEST_RUN_ID:-}
+      DB_HOST: pgsql
+      DB_PORT: '5432'
+      DB_USERNAME: edufy_baseline
+      DB_PASSWORD: disposable-baseline-only
+
+  # Profile "db": the same disposable PostgreSQL for tools/bin/db (owner schemas) with a per-run project
+  # name; data on tmpfs, no published ports, removed with `down -v`.
+  pgsql:
+    profiles: [baseline, db]
+    image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+    labels: *labels
+    environment:
+      POSTGRES_USER: edufy_baseline
+      POSTGRES_PASSWORD: disposable-baseline-only
+      POSTGRES_DB: postgres
+    tmpfs:
+      - /var/lib/postgresql/data:rw,size=2147483648
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U edufy_baseline -d postgres']
+      interval: 1s
+      timeout: 5s
+      retries: 60
+    networks:
+      tools:
+        aliases: [pgsql]
+
+networks:
+  tools:
+    labels: *labels

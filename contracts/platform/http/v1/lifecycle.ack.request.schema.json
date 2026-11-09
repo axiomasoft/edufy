@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/lifecycle.ack.request.schema.json",
+  "title": "platform.lifecycle.ack request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": ["owner", "command_id", "version", "disposition"],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "enum": ["identity", "files", "notifications", "school", "academy", "government", "community", "commerce", "ai", "public", "moderation", "platform"]
+        },
+        "command_id": {"type": "string", "format": "uuid"},
+        "version": {"type": "integer", "minimum": 1},
+        "disposition": {"type": "string", "enum": ["deleted", "retained", "held", "blocked", "uncertain"]},
+        "school_ids": {
+          "type": "array",
+          "items": {"type": "string", "format": "uuid"}
+        },
+        "deleted_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

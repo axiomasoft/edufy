@@ -1,0 +1,109 @@
+{
+    "service": "school",
+    "policies": [
+        {
+            "model": "Journal\\Domain\\Models\\FinalizedStatement",
+            "policy": "Journal\\Infrastructure\\Lifecycle\\StatementRetentionPolicy"
+        },
+        {
+            "model": "Journal\\Domain\\Models\\Mark",
+            "policy": "Journal\\Infrastructure\\Lifecycle\\JournalRowRetention"
+        },
+        {
+            "model": "Analytics\\Domain\\Models\\ParentDigest",
+            "policy": "Analytics\\Infrastructure\\Lifecycle\\ParentDigestRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "org_archive",
+            "handler": "SchoolOrg\\Infrastructure\\Erasure\\SchoolOrgRetainHandler",
+            "models": [
+                "SchoolOrg\\Domain\\Models\\ClassSubject",
+                "SchoolOrg\\Domain\\Models\\ClassGroupMember",
+                "SchoolOrg\\Domain\\Models\\SchoolEventParticipant"
+            ],
+            "retention_basis": "DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён."
+        },
+        {
+            "contour": "idt_archive",
+            "handler": "Contingent\\Infrastructure\\Erasure\\ContingentRetainHandler",
+            "models": [
+                "Contingent\\Domain\\Models\\SchoolEnrollment",
+                "Contingent\\Domain\\Models\\StudentEnrollment",
+                "Contingent\\Domain\\Models\\SchoolStaff",
+                "Contingent\\Domain\\Models\\EnrollmentLeave",
+                "Contingent\\Domain\\Models\\StudentTransfer",
+                "Contingent\\Domain\\Models\\StudentExpulsion",
+                "Contingent\\Domain\\Models\\ClassTransfer",
+                "Contingent\\Domain\\Models\\StaffVerification",
+                "Contingent\\Domain\\Models\\EnrollmentOrder",
+                "Contingent\\Domain\\Models\\EducationDocument",
+                "Contingent\\Domain\\Models\\PromotionFact",
+                "Contingent\\Domain\\Models\\StaffSanction",
+                "Contingent\\Domain\\Models\\SanctionProjectionRecord"
+            ],
+            "retention_basis": "DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module)."
+        },
+        {
+            "contour": "sch_archive",
+            "handler": "Timetable\\Infrastructure\\Erasure\\TimetableRetainHandler",
+            "models": [
+                "Timetable\\Domain\\Models\\TimetableEntry",
+                "Timetable\\Domain\\Models\\LessonChange"
+            ],
+            "retention_basis": "DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён."
+        },
+        {
+            "contour": "jrn_archive",
+            "handler": "Journal\\Infrastructure\\Erasure\\JournalRetainHandler",
+            "models": [
+                "Journal\\Domain\\Models\\FinalizedStatement",
+                "Journal\\Domain\\Models\\FinalizedStatementEntry",
+                "Journal\\Domain\\Models\\Mark",
+                "Journal\\Domain\\Models\\Attendance",
+                "Journal\\Domain\\Models\\AbsenceEpisode",
+                "Journal\\Domain\\Models\\AttendanceEpisodeEffect",
+                "Journal\\Domain\\Models\\BehaviorNote",
+                "Journal\\Domain\\Models\\MarkDispute",
+                "Journal\\Domain\\Models\\Submission",
+                "Journal\\Domain\\Models\\Assignment",
+                "Journal\\Domain\\Models\\ClassSession",
+                "Journal\\Domain\\Models\\AcademicDebt",
+                "Journal\\Domain\\Models\\AcademicDebtAttempt",
+                "Journal\\Domain\\Models\\GiaAdmission",
+                "Journal\\Domain\\Models\\GiaResult"
+            ],
+            "retention_basis": "DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён."
+        },
+        {
+            "contour": "jrn_parent_digest",
+            "handler": "Analytics\\Infrastructure\\Erasure\\ParentDigestErasureHandler",
+            "models": [
+                "Analytics\\Domain\\Models\\ParentDigest"
+            ],
+            "retention_basis": null
+        },
+        {
+            "contour": "org_club_staff_verifications",
+            "handler": "Clubs\\Infrastructure\\Vetting\\ClubVerificationRetainHandler",
+            "models": [
+                "Clubs\\Domain\\Models\\ClubStaffVerification"
+            ],
+            "retention_basis": "D246 / DP-08 §2.3: история допуска руководителя сохраняется; автоматическое каскадное удаление запрещено."
+        },
+        {
+            "contour": "org_clubs",
+            "handler": "Clubs\\Infrastructure\\Erasure\\ClubRetainHandler",
+            "models": [
+                "Clubs\\Domain\\Models\\Club",
+                "Clubs\\Domain\\Models\\ClubStaff",
+                "Clubs\\Domain\\Models\\ClubMember",
+                "Clubs\\Domain\\Models\\ClubSchedule",
+                "Clubs\\Domain\\Models\\ClubSession",
+                "Clubs\\Domain\\Models\\ClubAttendance"
+            ],
+            "retention_basis": "DP-08 §2.3: история участия и посещаемости секций сохраняется как учебный факт."
+        }
+    ]
+}

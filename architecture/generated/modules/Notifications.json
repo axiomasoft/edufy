@@ -1,0 +1,108 @@
+{
+  "consumes_http": [
+    {
+      "method": "notificationRecipientIds",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.read",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "accountGroups",
+      "operation": "platform.partition_retention_port.account_groups",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
+    },
+    {
+      "method": "groups",
+      "operation": "platform.partition_retention_port.groups",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
+    },
+    {
+      "method": "acquire",
+      "operation": "platform.policy_intents.acquire",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents"
+    },
+    {
+      "method": "read",
+      "operation": "platform.policy_intents.read",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "recipientIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader"
+    },
+    {
+      "method": "recipientUserIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\CrisisStakeholderReader"
+    },
+    {
+      "method": "currentAdminIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\ManualCrisisStaffAudience"
+    },
+    {
+      "method": "behavior",
+      "operation": "school.parent_visibility.check",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
+    },
+    {
+      "method": "marks",
+      "operation": "school.parent_visibility.check",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [
+    "notifications.intents.status",
+    "notifications.intents.submit"
+  ],
+  "module": "Notifications",
+  "namespace": "Notifications\\",
+  "owns_tables": [
+    "notification_delivery_intents",
+    "notification_external_authorizations",
+    "notification_external_intents",
+    "notification_partition_steps",
+    "notifications"
+  ],
+  "passport": "modules/notifications/Notifications/CONTEXT.md",
+  "path": "modules/notifications/Notifications/src/",
+  "provider": {
+    "class": "Notifications\\NotificationsServiceProvider",
+    "path": "modules/notifications/Notifications/src/NotificationsServiceProvider.php"
+  },
+  "service": "notifications",
+  "tests": {
+    "Feature": 26,
+    "Integration": 0,
+    "Unit": 10
+  }
+}

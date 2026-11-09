@@ -1,0 +1,1029 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "identity",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "identity.anonymized_actors.first_or_create_by_email",
+      "method": "POST",
+      "path": "/internal/v1/anonymized-actors/first-or-create-by-email",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "anonymized-actors.first-or-create-by-email.request.schema.json",
+      "responses": {
+        "200": "anonymized-actors.first-or-create-by-email.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:identity.anonymized_actors.first_or_create_by_email",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Identity\\AnonymizedActors",
+          "method": "firstOrCreateByEmail",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\IdentityAnonymizedActors"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "anonymized_actors.first_or_create_by_email"
+          },
+          "reason": null,
+          "payload": {
+            "email": "example",
+            "name": "example"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.consent.grant",
+      "method": "POST",
+      "path": "/internal/v1/consent/grant",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "consent.grant.request.schema.json",
+      "responses": {
+        "200": "consent.grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.consent.grant",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "consent.grant"
+          },
+          "reason": null,
+          "payload": {
+            "request": {
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000002",
+              "type": "example",
+              "scope": "platform",
+              "school_id": null,
+              "policy_version": "v1"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000003",
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000002",
+              "type": "example",
+              "school_id": null,
+              "policy_version": "v1",
+              "granted": true,
+              "granted_at": "2026-10-22T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.consent.read",
+      "method": "POST",
+      "path": "/internal/v1/consent/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "consent.read.request.schema.json",
+      "responses": {
+        "200": "consent.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.consent.read",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory",
+          "method": "revocations",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpConsentHistory",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentHistory"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
+          "method": "current",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpConsentService",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
+          "method": "isGranted",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpConsentService",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
+          "method": "currentScoped",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpConsentService"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\ConsentHistory",
+          "method": "revocations",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpConsentHistory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
+          "method": "current",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpConsentService"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "consent.read"
+          },
+          "reason": null,
+          "payload": {
+            "student_id": "01920000-0000-7000-8000-000000000001",
+            "types": [
+              "example"
+            ],
+            "school_id": null,
+            "scope": null,
+            "revocations_since": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "consents": [
+                {
+                  "type": "example",
+                  "current": null
+                }
+              ],
+              "revocations": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.consent.revoke",
+      "method": "POST",
+      "path": "/internal/v1/consent/revoke",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "consent.revoke.request.schema.json",
+      "responses": {
+        "200": "consent.revoke.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.consent.revoke",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "consent.revoke"
+          },
+          "reason": null,
+          "payload": {
+            "request": {
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000001",
+              "type": "example",
+              "scope": "platform",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "policy_version": "example"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001",
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000001",
+              "type": "example",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "policy_version": "example",
+              "granted": true,
+              "granted_at": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.contacts.resolve",
+      "method": "POST",
+      "path": "/internal/v1/contacts/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "contacts.resolve.request.schema.json",
+      "responses": {
+        "200": "contacts.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.contacts.resolve",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "contacts.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "account_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ],
+            "purpose": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "contacts": [
+                {
+                  "account_id": "01920000-0000-7000-8000-000000000001",
+                  "canonical_account_id": "01920000-0000-7000-8000-000000000001",
+                  "channel": "in_app",
+                  "disposition": "active",
+                  "revision": 1
+                }
+              ],
+              "refusals": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.erasure_tombstones.ensure_erasure_tombstone",
+      "method": "POST",
+      "path": "/internal/v1/erasure-tombstones/ensure-erasure-tombstone",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "erasure-tombstones.ensure-erasure-tombstone.request.schema.json",
+      "responses": {
+        "200": "erasure-tombstones.ensure-erasure-tombstone.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:identity.erasure_tombstones.ensure_erasure_tombstone",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ErasureTombstones",
+          "method": "ensureErasureTombstone",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityErasureTombstones"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "erasure_tombstones.ensure_erasure_tombstone"
+          },
+          "reason": null,
+          "payload": {
+            "tombstone_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "identity.global_grants.evaluate",
+      "method": "POST",
+      "path": "/internal/v1/global-grants/evaluate",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "global-grants.evaluate.request.schema.json",
+      "responses": {
+        "200": "global-grants.evaluate.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.global_grants.evaluate",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
+          "method": "authorize",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpPrivacyReviewAuthority",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityPrivacyReviewAuthority"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "canReviewClubVetting",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
+          "method": "authorize",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpPrivacyReviewAuthority"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "canReviewClubVetting",
+          "adapter": "Moderation\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
+          "method": "authorize",
+          "adapter": "Moderation\\Infrastructure\\Clients\\Identity\\HttpPrivacyReviewAuthority"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "canReviewClubVetting",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer",
+          "method": "assertAllowed",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Identity\\HttpSchoolCreationAuthorizer"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "global_grants.evaluate"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "permission": "club_vetting.review",
+            "panel_id": null,
+            "context": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "allowed": false,
+              "basis": null,
+              "decision_version": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.global_grants.holders",
+      "method": "POST",
+      "path": "/internal/v1/global-grants/holders",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "global-grants.holders.request.schema.json",
+      "responses": {
+        "200": "global-grants.holders.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.global_grants.holders",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "actorIdsForClubVetting",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory",
+          "method": "administratorIds",
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "actorIdsForClubVetting",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "global_grants.holders"
+          },
+          "reason": null,
+          "payload": {
+            "permission": "platform.administer",
+            "panel_id": null,
+            "after_id": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "actor_ids": [],
+              "next_after_id": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.guardianship.read",
+      "method": "POST",
+      "path": "/internal/v1/guardianship/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "guardianship.read.request.schema.json",
+      "responses": {
+        "200": "guardianship.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.guardianship.read",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "linksParentToStudent",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Showcase\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "linksParentToStudent",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "studentIdsForParent",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "linksParentToStudent",
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "guardianship.read"
+          },
+          "reason": null,
+          "payload": {
+            "parent_id": "01920000-0000-7000-8000-000000000001",
+            "student_ids": []
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "links": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.principal.resolve",
+      "method": "POST",
+      "path": "/internal/v1/principal/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "principal.resolve.request.schema.json",
+      "responses": {
+        "200": "principal.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "active",
+      "implemented_in": "contract:identity.principal.resolve",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageYears",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
+          "method": "exists",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
+          "method": "isPlatformAdministrator",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver",
+          "method": "effectiveId",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageYears",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "isMinor",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts",
+          "method": "ageYears",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpAccountFacts"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageBand",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\AccountFacts",
+          "method": "exists",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpAccountFacts"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageBand",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
+          "method": "exists",
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
+          "method": "isPlatformAdministrator",
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
+          "method": "notificationRecipientIds",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "isMinor",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
+          "method": "isPlatformAdministrator",
+          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver",
+          "method": "historyIds",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
+          "method": "historyIds",
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "principal.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "account_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ]
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "accounts": [
+                {
+                  "account_id": "01920000-0000-7000-8000-000000000001",
+                  "exists": true,
+                  "canonical_id": "01920000-0000-7000-8000-000000000001",
+                  "history_ids": [],
+                  "status": "active",
+                  "writable": true,
+                  "platform_administrator": false,
+                  "notifiable": true,
+                  "age": {
+                    "years": 12,
+                    "band": "10-13",
+                    "minor": true
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.principals.exchange",
+      "method": "POST",
+      "path": "/internal/v1/principals/exchange",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "principals.exchange.request.schema.json",
+      "responses": {
+        "200": "principals.exchange.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.principals.exchange",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "principals.exchange"
+          },
+          "reason": null,
+          "payload": {
+            "audience": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "actor_credential": "example",
+              "expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.principals.validate",
+      "method": "POST",
+      "path": "/internal/v1/principals/validate",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "principals.validate.request.schema.json",
+      "responses": {
+        "200": "principals.validate.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.principals.validate",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "principals.validate"
+          },
+          "reason": null,
+          "payload": {
+            "audience": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "account_id": "01920000-0000-7000-8000-000000000001",
+              "session_revision": 1,
+              "principal_revision": 1,
+              "expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "identity.contacts.resolve",
+      "change_id": "draft-compatibility:identity.contacts.resolve",
+      "reason": "Draft contact result now distinguishes active, merged, missing and revoked accounts and returns a principal revision. No address, name or other profile field is added. The operation was not bound before B5.1."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.children_among",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.children_among",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.links_parent_to_student",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.parents_for_students",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.student_ids_for_parent",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.principals.validate",
+      "change_id": "draft-compatibility:identity.principals.validate",
+      "reason": "P4.9 adds the optional result fields credential_type, school_id and operation (delegated AI actor credential). The change is additive for consumers, but the N-1 result schema is closed (additionalProperties: false). The operation is draft and its consumers are updated in the same release."
+    }
+  ]
+}

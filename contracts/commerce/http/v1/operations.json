@@ -1,0 +1,582 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "commerce",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "commerce.entitlement_port.credit_grant",
+      "method": "POST",
+      "path": "/internal/v1/entitlement-port/credit-grant",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "entitlement-port.credit-grant.request.schema.json",
+      "responses": {
+        "200": "entitlement-port.credit-grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:commerce.entitlement_port.credit_grant",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "creditGrant",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "creditGrant",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "entitlement_port.credit_grant"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.entitlements.check",
+      "method": "POST",
+      "path": "/internal/v1/entitlements/check",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "entitlements.check.request.schema.json",
+      "responses": {
+        "200": "entitlements.check.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:commerce.entitlements.check",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "isAgentEnabled",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "isAgentEnabled",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "isAgentEnabled",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "Tutoring",
+          "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader",
+          "method": "isEntitled",
+          "unavailable_adapter": "Tutoring\\Infrastructure\\Unavailable\\CommerceEntitlementReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "entitlements.check"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "agent_code": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.capture",
+      "method": "POST",
+      "path": "/internal/v1/reservations/capture",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.capture.request.schema.json",
+      "responses": {
+        "200": "reservations.capture.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:commerce.reservations.capture",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "capture",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reservations.capture"
+          },
+          "reason": null,
+          "payload": {
+            "reservation_id": "01920000-0000-7000-8000-000000000001",
+            "amount": {
+              "minor_units": 10000,
+              "unit": "credit"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "reservation_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.release",
+      "method": "POST",
+      "path": "/internal/v1/reservations/release",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.release.request.schema.json",
+      "responses": {
+        "200": "reservations.release.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:commerce.reservations.release",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "release",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservationRelease",
+          "method": "release",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceCreditReservationRelease"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reservations.release"
+          },
+          "reason": null,
+          "payload": {
+            "reservation_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "reservation_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.renew",
+      "method": "POST",
+      "path": "/internal/v1/reservations/renew",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.renew.request.schema.json",
+      "responses": {
+        "200": "reservations.renew.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:commerce.reservations.renew",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "renew",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reservations.renew"
+          },
+          "reason": null,
+          "payload": {
+            "reservation_id": "01920000-0000-7000-8000-000000000001",
+            "lease_seconds": 1
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "reservation_id": "01920000-0000-7000-8000-000000000001",
+              "lease_expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.reserve",
+      "method": "POST",
+      "path": "/internal/v1/reservations/reserve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.reserve.request.schema.json",
+      "responses": {
+        "200": "reservations.reserve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:commerce.reservations.reserve",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "reserve",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations",
+          "method": "reserve",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceCreditReservations"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reservations.reserve"
+          },
+          "reason": null,
+          "payload": {
+            "account_ref": "example",
+            "amount": {
+              "minor_units": 10000,
+              "unit": "credit"
+            },
+            "purpose": "example",
+            "lease_seconds": 1
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "reservation_id": "01920000-0000-7000-8000-000000000001",
+              "lease_expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.status",
+      "method": "POST",
+      "path": "/internal/v1/reservations/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "reservations.status.request.schema.json",
+      "responses": {
+        "200": "reservations.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:commerce.reservations.status",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "status",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reservations.status"
+          },
+          "reason": null,
+          "payload": {
+            "reservation_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "reservation_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example",
+              "lease_expires_at": "2026-10-09T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.credit_accounts.resolve",
+      "method": "POST",
+      "path": "/internal/v1/credit-accounts/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "credit-accounts.resolve.request.schema.json",
+      "responses": {
+        "200": "credit-accounts.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.credit_accounts.resolve",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver",
+          "method": "resolve",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\CommerceCreditAccountResolver"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "credit_accounts.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "subject": {
+              "school_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "01920000-0000-7000-8000-000000000011"
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.ledger.read",
+      "method": "POST",
+      "path": "/internal/v1/ledger/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "ledger.read.request.schema.json",
+      "responses": {
+        "200": "ledger.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.ledger.read",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery",
+          "method": "entriesFor",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
+          "method": "entriesFor",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "ledger.read"
+          },
+          "reason": null,
+          "payload": {
+            "account_id": "01920000-0000-7000-8000-000000000011",
+            "from": null,
+            "to": null,
+            "after_seq": 0,
+            "through_seq": null,
+            "limit": 100,
+            "reference": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "entries": [],
+              "through_seq": 0,
+              "next_after_seq": null,
+              "consume_entry_id": null,
+              "school_holder_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "commerce.reservations.reserve",
+      "change_id": "draft-compatibility:commerce.reservations.reserve",
+      "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
+    },
+    {
+      "operation": "commerce.reservations.capture",
+      "change_id": "draft-compatibility:commerce.reservations.capture",
+      "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
+    }
+  ]
+}

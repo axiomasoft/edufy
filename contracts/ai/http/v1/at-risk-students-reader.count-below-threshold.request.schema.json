@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/at-risk-students-reader.count-below-threshold.request.schema.json",
+  "title": "ai.at_risk_students_reader.count_below_threshold request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "student_ids",
+        "threshold"
+      ],
+      "properties": {
+        "student_ids": {
+          "type": "array",
+          "items": {}
+        },
+        "threshold": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

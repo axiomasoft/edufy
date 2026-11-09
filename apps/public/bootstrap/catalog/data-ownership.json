@@ -1,0 +1,588 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:pub_enrollment_requests_status_domain",
+      "name": "pub_enrollment_requests_status_domain",
+      "kind": "constraint",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Showcase",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+        "line": 38,
+        "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+          "line": 38,
+          "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:pub_enrollment_requests",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:pub_pages_status_domain",
+      "name": "pub_pages_status_domain",
+      "kind": "constraint",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Showcase",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php",
+        "line": 31,
+        "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php",
+          "line": 31,
+          "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:pub_pages",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:public",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "table:pub_enrollment_requests",
+      "name": "pub_enrollment_requests",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Showcase",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+        "line": 19,
+        "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+          "line": 19,
+          "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+          "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
+        }
+      ],
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\EnrollmentRequest",
+          "path": "Modules/Showcase/src/Domain/Models/EnrollmentRequest.php",
+          "line": 36,
+          "sha256": "d6de97b2df4fa452c47e7a1ba489f401ae61f6f8fb92bb4afc29a1adc6919967"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:pub_pages",
+      "name": "pub_pages",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Showcase",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php",
+        "line": 17,
+        "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php",
+          "line": 17,
+          "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php",
+          "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d"
+        }
+      ],
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\Page",
+          "path": "Modules/Showcase/src/Domain/Models/Page.php",
+          "line": 27,
+          "sha256": "601c261763fa74259bdada7cfc332128474ee1fc835b132895a98a14cf2d599d"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:pub_sites",
+      "name": "pub_sites",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Showcase",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
+        "line": 15,
+        "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
+          "line": 15,
+          "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\Site",
+          "path": "Modules/Showcase/src/Domain/Models/Site.php",
+          "line": 28,
+          "sha256": "9b4da6ca60f20a0b2c677d61c4ae921f2aaf9fdac64ec2dd37cc10311f538624"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:pub_enrollment_requests.idt_canonical_reference",
+      "name": "pub_enrollment_requests.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:pub_enrollment_requests",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:pub_school_cards",
+      "name": "pub_school_cards",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "line": 13,
+        "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\PublicSchoolCardProjection",
+          "path": "modules/public/Showcase/src/Domain/Models/PublicSchoolCardProjection.php",
+          "line": 13,
+          "sha256": "08ceac563b5cffdc67720c33c14150536cb903d3ed0538c371071bbd05c555f6"
+        }
+      ]
+    },
+    {
+      "id": "table:pub_school_card_inbox",
+      "name": "pub_school_card_inbox",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "line": 29,
+        "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\PublicSchoolCardInbox",
+          "path": "modules/public/Showcase/src/Domain/Models/PublicSchoolCardInbox.php",
+          "line": 13,
+          "sha256": "7fa509fe8c5956b6399b54fa01c4fabab269e2a26a491b2c4edbfabaece6ca46"
+        }
+      ]
+    },
+    {
+      "id": "table:pub_school_card_rebuilds",
+      "name": "pub_school_card_rebuilds",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "target_role": "public_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+        "line": 42,
+        "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6"
+      },
+      "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
+      "status": "source_declared",
+      "owning_slice": "F03",
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\PublicSchoolCardRebuild",
+          "path": "modules/public/Showcase/src/Domain/Models/PublicSchoolCardRebuild.php",
+          "line": 13,
+          "sha256": "a73c50095084a36078f89f0fc00f39fbb1429e8cb10b6e8b5bfd6215541490f4"
+        }
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
+      "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:pub_sites"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools",
+        "table:pub_sites"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php",
+      "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:pub_pages_status_domain",
+        "table:pub_pages"
+      ],
+      "alters": [
+        "table:pub_pages"
+      ],
+      "references": [
+        "table:pub_pages",
+        "table:pub_sites"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+      "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:pub_enrollment_requests_status_domain",
+        "table:pub_enrollment_requests"
+      ],
+      "alters": [
+        "table:pub_enrollment_requests"
+      ],
+      "references": [
+        "table:idt_school_enrollments",
+        "table:org_schools",
+        "table:pub_enrollment_requests",
+        "table:pub_sites",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/public/Showcase/database/migrations/2026_11_07_120000_create_pub_school_cards_tables.php",
+      "sha256": "9d565cd9a89c3d33d1f9005a92e64752189aa995a807929a51d7c90311da27f6",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:pub_school_cards",
+        "table:pub_school_card_inbox",
+        "table:pub_school_card_rebuilds"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service public)"
+}

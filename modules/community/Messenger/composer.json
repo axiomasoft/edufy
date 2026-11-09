@@ -1,0 +1,65 @@
+{
+    "name": "edufy/messenger",
+    "description": "Messenger module of the community service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "axiomasoft/chatom": "dev-main",
+        "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
+        "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13",
+        "php": "^8.4",
+        "symfony/http-foundation": "^8.1"
+    },
+    "require-dev": {
+        "edufy/social": "dev-main",
+        "pestphp/pest": "^5.0"
+    },
+    "suggest": {
+        "edufy/messenger-transcript": "Optional transcript integration; install its Composer package and explicitly register its providers in a qualified owner composition."
+    },
+    "autoload": {
+        "psr-4": {
+            "Messenger\\": "src/",
+            "Messenger\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Messenger\\Database\\Seeders\\": "database/seeders/",
+            "Messenger\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "community",
+            "module": "Messenger",
+            "short": "messenger",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Contingent",
+                "Moderation",
+                "Social",
+                "Clubs"
+            ],
+            "packages": [
+                "Chatom"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Messenger\\MessengerServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

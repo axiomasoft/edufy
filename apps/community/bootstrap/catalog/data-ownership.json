@@ -1,0 +1,2358 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:msg_bridge_events_status_domain",
+      "name": "msg_bridge_events_status_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+        "line": 30,
+        "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+          "line": 30,
+          "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_bridge_events",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:msg_channel_meta_kind_domain",
+      "name": "msg_channel_meta_kind_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+        "line": 35,
+        "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+          "line": 35,
+          "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_channel_meta",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:msg_held_messages_status_domain",
+      "name": "msg_held_messages_status_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+        "line": 37,
+        "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "line": 37,
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_held_messages",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:msg_held_messages_verdict_domain",
+      "name": "msg_held_messages_verdict_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+        "line": 38,
+        "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "line": 38,
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_held_messages",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:msg_moderation_records_status_domain",
+      "name": "msg_moderation_records_status_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+        "line": 35,
+        "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "line": 35,
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_moderation_records",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:msg_moderation_records_verdict_domain",
+      "name": "msg_moderation_records_verdict_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+        "line": 36,
+        "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "line": 36,
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_moderation_records",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:msg_policies_permission_domain",
+      "name": "msg_policies_permission_domain",
+      "kind": "constraint",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+        "line": 30,
+        "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+          "line": 30,
+          "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:msg_policies",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:soc_post_meta_kind_domain",
+      "name": "soc_post_meta_kind_domain",
+      "kind": "constraint",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+        "line": 32,
+        "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+          "line": 32,
+          "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:soc_post_meta",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:soc_post_promotions_confirmation",
+      "name": "soc_post_promotions_confirmation",
+      "kind": "constraint",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+        "line": 32,
+        "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "line": 32,
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:soc_post_promotions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:community",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "function:soc_consent_review_resolutions_immutable",
+      "name": "soc_consent_review_resolutions_immutable",
+      "kind": "function",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+        "line": 32,
+        "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+          "line": 32,
+          "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_attachments",
+      "name": "chatom_attachments",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000005_create_chatom_attachments_table.php",
+        "line": 17,
+        "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000005_create_chatom_attachments_table.php",
+          "line": 17,
+          "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Attachments\\Attachment",
+          "path": "vendor/axioma-studio/chatom/src/Models/Attachments/Attachment.php",
+          "line": 40,
+          "sha256": "098664a11c01507044fb594e50c0f11fb72b1c8c0d52dd721ca50199ab92d002"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_channels",
+      "name": "chatom_channels",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000001_create_chatom_channels_table.php",
+        "line": 19,
+        "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000001_create_chatom_channels_table.php",
+          "line": 19,
+          "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000011_add_title_and_locked_at_to_chatom_channels_table.php",
+          "sha256": "e516ab76733f0a920e9d92674363b365befdfe6d39f5cefeb783cc07c9d84ad4"
+        }
+      ],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Channels\\Channel",
+          "path": "vendor/axioma-studio/chatom/src/Models/Channels/Channel.php",
+          "line": 52,
+          "sha256": "22ffa2b3fd193972af7afdb6d5422987ff27c13302298e435cdc8a78af454075"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_members",
+      "name": "chatom_members",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000002_create_chatom_members_table.php",
+        "line": 17,
+        "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000002_create_chatom_members_table.php",
+          "line": 17,
+          "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Members\\ChannelMember",
+          "path": "vendor/axioma-studio/chatom/src/Models/Members/ChannelMember.php",
+          "line": 43,
+          "sha256": "842d967dd279e897ecd0afbe47f9ccb0b89f8f5902ed2b2998b9ddf1795530ac"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_mentions",
+      "name": "chatom_mentions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000007_create_chatom_mentions_table.php",
+        "line": 17,
+        "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000007_create_chatom_mentions_table.php",
+          "line": 17,
+          "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Mentions\\Mention",
+          "path": "vendor/axioma-studio/chatom/src/Models/Mentions/Mention.php",
+          "line": 37,
+          "sha256": "48eaf693bed7baf086228094dab0f678e5e66b89ab6d663a87c91e607da758d3"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_messages",
+      "name": "chatom_messages",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000003_create_chatom_messages_table.php",
+        "line": 17,
+        "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000003_create_chatom_messages_table.php",
+          "line": 17,
+          "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Messages\\Message",
+          "path": "vendor/axioma-studio/chatom/src/Models/Messages/Message.php",
+          "line": 53,
+          "sha256": "539b258d838079b8f0be1459eea7a981fc6a3381819c327c89c32a32434a2779"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_outbox",
+      "name": "chatom_outbox",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000008_create_chatom_outbox_table.php",
+        "line": 14,
+        "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000008_create_chatom_outbox_table.php",
+          "line": 14,
+          "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Webhooks\\OutboxMessage",
+          "path": "vendor/axioma-studio/chatom/src/Models/Webhooks/OutboxMessage.php",
+          "line": 37,
+          "sha256": "a5cef84b14e4dabbfa4050849f68918d3be16ee4fdcbe7b2b0f6d47f7d31de98"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_pins",
+      "name": "chatom_pins",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000006_create_chatom_pins_table.php",
+        "line": 17,
+        "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000006_create_chatom_pins_table.php",
+          "line": 17,
+          "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Pins\\Pin",
+          "path": "vendor/axioma-studio/chatom/src/Models/Pins/Pin.php",
+          "line": 40,
+          "sha256": "1da0aa26b83ad2c068da91007595f82b9251270910e29ea8e745d9f2bd44d352"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_reactions",
+      "name": "chatom_reactions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000004_create_chatom_reactions_table.php",
+        "line": 17,
+        "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000004_create_chatom_reactions_table.php",
+          "line": 17,
+          "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Reactions\\Reaction",
+          "path": "vendor/axioma-studio/chatom/src/Models/Reactions/Reaction.php",
+          "line": 38,
+          "sha256": "c90a7c009e96394f77bddb0449863c31c39b712fad70fa8342d9dd61bda2b031"
+        }
+      ],
+      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_webhook_deliveries",
+      "name": "chatom_webhook_deliveries",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
+        "line": 14,
+        "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
+          "line": 14,
+          "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Webhooks\\WebhookDelivery",
+          "path": "vendor/axioma-studio/chatom/src/Models/Webhooks/WebhookDelivery.php",
+          "line": 37,
+          "sha256": "3b358aa5a640b1b7d082bd4950677b92d8c1ba9a21d85bb3a4b9d6d78b57f1f7"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:chatom_webhook_endpoints",
+      "name": "chatom_webhook_endpoints",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Provider not installed; community realtime implementation unavailable",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator",
+        "package": "axioma-studio/chatom"
+      },
+      "source": {
+        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
+        "line": 14,
+        "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646"
+      },
+      "creation_sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
+          "line": 14,
+          "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Chatom\\Models\\Webhooks\\WebhookEndpoint",
+          "path": "vendor/axioma-studio/chatom/src/Models/Webhooks/WebhookEndpoint.php",
+          "line": 34,
+          "sha256": "46b95adb424461666b80dd2d86f126864e1ec6f58c9e1b8360dc6cd53963311b"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "not_installed_provider_unavailable",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:msg_bridge_events",
+      "name": "msg_bridge_events",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+        "line": 16,
+        "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+          "line": 16,
+          "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+          "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
+        }
+      ],
+      "models": [
+        {
+          "class": "Messenger\\Domain\\Models\\BridgeEvent",
+          "path": "Modules/Messenger/src/Domain/Models/BridgeEvent.php",
+          "line": 26,
+          "sha256": "4d9ffa9563f951f0e44e8a4f8e16eb29fec1566501f8a7de014aab40f1af971e"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:msg_channel_meta",
+      "name": "msg_channel_meta",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+        "line": 20,
+        "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+          "line": 20,
+          "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+          "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
+        }
+      ],
+      "models": [
+        {
+          "class": "Messenger\\Domain\\Models\\ChannelMeta",
+          "path": "Modules/Messenger/src/Domain/Models/ChannelMeta.php",
+          "line": 30,
+          "sha256": "7306f3f47c457ef2ae623f06c924b9666264ecaddee4d0cca7cc9c5adb3cbe42"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:msg_held_messages",
+      "name": "msg_held_messages",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+        "line": 18,
+        "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "line": 18,
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
+        }
+      ],
+      "models": [
+        {
+          "class": "Messenger\\Domain\\Models\\HeldMessage",
+          "path": "Modules/Messenger/src/Domain/Models/HeldMessage.php",
+          "line": 33,
+          "sha256": "8db2795d21f675f25ce47a639ee2231d91ad86f39abb72571bc080cc96f28719"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:msg_moderation_records",
+      "name": "msg_moderation_records",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+        "line": 19,
+        "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "line": 19,
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
+        }
+      ],
+      "models": [
+        {
+          "class": "Messenger\\Domain\\Models\\ModerationRecord",
+          "path": "Modules/Messenger/src/Domain/Models/ModerationRecord.php",
+          "line": 32,
+          "sha256": "a77b8a12468e314475ef072c104df8abba27de67c0feecbc4b0bea6bcab68d3c"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:msg_policies",
+      "name": "msg_policies",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Messenger",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+        "line": 17,
+        "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+          "line": 17,
+          "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+          "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
+        }
+      ],
+      "models": [
+        {
+          "class": "Messenger\\Domain\\Models\\MessagePolicy",
+          "path": "Modules/Messenger/src/Domain/Models/MessagePolicy.php",
+          "line": 27,
+          "sha256": "588dccc0dd06075f25bb0cf4a1c1f20cee2629202a6757cb3fcfe6df0e49d131"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:soc_class_surfaces",
+      "name": "soc_class_surfaces",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+        "line": 16,
+        "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+          "line": 16,
+          "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Social\\Domain\\Models\\ClassSurface",
+          "path": "Modules/Social/src/Domain/Models/ClassSurface.php",
+          "line": 26,
+          "sha256": "3c93906434a950a1e33843ec59d8f432396d250aea77ddbb4f76e46abc6af492"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:soc_consent_review_resolutions",
+      "name": "soc_consent_review_resolutions",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+        "line": 17,
+        "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+          "line": 17,
+          "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Social\\Domain\\Models\\ConsentReviewResolution",
+          "path": "Modules/Social/src/Domain/Models/ConsentReviewResolution.php",
+          "line": 19,
+          "sha256": "b771e4fa06b88b879faca42b391eba28c3708bb365574514569dcc830a108499"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:soc_poll_votes",
+      "name": "soc_poll_votes",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+        "line": 15,
+        "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+          "line": 15,
+          "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Social\\Domain\\Models\\PollVote",
+          "path": "Modules/Social/src/Domain/Models/PollVote.php",
+          "line": 22,
+          "sha256": "29ee78cb0ebc50f79de0a92da0455c4e72e3fa40427c5394fe91f0d56024421f"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:soc_polls",
+      "name": "soc_polls",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+        "line": 14,
+        "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+          "line": 14,
+          "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Social\\Domain\\Models\\Poll",
+          "path": "Modules/Social/src/Domain/Models/Poll.php",
+          "line": 26,
+          "sha256": "94f134e247b89e7ffb190e5a5ff57951f61b1c8c0b13906e41cb840863301890"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:soc_post_meta",
+      "name": "soc_post_meta",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+        "line": 17,
+        "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+          "line": 17,
+          "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+          "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Domain\\Models\\PostMeta",
+          "path": "Modules/Social/src/Domain/Models/PostMeta.php",
+          "line": 30,
+          "sha256": "7e2486e23e10ffc0bbc0e032c335b7dbda1c16f3f2ee5296432448852da68337"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:soc_post_promotions",
+      "name": "soc_post_promotions",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+        "line": 18,
+        "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "line": 18,
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Domain\\Models\\PostPromotion",
+          "path": "Modules/Social/src/Domain/Models/PostPromotion.php",
+          "line": 27,
+          "sha256": "710ab9a70291899b775b1bf967ecf54d9ca858d92c8aedd2678ac2135f6953e6"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:msg_channel_meta.idt_canonical_reference",
+      "name": "msg_channel_meta.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:msg_channel_meta",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:msg_held_messages.idt_canonical_reference",
+      "name": "msg_held_messages.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:msg_held_messages",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:msg_moderation_records.idt_canonical_reference",
+      "name": "msg_moderation_records.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:msg_moderation_records",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:msg_policies.idt_canonical_reference",
+      "name": "msg_policies.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:msg_policies",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:soc_consent_review_resolutions.privacy_resolution_immutable",
+      "name": "soc_consent_review_resolutions.privacy_resolution_immutable",
+      "kind": "trigger",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+        "line": 33,
+        "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+          "line": 33,
+          "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:soc_consent_review_resolutions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:soc_poll_votes.idt_canonical_reference",
+      "name": "soc_poll_votes.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:soc_poll_votes",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:soc_post_meta.idt_canonical_reference",
+      "name": "soc_post_meta.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:soc_post_meta",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:soc_post_promotions.idt_canonical_reference",
+      "name": "soc_post_promotions.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+        "line": 33,
+        "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "line": 33,
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:soc_post_promotions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:msg_held_binding_guard",
+      "name": "msg_held_binding_guard",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_11_01_120000_bind_messenger_held_identity.php",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Messenger/database/migrations/2026_11_01_120000_bind_messenger_held_identity.php",
+        "line": 26,
+        "sha256": "d73e6b8ff0fef2cc99dbb2fb13e6933553c304d316e4beb623345c5e3d62a760"
+      },
+      "ownership_basis": "Messenger local zero-argument trigger function; guards held binding and released identity immutability; owning migration and canonical module/service declarations, never name-prefix inference",
+      "status": "source_declared",
+      "owning_slice": "PLAN2.P8.17",
+      "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+      "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:msg_policies_permission_domain",
+        "table:msg_policies"
+      ],
+      "alters": [
+        "table:msg_policies"
+      ],
+      "references": [
+        "table:msg_policies",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+      "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:msg_channel_meta_kind_domain",
+        "table:msg_channel_meta"
+      ],
+      "alters": [
+        "table:msg_channel_meta"
+      ],
+      "references": [
+        "table:idt_class_subjects",
+        "table:msg_channel_meta",
+        "table:org_classes",
+        "table:org_clubs",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+      "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:msg_moderation_records_status_domain",
+        "constraint:msg_moderation_records_verdict_domain",
+        "table:msg_moderation_records"
+      ],
+      "alters": [
+        "table:msg_moderation_records"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:mod_reports",
+        "table:msg_moderation_records",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+      "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:msg_held_messages_status_domain",
+        "constraint:msg_held_messages_verdict_domain",
+        "table:msg_held_messages"
+      ],
+      "alters": [
+        "table:msg_held_messages"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:mod_reports",
+        "table:msg_held_messages",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+      "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:msg_bridge_events_status_domain",
+        "table:msg_bridge_events"
+      ],
+      "alters": [
+        "table:msg_bridge_events"
+      ],
+      "references": [
+        "table:msg_bridge_events"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+      "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:soc_post_meta_kind_domain",
+        "table:soc_post_meta"
+      ],
+      "alters": [
+        "table:soc_post_meta"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:org_schools",
+        "table:soc_post_meta",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+      "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:soc_polls"
+      ],
+      "alters": [],
+      "references": [
+        "table:soc_polls"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+      "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:soc_poll_votes"
+      ],
+      "alters": [],
+      "references": [
+        "table:soc_poll_votes",
+        "table:soc_polls",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+      "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "function:soc_consent_review_resolutions_immutable",
+        "table:soc_consent_review_resolutions",
+        "trigger:soc_consent_review_resolutions.privacy_resolution_immutable"
+      ],
+      "alters": [],
+      "references": [
+        "function:soc_consent_review_resolutions_immutable",
+        "table:soc_consent_review_resolutions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+      "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:soc_post_promotions_confirmation",
+        "table:soc_post_promotions",
+        "trigger:soc_post_promotions.idt_canonical_reference"
+      ],
+      "alters": [
+        "table:soc_post_promotions"
+      ],
+      "references": [
+        "function:idt_guard_canonical_reference",
+        "table:org_schools",
+        "table:soc_post_promotions",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+      "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:soc_class_surfaces"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_classes",
+        "table:org_schools",
+        "table:soc_class_surfaces",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000001_create_chatom_channels_table.php",
+      "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_channels"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000002_create_chatom_members_table.php",
+      "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_members"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000003_create_chatom_messages_table.php",
+      "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_messages"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000004_create_chatom_reactions_table.php",
+      "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_reactions"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000005_create_chatom_attachments_table.php",
+      "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_attachments"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000006_create_chatom_pins_table.php",
+      "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_pins"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000007_create_chatom_mentions_table.php",
+      "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_mentions"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "panel",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000008_create_chatom_outbox_table.php",
+      "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_outbox"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
+      "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_webhook_endpoints"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
+      "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [
+        "table:chatom_webhook_deliveries"
+      ],
+      "alters": [],
+      "references": [
+        "table:chatom_webhook_endpoints"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000011_add_title_and_locked_at_to_chatom_channels_table.php",
+      "sha256": "e516ab76733f0a920e9d92674363b365befdfe6d39f5cefeb783cc07c9d84ad4",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "package",
+      "load_state": "not_installed_provider_unavailable",
+      "creates": [],
+      "alters": [
+        "table:chatom_channels"
+      ],
+      "references": [
+        "table:chatom_channels"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "load_evidence": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "line": 149,
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service community)"
+}

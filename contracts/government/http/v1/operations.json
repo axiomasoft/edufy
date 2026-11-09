@@ -1,0 +1,459 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "government",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "government.jurisdictions.change",
+      "method": "POST",
+      "path": "/internal/v1/jurisdictions/change",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "jurisdictions.change.request.schema.json",
+      "responses": {
+        "200": "jurisdictions.change.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:government.jurisdictions.change",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "jurisdictions.change"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "authority_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "revision": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "government.jurisdictions.read",
+      "method": "POST",
+      "path": "/internal/v1/jurisdictions/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "jurisdictions.read.request.schema.json",
+      "responses": {
+        "200": "jurisdictions.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:government.jurisdictions.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "jurisdictions.read"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "authority_id": "01920000-0000-7000-8000-000000000001",
+              "revision": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "government.reports.request",
+      "method": "POST",
+      "path": "/internal/v1/reports/request",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "reports.request.request.schema.json",
+      "responses": {
+        "202": "reports.request.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:government.reports.request",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reports.request"
+          },
+          "reason": null,
+          "payload": {
+            "report_type": "example",
+            "period_from": "2026-10-09",
+            "period_to": "2026-10-09"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "pending",
+          "revision": null,
+          "data": {
+            "result": {
+              "report_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "government.reports.status",
+      "method": "POST",
+      "path": "/internal/v1/reports/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "reports.status.request.schema.json",
+      "responses": {
+        "200": "reports.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:government.reports.status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reports.status"
+          },
+          "reason": null,
+          "payload": {
+            "report_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "report_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example",
+              "download_ref": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "government.territories.read",
+      "method": "POST",
+      "path": "/internal/v1/territories/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "territories.read.request.schema.json",
+      "responses": {
+        "200": "territories.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:government.territories.read",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader",
+          "method": "activePair",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Government\\HttpTerritoryReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "territories.read"
+          },
+          "reason": null,
+          "payload": {
+            "country_code": "example",
+            "region_code": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "country_id": "01920000-0000-7000-8000-000000000001",
+              "region_id": "01920000-0000-7000-8000-000000000001",
+              "country_code": "example",
+              "region_code": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "government.visibility.check",
+      "method": "POST",
+      "path": "/internal/v1/visibility/check",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "visibility.check.request.schema.json",
+      "responses": {
+        "200": "visibility.check.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:government.visibility.check",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "government",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "downloads.authorize"
+          },
+          "reason": null,
+          "payload": {
+            "object_type": "contingent_export",
+            "object_id": "01920000-0000-7000-8000-000000000001",
+            "account_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "visible": true,
+              "revision": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "government.vetting.approve",
+      "method": "POST",
+      "path": "/internal/v1/vetting/approve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "vetting.approve.request.schema.json",
+      "responses": {
+        "200": "vetting.approve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "accepted_reviewer_admission_design",
+      "status": "draft",
+      "implemented_in": "contract:government.vetting.approve",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-example-not-a-live-credential",
+          "scope": {
+            "type": "government",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "vetting.approve"
+          },
+          "reason": null,
+          "expected_revision": 4,
+          "payload": {
+            "verification_id": "01920000-0000-7000-8000-000000000001",
+            "basis_verified": true,
+            "review_notes": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "verification_id": "01920000-0000-7000-8000-000000000001",
+              "status": "approved"
+            }
+          }
+        }
+      },
+      "$comment": "Accepted documentary reviewer admission only: authenticated requests remain not_implemented until durable prepare/status/effect integration."
+    },
+    {
+      "id": "government.vetting.approval_status",
+      "method": "POST",
+      "path": "/internal/v1/vetting/approval-status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "vetting.approval_status.request.schema.json",
+      "responses": {
+        "200": "vetting.approval_status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "accepted_reviewer_admission_design",
+      "status": "draft",
+      "implemented_in": "contract:government.vetting.approval_status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-example-not-a-live-credential",
+          "scope": {
+            "type": "government",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "vetting.approval_status"
+          },
+          "reason": null,
+          "payload": {
+            "verification_id": "01920000-0000-7000-8000-000000000001",
+            "approval_operation_id": "01920000-0000-7000-8000-00000000a001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "approval_operation_id": "01920000-0000-7000-8000-00000000a001",
+              "state": "prepare_unknown"
+            }
+          }
+        }
+      },
+      "$comment": "Accepted documentary reviewer admission only: authenticated requests remain not_implemented until durable prepare/status/effect integration."
+    },
+    {
+      "id": "government.tenants.read",
+      "method": "POST",
+      "path": "/internal/v1/tenants/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "tenants.read.request.schema.json",
+      "responses": {
+        "200": "tenants.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:government.tenants.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "government",
+            "id": null,
+            "purpose": "tenants.read"
+          },
+          "reason": null,
+          "payload": {
+            "after_id": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "tenants": [
+                {
+                  "id": "01920000-0000-7000-8000-000000000001",
+                  "is_active": false
+                }
+              ],
+              "next_after_id": null
+            }
+          }
+        }
+      }
+    }
+  ]
+}

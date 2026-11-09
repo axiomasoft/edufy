@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Messenger;
+
+use Closure;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\HandlerRegistry;
+use Illuminate\Contracts\Routing\Registrar;
+use Illuminate\Support\ServiceProvider;
+use Messenger\Application\Ports\Identity\AccountFacts;
+use Messenger\Application\Ports\Identity\ParentRelationshipReader;
+use Messenger\Application\Ports\Identity\StudentAgeReader;
+use Messenger\Application\Ports\Moderation\ActiveComplaintReader;
+use Messenger\Application\Ports\Moderation\HeldMessageReports;
+use Messenger\Application\Ports\Moderation\PrescreenGate;
+use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Messenger\Application\Ports\Platform\SettingsPort;
+use Messenger\Application\Ports\Platform\TombstoneRetention;
+use Messenger\Application\Ports\School\ClassStudentReader;
+use Messenger\Application\Ports\School\ClassTeachingReader;
+use Messenger\Application\Ports\School\ClubLeadership;
+use Messenger\Application\Ports\School\ClubMembershipReader;
+use Messenger\Application\Ports\School\JournalStudentReader;
+use Messenger\Application\Ports\School\SchoolClassReader;
+use Messenger\Application\Ports\School\SchoolMembershipReader;
+use Messenger\Domain\Models\BridgeEvent;
+use Messenger\Domain\Models\ChannelMeta;
+use Messenger\Domain\Models\HeldMessage;
+use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Infrastructure\Clients\Identity\HttpAccountFacts;
+use Messenger\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
+use Messenger\Infrastructure\Clients\Identity\HttpStudentAgeReader;
+use Messenger\Infrastructure\Clients\Identity\IdentityPrincipals;
+use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
+use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
+use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
+use Messenger\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
+use Messenger\Infrastructure\Clients\School\HttpClubReaders;
+use Messenger\Infrastructure\Clients\School\HttpSchoolCoreReaders;
+use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
+use Messenger\Infrastructure\Lifecycle\BridgeEventRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\ChannelMetaRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
+use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
+use Messenger\Infrastructure\MessengerServiceBindings;
+use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
+use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
+use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
+use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
+use Messenger\Presentation\Internal\MessengerVisibilityHandler;
+
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
+final class MessengerServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/ai.php', 'messenger.ai');
+        $this->app->bind(Application\Ports\Ai\TranscriptAuthority::class, Infrastructure\Clients\Ai\HttpTranscriptAuthority::class);
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/files.php', 'messenger.files');
+        $this->app->bind(Application\Ports\Files\FileReferenceVisibility::class, Infrastructure\Clients\Files\HttpFileReferenceVisibility::class);
+        $this->app->register(Infrastructure\Chatom\TranscriptContentServiceProvider::class);
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'messenger.lifecycle_school_directory');
+        $this->registerUnavailableAdapters();
+        $modulePath = dirname(__DIR__);
+        $this->mergeConfigFrom(path: $modulePath.'/config/messenger.php', key: 'messenger');
+        $this->mergeConfigFrom(path: $modulePath.'/config/chatom.php', key: 'chatom');
+
+        MessengerServiceBindings::register(app: $this->app);
+
+        if (config('messenger.chatom.enabled') === true) {
+            $this->app->register(Infrastructure\Chatom\MessengerChatomServiceProvider::class);
+        }
+        $this->app->afterResolving('community.wire.handlers', function (HandlerRegistry $handlers): void {
+            $handlers->bind('community.visibility.check', fn ($request) => $this->app->make(MessengerVisibilityHandler::class)->check($request));
+        });
+    }
+
+    public function boot(): void
+    {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new MessengerTenantSqlExemption);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'msg_channel_meta', 'msg_moderation_records', 'msg_policies');
+        $modulePath = dirname(__DIR__);
+
+        if (is_file($modulePath.'/routes.php')) {
+            $this->loadRoutesFrom($modulePath.'/routes.php');
+        }
+
+        if (is_dir($modulePath.'/database/migrations')) {
+            $this->loadMigrationsFrom($modulePath.'/database/migrations');
+        }
+
+        $this->app->make(abstract: Registrar::class)
+            ->aliasMiddleware(name: 'messenger.block_chatom_routes', class: BlockPackageRoutes::class);
+
+        $registry = $this->app->make(LifecycleRegistrar::class);
+        $this->app->make(RetentionReaderRegistrar::class)->register(id: 'community.messenger.retention_hold', readerClass: MessengerRetentionHoldReader::class, factory: fn () => $this->app->make(MessengerRetentionHoldReader::class));
+        $registry->register(model: ChannelMeta::class, policy: ChannelMetaRetentionPolicy::class);
+        $registry->register(model: HeldMessage::class, policy: HeldMessageRetentionPolicy::class);
+        $registry->register(model: ModerationRecord::class, policy: ModerationRecordRetentionPolicy::class);
+        $registry->register(model: BridgeEvent::class, policy: BridgeEventRetentionPolicy::class);
+        $registry->registerErasure(
+            contour: 'msg_host',
+            handler: MessengerErasureHandler::class,
+            models: [ChannelMeta::class, HeldMessage::class, ModerationRecord::class, BridgeEvent::class],
+        );
+    }
+
+    /** Dedicated ACK read credential; no inventory or deletion authority. */
+    private function acknowledgedSchoolDirectory(): HttpAcknowledgedLifecycleSchoolDirectory
+    {
+        $capability = 'community.platform.lifecycle_school_directory.read';
+        $url = config('messenger.lifecycle_school_directory.url');
+        $parts = is_string($url) ? parse_url($url) : false;
+        $credential = config('messenger.lifecycle_school_directory.credential');
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+
+        if (config('messenger.lifecycle_school_directory.enabled') !== true
+            || ! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
+            || ! is_array($parts) || ! in_array($parts['scheme'] ?? null, ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || preg_match('/[\x00-\x20\x7f]/', $url) !== 0
+            || ! is_string($secret) || preg_match('/\A[A-Za-z0-9._~+\/-]{32,}={0,2}\z/', $secret) !== 1
+            || $secret === getenv('COMMUNITY_PLATFORM_CREDENTIAL')
+            || ($credential['caller'] ?? null) !== 'community' || ($credential['owner'] ?? null) !== 'platform'
+            || ($credential['operations'] ?? null) !== ['platform.lifecycle_school_directory.read']) {
+            throw new CapabilityUnavailable($capability, 'community', 'ack_directory_configuration_incomplete');
+        }
+        ServiceCatalog::requireCapability($capability, 'community');
+
+        if ((ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['owner'] ?? null) !== 'community') {
+            throw new CapabilityUnavailable($capability, 'community', 'ack_directory_approval_owner_mismatch');
+        }
+
+        return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->moderationContractsDir()),
+            'endpoint' => new OwnerEndpoint('community', 'platform', $url, $secret, testing: $this->app->environment('local', 'testing')),
+        ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            'type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose,
+        ]));
+    }
+
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->schoolClubReaders());
+        $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->schoolClubReaders());
+        $this->app->bind(JournalStudentReader::class, fn (): JournalStudentReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
+        $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
+        $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
+        $this->app->bind(ClassTeachingReader::class, fn (): ClassTeachingReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(ClassStudentReader::class, fn (): ClassStudentReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(SchoolClassReader::class, fn (): SchoolClassReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
+        $this->app->bind(PrescreenGate::class, fn (): PrescreenGate => new HttpPrescreenGate($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory());
+        $this->app->bind(ActiveComplaintReader::class, fn (): ActiveComplaintReader => new HttpActiveComplaintReader($this->moderationClient(), $this->moderationContext(), $this->app->make(TenantContext::class)));
+        $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
+        $this->app->bind(AccountFacts::class, HttpAccountFacts::class);
+        $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
+        $this->app->bindIf(Contracts\ChatomDriverQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableChatomDriverQualification::class);
+        $this->app->bindIf(Contracts\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge::class);
+        $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyTranscript::class);
+        $this->app->bindIf(Contracts\TextJourneySafetyMatrixPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneySafetyMatrix::class);
+        $this->app->bindIf(Contracts\Voice\VoiceTranscriptPlayoutPort::class, Infrastructure\Unavailable\Domain\UnavailableVoiceTranscriptPlayout::class);
+        $this->app->scoped(Application\ChatTranscript\QualifyChatomDriver::class, Application\ChatTranscript\QualifyChatomDriver::class);
+        $this->app->scoped(Application\ChatTranscript\DeliverAssistantTranscriptReply::class, Application\ChatTranscript\DeliverAssistantTranscriptReply::class);
+        $this->app->scoped(Application\ChatTranscript\CoordinateTextJourneyTranscript::class, Application\ChatTranscript\CoordinateTextJourneyTranscript::class);
+        $this->app->scoped(Application\ChatTranscript\QualifyTextJourneySafety::class, Application\ChatTranscript\QualifyTextJourneySafety::class);
+        $this->app->scoped(Application\Voice\ProjectVoiceTranscriptPlayout::class, Application\Voice\ProjectVoiceTranscriptPlayout::class);
+    }
+
+    /** School club readers (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function schoolClient(): WireClient
+    {
+        $secret = getenv('COMMUNITY_SCHOOL_CREDENTIAL');
+        $url = getenv('COMMUNITY_SCHOOL_URL');
+        $testing = ! $this->app->environment('production');
+
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('community.school', 'school', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'school', $url, $secret, $testing));
+    }
+
+    private function identityClient(): WireClient
+    {
+        $secret = getenv('COMMUNITY_IDENTITY_CREDENTIAL');
+        $url = getenv('COMMUNITY_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('community.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'identity', $url, $secret, $testing));
+    }
+
+    /** Explicit school scope supplied by the gate context or club reader. */
+    private function schoolContext(): Closure
+    {
+        return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
+            operationId: CallContext::uuid(),
+            correlationId: CallContext::uuid(),
+            scope: ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose],
+        );
+    }
+
+    private function schoolClubReaders(): HttpClubReaders
+    {
+        return new HttpClubReaders($this->schoolClient(), $this->schoolContext(), $this->app->make(TenantContext::class));
+    }
+
+    /** Wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    private function moderationClient(): WireClient
+    {
+        $secret = getenv('COMMUNITY_MODERATION_CREDENTIAL');
+        $url = getenv('COMMUNITY_MODERATION_URL');
+        $testing = ! $this->app->environment('production');
+
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('community.moderation', 'moderation', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(
+            new ContractCatalog($this->moderationContractsDir()),
+            new OwnerEndpoint('community', 'moderation', $url, $secret, $testing),
+        );
+    }
+
+    /** @return Closure(string, ?string): CallContext school scope of the object, platform scope without a school */
+    private function moderationContext(): Closure
+    {
+        return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
+            operationId: CallContext::uuid(),
+            correlationId: CallContext::uuid(),
+            scope: ['type' => $schoolId === null ? 'platform' : 'school', 'owner' => 'moderation', 'id' => $schoolId, 'purpose' => $purpose],
+        );
+    }
+
+    private function moderationContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
+    }
+}

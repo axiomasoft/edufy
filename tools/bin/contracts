@@ -1,0 +1,919 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/contracts check [--out=<file>]
+ * tools/bin/contracts doubles [--owner=<s>] [--out=<file>]
+ * tools/bin/contracts export --write|--check [--dir=<dir>] [--out=<file>]
+ *
+ * Wire-contract and service-boundary gate:
+ *  check   — contracts/_shared + every contracts/<owner>/http/v1/operations.json and events schema compile (JSON Schema 2020-12,
+ *            opis), ids/paths/files/examples are consistent; apps/<s>/service.json provides == owner contract, consumes ⊆ owners'
+ *            provides; every operation's consumer ports resolve through their module's PSR-4 map to an interface and
+ *            declared method, and any unavailable_adapter resolves to a file. Every unavailable adapter must be
+ *            operation-backed or an exact D20 refusal; every Infrastructure/Clients call must name a declared op.
+ *  doubles — every owner operation × 6 scenarios (success, reject, unavailable, timeout, stale, duplicate) through the real
+ *            Edufy\Wire client over HTTP against a ContractDouble (php -S) that validates against the owner schema.
+ *  export  — deterministic OpenAPI 3.1 / AsyncAPI 3.0 documents from owner contracts and service consumers;
+ *            --write updates generated files, --check fails on missing, changed or obsolete generated files.
+ * Exit: 0 ok, 1 findings, 64 usage. Runs in the tools container (PHP 8.5) or CI; needs composer -d tools install.
+ */
+
+namespace EdufyTools;
+
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Contracts\SchemaValidator;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Outcome;
+use Edufy\Wire\Testing\DoubleServer;
+use Opis\JsonSchema\Validator;
+
+require __DIR__.'/lib/workspace.php';
+require __DIR__.'/lib/unavailable-capabilities.php';
+require __DIR__.'/lib/contract-source.php';
+
+[$args, $opts] = parseArgs($argv);
+$cmd = $args[0] ?? '';
+if (! in_array($cmd, ['check', 'doubles', 'compat', 'export'], true) || count($args) !== 1) {
+    fwrite(STDERR, "Usage: tools/bin/contracts check|doubles|compat [--owner=<s>] [--out=<file>] [--base-dir=<dir>] [--dir=<dir>]\n       tools/bin/contracts export --write|--check [--dir=<dir>] [--out=<file>]\n");
+    exit(64);
+}
+if ($cmd === 'export' && (
+    isset($opts['write']) === isset($opts['check'])
+    || ($opts['write'] ?? true) !== true || ($opts['check'] ?? true) !== true
+    || array_diff(array_keys($opts), ['write', 'check', 'dir', 'out']) !== []
+)) {
+    fail('Usage: tools/bin/contracts export --write|--check [--dir=<dir>] [--out=<file>]', 64);
+}
+$root = root();
+$contracts = isset($opts['dir']) ? rtrim((string) $opts['dir'], '/') : $root.'/contracts';
+is_dir($contracts) || fail("contracts: {$contracts} is not a directory", 64);
+
+$errors = [];
+$err = static function (string $m) use (&$errors): void {
+    $errors[] = $m;
+};
+if ($cmd !== 'export') {
+    require __DIR__.'/lib/wire-autoload.php';
+    $catalog = new ContractCatalog($contracts);
+    $validator = $catalog->validator();
+}
+$report = ['command' => $cmd];
+
+if ($cmd === 'export') {
+    try {
+        $report += exportContracts($contracts, isset($opts['write']), $err);
+    } catch (\Throwable $e) {
+        $err('export: '.$e->getMessage());
+    }
+}
+
+if ($cmd === 'check') {
+    $services = services();
+    // 1. shared + owners
+    foreach (['command', 'success', 'error', 'event', 'scope', 'money'] as $s) {
+        is_file("{$contracts}/_shared/{$s}.schema.json") || $err("_shared/{$s}.schema.json missing");
+    }
+    $errorsDoc = readJson("{$contracts}/_shared/errors.json");
+    $codes = array_column($errorsDoc['errors'], 'code');
+    sort($codes);
+    $enum = array_map(static fn (ErrorCode $c): string => $c->value, ErrorCode::cases());
+    sort($enum);
+    $codes === $enum || $err('_shared/errors.json codes differ from Edufy\\Wire\\ErrorCode');
+    foreach (glob("{$contracts}/*", GLOB_ONLYDIR) ?: [] as $dir) {
+        $o = basename($dir);
+        if (! in_array($o, ['_shared', '_cutover'], true) && ! isset($services[$o])) {
+            $err("contracts/{$o}: not a service");
+        }
+    }
+    $opsByOwner = [];
+    $operationPorts = [];
+    $opCount = 0;
+    foreach ($catalog->owners() as $owner) {
+        $raw = readJson("{$contracts}/{$owner}/http/v1/operations.json");
+        $paths = [];
+        $files = [];
+        try {
+            $ops = $catalog->operations($owner);
+        } catch (\Throwable $e) {
+            $err("{$owner}: ".$e->getMessage());
+
+            continue;
+        }
+        count($ops) === count($raw['operations']) || $err("{$owner}: duplicate operation ids");
+        foreach ($raw['operations'] as $i => $o) {
+            $id = (string) $o['id'];
+            $op = $ops[$id];
+            $opCount++;
+            $operationPorts[$id] = array_key_exists('ports', $o) ? $o['ports'] : [];
+            preg_match('#^/internal/v1/[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$#D', $op->path) === 1 || $err("{$id}: path {$op->path} outside /internal/v1/<resource>/<operation>");
+            isset($paths[$op->path]) && $err("{$id}: duplicate path {$op->path}");
+            $paths[$op->path] = true;
+            $op->method === 'POST' || $err("{$id}: method must be POST (envelope carries actor credential/scope)");
+            in_array($op->kind, ['query', 'command'], true) || $err("{$id}: kind");
+            in_array($op->timeoutClass, ['default', 'sensitive'], true) || $err("{$id}: timeout_class");
+            in_array($op->retentionDays, [7, 30], true) || $err("{$id}: idempotency_retention_days must be 7 or 30");
+            $op->implementedIn === 'contract:'.$id || $err("{$id}: implemented_in must equal contract:{$id}");
+            ($o['idempotent'] ?? null) === true || $err("{$id}: idempotent must be true");
+            foreach ([$o['request'], ...array_values(array_filter($o['responses'], static fn ($k): bool => $k !== 'error', ARRAY_FILTER_USE_KEY))] as $f) {
+                $path = "{$contracts}/{$owner}/http/v1/{$f}";
+                if (! is_file($path)) {
+                    $err("{$id}: missing {$f}");
+
+                    continue;
+                }
+                $files[$f] = true;
+            }
+            ($o['responses']['error'] ?? null) === '../../../_shared/error.schema.json' || $err("{$id}: error response must be _shared/error.schema.json");
+            try {
+                $validator->validate($op->examples['request'] ?? null, $op->requestSchemaId) === [] || $err("{$id}: request example invalid");
+                $validator->validate($op->examples['response'] ?? null, $op->responseSchemaId) === [] || $err("{$id}: response example invalid");
+            } catch (\Throwable $e) {
+                $err("{$id}: schema does not compile: ".$e->getMessage());
+            }
+        }
+        $files = contractOwnerSchemaFiles($contracts, $owner, array_keys($files), $err);
+        foreach (glob("{$contracts}/{$owner}/http/v1/*.schema.json") ?: [] as $f) {
+            isset($files[basename($f)]) || $err("{$owner}: orphan schema ".basename($f));
+        }
+        $opsByOwner[$owner] = array_keys($ops);
+    }
+    cutoverRegistry($catalog, $err);
+    // 2. events
+    $eventsByOwner = [];
+    $eventCount = 0;
+    foreach (glob("{$contracts}/*/events/*/v*.schema.json") ?: [] as $file) {
+        $rel = substr($file, strlen($contracts) + 1);
+        [$owner, , $name] = explode('/', $rel);
+        $schema = json_decode((string) file_get_contents($file), false);
+        $eventCount++;
+        ($schema->{'$id'} ?? null) === SchemaValidator::BASE.$rel || $err("{$rel}: \$id mismatch");
+        ($schema->properties->name->const ?? null) === $name || $err("{$rel}: name const");
+        ($schema->properties->producer->const ?? null) === $owner || $err("{$rel}: producer const");
+        foreach ($schema->examples ?? [] as $ex) {
+            $validator->validate($ex, $schema->{'$id'}) === [] || $err("{$rel}: example invalid");
+        }
+        ($schema->examples ?? []) !== [] || $err("{$rel}: needs an example");
+        $eventsByOwner[$owner][] = $name;
+    }
+    // 3. service.json
+    foreach ($services as $s => $svc) {
+        $prov = $svc['provides']['http'] ?? null;
+        $mine = $opsByOwner[$s] ?? [];
+        sort($mine);
+        $prov === $mine || $err("apps/{$s}/service.json provides.http differs from contracts/{$s}/http/v1/operations.json");
+        $pe = $eventsByOwner[$s] ?? [];
+        sort($pe);
+        ($svc['provides']['events'] ?? null) === array_values(array_unique($pe)) || $err("apps/{$s}/service.json provides.events differs from contracts/{$s}/events");
+        foreach ($svc['consumes']['http'] ?? [] as $c) {
+            $o = explode('.', $c)[0];
+            $o === $s && $err("apps/{$s}: consumes its own op {$c}");
+            in_array($c, $services[$o]['provides']['http'] ?? [], true) || $err("apps/{$s}: consumes {$c} which {$o} does not provide");
+        }
+        foreach ($svc['consumes']['events'] ?? [] as $e) {
+            $found = false;
+            foreach ($eventsByOwner as $o => $names) {
+                $found = $found || ($o !== $s && in_array($e, $names, true));
+            }
+            $found || $err("apps/{$s}: consumes event {$e} that no other owner publishes");
+        }
+    }
+    // 4. Consumer ports are derived from operations.json and the owning module's production PSR-4 map.
+    $portCount = 0;
+    $unavailableAdapters = [];
+    foreach ($operationPorts as $op => $ports) {
+        if (! is_array($ports) || ! array_is_list($ports)) {
+            $err("{$op}: ports must be a list");
+
+            continue;
+        }
+        foreach ($ports as $i => $port) {
+            $label = "{$op} ports[{$i}]";
+            $portCount++;
+            if (! is_array($port)) {
+                $err("{$label}: port entry must be an object");
+
+                continue;
+            }
+            $consumer = $port['consumer_service'] ?? null;
+            if (! is_string($consumer) || ! isset($services[$consumer])) {
+                $err("{$label}: consumer_service must name an existing service");
+
+                continue;
+            }
+            $module = $port['consumer_module'] ?? null;
+            if (! is_string($module) || ! in_array($module, $services[$consumer]['modules'] ?? [], true)) {
+                $err("{$label}: consumer_module must belong to apps/{$consumer}/service.json modules");
+
+                continue;
+            }
+            $moduleDir = "{$root}/modules/{$consumer}/{$module}";
+            try {
+                $psr4 = readJson($moduleDir.'/composer.json')['autoload']['psr-4'] ?? [];
+            } catch (\Throwable $e) {
+                $err("{$label}: cannot read module composer.json: ".$e->getMessage());
+
+                continue;
+            }
+            if (! is_array($psr4)) {
+                $err("{$label}: module autoload.psr-4 must be an object");
+
+                continue;
+            }
+            $class = $port['port'] ?? '';
+            $file = is_string($class) ? moduleClassFile($moduleDir, $psr4, $class) : null;
+            if ($file === null) {
+                $err("{$label}: port must resolve to an interface file through module PSR-4");
+            } else {
+                $methods = portInterfaceMethods($file, $class);
+                $method = $port['method'] ?? null;
+                if ($methods === null) {
+                    $err("{$label}: port {$class} is not an interface");
+                } elseif (! is_string($method) || ! in_array($method, $methods, true)) {
+                    $err("{$label}: method must be declared in interface {$class}");
+                }
+            }
+            if (array_key_exists('unavailable_adapter', $port)) {
+                $adapter = $port['unavailable_adapter'];
+                $file = is_string($adapter) ? moduleClassFile($moduleDir, $psr4, $adapter) : null;
+                if ($file === null) {
+                    $err("{$label}: unavailable_adapter must resolve to an existing file through module PSR-4");
+                } else {
+                    try {
+                        $directory = realpath($moduleDir).'/src/Infrastructure/Unavailable';
+                        if (! str_starts_with($file, $directory.'/')) {
+                            throw new \RuntimeException('unavailable_adapter must resolve inside the consumer module src/Infrastructure/Unavailable');
+                        }
+                        if (! is_string($class) || ! unavailableImplements($moduleDir, $psr4, $adapter, $class)) {
+                            throw new \RuntimeException('unavailable_adapter must implement its declared port');
+                        }
+                        $unavailableAdapters[$file] = true;
+                    } catch (\Throwable $e) {
+                        $err("{$label}: ".$e->getMessage());
+                    }
+                }
+            }
+        }
+    }
+    $pendingAdapters = unavailableCapabilities($root, $services, $operationPorts, $unavailableAdapters, $err);
+    $unreferencedAdapters = 0;
+    foreach (glob($root.'/modules/*/*/src/Infrastructure/Unavailable/*.php') ?: [] as $file) {
+        $file = realpath($file) ?: $file;
+        if (! isset($unavailableAdapters[$file]) && ! isset($pendingAdapters[$file])) {
+            $unreferencedAdapters++;
+            $err(substr($file, strlen($root) + 1).': unavailable adapter is not referenced by an operation or an approved D20 capability');
+        }
+    }
+    // 5. Client calls must still name operations declared in the consumer service.
+    $clientCalls = 0;
+    foreach (glob($root.'/modules/*/*/src/Infrastructure/Clients/*/*.php') ?: [] as $file) {
+        $rel = substr($file, strlen($root) + 1);
+        $svc = explode('/', $rel)[1];
+        $ownerDir = strtolower(basename(dirname($file)));
+        foreach (contractClientOperations((string) file_get_contents($file), array_keys($services)) as $op) {
+            $clientCalls++;
+            explode('.', $op)[0] === $ownerDir || $err("{$rel}: calls {$op} from the Clients/".basename(dirname($file)).' directory of another owner');
+            in_array($op, $services[$svc]['consumes']['http'] ?? [], true) || $err("{$rel}: calls {$op} which apps/{$svc} does not declare in consumes");
+        }
+    }
+    $report += ['operations' => $opCount, 'owners' => count($opsByOwner), 'events' => $eventCount, 'consumer_ports' => $portCount,
+        'unreferenced_unavailable_adapters' => $unreferencedAdapters, 'unavailable_no_protocol' => count($pendingAdapters), 'client_calls' => $clientCalls];
+}
+
+if ($cmd === 'doubles') {
+    $run = getenv('TEST_RUN_ID') ?: 'contracts_'.bin2hex(random_bytes(3));
+    $owners = isset($opts['owner']) ? [(string) $opts['owner']] : $catalog->owners();
+    $fast = ['default' => 0.4, 'sensitive' => 0.4];   // timeout scenario only (double sleeps 900ms)
+    $scenarios = array_fill_keys(['success', 'reject', 'unavailable', 'timeout', 'stale', 'duplicate'], 0);
+    $calls = 0;
+    foreach ($owners as $owner) {
+        $server = (new DoubleServer($contracts, $owner, 'contracts_probe', sys_get_temp_dir()."/edufy-contracts-{$run}/{$owner}", __DIR__.'/lib/wire-autoload.php'))->start();
+        try {
+            $client = new WireClient($catalog, $server->endpoint());
+            $impatient = new WireClient($catalog, $server->endpoint(), $fast);
+            $n = 0;
+            foreach ($catalog->operations($owner) as $op) {
+                $req = json_decode((string) json_encode($op->examples['request']), true);
+                $payload = (array) $op->examples['request']->payload; // keep nested JSON objects as objects
+                $ctx = static fn (int $k, ?array $scope = null): CallContext => new CallContext(
+                    CallContext::uuid(), CallContext::uuid(), $scope ?? $req['scope'],
+                    $req['actor_credential'] ?? null, $req['causation_id'] ?? null, $req['expected_revision'] ?? null, $req['reason'] ?? null,
+                );
+                $expect = static function (bool $cond, string $scenario) use ($op, $err): void {
+                    $cond || $err("{$op->id}: scenario {$scenario} mismatch");
+                };
+                $server->plan([$op->id => ['scenario' => 'success']]);
+                $r = $client->call($op->id, $payload, $ctx(1));
+                $expect($r->ok() && $r->httpStatus === $op->successStatus && $r->status === ($op->examples['response']->status ?? 'done'), 'success');
+                $server->plan([$op->id => ['scenario' => 'reject']]);
+                $r = $client->call($op->id, $payload, $ctx(2));
+                $expect($r->error === ErrorCode::Invalid && $r->outcome === Outcome::NotApplied && ! $r->retryable
+                    && $r->httpStatus === 422 && $r->details === [['reason' => 'double.rejected']], 'reject');
+                $server->plan([$op->id => ['scenario' => 'unavailable']]);
+                $r = $client->call($op->id, $payload, $ctx(3));
+                $expect($r->error === ErrorCode::Unavailable && $r->outcome === Outcome::NotApplied && $r->retryable, 'unavailable');
+                $server->plan([$op->id => ['scenario' => 'stale']]);
+                $r = $client->call($op->id, $payload, $ctx(4));
+                $expect($r->error === ErrorCode::StaleRevision && $r->httpStatus === 409, 'stale');
+                $server->plan([$op->id => ['scenario' => 'timeout', 'delay_ms' => 900]]);
+                $r = $impatient->call($op->id, $payload, $ctx(5));
+                $expect($r->error === ErrorCode::Timeout && $r->outcome === Outcome::Unknown && $r->mustReconcile(), 'timeout');
+                $server->plan([$op->id => ['scenario' => 'duplicate']]);
+                $c = $ctx(6);
+                $a = $client->call($op->id, $payload, $c);
+                $b = $client->call($op->id, $payload, $c);
+                if ($op->isCommand()) {
+                    $other = new CallContext(
+                        $c->operationId, CallContext::uuid(), ['id' => CallContext::uuid()] + $c->scope,
+                        $c->actorCredential, $c->causationId, $c->expectedRevision, $c->reason,
+                    );
+                    $x = $client->call($op->id, $payload, $other);
+                    $expect($a->ok() && $b->ok() && $b->replayed && $a->data == $b->data && $x->error === ErrorCode::IdempotencyConflict, 'duplicate');
+                } else {
+                    $expect($a->ok() && $b->ok() && ! $b->replayed && $a->data == $b->data, 'duplicate');
+                }
+                $calls += 8 + ($op->isCommand() ? 1 : 0) - 1;
+                foreach ($scenarios as $k => $_) {
+                    $scenarios[$k]++;
+                }
+                $n++;
+            }
+            $report['owners'][$owner] = $n;
+        } finally {
+            $server->stop();
+        }
+    }
+    $report += ['scenarios' => $scenarios, 'http_calls' => $calls];
+}
+
+if ($cmd === 'compat') {
+    $baseDir = isset($opts['base-dir']) ? rtrim((string) $opts['base-dir'], '/') : null;
+    if ($baseDir === null || ! is_dir($baseDir.'/_shared')) {
+        $report += ['base' => null, 'note' => 'no N-1 contracts at base: nothing to compare'];
+    } else {
+        $report += compat($baseDir, $contracts, $err);
+    }
+}
+
+$report['errors'] = count($errors);
+$report['findings'] = array_slice($errors, 0, 200);
+if (isset($opts['out'])) {
+    writeJson((string) $opts['out'], $report, 1);
+}
+foreach (array_slice($errors, 0, 50) as $e) {
+    fwrite(STDERR, "contracts: {$e}\n");
+}
+unset($report['findings']);
+echo json_encode($report, JSON_UNESCAPED_SLASHES)."\n";
+exit($errors === [] ? 0 : 1);
+
+/** @return array{openapi: int, asyncapi: int} */
+function exportContracts(string $contracts, bool $write, callable $err): array
+{
+    $documents = [];
+    $counts = ['openapi' => 0, 'asyncapi' => 0];
+    foreach (glob($contracts.'/*/http/v1/operations.json') ?: [] as $file) {
+        $owner = basename(dirname($file, 3));
+        $source = readJson($file);
+        $paths = [];
+        foreach ($source['operations'] as $operation) {
+            $responses = [];
+            foreach ($operation['responses'] as $status => $schema) {
+                $responses[$status === 'error' ? 'default' : $status] = [
+                    'description' => $status === 'error' ? 'Error' : 'Success',
+                    'content' => ['application/json' => ['schema' => ['$ref' => $schema]]],
+                ];
+            }
+            $consumers = array_values(array_unique(array_map(
+                static fn (array $port): string => $port['consumer_service'].'/'.$port['consumer_module'],
+                operationExportPorts($operation),
+            )));
+            sort($consumers, SORT_STRING);
+            if (isset($paths[$operation['path']])) {
+                throw new \RuntimeException("{$operation['id']}: duplicate path {$operation['path']}");
+            }
+            $paths[$operation['path']] = ['post' => [
+                'operationId' => $operation['id'],
+                'requestBody' => [
+                    'required' => true,
+                    'content' => ['application/json' => ['schema' => ['$ref' => $operation['request']]]],
+                ],
+                'responses' => $responses,
+                'x-edufy-kind' => $operation['kind'],
+                'x-edufy-idempotent' => $operation['idempotent'],
+                'x-edufy-timeout-class' => $operation['timeout_class'],
+                'x-edufy-idempotency-retention-days' => $operation['idempotency_retention_days'],
+                'x-edufy-status' => $operation['status'],
+                'x-edufy-consumers' => $consumers,
+            ]];
+        }
+        $documents[$owner.'/http/v1/openapi.generated.json'] = [
+            'openapi' => '3.1.0',
+            'jsonSchemaDialect' => 'https://json-schema.org/draft/2020-12/schema',
+            'info' => ['title' => $owner.' internal API', 'version' => 'v1'],
+            'paths' => (object) $paths,
+        ];
+        $counts['openapi']++;
+    }
+
+    $consumersByEvent = [];
+    foreach (services() as $service => $manifest) {
+        foreach ($manifest['consumes']['events'] ?? [] as $name) {
+            $consumersByEvent[$name][] = $service;
+        }
+    }
+    foreach (glob($contracts.'/*/events/*/v*.schema.json') ?: [] as $file) {
+        $relative = substr($file, strlen($contracts) + 1);
+        [$owner] = explode('/', $relative);
+        $schema = readJson($file);
+        $name = $schema['properties']['name']['const'];
+        $version = $schema['properties']['version']['const'];
+        $key = $name.'.v'.$version;
+        $target = $owner.'/events/asyncapi.generated.json';
+        $documents[$target] ??= [
+            'asyncapi' => '3.0.0',
+            'info' => ['title' => $owner.' events', 'version' => 'v1'],
+            'channels' => [],
+            'operations' => [],
+        ];
+        if (isset($documents[$target]['channels'][$key])) {
+            throw new \RuntimeException("{$relative}: duplicate event {$key}");
+        }
+        $consumers = array_values(array_unique($consumersByEvent[$name] ?? []));
+        // Owner event annotations narrow the service-level declaration to an exact schema version.
+        // They cannot invent an undeclared consumer or widen a service's event grant.
+        if (array_key_exists('x-edufy-consumers', $schema)) {
+            $exact = $schema['x-edufy-consumers'];
+            if (! is_array($exact) || ! array_is_list($exact)
+                || array_filter($exact, static fn (mixed $id): bool => ! is_string($id)) !== []
+                || count(array_unique($exact)) !== count($exact) || array_diff($exact, $consumers) !== []) {
+                throw new \RuntimeException("{$relative}: exact event consumers must narrow declared service consumers");
+            }
+            $consumers = $exact;
+        }
+        sort($consumers, SORT_STRING);
+        $documents[$target]['channels'][$key] = [
+            'address' => $name,
+            'messages' => [$key => [
+                'name' => $name,
+                'contentType' => 'application/json',
+                'payload' => [
+                    'schemaFormat' => 'application/schema+json;version=draft-2020-12',
+                    'schema' => ['$ref' => substr($relative, strlen($owner.'/events/'))],
+                ],
+            ]],
+            'x-edufy-consumers' => $consumers,
+        ];
+        $documents[$target]['operations'][$key] = [
+            'action' => 'send',
+            'channel' => ['$ref' => '#/channels/'.$key],
+            'messages' => [['$ref' => '#/channels/'.$key.'/messages/'.$key]],
+        ];
+    }
+    $counts['asyncapi'] = count($documents) - $counts['openapi'];
+    ksort($documents, SORT_STRING);
+    foreach ($documents as $relative => $document) {
+        $file = $contracts.'/'.$relative;
+        $content = encodeJson(sortExportKeys($document));
+        if (is_file($file) && file_get_contents($file) === $content) {
+            continue;
+        }
+        if (! $write) {
+            $err("export drift: {$relative}; run php tools/bin/contracts export --write");
+
+            continue;
+        }
+        if ((! is_dir(dirname($file)) && ! mkdir(dirname($file), 0777, true))
+            || file_put_contents($file, $content) !== strlen($content)) {
+            $err("export: cannot write {$relative}");
+        }
+    }
+    $existing = array_merge(
+        glob($contracts.'/*/http/v1/openapi.generated.json') ?: [],
+        glob($contracts.'/*/events/asyncapi.generated.json') ?: [],
+    );
+    sort($existing, SORT_STRING);
+    foreach ($existing as $file) {
+        $relative = substr($file, strlen($contracts) + 1);
+        if (! isset($documents[$relative])) {
+            if (! $write) {
+                $err("export drift: obsolete {$relative}; run php tools/bin/contracts export --write");
+            } elseif (! unlink($file)) {
+                $err("export: cannot remove {$relative}");
+            }
+        }
+    }
+
+    return $counts;
+}
+
+/** Absent ports mean no consumers in both check and export; explicit null or malformed ports are errors. */
+function operationExportPorts(array $operation): array
+{
+    $ports = array_key_exists('ports', $operation) ? $operation['ports'] : [];
+    if (! is_array($ports) || ! array_is_list($ports)) {
+        throw new \RuntimeException($operation['id'].': ports must be a list');
+    }
+    foreach ($ports as $port) {
+        if (! is_array($port) || ! is_string($port['consumer_service'] ?? null) || ! is_string($port['consumer_module'] ?? null)) {
+            throw new \RuntimeException($operation['id'].': invalid consumer port');
+        }
+    }
+
+    return $ports;
+}
+
+/** Sort object keys recursively, preserving JSON arrays (including empty consumer lists). */
+function sortExportKeys(mixed $value): mixed
+{
+    if ($value instanceof \stdClass || (is_array($value) && ! array_is_list($value))) {
+        $properties = (array) $value;
+        ksort($properties, SORT_STRING);
+
+        return (object) array_map(sortExportKeys(...), $properties);
+    }
+
+    return is_array($value) ? array_map(sortExportKeys(...), $value) : $value;
+}
+
+/** @param callable(string): void $err */
+function compat(string $baseDir, string $headDir, callable $err): array
+{
+    $base = new ContractCatalog($baseDir);
+    $head = new ContractCatalog($headDir);
+    $cutover = cutoverRegistry($head, $err);
+    $bv = $base->validator();
+    $hv = $head->validator();
+    $stats = ['base_operations' => 0, 'compared_operations' => 0, 'added_operations' => 0, 'base_events' => 0, 'compared_events' => 0,
+        'breaking' => 0, 'waived' => 0];
+    $finding = static function (string $m, bool $waived) use ($err, &$stats): void {
+        if ($waived) {
+            $stats['waived']++;
+            fwrite(STDERR, "contracts: waived {$m}\n");
+
+            return;
+        }
+        $stats['breaking']++;
+        $err($m);
+    };
+    // shared envelopes: command = request side, success/error/event/scope/money = both directions
+    foreach (['command' => 'request', 'success' => 'response', 'error' => 'response', 'event' => 'response', 'scope' => 'both', 'money' => 'both'] as $f => $dir) {
+        $a = json_decode((string) @file_get_contents("{$baseDir}/_shared/{$f}.schema.json"), true);
+        $b = json_decode((string) @file_get_contents("{$headDir}/_shared/{$f}.schema.json"), true);
+        if (! is_array($b)) {
+            $finding("_shared/{$f}.schema.json removed", false);
+
+            continue;
+        }
+        foreach (schemaBreaks($a, $b, $dir) as $m) {
+            $finding("_shared/{$f}.schema.json {$m}", false);
+        }
+    }
+    foreach ($base->owners() as $owner) {
+        $bOps = $base->operations($owner);
+        $hOps = in_array($owner, $head->owners(), true) ? $head->operations($owner) : [];
+        if (! in_array($owner, $head->owners(), true)) {
+            $finding("owner {$owner} removed", isset($cutover['owners'][$owner]));
+        }
+        $hRaw = is_file("{$headDir}/{$owner}/http/v1/operations.json") ? json_decode((string) file_get_contents("{$headDir}/{$owner}/http/v1/operations.json"), true) : [];
+        $waivers = array_column($hRaw['breaking_changes'] ?? [], null, 'operation');
+        $bRaw = json_decode((string) file_get_contents("{$baseDir}/{$owner}/http/v1/operations.json"), true);
+        $draft = array_column(array_map(static fn (array $o): array => ['id' => $o['id'], 'draft' => ($o['status'] ?? null) === 'draft'], $bRaw['operations']), 'draft', 'id');
+        foreach ($bOps as $id => $old) {
+            $stats['base_operations']++;
+            $draftWaiver = isset($waivers[$id]) && ($draft[$id] ?? false) && ($waivers[$id]['reason'] ?? '') !== ''
+                && ($waivers[$id]['change_id'] ?? null) === 'draft-compatibility:'.$id;
+            $w = $draftWaiver || isset($cutover['operations'][$id]);
+            $new = $hOps[$id] ?? null;
+            if ($new === null) {
+                $finding("{$id}: operation removed (N-1 consumers still call it)", $w);
+
+                continue;
+            }
+            $stats['compared_operations']++;
+            foreach (['path', 'method', 'kind', 'successStatus'] as $k) {
+                $old->{$k} === $new->{$k} || $finding("{$id}: {$k} changed {$old->{$k}} -> {$new->{$k}}", $w);
+            }
+            $rq = [json_decode((string) file_get_contents(schemaFile($baseDir, $old->requestSchemaId)), true), json_decode((string) file_get_contents(schemaFile($headDir, $new->requestSchemaId)), true)];
+            foreach (schemaBreaks($rq[0], $rq[1], 'request') as $m) {
+                $finding("{$id} request {$m}", $w);
+            }
+            $rs = [json_decode((string) file_get_contents(schemaFile($baseDir, $old->responseSchemaId)), true), json_decode((string) file_get_contents(schemaFile($headDir, $new->responseSchemaId)), true)];
+            foreach (schemaBreaks($rs[0], $rs[1], 'response') as $m) {
+                $finding("{$id} response {$m}", $w);
+            }
+            // behaviour: N-1 consumer request accepted by N; N response accepted by N-1 consumer
+            $hv->validate($old->examples['request'] ?? null, $new->requestSchemaId) === [] || $finding("{$id}: N-1 request example rejected by N", $w);
+            $bv->validate($new->examples['response'] ?? null, $old->responseSchemaId) === [] || $finding("{$id}: N response example rejected by N-1", $w);
+        }
+        $stats['added_operations'] += count(array_diff_key($hOps, $bOps));
+    }
+    foreach (glob("{$baseDir}/*/events/*/v*.schema.json") ?: [] as $file) {
+        $rel = substr($file, strlen($baseDir) + 1);
+        $stats['base_events']++;
+        $nf = "{$headDir}/{$rel}";
+        if (! is_file($nf)) {
+            $entry = $cutover['events'][$rel] ?? null;
+            if ($entry !== null && $entry['to'] !== null) {
+                $target = "{$headDir}/{$entry['to']}";
+                try {
+                    if (cutoverEvent($file) !== cutoverEvent($target)) {
+                        $finding("event {$rel} cutover to {$entry['to']}: schema differs beyond producer", false);
+
+                        continue;
+                    }
+                } catch (\Throwable $e) {
+                    $finding("event {$rel} cutover to {$entry['to']}: ".$e->getMessage(), false);
+
+                    continue;
+                }
+            }
+            $finding("event {$rel} removed (publish vN+1 next to vN instead)", $entry !== null);
+
+            continue;
+        }
+        $stats['compared_events']++;
+        foreach (schemaBreaks(json_decode((string) file_get_contents($file), true), json_decode((string) file_get_contents($nf), true), 'response') as $m) {
+            $finding("event {$rel} {$m}", false);
+        }
+    }
+
+    return $stats;
+}
+
+/**
+ * Load all cutover files, rejecting stale entries before they can waive compatibility findings.
+ *
+ * @param  callable(string): void  $err
+ * @return array{owners: array<string, bool>, operations: array<string, array>, events: array<string, array>}
+ */
+function cutoverRegistry(ContractCatalog $catalog, callable $err): array
+{
+    $dir = $catalog->contractsDir;
+    $out = ['owners' => [], 'operations' => [], 'events' => []];
+    $files = glob("{$dir}/_cutover/*.json") ?: [];
+    if ($files === []) {
+        return $out;
+    }
+    try {
+        $schema = json_decode((string) file_get_contents(root().'/architecture/schemas/cutover.schema.json'), false, 512, JSON_THROW_ON_ERROR);
+        $validator = new Validator;
+        $operations = [];
+        foreach ($catalog->owners() as $owner) {
+            $operations += $catalog->operations($owner);
+        }
+    } catch (\Throwable $e) {
+        $err('cutover: cannot validate registry: '.$e->getMessage());
+
+        return $out;
+    }
+    $seen = [];
+    foreach ($files as $file) {
+        $rel = '_cutover/'.basename($file);
+        try {
+            $doc = json_decode((string) file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
+            if (! $validator->validate($doc, $schema)->isValid()) {
+                $err("{$rel}: invalid cutover registry (architecture/schemas/cutover.schema.json)");
+
+                continue;
+            }
+        } catch (\Throwable $e) {
+            $err("{$rel}: invalid cutover registry: ".$e->getMessage());
+
+            continue;
+        }
+        $adr = root().'/'.$doc->adr;
+        if (! is_file($adr) || ! str_contains((string) file_get_contents($adr), 'contracts/_cutover/adr-007.json')) {
+            $err("{$rel}: ADR missing or does not reference contracts/_cutover/adr-007.json");
+
+            continue;
+        }
+        foreach (['owners_removed' => 'owners', 'operations' => 'operations', 'events' => 'events'] as $field => $kind) {
+            foreach ($doc->{$field} as $entry) {
+                $key = match ($kind) {
+                    'owners' => $entry,
+                    'operations' => $entry->operation,
+                    'events' => $entry->from,
+                };
+                $identity = $kind.':'.$key;
+                if (isset($seen[$identity])) {
+                    $err("{$rel}: duplicate cutover {$kind} entry {$key}");
+
+                    continue;
+                }
+                $seen[$identity] = true;
+                if ($kind === 'owners') {
+                    if (is_dir("{$dir}/{$key}")) {
+                        $err("{$rel}: cutover owner {$key} still exists");
+
+                        continue;
+                    }
+                    $out['owners'][$key] = true;
+                } elseif ($kind === 'operations') {
+                    if (isset($operations[$key])) {
+                        $err("{$rel}: cutover operation {$key} still exists");
+
+                        continue;
+                    }
+                    if ($entry->replacement !== null && ! isset($operations[$entry->replacement])) {
+                        $err("{$rel}: cutover replacement {$entry->replacement} does not exist");
+
+                        continue;
+                    }
+                    $out['operations'][$key] = (array) $entry;
+                } else {
+                    if (is_file("{$dir}/{$key}")) {
+                        $err("{$rel}: cutover event {$key} still exists");
+
+                        continue;
+                    }
+                    if ($entry->to !== null && ! is_file("{$dir}/{$entry->to}")) {
+                        $err("{$rel}: cutover event target {$entry->to} does not exist");
+
+                        continue;
+                    }
+                    $out['events'][$key] = (array) $entry;
+                }
+            }
+        }
+    }
+
+    return $out;
+}
+
+/** Canonical event JSON, ignoring its location ($id) and only the envelope producer values. */
+function cutoverEvent(string $file): string
+{
+    $schema = json_decode((string) file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
+    unset($schema->{'$id'}, $schema->properties->producer->const);
+    foreach ($schema->examples ?? [] as $example) {
+        unset($example->producer);
+    }
+    $sort = static function (mixed $value) use (&$sort): mixed {
+        if ($value instanceof \stdClass) {
+            $properties = get_object_vars($value);
+            ksort($properties, SORT_STRING);
+
+            return (object) array_map($sort, $properties);
+        }
+
+        return is_array($value) ? array_map($sort, $value) : $value;
+    };
+
+    return json_encode($sort($schema), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+}
+
+function schemaFile(string $dir, string $id): string
+{
+    return $dir.'/'.substr($id, strlen(SchemaValidator::BASE));
+}
+
+/**
+ * Breaking differences between two versions of one schema. request: new must accept everything old accepts
+ * (superset(old, new)); response: old must accept everything new produces (superset(new, old)).
+ *
+ * @return list<string>
+ */
+function schemaBreaks(mixed $old, mixed $new, string $direction): array
+{
+    $out = [];
+    $strip = static function (mixed $s) use (&$strip): mixed {
+        if (! is_array($s)) {
+            return $s;
+        }
+        unset($s['$id'], $s['title'], $s['$comment'], $s['description'], $s['examples']);
+
+        return array_map($strip, $s);
+    };
+    $old = $strip($old);
+    $new = $strip($new);
+    if ($direction === 'request' || $direction === 'both') {
+        superset($old, $new, '', $out, 'N-1 request no longer accepted');
+    }
+    if ($direction === 'response' || $direction === 'both') {
+        superset($new, $old, '', $out, 'N output not accepted by N-1');
+    }
+
+    return array_values(array_unique($out));
+}
+
+/** @return list<string> JSON types a schema admits (null = any) */
+function types(array $s): ?array
+{
+    if (isset($s['const'])) {
+        return [gettype($s['const']) === 'integer' ? 'integer' : (gettype($s['const']) === 'double' ? 'number' : (gettype($s['const']) === 'boolean' ? 'boolean' : (gettype($s['const']) === 'NULL' ? 'null' : 'string')))];
+    }
+    if (! isset($s['type'])) {
+        return null;
+    }
+
+    return (array) $s['type'];
+}
+
+/**
+ * Does $b accept every instance $a accepts? Appends "<pointer>: <reason>" for each violation.
+ *
+ * @param  list<string>  $out
+ */
+function superset(mixed $a, mixed $b, string $ptr, array &$out, string $why): void
+{
+    $at = $ptr === '' ? '/' : $ptr;
+    if ($b === true || $b === [] || $a === $b) {
+        return;
+    }
+    if (! is_array($a) || ! is_array($b)) {
+        $out[] = "{$at}: {$why} (schema changed)";
+
+        return;
+    }
+    foreach (['allOf', '$ref'] as $k) {
+        if (($a[$k] ?? null) !== ($b[$k] ?? null)) {
+            $out[] = "{$at}: {$why} ({$k} changed)";
+        }
+    }
+    // anyOf
+    $aBranches = isset($a['anyOf']) ? $a['anyOf'] : null;
+    $bBranches = isset($b['anyOf']) ? $b['anyOf'] : null;
+    if ($aBranches !== null || $bBranches !== null) {
+        foreach ($aBranches ?? [array_diff_key($a, ['anyOf' => 1])] as $i => $branch) {
+            $ok = false;
+            foreach ($bBranches ?? [array_diff_key($b, ['anyOf' => 1])] as $cand) {
+                $tmp = [];
+                superset($branch, $cand, $ptr, $tmp, $why);
+                $ok = $ok || $tmp === [];
+            }
+            $ok || $out[] = "{$at}: {$why} (anyOf branch {$i} not covered)";
+        }
+
+        return;
+    }
+    $ta = types($a);
+    $tb = types($b);
+    if ($tb !== null) {
+        if ($ta === null) {
+            $out[] = "{$at}: {$why} (type restricted to ".implode('|', $tb).')';
+        } else {
+            foreach ($ta as $t) {
+                in_array($t, $tb, true) || ($t === 'integer' && in_array('number', $tb, true)) || $out[] = "{$at}: {$why} (type {$t} no longer allowed)";
+            }
+        }
+    }
+    if (array_key_exists('const', $b) && (! array_key_exists('const', $a) || $a['const'] !== $b['const'])) {
+        $out[] = "{$at}: {$why} (const)";
+    }
+    if (isset($b['enum'])) {
+        $src = $a['enum'] ?? (array_key_exists('const', $a) ? [$a['const']] : null);
+        if ($src === null) {
+            $out[] = "{$at}: {$why} (enum introduced)";
+        } else {
+            foreach ($src as $v) {
+                in_array($v, $b['enum'], true) || $out[] = "{$at}: {$why} (enum value ".json_encode($v).' removed)';
+            }
+        }
+    }
+    foreach (['maxLength', 'maxItems', 'maximum', 'maxProperties'] as $k) {
+        if (isset($b[$k]) && (! isset($a[$k]) || $a[$k] > $b[$k])) {
+            $out[] = "{$at}: {$why} ({$k} tightened)";
+        }
+    }
+    foreach (['minLength', 'minItems', 'minimum', 'minProperties'] as $k) {
+        if (isset($b[$k]) && (! isset($a[$k]) || $a[$k] < $b[$k])) {
+            $out[] = "{$at}: {$why} ({$k} tightened)";
+        }
+    }
+    foreach (['pattern', 'format', 'multipleOf'] as $k) {
+        if (isset($b[$k]) && ($a[$k] ?? null) !== $b[$k]) {
+            $out[] = "{$at}: {$why} ({$k} changed)";
+        }
+    }
+    foreach ($b['required'] ?? [] as $r) {
+        in_array($r, $a['required'] ?? [], true) || $out[] = "{$at}: {$why} (property {$r} became required)";
+    }
+    $aProps = $a['properties'] ?? [];
+    $bProps = $b['properties'] ?? [];
+    $bClosed = ($b['additionalProperties'] ?? true) === false;
+    $aClosed = ($a['additionalProperties'] ?? true) === false;
+    foreach ($aProps as $name => $schema) {
+        if (array_key_exists($name, $bProps)) {
+            superset($schema, $bProps[$name], "{$ptr}/properties/{$name}", $out, $why);
+        } elseif ($bClosed) {
+            $out[] = "{$at}: {$why} (property {$name} no longer allowed)";
+        }
+    }
+    if (! $aClosed) {
+        foreach ($bProps as $name => $schema) {
+            array_key_exists($name, $aProps) || $schema === [] || $schema === true || $out[] = "{$at}: {$why} (open object now constrains {$name})";
+        }
+        $bClosed && $out[] = "{$at}: {$why} (additionalProperties closed)";
+    }
+    if (($b['unevaluatedProperties'] ?? true) === false && ($a['unevaluatedProperties'] ?? true) !== false) {
+        $out[] = "{$at}: {$why} (unevaluatedProperties closed)";
+    }
+    if (isset($a['items']) || isset($b['items'])) {
+        superset($a['items'] ?? true, $b['items'] ?? true, "{$ptr}/items", $out, $why);
+    }
+}

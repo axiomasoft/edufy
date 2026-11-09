@@ -1,0 +1,49 @@
+{
+  "id": "public",
+  "display_name": "public-showcase",
+  "domain": "public",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "public"
+    ]
+  },
+  "kind": "owner",
+  "modules": [
+    "Showcase"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [],
+  "db": {
+    "schema": "public_portal",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "public"
+      ]
+    },
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "public.enrollment_funnel_reader.pending_request_count",
+      "public.projections.read"
+    ],
+    "events": [
+      "showcase.enrollment_request.created",
+      "showcase.enrollment_request.decided"
+    ]
+  },
+  "consumes": {
+    "http": [
+      "community.public_posts.read",
+      "identity.guardianship.read",
+      "school.actor_context.resolve",
+      "school.enrollment.activate"
+    ],
+    "events": []
+  }
+}

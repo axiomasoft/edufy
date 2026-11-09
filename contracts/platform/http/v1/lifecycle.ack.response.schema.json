@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/lifecycle.ack.response.schema.json",
+  "title": "platform.lifecycle.ack response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["result"],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": ["command_id", "version", "disposition", "state"],
+          "properties": {
+            "command_id": {"type": "string", "format": "uuid"},
+            "version": {"type": "integer", "minimum": 1},
+            "disposition": {"type": "string", "enum": ["deleted", "retained", "held", "blocked", "uncertain"]},
+            "state": {"type": "string", "maxLength": 255}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

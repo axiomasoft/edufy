@@ -1,0 +1,330 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/impact <base> [<head>] [--files=<file>|--files=-] [--ledger-base=<commit-sha>] [--full] [--shadow [--scope=task|pr|qualification]] [--out=<file>] [--github-output=<file>]
+ *
+ * Impact selection of a change (Service_Monorepo_Standard §10). Paths changed between <base> and <head>
+ * (git diff --name-only --no-renames, deletions included; default head HEAD) — or the list in --files (one path per
+ * line, '-' = stdin; no git needed) — are attributed to services:
+ *   modules/<s>/<Module>/**  → s (and the module itself for module suites)
+ *   apps/<s>/**              → s (all modules of s)
+ *   contracts/<o>/**         → o + every consumer of o (apps/<c>/service.json consumes.http "o.*" or an event o provides)
+ *   contracts/_shared/**, packages/**, tools/**, docker/**, .github/**, architecture/**, root build files → all services
+ *   docs/**, plans/**, audits/**, root *.md, contracts/*.md                                           → no service
+ *   anything else (unknown path, modules/<x>/ or apps/<x>/ of no service)                          → all services
+ * Fails closed: an unresolvable base, an empty --files source or git failure is exit 2 (never "nothing changed").
+ * --ledger-base opts into attributing ONLY appended native moved-test dispositions to their actual modules.
+ * It requires a literal full commit SHA ancestral to the candidate (HEAD for --files, otherwise <head>).
+ * --files examines the worktree, including dirty/untracked tests; diff mode examines committed <head> blobs.
+ * Every new test must be in the change list and absent at the baseline. All other ledger data must be unchanged.
+ * Unsupported/unreadable ledger changes stay global. This selection does not replace the canonical ledger gate.
+ * --full selects everything (schedule runs, no usable base). Output: JSON summary on stdout (and --out); with
+ * --github-output the job outputs services=<json list>, modules=<json list of "service:Module">, full, any, php_files.
+ * --shadow adds advisory reverse dependency selection; existing outputs still drive gate/CI unchanged.
+ * task includes dirty/untracked paths, pr compares immutable commits, qualification selects all.
+ * Exit: 0 ok, 2 cannot determine the change, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$args, $opts] = parseArgs($argv);
+if (isset($opts['scope']) && (! isset($opts['shadow']) || ! in_array($opts['scope'], ['task', 'pr', 'qualification'], true))
+    || isset($opts['shadow']) && $opts['shadow'] !== true) {
+    fwrite(STDERR, "impact: --scope=task|pr|qualification requires --shadow\n");
+    exit(64);
+}
+if (($opts['scope'] ?? null) === 'pr' && (isset($opts['files']) || $args === [])) {
+    fwrite(STDERR, "impact: PR scope requires a committed base/head comparison, without --files\n");
+    exit(64);
+}
+if (($opts['scope'] ?? null) === 'qualification') {
+    $opts['full'] = true;
+}
+if (count($args) > 2 || (count($args) === 0 && ! isset($opts['files']) && ! isset($opts['full']))) {
+    fwrite(STDERR, "Usage: tools/bin/impact <base> [<head>] [--files=<file>|-] [--ledger-base=<commit-sha>] [--full] [--out=<file>] [--github-output=<file>]\n");
+    exit(64);
+}
+$root = root();
+$services = services();
+$all = array_keys($services);
+
+const DOC_PREFIXES = ['docs/', 'plans/', 'audits/'];
+const GLOBAL_PREFIXES = ['contracts/_shared/', 'packages/', 'tools/', 'docker/', '.github/', 'architecture/'];
+const GLOBAL_ROOT_FILES = ['composer.json', 'composer.lock', 'Makefile', '.gitignore', '.gitattributes', '.dockerignore', '.editorconfig'];
+
+function impactFail(string $m): never
+{
+    fwrite(STDERR, "impact: {$m}\n");
+    exit(2);
+}
+
+/** @return list<string> */
+function changedPaths(array $args, array $opts, string $root): array
+{
+    if (isset($opts['files'])) {
+        $src = $opts['files'] === '-' || $opts['files'] === true ? 'php://stdin' : (string) $opts['files'];
+        $raw = @file_get_contents($src);
+        $raw === false && impactFail("cannot read --files {$src}");
+        // git C-quotes non-ASCII paths unless core.quotepath=off (for example a Cyrillic directory name): unquote them
+        $unquote = static fn (string $p): string => strlen($p) > 1 && $p[0] === '"' && str_ends_with($p, '"') ? stripcslashes(substr($p, 1, -1)) : $p;
+        $paths = array_values(array_filter(array_map(static fn (string $p): string => $unquote(trim($p)), explode("\n", $raw)), static fn (string $p): bool => $p !== ''));
+        $paths === [] && impactFail('--files is empty (an empty change list is never assumed)');
+
+        return $paths;
+    }
+    exec('command -v git >/dev/null 2>&1', $o, $hasGit);
+    $hasGit === 0 || impactFail('git is not available (run on the CI runner / host, or pass --files)');
+    $base = $args[0];
+    $head = $args[1] ?? 'HEAD';
+    foreach ([$base, $head] as $ref) {
+        preg_match('/^[A-Za-z0-9._\/~^@{}-]+$/D', $ref) === 1 || impactFail("invalid ref {$ref}");
+        exec('git -C '.escapeshellarg($root).' rev-parse --verify --quiet '.escapeshellarg($ref.'^{commit}').' 2>/dev/null', $o, $rc);
+        $rc === 0 || impactFail("ref {$ref} is not a commit here (fetch-depth 0?)");
+    }
+    $out = [];
+    exec('git -C '.escapeshellarg($root).' -c core.quotepath=off diff --name-only --no-renames '.escapeshellarg($base).' '.escapeshellarg($head), $out, $rc);
+    $rc === 0 || impactFail("git diff {$base} {$head} failed ({$rc})");
+
+    return array_values(array_filter($out, static fn (string $p): bool => $p !== ''));
+}
+
+/** Git object reads never consult the index or worktree. */
+function impactGit(string $root, array $args, ?int &$rc = null): string
+{
+    $out = [];
+    exec('git -C '.escapeshellarg($root).' '.implode(' ', array_map('escapeshellarg', $args)).' 2>/dev/null', $out, $rc);
+
+    return implode("\n", $out);
+}
+
+/** @return array{string, ?string}|null baseline and immutable head (null means worktree) */
+function ledgerComparison(array $args, array $opts, string $root): ?array
+{
+    if (! isset($opts['ledger-base'])) {
+        return null;
+    }
+    $base = $opts['ledger-base'];
+    if (! is_string($base) || preg_match('/^[a-f0-9]{40}$/D', $base) !== 1) {
+        impactFail('--ledger-base requires a literal full commit SHA');
+    }
+    if (impactGit($root, ['cat-file', '-t', $base], $rc) !== 'commit' || $rc !== 0) {
+        impactFail('--ledger-base is not a commit here');
+    }
+    $ref = isset($opts['files']) || isset($opts['full']) ? 'HEAD' : ($args[1] ?? 'HEAD');
+    $head = impactGit($root, ['rev-parse', '--verify', '--end-of-options', $ref.'^{commit}'], $rc);
+    $rc === 0 || impactFail('cannot resolve ledger candidate commit');
+    impactGit($root, ['merge-base', '--is-ancestor', $base, $head], $rc);
+    $rc === 0 || impactFail('--ledger-base is not an ancestor of the candidate');
+
+    return [$base, isset($opts['files']) ? null : $head];
+}
+
+/** An exact regular file: reject symlinks, including any symlinked parent directory. */
+function ledgerRegularFile(string $root, ?string $head, string $path): bool
+{
+    if ($head === null) {
+        return realpath($root.'/'.$path) === $root.'/'.$path && is_file($root.'/'.$path) && is_readable($root.'/'.$path);
+    }
+    $entry = impactGit($root, ['ls-tree', $head, '--', $path], $rc);
+
+    return $rc === 0 && preg_match('/^100(?:644|755) blob [a-f0-9]{40}\t'.preg_quote($path, '/').'$/D', $entry) === 1;
+}
+
+/** @return list<array{string, string}>|null null keeps the ledger global */
+function additiveLedgerOwners(string $root, array $comparison, array $paths, array $services): ?array
+{
+    [$base, $head] = $comparison;
+    $ledger = 'architecture/ledger/test-migration.json';
+    if (! ledgerRegularFile($root, $base, $ledger) || ! ledgerRegularFile($root, $head, $ledger)) {
+        return null;
+    }
+    $before = impactGit($root, ['show', $base.':'.$ledger], $rc);
+    if ($rc !== 0) {
+        return null;
+    }
+    $after = $head === null ? @file_get_contents($root.'/'.$ledger) : impactGit($root, ['show', $head.':'.$ledger], $rc);
+    if ($after === false || $rc !== 0) {
+        return null;
+    }
+    require_once __DIR__.'/lib/test-ledger.php';
+    try {
+        $beforeDocument = json_decode($before, false, 512, JSON_THROW_ON_ERROR);
+        $afterDocument = json_decode($after, false, 512, JSON_THROW_ON_ERROR);
+        $before = json_decode($before, true, 512, JSON_THROW_ON_ERROR);
+        $after = json_decode($after, true, 512, JSON_THROW_ON_ERROR);
+        if (! is_array($before) || ! is_array($after)) {
+            return null;
+        }
+        decodeTestLedger($before);
+        decodeTestLedger($after);
+        if (! is_array($beforeDocument->active->files) || ! is_array($afterDocument->active->files)) {
+            return null;
+        }
+    } catch (\JsonException|\RuntimeException $e) {
+        return null;
+    }
+    $oldFiles = $before['active']['files'];
+    $newFiles = $after['active']['files'];
+    $oldRows = $beforeDocument->active->files;
+    $newRows = $afterDocument->active->files;
+    unset($beforeDocument->active->files, $afterDocument->active->files);
+    // Strict comparison deliberately rejects edits to history, obligations, policy, exemptions and schema.
+    if (json_encode($beforeDocument) !== json_encode($afterDocument) || count($newFiles) <= count($oldFiles)
+        || json_encode(array_slice($newRows, 0, count($oldRows))) !== json_encode($oldRows)) {
+        return null;
+    }
+    $owners = [];
+    foreach (array_slice($newFiles, count($oldFiles)) as $row) {
+        $keys = array_keys($row);
+        sort($keys);
+        if ($keys !== ['dependency_scan_exempt', 'file', 'original_sha256', 'runner_results', 'status']
+            || $row['status'] !== 'moved' || $row['dependency_scan_exempt'] !== false || $row['original_sha256'] !== null) {
+            return null;
+        }
+        $path = $row['file'];
+        if (preg_match('#^modules/([a-z][a-z0-9]*)/([A-Z][A-Za-z0-9]*)/tests/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+Test\.php$#D', $path, $match) !== 1
+            || ! isset($services[$match[1]]) || ! in_array($match[2], $services[$match[1]]['modules'] ?? [], true)
+            || ! in_array($path, $paths, true) || ! ledgerRegularFile($root, $head, $path)
+            || ! ledgerRegularFile($root, $head, 'modules/'.$match[1].'/'.$match[2].'/composer.json')) {
+            return null;
+        }
+        $existing = impactGit($root, ['ls-tree', $base, '--', $path], $rc);
+        if ($rc !== 0 || $existing !== '') {
+            return null;
+        }
+        $owners[$match[1].':'.$match[2]] = [$match[1], $match[2]];
+    }
+
+    return array_values($owners);
+}
+
+$full = isset($opts['full']);
+$paths = $full ? [] : changedPaths($args, $opts, $root);
+$comparison = ledgerComparison($args, $opts, $root);
+$ledgerOwners = $comparison !== null && in_array('architecture/ledger/test-migration.json', $paths, true)
+    ? additiveLedgerOwners($root, $comparison, $paths, $services) : null;
+
+// owner => consumers, from service.json consumes
+$eventOwner = [];
+foreach ($services as $id => $s) {
+    foreach ($s['provides']['events'] ?? [] as $e) {
+        $eventOwner[$e] = $id;
+    }
+}
+$consumers = [];
+foreach ($services as $id => $s) {
+    foreach ($s['consumes']['http'] ?? [] as $op) {
+        $o = explode('.', (string) $op, 2)[0];
+        $o !== $id && $consumers[$o][$id] = true;
+    }
+    foreach ($s['consumes']['events'] ?? [] as $e) {
+        $o = $eventOwner[$e] ?? null;
+        $o !== null && $o !== $id && $consumers[$o][$id] = true;
+    }
+}
+
+$selected = [];   // service => list of reasons
+$modules = [];    // service => module => true (module-level selection)
+$wholeService = []; // service => true when every module of it is selected
+$unknown = [];
+$docs = [];
+$globalBy = [];
+$phpFiles = [];
+$add = static function (string $svc, string $reason) use (&$selected): void {
+    $selected[$svc][] = $reason;
+};
+foreach ($paths as $p) {
+    // PHP sources still present at head (pint input): *.php outside vendor, and the extension-less tools/bin scripts
+    if (is_file($root.'/'.$p) && ! str_contains($p, '/vendor/') && (str_ends_with($p, '.php') || preg_match('#^tools/bin/[a-z-]+$#D', $p) === 1)) {
+        $phpFiles[] = $p;
+    }
+    $seg = explode('/', $p);
+    if ($p === 'architecture/ledger/test-migration.json' && $ledgerOwners !== null) {
+        foreach ($ledgerOwners as [$svc, $module]) {
+            $add($svc, "native-test-ledger:{$p}");
+            $modules[$svc][$module] = true;
+        }
+
+        continue;
+    }
+    if (in_array($p, GLOBAL_ROOT_FILES, true) || array_filter(GLOBAL_PREFIXES, static fn (string $g): bool => str_starts_with($p, $g)) !== []) {
+        $globalBy[] = $p;
+
+        continue;
+    }
+    if (array_filter(DOC_PREFIXES, static fn (string $d): bool => str_starts_with($p, $d)) !== [] || (count($seg) === 1 && str_ends_with($p, '.md')) || ($seg[0] === 'contracts' && count($seg) === 2 && str_ends_with($p, '.md'))) {
+        $docs[] = $p;
+
+        continue;
+    }
+    if ($seg[0] === 'modules' && count($seg) >= 4 && isset($services[$seg[1]]) && in_array($seg[2], $services[$seg[1]]['modules'] ?? [], true)) {
+        $add($seg[1], "module:{$p}");
+        $modules[$seg[1]][$seg[2]] = true;
+
+        continue;
+    }
+    if ($seg[0] === 'apps' && count($seg) >= 3 && isset($services[$seg[1]])) {
+        $add($seg[1], "app:{$p}");
+        $wholeService[$seg[1]] = true;
+
+        continue;
+    }
+    if ($seg[0] === 'contracts' && count($seg) >= 3 && isset($services[$seg[1]])) {
+        $add($seg[1], "contract-owner:{$p}");
+        $wholeService[$seg[1]] = true;
+        foreach (array_keys($consumers[$seg[1]] ?? []) as $c) {
+            $add($c, "contract-consumer:{$p}");
+            $wholeService[$c] = true;
+        }
+
+        continue;
+    }
+    $unknown[] = $p;
+}
+$isFull = $full || $globalBy !== [] || $unknown !== [];
+if ($isFull) {
+    foreach ($all as $s) {
+        $wholeService[$s] = true;
+        $selected[$s] ??= [];
+    }
+}
+ksort($selected);
+$moduleList = [];
+foreach (array_keys($selected) as $s) {
+    $names = isset($wholeService[$s]) ? ($services[$s]['modules'] ?? []) : array_keys($modules[$s] ?? []);
+    sort($names);
+    foreach ($names as $m) {
+        $moduleList[] = "{$s}:{$m}";
+    }
+}
+$summary = [
+    'base' => $full ? null : ($args[0] ?? null), 'head' => $full ? null : ($args[1] ?? (isset($opts['files']) ? null : 'HEAD')),
+    'changed' => count($paths), 'full' => $isFull,
+    'full_reason' => $full ? '--full' : ($globalBy !== [] ? 'global path' : ($unknown !== [] ? 'unknown path' : null)),
+    'services' => array_keys($selected), 'modules' => $moduleList,
+    'reasons' => array_map(static fn (array $r): array => array_slice(array_values(array_unique($r)), 0, 20), $selected),
+    'global_paths' => array_slice($globalBy, 0, 50), 'unknown_paths' => $unknown, 'docs_only_paths' => count($docs),
+    'php_files' => $phpFiles,
+];
+if (isset($opts['shadow'])) {
+    require __DIR__.'/lib/impact-shadow.php';
+    $summary['shadow'] = impactShadow($root, $args, $opts, $paths, $services, $comparison);
+}
+$json = encodeJson($summary, 2);
+isset($opts['out']) && file_put_contents((string) $opts['out'], $json);
+if (isset($opts['github-output'])) {
+    $lines = 'services='.json_encode(array_keys($selected))."\n"
+        .'modules='.json_encode($moduleList)."\n"
+        .'full='.($isFull ? 'true' : 'false')."\n"
+        .'any='.($selected !== [] ? 'true' : 'false')."\n"
+        .'php_files='.json_encode($phpFiles)."\n";
+    file_put_contents((string) $opts['github-output'], $lines, FILE_APPEND);
+}
+fwrite(STDOUT, $json);
+fwrite(STDERR, sprintf("impact: %d paths -> %s%s\n", count($paths), $isFull ? 'ALL ' : '', implode(',', array_keys($selected)) ?: '(none)'));
+exit(0);

@@ -1,0 +1,56 @@
+{
+  "tests": [
+    {
+      "class": "CurrentPrescreenVerdictTest",
+      "owners": ["identity", "moderation", "school", "community"],
+      "runtime_apps": ["identity", "moderation", "school"]
+    },
+    {
+      "class": "Messenger\\Tests\\Feature\\HeldBindingMigrationResetTest",
+      "owners": [
+        "identity",
+        "community"
+      ]
+    },
+    {
+      "class": "Messenger\\Tests\\Feature\\Boundary\\PrincipalDirectoryHostTest",
+      "owners": [
+        "identity",
+        "community"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
+    },
+    {
+      "class": "Messenger\\Tests\\Feature\\Boundary\\ClassAuthorizationHostTest",
+      "owners": [
+        "identity",
+        "school",
+        "community"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school"
+      ]
+    },
+    {
+      "class": "TranscriptAuthorityHostTest",
+      "owners": [
+        "community",
+        "identity",
+        "school",
+        "ai"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "ai"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000a1",
+    "01920000-0000-7000-8000-0000000000b1"
+  ]
+}

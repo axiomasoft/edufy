@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/billing.burn.threshold/v1.schema.json",
+  "title": "billing.burn.threshold",
+  "$comment": "E1 event; payload from Billing events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "billing.burn.threshold"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "period_start",
+        "threshold_percent",
+        "percent_used",
+        "grant_amount",
+        "consumed_amount"
+      ],
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "threshold_percent": {
+          "type": "integer"
+        },
+        "percent_used": {
+          "type": "number"
+        },
+        "grant_amount": {
+          "type": "number"
+        },
+        "consumed_amount": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "billing.burn.threshold",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "account_id": "01920000-0000-7000-8000-000000000001",
+        "period_start": "2026-10-09",
+        "threshold_percent": 1,
+        "percent_used": 1,
+        "grant_amount": 1,
+        "consumed_amount": 1
+      }
+    }
+  ]
+}

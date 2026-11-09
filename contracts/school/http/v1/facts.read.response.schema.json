@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/facts.read.response.schema.json",
+  "title": "school.facts.read response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.response.schema.json#/properties/data/properties/result"
+                },
+                {
+                  "properties": {
+                    "meta": {
+                      "properties": {
+                        "form": {
+                          "const": "daily_dashboard"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.academic-year-on.response.schema.json#/properties/data/properties/result"
+                },
+                {
+                  "properties": {
+                    "meta": {
+                      "properties": {
+                        "form": {
+                          "const": "academic_year"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.contingent-counts.response.schema.json#/properties/data/properties/result"
+                },
+                {
+                  "properties": {
+                    "meta": {
+                      "properties": {
+                        "form": {
+                          "const": "contingent_counts"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.report-counts.response.schema.json#/properties/data/properties/result"
+                },
+                {
+                  "properties": {
+                    "meta": {
+                      "properties": {
+                        "form": {
+                          "const": "report_counts"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
