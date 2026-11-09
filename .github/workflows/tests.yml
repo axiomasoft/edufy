@@ -302,7 +302,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Set up Buildx (layer cache for the tools image)
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build the tools image (PHP 8.5, pinned base)
         run: |
@@ -373,7 +373,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Set up Buildx (layer cache for the tools image)
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build the tools image (PHP 8.5, pinned base)
         run: |
@@ -449,7 +449,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Set up Buildx (layer cache for the tools image)
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build the tools image (PHP 8.5, pinned base)
         run: |
@@ -499,7 +499,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Set up Buildx (layer cache for the tools image)
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build the tools image (PHP 8.5, pinned base)
         run: |
@@ -541,7 +541,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Set up Buildx (layer cache for the tools image)
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build the tools image (PHP 8.5, pinned base)
         run: |
