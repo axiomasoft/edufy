@@ -1,1 +1,0 @@
-No syntax errors detected in audits/target-architecture/p48-contracts-20261028/check-declarations.php

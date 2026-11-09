@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('jrn_submissions', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('assignment_id')->constrained(table: 'lsn_assignments')->restrictOnDelete();
             $table->foreignUuid('student_id');
             $table->smallInteger('attempt')->default(1);

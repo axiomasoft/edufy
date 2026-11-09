@@ -6,6 +6,7 @@
     "sourceCoverage": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["journal", "contingent", "school_org"],
       "properties": {
         "journal": {"$ref": "#/$defs/sourceProof"},
         "contingent": {"$ref": "#/$defs/sourceProof"},

@@ -42,13 +42,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
         "line": 30,
-        "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b"
+        "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
           "line": 30,
-          "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b"
+          "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
         }
       ],
       "altering_migrations": [],
@@ -79,13 +79,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
         "line": 35,
-        "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72"
+        "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
           "line": 35,
-          "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72"
+          "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
         }
       ],
       "altering_migrations": [],
@@ -116,13 +116,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
         "line": 37,
-        "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+        "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "line": 37,
-          "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
       ],
       "altering_migrations": [],
@@ -153,13 +153,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
         "line": 38,
-        "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+        "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "line": 38,
-          "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
       ],
       "altering_migrations": [],
@@ -190,13 +190,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
         "line": 35,
-        "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+        "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "line": 35,
-          "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
       ],
       "altering_migrations": [],
@@ -227,13 +227,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
         "line": 36,
-        "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+        "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "line": 36,
-          "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
       ],
       "altering_migrations": [],
@@ -264,13 +264,13 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
         "line": 30,
-        "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d"
+        "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
           "line": 30,
-          "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d"
+          "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
         }
       ],
       "altering_migrations": [],
@@ -301,13 +301,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
         "line": 32,
-        "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d"
+        "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
           "line": 32,
-          "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d"
+          "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
         }
       ],
       "altering_migrations": [],
@@ -338,13 +338,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
         "line": 32,
-        "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+        "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "line": 32,
-          "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
       ],
       "altering_migrations": [],
@@ -385,13 +385,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
         "line": 32,
-        "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+        "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
           "line": 32,
-          "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+          "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
         }
       ],
       "altering_migrations": [],
@@ -862,19 +862,19 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
         "line": 16,
-        "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b"
+        "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
           "line": 16,
-          "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b"
+          "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
-          "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b"
+          "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
         }
       ],
       "models": [
@@ -882,7 +882,7 @@
           "class": "Messenger\\Domain\\Models\\BridgeEvent",
           "path": "Modules/Messenger/src/Domain/Models/BridgeEvent.php",
           "line": 26,
-          "sha256": "2dc18c412fc4d102f08009cdfe26fdc3e627011d5457331edf896328ecf5f247"
+          "sha256": "4d9ffa9563f951f0e44e8a4f8e16eb29fec1566501f8a7de014aab40f1af971e"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -909,19 +909,19 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
         "line": 20,
-        "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72"
+        "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
           "line": 20,
-          "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72"
+          "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
-          "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72"
+          "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
         }
       ],
       "models": [
@@ -929,7 +929,7 @@
           "class": "Messenger\\Domain\\Models\\ChannelMeta",
           "path": "Modules/Messenger/src/Domain/Models/ChannelMeta.php",
           "line": 30,
-          "sha256": "bf16f4c18bcc845cb558e8992f6568b2e8cd2cdf6a46c46d0ba88f2da2bb15f3"
+          "sha256": "7306f3f47c457ef2ae623f06c924b9666264ecaddee4d0cca7cc9c5adb3cbe42"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -956,19 +956,19 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
         "line": 18,
-        "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+        "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "line": 18,
-          "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
-          "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+          "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
       ],
       "models": [
@@ -976,7 +976,7 @@
           "class": "Messenger\\Domain\\Models\\HeldMessage",
           "path": "Modules/Messenger/src/Domain/Models/HeldMessage.php",
           "line": 33,
-          "sha256": "c4d4eb5b09fee0f47a4ea2c85ffdd1df8a7706b6bfaa0d677c30b85f889d1971"
+          "sha256": "8db2795d21f675f25ce47a639ee2231d91ad86f39abb72571bc080cc96f28719"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1003,19 +1003,19 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
         "line": 19,
-        "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+        "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "line": 19,
-          "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
-          "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+          "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
       ],
       "models": [
@@ -1023,7 +1023,7 @@
           "class": "Messenger\\Domain\\Models\\ModerationRecord",
           "path": "Modules/Messenger/src/Domain/Models/ModerationRecord.php",
           "line": 32,
-          "sha256": "367e8cf9f60c2332abf00f89e68b80484aefb3604224a8c2753cb4db3ac41e21"
+          "sha256": "a77b8a12468e314475ef072c104df8abba27de67c0feecbc4b0bea6bcab68d3c"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1050,19 +1050,19 @@
       "source": {
         "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
         "line": 17,
-        "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d"
+        "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
       },
       "creation_sources": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
           "line": 17,
-          "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d"
+          "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
-          "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d"
+          "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
         }
       ],
       "models": [
@@ -1070,7 +1070,7 @@
           "class": "Messenger\\Domain\\Models\\MessagePolicy",
           "path": "Modules/Messenger/src/Domain/Models/MessagePolicy.php",
           "line": 27,
-          "sha256": "f136e293d4f49a3529d407cb872ac96b1b67d5f7aafb9c27cf52ca77be379cca"
+          "sha256": "588dccc0dd06075f25bb0cf4a1c1f20cee2629202a6757cb3fcfe6df0e49d131"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1097,13 +1097,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
         "line": 16,
-        "sha256": "3c31e77289e7c0eb03e52b5dfb8d3fee7882287ff0ecb42d8b2ce2452d4ba1e7"
+        "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
           "line": 16,
-          "sha256": "3c31e77289e7c0eb03e52b5dfb8d3fee7882287ff0ecb42d8b2ce2452d4ba1e7"
+          "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d"
         }
       ],
       "altering_migrations": [],
@@ -1112,7 +1112,7 @@
           "class": "Social\\Domain\\Models\\ClassSurface",
           "path": "Modules/Social/src/Domain/Models/ClassSurface.php",
           "line": 26,
-          "sha256": "2e174b26f21d354eaeca911907331db5da3b72a09221a43c42378323673fd1a3"
+          "sha256": "3c93906434a950a1e33843ec59d8f432396d250aea77ddbb4f76e46abc6af492"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1139,13 +1139,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
         "line": 17,
-        "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+        "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
           "line": 17,
-          "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+          "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
         }
       ],
       "altering_migrations": [],
@@ -1154,7 +1154,7 @@
           "class": "Social\\Domain\\Models\\ConsentReviewResolution",
           "path": "Modules/Social/src/Domain/Models/ConsentReviewResolution.php",
           "line": 19,
-          "sha256": "387f53158051030b7f92cd67247a2abec326db48e762366ebf52db897876ea28"
+          "sha256": "b771e4fa06b88b879faca42b391eba28c3708bb365574514569dcc830a108499"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1181,13 +1181,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
         "line": 15,
-        "sha256": "322fa262362a680648ad64deecc65e33793f4fd9270c6dba1fbc1fb68f00cc1e"
+        "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
           "line": 15,
-          "sha256": "322fa262362a680648ad64deecc65e33793f4fd9270c6dba1fbc1fb68f00cc1e"
+          "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e"
         }
       ],
       "altering_migrations": [],
@@ -1196,7 +1196,7 @@
           "class": "Social\\Domain\\Models\\PollVote",
           "path": "Modules/Social/src/Domain/Models/PollVote.php",
           "line": 22,
-          "sha256": "bd61ad0060458e69cfa144f152a36e3f14653b2a9feaaf16c23f5c1d2d9d0770"
+          "sha256": "29ee78cb0ebc50f79de0a92da0455c4e72e3fa40427c5394fe91f0d56024421f"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1223,13 +1223,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
         "line": 14,
-        "sha256": "4201d3a10b2c16ef2bb15786344bb6dded49c30498a55858f37bf49860f8146a"
+        "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
           "line": 14,
-          "sha256": "4201d3a10b2c16ef2bb15786344bb6dded49c30498a55858f37bf49860f8146a"
+          "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828"
         }
       ],
       "altering_migrations": [],
@@ -1238,7 +1238,7 @@
           "class": "Social\\Domain\\Models\\Poll",
           "path": "Modules/Social/src/Domain/Models/Poll.php",
           "line": 26,
-          "sha256": "d1da0288cdecfab2a1e6e98dfeea2b67d452781c8d55665c837a4a22ed362534"
+          "sha256": "94f134e247b89e7ffb190e5a5ff57951f61b1c8c0b13906e41cb840863301890"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1265,19 +1265,19 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
         "line": 17,
-        "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d"
+        "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
           "line": 17,
-          "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d"
+          "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
-          "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d"
+          "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
         }
       ],
       "models": [
@@ -1285,7 +1285,7 @@
           "class": "Social\\Domain\\Models\\PostMeta",
           "path": "Modules/Social/src/Domain/Models/PostMeta.php",
           "line": 30,
-          "sha256": "cd3d308222d0abcaec451d24a444b66a0dff3663952c45d5de3eab4f5e78ef74"
+          "sha256": "7e2486e23e10ffc0bbc0e032c335b7dbda1c16f3f2ee5296432448852da68337"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1312,19 +1312,19 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
         "line": 18,
-        "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+        "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "line": 18,
-          "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
-          "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
       ],
       "models": [
@@ -1332,7 +1332,7 @@
           "class": "Social\\Domain\\Models\\PostPromotion",
           "path": "Modules/Social/src/Domain/Models/PostPromotion.php",
           "line": 27,
-          "sha256": "07db7c033c67f49b324f14f7e367ce48beff8d6a554092d858c6261928d9f095"
+          "sha256": "710ab9a70291899b775b1bf967ecf54d9ca858d92c8aedd2678ac2135f6953e6"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1519,13 +1519,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
         "line": 33,
-        "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+        "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
           "line": 33,
-          "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+          "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
         }
       ],
       "altering_migrations": [],
@@ -1635,13 +1635,13 @@
       "source": {
         "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
         "line": 33,
-        "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+        "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
       },
       "creation_sources": [
         {
           "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "line": 33,
-          "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+          "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
       ],
       "altering_migrations": [],
@@ -1682,7 +1682,7 @@
   "migrations": [
     {
       "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
-      "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d",
+      "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9",
       "module": "Messenger",
       "service": "community",
       "origin": "module",
@@ -1709,7 +1709,7 @@
     },
     {
       "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
-      "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72",
+      "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52",
       "module": "Messenger",
       "service": "community",
       "origin": "module",
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
-      "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355",
+      "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372",
       "module": "Messenger",
       "service": "community",
       "origin": "module",
@@ -1769,7 +1769,7 @@
     },
     {
       "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
-      "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363",
+      "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04",
       "module": "Messenger",
       "service": "community",
       "origin": "module",
@@ -1798,7 +1798,7 @@
     },
     {
       "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
-      "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b",
+      "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a",
       "module": "Messenger",
       "service": "community",
       "origin": "module",
@@ -1823,7 +1823,7 @@
     },
     {
       "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
-      "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d",
+      "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89",
       "module": "Social",
       "service": "community",
       "origin": "module",
@@ -1851,7 +1851,7 @@
     },
     {
       "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
-      "sha256": "4201d3a10b2c16ef2bb15786344bb6dded49c30498a55858f37bf49860f8146a",
+      "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828",
       "module": "Social",
       "service": "community",
       "origin": "module",
@@ -1872,7 +1872,7 @@
     },
     {
       "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
-      "sha256": "322fa262362a680648ad64deecc65e33793f4fd9270c6dba1fbc1fb68f00cc1e",
+      "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e",
       "module": "Social",
       "service": "community",
       "origin": "module",
@@ -1895,7 +1895,7 @@
     },
     {
       "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
-      "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764",
+      "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3",
       "module": "Social",
       "service": "community",
       "origin": "module",
@@ -1918,7 +1918,7 @@
     },
     {
       "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
-      "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886",
+      "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2",
       "module": "Social",
       "service": "community",
       "origin": "module",
@@ -1945,7 +1945,7 @@
     },
     {
       "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
-      "sha256": "3c31e77289e7c0eb03e52b5dfb8d3fee7882287ff0ecb42d8b2ce2452d4ba1e7",
+      "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d",
       "module": "Social",
       "service": "community",
       "origin": "module",

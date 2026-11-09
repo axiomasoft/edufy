@@ -66,8 +66,8 @@ serena-code graph (LSP) is relevant on the fly - the disclaimer does not apply t
 ## Project Communications
 
 - **scope memory:** `project:edufy`; shared `ns:*`/`global` only by explicit authorized request.
-- **namespaces:** `axioma` (within a group - general, between groups - isolated).
-- **linked to:** azguard, chatom.
+- **namespaces:** `axioma` (shared within the group, isolated between groups).
+- **linked to:** azguard, chatom, vaulter, agentools, knowkit, billium, loqum.
 - see current connections: `maind graph --project edufy`.
 
 If something breaks in a linked project, remember that the link exists: changes here can

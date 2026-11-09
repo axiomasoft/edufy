@@ -44,7 +44,7 @@ final class DoubleServer
             if (! is_resource($proc)) {
                 continue;
             }
-            for ($i = 0; $i < 100; $i++) {
+            for ($i = 0; $i < 1000; $i++) {
                 $sock = @fsockopen('127.0.0.1', $port, $errno, $errstr, 0.1);
                 if ($sock !== false) {
                     fclose($sock);
@@ -55,7 +55,7 @@ final class DoubleServer
                 if (! proc_get_status($proc)['running']) {
                     break;
                 }
-                usleep(50_000);
+                usleep(5_000);
             }
             if ($this->process === null) {
                 proc_terminate($proc);

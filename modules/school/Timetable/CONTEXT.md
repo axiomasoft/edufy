@@ -80,7 +80,7 @@ and materialization jobs.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Timetable`.
+Run `tools/bin/suite school Timetable <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Timetable --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
 ## ADRs
 

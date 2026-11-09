@@ -11,9 +11,10 @@ require_once __DIR__.'/timing.php';
 final class VendorSetupRequired extends \RuntimeException {}
 
 /** Offline preflight for one app, without loading its potentially stale autoloader. */
-function testVendorSync(string $root, string $service, ?callable $dumpAutoload = null): void
+function testVendorSync(string $root, string $service, ?callable $dumpAutoload = null, array &$prepared = []): void
 {
     try {
+        $prepared = [];
         if (preg_match('/^[a-z][a-z0-9_-]*$/D', $service) !== 1 || realpath($root) === false) {
             throw new \RuntimeException('invalid checkout or service');
         }
@@ -91,6 +92,7 @@ function testVendorSync(string $root, string $service, ?callable $dumpAutoload =
             testVendorRegular($source.'/.gitattributes', true);
             $excludes = array_merge(['/vendor/', '/node_modules/', '/.git/'], \vendorMirrorExcludes($source));
             $from = testVendorTree($source, $excludes);
+            $prepared[$name] = ['source' => $source, 'target' => $target, 'entries' => $from];
             $to = testVendorTree($target, $excludes);
             $copy = array_keys(array_diff_assoc($from, $to));
             $remove = array_keys(array_diff_key($to, $from));

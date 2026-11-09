@@ -1,7 +1,0 @@
-[
-  {"service":"school","module":"SchoolOrg","suite":"unit","filter":"RegistryCaptureCutTest"},
-  {"service":"school","module":"SchoolOrg","suite":"application","filter":"OnboardSchoolCommandTest|JurisdictionChangedTest|JurisdictionProjectionTest|SchoolOrgSchemaTest|TerritoryAncestryGuardTest"},
-  {"service":"school","module":"SchoolOrg","suite":"integration","filter":"RegistryCaptureOwnerTest|TenantCensusWireTest"},
-  {"service":"government","module":"Government","suite":"integration","filter":"GovernmentSchoolDeliveryTest"},
-  {"service":"school","module":"Analytics","suite":"integration","filter":"SourceCompletenessCheckpointTest"}
-]

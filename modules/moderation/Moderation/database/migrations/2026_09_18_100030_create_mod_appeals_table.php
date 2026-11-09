@@ -19,7 +19,7 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('sanction_id')->unique()->constrained(table: (new Sanction)->getTable())->restrictOnDelete();
-            $table->foreignUuid('submitted_by');
+            $table->foreignUuid('submitted_by')->index();
             $table->string('status', 15);
             $table->foreignUuid('reviewed_by')->nullable();
             $table->text('resolution_notes')->nullable();

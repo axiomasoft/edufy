@@ -115,8 +115,9 @@ homework AI-check jobs and event handlers.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Journal`; use
-`INCLUDE_CONSUMERS=1` when changing its public Contracts or emitted events.
+Run `tools/bin/suite school Journal <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Journal --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
+
+Key contours: marks, attendance, homework submissions, annual/term statements, and `jrn_*` tenant/scope guards. Include consumer suites (`Analytics`, `Government`) when changing public Contracts or emitted events.
 
 ## ADRs
 

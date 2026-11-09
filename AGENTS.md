@@ -3,24 +3,29 @@
 # Edufy
 
 - Edit shared context in `.ai/guidelines/agent-entrypoint.md`, then run
-  `bash scripts/build-agent-docs.sh`.
-- The generator preserves native SwissKnifeMan/mAInd sections and other text after
-  its end marker. `claude-hub.md` and `claude-memory.md` in `.ai/guidelines/` restore
-  missing sections only; native owners maintain existing integration metadata.
-- This is an apps-per-service monorepo (ADR-006). Keep domain work inside the owning
-  `modules/<service>/<Module>/` package boundary and follow existing local patterns;
-  each service has its own Laravel app; root `tests/` is a test-migration ledger
-  source only (run tests through `tools/bin/test`).
-- For active plan work, start at `plans/ACTIVE.md`, then read only that plan's
-  status, handoff, contracts, and current phase.
-- Product and technical context lives in `docs/`; use `docs/05_AI/_index.md`
-  as the AI-context entrypoint.
-- Preserve unrelated worktree changes and use scoped tests first. Run the broader
-  `composer test` only when the affected behavior requires it.
-- Follow `docs/03_Dev/Test_Strategy.md` and the active plan's validation map: choose
-  module/scenario checks before running them, include affected consumers, and run
-  full/image/release checks at their designated checkpoints, not after each task.
-- Write live suite logs outside package trees (e.g. `storage/hybrid/`); copy them into evidence only after the runner finishes, avoiding vendor preflight races.
-- Continue active work after each result without waiting for “continue”: verify, diagnose failures, recheck blockers, and take the next authorized step. Report key events; stop only when complete or no meaningful authorized work remains.
-- Apply user answers and authorizations immediately without reconfirmation. Preserve completed provider answers and use supported recovery after transport failures.
+  `bash scripts/build-agent-docs.sh` (preserves native sections after end marker).
+- Apps-per-service monorepo (ADR-006/007/008): 14 services in `apps/<service>/`
+  (12 owner cells + `admin`/`student` BFFs) and 21 domain modules in
+  `modules/<service>/<Module>/`; each service has its own Laravel app; root
+  `tests/` is a test-migration ledger source only (run tests through `tools/bin/test`
+  or `tools/bin/suite`).
+- Keep domain work inside the owning `modules/<service>/<Module>/` boundary and
+  wire contracts in `contracts/<owner>/`. Start module work with
+  `php tools/bin/context-pack <Module>` (reads `CONTEXT.md` and writes `.context/<Module>/`).
+- Core CLI tools (no root `composer test` or root `artisan`):
+  - Scoped module tests: `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]`
+  - Batch module tuples: `tools/bin/suite --batch <tuples.json>`
+  - Direct/service runner: `php tools/bin/test module <Module> --suite <unit|application|integration>`
+  - Architecture & manifests: `php tools/bin/workspace check` (`manifest --write` after contract changes)
+  - Contracts & gates: `php tools/bin/contracts check`, `tools/bin/isolation`, `tools/bin/gate`
+- Preserve unrelated worktree changes and use scoped tests first. Follow
+  `docs/03_Dev/Test_Strategy.md`: include affected consumers and run full/image/release
+  gates at designated checkpoints. Write live suite logs outside package trees
+  (e.g. `storage/hybrid/`).
+- For active plan work, start at `plans/ACTIVE.md` (local/gitignored; all core
+  architecture programs are completed). Product and AI context lives in `docs/`;
+  use `docs/05_AI/_index.md` as the AI-context entrypoint.
+- Continue active work after each result without waiting for “continue”: verify,
+  diagnose failures, and take the next authorized step. Apply user authorizations
+  immediately.
 <!-- edufy:agent-entrypoint:end -->

@@ -95,13 +95,9 @@ and typed post/group references.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Social`.
+Run `tools/bin/suite community Social <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Social --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
-
-Production rejects fake driver selection and every direct fake operation before
-any state, reference or counter mutation (`production_fake_forbidden`). Testing
-fixtures remain available. The SocKit implementation obligation remains
-open; this refusal does not implement the driver.
+Production rejects fake driver selection and direct fake operations before any state or counter mutation (`production_fake_forbidden`).
 
 ## ADRs
 

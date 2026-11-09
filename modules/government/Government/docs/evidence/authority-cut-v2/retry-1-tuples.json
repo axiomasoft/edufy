@@ -1,5 +1,0 @@
-[
-  {"service":"government","module":"Government","suite":"integration","filter":"JurisdictionAuthorityOwnerTest|Inv83JurisdictionHistoryTest"},
-  {"service":"government","module":"Government","suite":"integration","filter":"AnnualDurableWorkerTest::test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears|AnnualDurableWorkerTest::test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks|AnnualDurableWorkerTest::test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes"},
-  {"service":"government","module":"Government","suite":"integration","filter":"GovernmentSchoolDeliveryTest::test_real_school_and_government_deliver_dedupe_retry_and_preserve_incomplete_backfill"}
-]

@@ -1,6 +1,0 @@
- Container edufy-p46-census-client-4aad1689-pgsql-1 Stopping 
- Container edufy-p46-census-client-4aad1689-pgsql-1 Stopped 
- Container edufy-p46-census-client-4aad1689-pgsql-1 Removing 
- Container edufy-p46-census-client-4aad1689-pgsql-1 Removed 
- Network edufy-p46-census-client-4aad1689_tools Removing 
- Network edufy-p46-census-client-4aad1689_tools Removed 

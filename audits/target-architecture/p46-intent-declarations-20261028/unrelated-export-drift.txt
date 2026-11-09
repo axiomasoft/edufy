@@ -1,2 +1,0 @@
-138	1	contracts/ai/http/v1/openapi.generated.json
-112	0	contracts/moderation/events/asyncapi.generated.json

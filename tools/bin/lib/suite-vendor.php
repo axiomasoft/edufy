@@ -31,8 +31,9 @@ function suiteVendorSync(string $root, string $service, ?callable $dumpAutoload 
             || trim((string) file_get_contents($marker)) !== hash_file('sha256', $app.'/composer.lock')) {
             return 2; // Only known install-needed state authorizes the existing suite install path.
         }
-        testVendorSync($root, $service, $dumpAutoload);
-        suiteVendorMetadata($root, $service);
+        $prepared = [];
+        testVendorSync($root, $service, $dumpAutoload, $prepared);
+        suiteVendorMetadata($root, $service, $prepared);
 
         return 0;
     } catch (\RuntimeException $error) {
@@ -45,7 +46,7 @@ function suiteVendorSync(string $root, string $service, ?callable $dumpAutoload 
 /** Match the regular-file permissions/timestamps that the canonical rsync -anc comparator checks.
  * Directory metadata was already excluded by vendorCheck. Links/hardlinks are refused by the shared guard.
  */
-function suiteVendorMetadata(string $root, string $service): void
+function suiteVendorMetadata(string $root, string $service, ?array $prepared = null): void
 {
     $app = $root.'/apps/'.$service;
     $installed = testVendorJson($app.'/vendor/composer/installed.json');
@@ -66,7 +67,8 @@ function suiteVendorMetadata(string $root, string $service): void
         if (realpath($target) !== $target) {
             throw new \RuntimeException('missing or linked vendor package');
         }
-        $entries = testVendorTree($source, array_merge(['/vendor/', '/node_modules/', '/.git/'], \vendorMirrorExcludes($source)));
+        $entries = $prepared[$package['name']]['entries']
+            ?? testVendorTree($source, array_merge(['/vendor/', '/node_modules/', '/.git/'], \vendorMirrorExcludes($source)));
         foreach ($entries as $path => $hash) {
             if ($hash === 'dir') {
                 continue;
@@ -75,8 +77,6 @@ function suiteVendorMetadata(string $root, string $service): void
             $to = $target.'/'.$path;
             testVendorRegular($from);
             testVendorRegular($to);
-            clearstatcache(true, $from);
-            clearstatcache(true, $to);
             $mode = fileperms($from) & 07777;
             $modified = filemtime($from);
             $group = filegroup($from);

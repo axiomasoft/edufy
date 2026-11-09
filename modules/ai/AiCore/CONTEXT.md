@@ -268,7 +268,7 @@ Owns registry-listed `ai_*`, `tch_*` and `idt_knowledge_map` tables, including
 `ai_wire_commands` and `ai_run_request_admissions` for durable command and run
 admission custody.
 
-Таблицы (owns_tables карточки модуля): `ai_agents`, `ai_crisis_events`, `ai_cross_border_notifications`, `ai_cross_border_recipients`, `ai_lesson_summaries`, `ai_primary_collections`, `ai_privacy_review_resolutions`, `ai_recommendations`, `ai_run_request_admissions`, `ai_sessions`, `ai_task_payloads`, `ai_task_slots`, `ai_tasks`, `ai_vlm_results`, `ai_wire_commands`, `idt_knowledge_map`.
+Таблицы (owns_tables карточки модуля): `ai_agents`, `ai_crisis_events`, `ai_cross_border_notifications`, `ai_cross_border_recipients`, `ai_lesson_summaries`, `ai_primary_collections`, `ai_privacy_review_resolutions`, `ai_recommendations`, `ai_run_executions`, `ai_run_intents`, `ai_run_request_admissions`, `ai_sessions`, `ai_task_payloads`, `ai_task_slots`, `ai_tasks`, `ai_vlm_results`, `ai_wire_commands`, `idt_knowledge_map`.
 
 <!-- generated:contracts -->
 ## Public commands
@@ -503,29 +503,9 @@ voice/tutoring services and crisis handlers.
 
 ## Tests
 
-N1.4 actual owner chain: `tools/bin/suite ai AiCore integration --filter='KbPassageHostTest'`.
-The installed `MaterialPassageReader` binding calls Content HTTP and actual Identity/School/Platform
-apps with separate runtime LOGINs. Grants/enrollment case passed1/14 in `s1811272260998`;
-the remaining withdrawal/session-revoke case passed1/24 in `s1813372271681` using
-`--filter='KbPassageHostTest.*real_owner_and_bound_consumer'`.
-KB approvals and Moderation publication/revocation producer are explicit test fixtures.
-Browser relay and a model journey remain outside this evidence.
+Run `tools/bin/suite ai AiCore <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module AiCore --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
-N1.3 compatible core/compiler subset pins `agentools/platform-core` and `agentools/sdk`
-at `c35c2762ee693eb75f29208806cb5e4665c97413` in the private-package manifest, Ai module/app
-dependencies and Ai lock. `Infrastructure/AgenTools/SdkCanonicalJson` uses the SDK encoder;
-`ContentPassageBlock` maps fresh passage evidence with untrusted/restricted provenance.
-The actual compiler binding refuses unless current `ContextAccess` and `DeploymentAccess`
-are explicitly installed; it supplies no default grants. No package model loop/provider is registered.
-`tools/bin/suite ai AiCore unit --filter='AgenToolsContextTest'` passed5/25 in
-`s1831432376599`; the changed Ai-only UID7.4.21 graph retains native immutable operation
-binding on PostgreSQL (1/8, `s1833532385837`). Separate no-dev compiler qualification:
-`tests/Fixtures/agentools-no-dev.php`, receipt `storage/hybrid/agentools-n13-no-dev/result.json`.
-Compiler-policy/deployment/counting fixtures do not qualify a deployment or owner authorization.
-Managed `platform-laravel` at this pin requires framework12; host13 compatibility and N1.3
-backend dispatch/recovery remain unaccepted. W7 UID exception has an explicit removal condition.
-
-Run `php tools/bin/test ai [filter]` from the host; it syncs owning path packages and uses a run-owned disposable database.
+Key contours: `KbPassageHostTest` (Content HTTP + Identity/School/Platform runtime integration), `AgenToolsContextTest` (SDK canonical JSON, fail-closed compiler/deployment access), `CrisisContourTest` (end-to-end crisis inbox delivery and receipt).
 
 ## ADRs
 

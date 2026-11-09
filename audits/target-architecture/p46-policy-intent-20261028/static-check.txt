@@ -1,2 +1,0 @@
-PASS: whitespace/final-newline and JSON syntax for 13 changed source, registry and audit files; new owner test registered exactly once.
-PASS: captured git diff --check output is empty.

@@ -30,7 +30,10 @@
       ],
       "owns_tables": [
         "notifications",
-        "notification_delivery_intents"
+        "notification_delivery_intents",
+        "notification_partition_steps",
+        "notification_external_intents",
+        "notification_external_authorizations"
       ],
       "not_owned": [],
       "packages": [],

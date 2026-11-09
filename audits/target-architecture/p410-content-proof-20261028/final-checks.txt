@@ -1,3 +1,0 @@
-PASS: ledger, actual receipt counts, stable run ID, Commerce-only schemas and referenced contract JSON validated.
-PASS: source hashes recorded in source-evidence.json; PHP sources checked for trailing whitespace.
-No syntax errors detected in modules/commerce/Billing/tests/Feature/Reservations/PreparedContentReservationWireTest.php

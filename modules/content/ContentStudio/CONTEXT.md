@@ -105,20 +105,9 @@ generation pipelines and publication jobs.
 
 ## Tests
 
-Run `php tools/bin/test content [filter]` from the host; the wrapper synchronizes
-path packages and uses a run-owned disposable database.
+Run `tools/bin/suite content ContentStudio <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module ContentStudio --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
-`LibrarySegmentSelectionTest` verifies the existing owner query on published input
-rows, with deterministic module sequence. Publication, entitlement and provider
-acceptance remain separate, open obligations.
-
-`MaterialOriginalRightsRevisionTest` and `MaterialRightsExpiryTest` (unit and
-application on guarded PG16) verify native `kb_material_originals`,
-`kb_material_rights_revisions`, and `kb_material_processing_attempts` custody,
-edition `source_revision` invalidation, effective/expiry window enforcement,
-revocation and in-flight processing withholding, with fail-closed default
-`VaulterMaterialOriginalCustody` and `AzguardMaterialRightsAuthority` production
-adapters and explicit `SYNTHETIC` test witnesses.
+Key contours: `LibrarySegmentSelectionTest` (published segment selection), `MaterialOriginalRightsRevisionTest` and `MaterialRightsExpiryTest` (`kb_material_originals` and `kb_material_rights_revisions` custody, effective/expiry window enforcement, fail-closed `VaulterMaterialOriginalCustody` and `AzguardMaterialRightsAuthority` adapters).
 
 ## ADRs
 

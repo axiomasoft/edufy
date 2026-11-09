@@ -29,7 +29,7 @@ return new class extends Migration
             $table->foreignUuid('period_id')->nullable()->index()->constrained(table: (new Period)->getTable())->nullOnDelete();
             $table->foreignUuid('class_subject_id')->nullable()->index()->constrained(table: (new ClassSubject)->getTable())->restrictOnDelete();
             $table->text('comment')->nullable();
-            $table->foreignUuid('created_by');
+            $table->foreignUuid('created_by')->index();
             $table->timestampsTz();
             $table->index(['school_id', 'date']);
         });

@@ -1,8 +1,0 @@
-No syntax errors detected in modules/school/Contingent/config/contingent.php
-No syntax errors detected in modules/school/Contingent/src/Application/Vetting/VettingProcessHandler.php
-No syntax errors detected in modules/school/Contingent/src/Contracts/PlatformBanStaffMembership.php
-No syntax errors detected in modules/school/Contingent/src/Domain/Models/StaffSanction.php
-No syntax errors detected in modules/school/Contingent/src/Infrastructure/Messaging/SanctionEventsConsumer.php
-No syntax errors detected in modules/school/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php
-No syntax errors detected in modules/school/Contingent/tests/Support/SanctionEventsConsumerCases.php
-No syntax errors detected in modules/school/Contingent/database/migrations/2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates.php

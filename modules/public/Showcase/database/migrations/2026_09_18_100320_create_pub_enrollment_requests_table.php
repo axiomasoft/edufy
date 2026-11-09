@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('status', 15)->default(EnrollmentRequestStatus::New->value);
             $table->foreignUuid('processed_by')->nullable();
             $table->foreignUuid('enrollment_id')->nullable();
-            $table->foreignUuid('student_user_id')->nullable();
+            $table->foreignUuid('student_user_id')->nullable()->index();
             $table->timestampsTz();
             $table->index(['school_id', 'status']);
         });

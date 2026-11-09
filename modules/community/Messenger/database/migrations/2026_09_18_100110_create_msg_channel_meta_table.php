@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignUuid('class_id')->nullable();
             $table->foreignUuid('class_subject_id')->nullable();
             $table->foreignUuid('club_id')->nullable();
-            $table->foreignUuid('provisioned_by')->nullable();
+            $table->foreignUuid('provisioned_by')->nullable()->index();
             $table->timestampsTz();
             $table->index(['school_id', 'kind']);
             $table->index(['class_id']);

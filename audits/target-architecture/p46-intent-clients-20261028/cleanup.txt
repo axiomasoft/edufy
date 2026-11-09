@@ -1,6 +1,0 @@
- Container edufy-p46ic-79944889-pgsql-1 Stopping 
- Container edufy-p46ic-79944889-pgsql-1 Stopped 
- Container edufy-p46ic-79944889-pgsql-1 Removing 
- Container edufy-p46ic-79944889-pgsql-1 Removed 
- Network edufy-p46ic-79944889_tools Removing 
- Network edufy-p46ic-79944889_tools Removed 

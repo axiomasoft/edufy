@@ -1,9 +1,0 @@
-# AC7 — итоговый disposition, обновлено2026-11-02
-
-Нормативные13-service thresholds и известные semantic/service/container predicates доказаны. Historical per-test inventory не восстановлен; test-ID equivalence не выдумана. Полный актуальный [разбор](c2-resolution-20261102/ac7-resolution.md), [36-declaration map/current raw](c2-resolution-20261102/retired-class-disposition.json), [финальный аудит AC1–AC13](final-audit.md). Старый partial snapshot сохранён в c2-resolution-20261102/prior-documents/ и N/c2-ac7-before-implementation.md.
-
-Исправления прежнего аудита: executable sweep algorithm идентичен (diff только комментарий); old Learning выбирал80 chassis types, не11 Tutoring declarations. Source-derived current probes: School68 types (33 resolved,2 unavailable,33 skipped), Content80 types (35 resolved,45 skipped); failures0. Ещё19 concrete replacements resolved. Все27 removed Clubs paths и9 отдельно retired Tutoring skeleton declarations поимённо сопоставлены с current source/contracts/actual test receipts. No-tests/skeleton/deferred/empty selections не стали PASS.
-
-Шесть service boot/component/container predicates покрыты: сохранённые boot/component assertions и обе исходные container selections реально показаны. Восемь replaced_by semantic assertions исполняются в AiCore/Billing/Journal. Новая qualification14dd закончена: full g073822734605, release46, five build/boot/inventory. School normative22>=22, Content8>=8; остальные11 сервисов также проходят threshold.
-
-Граница: старый inventory s1949581547609 не найден в проверенных retained roots; внешний backup не объявлен отсутствующим. Один следующий historical evidence step — восстановить исходный archive и сравнить executed test IDs с сохранённым source/current-execution map. Literal старые carriers/checks отличаются по adopted reservation contract и не названы эквивалентными.5 no-tests,4 skeleton,72 deferred и148 ledger pending отдельно non-PASS.

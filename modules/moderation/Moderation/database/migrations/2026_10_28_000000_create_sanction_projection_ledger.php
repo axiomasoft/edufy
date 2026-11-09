@@ -26,7 +26,7 @@ return new class extends Migration
             Schema::create('mod_sanction_changes', function (Blueprint $table): void {
                 $table->bigInteger('position')->primary();
                 $table->uuid('sanction_id');
-                $table->uuid('user_id');
+                $table->uuid('user_id')->index();
                 $table->uuid('school_id')->nullable();
                 $table->string('kind', 20);
                 $table->string('sanction_status', 10);

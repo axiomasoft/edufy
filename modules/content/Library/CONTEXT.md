@@ -73,15 +73,15 @@ Owns `lib_*` tables.
 
 ## Entry points
 
-**Публичные порты.** `modules/content/Library/src/Contracts/` is reserved for typed source/segment access;
-the current directory contains no stable public port beyond its placeholder.
+**Публичные порты.** `modules/content/Library/src/Contracts/`; key ports: `CorpusReleasePort` and `CorpusReleaseSnapshot`.
 
-**Точки входа.** `modules/content/Library/src/LibraryServiceProvider.php` and library ingestion/read services.
+**Точки входа.** `modules/content/Library/src/LibraryServiceProvider.php`, corpus release snapshot verification and library ingestion/read services.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Library`. Current expected result is
-`NO TESTS`; owner `Library`, reason "no attributed registered tests", P5 gap required.
+Run `tools/bin/suite content Library <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Library --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
+
+Key contours: `LibraryCorpusReleaseTest` and `CorpusReleaseVerificationTest` (`lib_corpus_releases` custody, Vaulter release verification, Loqum index hydration).
 
 ## ADRs
 

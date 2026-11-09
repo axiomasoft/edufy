@@ -1,7 +1,0 @@
-{"tool":"pint","result":"fixed","files":[{"path":"modules\/platform\/Platform\/tests\/Feature\/Lifecycle\/PolicyIntentWireTest.php","fixers":["fully_qualified_strict_types","ordered_imports"]}]}{"tool":"pint","result":"passed"}No syntax errors detected in modules/platform/Platform/src/Application/Lifecycle/PolicyDestructiveIntents.php
-No syntax errors detected in modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php
-No syntax errors detected in modules/platform/Platform/src/PlatformServiceProvider.php
-No syntax errors detected in modules/platform/Platform/routes.php
-No syntax errors detected in modules/platform/Platform/config/wire.php
-No syntax errors detected in modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php
-No syntax errors detected in modules/platform/Platform/tests/Feature/Lifecycle/PolicyIntentWireTest.php

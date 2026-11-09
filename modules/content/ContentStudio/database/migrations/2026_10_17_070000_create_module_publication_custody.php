@@ -24,7 +24,7 @@ return new class extends Migration
             $table->foreignUuid('module_id')->constrained((new CntModule)->getTable())->restrictOnDelete();
             $table->foreignUuid('material_basis_id')->unique()->constrained((new CntModuleMaterialBasis)->getTable())->restrictOnDelete();
             $table->foreignUuid('source_qa_id')->constrained((new CntQaReview)->getTable())->restrictOnDelete();
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
         });
         Schema::create((new CntModulePrescreenRequest)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -32,14 +32,14 @@ return new class extends Migration
             $table->foreignUuid('material_basis_id')->constrained((new CntModuleMaterialBasis)->getTable())->restrictOnDelete();
             $table->foreignUuid('preparation_id')->constrained((new CntModulePublicationPreparation)->getTable())->restrictOnDelete();
             $table->foreignUuid('qa_id')->constrained((new CntQaReview)->getTable())->restrictOnDelete();
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
             $table->jsonb('request');
             $table->unique(['material_basis_id', 'qa_id'], 'cnt_module_request_qa_unique');
         });
         Schema::create((new CntModulePrescreenObservation)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('request_id')->constrained((new CntModulePrescreenRequest)->getTable())->restrictOnDelete();
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
             $table->uuid('operation_id');
             $table->string('kind', 20);
             $table->jsonb('result');

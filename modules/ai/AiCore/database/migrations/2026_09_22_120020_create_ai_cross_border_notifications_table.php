@@ -31,8 +31,8 @@ return new class extends Migration
             $table->string('verdict', 20);
             $table->date('verdict_at')->nullable();
             $table->text('notes')->nullable();
-            $table->foreignUuid('recorded_by');
-            $table->timestamps();
+            $table->foreignUuid('recorded_by')->index();
+            $table->timestampsTz();
         });
 
         DB::statement(

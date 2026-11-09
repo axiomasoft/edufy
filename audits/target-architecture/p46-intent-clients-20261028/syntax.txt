@@ -1,6 +1,0 @@
-No syntax errors detected in modules/notifications/Notifications/src/Application/Ports/Platform/PolicyIntents.php
-No syntax errors detected in modules/notifications/Notifications/src/Infrastructure/Clients/Platform/HttpPolicyIntents.php
-No syntax errors detected in modules/notifications/Notifications/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php
-No syntax errors detected in modules/files/Files/src/Application/Ports/Platform/PolicyIntents.php
-No syntax errors detected in modules/files/Files/src/Infrastructure/Clients/Platform/HttpPolicyIntents.php
-No syntax errors detected in modules/files/Files/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php

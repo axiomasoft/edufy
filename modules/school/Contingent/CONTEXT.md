@@ -47,7 +47,7 @@ This includes `idt_staff_sanctions`, `idt_sanction_projection_source`,
 `idt_reporting_source_observations`. Moderation retains ownership of its source
 sanctions; these Contingent tables hold local observations and projections.
 
-Таблицы (owns_tables карточки модуля): `idt_education_documents`, `idt_enrollment_leaves`, `idt_enrollment_orders`, `idt_promotion_facts`, `idt_reporting_source_observations`, `idt_sanction_projection_records`, `idt_sanction_projection_runs`, `idt_sanction_projection_source`, `idt_school_enrollments`, `idt_school_staff`, `idt_staff_sanctions`, `idt_staff_verifications`, `idt_student_enrollments`, `idt_student_expulsions`, `idt_student_transfers`, `org_class_transfers`.
+Таблицы (owns_tables карточки модуля): `idt_document_capture_changes`, `idt_education_documents`, `idt_enrollment_capture_changes`, `idt_enrollment_leaves`, `idt_enrollment_orders`, `idt_promotion_facts`, `idt_reporting_source_observations`, `idt_sanction_projection_records`, `idt_sanction_projection_runs`, `idt_sanction_projection_source`, `idt_school_enrollments`, `idt_school_staff`, `idt_staff_capture_changes`, `idt_staff_sanctions`, `idt_staff_verifications`, `idt_student_enrollments`, `idt_student_expulsions`, `idt_student_transfers`, `org_class_transfers`.
 
 <!-- generated:contracts -->
 ## Public commands
@@ -138,9 +138,9 @@ application services, detectors and event publication.
 
 ## Tests
 
-Run `tools/bin/suite school Contingent <unit|application|integration> --filter=<case>`.
-Interval source: unit `ClassRosterIntervalsTest`, application `ClassRosterIntervalsReaderTest`.
-SchoolOrg actual consumer: application `AttendanceReportRosterConsumerTest`.
+Run `tools/bin/suite school Contingent <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Contingent --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
+
+Key contours: `ClassRosterIntervalsTest` / `ClassRosterIntervalsReaderTest`, `TransferProcessTest`, and capture change projections (`idt_enrollment_capture_changes`, `idt_staff_capture_changes`, `idt_document_capture_changes`).
 
 ## ADRs
 

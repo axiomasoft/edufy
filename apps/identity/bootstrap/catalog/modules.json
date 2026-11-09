@@ -29,7 +29,10 @@
         "sessions",
         "idt_student_profiles",
         "idt_parent_links",
-        "idt_consents"
+        "idt_consents",
+        "idt_login_sessions",
+        "idt_actor_credentials",
+        "idt_wire_commands"
       ],
       "not_owned": [],
       "packages": [

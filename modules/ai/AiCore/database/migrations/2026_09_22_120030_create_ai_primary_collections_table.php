@@ -18,13 +18,13 @@ return new class extends Migration
 
         Schema::create($table, function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('student_id');
+            $table->foreignUuid('student_id')->index();
             $table->foreignUuid('school_id')->index();
             $table->string('kind', 20);
             $table->text('body');
             $table->string('adapter_name', 100);
             $table->timestampTz('stored_at');
-            $table->timestamps();
+            $table->timestampsTz();
         });
 
         DB::statement(

@@ -31,7 +31,7 @@ return new class extends Migration
             $table->string('status', 20)->default(KbEntryStatus::Draft->value);
             $table->foreignUuid('moderated_by')->nullable();
             $table->timestampTz('moderated_at')->nullable();
-            $table->foreignUuid('created_by');
+            $table->foreignUuid('created_by')->index();
             $table->timestampsTz();
         });
 

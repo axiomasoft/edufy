@@ -35,7 +35,7 @@ return new class extends Migration
         });
         Schema::create((new ReportPreparation)->getTable(), function (Blueprint $table): void {
             $table->string('source_key', 80)->primary();
-            $table->uuid('school_id');
+            $table->uuid('school_id')->index();
             $table->uuid('report_id')->unique();
             $table->string('preparation', 12);
             $table->boolean('ai_failed')->nullable();

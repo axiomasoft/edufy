@@ -40,7 +40,7 @@ created: 2026-06-23
 | Агент | Роль | Когда звать |
 |:--|:--|:--|
 | `edufy-slice-builder` | реализатор среза (route→Action/Repository→DTO→policy), коммитит в текущую ветку, тесты не пишет | на реализацию вертикального среза |
-| `edufy-test-writer` | тесты по готовому коду, итерирует до зелёного через `scripts/test-artisan.php` | после реализации среза |
+| `edufy-test-writer` | тесты по готовому коду, итерирует до зелёного через `tools/bin/suite` или `tools/bin/test` | после реализации среза |
 | `edufy-reviewer` | read-only ревью с упором на слой доступа + корректность/авторизация | после каждой единицы реализации |
 
 Плагин swissknifeman даёт ещё `Explore` (read-only исследование), `Plan`
@@ -95,35 +95,31 @@ args = {
 
 `.claude/hooks/review-gate.sh` гоняет лёгкую проверку на завершении субагента.
 Режим в `.claude/review-gate.env.ini`: `off | warn | strict` (по умолчанию
-**warn** — advisory, не блокирует). Дефолтная проверка — `pint --test`.
-PHPStan установлен отдельно (`vendor/bin/phpstan`, larastan) и гоняется по
-изменённым рабочим путям; он не заменяет review-gate. `strict` блокирует
+**warn** — advisory, не блокирует). Дефолтная проверка — `tools/vendor/bin/pint --test --dirty`.
+Статический архитектурный контроль выполняется через `php tools/tests/static-arch/run.php`
+и `php tools/bin/workspace check`. `strict` блокирует
 завершение (exit 2) до починки. Это deterministic-страховка поверх
 агента-ревьюера, не замена ему.
 
 ## Жёсткие гейты edufy (для агентов и workflow)
 
-- Тесты — `docker compose exec -T app php scripts/test-artisan.php`.
-  DDL и `migrate:status` — `docker compose exec -T app php scripts/run-test-artisan.php`.
-  То же через Makefile: `make test-preflight`, затем `make test` или `make test-artisan`.
-- Версию PHP не угадывать. Подтверждать `docker compose exec -T app php -v` и
-  `docker compose exec -T app composer check-platform-reqs`. Platform в
-  `composer.lock` — `php: ^8.4`. Хостовый бинарь не является входом suite.
-- Стек — Pest (`pestphp/pest`) поверх PHPUnit. `modules/identity/Identity/tests/Feature`
-  входит в suite `Feature` ровно один раз, тем же каталогом `modules/*/*/tests`,
-  что и остальные модульные тесты.
-- PHPStan установлен. Новая схема — новой миграцией; исторические миграции не переписывать.
-- CI этим руководством не вводится и не является локальным входом.
-- `.env` залочен хуком — не читать/не править; тестовая БД `edufy_test` уже есть.
+- Тесты (apps-per-service монорепо, ADR-006):
+  - На хосте — `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]` (или `--batch <tuples.json>`).
+  - В контейнере `tools` — `php tools/bin/test module <Module> --suite <unit|application|integration> [--filter=<regex>]` и `php tools/bin/test service <service> --suite <boot|component>`.
+  - Прежние команды `scripts/test-artisan.php`, `scripts/run-test-artisan.php`, `make test-preflight` и `make test` выведены из эксплуатации.
+- Платформа в `apps/*/composer.json` и `tools/composer.json` — `php: ^8.5`.
+- Стек — Pest (`pestphp/pest`) поверх PHPUnit. Каждый модуль тестируется изолированно из `apps/<service>/vendor` с собственной тестовой БД `edufy_<TEST_RUN_ID>_test`.
+- Архитектура и контракты: `php tools/bin/workspace check`, `php tools/bin/contracts check`, `php tools/tests/static-arch/run.php`, `tools/vendor/bin/pint --test`. Новая схема — новой миграцией в `modules/<service>/<Module>/database/migrations/`; исторические миграции не переписывать.
+- `.env` залочен хуком — не читать/не править.
 - Канон access-layer: тонкий контроллер → Action (запись) / Repository (чтение) →
-  DTO/Resource; мутации под `DB::transaction()`; авторизация через policy/gate.
-- НЕ push, НЕ PR-merge, НЕ release. Каждый прогон — на своей ветке.
+  DTO/Resource; мутации под `DB::transaction()`; авторизация через policy/gate и `AzGuard`.
+- НЕ push, НЕ PR-merge, НЕ release без явного поручения пользователя. Каждый прогон — на своей ветке.
 
 ## Чеклист
 
 - [ ] Порог субагентов проверен (крупная задача), иначе делал напрямую.
 - [ ] Исследование — Explore-агентам; архитектурный код — сам.
 - [ ] Прогон на ОДНОЙ ветке; хард-кап задан и переживает resume.
-- [ ] Каждая единица прошла `edufy-reviewer`; тесты зелёные через `scripts/test-artisan.php`.
+- [ ] Каждая единица прошла `edufy-reviewer`; тесты зелёные через `tools/bin/suite`.
 - [ ] Параллель только по независимым файлам (иначе worktree/последовательно).
 - [ ] Находки ревью исправлены точечно, без перегенерации с нуля.

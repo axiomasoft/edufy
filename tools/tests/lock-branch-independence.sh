@@ -12,17 +12,19 @@ cd "$ROOT"
 SERVICE="${1:-government}"
 command -v git >/dev/null || { echo "FAIL git is required (branch case cannot be proven without it)"; exit 2; }
 REL="storage/hybrid/lockcheck-$$"
-trap 'rm -rf "$ROOT/$REL"' EXIT
+trap 'rm -rf "$ROOT/$REL" 2>/dev/null || rm -rf "$ROOT/$REL"' EXIT
 summary() { php -r '$l=json_decode(file_get_contents($argv[1]),true); $o=[]; foreach (array_merge($l["packages"],$l["packages-dev"]) as $p) { $o[]=$p["name"]." ".$p["version"]." ".($p["dist"]["reference"]??"-"); } sort($o); echo implode("\n",$o),"\n";' "$1"; }
 rc=0
+base="$REL/no-git"; mkdir -p "$base/apps" "$base/modules" "$base/.private"
+cp -r packages "$base/"; [ ! -d "modules/$SERVICE" ] || cp -r "modules/$SERVICE" "$base/modules/"
+cp -r "apps/$SERVICE" "$base/apps/"; rm -rf "$base/apps/$SERVICE/vendor"
+for p in .private/*; do
+  [ -d "$p/packages" ] && { mkdir -p "$base/.private/$(basename "$p")/packages"; cp -r "$p"/packages/* "$base/.private/$(basename "$p")/packages/"; }
+  [ -d "$p/php" ] && cp -r "$p/php" "$base/.private/$(basename "$p")/php"
+done
+cp -r "$base" "$REL/other-branch"
 for mode in other-branch no-git; do
-  d="$REL/$mode"; mkdir -p "$d/apps"
-  cp -r packages modules "$d/"; cp -r "apps/$SERVICE" "$d/apps/"; rm -rf "$d/apps/$SERVICE/vendor"
-  mkdir -p "$d/.private"
-  for p in .private/*; do
-    [ -d "$p/packages" ] && { mkdir -p "$d/.private/$(basename "$p")/packages"; cp -r "$p"/packages/* "$d/.private/$(basename "$p")/packages/"; }
-    [ -d "$p/php" ] && cp -r "$p/php" "$d/.private/$(basename "$p")/php"
-  done
+  d="$REL/$mode"
   if [ "$mode" = other-branch ]; then
     branch="feature/not-main-$RANDOM"
     git -C "$d" init -q -b "$branch" && git -C "$d" add -A && git -C "$d" -c user.name=t -c user.email=t@t commit -qm t \
@@ -31,7 +33,7 @@ for mode in other-branch no-git; do
   fi
   # Only path packages depend on workspace Git metadata. Keep third-party releases pinned: a new upstream
   # release must not turn this branch-independence probe into an unrelated dependency upgrade.
-  if COMPOSER_MIRROR_PATH_REPOS=1 ${COMPOSER_CMD:-composer} -d "$d/apps/$SERVICE" update 'edufy/*' 'axiomasoft/*' 'axioma-studio/*' 'agentools/*' 'knowkit/*' --no-install --no-scripts --no-interaction --no-progress >"$ROOT/$REL/$mode.log" 2>&1 \
+  if COMPOSER_MIRROR_PATH_REPOS=1 COMPOSER_DISABLE_NETWORK=1 ${COMPOSER_CMD:-composer} -d "$d/apps/$SERVICE" update 'edufy/*' 'axiomasoft/*' 'axioma-studio/*' 'agentools/*' 'knowkit/*' --no-plugins --no-install --no-scripts --no-interaction --no-progress >"$ROOT/$REL/$mode.log" 2>&1 \
      && diff <(summary "apps/$SERVICE/composer.lock") <(summary "$d/apps/$SERVICE/composer.lock") >"$ROOT/$REL/$mode.diff"; then
     echo "PASS $SERVICE lock identical when re-resolved ($mode${branch:+ on $branch}): $(summary "$d/apps/$SERVICE/composer.lock" | wc -l) packages"
   else

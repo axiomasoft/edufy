@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignUuid('school_id');
             $table->foreignUuid('class_id')->unique();
             $table->timestampTz('archived_at')->nullable();
-            $table->foreignUuid('archived_by')->nullable();
+            $table->foreignUuid('archived_by')->nullable()->index();
             $table->timestampsTz();
             $table->index(['school_id', 'archived_at']);
         });

@@ -1,6 +1,0 @@
- Container edufy-p49wire690cedc8-pgsql-1 Creating 
- Container edufy-p49wire690cedc8-pgsql-1 Created 
- Container edufy-p49wire690cedc8-pgsql-1 Starting 
- Container edufy-p49wire690cedc8-pgsql-1 Started 
- Container edufy-p49wire690cedc8-pgsql-1 Waiting 
- Container edufy-p49wire690cedc8-pgsql-1 Healthy 

@@ -1,5 +1,0 @@
-preflight: school vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
-preflight: government vendor=present lock=current install=not-predicted tools_uid=1000:1000 host_uid=1000; container write access is checked by setup
-test: school: synced edufy/contingent
-vendor preflight school: source changed during preflight; retry: docs/evidence/gia-capture/batch-1.txt; no install was attempted. Check vendor ownership and EDUFY_TOOLS_UID/EDUFY_TOOLS_GID (rootless Docker may need 0:0).
-suite batch: failed; storage/hybrid/suite/s0633151695351/batch.json

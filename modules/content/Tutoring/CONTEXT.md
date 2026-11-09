@@ -83,28 +83,9 @@ Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore 
 
 ## Tests
 
-Canonical host runner: `php tools/bin/test content [filter]`.
+Run `tools/bin/suite content Tutoring <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Tutoring --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
-Verified native C3.2 receipts establish the following skeleton scope:
-
-- C3.2#1 (`cnd-20261017T104108Z-4a8cbd`): independent boot (3 tests / 8 assertions),
-  component checks (7 / 44), cold/cached discovery and production testing-credential
-  denial. The component run used the former learning service runtime LOGIN, with 0 Tutoring domain
-  migrations and 7 chassis migrations.
-- C3.2#2 (`cnd-20261017T105149Z-644b93`):
-  `php tools/bin/test content ForeignPortsUnavailableTest` passed (4 / 28),
-  checking exact unavailable metadata for all four foreign ports and refusal
-  before SQL or HTTP.
-- C3.2#3 (`cnd-20261017T110012Z-0e4154`):
-  `php tools/bin/test commerce CourseListingGateTest` passed for Marketplace
-  (3 / 7). Missing Learning course capability remains explicitly blocked;
-  positive named CourseReader fixtures do not establish actual course publication.
-
-`TutorSessionEconomyTest` remains deferred (`pending:cross-owner.runtime-scenario-acceptance`). Filtered Billing
-`no-tests` / exit 3 remains NOT RUN. No tutoring/university product is implemented.
-These receipts support `structure_ready` and `behavior_status=skeleton_not_implemented`
-only; independent review and mandatory original-closing `--full` remain
-required. Original iteration and full C/D acceptance are not claimed here.
+Skeleton module (`behavior_status=skeleton_not_implemented`): `ForeignPortsUnavailableTest` verifies fail-closed refusal on unconfigured foreign ports before SQL or HTTP.
 
 ## ADRs
 

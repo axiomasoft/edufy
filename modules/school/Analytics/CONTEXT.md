@@ -62,11 +62,11 @@ Incomplete history stays explicit through the Government consumer and projection
 
 ## Owned data
 
-Owns `jrn_parent_digest`, `jrn_school_analytics_daily`, `parent_dashboards` and
+Owns `jrn_parent_digest`, `jrn_school_analytics_daily` and
 `jrn_school_fact_publications`. The publication table belongs to Analytics even
 though it shares Journal's `jrn_` prefix.
 
-Таблицы (owns_tables карточки модуля): `jrn_parent_digest`, `jrn_school_analytics_daily`, `jrn_school_fact_publications`, `parent_dashboards`.
+Таблицы (owns_tables карточки модуля): `jrn_parent_digest`, `jrn_school_analytics_daily`, `jrn_school_fact_publications`.
 
 <!-- generated:contracts -->
 ## Public commands
@@ -111,14 +111,13 @@ though it shares Journal's `jrn_` prefix.
 
 ## Entry points
 
-**Публичные порты.** `modules/school/Analytics/src/Contracts/` currently has no stable public interface beyond its placeholder;
-source access is through producer Contracts.
+**Публичные порты.** `modules/school/Analytics/src/Contracts/`; key ports: `AuthoritativeSchoolFacts`, `AuthoritativeSchoolFactsAuthority`, `GovernmentSchoolFacts`, `GovernmentSchoolFactsFeed` and `SchoolFactsPublication`.
 
 **Точки входа.** `modules/school/Analytics/src/AnalyticsServiceProvider.php`, projection jobs and read-model services.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Analytics`.
+Run `tools/bin/suite school Analytics <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Analytics --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
 ## ADRs
 

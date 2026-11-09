@@ -18,7 +18,7 @@ return new class extends Migration
         OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id');
+            $table->foreignUuid('school_id')->index();
             $table->foreignUuid('author_id');
             $table->string('kind', 20);
             $table->foreignUuid('class_id')->nullable();

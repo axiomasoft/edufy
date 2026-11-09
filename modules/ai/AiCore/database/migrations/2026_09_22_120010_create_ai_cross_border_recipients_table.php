@@ -30,8 +30,8 @@ return new class extends Migration
             $table->string('dpa_reference', 200)->nullable();
             $table->date('dpa_signed_at')->nullable();
             $table->boolean('prohibits_model_training');
-            $table->foreignUuid('recorded_by');
-            $table->timestamps();
+            $table->foreignUuid('recorded_by')->index();
+            $table->timestampsTz();
         });
 
         DB::statement(

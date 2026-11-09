@@ -1,8 +1,0 @@
-[
-    {"service":"government","module":"Government","suite":"unit","filter":"AnnualReportProofTest"},
-    {"service":"government","module":"Government","suite":"application","filter":"AnnualDurableWorkerTest::test_identical_official_rows_keep_first_values_and_submission_but_conflicting_rows_block|AnnualDurableWorkerTest::test_legacy_unknown_official_proof_is_preserved_and_blocks_reuse|AnnualDurableWorkerTest::test_kill_after_first_official_commit_resumes_custody_then_retries_lost_release|AnnualDurableWorkerTest::test_sql_custody_rejects_unreconciled_head_and_official_amendment_and_used_downgrade"},
-    {"service":"government","module":"Government","suite":"application","filter":"ContingentProvenanceTest"},
-    {"service":"government","module":"Government","suite":"application","filter":"GovernmentReportContourTest::test_offline_annual_build_uses_delivered_gia_without_resolving_school_clients"},
-    {"service":"government","module":"Government","suite":"application","filter":"ContingentExportFilesTest"},
-    {"service":"government","module":"Government","suite":"integration","filter":"ContingentExportRuntimeTest"}
-]

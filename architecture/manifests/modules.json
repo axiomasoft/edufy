@@ -32,7 +32,16 @@
         "domain_event_inbox",
         "retention_partition_steps",
         "erasure_requests",
-        "retention_policy_intents"
+        "retention_policy_intents",
+        "lifecycle_commands",
+        "lifecycle_acknowledgements",
+        "lifecycle_operations",
+        "lifecycle_subject_evidence",
+        "lifecycle_directory_entries",
+        "platform_wire_commands",
+        "audit_projection",
+        "audit_projection_cursor",
+        "transcript_cleanup_grants"
       ],
       "not_owned": [],
       "packages": [
@@ -68,7 +77,10 @@
         "sessions",
         "idt_student_profiles",
         "idt_parent_links",
-        "idt_consents"
+        "idt_consents",
+        "idt_login_sessions",
+        "idt_actor_credentials",
+        "idt_wire_commands"
       ],
       "not_owned": [],
       "packages": [
@@ -251,7 +263,9 @@
         "ai_primary_collections",
         "idt_knowledge_map",
         "ai_wire_commands",
-        "ai_run_request_admissions"
+        "ai_run_request_admissions",
+        "ai_run_intents",
+        "ai_run_executions"
       ],
       "not_owned": [],
       "packages": [
@@ -332,7 +346,10 @@
         "idt_sanction_projection_source",
         "idt_sanction_projection_runs",
         "idt_sanction_projection_records",
-        "idt_reporting_source_observations"
+        "idt_reporting_source_observations",
+        "idt_enrollment_capture_changes",
+        "idt_staff_capture_changes",
+        "idt_document_capture_changes"
       ],
       "not_owned": [],
       "packages": [],
@@ -762,7 +779,6 @@
       "owns_tables": [
         "jrn_parent_digest",
         "jrn_school_analytics_daily",
-        "parent_dashboards",
         "jrn_school_fact_publications"
       ],
       "not_owned": [],
@@ -842,7 +858,10 @@
       ],
       "owns_tables": [
         "notifications",
-        "notification_delivery_intents"
+        "notification_delivery_intents",
+        "notification_partition_steps",
+        "notification_external_intents",
+        "notification_external_authorizations"
       ],
       "not_owned": [],
       "packages": [],

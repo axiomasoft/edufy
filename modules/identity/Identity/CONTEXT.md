@@ -87,7 +87,7 @@ legal relationships locally. Missing/unanswered School reads stay unavailable.
 Owns `users`, auth session/reset tables, `idt_student_profiles`, `idt_parent_links`
 and `idt_consents`.
 
-Таблицы (owns_tables карточки модуля): `idt_consents`, `idt_parent_links`, `idt_student_profiles`, `password_reset_tokens`, `sessions`, `users`.
+Таблицы (owns_tables карточки модуля): `idt_actor_credentials`, `idt_consents`, `idt_login_sessions`, `idt_parent_links`, `idt_student_profiles`, `idt_wire_commands`, `password_reset_tokens`, `sessions`, `users`.
 
 <!-- generated:contracts -->
 ## Public commands
@@ -142,8 +142,9 @@ onboarding services and account/consent readers.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Identity`; architecture ownership
-adds the append-only consent and parent-consent gates once.
+Run `tools/bin/suite identity Identity <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Identity --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
+
+Key contours: append-only consent and parent-consent gates, actor credentials (`idt_actor_credentials`), login sessions (`idt_login_sessions`), and wire commands (`idt_wire_commands`).
 
 ## ADRs
 

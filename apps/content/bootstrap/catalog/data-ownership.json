@@ -42,13 +42,13 @@
       "source": {
         "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
         "line": 102,
-        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+        "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
           "line": 102,
-          "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+          "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
         }
       ],
       "altering_migrations": [],
@@ -76,13 +76,13 @@
       "source": {
         "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
         "line": 108,
-        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+        "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
           "line": 108,
-          "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+          "sha256": "28f6da9095b5951f7546132d0f128eddd142fd7c04cf37250ec8fffd43ede530"
         }
       ],
       "altering_migrations": [],
@@ -110,13 +110,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
         "line": 25,
-        "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd"
+        "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
           "line": 25,
-          "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd"
+          "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
         }
       ],
       "altering_migrations": [],
@@ -147,13 +147,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
         "line": 24,
-        "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd"
+        "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
           "line": 24,
-          "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd"
+          "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
         }
       ],
       "altering_migrations": [],
@@ -184,13 +184,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
         "line": 13,
-        "sha256": "bedaf5a7132c229cfa42c4c36a63a71b614538fc943a6b5e392091fa88f24a87"
+        "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
           "line": 13,
-          "sha256": "bedaf5a7132c229cfa42c4c36a63a71b614538fc943a6b5e392091fa88f24a87"
+          "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b"
         }
       ],
       "altering_migrations": [],
@@ -221,13 +221,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
         "line": 30,
-        "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6"
+        "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
           "line": 30,
-          "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6"
+          "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
         }
       ],
       "altering_migrations": [],
@@ -258,13 +258,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
         "line": 29,
-        "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26"
+        "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
           "line": 29,
-          "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26"
+          "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
         }
       ],
       "altering_migrations": [],
@@ -295,13 +295,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
         "line": 41,
-        "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
           "line": 41,
-          "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
         }
       ],
       "altering_migrations": [],
@@ -332,13 +332,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
         "line": 39,
-        "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
           "line": 39,
-          "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
         }
       ],
       "altering_migrations": [],
@@ -369,13 +369,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
         "line": 13,
-        "sha256": "4cd744726be41d606fb18f8b2812d5a996f280b599d49bba64b4052ca1676c1f"
+        "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
           "line": 13,
-          "sha256": "4cd744726be41d606fb18f8b2812d5a996f280b599d49bba64b4052ca1676c1f"
+          "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8"
         }
       ],
       "altering_migrations": [],
@@ -406,18 +406,18 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
         "line": 46,
-        "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
           "line": 46,
-          "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
           "line": 14,
-          "sha256": "1d39a1772a06a1c068df147424cc48dc5c4c168bf55a04e1d8a759418910cc04"
+          "sha256": "1728c9ccbebc6fa331c625954d5f83ec2798cfaa03ebc47b9326e0fb23069e98"
         }
       ],
       "altering_migrations": [],
@@ -448,13 +448,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
         "line": 40,
-        "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
           "line": 40,
-          "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
         }
       ],
       "altering_migrations": [],
@@ -485,13 +485,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
         "line": 30,
-        "sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92"
+        "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
           "line": 30,
-          "sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92"
+          "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122"
         }
       ],
       "altering_migrations": [],
@@ -522,13 +522,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
         "line": 34,
-        "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+        "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
           "line": 34,
-          "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
         }
       ],
       "altering_migrations": [],
@@ -559,13 +559,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
         "line": 33,
-        "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+        "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
           "line": 33,
-          "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
         }
       ],
       "altering_migrations": [],
@@ -596,13 +596,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
         "line": 28,
-        "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559"
+        "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
           "line": 28,
-          "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559"
+          "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
         }
       ],
       "altering_migrations": [],
@@ -633,13 +633,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
         "line": 33,
-        "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e"
+        "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
           "line": 33,
-          "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e"
+          "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
         }
       ],
       "altering_migrations": [],
@@ -670,13 +670,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
         "line": 40,
-        "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+        "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
           "line": 40,
-          "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
         }
       ],
       "altering_migrations": [],
@@ -707,13 +707,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
         "line": 41,
-        "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+        "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
           "line": 41,
-          "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
         }
       ],
       "altering_migrations": [],
@@ -754,13 +754,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
         "line": 17,
-        "sha256": "ddca9ccd0d7706a0da4753388cdbeeab117775d3c6b93148a491dab0bf3e7de8"
+        "sha256": "48d99df1920abe0bb0d4fe206ac0fe8cfc0c189bb71547224d37bd042f6c1919"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
           "line": 17,
-          "sha256": "ddca9ccd0d7706a0da4753388cdbeeab117775d3c6b93148a491dab0bf3e7de8"
+          "sha256": "48d99df1920abe0bb0d4fe206ac0fe8cfc0c189bb71547224d37bd042f6c1919"
         }
       ],
       "altering_migrations": [],
@@ -796,31 +796,31 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
         "line": 17,
-        "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6"
+        "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
           "line": 17,
-          "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6"
+          "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
-          "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6"
+          "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
-          "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd"
+          "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100240_add_production_manifest_to_cnt_modules.php",
-          "sha256": "9c01a0a466786672f3ba72e3d475397bd1571e7f1475919cf556f7d5add2c1e6"
+          "sha256": "da47236873e641a3750dd1c97f16e9a723d9939424c81d7581456f004663b2b2"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
-          "sha256": "bedaf5a7132c229cfa42c4c36a63a71b614538fc943a6b5e392091fa88f24a87"
+          "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b"
         }
       ],
       "models": [
@@ -828,7 +828,7 @@
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModule",
           "path": "Modules/ContentStudio/src/Domain/Content/Models/CntModule.php",
           "line": 39,
-          "sha256": "1e09f8dd90c52c350a387616a7da53a12d93b74fd1ee583d98a3353890e42cf9"
+          "sha256": "fc06e844b17c3372d7d44c2b1ab1a6334455e4fc68f3be929f6178f60878a704"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -855,19 +855,19 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
         "line": 17,
-        "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26"
+        "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
           "line": 17,
-          "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26"
+          "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
-          "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26"
+          "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d"
         }
       ],
       "models": [
@@ -875,7 +875,7 @@
           "class": "ContentStudio\\Domain\\Content\\Models\\CntQaReview",
           "path": "Modules/ContentStudio/src/Domain/Content/Models/CntQaReview.php",
           "line": 29,
-          "sha256": "2212b4362bac925f62739a3aaecb8bf0a06b30e1fdfe96d7bfd08e05f77ee68c"
+          "sha256": "de285044f8428ab15ede59ff4b2ffbcf368b3e4018d78db658b77c825fec2951"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -902,13 +902,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
         "line": 17,
-        "sha256": "09cacc5cf57a14e31f35786f0f462105016183efdb5c36be0a67fca329d642a6"
+        "sha256": "1668b086ff3f4de4f791ffd287a806e9b398ae556e72785bff72e81c7090b909"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
           "line": 17,
-          "sha256": "09cacc5cf57a14e31f35786f0f462105016183efdb5c36be0a67fca329d642a6"
+          "sha256": "1668b086ff3f4de4f791ffd287a806e9b398ae556e72785bff72e81c7090b909"
         }
       ],
       "altering_migrations": [],
@@ -917,7 +917,7 @@
           "class": "ContentStudio\\Domain\\Content\\Models\\CntScript",
           "path": "Modules/ContentStudio/src/Domain/Content/Models/CntScript.php",
           "line": 30,
-          "sha256": "044dc462982a918777151f407a71fb49d45158978f7672f6b03c7d0c3ed5e1ff"
+          "sha256": "4aa516d6a05e81a674fa19afee608ac4860482d1b0083d72af91ee619264e805"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -944,13 +944,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
         "line": 14,
-        "sha256": "56bc48c47aecdbdc778653ca83b0147a50ff2199cd994f67483c7e541e771a78"
+        "sha256": "06ef7d87c6a4a5701feaf6f68dbbc0adb59dc87ed32e4d0046c3133980b0aec3"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
           "line": 14,
-          "sha256": "56bc48c47aecdbdc778653ca83b0147a50ff2199cd994f67483c7e541e771a78"
+          "sha256": "06ef7d87c6a4a5701feaf6f68dbbc0adb59dc87ed32e4d0046c3133980b0aec3"
         }
       ],
       "altering_migrations": [],
@@ -959,7 +959,7 @@
           "class": "ContentStudio\\Domain\\Content\\Models\\CntStyleProfile",
           "path": "Modules/ContentStudio/src/Domain/Content/Models/CntStyleProfile.php",
           "line": 29,
-          "sha256": "e5d386c22d8173864fca905bd7f368186455c25816a297361d319897b96b293b"
+          "sha256": "237c6f89c262851fc3f8327776df780765c853722a1c3cf49e2c66bb77b919c0"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -986,13 +986,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
         "line": 14,
-        "sha256": "8f371af76ec34a8134b1c3faeab763b541abf8866e5ce7bc75c1f3ccf0feaf8c"
+        "sha256": "e41290e81aebffc3700b74085feb8f06ff7fb1938bcddbf4e60a4e5b8a804a89"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
           "line": 14,
-          "sha256": "8f371af76ec34a8134b1c3faeab763b541abf8866e5ce7bc75c1f3ccf0feaf8c"
+          "sha256": "e41290e81aebffc3700b74085feb8f06ff7fb1938bcddbf4e60a4e5b8a804a89"
         }
       ],
       "altering_migrations": [],
@@ -1028,27 +1028,27 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
         "line": 19,
-        "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+        "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
           "line": 19,
-          "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
-          "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+          "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
-          "sha256": "1d39a1772a06a1c068df147424cc48dc5c4c168bf55a04e1d8a759418910cc04"
+          "sha256": "1728c9ccbebc6fa331c625954d5f83ec2798cfaa03ebc47b9326e0fb23069e98"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
-          "sha256": "4cd744726be41d606fb18f8b2812d5a996f280b599d49bba64b4052ca1676c1f"
+          "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8"
         }
       ],
       "models": [
@@ -1056,7 +1056,7 @@
           "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbEntry",
           "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbEntry.php",
           "line": 41,
-          "sha256": "85bea5f058f9da502c684fdf6049a87f3b2b046140f06d27a42ea77f6a2fca81"
+          "sha256": "6f2f1aa52d1093eccbe52f390f26ad92044b8c7b3fd67330d907d9bce0b38cde"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1083,19 +1083,19 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
         "line": 15,
-        "sha256": "ddb9ccfa6f9b1265e86a4e6fdcface419688a0d2aae932293a0a0f0c51edf95a"
+        "sha256": "4e7b22729508b0f5b0afc2661280cde28b279dfc903ce04e7c448a50da13e169"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
           "line": 15,
-          "sha256": "ddb9ccfa6f9b1265e86a4e6fdcface419688a0d2aae932293a0a0f0c51edf95a"
+          "sha256": "4e7b22729508b0f5b0afc2661280cde28b279dfc903ce04e7c448a50da13e169"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions.php",
-          "sha256": "bf9472b83a17127d60dea33f0081d72c29082c1b8f008dcb90df1a5ce3674bee"
+          "sha256": "be7d03e5c0cb796eccb2884166bb87e61d08c2061e6147cf7d4480d9da1a0001"
         }
       ],
       "models": [
@@ -1103,7 +1103,7 @@
           "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion",
           "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbPretrainingCompletion.php",
           "line": 26,
-          "sha256": "12bdfb28d098ff06a9c4b2756aa40424845e03a385ccf446ff1a118e507a9882"
+          "sha256": "f11549b08a364e143e1b05a2a6cfd62e50fb5a13fe1f16767e39e5bd35bd2689"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1130,23 +1130,23 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
         "line": 17,
-        "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+        "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
           "line": 17,
-          "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
-          "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+          "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
-          "sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92"
+          "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122"
         },
         {
           "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
@@ -1158,7 +1158,7 @@
           "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbSource",
           "path": "Modules/ContentStudio/src/Domain/Knowledge/Models/KbSource.php",
           "line": 46,
-          "sha256": "723c2be4d8a669ebdff988b73b678272e37053b914eaf2a5d1848211c6840ff3"
+          "sha256": "eb200ff728d04e282ee6d2d71c1b66ab58616e61c77f2fcf9c9aa0dfca74c519"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1185,19 +1185,19 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
         "line": 16,
-        "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559"
+        "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
           "line": 16,
-          "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559"
+          "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
-          "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559"
+          "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f"
         }
       ],
       "models": [
@@ -1232,19 +1232,19 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
         "line": 19,
-        "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e"
+        "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
           "line": 19,
-          "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e"
+          "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
-          "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e"
+          "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d"
         }
       ],
       "models": [
@@ -1279,23 +1279,23 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
         "line": 20,
-        "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+        "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
           "line": 20,
-          "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
-          "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+          "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e"
         },
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs.php",
-          "sha256": "8b5b98f6f5692e23ea4866f7a300baa83bd5c5486ec06d86275bffa7a3762b0c"
+          "sha256": "cf8be2fc11837c532835655b91c6d272295841ac2ee6227a4e330ac5b0a4c692"
         }
       ],
       "models": [
@@ -1330,13 +1330,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
         "line": 15,
-        "sha256": "aaaa218a2be764abc6b74c7338dbd40aec0d3c5fe948e6c7f0d4c711987280fb"
+        "sha256": "2c340a395a1b2caa3c5e9babcf5d43c0f0b5a9be915652fe6f126514788b2e60"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
           "line": 15,
-          "sha256": "aaaa218a2be764abc6b74c7338dbd40aec0d3c5fe948e6c7f0d4c711987280fb"
+          "sha256": "2c340a395a1b2caa3c5e9babcf5d43c0f0b5a9be915652fe6f126514788b2e60"
         }
       ],
       "altering_migrations": [],
@@ -1372,13 +1372,13 @@
       "source": {
         "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
         "line": 17,
-        "sha256": "a14f73056f0d4ef044457446c2c723f805aad9a8122e6f52effde6df83833002"
+        "sha256": "c29e1a93d124fb13f36b71107a1b81a41f1b368cbfb38c57b2fc591e91c73fcc"
       },
       "creation_sources": [
         {
           "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
           "line": 17,
-          "sha256": "a14f73056f0d4ef044457446c2c723f805aad9a8122e6f52effde6df83833002"
+          "sha256": "c29e1a93d124fb13f36b71107a1b81a41f1b368cbfb38c57b2fc591e91c73fcc"
         }
       ],
       "altering_migrations": [],
@@ -1387,7 +1387,7 @@
           "class": "ContentStudio\\Domain\\Content\\Models\\VidStoryboard",
           "path": "Modules/ContentStudio/src/Domain/Content/Models/VidStoryboard.php",
           "line": 27,
-          "sha256": "ff7f3919b96c52e886d873b080b0b1bdcc8f26515211fcf8700517f649efe387"
+          "sha256": "ffcc71bf286de8180e443e17881187d04f50221b9019d3bdd9885259a0f75757"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1726,7 +1726,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPublicationBasis",
-          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbPublicationBasis.php"
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbPublicationBasis.php",
+          "sha256": "c3fdfe37f0ba7e5d8135f70acaa3593b012967677bd9da37e42923726353d24f"
         }
       ],
       "owner_module": "ContentStudio",
@@ -1858,7 +1859,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbRevisionWithdrawal",
-          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbRevisionWithdrawal.php"
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbRevisionWithdrawal.php",
+          "sha256": "a0620e7550235d477da7071543d75fd86592f07846326095695d3cdda2ba729c"
         }
       ],
       "owner_module": "ContentStudio",
@@ -1985,7 +1987,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModuleMaterialBasis",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleMaterialBasis.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleMaterialBasis.php",
+          "sha256": "5a466ff81e18b9b66ec9b011432328ac9c93ba15e5d9af35490234a6455d8015"
         }
       ]
     },
@@ -2431,7 +2434,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePublicationPreparation",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublicationPreparation.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublicationPreparation.php",
+          "sha256": "4e685e1b8abbb09b376f847e06a13bfd7ee8e95cbd1258e116e680adbaac5320"
         }
       ]
     },
@@ -2457,7 +2461,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenRequest",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenRequest.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenRequest.php",
+          "sha256": "c37f02e1ccae92437d894eb6e8b0913bbf4d312cda98e4b29f8744e4bfed3e81"
         }
       ]
     },
@@ -2483,7 +2488,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenObservation",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenObservation.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenObservation.php",
+          "sha256": "9a6401cc34ec03c9e84e1733702bcc4923471062d6ba7e585685d27d3dfafbab"
         }
       ]
     },
@@ -2629,7 +2635,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePublication",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublication.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublication.php",
+          "sha256": "929e73022f22f34eaeca16ea03a647ad32067c13b92e82ee2bc6e26d3f67a5ff"
         }
       ]
     },
@@ -2655,7 +2662,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModuleRevisionWithdrawal",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleRevisionWithdrawal.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleRevisionWithdrawal.php",
+          "sha256": "eab3bc525de2806c8b2c3b81fcad59641acb0a1e684a4bc80e85deb8b8d821b2"
         }
       ]
     },
@@ -2881,7 +2889,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenBinding",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenBinding.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenBinding.php",
+          "sha256": "0bea2f619a089cb556727cb403f0ea7644b2dfe0a2a9f9547aa994ba430b4f1d"
         }
       ]
     },
@@ -3000,7 +3009,7 @@
       "source": {
         "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
         "line": 16,
-        "sha256": "062cd48f1a97cf5f12f1d20f1480983733625b0c38803397140f16fbc381109f"
+        "sha256": "b9b2be50e8164dd0e5e5bf04fa894bf490b3d1e5dbbe9e3730c586f052a013d7"
       },
       "ownership_basis": "ContentStudio creating migration; persisted generation command custody, not prefix inference",
       "status": "source_declared",
@@ -3009,7 +3018,8 @@
       "models": [
         {
           "class": "ContentStudio\\Domain\\Content\\Models\\CntGenerationIntent",
-          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntGenerationIntent.php"
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntGenerationIntent.php",
+          "sha256": "dfc0a4ea93ff43596cd71e335e57d0fb867a970a84c82743c8f59f27bfe3a27c"
         }
       ]
     },
@@ -3033,7 +3043,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbMaterialOriginal",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbMaterialOriginal.php",
+          "line": 32,
+          "sha256": "9b4fec774832e37d67bba6323e7f68dd93bf4dd168eb0c3d762b3a0a69e7fdf3"
+        }
+      ]
     },
     {
       "id": "table:kb_material_rights_revisions",
@@ -3055,7 +3073,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbMaterialRightsRevision",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbMaterialRightsRevision.php",
+          "line": 51,
+          "sha256": "8f6ca3a0cea5a987b94e8c2fbc9fe2d572ac69ab3ef823d71ea8186bee427513"
+        }
+      ]
     },
     {
       "id": "table:kb_material_processing_attempts",
@@ -3077,7 +3103,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbMaterialProcessingAttempt",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbMaterialProcessingAttempt.php",
+          "line": 32,
+          "sha256": "3fe619ca7fe9c7c6c87c92fa64713f263b201b5685d8e296e047f21bfebfd132"
+        }
+      ]
     },
     {
       "id": "function:kb_source_edition_revision_guard",
@@ -3171,7 +3205,7 @@
   "migrations": [
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
-      "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3",
+      "sha256": "d71eb8ae9726ef5bf8813fccbfcc91ee67b91c0f247afe72042a788411a627bf",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3198,7 +3232,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
-      "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559",
+      "sha256": "6b739aa76507b3a717595957e9db39e1a899d943daffcc626f9886bd5c05992f",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3223,7 +3257,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
-      "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48",
+      "sha256": "9cf5524fc41b59f3610a5b1397f238afc077d45c94b156c7f2cf8d5dfbe641a3",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3256,7 +3290,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
-      "sha256": "ddb9ccfa6f9b1265e86a4e6fdcface419688a0d2aae932293a0a0f0c51edf95a",
+      "sha256": "4e7b22729508b0f5b0afc2661280cde28b279dfc903ce04e7c448a50da13e169",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3279,7 +3313,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100040_seed_kb_settings.php",
-      "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3308,7 +3342,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
-      "sha256": "1d39a1772a06a1c068df147424cc48dc5c4c168bf55a04e1d8a759418910cc04",
+      "sha256": "1728c9ccbebc6fa331c625954d5f83ec2798cfaa03ebc47b9326e0fb23069e98",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3334,7 +3368,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
-      "sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92",
+      "sha256": "3db8889b72193698d6a1c1fde4f0d950b4a30c9e1b1e2ac629326cb464636122",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3358,7 +3392,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
-      "sha256": "4cd744726be41d606fb18f8b2812d5a996f280b599d49bba64b4052ca1676c1f",
+      "sha256": "464c00788c15a4d5d517196fd1ed4c0b29d54e030e44083e627174ecc356acb8",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3380,7 +3414,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
-      "sha256": "56bc48c47aecdbdc778653ca83b0147a50ff2199cd994f67483c7e541e771a78",
+      "sha256": "06ef7d87c6a4a5701feaf6f68dbbc0adb59dc87ed32e4d0046c3133980b0aec3",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3403,7 +3437,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
-      "sha256": "8f371af76ec34a8134b1c3faeab763b541abf8866e5ce7bc75c1f3ccf0feaf8c",
+      "sha256": "e41290e81aebffc3700b74085feb8f06ff7fb1938bcddbf4e60a4e5b8a804a89",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3424,7 +3458,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
-      "sha256": "ddca9ccd0d7706a0da4753388cdbeeab117775d3c6b93148a491dab0bf3e7de8",
+      "sha256": "48d99df1920abe0bb0d4fe206ac0fe8cfc0c189bb71547224d37bd042f6c1919",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3448,7 +3482,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
-      "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6",
+      "sha256": "37ee5355f9a74a82cd40538ff24a120440cbf346a59b60f567b92728edec6f88",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3474,7 +3508,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
-      "sha256": "09cacc5cf57a14e31f35786f0f462105016183efdb5c36be0a67fca329d642a6",
+      "sha256": "1668b086ff3f4de4f791ffd287a806e9b398ae556e72785bff72e81c7090b909",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3499,7 +3533,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
-      "sha256": "a14f73056f0d4ef044457446c2c723f805aad9a8122e6f52effde6df83833002",
+      "sha256": "c29e1a93d124fb13f36b71107a1b81a41f1b368cbfb38c57b2fc591e91c73fcc",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3524,7 +3558,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
-      "sha256": "aaaa218a2be764abc6b74c7338dbd40aec0d3c5fe948e6c7f0d4c711987280fb",
+      "sha256": "2c340a395a1b2caa3c5e9babcf5d43c0f0b5a9be915652fe6f126514788b2e60",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3547,7 +3581,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
-      "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa",
+      "sha256": "d2808fb8fb198c630ea6335f79accc417318f7f54fba075d6c3a96dde114343e",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3576,7 +3610,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
-      "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e",
+      "sha256": "57dc70e39fe205d8cd0489a81debd6be1a333c8976d4f6160f5c5cf3bc43909d",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3604,7 +3638,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs.php",
-      "sha256": "8b5b98f6f5692e23ea4866f7a300baa83bd5c5486ec06d86275bffa7a3762b0c",
+      "sha256": "cf8be2fc11837c532835655b91c6d272295841ac2ee6227a4e330ac5b0a4c692",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3626,7 +3660,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
-      "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26",
+      "sha256": "a334555043cb45e1f320734d3bc2b22fc9d1a039a9472d7504a6032ba5c2623d",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3653,7 +3687,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions.php",
-      "sha256": "bf9472b83a17127d60dea33f0081d72c29082c1b8f008dcb90df1a5ce3674bee",
+      "sha256": "be7d03e5c0cb796eccb2884166bb87e61d08c2061e6147cf7d4480d9da1a0001",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3675,7 +3709,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100220_seed_content_settings.php",
-      "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3704,7 +3738,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
-      "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd",
+      "sha256": "4132148a8803bfc24b323d48069a8b1504c47618fbeaa73888d96e4f76b10054",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3730,7 +3764,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100240_add_production_manifest_to_cnt_modules.php",
-      "sha256": "9c01a0a466786672f3ba72e3d475397bd1571e7f1475919cf556f7d5add2c1e6",
+      "sha256": "da47236873e641a3750dd1c97f16e9a723d9939424c81d7581456f004663b2b2",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3751,7 +3785,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
-      "sha256": "bedaf5a7132c229cfa42c4c36a63a71b614538fc943a6b5e392091fa88f24a87",
+      "sha256": "7662773c88ce1117143b765f8ec8bf009a32edc051da02e515191bfc2876de1b",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3774,7 +3808,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_seed_cross_border_setting.php",
-      "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3803,7 +3837,7 @@
     },
     {
       "path": "Modules/ContentStudio/database/migrations/2026_09_19_100260_seed_content_retention_setting.php",
-      "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+      "sha256": "a38bc24551d18544e52d532ce8d3831368431465ced1e4696d0bd46fd6ad8ac4",
       "module": "ContentStudio",
       "service": "content",
       "origin": "module",
@@ -3881,7 +3915,8 @@
       "up_reachable_methods": [
         "up"
       ],
-      "effect": "schema"
+      "effect": "schema",
+      "sha256": "af966bd5381f7cbb1eb8e903994393c3197d498aa1c5fabd563808fd23290e26"
     },
     {
       "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
@@ -3916,7 +3951,8 @@
         "up",
         "basisGuard"
       ],
-      "effect": "schema"
+      "effect": "schema",
+      "sha256": "64f51199507d22349a2f7d877b9ead9ac32fbbef9cad84eb3921c6d83d7579a8"
     },
     {
       "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
@@ -3935,7 +3971,8 @@
       "up_reachable_methods": [
         "up"
       ],
-      "effect": "schema"
+      "effect": "schema",
+      "sha256": "b9b2be50e8164dd0e5e5bf04fa894bf490b3d1e5dbbe9e3730c586f052a013d7"
     },
     {
       "path": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",

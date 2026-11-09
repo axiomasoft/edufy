@@ -42,13 +42,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
         "line": 44,
-        "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+        "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
           "line": 44,
-          "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+          "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
         }
       ],
       "altering_migrations": [],
@@ -79,13 +79,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 36,
-        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 36,
-          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+          "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
       ],
       "altering_migrations": [],
@@ -116,13 +116,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 35,
-        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 35,
-          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+          "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
       ],
       "altering_migrations": [],
@@ -153,13 +153,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 32,
-        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 32,
-          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+          "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
       ],
       "altering_migrations": [],
@@ -190,13 +190,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 36,
-        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 36,
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [],
@@ -227,13 +227,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 35,
-        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 35,
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [],
@@ -264,18 +264,18 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
         "line": 29,
-        "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+        "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
           "line": 29,
-          "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+          "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
         },
         {
           "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
           "line": 54,
-          "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621"
+          "sha256": "fd8620f6938af7a35c70ac31fe253113fb10254d42cc23129b9cdae49aba026d"
         }
       ],
       "altering_migrations": [],
@@ -306,13 +306,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 37,
-        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 37,
-          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+          "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "altering_migrations": [],
@@ -343,13 +343,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 38,
-        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 38,
-          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+          "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "altering_migrations": [],
@@ -380,13 +380,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 35,
-        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 35,
-          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+          "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "altering_migrations": [],
@@ -417,13 +417,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 36,
-        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 36,
-          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+          "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "altering_migrations": [],
@@ -454,13 +454,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 38,
-        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 38,
-          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+          "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "altering_migrations": [],
@@ -491,13 +491,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 37,
-        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 37,
-          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+          "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "altering_migrations": [],
@@ -528,13 +528,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 39,
-        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 39,
-          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+          "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "altering_migrations": [],
@@ -565,13 +565,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 34,
-        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 34,
-          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+          "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "altering_migrations": [],
@@ -602,13 +602,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
         "line": 31,
-        "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+        "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
           "line": 31,
-          "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+          "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
         }
       ],
       "altering_migrations": [],
@@ -639,13 +639,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
         "line": 22,
-        "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+        "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
           "line": 22,
-          "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+          "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39"
         }
       ],
       "altering_migrations": [],
@@ -676,13 +676,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
         "line": 24,
-        "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+        "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
           "line": 24,
-          "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+          "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
         }
       ],
       "altering_migrations": [],
@@ -713,13 +713,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 37,
-        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 37,
-          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+          "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
       ],
       "altering_migrations": [],
@@ -750,13 +750,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 36,
-        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 36,
-          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+          "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
       ],
       "altering_migrations": [],
@@ -787,13 +787,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 35,
-        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 35,
-          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+          "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
       ],
       "altering_migrations": [],
@@ -824,13 +824,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 34,
-        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 34,
-          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+          "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
       ],
       "altering_migrations": [],
@@ -861,13 +861,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
         "line": 35,
-        "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+        "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
           "line": 35,
-          "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+          "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
         }
       ],
       "altering_migrations": [],
@@ -898,13 +898,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
         "line": 30,
-        "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+        "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
           "line": 30,
-          "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+          "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
         }
       ],
       "altering_migrations": [],
@@ -935,13 +935,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
         "line": 39,
-        "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "line": 39,
-          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+          "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         }
       ],
       "altering_migrations": [],
@@ -972,13 +972,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
         "line": 38,
-        "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "line": 38,
-          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+          "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         }
       ],
       "altering_migrations": [],
@@ -1009,13 +1009,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
         "line": 34,
-        "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+        "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
           "line": 34,
-          "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+          "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
         }
       ],
       "altering_migrations": [],
@@ -1046,13 +1046,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
         "line": 15,
-        "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+        "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
           "line": 15,
-          "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+          "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
         }
       ],
       "altering_migrations": [],
@@ -1081,13 +1081,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 38,
-        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 38,
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [],
@@ -1126,13 +1126,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
         "line": 19,
-        "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+        "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
           "line": 19,
-          "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+          "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
         }
       ],
       "altering_migrations": [],
@@ -1161,13 +1161,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 16,
-        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 16,
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [],
@@ -1196,19 +1196,19 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
         "line": 15,
-        "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336"
+        "sha256": "a703ddbc93eef3d8304d5202360f0680a3cd457411c33ed9ceee896aa5f43eea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
           "line": 15,
-          "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336"
+          "sha256": "a703ddbc93eef3d8304d5202360f0680a3cd457411c33ed9ceee896aa5f43eea"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
-          "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+          "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
         }
       ],
       "models": [
@@ -1216,7 +1216,7 @@
           "class": "Billing\\Domain\\Models\\BalanceCheckpoint",
           "path": "Modules/Billing/src/Domain/Models/BalanceCheckpoint.php",
           "line": 25,
-          "sha256": "43a1a3a2069b6f3cb5c38bc1f62be385e066bb9ec77470cf029aa6371669294f"
+          "sha256": "f5196d6830818a9589619df9f4186fbaee41bb5f0094fb263b7dc636ec09611c"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1243,13 +1243,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
         "line": 14,
-        "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08"
+        "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
           "line": 14,
-          "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08"
+          "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9"
         }
       ],
       "altering_migrations": [],
@@ -1258,7 +1258,7 @@
           "class": "Billing\\Domain\\Models\\CreditAccount",
           "path": "Modules/Billing/src/Domain/Models/CreditAccount.php",
           "line": 26,
-          "sha256": "d63c1f95365ea6868c164e3a225e84976fa98dde305d11c2f65c2072995388a7"
+          "sha256": "9aaf9eba533cf4bed4da62e699ab36a381df61498c608edf6897713bc1c4a08b"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1285,23 +1285,23 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 17,
-        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 17,
-          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+          "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
-          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+          "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         },
         {
           "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
-          "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+          "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
         }
       ],
       "models": [
@@ -1336,13 +1336,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
         "line": 15,
-        "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472"
+        "sha256": "2e28bc14fb45611f9907debbc215e6f91c67a9ce35c88aebf69beeebcf146b26"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
           "line": 15,
-          "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472"
+          "sha256": "2e28bc14fb45611f9907debbc215e6f91c67a9ce35c88aebf69beeebcf146b26"
         }
       ],
       "altering_migrations": [],
@@ -1378,19 +1378,19 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 18,
-        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 18,
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "models": [
@@ -1398,7 +1398,7 @@
           "class": "Billing\\Domain\\Models\\Invoice",
           "path": "Modules/Billing/src/Domain/Models/Invoice.php",
           "line": 33,
-          "sha256": "397532804cd0d22c49368e4486381e393feb61285eba5b66e8c276f92efce0de"
+          "sha256": "a8996ae06aaab406d6112953f55dd97835a5603d977dd3123ac3e637480d4183"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1425,23 +1425,23 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
         "line": 16,
-        "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+        "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
           "line": 16,
-          "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+          "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
-          "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+          "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
         },
         {
           "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
-          "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621"
+          "sha256": "fd8620f6938af7a35c70ac31fe253113fb10254d42cc23129b9cdae49aba026d"
         }
       ],
       "models": [
@@ -1476,19 +1476,19 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 18,
-        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 18,
-          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+          "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
-          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+          "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "models": [
@@ -1496,7 +1496,7 @@
           "class": "Billing\\Domain\\Models\\Payment",
           "path": "Modules/Billing/src/Domain/Models/Payment.php",
           "line": 35,
-          "sha256": "e78aa98e8f287b69ea7a078f0766a97009682222df78bea6c90b29ba8c2223dd"
+          "sha256": "c479cd9bee1d7a7398b5b34783d4b8c78c67322492de0cf32c904a93bcfa67aa"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1523,19 +1523,19 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 18,
-        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 18,
-          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+          "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
-          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+          "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "models": [
@@ -1543,7 +1543,7 @@
           "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorLedgerEntry",
           "path": "Modules/Marketplace/src/Domain/Market/Models/MktAuthorLedgerEntry.php",
           "line": 33,
-          "sha256": "a6d807f09921779f8ba78221cc1ddccd49d71432825af20a848f972c9145e0de"
+          "sha256": "d1a224bd62a71f0b15656612810678271c589608b3eece7654a6dfb22158446c"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1570,23 +1570,23 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
         "line": 16,
-        "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+        "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
           "line": 16,
-          "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+          "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
-          "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+          "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
         },
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
-          "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+          "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39"
         }
       ],
       "models": [
@@ -1594,7 +1594,7 @@
           "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile",
           "path": "Modules/Marketplace/src/Domain/Market/Models/MktAuthorProfile.php",
           "line": 41,
-          "sha256": "ee58df265bbff8b1883767d65156e3aef9a94ccbbe2b3bd627cf3cf70dd1bc91"
+          "sha256": "6646f4f817c987a5553558d8445d53d0c38b885f3e08aca262227de96e8fc38b"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1621,19 +1621,19 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
         "line": 15,
-        "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+        "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
           "line": 15,
-          "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+          "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
-          "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+          "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
         }
       ],
       "models": [
@@ -1668,23 +1668,23 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 17,
-        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 17,
-          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+          "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
-          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+          "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         },
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
-          "sha256": "ed0839d529621bb1f77af4edb8885b6fc4735b41da700762f1ddb12648512f67"
+          "sha256": "d01178083f30b990d57c14065fb5769ad671aec33e7a70ac1f3b716d82586c4c"
         }
       ],
       "models": [
@@ -1692,7 +1692,7 @@
           "class": "Marketplace\\Domain\\Market\\Models\\MktListing",
           "path": "Modules/Marketplace/src/Domain/Market/Models/MktListing.php",
           "line": 37,
-          "sha256": "d0fede1a98466639f07b99221012a7260ff0d21f75617df77a39419fa6122e10"
+          "sha256": "a631658f25f9707bf736b850d094ee3b38e49f90d3244ec96e40b87a968de9ff"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1719,19 +1719,19 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
         "line": 18,
-        "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+        "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
           "line": 18,
-          "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+          "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
-          "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+          "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
         }
       ],
       "models": [
@@ -1739,7 +1739,7 @@
           "class": "Marketplace\\Domain\\Market\\Models\\MktLiveSession",
           "path": "Modules/Marketplace/src/Domain/Market/Models/MktLiveSession.php",
           "line": 36,
-          "sha256": "76e267e4e5669319a61841db1b310aaf0824efbc369e7147f52ef47bfb8358c4"
+          "sha256": "2d7e37bd14f095c7093e234fec9005aa67ae42ab1fb709a74eec6de5d091bf0e"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1766,19 +1766,19 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
         "line": 16,
-        "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+        "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
           "line": 16,
-          "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+          "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
-          "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+          "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
         }
       ],
       "models": [
@@ -1813,23 +1813,23 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
         "line": 17,
-        "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "line": 17,
-          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+          "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
-          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+          "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         },
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
-          "sha256": "0e61a91f441a0ce94b5aa950a748053ec99ee8062b1fc1d6a98a3f5b0fd125b1"
+          "sha256": "36d0513b706c5089428d6302a9148dfdbeb85ba138b8f3938ecf84d7d882a9a8"
         }
       ],
       "models": [
@@ -1837,7 +1837,7 @@
           "class": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
           "path": "Modules/Marketplace/src/Domain/Market/Models/MktPurchase.php",
           "line": 41,
-          "sha256": "c91f59fa421bbb3ecb23a11492b2d086827bdd4afd49e2caeb24cd3cee9522a9"
+          "sha256": "f99405313aae71773eee94e93796c5afc520ae41162cfac91d2ce2846bf22a4d"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1864,13 +1864,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
         "line": 15,
-        "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835"
+        "sha256": "605849ffa89e3e82a763f1e05f7f167ae142a46a3e6d9f55ca1247cfc77207b6"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
           "line": 15,
-          "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835"
+          "sha256": "605849ffa89e3e82a763f1e05f7f167ae142a46a3e6d9f55ca1247cfc77207b6"
         }
       ],
       "altering_migrations": [],
@@ -1906,19 +1906,19 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
         "line": 18,
-        "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+        "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
           "line": 18,
-          "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+          "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
-          "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+          "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
         }
       ],
       "models": [
@@ -1926,7 +1926,7 @@
           "class": "Marketplace\\Domain\\Market\\Models\\MktSubmission",
           "path": "Modules/Marketplace/src/Domain/Market/Models/MktSubmission.php",
           "line": 35,
-          "sha256": "bb3006805a97afdc05311c49df0a804374f7627f7f095977bd150cbcf551f177"
+          "sha256": "3ff38b25028060228face9556de9d6b2ca13e1b54b8455d8d36ea8a81297c257"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -1953,13 +1953,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
         "line": 26,
-        "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+        "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
           "line": 26,
-          "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+          "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
         }
       ],
       "altering_migrations": [],
@@ -1989,13 +1989,13 @@
       "source": {
         "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 51,
-        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
           "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 51,
-          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+          "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [],
@@ -2025,13 +2025,13 @@
       "source": {
         "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
         "line": 30,
-        "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+        "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
       },
       "creation_sources": [
         {
           "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
           "line": 30,
-          "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+          "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
         }
       ],
       "altering_migrations": [],
@@ -2242,13 +2242,21 @@
       "owning_slice": "C4",
       "verification": [
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\Reservation",
+          "path": "modules/commerce/Billing/src/Domain/Models/Reservation.php",
+          "line": 17,
+          "sha256": "3f8ca61bf848f6a11102e2eeb61ba0d3bb8ede8557fd41f3705386a06d00b26c"
+        }
       ]
     }
   ],
   "migrations": [
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
-      "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08",
+      "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2269,7 +2277,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
-      "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66",
+      "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2297,7 +2305,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
-      "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e",
+      "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2328,7 +2336,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
-      "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade",
+      "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2357,7 +2365,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
-      "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472",
+      "sha256": "2e28bc14fb45611f9907debbc215e6f91c67a9ce35c88aebf69beeebcf146b26",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2379,7 +2387,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
-      "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336",
+      "sha256": "a703ddbc93eef3d8304d5202360f0680a3cd457411c33ed9ceee896aa5f43eea",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2401,7 +2409,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
-      "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4",
+      "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2426,7 +2434,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
-      "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75",
+      "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2448,7 +2456,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
-      "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4",
+      "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2474,7 +2482,7 @@
     },
     {
       "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
-      "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621",
+      "sha256": "fd8620f6938af7a35c70ac31fe253113fb10254d42cc23129b9cdae49aba026d",
       "module": "Billing",
       "service": "commerce",
       "origin": "module",
@@ -2499,7 +2507,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
-      "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8",
+      "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2525,7 +2533,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
-      "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f",
+      "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2554,7 +2562,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
-      "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013",
+      "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2582,7 +2590,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
-      "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac",
+      "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2610,7 +2618,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
-      "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7",
+      "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2638,7 +2646,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
-      "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511",
+      "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2668,7 +2676,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
-      "sha256": "0e61a91f441a0ce94b5aa950a748053ec99ee8062b1fc1d6a98a3f5b0fd125b1",
+      "sha256": "36d0513b706c5089428d6302a9148dfdbeb85ba138b8f3938ecf84d7d882a9a8",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2690,7 +2698,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
-      "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1",
+      "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2716,7 +2724,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
-      "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa",
+      "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2740,7 +2748,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
-      "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d",
+      "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2763,7 +2771,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
-      "sha256": "ed0839d529621bb1f77af4edb8885b6fc4735b41da700762f1ddb12648512f67",
+      "sha256": "d01178083f30b990d57c14065fb5769ad671aec33e7a70ac1f3b716d82586c4c",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2784,7 +2792,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150130_seed_marketplace_settings.php",
-      "sha256": "70565a539cfabce03f9db7662e71522fe5c8faedc9f8565057dc6ed1b08c81c1",
+      "sha256": "e2853ec4a545b32b7689d9e18c14f4858222ef112f214bbde51cedb53ee24901",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2813,7 +2821,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
-      "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489",
+      "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2835,7 +2843,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
-      "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835",
+      "sha256": "605849ffa89e3e82a763f1e05f7f167ae142a46a3e6d9f55ca1247cfc77207b6",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2858,7 +2866,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_160020_seed_marketplace_privacy_settings.php",
-      "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+      "sha256": "399ed83072f02cebe59be82c3ee54c5929e2c41e952368661fff4addcec66805",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",
@@ -2887,7 +2895,7 @@
     },
     {
       "path": "Modules/Marketplace/database/migrations/2026_09_21_160030_seed_marketplace_retention_settings.php",
-      "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+      "sha256": "399ed83072f02cebe59be82c3ee54c5929e2c41e952368661fff4addcec66805",
       "module": "Marketplace",
       "service": "commerce",
       "origin": "module",

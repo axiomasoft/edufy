@@ -1,7 +1,0 @@
- Container edufy-p48wire-eeecbcc1-pgsql-1 Running 
- Container edufy-p48wire-eeecbcc1-pgsql-1 Waiting 
- Container edufy-p48wire-eeecbcc1-pgsql-1 Healthy 
- Container edufy-p48wire-eeecbcc1-test-run-7f97cef2eeb3 Creating 
- Container edufy-p48wire-eeecbcc1-test-run-7f97cef2eeb3 Created 
-test: vendor preflight school: cannot write directory: /app/apps/school/vendor; no install was attempted. Check vendor ownership and EDUFY_TOOLS_UID/EDUFY_TOOLS_GID (rootless Docker may need 0:0).
-

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('jrn_grade_scales', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->restrictOnDelete();
             $table->string('name', 100);
             $table->string('scale_type', 20);
             $table->jsonb('config');

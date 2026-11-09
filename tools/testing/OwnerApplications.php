@@ -137,7 +137,7 @@ final class OwnerApplications
         }
         fclose($pipes[0]);
         $this->servers[] = $proc;
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 400; $i++) {
             $connection = @stream_socket_client('tcp://'.$address, $errno, $error, 0.05);
             if ($connection !== false) {
                 fclose($connection);
@@ -147,7 +147,7 @@ final class OwnerApplications
             if (! proc_get_status($proc)['running']) {
                 break;
             }
-            usleep(20_000);
+            usleep(5_000);
         }
         throw new RuntimeException('Owner HTTP fixture did not become ready; see '.$log);
     }

@@ -158,6 +158,8 @@
     "ai_primary_collections",
     "ai_privacy_review_resolutions",
     "ai_recommendations",
+    "ai_run_executions",
+    "ai_run_intents",
     "ai_run_request_admissions",
     "ai_sessions",
     "ai_task_payloads",

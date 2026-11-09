@@ -1,6 +1,0 @@
- Container edufy-p49wire690cedc8-pgsql-1 Stopping 
- Container edufy-p49wire690cedc8-pgsql-1 Stopped 
- Container edufy-p49wire690cedc8-pgsql-1 Removing 
- Container edufy-p49wire690cedc8-pgsql-1 Removed 
- Network edufy-p49wire690cedc8_tools Removing 
- Network edufy-p49wire690cedc8_tools Removed 

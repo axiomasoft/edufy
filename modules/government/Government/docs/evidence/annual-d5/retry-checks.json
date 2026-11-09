@@ -1,4 +1,0 @@
-[
-    {"service":"government","module":"Government","suite":"application","filter":"AnnualDurableWorkerTest::test_legacy_unknown_official_proof_is_preserved_and_blocks_reuse|AnnualDurableWorkerTest::test_reader_keeps_the_previous_entire_head_while_final_publication_waits_for_its_lock"},
-    {"service":"government","module":"Government","suite":"integration","filter":"ContingentExportRuntimeTest::test_(real_byte_acceptance|jurisdiction_revoke|kill_after_each_external|byte_retry_recovers|receipt_binding_requires|ambient_transaction|lost_response_after|concurrent_publish|fixed_snapshot_basis)"}
-]

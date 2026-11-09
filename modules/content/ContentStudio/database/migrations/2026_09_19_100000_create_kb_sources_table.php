@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('legal_reviewed_by', 255)->nullable();
             $table->timestampTz('legal_reviewed_at')->nullable();
             $table->text('extraction_method')->nullable();
-            $table->foreignUuid('created_by');
+            $table->foreignUuid('created_by')->index();
             $table->timestampsTz();
         });
 

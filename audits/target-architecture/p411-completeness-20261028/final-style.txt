@@ -1,8 +1,0 @@
- Container edufy-p411complete-908a7c69-tools-run-616d3ebfd476 Creating 
- Container edufy-p411complete-908a7c69-tools-run-616d3ebfd476 Created 
-
-  ..
-
-  ──────────────────────────────────────────────────────────────────── Laravel  
-    PASS   ........................................................... 2 files  
-

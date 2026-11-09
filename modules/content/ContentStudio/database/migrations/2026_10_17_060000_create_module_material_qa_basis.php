@@ -23,7 +23,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->constrained((new CntModule)->getTable())->restrictOnDelete();
             $table->bigInteger('material_revision');
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
             $table->jsonb('material');
             $table->char('content_hash', 64);
             $table->jsonb('policy');

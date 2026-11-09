@@ -1,6 +1,0 @@
-test_school_ownership_projections (__main__.CensusOwnershipTest.test_school_ownership_projections) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 0.023s
-
-OK

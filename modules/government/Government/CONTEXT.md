@@ -264,7 +264,7 @@ ministry access policies and snapshot/projection jobs.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Government`.
+Run `tools/bin/suite government Government <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Government --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
 ## ADRs
 

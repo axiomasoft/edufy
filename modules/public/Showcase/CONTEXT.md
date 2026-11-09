@@ -81,7 +81,7 @@ Owns `pub_*` tables.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Showcase`.
+Run `tools/bin/suite public Showcase <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Showcase --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
 ## ADRs
 

@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('jrn_grade_categories', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
             $table->string('name', 100);
             $table->decimal('weight', total: 5, places: 2)->default(1);
             $table->string('color', 7)->nullable();

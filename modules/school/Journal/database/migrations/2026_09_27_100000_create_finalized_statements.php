@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('request_hash', 64);
             $table->string('idempotency_key', 200);
             $table->unsignedInteger('entry_count');
-            $table->uuid('finalized_by');
+            $table->uuid('finalized_by')->index();
             $table->timestampTz('finalized_at');
             $table->string('signature_ref')->nullable();
             $table->uuid('revises_statement_id')->nullable()->unique();

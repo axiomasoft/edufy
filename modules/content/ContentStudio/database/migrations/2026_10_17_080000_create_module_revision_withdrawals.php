@@ -24,20 +24,20 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('request_id')->constrained((new CntModulePrescreenRequest)->getTable())->restrictOnDelete();
             $table->foreignUuid('response_id')->unique()->constrained((new CntModulePrescreenObservation)->getTable())->restrictOnDelete();
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
         });
         Schema::create((new CntModulePublication)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->unique()->constrained((new CntModule)->getTable())->restrictOnDelete();
             $table->foreignUuid('accepted_id')->unique()->constrained((new CntModulePrescreenObservation)->getTable())->restrictOnDelete();
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
         });
         Schema::create((new CntModuleRevisionWithdrawal)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('material_basis_id')->unique()->constrained((new CntModuleMaterialBasis)->getTable())->restrictOnDelete();
             $table->foreignUuid('accepted_id')->constrained((new CntModulePrescreenObservation)->getTable())->restrictOnDelete();
             $table->uuid('event_id');
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
             $table->string('effect', 40);
             $table->timestampTz('created_at');
         });

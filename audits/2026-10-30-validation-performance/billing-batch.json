@@ -1,4 +1,0 @@
-[
-    {"service": "commerce", "module": "Billing", "suite": "application", "filter": "BillingReadWireTest"},
-    {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "BillingReadWireTest"}
-]

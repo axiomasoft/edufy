@@ -68,7 +68,7 @@ triggers on the generation table. Their ownership is source-declared from
 `2026_10_28_030000_create_org_school_census_generation.php`; it does not assert
 installation or grant clients direct SQL access.
 
-Таблицы (owns_tables карточки модуля): `edu_disciplines`, `idt_class_subjects`, `org_academic_years`, `org_buildings`, `org_calendar_days`, `org_class_groups`, `org_classes`, `org_rooms`, `org_school_census_generation`, `org_school_networks`, `org_school_types`, `org_schools`, `org_terms`.
+Таблицы (owns_tables карточки модуля): `edu_disciplines`, `idt_class_subjects`, `org_academic_years`, `org_attendance_report_audits`, `org_attendance_report_subject_maps`, `org_attendance_report_versions`, `org_attendance_reports`, `org_buildings`, `org_calendar_days`, `org_class_groups`, `org_classes`, `org_process_audits`, `org_process_instances`, `org_process_reminders`, `org_process_versions`, `org_process_work_items`, `org_public_school_card_commands`, `org_public_school_card_journal`, `org_public_school_cards`, `org_report_assignments`, `org_report_command_outcomes`, `org_rooms`, `org_school_census_generation`, `org_school_networks`, `org_school_types`, `org_schools`, `org_terms`.
 
 <!-- generated:contracts -->
 ## Public commands
@@ -140,10 +140,9 @@ calendar/schedule sources and organization readers.
 
 ## Tests
 
-Run `tools/bin/suite school SchoolOrg <unit|application|integration> --filter=<case>`.
-Current context slice: unit `ClassTermContextTest`, application `ClassTermContextReaderTest`;
-affected pure draft regression `AttendanceReportDraftTest`. Roster consumer: unit
-`AttendanceReportRosterTest`, application `AttendanceReportRosterConsumerTest`.
+Run `tools/bin/suite school SchoolOrg <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module SchoolOrg --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
+
+Key contours: `ClassTermContextTest` / `ClassTermContextReaderTest`, `AttendanceReportDraftTest`, `AttendanceReportRosterTest` / `AttendanceReportRosterConsumerTest`, and `school.tenants.census` wire query.
 
 ## ADRs
 

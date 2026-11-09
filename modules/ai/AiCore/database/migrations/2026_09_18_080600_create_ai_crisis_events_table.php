@@ -18,7 +18,7 @@ return new class extends Migration
         OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('student_id');
+            $table->foreignUuid('student_id')->index();
             $table->timestampTz('detected_at')->useCurrent();
             $table->string('trigger_source', 30);
             $table->string('category', 50);

@@ -113,7 +113,10 @@
         "idt_sanction_projection_source",
         "idt_sanction_projection_runs",
         "idt_sanction_projection_records",
-        "idt_reporting_source_observations"
+        "idt_reporting_source_observations",
+        "idt_enrollment_capture_changes",
+        "idt_staff_capture_changes",
+        "idt_document_capture_changes"
       ],
       "not_owned": [],
       "packages": [],
@@ -268,7 +271,6 @@
       "owns_tables": [
         "jrn_parent_digest",
         "jrn_school_analytics_daily",
-        "parent_dashboards",
         "jrn_school_fact_publications"
       ],
       "not_owned": [],

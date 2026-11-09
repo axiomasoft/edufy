@@ -1,1 +1,0 @@
-No syntax errors detected in modules/ai/AiCore/tests/Feature/Boundary/JournalActorCredentialBoundaryTest.php

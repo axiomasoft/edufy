@@ -52,7 +52,7 @@ _Не использовать_: частичная правка для тако
 Owns `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox`,
 `retention_partition_steps`, `erasure_requests` and `retention_policy_intents` as declared by the registry.
 
-Таблицы (owns_tables карточки модуля): `audit_log`, `domain_event_inbox`, `domain_event_outbox`, `erasure_requests`, `retention_partition_steps`, `retention_policy_intents`, `set_definitions`, `set_scope_levels`, `set_values`.
+Таблицы (owns_tables карточки модуля): `audit_log`, `audit_projection`, `audit_projection_cursor`, `domain_event_inbox`, `domain_event_outbox`, `erasure_requests`, `lifecycle_acknowledgements`, `lifecycle_commands`, `lifecycle_directory_entries`, `lifecycle_operations`, `lifecycle_subject_evidence`, `platform_wire_commands`, `retention_partition_steps`, `retention_policy_intents`, `set_definitions`, `set_scope_levels`, `set_values`, `transcript_cleanup_grants`.
 
 <!-- generated:contracts -->
 ## Public commands
@@ -114,11 +114,9 @@ settings catalog synchronization and lifecycle registries.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Platform`. Cross-cutting tests explicitly
-owned by Platform cover registry, tenancy, lifecycle and test tooling; global gates remain
-in the Arch/installation suites and are not duplicated into this manifest.
+Run `tools/bin/suite platform Platform <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Platform --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
-Current wire command handlers use an owner-local PostgreSQL registry. Current authorization precedes the command lock; local SQL effects, response validation and retained outcome commit together. Delivery/lifecycle workers perform their separate work outside this HTTP transaction. Runtime tests cover a new kernel/connection, body conflict, receipt write rollback and lost commit acknowledgement. The 7-day contract minimum is retained; used custody refuses destructive downgrade. This does not certify external provider acceptance or new end-user authority.
+Key contours: module registry, tenancy, settings catalog (`set_values`), data lifecycle (`lifecycle_*`), audit projection (`audit_projection*`), and owner-local wire command registry (`platform_wire_commands`, 7-day minimum retention).
 
 ## ADRs
 

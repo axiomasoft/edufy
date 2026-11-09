@@ -97,8 +97,9 @@ application services and moderation adapters.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Marketplace`; the biometric
-architecture boundary is explicitly Marketplace-owned.
+Run `tools/bin/suite commerce Marketplace <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Marketplace --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
+
+The biometric architecture boundary (`LiveRecordingBoundary`) is explicitly Marketplace-owned.
 
 ## ADRs
 

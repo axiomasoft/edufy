@@ -19,7 +19,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('basis_id')->unique()->constrained((new KbPublicationBasis)->getTable())->restrictOnDelete();
             $table->uuid('event_id');
-            $table->uuid('school_id')->nullable();
+            $table->uuid('school_id')->nullable()->index();
             $table->string('effect', 40);
             $table->timestampTz('created_at');
         });

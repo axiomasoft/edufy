@@ -54,8 +54,10 @@ use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\PromotionFact;
+use Contingent\Domain\Models\SanctionProjectionRecord;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
+use Contingent\Domain\Models\StaffSanction;
 use Contingent\Domain\Models\StaffVerification;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentExpulsion;
@@ -204,7 +206,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->singleton(MachineRegistry::class);
         $machines->registerCreation(subjectType: 'transfer', edge: 'transfer.initiate', transitionFactory: fn () => $this->app->make(Domain\Fsm\TransferMachine::class)->creation());
 
-        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module).');
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class, StaffSanction::class, SanctionProjectionRecord::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module).');
 
         $attachments = $this->app->make(AttachmentRegistrar::class);
         $visibility = function () {

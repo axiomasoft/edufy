@@ -32,7 +32,16 @@
         "domain_event_inbox",
         "retention_partition_steps",
         "erasure_requests",
-        "retention_policy_intents"
+        "retention_policy_intents",
+        "lifecycle_commands",
+        "lifecycle_acknowledgements",
+        "lifecycle_operations",
+        "lifecycle_subject_evidence",
+        "lifecycle_directory_entries",
+        "platform_wire_commands",
+        "audit_projection",
+        "audit_projection_cursor",
+        "transcript_cleanup_grants"
       ],
       "not_owned": [],
       "packages": [

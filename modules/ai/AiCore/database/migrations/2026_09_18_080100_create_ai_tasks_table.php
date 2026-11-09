@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignUuid('school_id')->nullable()->index();
             $table->uuid('credit_account_id')->nullable();
             $table->foreignUuid('initiated_by')->nullable();
-            $table->foreignUuid('student_id')->nullable();
+            $table->foreignUuid('student_id')->nullable()->index();
             $table->string('subject_type', 255)->nullable();
             $table->uuid('subject_id')->nullable();
             $table->string('status', 25)->default(AiTaskStatus::Queued->value);
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->integer('latency_ms')->nullable();
             $table->decimal('estimate', total: 12, places: 4)->default(0);
             $table->decimal('credits_cost', total: 12, places: 4)->default(0);
-            $table->string('external_session_id', 100)->nullable();
+            $table->string('external_session_id', 120)->nullable();
             $table->timestampTz('started_at')->nullable();
             $table->timestampTz('finished_at')->nullable();
             $table->timestampsTz();

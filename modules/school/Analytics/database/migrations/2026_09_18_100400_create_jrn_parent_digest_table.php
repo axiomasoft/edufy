@@ -17,7 +17,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('parent_id');
             $table->foreignUuid('student_id');
-            $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
             $table->timestampTz('last_mark_at')->nullable();
             $table->integer('unread_summaries_count')->default(0);
             $table->integer('open_disputes_count')->default(0);

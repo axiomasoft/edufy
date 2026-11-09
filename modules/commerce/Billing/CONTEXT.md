@@ -121,7 +121,7 @@ and reconciliation jobs.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Billing`.
+Run `tools/bin/suite commerce Billing <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Billing --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
 ## ADRs
 

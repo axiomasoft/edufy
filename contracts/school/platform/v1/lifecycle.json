@@ -39,7 +39,9 @@
                 "Contingent\\Domain\\Models\\StaffVerification",
                 "Contingent\\Domain\\Models\\EnrollmentOrder",
                 "Contingent\\Domain\\Models\\EducationDocument",
-                "Contingent\\Domain\\Models\\PromotionFact"
+                "Contingent\\Domain\\Models\\PromotionFact",
+                "Contingent\\Domain\\Models\\StaffSanction",
+                "Contingent\\Domain\\Models\\SanctionProjectionRecord"
             ],
             "retention_basis": "DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module)."
         },

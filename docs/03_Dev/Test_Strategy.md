@@ -91,9 +91,7 @@ Cleanup failure также даёт ненулевой exit. Application/integra
 `suite` пишет monotonic start/end spans в `storage/hybrid/suite/<run>.timing.jsonl`.
 `EDUFY_TIMING_FILE` может задать другой путь относительно корня репозитория. Spans вложены и
 перекрываются: их нельзя складывать как полный wall. Непарный start означает incomplete.
-Внешний wall измеряется вызывающей стороной; benchmark и raw samples доступны в
-[отчёте реализации](../../audits/2026-10-30-validation-performance/implementation-results.md).
-Там же — границы локального измеренного ускорения, без обещания ускорения CI.
+Внешний wall измеряется вызывающей стороной через утилиты `audits/2026-10-30-validation-performance/{benchmark,measurement,summarize}.py`.
 Preflight сообщает images/vendor/lock metadata, UID и host write access до PG setup;
 container write failures остаются отказом. `EDUFY_HEAVY_LOCK_TIMEOUT` задаёт ограничение ожидания
 heavy/vendor lock в секундах (по умолчанию 60); отказ heavy admission — exit 75, чужой run сохраняется.
@@ -189,11 +187,7 @@ Dev/prod DB, `.env` и чужие run resources не используются. �
 Fake/contract double подтверждает только заявленный уровень: package, isolated consumer,
 host E2E и live-provider evidence различаются. Наличие теста не означает его успешный запуск.
 
-Разбор действующих selectors и дальнейшие изменения:
-[аудит выбора и стоимости проверок](../../audits/2026-10-30-validation-performance/README.md),
-[задание будущему исполнителю](../../audits/2026-10-30-validation-performance/IMPLEMENTATION-PROMPT.md),
-[карта проверок программы](../../plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md).
-Shadow selection и последовательный batch реализованы в этапе 1; CI adoption, vendor verdict cache,
+Shadow selection (`tools/bin/impact --shadow`) и последовательный batch (`tools/bin/suite --batch`) реализованы в этапе 1; CI adoption, vendor verdict cache,
 DB templates и parallel отложены. Ниже сохранены полезные принципы SC/evidence и исторические измерения;
 помеченные Foundation команды не применяются вместо текущего runner.
 

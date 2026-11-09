@@ -74,8 +74,8 @@ return new class extends Migration
             $table->uuid('school_id');
             $table->uuid('document_id');
             $table->unsignedInteger('revision');
-            $table->uuid('subject_user_id');
-            $table->uuid('canonical_user_id');
+            $table->uuid('subject_user_id')->index();
+            $table->uuid('canonical_user_id')->index();
             $table->string('subject_role', 40);
             $table->string('erasure_status', 32)->default('active');
             $table->string('hold_ref', 120)->nullable();
@@ -130,7 +130,7 @@ return new class extends Migration
             $table->uuid('class_id')->nullable();
             $table->uuid('academic_year_id')->nullable();
             $table->uuid('term_id')->nullable();
-            $table->uuid('student_id')->nullable();
+            $table->uuid('student_id')->nullable()->index();
             $table->uuid('school_event_id')->nullable();
             $table->string('purpose', 120);
             $table->jsonb('audience_scope');
@@ -158,7 +158,7 @@ return new class extends Migration
 
         Schema::create('org_process_versions', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->uuid('school_id');
+            $table->uuid('school_id')->index();
             $table->uuid('process_id');
             $table->unsignedInteger('revision');
             $table->string('status', 32);
@@ -183,7 +183,7 @@ return new class extends Migration
             $table->uuid('school_id');
             $table->uuid('process_id');
             $table->string('task_kind', 64);
-            $table->uuid('assignee_id');
+            $table->uuid('assignee_id')->index();
             $table->string('status', 32)->default('pending');
             $table->timestampTz('due_at');
             $table->timestampTz('completed_at')->nullable();
@@ -196,9 +196,9 @@ return new class extends Migration
         Schema::create('org_process_reminders', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('school_id');
-            $table->uuid('process_id');
+            $table->uuid('process_id')->index();
             $table->uuid('work_item_id')->nullable();
-            $table->uuid('recipient_id');
+            $table->uuid('recipient_id')->index();
             $table->string('reminder_kind', 64);
             $table->string('idempotency_key', 160);
             $table->string('operation_id', 120);

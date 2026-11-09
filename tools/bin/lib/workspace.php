@@ -705,7 +705,7 @@ function passportTemplate(string $name, string $short, string $service, string $
         'Authorization' => PASSPORT_NO_DATA,
         'Failure modes' => PASSPORT_NO_DATA,
         'Entry points' => "`modules/{$service}/{$name}/src/Contracts/` — пока пусто. Другие сервисы — только через `contracts/{$service}`.",
-        'Tests' => PASSPORT_NO_DATA,
+        'Tests' => "Run `tools/bin/suite {$service} {$name} <unit|application|integration>`.",
         'ADRs' => PASSPORT_NO_DATA,
         'Non-goals' => PASSPORT_NO_DATA,
         'Open risks' => PASSPORT_NO_DATA,

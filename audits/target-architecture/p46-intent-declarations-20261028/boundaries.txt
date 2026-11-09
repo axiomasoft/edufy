@@ -1,4 +1,0 @@
-PASS: operation IDs, routes, kinds, examples and all other wire metadata unchanged
-PASS: service manifests only add the two exact prepared consumes
-PASS: owner provides, four schemas, providers, credentials, grants and capability catalogs unchanged
-PASS: generated module/graph consumes agree; no introduced module imports

@@ -97,8 +97,7 @@ session materialization and attendance writers.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Clubs`; Clubs-owned cross-cutting
-contract tests appear once in its manifest.
+Run `tools/bin/suite school Clubs <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Clubs --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
 ## ADRs
 

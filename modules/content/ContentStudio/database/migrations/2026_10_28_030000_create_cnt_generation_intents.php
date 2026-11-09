@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('cnt_generation_intents', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->constrained('cnt_modules')->restrictOnDelete();
-            $table->uuid('school_id');
+            $table->uuid('school_id')->index();
             $table->uuid('actor_id');
             $table->char('plan_hash', 64);
             $table->jsonb('plan');

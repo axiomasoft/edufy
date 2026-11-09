@@ -114,13 +114,9 @@ holding queue and bridge inbox handlers.
 
 ## Tests
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Messenger`.
+Run `tools/bin/suite community Messenger <unit|application|integration> [--filter=<regex>]` (host) or `php tools/bin/test module Messenger --suite <unit|application|integration> [--filter=<regex>]` (inside `tools` container).
 
-
-Production rejects fake driver selection and every direct fake operation before
-any state, reference or counter mutation (`production_fake_forbidden`). Testing
-fixtures remain available. The external-delivery obligation remains open;
-this refusal does not certify delivery.
+Production rejects fake driver selection and direct fake operations before any state or counter mutation (`production_fake_forbidden`).
 
 ## ADRs
 

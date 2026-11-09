@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('verdict', 15)->nullable();
             $table->foreignUuid('ai_task_id')->nullable();
             $table->foreignUuid('report_id')->nullable();
-            $table->foreignUuid('hidden_by')->nullable();
+            $table->foreignUuid('hidden_by')->nullable()->index();
             $table->timestampTz('hidden_at')->nullable();
             $table->timestampsTz();
             $table->index(['school_id', 'status']);

@@ -43,7 +43,9 @@
         "ai_primary_collections",
         "idt_knowledge_map",
         "ai_wire_commands",
-        "ai_run_request_admissions"
+        "ai_run_request_admissions",
+        "ai_run_intents",
+        "ai_run_executions"
       ],
       "not_owned": [],
       "packages": [

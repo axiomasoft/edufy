@@ -1,8 +1,0 @@
-No syntax errors detected in modules/moderation/Moderation/routes.php
-No syntax errors detected in modules/moderation/Moderation/src/ModerationServiceProvider.php
-No syntax errors detected in modules/moderation/Moderation/src/Presentation/Internal/CaseStatusHandlers.php
-No syntax errors detected in modules/moderation/Moderation/src/Presentation/Internal/SanctionsHandlers.php
-No syntax errors detected in modules/moderation/Moderation/src/Presentation/Internal/ModerationQueryScope.php
-No syntax errors detected in modules/moderation/Moderation/src/Infrastructure/Ports/ActiveTeachingSanctionLookup.php
-No syntax errors detected in modules/moderation/Moderation/src/Infrastructure/Tenancy/ModerationTenantSqlExemption.php
-No syntax errors detected in modules/moderation/Moderation/tests/Feature/Boundary/ModerationReadWireTest.php

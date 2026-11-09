@@ -42,13 +42,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
         "line": 30,
-        "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
           "line": 30,
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "altering_migrations": [],
@@ -79,13 +79,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
         "line": 28,
-        "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+        "sha256": "95aefd28dc968513de8455a565ca8cabab03651bd8c87d08e6798ecd3617fd48"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
           "line": 28,
-          "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+          "sha256": "95aefd28dc968513de8455a565ca8cabab03651bd8c87d08e6798ecd3617fd48"
         }
       ],
       "altering_migrations": [],
@@ -126,13 +126,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
         "line": 36,
-        "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
           "line": 36,
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "altering_migrations": [],
@@ -161,13 +161,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
         "line": 52,
-        "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
           "line": 52,
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "altering_migrations": [],
@@ -196,13 +196,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
         "line": 37,
-        "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+        "sha256": "1e836a0fa61b782c4fecdce2dd8e05bdfc6403b51616c54269f5481906bbd6df"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
           "line": 37,
-          "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+          "sha256": "1e836a0fa61b782c4fecdce2dd8e05bdfc6403b51616c54269f5481906bbd6df"
         }
       ],
       "altering_migrations": [],
@@ -236,23 +236,23 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
         "line": 14,
-        "sha256": "56eb1d57f038ae941f5df6fa03105217a41bf97b15d0bbe5f2dc4d1c75f7c4f1"
+        "sha256": "63569dcecf4b475179986eab5c0421d39fa1ab6078307f3354e5be18daeaf0f9"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
           "line": 14,
-          "sha256": "56eb1d57f038ae941f5df6fa03105217a41bf97b15d0bbe5f2dc4d1c75f7c4f1"
+          "sha256": "63569dcecf4b475179986eab5c0421d39fa1ab6078307f3354e5be18daeaf0f9"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
-          "sha256": "5d9bbe9a75fb640c34a167454d9a27e485ec5cb683946564672408ccf6370bd0"
+          "sha256": "848d8555c80bc17ff1ed9840cc46a11ccae50ce094563ba7bf5b88db4d71c131"
         },
         {
           "path": "Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
-          "sha256": "770cb10c57688ee383a8f32998a3d3f28264e0cd94a387fc2f7d523e38ea6bd3"
+          "sha256": "868c38f4c2ce0254a79244280274bb4971aceade61ab3fb7f2d672f10df8b902"
         }
       ],
       "models": [
@@ -260,7 +260,7 @@
           "class": "Notifications\\Domain\\Models\\NotificationDeliveryIntent",
           "path": "Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php",
           "line": 45,
-          "sha256": "0b251f54f32035a50028ae998e420eebdc79c305e411f25c3d07dfdd4020fbe2"
+          "sha256": "0b4cbda4c134e244f55e00125409b94db22faaea6a4e5232effc98812951aa99"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -287,13 +287,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
         "line": 19,
-        "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+        "sha256": "1e836a0fa61b782c4fecdce2dd8e05bdfc6403b51616c54269f5481906bbd6df"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
           "line": 19,
-          "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+          "sha256": "1e836a0fa61b782c4fecdce2dd8e05bdfc6403b51616c54269f5481906bbd6df"
         }
       ],
       "altering_migrations": [],
@@ -302,7 +302,7 @@
           "class": "Notifications\\Domain\\Models\\Notification",
           "path": "Modules/Notifications/src/Domain/Models/Notification.php",
           "line": 33,
-          "sha256": "4f96107927847ea28739526c027f5a109d4a04a61470645ca6a54b9ffd2675a5"
+          "sha256": "c77fc461c24d8cd281edbc3b7acff15add075cb2948e3c40f542e43c66a42f1f"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -329,19 +329,19 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
         "line": 19,
-        "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
           "line": 19,
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "models": [
@@ -376,23 +376,23 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
         "line": 18,
-        "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+        "sha256": "95aefd28dc968513de8455a565ca8cabab03651bd8c87d08e6798ecd3617fd48"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
           "line": 18,
-          "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+          "sha256": "95aefd28dc968513de8455a565ca8cabab03651bd8c87d08e6798ecd3617fd48"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
-          "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+          "sha256": "95aefd28dc968513de8455a565ca8cabab03651bd8c87d08e6798ecd3617fd48"
         },
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "models": [
@@ -400,7 +400,7 @@
           "class": "Notifications\\Domain\\Models\\NotificationPreference",
           "path": "Modules/Notifications/src/Domain/Models/NotificationPreference.php",
           "line": 30,
-          "sha256": "108c444dadf7294f28e200dc385b1db8a84d040235a436143a30293499bd4464"
+          "sha256": "fd1d3ba950870f4d602368852b0ea40aadda01eca8cb360459cebf9ce3f4212e"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -427,13 +427,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
         "line": 67,
-        "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
           "line": 67,
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "altering_migrations": [],
@@ -503,13 +503,13 @@
       "source": {
         "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
         "line": 48,
-        "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
       },
       "creation_sources": [
         {
           "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
           "line": 48,
-          "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+          "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6"
         }
       ],
       "altering_migrations": [],
@@ -560,6 +560,14 @@
       "owning_slice": "B4",
       "verification": [
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Notifications\\Domain\\Models\\NotificationPartitionStep",
+          "path": "modules/notifications/Notifications/src/Domain/Models/NotificationPartitionStep.php",
+          "line": 21,
+          "sha256": "9e6d6dacc105af5ffcebe3f1be6b555040ae94aabf0b4b8b9688cf9fe90274f9"
+        }
       ]
     },
     {
@@ -576,7 +584,15 @@
       },
       "ownership_basis": "Wave B creating migration; local owner relation",
       "status": "installed_per_service_schema",
-      "technical_carrier": false
+      "technical_carrier": false,
+      "models": [
+        {
+          "class": "Notifications\\Domain\\Models\\NotificationExternalIntent",
+          "path": "modules/notifications/Notifications/src/Domain/Models/NotificationExternalIntent.php",
+          "line": 30,
+          "sha256": "7921f6c40aebcb6529cafb9c459acb1cbc0fd8d8ae4a4e9a02cd3c615954c196"
+        }
+      ]
     },
     {
       "id": "table:notification_external_authorizations",
@@ -592,13 +608,21 @@
       },
       "ownership_basis": "Wave B creating migration; local owner relation",
       "status": "installed_per_service_schema",
-      "technical_carrier": false
+      "technical_carrier": false,
+      "models": [
+        {
+          "class": "Notifications\\Domain\\Models\\NotificationExternalAuthorization",
+          "path": "modules/notifications/Notifications/src/Domain/Models/NotificationExternalAuthorization.php",
+          "line": 19,
+          "sha256": "a8c52eccd91fe7e1cf82d6404c8fdbf57f9c59a53b4386f8582fa3b6a64426c5"
+        }
+      ]
     }
   ],
   "migrations": [
     {
       "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
-      "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847",
+      "sha256": "1e836a0fa61b782c4fecdce2dd8e05bdfc6403b51616c54269f5481906bbd6df",
       "module": "Notifications",
       "service": "notifications",
       "origin": "module",
@@ -627,7 +651,7 @@
     },
     {
       "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
-      "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7",
+      "sha256": "95aefd28dc968513de8455a565ca8cabab03651bd8c87d08e6798ecd3617fd48",
       "module": "Notifications",
       "service": "notifications",
       "origin": "module",
@@ -651,7 +675,7 @@
     },
     {
       "path": "Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
-      "sha256": "56eb1d57f038ae941f5df6fa03105217a41bf97b15d0bbe5f2dc4d1c75f7c4f1",
+      "sha256": "63569dcecf4b475179986eab5c0421d39fa1ab6078307f3354e5be18daeaf0f9",
       "module": "Notifications",
       "service": "notifications",
       "origin": "module",
@@ -671,7 +695,7 @@
     },
     {
       "path": "Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
-      "sha256": "5d9bbe9a75fb640c34a167454d9a27e485ec5cb683946564672408ccf6370bd0",
+      "sha256": "848d8555c80bc17ff1ed9840cc46a11ccae50ce094563ba7bf5b88db4d71c131",
       "module": "Notifications",
       "service": "notifications",
       "origin": "module",
@@ -691,7 +715,7 @@
     },
     {
       "path": "Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
-      "sha256": "770cb10c57688ee383a8f32998a3d3f28264e0cd94a387fc2f7d523e38ea6bd3",
+      "sha256": "868c38f4c2ce0254a79244280274bb4971aceade61ab3fb7f2d672f10df8b902",
       "module": "Notifications",
       "service": "notifications",
       "origin": "module",
@@ -712,7 +736,7 @@
     },
     {
       "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
-      "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286",
+      "sha256": "d685401827cea9ac65c6f0ee96fd5d7231b6d039b3dfcf6b5e07bd35f8f4c9f6",
       "module": "Notifications",
       "service": "notifications",
       "origin": "module",

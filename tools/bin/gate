@@ -301,8 +301,10 @@ lockcheck() {
   done
   local since="$OUT/changed.txt"
   if grep -qE '(^|/)composer\.(json|lock)$' "$since"; then
+    local composer_cmd="${DC[*]} run --rm --no-deps -T -e COMPOSER_MIRROR_PATH_REPOS=1 -e COMPOSER_DISABLE_NETWORK=1 --entrypoint composer tools"
+    [ "${EDUFY_GATE_REUSE_TOOLS:-1}" != 1 ] || composer_cmd="docker exec -i -w /app -e COMPOSER_MIRROR_PATH_REPOS=1 -e COMPOSER_DISABLE_NETWORK=1 $TOOLS_KEEP composer"
     for s in "${lock_services[@]}"; do
-      COMPOSER_CMD="${DC[*]} run --rm --no-deps -T --entrypoint composer tools" bash tools/tests/lock-branch-independence.sh "$s" || rc=1
+      COMPOSER_CMD="$composer_cmd" bash tools/tests/lock-branch-independence.sh "$s" || rc=1
     done
   fi
   return $rc

@@ -19,7 +19,7 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->unique()->constrained(table: (new CntModule)->getTable())->restrictOnDelete();
-            $table->foreignUuid('reviewed_by');
+            $table->foreignUuid('reviewed_by')->index();
             $table->string('verdict', 15);
             $table->boolean('consistency_ok');
             $table->text('notes')->nullable();

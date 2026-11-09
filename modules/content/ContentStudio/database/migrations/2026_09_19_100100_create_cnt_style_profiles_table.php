@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('voice_profile_ref', 255)->nullable();
             $table->string('tone', 100)->nullable();
             $table->timestampTz('locked_at')->nullable();
-            $table->foreignUuid('created_by');
+            $table->foreignUuid('created_by')->index();
             $table->timestampsTz();
         });
     }

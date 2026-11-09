@@ -42,13 +42,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
         "line": 30,
-        "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40"
+        "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
           "line": 30,
-          "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40"
+          "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
         }
       ],
       "altering_migrations": [],
@@ -79,13 +79,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
         "line": 35,
-        "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6"
+        "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
           "line": 35,
-          "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6"
+          "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
         }
       ],
       "altering_migrations": [],
@@ -116,13 +116,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
         "line": 28,
-        "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+        "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "line": 28,
-          "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
       ],
       "altering_migrations": [],
@@ -153,13 +153,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
         "line": 29,
-        "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+        "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "line": 29,
-          "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
       ],
       "altering_migrations": [],
@@ -190,13 +190,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 43,
-        "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 43,
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [],
@@ -227,13 +227,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 45,
-        "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 45,
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [],
@@ -264,13 +264,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 44,
-        "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 44,
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [],
@@ -301,13 +301,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 46,
-        "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 46,
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [],
@@ -338,13 +338,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 48,
-        "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 48,
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [],
@@ -375,13 +375,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
         "line": 41,
-        "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+        "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "line": 41,
-          "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
       ],
       "altering_migrations": [],
@@ -412,13 +412,13 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
         "line": 42,
-        "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+        "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "line": 42,
-          "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
       ],
       "altering_migrations": [],
@@ -459,19 +459,19 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
         "line": 17,
-        "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40"
+        "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
           "line": 17,
-          "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40"
+          "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
-          "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40"
+          "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
         }
       ],
       "models": [
@@ -479,7 +479,7 @@
           "class": "Moderation\\Domain\\Models\\Appeal",
           "path": "Modules/Moderation/src/Domain/Models/Appeal.php",
           "line": 29,
-          "sha256": "d660d574e5d97ef4db398cbd503f5b1d21f8666b0a4eefb5ce3076fab3ac1821"
+          "sha256": "a0b36833f41d8b10d1837b6dbd3e465c676e1ee22f6c4abb1651db77140a8349"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -506,19 +506,19 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
         "line": 17,
-        "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6"
+        "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
           "line": 17,
-          "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6"
+          "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
-          "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6"
+          "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
         }
       ],
       "models": [
@@ -526,7 +526,7 @@
           "class": "Moderation\\Domain\\Models\\HeldContent",
           "path": "Modules/Moderation/src/Domain/Models/HeldContent.php",
           "line": 30,
-          "sha256": "7703e6fa142f15604cde2fbe74d2dd99a9c99cd9355592dab3b0e3658555fb52"
+          "sha256": "1aeb4574cdf4feaf2f16c971a084aae411690e03a8c814f3b47aef6b62da7945"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -553,19 +553,19 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
         "line": 16,
-        "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+        "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "line": 16,
-          "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
-          "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+          "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
       ],
       "models": [
@@ -600,19 +600,19 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 20,
-        "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 20,
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
-          "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+          "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "models": [
@@ -620,7 +620,7 @@
           "class": "Moderation\\Domain\\Models\\Report",
           "path": "Modules/Moderation/src/Domain/Models/Report.php",
           "line": 38,
-          "sha256": "7706567e92f88d766ea120d2f83b38216d3cc3b4930da99c09ede2cbc46198ab"
+          "sha256": "a6da4dc4c20bf9ede0e5f8c3a8146378775724f6283b5fe897b47478cf01b1a3"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -647,19 +647,19 @@
       "source": {
         "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
         "line": 19,
-        "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+        "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
       },
       "creation_sources": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "line": 19,
-          "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
-          "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+          "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
       ],
       "models": [
@@ -667,7 +667,7 @@
           "class": "Moderation\\Domain\\Models\\Sanction",
           "path": "Modules/Moderation/src/Domain/Models/Sanction.php",
           "line": 37,
-          "sha256": "76266a923dea9dc19d3c36c33c06e7b04a50417c674fd3faddb6e71c0bf4a4d9"
+          "sha256": "457cbc3f417643d2f0c9fa32e643e6b9528fef62baf02fd6df7ab2f54f66ee11"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -856,6 +856,14 @@
       "owning_slice": "C5",
       "verification": [
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\ManualCrisisSignal",
+          "path": "modules/moderation/Moderation/src/Domain/Models/ManualCrisisSignal.php",
+          "line": 13,
+          "sha256": "70124a8047ae749f3b810717af1589075498de6b6e4f227685b6739a92439213"
+        }
       ]
     },
     {
@@ -875,6 +883,14 @@
       "owning_slice": "C5",
       "verification": [
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\PrescreenVerdict",
+          "path": "modules/moderation/Moderation/src/Domain/Models/PrescreenVerdict.php",
+          "line": 36,
+          "sha256": "58590d8cdfcf13759ddfaf73059e36b572c679a86f2199c1f7e77526d7c86153"
+        }
       ]
     },
     {
@@ -896,6 +912,14 @@
         "ModerationCommandRuntimeTest",
         "ModerationCommandMigrationTest",
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\WireCommand",
+          "path": "modules/moderation/Moderation/src/Domain/Models/WireCommand.php",
+          "line": 12,
+          "sha256": "619979e7350392c19f970669469203c2563de30d68990dff155ac4f899650562"
+        }
       ]
     },
     {
@@ -917,6 +941,14 @@
         "ModerationCommandRuntimeTest",
         "ModerationCommandMigrationTest",
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\WireAdmission",
+          "path": "modules/moderation/Moderation/src/Domain/Models/WireAdmission.php",
+          "line": 12,
+          "sha256": "516f78fa2a27004abecaf86cc9b1fcd440904d909ec7dd29b5066ce2c3f3aff8"
+        }
       ]
     },
     {
@@ -938,6 +970,14 @@
         "ModerationCommandRuntimeTest",
         "ModerationCommandMigrationTest",
         "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\ReportPreparation",
+          "path": "modules/moderation/Moderation/src/Domain/Models/ReportPreparation.php",
+          "line": 13,
+          "sha256": "7f98a17b6831e5890f2d6525a209d2ec38fcd3e13610ce1b68c098e4b6464063"
+        }
       ]
     },
     {
@@ -1167,7 +1207,7 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 20,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1188,12 +1228,20 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 26,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
       "owning_slice": "P4",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\SanctionChange",
+          "path": "modules/moderation/Moderation/src/Domain/Models/SanctionChange.php",
+          "line": 11,
+          "sha256": "2ba3f12e58490f0aeb5452af53103472be455a8d8d827f18f720dde0c53c9925"
+        }
+      ]
     },
     {
       "id": "index:mod_sanction_changes_school_id_sanction_id_position_index",
@@ -1209,7 +1257,7 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 35,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1231,7 +1279,7 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 37,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1252,7 +1300,7 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 47,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1273,7 +1321,7 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 86,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1295,7 +1343,7 @@
       "source": {
         "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
         "line": 88,
-        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+        "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1323,7 +1371,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\HeldReviewAdmission",
+          "path": "modules/moderation/Moderation/src/Domain/Models/HeldReviewAdmission.php",
+          "line": 27,
+          "sha256": "57f0724860524526418c1de6c6215c3113e8c14efb23400840b5b9397eb66e40"
+        }
+      ]
     },
     {
       "id": "table:mod_held_review_decisions",
@@ -1345,7 +1401,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Moderation\\Domain\\Models\\HeldReviewDecision",
+          "path": "modules/moderation/Moderation/src/Domain/Models/HeldReviewDecision.php",
+          "line": 47,
+          "sha256": "2258649ef8e806cecf14de06dc293621a8ab0b0e6a73c2bcc30bf5f46c57f5ac"
+        }
+      ]
     },
     {
       "id": "function:mod_held_review_admission_custody",
@@ -1395,7 +1459,7 @@
   "migrations": [
     {
       "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
-      "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96",
+      "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1422,7 +1486,7 @@
     },
     {
       "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
-      "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37",
+      "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1455,7 +1519,7 @@
     },
     {
       "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
-      "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f",
+      "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1484,7 +1548,7 @@
     },
     {
       "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
-      "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40",
+      "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1511,7 +1575,7 @@
     },
     {
       "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
-      "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6",
+      "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1537,7 +1601,7 @@
     },
     {
       "path": "Modules/Moderation/database/migrations/2026_09_21_150080_register_marketplace_enum_deltas.php",
-      "sha256": "f3530c16b08d93aca9e30a58f28116bfaf8d4c0270749e1e3cb82a32d71246db",
+      "sha256": "96efe5b58dd4dad9a07d31765ce2268f450fcb05306e469e892e797fff504354",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1556,7 +1620,7 @@
     },
     {
       "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
-      "sha256": "e037985bea0c30e603d9d684a2e18f7ac35db245a925a9aa47d59fbb0eb38aa1",
+      "sha256": "0b1e8f794a956e11dba9c3316ee4d92205eb8c73603acaf6e8cf5c76d377859b",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",
@@ -1605,7 +1669,7 @@
     },
     {
       "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
-      "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc",
+      "sha256": "6513ba1822ae141b8ec50d0e1586297247655fa6b09d2464bcbc4a36a416e6bb",
       "module": "Moderation",
       "service": "moderation",
       "origin": "module",

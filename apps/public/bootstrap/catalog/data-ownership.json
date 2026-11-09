@@ -42,13 +42,13 @@
       "source": {
         "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
         "line": 38,
-        "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb"
+        "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
       },
       "creation_sources": [
         {
           "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
           "line": 38,
-          "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb"
+          "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
         }
       ],
       "altering_migrations": [],
@@ -126,19 +126,19 @@
       "source": {
         "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
         "line": 19,
-        "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb"
+        "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
       },
       "creation_sources": [
         {
           "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
           "line": 19,
-          "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb"
+          "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
         }
       ],
       "altering_migrations": [
         {
           "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
-          "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb"
+          "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c"
         }
       ],
       "models": [
@@ -146,7 +146,7 @@
           "class": "Showcase\\Domain\\Models\\EnrollmentRequest",
           "path": "Modules/Showcase/src/Domain/Models/EnrollmentRequest.php",
           "line": 36,
-          "sha256": "a150fb07e6316f630f18b0abcac496246f1181d485e03158d9507abe3c54c47f"
+          "sha256": "d6de97b2df4fa452c47e7a1ba489f401ae61f6f8fb92bb4afc29a1adc6919967"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -220,13 +220,13 @@
       "source": {
         "path": "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
         "line": 15,
-        "sha256": "897774b18198f06c56cf1171ae78d81e223b9ec2299493d6bbad152dcf146c4b"
+        "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c"
       },
       "creation_sources": [
         {
           "path": "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
           "line": 15,
-          "sha256": "897774b18198f06c56cf1171ae78d81e223b9ec2299493d6bbad152dcf146c4b"
+          "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c"
         }
       ],
       "altering_migrations": [],
@@ -235,7 +235,7 @@
           "class": "Showcase\\Domain\\Models\\Site",
           "path": "Modules/Showcase/src/Domain/Models/Site.php",
           "line": 28,
-          "sha256": "33a630332303d8471b2142a6fa54dfd85fede5ae1a00fc27c92c639afdd1cb53"
+          "sha256": "9b4da6ca60f20a0b2c677d61c4ae921f2aaf9fdac64ec2dd37cc10311f538624"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -307,7 +307,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\PublicSchoolCardProjection",
+          "path": "modules/public/Showcase/src/Domain/Models/PublicSchoolCardProjection.php",
+          "line": 13,
+          "sha256": "08ceac563b5cffdc67720c33c14150536cb903d3ed0538c371071bbd05c555f6"
+        }
+      ]
     },
     {
       "id": "table:pub_school_card_inbox",
@@ -329,7 +337,15 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\PublicSchoolCardInbox",
+          "path": "modules/public/Showcase/src/Domain/Models/PublicSchoolCardInbox.php",
+          "line": 13,
+          "sha256": "7fa509fe8c5956b6399b54fa01c4fabab269e2a26a491b2c4edbfabaece6ca46"
+        }
+      ]
     },
     {
       "id": "table:pub_school_card_rebuilds",
@@ -351,13 +367,21 @@
       "ownership_basis": "creating migration module; F03 P03/P04/P06 ownership synchronization",
       "status": "source_declared",
       "owning_slice": "F03",
-      "availability": "source declaration only; no live database inspected or production activation claimed"
+      "availability": "source declaration only; no live database inspected or production activation claimed",
+      "models": [
+        {
+          "class": "Showcase\\Domain\\Models\\PublicSchoolCardRebuild",
+          "path": "modules/public/Showcase/src/Domain/Models/PublicSchoolCardRebuild.php",
+          "line": 13,
+          "sha256": "a73c50095084a36078f89f0fc00f39fbb1429e8cb10b6e8b5bfd6215541490f4"
+        }
+      ]
     }
   ],
   "migrations": [
     {
       "path": "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
-      "sha256": "897774b18198f06c56cf1171ae78d81e223b9ec2299493d6bbad152dcf146c4b",
+      "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c",
       "module": "Showcase",
       "service": "public",
       "origin": "module",
@@ -405,7 +429,7 @@
     },
     {
       "path": "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php",
-      "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb",
+      "sha256": "8e20fbcdc60b4d090d6f371435d61ab22de7b567df7d8befde21c4c4e99cb91c",
       "module": "Showcase",
       "service": "public",
       "origin": "module",

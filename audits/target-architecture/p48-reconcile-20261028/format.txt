@@ -1,8 +1,0 @@
- Container edufy-p48rec-d14f-tools-run-1bf4c80175b7 Creating 
- Container edufy-p48rec-d14f-tools-run-1bf4c80175b7 Created 
-
-  ....
-
-  ──────────────────────────────────────────────────────────────────── Laravel  
-    PASS   ........................................................... 4 files  
-

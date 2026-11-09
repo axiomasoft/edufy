@@ -60,8 +60,7 @@
   "owns_tables": [
     "jrn_parent_digest",
     "jrn_school_analytics_daily",
-    "jrn_school_fact_publications",
-    "parent_dashboards"
+    "jrn_school_fact_publications"
   ],
   "passport": "modules/school/Analytics/CONTEXT.md",
   "path": "modules/school/Analytics/src/",

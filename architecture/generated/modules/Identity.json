@@ -37,9 +37,12 @@
   "module": "Identity",
   "namespace": "Identity\\",
   "owns_tables": [
+    "idt_actor_credentials",
     "idt_consents",
+    "idt_login_sessions",
     "idt_parent_links",
     "idt_student_profiles",
+    "idt_wire_commands",
     "password_reset_tokens",
     "sessions",
     "users"

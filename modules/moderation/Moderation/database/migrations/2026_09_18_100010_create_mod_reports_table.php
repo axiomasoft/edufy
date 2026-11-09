@@ -21,7 +21,7 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->nullable()->index();
-            $table->foreignUuid('reporter_id')->nullable();
+            $table->foreignUuid('reporter_id')->nullable()->index();
             $table->string('reportable_type', 60);
             $table->uuid('reportable_id')->nullable();
             $table->string('reportable_ref', 40)->nullable();

@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreignUuid('author_user_id')->nullable();
             $table->string('source_post_ref', 40);
             $table->text('body')->nullable();
-            $table->foreignUuid('about_student_id')->nullable();
+            $table->foreignUuid('about_student_id')->nullable()->index();
             $table->jsonb('depicted_student_ids')->nullable();
             $table->string('sockit_post_ref', 40)->nullable()->unique();
             $table->foreignUuid('confirmed_by')->nullable();

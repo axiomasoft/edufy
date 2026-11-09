@@ -1,6 +1,0 @@
- Container edufy-p48rec-d14f-pgsql-1 Stopping 
- Container edufy-p48rec-d14f-pgsql-1 Stopped 
- Container edufy-p48rec-d14f-pgsql-1 Removing 
- Container edufy-p48rec-d14f-pgsql-1 Removed 
- Network edufy-p48rec-d14f_tools Removing 
- Network edufy-p48rec-d14f_tools Removed 
