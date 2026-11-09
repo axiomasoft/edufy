@@ -6,7 +6,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "deptrac/deptrac": "^3.0",
+        "deptrac/deptrac": "^4.7",
         "larastan/larastan": "^3.12",
         "laravel/pint": "^1.27",
         "opis/json-schema": "^2.4.1",
