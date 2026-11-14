@@ -93,8 +93,7 @@ final readonly class PendingSnapshotReadDetector
         foreach (array_chunk(array_values($keys), 500) as $chunk) {
             foreach ($model::query()->whereKey($chunk)->get() as $row) {
                 $key = (string) $row->getKey();
-                $found[$key] = $row;
-                $found[strtolower($key)] = $row;
+                $found[$this->uuidLookupKey($key)] = $row;
             }
         }
 
@@ -113,6 +112,12 @@ final readonly class PendingSnapshotReadDetector
             return null;
         }
 
-        return $models[$id] ?? $models[strtolower($id)] ?? null;
+        return $models[$this->uuidLookupKey($id)] ?? null;
+    }
+
+    /** PostgreSQL accepts uppercase, compact and braced UUID input; whereKey still validates it in SQL. */
+    private function uuidLookupKey(string $id): string
+    {
+        return str_replace(['-', '{', '}'], '', strtolower($id));
     }
 }

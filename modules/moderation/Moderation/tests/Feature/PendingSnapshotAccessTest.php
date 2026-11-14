@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
+use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -161,6 +162,53 @@ final class PendingSnapshotAccessTest extends TestCase
         });
         $actual = $tenant->runFor(TenantKey::platform(), fn () => app(PendingSnapshotReadDetector::class)->violations($this->platformReviewer, $this->schoolA));
         self::assertEqualsCanonicalizing($ids, array_map(fn ($key) => $key->id, $actual));
+    }
+
+    public function test_detector_preserves_event_order_across_batches_and_postgres_uuid_spellings(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $this->privacyFixtures();
+        [$case, $snapshot] = $this->snapshot();
+        $entries = [];
+        $scopes = array_map(fn () => $this->uuid(), range(1, 500));
+        array_push($scopes, $case->id, strtoupper($case->id), '{'.str_replace('-', '', $case->id).'}');
+        foreach ($scopes as $i => $scope) {
+            $entries[] = ['key' => new AuditKey($i + 1, now()->toDateTimeImmutable()),
+                'record' => new AuditRecord(action: ReadPendingSnapshot::ACTION, actorId: $this->platformReviewer,
+                    actorRole: 'platform_moderator', panel: 'platform', schoolId: $this->schoolA, accessKind: 'read',
+                    objectType: 'mod_held_content', objectId: strtoupper($snapshot->id), scopeType: 'moderation_case', scopeId: $scope,
+                    payload: ['case_id' => $case->id, 'snapshot_id' => $snapshot->id, 'case_opened_at' => $case->created_at->toAtomString(),
+                        'read_at' => now()->toAtomString(), 'case_status' => 'open', 'contour' => 'platform', 'ttl_hours' => 72],
+                    createdAt: now()->toDateTimeImmutable())];
+        }
+        app()->instance(AuditReadFeed::class, new class($entries) implements AuditReadFeed
+        {
+            public function __construct(private array $entries) {}
+
+            public function forAction(string $action): array
+            {
+                return $this->entries;
+            }
+        });
+        $actual = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(PendingSnapshotReadDetector::class)
+            ->violations($this->platformReviewer, $this->schoolA));
+        self::assertSame(range(1, 500), array_map(fn ($key) => $key->id, $actual));
+    }
+
+    public function test_detector_still_rejects_invalid_uuid_in_sql(): void
+    {
+        $this->privacyFixtures();
+        app()->instance(AuditReadFeed::class, new class implements AuditReadFeed
+        {
+            public function forAction(string $action): array
+            {
+                return [['key' => new AuditKey(1, new \DateTimeImmutable),
+                    'record' => new AuditRecord(action: $action, objectId: null, scopeId: 'invalid-uuid')]];
+            }
+        });
+        $this->expectException(QueryException::class);
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(PendingSnapshotReadDetector::class)
+            ->violations($this->platformReviewer, $this->schoolA));
     }
 
     /** @return array{Report, HeldContent} */
