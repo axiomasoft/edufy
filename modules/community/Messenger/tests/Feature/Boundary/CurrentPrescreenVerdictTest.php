@@ -6,9 +6,17 @@ namespace Messenger\Tests\Feature\Boundary;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Contracts\ViewerMessageReader;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageView;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Contracts\Operations;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Data\Page;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -24,9 +32,9 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
-use GuzzleHttp\Exception\TransferException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +46,7 @@ use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Domain\Enums\HeldMessageStatus;
+use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\MessagePolicy;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
@@ -58,6 +67,8 @@ final class CurrentPrescreenVerdictTest extends ServiceTestCase
     private OwnerApplications $owners;
 
     private array $account;
+
+    private string $peer;
 
     private HttpPrescreenGate $gate;
 
@@ -86,6 +97,7 @@ final class CurrentPrescreenVerdictTest extends ServiceTestCase
         $identity = $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/community-authorization.php', ['action' => 'seed']);
         self::assertSame('identity_runtime', $identity['login']);
         $this->account = $identity['teacher'];
+        $this->peer = $identity['outsider']['id'];
         $this->school = (string) Str::uuid7();
         $seed = $this->owners->run('school', 'modules/school/Contingent/tests/Fixtures/manual-crisis.php',
             ['school' => $this->school, 'staff' => [['id' => $this->account['id'], 'position' => 'teacher', 'active' => true]]]);
@@ -290,7 +302,7 @@ final class CurrentPrescreenVerdictTest extends ServiceTestCase
                 }
             }
             try {
-                app(Operations::class)->run(MessengerChatomPlugin::RELEASE, \Chatom\Spaces\Data\SpaceId::from('default'),
+                app(Operations::class)->run(MessengerChatomPlugin::RELEASE, SpaceId::from('default'),
                     ActorRef::of('account', $this->account['id']), new ReleaseHeldCommand($held->id, ChannelId::from($channel->ref),
                         ActorRef::of('account', $this->account['id']), $held->source_hash, $this->school, prescreenId: (string) Str::uuid7()));
                 self::fail('A different prescreen identity must not authorize publication');
@@ -336,6 +348,62 @@ final class CurrentPrescreenVerdictTest extends ServiceTestCase
             $this->unavailable(fn () => $driver->releaseHeld($held->id));
             self::assertSame(HeldMessageStatus::Held, $held->fresh()->status);
             self::assertCount(0, $driver->history($channel)->messages);
+        });
+    }
+
+    public function test_direct_mapping_reuses_its_school_and_refuses_platform_metadata_with_that_key(): void
+    {
+        $this->owners->run('school', 'modules/school/Contingent/tests/Fixtures/manual-crisis.php',
+            ['school' => $this->school, 'staff' => [['id' => $this->peer, 'position' => 'teacher', 'active' => true]]]);
+        $members = [$this->account['id'], $this->peer];
+        sort($members, SORT_STRING);
+        $key = hash('sha256', json_encode(['v' => 1, 'school' => $this->school, 'members' => $members], JSON_THROW_ON_ERROR));
+        $reference = (string) Str::uuid7();
+        $this->scope(function () use ($key, $reference): void {
+            $meta = ChannelMeta::query()->create([
+                'chatom_channel_ref' => $reference, 'school_id' => $this->school,
+                'kind' => ChannelKind::Direct, 'direct_key' => $key,
+            ]);
+            self::assertSame($reference, app(ChatomMessengerDriver::class)->direct($this->account['id'], $this->peer, $this->school)->ref);
+            $meta->delete();
+        });
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => ChannelMeta::query()->create([
+            'chatom_channel_ref' => $reference, 'school_id' => null, 'kind' => ChannelKind::Direct, 'direct_key' => $key,
+        ]));
+        $this->scope(function (): void {
+            try {
+                app(ChatomMessengerDriver::class)->direct($this->account['id'], $this->peer, $this->school);
+                self::fail('A school direct key must not reuse platform channel metadata.');
+            } catch (AuthorizationException $error) {
+                self::assertSame('MESSENGER_CHANNEL_UNAVAILABLE', $error->getMessage());
+            }
+        });
+    }
+
+    public function test_history_preserves_own_rows_and_cursor_while_filtering_a_foreign_channel(): void
+    {
+        $this->scope(function (): void {
+            $driver = app(ChatomMessengerDriver::class);
+            $channel = $driver->createChannel(ChannelKind::Group, $this->school, [$this->account['id']]);
+            $message = function (string $channelId, string $body, int $position): MessageView {
+                return new MessageView(
+                    id: MessageId::from((string) Str::uuid7()), channel: ChannelId::from($channelId),
+                    sender: ActorRef::of('account', $this->account['id']), type: MessageType::Regular,
+                    status: MessageStatus::Sent, content: MessageDocument::fromPlainText($body),
+                    body: $body, silent: false, replyTo: null, parent: null, reactions: [], clientMessageId: null,
+                    position: $position, revision: 1, extraData: null, nodes: [], contributions: [], extra: [],
+                    editedAt: null, createdAt: new \DateTimeImmutable, updatedAt: new \DateTimeImmutable,
+                );
+            };
+            $own = $message($channel->ref, 'own', 3);
+            $foreign = $message((string) Str::uuid7(), 'foreign', 2);
+            $reader = \Mockery::mock(ViewerMessageReader::class);
+            $reader->shouldReceive('history')->once()->andReturn(new Page([$own, $foreign], 'next-page'));
+            $this->app->instance(ViewerMessageReader::class, $reader);
+            $history = $driver->history($channel);
+            self::assertSame([['ref' => $own->id->value, 'sender_id' => $this->account['id'], 'body' => 'own',
+                'position' => 3, 'revision' => 1, 'moderation_hidden' => false]], $history->messages);
+            self::assertSame('next-page', $history->nextCursor);
         });
     }
 

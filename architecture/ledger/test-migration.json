@@ -45569,6 +45569,26 @@
             "raw_sha256": "d35f9caa6397fb99facf6bc8c71f3ab34606adcb29a09927088ff152d59785f7"
           }
         ]
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/PolicyDetectorPolishTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite community Messenger application --filter=PolicyDetectorPolishTest",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-6.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-6.json.raw",
+            "raw_sha256": "7a258705ca8f3e2496fcd0f5250f40e76771fb42163957d76b04c8c3869b168c"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

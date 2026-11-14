@@ -96,6 +96,10 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
             $existing = ChannelMeta::query()->where('direct_key', $key)->first();
 
             if ($existing instanceof ChannelMeta) {
+                if ($existing->school_id !== $schoolId) {
+                    throw new AuthorizationException('MESSENGER_CHANNEL_UNAVAILABLE');
+                }
+
                 return new MessengerChannelRef($existing->chatom_channel_ref);
             }
 
@@ -342,6 +346,9 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
         }
         $instances = [];
         foreach ($page->items as $message) {
+            if ($message->channel->value !== $channel->value) {
+                continue;
+            }
             foreach ($message->content->extensionNodes() as $attrs) {
                 if (($attrs['ext'] ?? null) === FileReferenceCodec::SLUG && is_string($attrs['instanceId'] ?? null)) {
                     $instances[] = ['messageId' => $message->id->value, 'instanceId' => $attrs['instanceId'],
@@ -358,6 +365,9 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
         }
         $messages = [];
         foreach ($page->items as $message) {
+            if ($message->channel->value !== $channel->value) {
+                continue;
+            }
             if (! $review && $message->status->isHiddenFromStream()) {
                 continue;
             }

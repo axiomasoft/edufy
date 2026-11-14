@@ -94,8 +94,18 @@ final readonly class FileReferenceProjector implements ExtensionHandlerV2, Provi
                 $grants = $this->files->visible(accountId: $viewerId, fileIds: array_keys($refs));
                 $visible = $this->visibility->visibilityOf(space: $space, viewer: $actor, references: $references);
                 $current = [];
+                $channelVisible = [];
                 foreach ($this->messages->findMany(space: $space, ids: array_map(MessageId::from(...), $ids)) as $row) {
-                    if (! $row->status->isHiddenFromStream() && $this->access->view(space: $space, channel: $row->channel, actor: $actor)) {
+                    if ($row->status->isHiddenFromStream()) {
+                        continue;
+                    }
+                    $channelKey = $row->channel->value;
+
+                    if (! array_key_exists($channelKey, $channelVisible)) {
+                        $channelVisible[$channelKey] = $this->access->view(space: $space, channel: $row->channel, actor: $actor);
+                    }
+
+                    if ($channelVisible[$channelKey]) {
                         $current[$row->id->value] = $row->revision;
                     }
                 }
