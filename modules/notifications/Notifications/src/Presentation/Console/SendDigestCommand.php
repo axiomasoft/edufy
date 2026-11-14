@@ -17,7 +17,8 @@ final class SendDigestCommand extends Command
     public function handle(DigestJob|false|null $job = null): int
     {
         NotificationsAdmission::require('notifications.digest.prepare');
-        $this->info("Prepared {NotificationsAdmission::resolve($job, \Notifications\Application\Digest\DigestJob::class)->run(now: now()->toDateTimeImmutable())} notification digest(es).");
+        $count = NotificationsAdmission::resolve($job, DigestJob::class)->run(now: now()->toDateTimeImmutable());
+        $this->info("Prepared {$count} notification digest(es).");
 
         return self::SUCCESS;
     }

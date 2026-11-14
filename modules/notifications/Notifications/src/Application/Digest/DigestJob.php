@@ -60,14 +60,19 @@ final readonly class DigestJob
             }
             /** @var list<string> $userIds */
             $userIds = $query->distinct()->orderBy('notifiable_id')->limit(100)->pluck('notifiable_id')->all();
-            foreach (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $userId) {
+            // Канонический id из порта — не другой ящик: готовим только строки этой страницы.
+            $live = $userIds === [] ? [] : array_fill_keys(NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: $userIds), true);
+            foreach ($userIds as $userId) {
+                if (! isset($live[$userId])) {
+                    continue;
+                }
                 try {
                     $count += $this->deliverForUser(userId: $userId, now: $now) ? 1 : 0;
                 } catch (\Throwable $exception) {
                     if ($exception instanceof CapabilityUnavailable) {
                         throw $exception;
                     }
-                    Log::warning('Не удалось подготовить digest; продолжить остальных адресатов.', ['recipient_id' => $userId, 'exception' => $exception::class]);
+                    Log::warning('Не удалось подготовить digest; продолжить остальных адресатов.', ['exception' => $exception::class]);
                 }
             }
             $after = $userIds === [] ? null : $userIds[array_key_last($userIds)];
@@ -100,6 +105,7 @@ final readonly class DigestJob
             $channels = [];
             $selected = [];
             $cursor = null;
+            $channelsByCategory = [];
             do {
                 $query = Notification::query()->where('notifiable_type', 'Identity\\Domain\\Models\\User')->where('notifiable_id', $userId)
                     ->whereNull('read_at')->where('delivered_in_digest', false)->whereNotIn('category', NotificationCategoryRecord::query()->where('is_crisis_floor', true)->select('key'))
@@ -111,14 +117,18 @@ final readonly class DigestJob
                         ->sortBy(fn (Notification $source): string => $this->cursorKey(source: $source))
                         ->values()
                         ->take(200);
+                $blockedParents = $this->pendingParentKeys(sources: $sources);
                 foreach ($sources as $source) {
                     $cursor = [$source->getRawOriginal('created_at'), $source->id];
-                    if (NotificationDeliveryIntent::query()->where('kind', 'parent')->where('notification_id', $source->id)
-                        ->where('notification_created_at', $source->created_at)->whereIn('status', ['pending', 'delivering'])->exists()) {
+                    if (isset($blockedParents[$this->cursorKey(source: $source)])) {
                         continue;
                     }
                     $eligible = false;
-                    foreach (NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $userId, category: $source->category) as $channel) {
+                    $categoryValue = $source->category->value;
+                    if (! isset($channelsByCategory[$categoryValue])) {
+                        $channelsByCategory[$categoryValue] = NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $userId, category: $source->category);
+                    }
+                    foreach ($channelsByCategory[$categoryValue] as $channel) {
                         if (NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $source->category, channel: $channel, schoolId: $schoolId)) {
                             $channels[$channel->value] = $channel;
                             $eligible = true;
@@ -155,6 +165,39 @@ final readonly class DigestJob
 
             return true;
         });
+    }
+
+    /**
+     * @param  iterable<Notification>  $sources
+     * @return array<string, true>
+     */
+    private function pendingParentKeys(iterable $sources): array
+    {
+        $ids = [];
+        $materialized = [];
+        foreach ($sources as $source) {
+            $materialized[] = $source;
+            $ids[$source->id] = true;
+        }
+        if ($ids === []) {
+            return [];
+        }
+        $rows = NotificationDeliveryIntent::query()->where('kind', 'parent')
+            ->whereIn('notification_id', array_keys($ids))
+            ->whereIn('status', ['pending', 'delivering'])
+            ->get(['notification_id', 'notification_created_at']);
+        $keys = [];
+        foreach ($materialized as $source) {
+            foreach ($rows as $intent) {
+                if ($intent->notification_id === $source->id && $intent->notification_created_at !== null
+                    && $intent->notification_created_at->equalTo($source->created_at)) {
+                    $keys[$this->cursorKey(source: $source)] = true;
+                    break;
+                }
+            }
+        }
+
+        return $keys;
     }
 
     private function cursorKey(Notification $source): string

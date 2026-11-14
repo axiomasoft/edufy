@@ -45629,6 +45629,46 @@
             "raw_sha256": "5b4826334555830b17454e837d59c85147e6bdab646a9f0f0f96db18f0dce1aa"
           }
         ]
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/DigestPolishTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite notifications Notifications application --filter=DigestPolishTest",
+            "report": "storage/hybrid/suite/s1103342207334/tuple-3.json",
+            "raw_report": "storage/hybrid/suite/s1103342207334/tuple-3.json.raw",
+            "raw_sha256": "23468892f615b8c3bfd28abf4de76fb3264047728bd7cc00ac6d4fa4446724b7"
+          }
+        ]
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/DigestFlagWriterDetectorTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite notifications Notifications unit --filter=DigestFlagWriterDetectorTest",
+            "report": "storage/hybrid/suite/s1103342207334/tuple-2.json",
+            "raw_report": "storage/hybrid/suite/s1103342207334/tuple-2.json.raw",
+            "raw_sha256": "7fea8e3390b4e33888ce9f047d5f8575b10e1771a79524dbff3f841b079b7dc7"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

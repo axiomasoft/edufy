@@ -109,73 +109,95 @@ final readonly class Notify implements NotificationBus, TransferNotifier
     private function relayCurrentTenant(int $limit): int
     {
         $token = (string) Str::uuid7();
-        $intents = DB::transaction(function () use ($limit, $token): array {
-            $rows = NotificationDeliveryIntent::query()->where('status', 'delivering')->where('claimed_at', '<=', now()->subMinutes(5))
-                ->orderBy('claimed_at')->orderBy('id')->limit($limit)->lock('FOR UPDATE SKIP LOCKED')->get();
-            if ($rows->count() < $limit) {
-                $rows = $rows->concat(NotificationDeliveryIntent::query()->where('status', 'pending')->where('due_at', '<=', now())
-                    ->orderBy('due_at')->orderBy('id')->limit($limit - $rows->count())->lock('FOR UPDATE SKIP LOCKED')->get());
+        $ids = NotificationDeliveryIntent::query()->where('status', 'delivering')->where('claimed_at', '<=', now()->subMinutes(5))
+            ->orderBy('claimed_at')->orderBy('id')->limit($limit)->pluck('id');
+        if ($ids->count() < $limit) {
+            $ids = $ids->concat(NotificationDeliveryIntent::query()->where('status', 'pending')->where('due_at', '<=', now())
+                ->orderBy('due_at')->orderBy('id')->limit($limit - $ids->count())->pluck('id'));
+        }
+        $claimed = 0;
+        foreach ($ids as $id) {
+            $lockKey = (string) $id;
+            // Сессионный lock на время сети: параллельный stale-claim не шлёт второй раз. dedup_key не меняется.
+            $locked = DB::selectOne('SELECT pg_try_advisory_lock(hashtextextended(?, 5102)) AS acquired', [$lockKey], useReadPdo: false);
+            $acquired = is_object($locked) ? $locked->acquired : false;
+            if ($acquired !== true && $acquired !== 1 && $acquired !== '1' && $acquired !== 't') {
+                continue;
             }
-            foreach ($rows as $intent) {
-                $intent->update(['status' => 'delivering', 'claim_token' => $token, 'claimed_at' => now()]);
-            }
-
-            return $rows->all();
-        });
-
-        foreach ($intents as $intent) {
             try {
-                if (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$intent->recipient_id]) === []) {
-                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
+                $intent = DB::transaction(function () use ($id, $token): ?NotificationDeliveryIntent {
+                    $row = NotificationDeliveryIntent::query()->whereKey($id)->lockForUpdate()->first();
+                    if (! $row instanceof NotificationDeliveryIntent) {
+                        return null;
+                    }
+                    $stale = $row->status === 'delivering' && $row->claimed_at !== null && $row->claimed_at->lessThanOrEqualTo(now()->subMinutes(5));
+                    $due = $row->status === 'pending' && $row->due_at->lessThanOrEqualTo(now());
+                    if (! $stale && ! $due) {
+                        return null;
+                    }
+                    $row->update(['status' => 'delivering', 'claim_token' => $token, 'claimed_at' => now()]);
 
+                    return $row;
+                });
+                if (! $intent instanceof NotificationDeliveryIntent) {
                     continue;
                 }
-                if (! $this->isCurrentlyVisible(intent: $intent, parentId: $intent->recipient_id)) {
-                    // Повторный policy check сохраняет намерение при изменении delay или временном споре.
-                    $this->retryIntent(intent: $intent, token: $token, policyWait: true);
+                $claimed++;
+                try {
+                    if (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$intent->recipient_id]) === []) {
+                        $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
 
-                    continue;
-                }
-                $notification = $intent->kind === 'parent' ? $this->materializeParent(intent: $intent, token: $token) : Notification::query()->where('id', $intent->notification_id)->where('created_at', $intent->notification_created_at)->first();
-                if ($notification === null) {
-                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
+                        continue;
+                    }
+                    if (! $this->isCurrentlyVisible(intent: $intent, parentId: $intent->recipient_id)) {
+                        // Повторный policy check сохраняет намерение при изменении delay или временном споре.
+                        $this->retryIntent(intent: $intent, token: $token, policyWait: true);
 
-                    continue;
-                }
-                $payload = $this->deliveryPayload(notification: $notification, channel: $intent->channel);
-                if ($payload === null) {
-                    $this->retryIntent(intent: $intent, token: $token, policyWait: true);
+                        continue;
+                    }
+                    $notification = $intent->kind === 'parent' ? $this->materializeParent(intent: $intent, token: $token) : Notification::query()->where('id', $intent->notification_id)->where('created_at', $intent->notification_created_at)->first();
+                    if ($notification === null) {
+                        $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
 
-                    continue;
-                }
-                if ($intent->kind !== 'digest' && (! in_array($intent->channel, NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $intent->recipient_id, category: $notification->category), true)
-                    || ! NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $notification->category, channel: $intent->channel, schoolId: $intent->school_id))) {
-                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
+                        continue;
+                    }
+                    $payload = $this->deliveryPayload(notification: $notification, channel: $intent->channel);
+                    if ($payload === null) {
+                        $this->retryIntent(intent: $intent, token: $token, policyWait: true);
 
-                    continue;
-                }
-                if ($intent->kind === 'parent' && NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $intent->recipient_id) === 'daily_digest') {
-                    $this->ackIntent(intent: $intent, token: $token, status: 'digested', ack: null);
+                        continue;
+                    }
+                    if ($intent->kind !== 'digest' && (! in_array($intent->channel, NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $intent->recipient_id, category: $notification->category), true)
+                        || ! NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $notification->category, channel: $intent->channel, schoolId: $intent->school_id))) {
+                        $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
 
-                    continue;
+                        continue;
+                    }
+                    if ($intent->kind === 'parent' && NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $intent->recipient_id) === 'daily_digest') {
+                        $this->ackIntent(intent: $intent, token: $token, status: 'digested', ack: null);
+
+                        continue;
+                    }
+                    $driver = $this->drivers[$intent->channel->value] ?? new UnconfiguredChannelDriver(channel: $intent->channel);
+                    $data = $this->data(notification: $notification, payload: $payload);
+                    // Сеть вне транзакции; повтор после crash использует тот же idempotency key.
+                    $ack = $driver->deliver(delivery: new NotificationDeliveryData(notification: $data, deliveryKey: $intent->dedup_key));
+                    if ($ack === '' || strlen($ack) > 100) {
+                        throw new \LogicException('Драйвер должен вернуть короткое устойчивое подтверждение.');
+                    }
+                    $this->ackIntent(intent: $intent, token: $token, status: 'delivered', ack: $ack);
+                } catch (\Throwable $exception) {
+                    if ($exception instanceof CapabilityUnavailable) {
+                        throw $exception;
+                    }
+                    $this->retryIntent(intent: $intent, token: $token);
                 }
-                $driver = $this->drivers[$intent->channel->value] ?? new UnconfiguredChannelDriver(channel: $intent->channel);
-                $data = $this->data(notification: $notification, payload: $payload);
-                // Сеть вне транзакции; повтор после crash использует тот же idempotency key.
-                $ack = $driver->deliver(delivery: new NotificationDeliveryData(notification: $data, deliveryKey: $intent->dedup_key));
-                if ($ack === '' || strlen($ack) > 100) {
-                    throw new \LogicException('Драйвер должен вернуть короткое устойчивое подтверждение.');
-                }
-                $this->ackIntent(intent: $intent, token: $token, status: 'delivered', ack: $ack);
-            } catch (\Throwable $exception) {
-                if ($exception instanceof CapabilityUnavailable) {
-                    throw $exception;
-                }
-                $this->retryIntent(intent: $intent, token: $token);
+            } finally {
+                DB::selectOne('SELECT pg_advisory_unlock(hashtextextended(?, 5102)) AS released', [$lockKey], useReadPdo: false);
             }
         }
 
-        return count($intents);
+        return $claimed;
     }
 
     public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory|CategoryKey $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void
