@@ -8,12 +8,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
-source = Path(__file__).resolve().parents[1] / "tests/Support/TestResourceGuard.php"
+root = Path(__file__).resolve().parents[1]
+source = root / "tests/Support/TestResourceGuard.php"
+# Adapter require_once's this chassis path from its own directory.
+chassis = root / "packages/testing/src/TestResourceGuard.php"
 with TemporaryDirectory(prefix="edufy-p2-cache-fixture-") as directory:
     fixture = Path(directory)
     guard = fixture / "tests/Support/TestResourceGuard.php"
     guard.parent.mkdir(parents=True)
     shutil.copyfile(source, guard)
+    chassis_copy = fixture / "packages/testing/src/TestResourceGuard.php"
+    chassis_copy.parent.mkdir(parents=True)
+    shutil.copyfile(chassis, chassis_copy)
     cache = fixture / "bootstrap/cache/config.php"
     cache.parent.mkdir(parents=True)
     cache.write_text("<?php return [];\n")

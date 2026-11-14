@@ -4,6 +4,10 @@
 # autoload and autoload-dev, is declared exactly once and by no third-party vendor package.
 set -euo pipefail
 
+# Globs are repository-root relative and must not follow the caller's cwd.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
 php -r '
 $owners = [];
 $problems = [];
