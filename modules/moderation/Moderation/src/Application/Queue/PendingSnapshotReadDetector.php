@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Database\Eloquent\Model;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Moderation\Domain\Models\HeldContent;
@@ -26,12 +27,16 @@ final readonly class PendingSnapshotReadDetector
         OwnerAdmission::require('moderation.application.queue.pendingsnapshotreaddetector.violations');
         OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $inspect = function (): array {
+            $entries = OwnerAdmission::resolve($this->feed, AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION);
+            // Same tenant scope and invalid-uuid failure as per-event find().
+            $cases = $this->modelsByKey(Report::class, array_map(static fn (array $entry): ?string => $entry['record']->scopeId, $entries));
+            $snapshots = $this->modelsByKey(HeldContent::class, array_map(static fn (array $entry): ?string => $entry['record']->objectId, $entries));
             $invalid = [];
-            foreach (OwnerAdmission::resolve($this->feed, AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
+            foreach ($entries as $entry) {
                 $record = $entry['record'];
                 $data = $record->payload ?? [];
-                $case = Report::query()->find($record->scopeId);
-                $snapshot = HeldContent::query()->find($record->objectId);
+                $case = $this->modelFor($cases, $record->scopeId);
+                $snapshot = $this->modelFor($snapshots, $record->objectId);
                 $valid = false;
                 try {
                     $opened = CarbonImmutable::parse(is_string($data['case_opened_at'] ?? null) ? $data['case_opened_at'] : 'invalid');
@@ -63,5 +68,51 @@ final readonly class PendingSnapshotReadDetector
         };
 
         return $schoolId === null ? $inspect() : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $inspect);
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  class-string<TModel>  $model
+     * @param  list<string|null>  $ids
+     * @return array<string, TModel>
+     */
+    private function modelsByKey(string $model, array $ids): array
+    {
+        $keys = [];
+        foreach ($ids as $id) {
+            if (is_string($id)) {
+                $keys[$id] = $id;
+            }
+        }
+        if ($keys === []) {
+            return [];
+        }
+
+        $found = [];
+        foreach (array_chunk(array_values($keys), 500) as $chunk) {
+            foreach ($model::query()->whereKey($chunk)->get() as $row) {
+                $key = (string) $row->getKey();
+                $found[$key] = $row;
+                $found[strtolower($key)] = $row;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  array<string, TModel>  $models
+     * @return TModel|null
+     */
+    private function modelFor(array $models, ?string $id): ?Model
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        return $models[$id] ?? $models[strtolower($id)] ?? null;
     }
 }
