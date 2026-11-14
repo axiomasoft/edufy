@@ -18,16 +18,22 @@ trait BelongsToRelatedTenant
     public static function bootBelongsToRelatedTenant(): void
     {
         static::addGlobalScope('related-school', function (Builder $builder): void {
-            $key = app(TenantContext::class)->key();
+            // Same as BelongsToTenantScope: the builder can outlive the job that applied the scope.
+            $tenant = app(TenantContext::class);
+            $key = $tenant->key();
             if ($key->type !== 'school' || $key->id === null) {
                 throw new LogicException('Related-school records require an explicit school context.');
             }
+            $schoolId = $key->id;
             [$column, $parent] = static::schoolRelation();
             if ($parent === null) {
-                $builder->where(column: $builder->getModel()->qualifyColumn($column), operator: '=', value: $key->id);
+                $builder->where(column: $builder->getModel()->qualifyColumn($column), operator: '=', value: $schoolId);
             } else {
                 $builder->whereIn(column: $builder->getModel()->qualifyColumn($column), values: $parent::query()->select('id'));
             }
+            $builder->getQuery()->beforeQuery(function () use ($tenant, $schoolId): void {
+                TenantKey::assertColumn($tenant, $schoolId);
+            });
         });
     }
 

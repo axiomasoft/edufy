@@ -35,13 +35,26 @@ abstract class OwnerFrameSqlExemption implements TenantSqlOwnerExemption
                 continue;
             }
             foreach ($prefixes as $prefix) {
-                if ($prefix !== '' && str_starts_with($class, $prefix)) {
+                if ($prefix !== '' && self::frameMatches($class, $prefix)) {
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /**
+     * A namespace prefix ends with a backslash. A class name matches only that class
+     * (and an anonymous class created inside it); `Reader` must not grant `ReaderExtra`.
+     */
+    private static function frameMatches(string $class, string $prefix): bool
+    {
+        if (str_ends_with($prefix, '\\')) {
+            return str_starts_with($class, $prefix);
+        }
+
+        return $class === $prefix || str_starts_with($class, $prefix.'@');
     }
 
     public function bypassesSchoolCarrier(string $sql, array $bindings, string $table, array $frames, Connection $connection): bool

@@ -104,6 +104,8 @@ final class TenantSqlPoliciesTest extends TestCase
 
         self::assertTrue($exemption->bypassesSelect('t', [['class' => 'Fixture\\Detectors\\Orphans', 'function' => 'detect']]));
         self::assertTrue($exemption->bypassesSelect('t', [['function' => 'closure'], ['class' => 'Fixture\\Holds\\Reader', 'function' => 'holds']]));
+        self::assertTrue($exemption->bypassesSelect('t', [['class' => 'Fixture\\Holds\\Reader@anonymous\\0', 'function' => 'holds']]));
+        self::assertFalse($exemption->bypassesSelect('t', [['class' => 'Fixture\\Holds\\ReaderExtra', 'function' => 'holds']]));
         self::assertFalse($exemption->bypassesSelect('t', [['class' => 'Fixture\\Other\\Detectors\\Orphans', 'function' => 'detect']]));
         self::assertFalse($exemption->bypassesStatement('select 1'));
         self::assertFalse($exemption->bypassesPlatformRead('select 1', [['class' => 'Fixture\\Detectors\\Orphans', 'function' => 'detect']]));

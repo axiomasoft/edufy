@@ -17,20 +17,72 @@ class TenantQueryBuilder extends Builder
 {
     public function update(array $values)
     {
-        if (array_key_exists('school_id', $values)) {
-            $this->assertColumnValue($values['school_id']);
-        }
-
-        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->key()->storedId());
+        $this->assertMassValues($values);
+        $this->constrainCurrentSchool();
 
         return parent::update($values);
     }
 
     public function delete()
     {
-        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->key()->storedId());
+        $this->constrainCurrentSchool();
 
         return parent::delete();
+    }
+
+    /**
+     * These writes go to the base query and skip update()/delete(), so the school pin has to be repeated.
+     * The predicate is the same one update() already adds; a scoped query only repeats it.
+     */
+    public function increment($column, $amount = 1, array $extra = [])
+    {
+        $this->assertMassValues($extra);
+        $this->constrainCurrentSchool();
+
+        return parent::increment($column, $amount, $extra);
+    }
+
+    public function decrement($column, $amount = 1, array $extra = [])
+    {
+        $this->assertMassValues($extra);
+        $this->constrainCurrentSchool();
+
+        return parent::decrement($column, $amount, $extra);
+    }
+
+    /** @param  array<string, float|int|numeric-string>  $columns */
+    public function incrementEach(array $columns, array $extra = [])
+    {
+        $this->assertMassValues($extra);
+        $this->constrainCurrentSchool();
+
+        return parent::incrementEach($columns, $extra);
+    }
+
+    /** @param  array<string, float|int|numeric-string>  $columns */
+    public function decrementEach(array $columns, array $extra = [])
+    {
+        $this->assertMassValues($extra);
+        $this->constrainCurrentSchool();
+
+        return parent::decrementEach($columns, $extra);
+    }
+
+    public function touch($column = null)
+    {
+        if ($column === null && (! $this->getModel()->usesTimestamps() || $this->getModel()->getUpdatedAtColumn() === null)) {
+            return parent::touch($column);
+        }
+        $this->constrainCurrentSchool();
+
+        return parent::touch($column);
+    }
+
+    public function forceDelete()
+    {
+        $this->constrainCurrentSchool();
+
+        return parent::forceDelete();
     }
 
     /**
@@ -49,7 +101,7 @@ class TenantQueryBuilder extends Builder
      */
     public function __call($method, $parameters)
     {
-        if (in_array(strtolower($method), ['insertusing', 'insertorignoreusing', 'updateorinsert'], true)) {
+        if (in_array(strtolower($method), ['insertusing', 'insertorignoreusing', 'updateorinsert', 'truncate'], true)) {
             throw new LogicException('Массовая запись школьных строк требует repository с tenant-предикатом.');
         }
 
@@ -73,6 +125,19 @@ class TenantQueryBuilder extends Builder
         }
 
         return parent::__call($method, $parameters);
+    }
+
+    /** @param  array<mixed, mixed>  $values */
+    private function assertMassValues(array $values): void
+    {
+        if (array_key_exists('school_id', $values)) {
+            $this->assertColumnValue($values['school_id']);
+        }
+    }
+
+    private function constrainCurrentSchool(): void
+    {
+        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->key()->storedId());
     }
 
     private function assertColumnValue(mixed $columnId): void

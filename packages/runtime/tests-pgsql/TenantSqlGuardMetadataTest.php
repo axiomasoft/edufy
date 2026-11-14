@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime\TestsPgsql;
 
+use Edufy\Kernel\Tenancy\BelongsToRelatedTenant;
 use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Kernel\Tenancy\RelatedTenantRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
@@ -73,7 +75,9 @@ final class TenantSqlGuardMetadataTest extends TestCase
         }
         $this->db->statement('create schema if not exists '.self::SCHEMA);
         $this->db->statement('create table if not exists rtpg_accounts (id uuid primary key, name text)');
-        $this->db->statement('create table if not exists rtpg_enrollments (id uuid primary key, school_id uuid not null, student text)');
+        $this->db->statement('create table if not exists rtpg_enrollments (id uuid primary key, school_id uuid not null, student text, counter integer not null default 10, touched_at timestamptz)');
+        $this->db->statement('create table if not exists rtpg_related_direct (id uuid primary key, school_id uuid not null, counter integer not null default 10)');
+        $this->db->statement('create table if not exists rtpg_related_children (id uuid primary key, enrollment_id uuid not null references rtpg_enrollments(id), counter integer not null default 10)');
     }
 
     protected function tearDown(): void
@@ -202,6 +206,91 @@ final class TenantSqlGuardMetadataTest extends TestCase
         self::assertFalse($registry->allowsFrame('Some\\Other', 'write'));
     }
 
+    public function test_bulk_counter_touch_and_force_delete_never_change_the_other_school(): void
+    {
+        $tenant = $this->app->make(TenantContext::class);
+        foreach ([self::SCHOOL_A, self::SCHOOL_B] as $school) {
+            $tenant->runFor(new TenantKey('school', $school), fn () => Enrollment::query()->create(['school_id' => $school, 'student' => 's']));
+        }
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), function (): void {
+            self::assertSame(1, Enrollment::withoutGlobalScopes()->increment('counter', 2));
+            self::assertSame(1, Enrollment::withoutGlobalScopes()->decrement('counter', 1));
+            self::assertSame(1, Enrollment::withoutGlobalScopes()->incrementEach(['counter' => 4]));
+            self::assertSame(1, Enrollment::withoutGlobalScopes()->decrementEach(['counter' => 2]));
+            self::assertSame(1, Enrollment::withoutGlobalScopes()->touch('touched_at'));
+            self::assertSame(13, Enrollment::query()->sole()->counter);
+            self::assertNotNull(Enrollment::query()->sole()->touched_at);
+        });
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_B), function (): void {
+            self::assertSame(10, Enrollment::query()->sole()->counter);
+            self::assertNull(Enrollment::query()->sole()->touched_at);
+        });
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), function (): void {
+            self::assertSame(1, Enrollment::withoutGlobalScopes()->forceDelete());
+            self::assertSame(0, Enrollment::query()->count());
+        });
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_B), fn () => self::assertSame(1, Enrollment::query()->count()));
+    }
+
+    public function test_related_counter_extras_cannot_move_a_child_to_another_schools_parent(): void
+    {
+        $tenant = $this->app->make(TenantContext::class);
+        $parents = [];
+        foreach ([self::SCHOOL_A, self::SCHOOL_B] as $school) {
+            $parents[$school] = $tenant->runFor(new TenantKey('school', $school), function () use ($school): string {
+                $parent = Enrollment::query()->create(['school_id' => $school, 'student' => 'related']);
+                RelatedChild::query()->create(['enrollment_id' => $parent->id]);
+
+                return $parent->id;
+            });
+        }
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), function () use ($parents): void {
+            foreach (['increment', 'decrement', 'incrementEach', 'decrementEach'] as $method) {
+                try {
+                    $builder = RelatedChild::query();
+                    $extra = ['enrollment_id' => $parents[self::SCHOOL_B]];
+                    str_ends_with($method, 'Each') ? $builder->$method(['counter' => 1], $extra) : $builder->$method('counter', 1, $extra);
+                    self::fail($method.' moved a child to another school.');
+                } catch (LogicException $exception) {
+                    self::assertSame('Related-school parent is outside the current school.', $exception->getMessage());
+                }
+            }
+            $extra = ['enrollment_id' => $parents[self::SCHOOL_A]];
+            self::assertSame(1, RelatedChild::query()->increment('counter', 2, $extra));
+            self::assertSame(1, RelatedChild::query()->decrement('counter', 1, $extra));
+            self::assertSame(1, RelatedChild::query()->incrementEach(['counter' => 4], $extra));
+            self::assertSame(1, RelatedChild::query()->decrementEach(['counter' => 2], $extra));
+            self::assertSame(13, RelatedChild::query()->sole()->counter);
+            self::assertSame($parents[self::SCHOOL_A], RelatedChild::query()->sole()->enrollment_id);
+        });
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_B), function () use ($parents): void {
+            self::assertSame(10, RelatedChild::query()->sole()->counter);
+            self::assertSame($parents[self::SCHOOL_B], RelatedChild::query()->sole()->enrollment_id);
+        });
+    }
+
+    public function test_related_force_delete_removes_only_current_school_direct_and_child_rows(): void
+    {
+        $tenant = $this->app->make(TenantContext::class);
+        foreach ([self::SCHOOL_A, self::SCHOOL_B] as $school) {
+            $tenant->runFor(new TenantKey('school', $school), function () use ($school): void {
+                $parent = Enrollment::query()->create(['school_id' => $school, 'student' => 'related']);
+                RelatedChild::query()->create(['enrollment_id' => $parent->id]);
+                RelatedDirect::query()->create(['school_id' => $school]);
+            });
+        }
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), function (): void {
+            self::assertSame(1, RelatedChild::query()->forceDelete());
+            self::assertSame(1, RelatedDirect::query()->forceDelete());
+            self::assertSame(0, RelatedChild::query()->count());
+            self::assertSame(0, RelatedDirect::query()->count());
+        });
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_B), function (): void {
+            self::assertSame(1, RelatedChild::query()->count());
+            self::assertSame(1, RelatedDirect::query()->count());
+        });
+    }
+
     private function probes(callable $operation): int
     {
         $probes = 0;
@@ -236,4 +325,36 @@ final class Enrollment extends Model
     protected $table = 'rtpg_enrollments';
 
     protected $guarded = [];
+}
+
+final class RelatedDirect extends Model implements RelatedTenantRecord
+{
+    use BelongsToRelatedTenant, HasUuids;
+
+    public $timestamps = false;
+
+    protected $table = 'rtpg_related_direct';
+
+    protected $guarded = [];
+
+    public static function schoolRelation(): array
+    {
+        return ['school_id', null];
+    }
+}
+
+final class RelatedChild extends Model implements RelatedTenantRecord
+{
+    use BelongsToRelatedTenant, HasUuids;
+
+    public $timestamps = false;
+
+    protected $table = 'rtpg_related_children';
+
+    protected $guarded = [];
+
+    public static function schoolRelation(): array
+    {
+        return ['enrollment_id', Enrollment::class];
+    }
 }

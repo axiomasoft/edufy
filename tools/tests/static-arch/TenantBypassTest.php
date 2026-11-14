@@ -10,6 +10,8 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
     // chassis now, so the chassis sources are scanned too (the former modules/platform paths no longer exist).
     $allowlist = [
         'packages/kernel/src/Tenancy/BelongsToTenantScope.php' => ['getQuery'],
+        // The related-school scope installs the same beforeQuery assertColumn guard on the base builder.
+        'packages/kernel/src/Tenancy/BelongsToRelatedTenant.php' => ['getQuery'],
         'packages/runtime/src/StateMachine/NamedStateMachine.php' => ['toBase'],
         // Session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
         'packages/runtime/src/Database/ConnectionHygiene.php' => ['getRawPdo', 'unprepared', 'getPdo'],
