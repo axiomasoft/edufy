@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use Billing\Domain\Models\Payment;
 use Edufy\Kernel\Tenancy\BelongsToTenantScope;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
@@ -15,6 +18,7 @@ use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
 
 beforeEach(function (): void {
     $this->artisan('migrate:fresh')->assertSuccessful();
@@ -84,6 +88,33 @@ it('rejects a second non-terminal submission for the same listing', function ():
         'submitted_by' => marketplaceSchemaAccounts()[0],
         'status' => MktSubmissionStatus::Prescreen->value,
     ]))->toThrow(QueryException::class);
+});
+
+it('keeps published violation ids in pluck order across 500-listing batches', function (): void {
+    $author = MktAuthorProfile::factory()->create(['user_id' => marketplaceSchemaAccounts()[0]]);
+    $listings = MktListing::factory()->count(501)->create([
+        'author_profile_id' => $author->id, 'status' => MktListingStatus::Published->value,
+    ]);
+    foreach ([0 => [MktSubmissionStatus::Approved, MktSubmissionStatus::Rejected],
+        1 => [MktSubmissionStatus::Rejected, MktSubmissionStatus::Approved],
+        2 => [MktSubmissionStatus::Rejected, MktSubmissionStatus::Approved]] as $index => $statuses) {
+        foreach ($statuses as $time => $status) {
+            MktSubmission::factory()->create(['listing_id' => $listings[$index]->id,
+                'submitted_by' => marketplaceSchemaAccounts()[0], 'status' => $status->value,
+                'created_at' => now()->subMinutes(2 - $time)]);
+        }
+    }
+    $expected = DB::table('mkt_listings')->where('status', 'published')->pluck('id')
+        ->reject(fn (string $id): bool => in_array($id, [$listings[1]->id, $listings[2]->id], true))->values()->all();
+    $reads = 0;
+    DB::listen(function ($query) use (&$reads): void {
+        if (str_contains($query->sql, 'from "mkt_submissions"')) {
+            $reads++;
+        }
+    });
+    $actual = app(TenantContext::class)->runFor(TenantKey::platform(),
+        fn () => MarketplaceInvariantDetectors::publishedWithoutApprovedSubmission());
+    expect($actual)->toBe($expected)->and($reads)->toBe(2);
 });
 
 it('rejects a second sale_income ledger row for the same purchase', function (): void {

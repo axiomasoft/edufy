@@ -48,14 +48,15 @@ describe('CommunicationsInvariants inv 58', function (): void {
 });
 
 /** @return list<string> */
-function communicationsDigestFlagMatches(): array
+function communicationsDigestFlagMatches(?string $modulesRoot = null): array
 {
-    $root = base_path('modules');
+    $root = $modulesRoot ?? base_path('modules');
     if (! is_dir($root)) {
         throw new RuntimeException('modules directory is missing; an empty digest-flag scan is not a pass');
     }
 
     $matches = [];
+    $scanned = 0;
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
 
     foreach ($iterator as $file) {
@@ -69,13 +70,20 @@ function communicationsDigestFlagMatches(): array
         }
 
         $source = file_get_contents($path);
-        if (! is_string($source) || preg_match('/delivered_in_digest.*true/', $source) !== 1) {
+        if (! is_string($source)) {
+            throw new RuntimeException('Unreadable module source: '.$path);
+        }
+        $scanned++;
+        if (preg_match('/delivered_in_digest.*true/', $source) !== 1) {
             continue;
         }
 
-        $matches[] = str_replace(base_path().'/', '', $path);
+        $matches[] = 'modules/'.str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen(rtrim($root, DIRECTORY_SEPARATOR)) + 1));
     }
 
+    if ($scanned === 0) {
+        throw new RuntimeException('Empty module source audit cannot pass.');
+    }
     sort($matches);
 
     return $matches;

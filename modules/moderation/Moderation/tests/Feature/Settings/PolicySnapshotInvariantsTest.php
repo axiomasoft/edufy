@@ -21,6 +21,17 @@ function policyRow(): object
     return DB::table('carrier_policy_snapshot')->where('scope_type', 'platform')->whereNull('scope_id')->first();
 }
 
+it('invalidates only the exact policy key with quotes and backslashes', function (): void {
+    $store = app(PolicySnapshot::class);
+    $key = 'policy."quoted"\\path';
+    $store->remember('platform', null, 5, [$key => true], []);
+    expect($store->markStale(['policy.quotedpath'], 6))->toBe(0)
+        ->and($store->fresh('platform', null, [$key]))->not->toBeNull()
+        ->and($store->markStale([$key], 6))->toBe(1)
+        ->and($store->fresh('platform', null, [$key]))->toBeNull()
+        ->and($store->markStale([$key], 6))->toBe(0);
+});
+
 it('T1: a fresh row answers only the keys it covers; an uncovered key is a miss, a covered null is a value', function (): void {
     $store = app(PolicySnapshot::class);
     $store->remember('platform', null, 5, ['mod.appeal_window_days' => 14], [], keys: ['mod.appeal_window_days', 'mod.held_sla_hours']);

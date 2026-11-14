@@ -6,7 +6,9 @@ declare(strict_types=1);
 // credential/promotion rules) against the owner command identity:first-admin. The cross-step re-run contract lives
 // in tools/tests/install-rerun.sh.
 
+use Identity\Contracts\BootstrapAdmin;
 use Identity\Domain\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -52,4 +54,25 @@ it('rejects loose credential permissions and never promotes an existing account'
 it('accepts --fail-after only in the testing environment and only for its own step', function (): void {
     expect(Artisan::call('identity:first-admin', $this->options + ['--fail-after' => 'school']))->toBe(1)
         ->and(User::query()->where('is_platform_admin', true)->exists())->toBeFalse();
+});
+
+it('redacts the loaded bootstrap credential and SQL password hash on failure', function (): void {
+    $credential = (string) file_get_contents($this->credentialPath);
+    foreach ([new RuntimeException('Cannot bootstrap '.$credential), new QueryException(
+        'pgsql', 'insert into users (password) values (?)', ['secret-password-hash'], new RuntimeException('write failed'),
+    )] as $failure) {
+        app()->instance(BootstrapAdmin::class, new class($failure) implements BootstrapAdmin
+        {
+            public function __construct(private Throwable $failure) {}
+
+            public function ensure(string $email, #[SensitiveParameter] string $credential): string
+            {
+                throw $this->failure;
+            }
+        });
+        expect(Artisan::call('identity:first-admin', $this->options))->toBe(1)
+            ->and(trim(Artisan::output()))->toBe('Identity bootstrap failed.')
+            ->and(Artisan::output())->not->toContain($credential)
+            ->and(Artisan::output())->not->toContain('secret-password-hash');
+    }
 });

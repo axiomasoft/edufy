@@ -218,35 +218,7 @@ it('enforces parent digest uniqueness across school scopes with NULLS NOT DISTIN
 });
 
 it('does not declare foreign keys to chatom or sockit package tables in migrations', function (): void {
-    $root = base_path('modules');
-    expect(is_dir($root))->toBeTrue();
-
-    $scanned = 0;
-    $hits = [];
-    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
-
-    foreach ($iterator as $file) {
-        if (! $file instanceof SplFileInfo || ! $file->isFile() || ! str_ends_with($file->getFilename(), '_table.php')) {
-            continue;
-        }
-
-        $scanned++;
-        $lines = file($file->getPathname(), FILE_IGNORE_NEW_LINES);
-        if ($lines === false) {
-            $hits[] = str_replace(base_path().'/', '', $file->getPathname()).': unreadable';
-
-            continue;
-        }
-
-        foreach ($lines as $number => $line) {
-            if (preg_match('/constrained|foreign/', $line) === 1 && preg_match('/chatom_|sockit_/', $line) === 1) {
-                $hits[] = str_replace(base_path().'/', '', $file->getPathname()).':'.($number + 1);
-            }
-        }
-    }
-
-    expect($scanned)->toBeGreaterThan(0)
-        ->and($hits)->toBe([]);
+    expect(communicationsForeignPackageForeignKeys())->toBe([]);
 });
 
 it('marks exactly twelve communications models with PersonalData', function (): void {
@@ -322,3 +294,42 @@ it('seeds starter mod_reportable_types rows', function (): void {
         'sockit_comment',
     ]);
 });
+
+/** @return list<string> */
+function communicationsForeignPackageForeignKeys(?string $modulesRoot = null): array
+{
+    $root = $modulesRoot ?? base_path('modules');
+    if (! is_dir($root)) {
+        throw new RuntimeException('modules directory is missing; a foreign-key audit cannot pass.');
+    }
+
+    $scanned = 0;
+    $hits = [];
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+
+    foreach ($iterator as $file) {
+        if (! $file instanceof SplFileInfo || ! $file->isFile() || ! str_ends_with($file->getFilename(), '_table.php')) {
+            continue;
+        }
+
+        $scanned++;
+        $lines = file($file->getPathname(), FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            $hits[] = 'modules/'.str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen(rtrim($root, DIRECTORY_SEPARATOR)) + 1)).': unreadable';
+
+            continue;
+        }
+
+        foreach ($lines as $number => $line) {
+            if (preg_match('/constrained|foreign/', $line) === 1 && preg_match('/chatom_|sockit_/', $line) === 1) {
+                $hits[] = 'modules/'.str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen(rtrim($root, DIRECTORY_SEPARATOR)) + 1)).':'.($number + 1);
+            }
+        }
+    }
+
+    if ($scanned === 0) {
+        throw new RuntimeException('Empty module migration audit cannot pass.');
+    }
+
+    return $hits;
+}
