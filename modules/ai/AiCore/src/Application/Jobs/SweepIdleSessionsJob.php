@@ -34,13 +34,15 @@ final readonly class SweepIdleSessionsJob
             }
 
             $count = 0;
+            // School read scope also returns platform rows; expire only this school.
             AiSession::query()
+                ->where('ai_sessions.school_id', $schoolId)
                 ->where('status', AiSessionStatus::Active->value)
                 ->where('updated_at', '<=', now()->subMinutes($minutes))
                 ->orderBy('id')
-                ->chunkById(100, function ($sessions) use (&$count): void {
+                ->chunkById(100, function ($sessions) use (&$count, $schoolId): void {
                     foreach ($sessions as $session) {
-                        $current = AiSession::query()->whereKey($session->id)->first();
+                        $current = AiSession::query()->where('ai_sessions.school_id', $schoolId)->whereKey($session->id)->first();
                         if ($current === null || $current->status !== AiSessionStatus::Active) {
                             continue;
                         }

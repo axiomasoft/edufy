@@ -20,7 +20,8 @@ final class ProcessSessionClosuresCommand extends Command
     {
         $school = (string) $this->argument('schoolId');
         $outcomes = $tenant->runFor(new TenantKey('school', $school), function () use ($school, $worker): array {
-            $query = static fn () => AiSession::query()->whereIn('closure_state', ['pending', 'queued']);
+            // School read scope also returns platform rows (school_id null). Claim only this school.
+            $query = static fn () => AiSession::query()->where('ai_sessions.school_id', $school)->whereIn('closure_state', ['pending', 'queued']);
             $ids = $query()->whereNull('closure_retry_at')->orderBy('updated_at')->limit(100)->pluck('id');
             if ($ids->count() < 100) {
                 $ids = $ids->concat($query()->where('closure_retry_at', '<=', now())

@@ -46,25 +46,15 @@ final readonly class RunsHandlers
             $runs = [];
             $include = $request->payload['include'];
             // Authorize the whole batch before disclosing any result or requesting consent/entitlement facts.
-            $tasks = [];
-            foreach ($request->payload['task_ids'] as $id) {
-                $tasks[] = $this->task($id, $actor);
-            }
-            foreach ($tasks as $task) {
+            $tasks = $this->tasks($request->payload['task_ids'], $actor);
+            $provenanceIndexes = [];
+            foreach ($tasks as $index => $task) {
                 $flags = in_array('flags', $include, true);
                 $output = in_array('output', $include, true) || in_array('provenance', $include, true)
                     ? $this->reader->output($task->id) : null;
-                $provenance = null;
                 // Provenance cannot bypass the existing paid-output and current-consent disclosure boundary.
                 if ($output !== null && in_array('provenance', $include, true)) {
-                    $input = DB::table('ai_task_payloads')->where('ai_task_id', $task->id)->orderByDesc('created_at')->value('input');
-                    $input = is_string($input) ? json_decode($input, true, flags: JSON_THROW_ON_ERROR) : $input;
-                    $prompt = is_array($input) ? ($input['prompt'] ?? null) : null;
-                    $provenance = [
-                        'agent_code' => $task->agent_code,
-                        'prompt_hash' => is_string($prompt) ? hash('sha256', $prompt) : null,
-                        'summary' => ['agent_code' => $task->agent_code, 'model' => $task->model],
-                    ];
+                    $provenanceIndexes[] = $index;
                 }
                 $runs[] = [
                     'task_id' => $task->id,
@@ -73,8 +63,22 @@ final readonly class RunsHandlers
                     'cancellable' => $flags && $this->reader->isCancellable($task->id),
                     'attested' => $flags && $this->reader->isAttested($task->id),
                     'output' => in_array('output', $include, true) ? $output : null,
-                    'provenance' => $provenance,
+                    'provenance' => null,
                 ];
+            }
+            if ($provenanceIndexes !== []) {
+                $inputs = $this->latestInputs(array_map(static fn (int $index): string => $tasks[$index]->id, $provenanceIndexes));
+                foreach ($provenanceIndexes as $index) {
+                    $task = $tasks[$index];
+                    $input = $inputs[strtolower($task->id)] ?? null;
+                    $input = is_string($input) ? json_decode($input, true, flags: JSON_THROW_ON_ERROR) : $input;
+                    $prompt = is_array($input) ? ($input['prompt'] ?? null) : null;
+                    $runs[$index]['provenance'] = [
+                        'agent_code' => $task->agent_code,
+                        'prompt_hash' => is_string($prompt) ? hash('sha256', $prompt) : null,
+                        'summary' => ['agent_code' => $task->agent_code, 'model' => $task->model],
+                    ];
+                }
             }
 
             return new HandlerResult(['runs' => $runs]);
@@ -148,6 +152,67 @@ final readonly class RunsHandlers
 
             return new HandlerResult(['task_id' => $task->id, 'status' => $task->refresh()->status->value]);
         });
+    }
+
+    /**
+     * @param  list<mixed>  $ids
+     * @return list<AiTask>
+     */
+    private function tasks(array $ids, string $actor): array
+    {
+        foreach ($ids as $id) {
+            if (! is_string($id)) {
+                $tasks = [];
+                foreach ($ids as $one) {
+                    if (! is_string($one)) {
+                        throw new \TypeError('Ai task id must be a string.');
+                    }
+                    $tasks[] = $this->task($one, $actor);
+                }
+
+                return $tasks;
+            }
+        }
+        $byId = [];
+        foreach (AiTask::query()->whereIn('id', $ids)->get() as $task) {
+            $byId[strtolower($task->id)] = $task;
+        }
+        $tasks = [];
+        foreach ($ids as $id) {
+            $task = $byId[strtolower($id)] ?? null;
+            if (! $task instanceof AiTask) {
+                throw new WireException(ErrorCode::NotFound);
+            }
+            if ($task->initiated_by !== $actor) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+            $tasks[] = $task;
+        }
+
+        return $tasks;
+    }
+
+    /**
+     * Latest payload input per task. (ai_task_id, created_at) is unique, so this matches per-task ORDER BY created_at DESC LIMIT 1.
+     *
+     * @param  list<string>  $taskIds
+     * @return array<string, mixed>
+     */
+    private function latestInputs(array $taskIds): array
+    {
+        if ($taskIds === []) {
+            return [];
+        }
+        $rows = DB::table('ai_task_payloads')
+            ->select('ai_task_id', 'input')->distinct('ai_task_id')
+            ->whereIn('ai_task_id', $taskIds)
+            ->orderBy('ai_task_id')->orderByDesc('created_at')->get();
+        $inputs = [];
+        foreach ($rows as $row) {
+            $inputs[strtolower((string) $row->ai_task_id)] = $row->input;
+        }
+
+        return $inputs;
     }
 
     private function task(string $id, string $actor, bool $lock = false): AiTask

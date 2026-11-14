@@ -8,6 +8,7 @@ use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
+use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Infrastructure\Clients\Identity\HttpActorPrincipal;
 use AiCore\Tests\Support\AiWireFixture;
@@ -47,6 +48,26 @@ final class RunsWireTest extends ServiceTestCase
         self::assertStringNotContainsString('private prompt', $response->getContent());
         $this->wire('runs.read', ['task_ids' => [$task->id], 'include' => ['status']])->assertOk()
             ->assertJsonPath('data.runs.0.output', null)->assertJsonPath('data.runs.0.provenance', null);
+    }
+
+    public function test_batched_reads_keep_requested_order_and_latest_payload_of_each_authorized_task(): void
+    {
+        $first = $this->task(['status' => AiTaskStatus::Completed]);
+        $second = $this->task(['status' => AiTaskStatus::Completed]);
+        $this->scope(function () use ($first, $second): void {
+            foreach ([$first, $second] as $task) {
+                AiTaskPayload::factory()->create(['ai_task_id' => $task->id, 'input' => ['prompt' => 'old'], 'output' => ['version' => 'old'], 'created_at' => now()->subMinute()]);
+                AiTaskPayload::factory()->create(['ai_task_id' => $task->id, 'input' => ['prompt' => $task->id], 'output' => ['version' => $task->id], 'created_at' => now()]);
+            }
+        });
+        $response = $this->wire('runs.read', ['task_ids' => [strtoupper($second->id), $first->id], 'include' => ['output', 'provenance']]);
+        $response->assertOk()->assertJsonPath('data.runs.0.task_id', $second->id)->assertJsonPath('data.runs.1.task_id', $first->id)
+            ->assertJsonPath('data.runs.0.output.version', $second->id)->assertJsonPath('data.runs.1.output.version', $first->id)
+            ->assertJsonPath('data.runs.0.provenance.prompt_hash', hash('sha256', $second->id))
+            ->assertJsonPath('data.runs.1.provenance.prompt_hash', hash('sha256', $first->id));
+        $foreignSchool = (string) Str::uuid7();
+        $foreign = $this->scope(fn () => AiTask::factory()->create(['agent_id' => $first->agent_id, 'agent_code' => $first->agent_code, 'school_id' => $foreignSchool, 'initiated_by' => $this->actor]), $foreignSchool);
+        $this->wire('runs.read', ['task_ids' => [$first->id, $foreign->id], 'include' => ['output', 'provenance']])->assertNotFound()->assertJsonMissingPath('data');
     }
 
     public function test_read_and_decide_require_distinct_principal_operations_in_the_same_school(): void

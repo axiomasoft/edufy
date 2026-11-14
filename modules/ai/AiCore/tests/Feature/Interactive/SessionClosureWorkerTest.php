@@ -30,6 +30,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\QueryException;
@@ -371,5 +372,19 @@ it('runs the native explicit-school console entrypoint and selects only due clos
         expect(Artisan::call('ai:sessions:process', ['schoolId' => $this->school]))->toBe(0)
             ->and($session->refresh()->closure_state)->toBe('finalized')
             ->and(KnowledgeMapEntry::query()->sole()->sessions_count)->toBe(1);
+    });
+});
+
+it('school closure processing refuses a visible platform session without claiming it', function (): void {
+    $platform = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiSession::query()->create([
+        'school_id' => null, 'student_id' => $this->student, 'initiated_by' => $this->actor,
+        'status' => 'ended', 'closure_state' => 'pending', 'started_at' => now()->subMinutes(3), 'ended_at' => now(),
+        'closure_operation_id' => (string) Str::uuid7(), 'closure_snapshot' => ['tasks_total' => 1],
+    ]));
+    closureWorkerScope(function () use ($platform): void {
+        expect(AiSession::query()->whereKey($platform->id)->exists())->toBeTrue()
+            ->and(fn () => app(ProcessSessionClosure::class)->execute($this->school, $platform->id))->toThrow(ModelNotFoundException::class)
+            ->and(Artisan::call('ai:sessions:process', ['schoolId' => $this->school]))->toBe(0)
+            ->and($platform->refresh()->closure_claim_id)->toBeNull()->and($platform->closure_state)->toBe('pending');
     });
 });

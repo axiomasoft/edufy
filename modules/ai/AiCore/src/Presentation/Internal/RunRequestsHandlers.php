@@ -145,7 +145,8 @@ final readonly class RunRequestsHandlers
         $context = $this->prepared[$request] ?? throw new WireException(ErrorCode::Forbidden);
         $this->tenant->runFor(RunScope::key($request), function () use ($context): void {
             $run = $context['run'];
-            $task = AiTask::query()->where('operation_id', $run->operationId)->lockForUpdate()->first();
+            // School read scope also includes platform rows; a school admission must lock only its own task.
+            $task = AiTask::query()->where('ai_tasks.school_id', $run->schoolId)->where('operation_id', $run->operationId)->lockForUpdate()->first();
             if ($task === null || $task->id !== $context['handle']?->taskId || $task->initiated_by !== $context['actor']
                 || ! hash_equals((string) $task->request_hash, $run->requestHash())) {
                 throw new WireException(ErrorCode::Forbidden);

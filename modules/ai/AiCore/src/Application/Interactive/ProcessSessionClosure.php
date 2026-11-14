@@ -32,8 +32,9 @@ final readonly class ProcessSessionClosure
         app()->runningInConsole() || throw new LogicException('Session closure processing is worker-only.');
         DB::transactionLevel() === 0 || throw new LogicException('Session closure processing must start outside a transaction.');
         TenantKey::assertColumn($this->tenant, $schoolId);
-        $claim = DB::transaction(function () use ($sessionId): ?AiSession {
-            $session = AiSession::query()->whereKey($sessionId)->lockForUpdate()->firstOrFail();
+        $claim = DB::transaction(function () use ($sessionId, $schoolId): ?AiSession {
+            // School read scope also returns platform rows; this claim is only for the requested school.
+            $session = AiSession::query()->where('ai_sessions.school_id', $schoolId)->whereKey($sessionId)->lockForUpdate()->firstOrFail();
             if (! in_array($session->status, [AiSessionStatus::Ended, AiSessionStatus::Expired], true)
                 || ! in_array($session->closure_state, ['pending', 'queued'], true) || $session->closure_retry_at?->isFuture()) {
                 return null;

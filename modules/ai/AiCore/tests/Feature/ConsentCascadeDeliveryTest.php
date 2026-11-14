@@ -9,6 +9,7 @@ use AiCore\Contracts\Lifecycle\ContentTopicTombstonePort;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Enums\RecommendationStatus;
 use AiCore\Domain\Enums\SummaryVisibility;
+use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
@@ -29,6 +30,34 @@ uses(ServiceTestCase::class, CommittedDatabase::class);
 it('binds fail-closed Unavailable consent cascade and content topic tombstone adapters by default in AiCoreServiceProvider', function (): void {
     expect(fn () => app(ConsentCascadeDelivery::class)->applyConsentRevocationCascade('s1', 'sch-1', 1))
         ->toThrow(CapabilityUnavailable::class);
+});
+
+it('consent cascade anonymizes only payloads owned by the requested school', function (): void {
+    $witness = new SyntheticP04DomainWitnesses;
+    app()->instance(ConsentCascadeAuthorityPort::class, $witness);
+    app(EnsureTaskPartitions::class)->execute();
+    $student = (string) Str::uuid7();
+    $school = (string) Str::uuid7();
+    $other = (string) Str::uuid7();
+    $payloads = [];
+    $agent = AiAgent::factory()->create();
+    foreach ([$school, $other, null] as $owner) {
+        $key = $owner === null ? TenantKey::platform() : new TenantKey('school', $owner);
+        $payloads[$owner ?? 'platform'] = app(TenantContext::class)->runFor($key, function () use ($owner, $student, $agent): AiTaskPayload {
+            $task = AiTask::factory()->create(['agent_id' => $agent->id, 'school_id' => $owner, 'student_id' => $student]);
+
+            return AiTaskPayload::factory()->create(['ai_task_id' => $task->id, 'student_id' => $student, 'input' => ['prompt' => $owner ?? 'platform'], 'output' => ['private' => true]]);
+        });
+    }
+    $witness->consentCeilings[$student.'|'.$school] = ['effective_state' => 'revoked', 'current_consent_revision' => 7, 'under_legal_hold' => false, 'human_tombstone_reviewed' => true];
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($student, $school, $other, $payloads): void {
+        $result = app(ConsentCascadeDelivery::class)->applyConsentRevocationCascade($student, $school, 7);
+        expect($result['payloads_anonymized'])->toBe(1)
+            ->and($payloads[$school]->refresh()->student_id)->toBeNull()->and($payloads[$school]->input)->toBe([])
+            ->and($payloads[$other]->refresh()->student_id)->toBe($student)->and($payloads[$other]->input)->toBe(['prompt' => $other])
+            ->and($payloads['platform']->refresh()->student_id)->toBe($student)->and($payloads['platform']->input)->toBe(['prompt' => 'platform']);
+    });
+    app(TenantContext::class)->clear();
 });
 
 it('executes PG16 consent revocation cascade (delayed revoke after regrant, legal hold exclusion, human-reviewed tombstone, payload anonymization) and selective content topic deletion cascade', function (): void {

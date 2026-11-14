@@ -43,6 +43,17 @@ require_once __DIR__.'/fixtures.php';
 require_once __DIR__.'/../Lifecycle/support.php';
 
 describe('AiSessionLifecycle', function (): void {
+    it('school idle sweep leaves a visible platform session active', function (): void {
+        $school = (string) Str::uuid7();
+        $platform = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiSession::query()->create([
+            'school_id' => null, 'student_id' => (string) Str::uuid7(), 'status' => 'active',
+            'started_at' => now()->subHour(), 'updated_at' => now()->subHour(),
+        ]));
+        AiPolicy::forSchool($school);
+        expect(app(SweepIdleSessionsJob::class)->sweep($school))->toBe(0);
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect($platform->refresh()->status)->toBe(AiSessionStatus::Active));
+    });
+
     it('allows exactly active to ended, aborted, or expired and rejects four terminal edges', function (): void {
         $fixture = interactiveFixture();
 

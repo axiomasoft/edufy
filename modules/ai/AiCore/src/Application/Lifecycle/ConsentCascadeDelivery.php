@@ -8,6 +8,7 @@ use AiCore\Contracts\Lifecycle\ConsentCascadeAuthorityPort;
 use AiCore\Contracts\Lifecycle\ContentTopicTombstonePort;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
+use AiCore\Domain\Models\AiTask;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -106,13 +107,19 @@ final readonly class ConsentCascadeDelivery
 
             $pCount = 0;
             if (! $underHold) {
-                $pCount = DB::table('ai_task_payloads')
-                    ->where('student_id', $studentId)
-                    ->update([
-                        'student_id' => null,
-                        'input' => '{}',
-                        'output' => '{}',
-                    ]);
+                // Payloads have no school column; ownership is the task. A school cascade must not wipe another school's prompts.
+                $taskIds = AiTask::query()->where('student_id', $studentId)
+                    ->where('ai_tasks.school_id', $schoolId)->pluck('id')->all();
+                foreach (array_chunk($taskIds, 500) as $ids) {
+                    $pCount += DB::table('ai_task_payloads')
+                        ->where('student_id', $studentId)
+                        ->whereIn('ai_task_id', $ids)
+                        ->update([
+                            'student_id' => null,
+                            'input' => '{}',
+                            'output' => '{}',
+                        ]);
+                }
             }
 
             return [
