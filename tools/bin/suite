@@ -83,7 +83,8 @@ cleanup() {
   fi
   local reason=completed
   case "$rc" in 0) ;; 124) reason=timeout ;; 129|130|143) reason=signal ;; 75) reason=lock-timeout ;; *) reason=nonzero-exit ;; esac
-  timing_end "$suite_span" "$rc" "$reason"
+  # set -e must not replace a nonzero run exit when the timing write fails.
+  timing_end "$suite_span" "$rc" "$reason" || [ "$rc" != 0 ]
   exit "$rc"
 }
 trap cleanup EXIT
@@ -95,7 +96,8 @@ source "$ROOT/tools/bin/lib/heavy-run.sh"
 lock_span=$(timing_start lock.heavy)
 lock_rc=0
 heavy_lock || lock_rc=$?
-timing_end "$lock_span" "$lock_rc"
+# A failed lock keeps its exit; timing failure still fails a successful admission.
+timing_end "$lock_span" "$lock_rc" || [ "$lock_rc" != 0 ]
 [ "$lock_rc" = 0 ] || exit "$lock_rc"
 if [ "$batch" = 1 ]; then
   mkdir -p "storage/hybrid/suite/$RUN"

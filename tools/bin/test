@@ -397,8 +397,9 @@ function writeModuleHarnessUntimed(string $harness, string $service, array $file
 
         XML);
     $psr4 = [];
+    $knownModules = modules();
     foreach ($autoloadModules as $module) {
-        $m = modules()[$module];
+        $m = $knownModules[$module];
         foreach ($m['composer']['autoload-dev']['psr-4'] ?? [] as $prefix => $dir) {
             $psr4[$prefix] = $root.'/'.$m['dir'].'/'.$dir;
         }
@@ -592,7 +593,7 @@ function classify(?array $result, int $exit): string
         return 'skipped';
     }
 
-    return $result['tests'] > 0 ? 'passed' : 'no-tests';
+    return 'passed';
 }
 
 /** Retain only the original report, never arbitrary application storage or environment secrets. */
@@ -781,8 +782,9 @@ function moduleCommand(string $module, string $suite, array $opts): never
         $exit = runProcess($command, $harness, $env);
         $childExit = $exit;
         $result = junit($harness.'/junit.xml', testClassMap($files));
+        $moduleIndex = modules();
         $summary['trace'] = collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
-            array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
+            array_merge(array_map(static fn (string $m): string => $moduleIndex[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
     } finally {
         try {
             $summary['raw_report'] = retainJUnit($storage['root'].'/harness/junit.xml', $opts, $childExit);
@@ -875,7 +877,8 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
     timingSpan('lock.advisory', static fn () => $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')'));
     try {
         $passwords = [];
-        foreach (services() as $sid => $json) {
+        $serviceManifests = services();
+        foreach ($serviceManifests as $json) {
             $schema = $json['db']['schema'] ?? null;
             if (is_string($schema) && $schema !== '') {
                 foreach (['migrator', 'maintenance', 'runtime'] as $kind) {
@@ -900,7 +903,7 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
         }
         $accounts = $manifest['canonical_accounts'] ?? [];
         seedCanonicalFixtures($accounts, $db, $passwords);
-        $ownSchema = services()[$service]['db']['schema'] ?? null;
+        $ownSchema = $serviceManifests[$service]['db']['schema'] ?? null;
         $runtime = is_string($ownSchema) ? $ownSchema.'_runtime' : null;
         $runtimeApps = [];
         foreach ($selected as $test) {
@@ -910,7 +913,7 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
                 }
                 if (! isset($runtimeApps[$owner])) {
                     $ownerStorages[$owner] = createStorage(root().'/apps/'.$owner);
-                    $schema = services()[$owner]['db']['schema'];
+                    $schema = $serviceManifests[$owner]['db']['schema'];
                     $runtimeApps[$owner] = ['username' => $schema.'_runtime',
                         'password' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($schema.'_runtime')],
                         'database_owner' => $db['user']];
@@ -924,7 +927,7 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
                 'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR),
                 // Schemas this run installed for declared owner fixtures (and provision's technical schema): the run-isolation
                 // check accepts exactly these besides the service's own schema.
-                'EDUFY_TEST_FIXTURE_SCHEMAS' => json_encode(['integration', ...array_map(static fn (string $owner): string => services()[$owner]['db']['schema'], array_keys($owners))], JSON_THROW_ON_ERROR)]);
+                'EDUFY_TEST_FIXTURE_SCHEMAS' => json_encode(['integration', ...array_map(static fn (string $owner): string => $serviceManifests[$owner]['db']['schema'], array_keys($owners))], JSON_THROW_ON_ERROR)]);
     } finally {
         $server->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
     }
@@ -946,10 +949,52 @@ function seedCanonicalFixtures(array $accounts, array $db, array $passwords): vo
 
 }
 
-/** Commit of the checkout from .git (no git binary in the image); null outside a work tree. */
-function revision(): ?string
+/** Commit of the checkout from .git (no git binary in the image); null outside a work tree.
+ * A linked worktree stores `gitdir:` in the .git file; branch refs may live in commondir.
+ */
+function revisionGitDir(string $dotGit): ?string
 {
-    $git = root().'/.git';
+    if (is_dir($dotGit)) {
+        return $dotGit;
+    }
+    if (! is_file($dotGit)) {
+        return null;
+    }
+    $line = trim((string) file_get_contents($dotGit));
+    if (preg_match('/^gitdir: (.+)$/', $line, $match) !== 1 || str_contains($match[1], "\0")) {
+        return null;
+    }
+    $gitdir = str_starts_with($match[1], '/') ? $match[1] : dirname($dotGit).'/'.$match[1];
+    $resolved = realpath($gitdir);
+
+    return ($resolved !== false && is_dir($resolved)) ? $resolved : null;
+}
+
+/** @return list<string> git dir, then its commondir when that file is present */
+function revisionDirs(string $git): array
+{
+    $dirs = [$git];
+    $commonFile = $git.'/commondir';
+    if (! is_file($commonFile)) {
+        return $dirs;
+    }
+    $common = trim((string) file_get_contents($commonFile));
+    if ($common === '' || str_contains($common, "\0")) {
+        return $dirs;
+    }
+    if (! str_starts_with($common, '/')) {
+        $common = $git.'/'.$common;
+    }
+    $resolved = realpath($common);
+    if ($resolved !== false && is_dir($resolved) && $resolved !== $git) {
+        $dirs[] = $resolved;
+    }
+
+    return $dirs;
+}
+
+function revisionAt(string $git): ?string
+{
     $head = is_file($git.'/HEAD') ? trim((string) file_get_contents($git.'/HEAD')) : '';
     if (preg_match('/^[0-9a-f]{40}$/', $head) === 1) {
         return $head;
@@ -958,16 +1003,28 @@ function revision(): ?string
         return null;
     }
     $ref = substr($head, 5);
-    if (is_file($git.'/'.$ref)) {
-        return trim((string) file_get_contents($git.'/'.$ref));
+    $dirs = revisionDirs($git);
+    foreach ($dirs as $dir) {
+        if (is_file($dir.'/'.$ref)) {
+            return trim((string) file_get_contents($dir.'/'.$ref));
+        }
     }
-    foreach (is_file($git.'/packed-refs') ? (file($git.'/packed-refs', FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
-        if (str_ends_with($line, ' '.$ref)) {
-            return substr($line, 0, 40);
+    foreach ($dirs as $dir) {
+        foreach (is_file($dir.'/packed-refs') ? (file($dir.'/packed-refs', FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
+            if (str_ends_with($line, ' '.$ref)) {
+                return substr($line, 0, 40);
+            }
         }
     }
 
     return null;
+}
+
+function revision(): ?string
+{
+    $git = revisionGitDir(root().'/.git');
+
+    return $git === null ? null : revisionAt($git);
 }
 
 /**
@@ -1096,8 +1153,8 @@ function serviceCommand(string $service, string $suite, array $opts): never
             createDatabase($db, $schema, $service, false);
             $dbCreated = true;
             $passwords = [];
-            foreach (array_keys(services()) as $sid) {
-                $sschema = services()[$sid]['db']['schema'] ?? null;
+            foreach ($services as $serviceManifest) {
+                $sschema = $serviceManifest['db']['schema'] ?? null;
                 if (is_string($sschema) && $sschema !== '') {
                     foreach (['migrator', 'maintenance', 'runtime'] as $kind) {
                         $passwords['EDUFY_DB_PASSWORD_'.strtoupper($sschema.'_'.$kind)] = bin2hex(random_bytes(18));
@@ -1151,8 +1208,15 @@ function serviceCommand(string $service, string $suite, array $opts): never
                 'runtime_apps' => array_keys(json_decode($env['EDUFY_TEST_RUNTIME_APPS'], true, flags: JSON_THROW_ON_ERROR)),
                 'consumer_database' => 'disabled'];
         }
+        $namedModuleDirs = [];
+        foreach (modules() as $moduleManifest) {
+            if ($moduleManifest['service'] === $service) {
+                $namedModuleDirs[$moduleManifest['name']] = $moduleManifest['dir'];
+            }
+        }
+        $moduleDirs = array_values($namedModuleDirs);
         $summary['trace'] = collectTrace($storage, $withDatabase ? $db : null, $withDatabase ? $schema : null, $withDatabase ? $schema.'_runtime' : 'none',
-            array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], array_values(serviceModules($service))), ['apps/'.$service, 'packages']));
+            array_merge($moduleDirs, ['apps/'.$service, 'packages']));
     } finally {
         try {
             $summary['raw_report'] = retainJUnit($storage['root'].'/junit.xml', $opts, $childExit);

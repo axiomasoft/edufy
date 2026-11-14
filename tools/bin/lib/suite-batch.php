@@ -20,6 +20,7 @@ try {
             throw new RuntimeException('batch requires 1..16 module tuples');
         }
         $rows = [];
+        $manifests = [];
         foreach ($tuples as $tuple) {
             if (! is_array($tuple) || array_diff(array_keys($tuple), ['service', 'module', 'suite', 'filter']) !== []) {
                 throw new RuntimeException('unknown batch tuple field');
@@ -32,7 +33,10 @@ try {
             }
             $service = $tuple['service'];
             $module = $tuple['module'];
-            $manifest = json_decode((string) file_get_contents($root.'/apps/'.$service.'/service.json'), true, flags: JSON_THROW_ON_ERROR);
+            if (! isset($manifests[$service])) {
+                $manifests[$service] = json_decode((string) file_get_contents($root.'/apps/'.$service.'/service.json'), true, flags: JSON_THROW_ON_ERROR);
+            }
+            $manifest = $manifests[$service];
             if (! in_array($module, $manifest['modules'] ?? [], true) || ! is_dir($root.'/modules/'.$service.'/'.$module)) {
                 throw new RuntimeException('batch module does not belong to service');
             }
