@@ -39,6 +39,8 @@ x-application: &application
     REDIS_PORT: 6379
     CACHE_STORE: ${CACHE_STORE:-database}
     SESSION_DRIVER: ${SESSION_DRIVER:-database}
+    # Laravel null keeps request-aware Secure cookies; explicit true/false must reach the image.
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-null}
     QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
     LOG_CHANNEL: stderr
     LOG_LEVEL: ${LOG_LEVEL:-warning}
