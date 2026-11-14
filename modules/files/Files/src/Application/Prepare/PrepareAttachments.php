@@ -85,9 +85,13 @@ final readonly class PrepareAttachments
 
                     return $existing;
                 }
+                $orderedIds = array_values($fileVersionIds);
+                $files = File::query()->whereIn('id', $orderedIds)->get()->keyBy(
+                    static fn (File $file): string => strtolower((string) $file->id),
+                );
                 $rows = [];
-                foreach (array_values($fileVersionIds) as $position => $fileVersionId) {
-                    $file = File::query()->find($fileVersionId);
+                foreach ($orderedIds as $position => $fileVersionId) {
+                    $file = $files->get(strtolower((string) $fileVersionId));
                     if (! $file instanceof File || $file->sha256 === null) {
                         throw new PrepareRejected('missing_version');
                     }

@@ -18,6 +18,9 @@ use Throwable;
 /** A current display check. It reads metadata and owner ACLs, never bytes or a persisted download receipt. */
 final readonly class ReferenceVisibilityHandler
 {
+    /** A school id that is not a uuid must not fall through to platform (school_id null) rows. */
+    private const string UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
+
     public function __construct(private ScopeTenant $scopes, private DownloadAuthorization $downloads, private WireCaller $wire) {}
 
     public function check(OperationRequest $request): HandlerResult
@@ -38,9 +41,11 @@ final readonly class ReferenceVisibilityHandler
         $denied = fn (): HandlerResult => $this->result($grants);
         $account = $request->payload['actor_id'] ?? null;
 
+        $scopeId = $request->scope['id'] ?? null;
         if (DB::transactionLevel() !== 0 || $request->caller->service !== 'community'
             || $request->scope['owner'] !== 'files' || $request->scope['type'] !== 'school'
-            || $request->scope['id'] === null || $request->scope['purpose'] !== 'references.visibility'
+            || ! is_string($scopeId) || preg_match(self::UUID, $scopeId) !== 1
+            || $request->scope['purpose'] !== 'references.visibility'
             || $request->actorCredential === null || ! is_string($account)) {
             return $denied();
         }
@@ -50,14 +55,24 @@ final readonly class ReferenceVisibilityHandler
                 return $denied();
             }
 
-            $result = $this->scopes->run(scopeType: 'school', scopeId: $request->scope['id'], operation: function () use ($request, $ids, $grants, $account): HandlerResult {
-                $files = File::query()->whereIn('id', $ids)->get();
+            $result = $this->scopes->run(scopeType: 'school', scopeId: $scopeId, operation: function () use ($request, $ids, $grants, $account, $scopeId): HandlerResult {
+                $files = File::query()->whereIn('id', $ids)->where('school_id', $scopeId)->get();
+                $byId = [];
                 foreach ($files as $file) {
+                    if ($this->sameUuid($file->school_id, $scopeId)) {
+                        $byId[strtolower((string) $file->id)] = $file;
+                    }
+                }
+                foreach ($ids as $id) {
+                    $file = $byId[strtolower($id)] ?? null;
+                    if (! $file instanceof File) {
+                        continue;
+                    }
                     try {
                         $this->downloads->assertAllowed(file: $file, callerService: $request->caller->service,
                             accountId: $account, purpose: 'downloads.authorize',
-                            expectedRevision: $file->version_number, scopeId: $request->scope['id']);
-                        $grants[$file->id] = true;
+                            expectedRevision: $file->version_number, scopeId: $scopeId);
+                        $grants[$id] = true;
                     } catch (Throwable) {
                         // Missing, revoked, expired, unbound and unavailable references have the same public result.
                     }
@@ -105,5 +120,10 @@ final readonly class ReferenceVisibilityHandler
         }
 
         return new HandlerResult(['result' => ['grants' => $rows]]);
+    }
+
+    private function sameUuid(mixed $left, mixed $right): bool
+    {
+        return is_string($left) && is_string($right) && strtolower($left) === strtolower($right);
     }
 }

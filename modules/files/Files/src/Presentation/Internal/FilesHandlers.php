@@ -21,6 +21,7 @@ use Files\Application\ReplaceAttachments;
 use Files\Application\ScopeTenant;
 use Files\Application\Uploads\CreateUpload;
 use Files\Application\Uploads\UploadRejected;
+use Files\Contracts\FileData;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
@@ -33,6 +34,9 @@ use WeakMap;
 /** Owner handlers for the files v1 contract. No foreign module class is referenced. */
 final readonly class FilesHandlers
 {
+    /** Same school-id shape ScopeTenant accepts. A non-uuid school id must not fall through to platform rows. */
+    private const string UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
+
     /** @var WeakMap<OperationRequest, array{account: ?string, mutation: bool, purpose: string}> Ephemeral, exact immutable request keys. */
     private WeakMap $commands;
 
@@ -55,6 +59,9 @@ final readonly class FilesHandlers
     {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Current command authority must be prepared outside SQL locks.');
+        }
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
         }
         if ($request->operation->id === 'files.uploads.create') {
             if ($request->caller->service === 'government' && ($request->scope['type'] !== 'school' || $request->scope['owner'] !== 'files'
@@ -122,6 +129,9 @@ final readonly class FilesHandlers
 
     public function prepare(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $this->guardObject($request, (string) $request->payload['target_type'], (string) $request->payload['target_id']);
         $account = $this->commands[$request]['account'];
         /** @var list<string> $ids */
@@ -157,19 +167,20 @@ final readonly class FilesHandlers
     {
         $account = $this->actors->accountId($request->actorCredential);
         $claimed = $request->payload['actor_id'] ?? null;
-        if ($account === null || ! is_string($claimed) || $claimed !== $account) {
+        $fileId = $request->payload['file_id'] ?? null;
+        if ($account === null || ! is_string($claimed) || $claimed !== $account
+            || ! is_string($fileId) || preg_match(self::UUID, $fileId) !== 1 || $this->refusesSchoolScope($request)) {
             return new HandlerResult(['result' => null]);
         }
-        $fileId = (string) $request->payload['file_id'];
 
         try {
-            $receipt = $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request, $fileId, $account): DownloadReceipt {
-                $file = File::query()->find($fileId);
-                if (! $file instanceof File) {
+            /** @var array{0: DownloadReceipt, 1: FileData} $loaded */
+            $loaded = $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request, $fileId, $account): array {
+                $file = File::query()->whereKey($fileId)->first();
+                if (! $file instanceof File || ($request->scope['type'] === 'school' && ! $this->sameUuid($file->school_id, $request->scope['id']))) {
                     throw new DownloadDenied('missing');
                 }
-
-                return $this->downloads->authorize(
+                $receipt = $this->downloads->authorize(
                     file: $file,
                     callerService: $request->caller->service,
                     actorAccountId: $account,
@@ -179,6 +190,8 @@ final readonly class FilesHandlers
                     scopeType: $request->scope['type'],
                     scopeId: $request->scope['id'],
                 );
+
+                return [$receipt, $file->toData()];
             });
         } catch (DownloadDenied $e) {
             if ($e->reason === 'stale') {
@@ -187,13 +200,15 @@ final readonly class FilesHandlers
 
             return new HandlerResult(['result' => null]);
         }
-        $file = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => File::query()->findOrFail($fileId));
 
-        return new HandlerResult(['result' => FileWireView::file($file->toData(), $receipt->id)]);
+        return new HandlerResult(['result' => FileWireView::file($loaded[1], $loaded[0]->id)]);
     }
 
     public function attach(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
         try {
             $data = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => $this->attach->attachFor(
@@ -215,6 +230,9 @@ final readonly class FilesHandlers
 
     public function replace(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
         try {
             $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request): void {
@@ -236,6 +254,9 @@ final readonly class FilesHandlers
 
     public function archive(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
         $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request): void {
             $this->archive->archive(
@@ -249,6 +270,9 @@ final readonly class FilesHandlers
 
     public function archiveFileIfArchived(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
         $held = $this->scopes->run($request->scope['type'], $request->scope['id'], fn (): bool => $this->archive->archiveFileIfArchived(
             attachableType: (string) $request->payload['attachable_type'],
@@ -261,6 +285,9 @@ final readonly class FilesHandlers
 
     public function releaseExpired(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
         try {
             $released = $this->scopes->run($request->scope['type'], $request->scope['id'], fn (): bool => $this->archive->releaseExpired(
@@ -276,6 +303,9 @@ final readonly class FilesHandlers
 
     public function hasAttachment(OperationRequest $request): HandlerResult
     {
+        if ($this->refusesSchoolScope($request)) {
+            return new HandlerResult(['result' => false]);
+        }
         $type = (string) $request->payload['attachable_type'];
         $id = (string) $request->payload['attachable_id'];
         if (! $this->permission->allows(
@@ -304,9 +334,13 @@ final readonly class FilesHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         if ($request->caller->service === 'government' && $type === 'contingent_export') {
+            $fileId = $request->payload['file_id'] ?? null;
+            if (! is_string($fileId) || preg_match(self::UUID, $fileId) !== 1 || $this->refusesSchoolScope($request)) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
             // Lock and re-read local bindings after the remote preparation; no callback under this lock.
-            $purpose = $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request, $type): string {
-                BindingLocks::acquire([(string) $request->payload['file_id']]);
+            $purpose = $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request, $type, $fileId): string {
+                BindingLocks::acquire([$fileId]);
 
                 return $this->objectPurpose($request, $type);
             });
@@ -331,11 +365,20 @@ final readonly class FilesHandlers
             || $request->scope['purpose'] !== 'attach_file.attach') {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $id = $request->payload['file_id'];
-        $upload = UploadIntent::query()->find($id);
-        $file = $this->scopes->run('school', $request->scope['id'], fn () => File::query()->find($id));
-        if ($upload === null || $file === null || $upload->caller_service !== 'government'
-            || $upload->scope_type !== 'school' || $upload->scope_id !== $request->scope['id']
+        $id = $request->payload['file_id'] ?? null;
+        $scopeId = $request->scope['id'] ?? null;
+        if (! is_string($id) || preg_match(self::UUID, $id) !== 1 || ! is_string($scopeId) || preg_match(self::UUID, $scopeId) !== 1) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        $upload = UploadIntent::query()->whereKey($id)
+            ->where('caller_service', 'government')
+            ->where('scope_type', 'school')
+            ->where('scope_id', $scopeId)
+            ->where('purpose', 'government.contingent_export')
+            ->first();
+        $file = $this->scopes->run('school', $scopeId, fn () => File::query()->whereKey($id)->first());
+        if (! $upload instanceof UploadIntent || ! $file instanceof File || $upload->caller_service !== 'government'
+            || $upload->scope_type !== 'school' || $upload->scope_id !== $scopeId
             || $upload->purpose !== 'government.contingent_export' || $file->school_id !== $upload->scope_id
             || $file->sha256 !== $upload->sha256 || $file->size_bytes !== $upload->size_bytes) {
             throw new WireException(ErrorCode::Forbidden);
@@ -350,7 +393,15 @@ final readonly class FilesHandlers
         if ($request->operation->id === 'files.uploads.create') {
             $receipt = UploadIntent::query()->where('caller_service', $request->caller->service)->where('operation_id', $request->operationId)->first()
                 ?? UploadIntent::query()->whereKey($request->operationId)->where('caller_service', $request->caller->service)->whereNull('operation_id')->first();
-            $expected = $request->payload + ['scope_type' => $request->scope['type'], 'scope_id' => $request->scope['id']];
+            // Envelope scope wins. A payload key must not retarget another school's receipt.
+            $expected = [
+                'purpose' => $request->payload['purpose'] ?? null,
+                'content_type' => $request->payload['content_type'] ?? null,
+                'size_bytes' => $request->payload['size_bytes'] ?? null,
+                'sha256' => $request->payload['sha256'] ?? null,
+                'scope_type' => $request->scope['type'],
+                'scope_id' => $request->scope['id'],
+            ];
         } elseif ($request->operation->id === 'files.attachments.prepare') {
             $receipt = PreparedAttachment::query()->where('caller_service', $request->caller->service)->where('operation_id', $request->operationId)->first();
             if ($receipt !== null && $receipt->actor_account_id !== $account) {
@@ -374,5 +425,21 @@ final readonly class FilesHandlers
                 }
             }
         }
+    }
+
+    /** School scope with a non-uuid id is not platform. ScopeTenant would otherwise read school_id null rows. */
+    private function refusesSchoolScope(OperationRequest $request): bool
+    {
+        if (($request->scope['type'] ?? null) !== 'school') {
+            return false;
+        }
+        $id = $request->scope['id'] ?? null;
+
+        return ! is_string($id) || preg_match(self::UUID, $id) !== 1;
+    }
+
+    private function sameUuid(mixed $left, mixed $right): bool
+    {
+        return is_string($left) && is_string($right) && strtolower($left) === strtolower($right);
     }
 }

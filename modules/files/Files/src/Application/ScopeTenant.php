@@ -20,8 +20,12 @@ final readonly class ScopeTenant
      */
     public function run(string $scopeType, ?string $scopeId, callable $operation): mixed
     {
-        if ($scopeType === 'school' && is_string($scopeId) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $scopeId) === 1) {
+        if ($scopeType === 'school' && is_string($scopeId) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $scopeId) === 1) {
             return $this->tenant->runFor(new TenantKey('school', $scopeId), $operation);
+        }
+
+        if ($scopeType === 'school') {
+            throw new \InvalidArgumentException('School scope requires a valid UUID.');
         }
 
         return $this->tenant->runFor(TenantKey::platform(), operation: $operation);

@@ -19,7 +19,7 @@ final readonly class UploadFile implements UploadFileContract
 
     public function upload(string $disk, string $storageKey, string $originalName, string $mime, int $sizeBytes, AttachmentKind $kind, string $uploadedBy, ?string $schoolId = null): FileData
     {
-        if ($disk === '' || $storageKey === '' || $originalName === '' || $mime === '' || $sizeBytes < 0) {
+        if ($disk === '' || $storageKey === '' || $originalName === '' || $mime === '' || $sizeBytes < 0 || self::escapesRoot($storageKey)) {
             throw new InvalidArgumentException('Метаданные загружаемого файла некорректны.');
         }
 
@@ -40,5 +40,19 @@ final readonly class UploadFile implements UploadFileContract
         ])->save();
 
         return $file->toData();
+    }
+
+    private static function escapesRoot(string $key): bool
+    {
+        if (str_contains($key, "\0") || preg_match('/^[a-z]:/i', $key) === 1 || str_starts_with($key, '/') || str_starts_with($key, '\\')) {
+            return true;
+        }
+        foreach (preg_split('/[\\\\\\/]/', $key) ?: [] as $segment) {
+            if ($segment === '.' || $segment === '..') {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -45589,6 +45589,46 @@
             "raw_sha256": "7a258705ca8f3e2496fcd0f5250f40e76771fb42163957d76b04c8c3869b168c"
           }
         ]
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/FilesTenantBoundaryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite files Files application --filter=FilesTenantBoundaryTest",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-9.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-9.json.raw",
+            "raw_sha256": "03e9ab356d984f2edd1dd6f50eef1d35b279775223bb135eef90e1bf12001426"
+          }
+        ]
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/FilesDiskBoundaryTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite files Files unit --filter=FilesDiskBoundaryTest",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-8.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-8.json.raw",
+            "raw_sha256": "5b4826334555830b17454e837d59c85147e6bdab646a9f0f0f96db18f0dce1aa"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [
