@@ -35,11 +35,14 @@ final readonly class ResolveCorpusRelease
         }
 
         foreach ($fragments as $fragment) {
-            if (($fragment['review_status'] ?? '') !== 'approved'
-                || ($fragment['answer_key'] ?? false) === true
-                || ($fragment['formula_loss'] ?? false) === true
-                || ($fragment['prompt_injection'] ?? false) === true) {
+            if (! is_array($fragment) || ($fragment['review_status'] ?? '') !== 'approved') {
                 throw new DomainException('Unreviewed, answer-key, formula-loss, or prompt-injection fragment cannot be sealed into a published Library corpus.');
+            }
+            foreach (['answer_key', 'formula_loss', 'prompt_injection'] as $flag) {
+                // Optional flags are boolean: only an absent flag or explicit false is safe to publish.
+                if (array_key_exists($flag, $fragment) && $fragment[$flag] !== false) {
+                    throw new DomainException('Unreviewed, answer-key, formula-loss, or prompt-injection fragment cannot be sealed into a published Library corpus.');
+                }
             }
         }
 
