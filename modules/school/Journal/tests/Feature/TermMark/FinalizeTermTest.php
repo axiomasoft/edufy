@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Str;
+use Journal\Application\Finalization\FinalizeTerm;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
@@ -68,5 +71,26 @@ it('applies the configured retake rule at the class-subject scope', function ():
         expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('5');
         $settings->put(key: 'jrn.retake_counting_rule', level: 'class_subject', scopeId: $f['subject']->id, value: 'average_attempts');
         expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('4');
+    });
+});
+
+it('keeps mark batch order duplicates and the first missing model exception', function (): void {
+    $f = JournalFixture::make();
+    JournalFixture::run($f, function () use ($f): void {
+        $marks = [];
+        foreach (['3', '5'] as $value) {
+            $marks[] = app(MarkWriter::class)->record(input: JournalFixture::input($f, $value), actorId: $f['teacher']->id)->id;
+        }
+        $finalizer = app(TermMarkFinalizer::class);
+        $read = new ReflectionMethod(FinalizeTerm::class, 'marksInOrder');
+        $order = [$marks[1], $marks[0], $marks[1]];
+        expect(array_map(fn (Mark $mark): string => $mark->id, $read->invoke($finalizer, $order)))->toBe($order);
+        $missing = (string) Str::uuid7();
+        try {
+            $read->invoke($finalizer, [$marks[0], $missing, (string) Str::uuid7()]);
+            $this->fail('A missing mark must throw ModelNotFoundException.');
+        } catch (ModelNotFoundException $exception) {
+            expect($exception->getModel())->toBe(Mark::class)->and($exception->getIds())->toBe([$missing]);
+        }
     });
 });

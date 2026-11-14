@@ -19,10 +19,17 @@ final class JournalAttachmentVisibility implements AttachableVisibility
         }
 
         return match ($file->attachableType) {
-            Submission::class => Submission::query()->find($file->attachableId)?->student_id === $actorId,
+            Submission::class => $this->canViewSubmission(file: $file, actorId: $actorId),
             AbsenceEpisode::class => $this->canViewEpisode(file: $file, actorId: $actorId),
             default => false,
         };
+    }
+
+    private function canViewSubmission(FileData $file, string $actorId): bool
+    {
+        $submission = $this->submissionInFileSchool($file);
+
+        return $submission instanceof Submission && $submission->student_id === $actorId;
     }
 
     public function canPublish(FileData $file, string $actorId): bool
@@ -32,8 +39,28 @@ final class JournalAttachmentVisibility implements AttachableVisibility
 
     private function canViewEpisode(FileData $file, string $actorId): bool
     {
-        $episode = AbsenceEpisode::query()->find($file->attachableId);
+        $episode = $this->episodeInFileSchool($file);
 
         return $episode !== null && in_array($actorId, [$episode->student_id, $episode->declared_by], true);
+    }
+
+    private function submissionInFileSchool(FileData $file): ?Submission
+    {
+        if (! is_string($file->attachableId) || ! is_string($file->schoolId)) {
+            return null;
+        }
+        $submission = Submission::query()->whereKey($file->attachableId)->where('school_id', $file->schoolId)->first();
+
+        return $submission instanceof Submission && strcasecmp($submission->school_id, $file->schoolId) === 0 ? $submission : null;
+    }
+
+    private function episodeInFileSchool(FileData $file): ?AbsenceEpisode
+    {
+        if (! is_string($file->attachableId) || ! is_string($file->schoolId)) {
+            return null;
+        }
+        $episode = AbsenceEpisode::query()->whereKey($file->attachableId)->where('school_id', $file->schoolId)->first();
+
+        return $episode instanceof AbsenceEpisode && strcasecmp((string) $episode->school_id, $file->schoolId) === 0 ? $episode : null;
     }
 }

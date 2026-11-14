@@ -6,6 +6,7 @@ namespace Journal\Application\Finalization;
 
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -85,13 +86,13 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
         }
 
         return $this->archive->finalize(composition: $composition, periodId: $termId, kind: 'term', actorId: $actorId, key: $idempotencyKey, signatureRef: $signatureRef, finalize: function () use ($composition, $termId, $actorId): array {
-            $marks = [];
+            $markIds = [];
             foreach ($composition as $row) {
                 $result = $this->finalizeTermRows(studentId: $row['student_id'], termId: $termId, classSubjectIds: [$row['class_subject_id']], actorId: $actorId, confirmed: true);
-                $marks[] = Mark::query()->findOrFail($result[$row['class_subject_id']]->id);
+                $markIds[] = $result[$row['class_subject_id']]->id;
             }
 
-            return $marks;
+            return $this->marksInOrder($markIds);
         });
     }
 
@@ -326,8 +327,7 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
             return TermMarkCalculation::blocked('Для годовой оценки требуются действующие итоги всех выбранных периодов.');
         }
         $numerics = [];
-        foreach ($leaves as $leaf) {
-            $mark = Mark::query()->findOrFail($leaf->id);
+        foreach ($this->marksInOrder(array_map(static fn (MarkData $leaf): string => $leaf->id, array_values($leaves))) as $mark) {
             if ($mark->numeric_value === null) {
                 return TermMarkCalculation::blocked('Для годовой оценки требуется числовой итог периода.');
             }
@@ -415,6 +415,30 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
         sort($selected);
 
         return $selected;
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return list<Mark>
+     */
+    private function marksInOrder(array $ids): array
+    {
+        $loaded = [];
+        foreach (array_chunk($ids, 200) as $batch) {
+            foreach (Mark::query()->whereIn('id', $batch)->get() as $mark) {
+                $loaded[$mark->id] = $mark;
+            }
+        }
+        $marks = [];
+        foreach ($ids as $id) {
+            $mark = $loaded[$id] ?? null;
+            if (! $mark instanceof Mark) {
+                throw (new ModelNotFoundException)->setModel(Mark::class, [$id]);
+            }
+            $marks[] = $mark;
+        }
+
+        return $marks;
     }
 
     private function examNumericValue(FinalMarkInput $input): ?string

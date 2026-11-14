@@ -34,24 +34,33 @@ final readonly class VisibilityWireHandlers
         $type = (string) $request->payload['object_type'];
         $id = (string) $request->payload['object_id'];
         $account = (string) $request->payload['account_id'];
+        $schoolId = $request->scope['id'] ?? null;
 
-        return $this->scope->run($request, function () use ($type, $id, $account): HandlerResult {
-            $submission = $type === 'submission' ? Submission::query()->find($id) : null;
-            if (! $submission instanceof Submission) {
+        if (! is_string($schoolId) || $type !== 'submission') {
+            return new HandlerResult(['result' => ['visible' => false, 'revision' => 0]]);
+        }
+
+        return $this->scope->run($request, function () use ($id, $account, $schoolId): HandlerResult {
+            $submission = Submission::query()->whereKey($id)->where('school_id', $schoolId)->first();
+            if (! $submission instanceof Submission || ! $this->sameSchool($submission->school_id, $schoolId)) {
                 return new HandlerResult(['result' => ['visible' => false, 'revision' => 0]]);
             }
 
-            return new HandlerResult(['result' => ['visible' => $this->maySee($submission, $account), 'revision' => (int) $submission->attempt]]);
+            return new HandlerResult(['result' => ['visible' => $this->maySee($submission, $account, $schoolId), 'revision' => (int) $submission->attempt]]);
         });
     }
 
-    private function maySee(Submission $submission, string $account): bool
+    private function maySee(Submission $submission, string $account, string $schoolId): bool
     {
+        if (! $this->sameSchool($submission->school_id, $schoolId)) {
+            return false;
+        }
         if ($submission->student_id === $account || $this->parents->linksParentToStudent($account, $submission->student_id)) {
             return true;
         }
-        $subjectId = Assignment::query()->whereKey($submission->assignment_id)->value('class_subject_id');
-        if (! is_string($subjectId)) {
+        $assignment = Assignment::query()->whereKey($submission->assignment_id)->where('school_id', $schoolId)->first();
+        $subjectId = $assignment?->getAttribute('class_subject_id');
+        if (! $assignment instanceof Assignment || ! $this->sameSchool($assignment->school_id, $schoolId) || ! is_string($subjectId) || $subjectId === '') {
             return false;
         }
         try {
@@ -61,5 +70,10 @@ final readonly class VisibilityWireHandlers
         } catch (JournalException) {
             return false;
         }
+    }
+
+    private function sameSchool(mixed $stored, mixed $scopeSchool): bool
+    {
+        return is_string($stored) && is_string($scopeSchool) && strcasecmp($stored, $scopeSchool) === 0;
     }
 }

@@ -3,12 +3,20 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Wire\Contracts\Operation;
+use Edufy\Wire\Server\CallerIdentity;
 use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Journal\Application\Attendance\JournalAttachmentVisibility;
+use Journal\Application\Ports\Files\AttachmentKind;
+use Journal\Application\Ports\Files\FileData;
+use Journal\Application\Ports\Files\FileVisibility;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
+use Journal\Presentation\Internal\VisibilityWireHandlers;
 use Journal\Tests\Feature\Marks\JournalFixture;
 use SchoolOrg\Tests\Support\CanonicalAccount as User;
 
@@ -47,4 +55,45 @@ it('shows a submission to its student, linked parent and subject teacher only', 
             ->and(visibilityCheck('submission', (string) Str::uuid7(), $f['student']->id, $school)->json('data.result'))->toBe(['visible' => false, 'revision' => 0])
             ->and(visibilityCheck('club', $submission->id, $f['student']->id, $school)->json('data.result.visible'))->toBeFalse();
     });
+});
+
+it('requires the file school for submission attachments and refuses another school on the wire', function (): void {
+    $f = JournalFixture::make();
+    JournalFixture::run($f, function () use ($f): void {
+        $assignment = Assignment::factory()->create([
+            'school_id' => $f['school']->id, 'class_subject_id' => $f['subject']->id,
+            'class_session_id' => $f['session']->id, 'student_id' => $f['student']->id, 'created_by' => $f['teacher']->id,
+        ]);
+        $submission = Submission::factory()->create([
+            'school_id' => $f['school']->id, 'assignment_id' => $assignment->id, 'student_id' => $f['student']->id,
+            'status' => 'submitted', 'submitted_at' => now(),
+        ]);
+        $file = fn (?string $school) => new FileData(
+            id: (string) Str::uuid7(), schoolId: $school, uploadedBy: $f['teacher']->id, disk: 'testing',
+            storageKey: 'submission.pdf', originalName: 'submission.pdf', mime: 'application/pdf', sizeBytes: 12,
+            kind: AttachmentKind::Document,
+            visibility: FileVisibility::Participants,
+            attachableType: Submission::class, attachableId: $submission->id,
+            expiresAt: null, retentionHoldUntil: null, retentionHoldReason: null,
+        );
+        $visibility = app(JournalAttachmentVisibility::class);
+        expect($visibility->canView($file($f['school']->id), $f['student']->id))->toBeTrue()
+            ->and($visibility->canView($file(null), $f['student']->id))->toBeFalse()
+            ->and($visibility->canView($file((string) Str::uuid7()), $f['student']->id))->toBeFalse()
+            ->and(visibilityCheck('submission', $submission->id, $f['student']->id, (string) Str::uuid7())->json('data.result'))
+            ->toBe(['visible' => false, 'revision' => 0]);
+    });
+});
+
+it('returns an invisible result for an internal visibility request without a school id', function (): void {
+    $request = new OperationRequest(
+        operation: new Operation('school.visibility.check', 'school', 'v1', 'POST', '/internal/v1/visibility/check', 'query', 'short', 1, '', '', 200, '', []),
+        caller: new CallerIdentity('files', 'test', ['school.visibility.check']),
+        operationId: (string) Str::uuid7(), correlationId: (string) Str::uuid7(), causationId: null, actorCredential: null,
+        scope: ['type' => 'school', 'owner' => 'school', 'id' => null, 'purpose' => 'downloads.authorize'],
+        expectedRevision: null, reason: null,
+        payload: ['object_type' => 'submission', 'object_id' => (string) Str::uuid7(), 'account_id' => (string) Str::uuid7()],
+    );
+    expect(app(VisibilityWireHandlers::class)->check($request)->data)
+        ->toBe(['result' => ['visible' => false, 'revision' => 0]]);
 });

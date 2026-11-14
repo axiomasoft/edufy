@@ -86,31 +86,32 @@ final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegritySc
     /** @return Builder<Mark> */
     private function marks(): Builder
     {
-        return $this->constrainSchool(query: Mark::query(), table: 'jrn_marks');
+        return $this->constrainSchool(Mark::query());
     }
 
     /** @return Builder<Submission> */
     private function submissions(): Builder
     {
-        return $this->constrainSchool(query: Submission::query(), table: 'jrn_submissions');
+        return $this->constrainSchool(Submission::query());
     }
 
     /** @template T of \Illuminate\Database\Eloquent\Model
      * @param  Builder<T>  $query
      * @return Builder<T>
      */
-    private function constrainSchool(Builder $query, string $table): Builder
+    private function constrainSchool(Builder $query): Builder
     {
         if ($this->tenant->isPlatform()) {
             return $query;
         }
 
+        $column = $query->getModel()->qualifyColumn('school_id');
         $schoolId = $this->tenant->key()->storedId();
         if ($schoolId === null) {
-            return $query->whereNull("{$table}.school_id");
+            return $query->whereNull($column);
         }
 
-        return $query->where("{$table}.school_id", $schoolId);
+        return $query->where($column, $schoolId);
     }
 
     /**
