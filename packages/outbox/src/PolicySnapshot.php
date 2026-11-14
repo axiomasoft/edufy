@@ -127,8 +127,10 @@ final class PolicySnapshot
             return 0;
         }
 
+        $literal = '{'.implode(',', array_map(static fn (string $key): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $key).'"', $changedKeys)).'}';
+
         return DB::table('carrier_policy_snapshot')
-            ->whereRaw('jsonb_exists_any(keys, ?::text[])', ['{'.implode(',', array_map(fn (string $key): string => '"'.$key.'"', $changedKeys)).'}'])
+            ->whereRaw('jsonb_exists_any(keys, ?::text[])', [$literal])
             ->whereRaw('(stale_revision IS NULL OR stale_revision < ?)', [$revision])
             ->whereRaw('version < ?', [$revision])
             ->update(['stale_revision' => $revision]);
