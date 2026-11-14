@@ -45,17 +45,47 @@ final class RunErasureCommand extends Command
                 foreach ($overdue->execute() as $id) {
                     $this->warn('Overdue erasure request: '.$id);
                 }
-                /** @var ErasureRequest $request */
-                foreach (ErasureRequest::query()->whereIn('status', ['received', 'in_progress', 'pending', 'blocked'])->lazyById(chunkSize: 50) as $request) {
-                    if ($remaining <= 0 || microtime(true) >= $deadline) {
+                // lazyById pages with id > cursor. uuid v7 follows generate time, not commit time,
+                // so a row that lands behind the cursor is skipped for the rest of the sweep (K-6).
+                // Re-read open ids, excluding ones already visited. Status set and the attempt cap stay.
+                $seen = [];
+                while ($remaining > 0 && microtime(true) < $deadline) {
+                    $query = ErasureRequest::query()
+                        ->whereIn('status', ['received', 'in_progress', 'pending', 'blocked'])
+                        ->orderBy('id')
+                        ->limit(min(50, $remaining));
+                    if ($seen !== []) {
+                        $query->whereNotIn('id', $seen);
+                    }
+                    /** @var list<string> $ids */
+                    $ids = $query->pluck('id')->all();
+                    if ($ids === []) {
                         break;
                     }
-                    $remaining--;
-                    try {
-                        $run->execute(requestId: $request->id, deadline: $deadline);
-                    } catch (\Throwable $exception) {
-                        $this->error('Erasure request '.$request->id.' failed: '.$exception->getMessage());
-                        $failed = true;
+                    foreach ($ids as $id) {
+                        if ($remaining <= 0 || microtime(true) >= $deadline) {
+                            break 2;
+                        }
+                        if (! is_string($id) || $id === '') {
+                            $failed = true;
+                            $this->error('Erasure request id is missing.');
+
+                            break 2;
+                        }
+                        if (in_array($id, $seen, true)) {
+                            $failed = true;
+                            $this->error('Erasure request '.$id.' repeated after exclusion.');
+
+                            break 2;
+                        }
+                        $seen[] = $id;
+                        $remaining--;
+                        try {
+                            $run->execute(requestId: $id, deadline: $deadline);
+                        } catch (\Throwable $exception) {
+                            $this->error('Erasure request '.$id.' failed: '.$exception->getMessage());
+                            $failed = true;
+                        }
                     }
                 }
             });

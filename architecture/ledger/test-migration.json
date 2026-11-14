@@ -45669,6 +45669,26 @@
             "raw_sha256": "7fea8e3390b4e33888ce9f047d5f8575b10e1771a79524dbff3f841b079b7dc7"
           }
         ]
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Erasure/ErasureSweepTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite platform Platform application --filter=ErasureSweepTest",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-10.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-10.json.raw",
+            "raw_sha256": "b3d13ddfe82cbcd89b3c518eca3b4ac6c86c48f83e6cb5b5e1fceb35e1e33765"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [
