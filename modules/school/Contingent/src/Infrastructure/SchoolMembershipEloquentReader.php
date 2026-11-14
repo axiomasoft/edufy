@@ -55,8 +55,8 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
         TenantKey::assertColumn($this->resolveTenant(), $schoolId);
         $latest = null;
         $own = [
-            SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave']),
-            StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true),
+            SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'school_id', operator: '=', value: $schoolId)->whereIn(column: 'status', values: ['active', 'academic_leave']),
+            StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'school_id', operator: '=', value: $schoolId)->where(column: 'is_active', operator: '=', value: true),
         ];
         $student = false;
         foreach ($own as $query) {
@@ -66,13 +66,13 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
         $parent = false;
         if ($children !== []) {
             foreach ([
-                SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave']),
-                StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true),
+                SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'school_id', operator: '=', value: $schoolId)->whereIn(column: 'status', values: ['active', 'academic_leave']),
+                StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'school_id', operator: '=', value: $schoolId)->where(column: 'is_active', operator: '=', value: true),
             ] as $query) {
                 $parent = $this->observe($query->get(['updated_at']), $latest) || $parent;
             }
         }
-        $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position', 'updated_at']);
+        $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'school_id', operator: '=', value: $schoolId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position', 'updated_at']);
         $this->observe($staff, $latest);
         // Даже неизвестная должность — членство; она не даёт fallback платформенной роли.
         $positions = array_values($staff->map(fn ($row): string => strtolower((string) $row->position))->all());

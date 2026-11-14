@@ -60,7 +60,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
         EnrollmentEntryBasis::from($entryBasis);
         $this->date($enrolledAt);
         $this->lockPair(studentId: $studentId, schoolId: $schoolId);
-        if (SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()) {
+        if (SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()) {
             throw new LogicException('School episode already open.');
         }
 
@@ -187,6 +187,9 @@ final readonly class EnrollmentWriter implements EnrollmentService
 
     private function lockPair(string $studentId, string $schoolId): void
     {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('Enrollment pair lock requires an open transaction.');
+        }
         DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['enrollment:'.$schoolId.':'.$studentId]);
     }
 }

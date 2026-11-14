@@ -14,6 +14,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LogicException;
 use SchoolOrg\Contracts\SchoolClassReader;
 
 final readonly class CanActivateEnrollment
@@ -52,8 +53,12 @@ final readonly class CanActivateEnrollment
             }
         }
         // Пачка/школа не блокируется: сериализуется только одна пара student/school.
+        // pg_advisory_xact_lock вне транзакции отпускается сразу и не сериализует пару.
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('Enrollment pair lock requires an open transaction.');
+        }
         DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['enrollment:'.$schoolId.':'.$studentId]);
-        if (SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()) {
+        if (SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()) {
             throw new EnrollmentException('active-school-enrollment-exists');
         }
 

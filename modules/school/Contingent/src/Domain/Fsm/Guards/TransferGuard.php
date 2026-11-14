@@ -66,6 +66,7 @@ final readonly class TransferGuard
     {
         $id = $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): ?string => SchoolEnrollment::query()
             ->where(column: 'student_id', operator: '=', value: $studentId)
+            ->where(column: 'school_id', operator: '=', value: $schoolId)
             ->whereIn(column: 'status', values: ['active', 'academic_leave'])->first()?->id);
 
         return is_string($id) ? $id : null;

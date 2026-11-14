@@ -27,7 +27,7 @@ final readonly class ActivateEnrollment
         TenantKey::assertColumn($this->tenant, $schoolId);
         $id = $this->machines->create(edge: 'enrollment.activate', subjectType: 'enrollment', payload: ['student_id' => $studentId, 'school_id' => $schoolId, 'education_form' => $educationForm, 'class_id' => $classId, 'entry_order_id' => $entryOrderId, 'enrolled_at' => $enrolledAt], actorId: $actorId);
         $school = SchoolEnrollment::query()->whereKey($id)->firstOrFail();
-        $class = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'is_active', operator: '=', value: true)->first();
+        $class = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->where(column: 'is_active', operator: '=', value: true)->first();
 
         return new EnrollmentData(enrollmentId: $id, studentId: $studentId, schoolId: $schoolId, educationForm: $educationForm, entryBasis: $school->entry_basis->value, enrolledAt: $enrolledAt, classEnrollmentId: $class?->id);
     }

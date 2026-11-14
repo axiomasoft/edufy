@@ -45689,6 +45689,46 @@
             "raw_sha256": "b3d13ddfe82cbcd89b3c518eca3b4ac6c86c48f83e6cb5b5e1fceb35e1e33765"
           }
         ]
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/EnrollmentPairTransactionTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite school Contingent application --filter=PrescreenExpiryRegressionTest|EnrollmentPairTransactionTest|ActivateEnrollmentTest|VettingProcessTest",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-12.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-12.json.raw",
+            "raw_sha256": "e265f603309c62c1290b7a9c62ef3ef1cdafd4716ec4f32eeac840e73b334b73"
+          }
+        ]
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Vetting/PrescreenExpiryRegressionTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite school Contingent application --filter=PrescreenExpiryRegressionTest",
+            "report": "storage/hybrid/suite/s1103342207334/tuple-6.json",
+            "raw_report": "storage/hybrid/suite/s1103342207334/tuple-6.json.raw",
+            "raw_sha256": "05493651523904c3d37be8f7e0e2357d663ecf8f427f767e44347b29f4a12c79"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [
