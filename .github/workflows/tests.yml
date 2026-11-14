@@ -175,12 +175,22 @@ jobs:
             *) echo "no private packages" ;;
           esac
 
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
       - name: Install QA tools (tools/composer.lock)
+        env:
+          COMPOSER_CACHE_DIR: ${{ github.workspace }}/storage/hybrid/tools/composer-cache
         run: composer -d tools install --prefer-dist --no-interaction --no-progress
 
       - name: Install apps/${{ matrix.service }} (mirrored path repos, own lock)
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
+          COMPOSER_CACHE_DIR: ${{ github.workspace }}/storage/hybrid/tools/composer-cache
         run: composer -d apps/${{ matrix.service }} install --prefer-dist --no-interaction --no-progress
 
       - name: Isolation report
@@ -234,9 +244,17 @@ jobs:
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
         run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
 
+      - name: Composer download cache (same lock -> same dists; installs still verify)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: storage/hybrid/tools/composer-cache
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/*/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
       - name: Install every app with an owner schema (mirrored path repos, own locks)
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
+          COMPOSER_CACHE_DIR: ${{ github.workspace }}/storage/hybrid/tools/composer-cache
         run: |
           for s in platform identity files notifications moderation ai commerce school government content community public; do
             composer -d apps/$s install --prefer-dist --no-interaction --no-progress
@@ -608,7 +626,7 @@ jobs:
       - name: Install gitleaks 8.30.1
         run: |
           archive="gitleaks_8.30.1_linux_x64.tar.gz"
-          curl -sSLf -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${archive}"
+          curl -sSLf --retry 5 --retry-delay 2 --retry-all-errors -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${archive}"
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${archive}" | sha256sum -c -
           tar -xzf "$archive" gitleaks
           sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
