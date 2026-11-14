@@ -47,13 +47,14 @@ final readonly class SocialErasureHandler implements ErasureHandler
                     ->whereIn('id', $promotionIds)
                     ->update(['body' => null, 'about_student_id' => null, 'depicted_student_ids' => null, 'author_user_id' => null]);
 
-                $postRefs = PostMeta::query()->where('school_id', $schoolId)
-                    ->where('about_student_id', $subjectUserId)
-                    ->pluck('sockit_post_ref');
+                $postIds = array_values(array_unique(ModelSnapshot::stringList([
+                    ...PostMeta::query()->where('school_id', $schoolId)->where('about_student_id', $subjectUserId)->pluck('id')->all(),
+                    ...PostMeta::query()->where('school_id', $schoolId)->whereJsonContains('depicted_student_ids', $subjectUserId)->pluck('id')->all(),
+                ])));
+                $posts = PostMeta::query()->where('school_id', $schoolId)->whereIn('id', $postIds);
+                $postRefs = (clone $posts)->pluck('sockit_post_ref');
 
-                $counts['host_rows_anonymized'] += PostMeta::query()->where('school_id', $schoolId)
-                    ->where('about_student_id', $subjectUserId)
-                    ->update(['about_student_id' => null, 'depicted_student_ids' => null, 'ai_task_id' => null]);
+                $counts['host_rows_anonymized'] += $posts->update(['about_student_id' => null, 'depicted_student_ids' => null, 'ai_task_id' => null]);
 
                 if ($postRefs->isNotEmpty()) {
                     $counts['host_rows_anonymized'] += Poll::query()
