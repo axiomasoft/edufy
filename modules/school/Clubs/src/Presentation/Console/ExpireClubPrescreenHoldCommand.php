@@ -39,10 +39,11 @@ final class ExpireClubPrescreenHoldCommand extends Command
                 throw new LogicException('Не задан корректный таймаут hold.');
             }
             ClubStaffVerification::query()->where('school_id', $school)->where('status', 'prescreen_hold')
-                ->where('updated_at', '<=', now()->subMinutes($minutes))->chunkById(100, function ($records) use ($process, $minutes): void {
+                ->where('updated_at', '<=', now()->subMinutes($minutes))->chunkById(100, function ($records) use ($process, $minutes, $school): void {
                     foreach ($records as $record) {
-                        DB::transaction(function () use ($record, $process, $minutes): void {
-                            $current = ClubStaffVerification::query()->whereKey($record->id)->lockForUpdate()->first();
+                        DB::transaction(function () use ($record, $process, $minutes, $school): void {
+                            // School scope also matches platform rows; lock only the row still owned by this pass.
+                            $current = ClubStaffVerification::query()->whereKey($record->id)->where('school_id', $school)->lockForUpdate()->first();
                             if ($current === null || $current->status->value !== 'prescreen_hold'
                                 || $current->case_id !== $record->case_id || $current->request_id !== $record->request_id
                                 || $current->updated_at->isAfter(now()->subMinutes($minutes))) {

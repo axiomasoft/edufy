@@ -186,3 +186,24 @@ it('does not let a 409 or a retained replay leave an observation for an arbitrar
     // The live wire path still completes the same withdraw legitimately afterwards.
     expect($change('leave')->status())->toBe(200)->and($state()[0])->toBe(0);
 });
+
+it('lets a school caller leave a visible platform club membership', function (): void {
+    $school = clubsSchool();
+    $student = clubsAccount();
+    $tenant = app(TenantContext::class);
+    [$club, $member] = $tenant->runFor(TenantKey::platform(), function () use ($student): array {
+        $club = Club::factory()->create(['school_id' => null]);
+        $member = ClubMember::factory()->create([
+            'club_id' => $club->id, 'school_id' => null, 'student_id' => $student->id,
+            'created_by' => $student->id, 'status' => 'pending', 'joined_at' => null,
+        ]);
+
+        return [$club, $member];
+    });
+
+    $response = clubMembershipWire('club-membership/change', 'club_membership.change', $school->id,
+        ['club_id' => $club->id, 'student_id' => $student->id, 'action' => 'leave']);
+    expect($response->status())->toBe(200, (string) $response->getContent())
+        ->and($response->json('data.result.revision'))->toBe(1)
+        ->and($tenant->runFor(TenantKey::platform(), fn (): string => $member->fresh()->status->value))->toBe('left');
+});

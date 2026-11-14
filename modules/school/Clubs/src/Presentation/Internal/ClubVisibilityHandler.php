@@ -56,8 +56,9 @@ final readonly class ClubVisibilityHandler
         $schoolId = $request->scope['type'] === 'school' ? $request->scope['id'] : null;
 
         return $this->scope->run($request, function () use ($verificationId, $actorId, $purpose, $schoolId): HandlerResult {
-            $verification = ClubStaffVerification::query()->whereKey($verificationId)->first();
-            // The tenant scope also exposes platform rows to a school; the object school must equal the trusted scope exactly.
+            // The tenant scope also exposes platform rows to a school; the predicate keeps the lookup on the trusted scope.
+            $verification = ClubStaffVerification::query()->whereKey($verificationId)->where('school_id', $schoolId)->first();
+            // The object school must equal the trusted scope exactly.
             if (! $verification instanceof ClubStaffVerification || $verification->school_id !== $schoolId) {
                 throw new WireException(ErrorCode::Forbidden, [['pointer' => '/payload/object_id', 'reason' => 'school.club_verification_not_visible']]);
             }
