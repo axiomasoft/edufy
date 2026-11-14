@@ -38,13 +38,11 @@ final readonly class KbResolver implements KbResolverPort
         $overrideWinner = $this->selectOverride(
             entries: $applicable->where('mode', KbEntryMode::Override)->values(),
             carrierToLevel: $carrierToLevel,
-            studentAge: $context->studentAge,
         );
 
         $additive = $this->orderAdditive(
             entries: $applicable->where('mode', KbEntryMode::Additive)->values(),
             carrierToLevel: $carrierToLevel,
-            studentAge: $context->studentAge,
         );
 
         $ordered = [];
@@ -119,7 +117,7 @@ final readonly class KbResolver implements KbResolverPort
      * @param  Collection<int, KbEntry>  $entries
      * @param  array<string, ScopeLevelDescriptor>  $carrierToLevel
      */
-    private function selectOverride(Collection $entries, array $carrierToLevel, ?int $studentAge): ?KbEntry
+    private function selectOverride(Collection $entries, array $carrierToLevel): ?KbEntry
     {
         $winner = null;
         $winnerGeo = null;
@@ -127,7 +125,7 @@ final readonly class KbResolver implements KbResolverPort
 
         foreach ($entries as $entry) {
             $geo = $this->geoRank(entry: $entry, carrierToLevel: $carrierToLevel);
-            $age = $this->ageRank(entry: $entry, studentAge: $studentAge);
+            $age = $this->ageRank(entry: $entry);
 
             if ($winner === null || $geo < $winnerGeo || ($geo === $winnerGeo && $age < $winnerAge)) {
                 $winner = $entry;
@@ -144,18 +142,18 @@ final readonly class KbResolver implements KbResolverPort
      * @param  array<string, ScopeLevelDescriptor>  $carrierToLevel
      * @return list<KbEntry>
      */
-    private function orderAdditive(Collection $entries, array $carrierToLevel, ?int $studentAge): array
+    private function orderAdditive(Collection $entries, array $carrierToLevel): array
     {
         return array_values($entries
-            ->sort(function (KbEntry $left, KbEntry $right) use ($carrierToLevel, $studentAge): int {
+            ->sort(function (KbEntry $left, KbEntry $right) use ($carrierToLevel): int {
                 $geoCompare = $this->geoRank(entry: $left, carrierToLevel: $carrierToLevel)
                     <=> $this->geoRank(entry: $right, carrierToLevel: $carrierToLevel);
                 if ($geoCompare !== 0) {
                     return $geoCompare;
                 }
 
-                return $this->ageRank(entry: $left, studentAge: $studentAge)
-                    <=> $this->ageRank(entry: $right, studentAge: $studentAge);
+                return $this->ageRank(entry: $left)
+                    <=> $this->ageRank(entry: $right);
             })
             ->values()
             ->all());
@@ -171,14 +169,10 @@ final readonly class KbResolver implements KbResolverPort
         return $carrierToLevel[$entry->scope_type]->precedence ?? PHP_INT_MAX;
     }
 
-    private function ageRank(KbEntry $entry, ?int $studentAge): int
+    private function ageRank(KbEntry $entry): int
     {
         if ($entry->age_min === null || $entry->age_max === null) {
             return PHP_INT_MAX;
-        }
-
-        if ($studentAge === null) {
-            return (int) $entry->age_max - (int) $entry->age_min;
         }
 
         return (int) $entry->age_max - (int) $entry->age_min;

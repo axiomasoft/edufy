@@ -18,7 +18,7 @@ final class KbCandidateQuery
     {
         OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
 
-        return KbEntry::query()
+        $entries = KbEntry::query()
             ->where('topic_id', $topicId)
             ->where('status', KbEntryStatus::Published)
             ->where(function (EloquentBuilder $query) use ($studentAge): void {
@@ -33,7 +33,18 @@ final class KbCandidateQuery
                 })->orWhere(function (EloquentBuilder $query) use ($studentAge): void {
                     $query->where('age_min', '<=', $studentAge)->where('age_max', '>=', $studentAge);
                 });
-            })
+            });
+        if ($schoolId !== null) {
+            $entries->where(function (EloquentBuilder $query) use ($schoolId): void {
+                $query->whereNull('scope_type')
+                    ->orWhere('scope_type', '!=', 'org_schools')
+                    ->orWhere(function (EloquentBuilder $query) use ($schoolId): void {
+                        $query->where('scope_type', 'org_schools')->where('scope_id', $schoolId);
+                    });
+            });
+        }
+
+        return $entries
             ->get()
             ->filter(fn (KbEntry $entry): bool => app(KbReadAuthority::class)->allows($entry, $schoolId)
                 && app(LegalPublicationGate::class)->isCleared($entry->id)->cleared)

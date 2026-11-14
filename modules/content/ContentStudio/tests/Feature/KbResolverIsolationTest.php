@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use ContentStudio\Application\Knowledge\KbCandidateQuery;
+use ContentStudio\Application\Knowledge\KbReadAuthority;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolverPort;
@@ -79,4 +81,21 @@ it('does not serve cached school A entries to school B after school A was resolv
 
     expect($this->resolver->resolve(topicId: $this->topic->id, context: $schoolAContext)->entries)->toHaveCount(1);
     expect($this->resolver->resolve(topicId: $this->topic->id, context: $schoolBContext)->entries)->toBeEmpty();
+});
+
+it('checks an explicitly known caller school before reading publication custody', function (): void {
+    $entry = publishKbOwnerEntry([
+        'topic_id' => $this->topic->id,
+        'scope_type' => 'org_schools',
+        'scope_id' => $this->schoolA->id,
+        'mode' => KbEntryMode::Override->value,
+        'created_by' => $this->creator->id,
+    ]);
+    $authority = app(KbReadAuthority::class);
+    expect($authority->allows($entry, $this->schoolA->id))->toBeTrue()
+        ->and($authority->allows($entry, $this->schoolB->id))->toBeFalse()
+        ->and($authority->withdrawn($entry, $this->schoolB->id))->toBeFalse();
+    $candidates = app(KbCandidateQuery::class);
+    expect($candidates->publishedForTopic($this->topic->id, 12, $this->schoolA->id)->modelKeys())->toBe([$entry->id])
+        ->and($candidates->publishedForTopic($this->topic->id, 12, $this->schoolB->id)->modelKeys())->toBe([]);
 });

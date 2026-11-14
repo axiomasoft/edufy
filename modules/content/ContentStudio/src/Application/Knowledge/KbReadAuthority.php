@@ -53,6 +53,9 @@ final readonly class KbReadAuthority
 
     public function allows(KbEntry $entry, ?string $schoolId): bool
     {
+        if (! $this->sameSchool($entry, $schoolId)) {
+            return false;
+        }
         $scope = $this->entryScope($entry, $schoolId);
         if ($entry->published_basis_id === null || $scope === null) {
             return false;
@@ -70,6 +73,9 @@ final readonly class KbReadAuthority
 
     public function withdrawn(KbEntry $entry, ?string $schoolId): bool
     {
+        if (! $this->sameSchool($entry, $schoolId)) {
+            return false;
+        }
         $scope = $this->entryScope($entry, $schoolId);
         if ($entry->published_basis_id === null || $scope === null) {
             return false;
@@ -77,6 +83,12 @@ final readonly class KbReadAuthority
 
         return $this->tenant->runFor($scope, fn (): bool => KbRevisionWithdrawal::query()
             ->where('basis_id', $entry->published_basis_id)->exists());
+    }
+
+    /** A known caller school must not read another school's org-scoped material. Platform callers pass null. */
+    private function sameSchool(KbEntry $entry, ?string $schoolId): bool
+    {
+        return $entry->scope_type !== 'org_schools' || $schoolId === null || $entry->scope_id === $schoolId;
     }
 
     private function entryScope(KbEntry $entry, ?string $schoolId): ?TenantKey

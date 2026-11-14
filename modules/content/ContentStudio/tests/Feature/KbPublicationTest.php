@@ -93,6 +93,24 @@ final class KbPublicationTest extends ServiceTestCase
         });
     }
 
+    public function test_acceptance_requires_the_publication_transaction_before_locking(): void
+    {
+        $this->scope(function (): void {
+            $entry = $this->draft();
+            $outcome = app(KbPublicationBinding::class)->prepare($entry->id);
+            self::assertSame(0, DB::transactionLevel());
+            try {
+                app(KbPublicationBinding::class)->accept($outcome);
+                self::fail('Acceptance outside the publication transaction must be refused.');
+            } catch (LogicException $error) {
+                self::assertSame('KB acceptance requires the local publication transaction.', $error->getMessage());
+            }
+            self::assertNull($outcome->basis->fresh()->getAttribute('accepted_at'));
+            $this->publish($entry);
+            self::assertSame(KbEntryStatus::Published, $entry->fresh()->status);
+        });
+    }
+
     public static function invalidResponses(): array
     {
         return ['stale' => [['current' => false]], 'revoked' => [['status' => 'revoked']],

@@ -138,6 +138,9 @@ final readonly class KbPublicationBinding
 
     public function accept(KbPrescreenOutcome $outcome): string
     {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('KB acceptance requires the local publication transaction.');
+        }
         $basis = KbPublicationBasis::query()->lockForUpdate()->findOrFail($outcome->basis?->id);
         if (KbRevisionWithdrawal::query()->where('basis_id', $basis->id)->exists()) {
             throw new LogicException('KB revision has been authoritatively withdrawn.');

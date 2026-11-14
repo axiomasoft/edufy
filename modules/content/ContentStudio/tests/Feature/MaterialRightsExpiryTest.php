@@ -18,13 +18,11 @@ use ContentStudio\Domain\Knowledge\Enums\KbEditionKind;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbMaterialProcessingAttempt;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
-use ContentStudio\Tests\Support\KbAuditReadFixture;
 use ContentStudio\Tests\Support\KbComponentCapabilities;
 use ContentStudio\Tests\Support\KbOwnerFixture;
 use ContentStudio\Tests\Support\KbPrescreenFixture;
 use ContentStudio\Tests\Support\SyntheticAzguardMaterialRightsAuthority;
 use ContentStudio\Tests\Support\SyntheticVaulterMaterialOriginalCustody;
-use DomainException;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
@@ -276,6 +274,10 @@ final class MaterialRightsExpiryTest extends ServiceTestCase
                 'started_at' => $now->addMinute(),
             ]);
 
+            $updatedAttempts = [];
+            KbMaterialProcessingAttempt::updated(static function (KbMaterialProcessingAttempt $attempt) use (&$updatedAttempts): void {
+                $updatedAttempts[] = [$attempt->id, $attempt->status];
+            });
             $service->revokeRightsRevision([
                 'operation_id' => '01920000-0000-7000-8000-000000000325',
                 'source_id' => $source->id,
@@ -284,6 +286,8 @@ final class MaterialRightsExpiryTest extends ServiceTestCase
                 'reason' => 'Mid-flight revocation',
                 'revoked_at' => $now->addMinutes(2),
             ]);
+
+            self::assertSame([[$attemptRevoked->id, 'withheld_revoked']], $updatedAttempts);
 
             $completedRevoked = $service->completeProcessing(
                 operationId: $attemptRevoked->id,

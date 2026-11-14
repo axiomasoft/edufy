@@ -83,14 +83,16 @@ final readonly class ContentModuleGuards
             return false;
         }
 
+        $present = null;
         foreach ($sceneIds as $sceneId) {
             if (! is_string($sceneId)) {
                 return false;
             }
-            if (! $this->hasActiveOrSucceededJob(moduleId: $moduleId, sceneId: $sceneId, jobType: VidJobType::VideoGen)) {
+            $present ??= $this->activeOrSucceededJobPairs(moduleId: $moduleId, sceneIds: $sceneIds->all());
+            if (! $this->hasActiveOrSucceededJob(moduleId: $moduleId, sceneId: $sceneId, jobType: VidJobType::VideoGen, present: $present)) {
                 return false;
             }
-            if (! $this->hasActiveOrSucceededJob(moduleId: $moduleId, sceneId: $sceneId, jobType: VidJobType::Tts)) {
+            if (! $this->hasActiveOrSucceededJob(moduleId: $moduleId, sceneId: $sceneId, jobType: VidJobType::Tts, present: $present)) {
                 return false;
             }
         }
@@ -161,16 +163,34 @@ final readonly class ContentModuleGuards
         return is_string($id) ? $id : null;
     }
 
-    private function hasActiveOrSucceededJob(string $moduleId, string $sceneId, VidJobType $jobType): bool
+    /**
+     * @param  list<mixed>  $sceneIds
+     * @return array<string, true>
+     */
+    private function activeOrSucceededJobPairs(string $moduleId, array $sceneIds): array
+    {
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob');
+        $present = [];
+        $jobs = VidGenerationJob::query()
+            ->where('module_id', $moduleId)
+            ->whereIn('scene_id', array_values(array_filter($sceneIds, is_string(...))))
+            ->whereIn('job_type', [VidJobType::VideoGen->value, VidJobType::Tts->value])
+            ->whereIn('status', [VidJobStatus::Queued->value, VidJobStatus::Running->value, VidJobStatus::Succeeded->value])
+            ->get(['scene_id', 'job_type']);
+        foreach ($jobs as $job) {
+            $type = $job->job_type instanceof VidJobType ? $job->job_type->value : (string) $job->job_type;
+            $present[$moduleId.'|'.$job->scene_id.'|'.$type] = true;
+        }
+
+        return $present;
+    }
+
+    /** @param  array<string, true>  $present */
+    private function hasActiveOrSucceededJob(string $moduleId, string $sceneId, VidJobType $jobType, array $present): bool
     {
         OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob');
 
-        return VidGenerationJob::query()
-            ->where('module_id', $moduleId)
-            ->where('scene_id', $sceneId)
-            ->where('job_type', $jobType)
-            ->whereIn('status', [VidJobStatus::Queued, VidJobStatus::Running, VidJobStatus::Succeeded])
-            ->exists();
+        return isset($present[$moduleId.'|'.$sceneId.'|'.$jobType->value]);
     }
 
     private function hasSucceededModuleJob(string $moduleId, VidJobType $jobType): bool

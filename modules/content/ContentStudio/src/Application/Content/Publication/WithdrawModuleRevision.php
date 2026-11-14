@@ -29,12 +29,13 @@ final readonly class WithdrawModuleRevision
         $accepted = CntModulePrescreenObservation::query()->where('kind', 'accepted')
             ->where('school_id', $event->schoolId)
             ->whereJsonContains('result', ['verdict' => ['prescreen_id' => $event->payload['verdict_id'], 'object_revision' => $event->payload['object_revision']]])
-            ->orderBy('sequence')->get()->filter(static fn ($row): bool => DB::selectOne('SELECT cnt_module_accepted(?::uuid) AS valid', [$row->id])->valid);
+            ->orderBy('sequence')->get();
         $responses = CntModulePrescreenObservation::query()->where('kind', 'response')->where('school_id', $event->schoolId)
             ->whereJsonContains('result', ['prescreen_id' => $event->payload['verdict_id'], 'object_revision' => $event->payload['object_revision']])
-            ->orderBy('sequence')->get()->filter(static fn ($row): bool => DB::selectOne('SELECT cnt_module_response_bound(?::uuid) AS valid', [$row->id])->valid);
+            ->orderBy('sequence')->get();
 
-        return $responses->merge($accepted)->sortBy('sequence')->values();
+        return $this->validObservations($responses, accepted: false)
+            ->merge($this->validObservations($accepted, accepted: true))->sortBy('sequence')->values();
     }
 
     public function handle(EventEnvelopeData $event, CntModulePrescreenObservation $accepted): void
@@ -63,5 +64,26 @@ final readonly class WithdrawModuleRevision
             schoolId: $event->schoolId, objectType: 'cnt_module', objectId: $module->id,
             payload: ['event_id' => $event->eventId, 'accepted_id' => $accepted->id, 'material_basis_id' => $request->material_basis_id,
                 'verdict_id' => $event->payload['verdict_id'], 'object_revision' => $event->payload['object_revision'], 'effect' => $effect]));
+    }
+
+    /**
+     * @param  Collection<int, CntModulePrescreenObservation>  $observations
+     * @return Collection<int, CntModulePrescreenObservation>
+     */
+    private function validObservations(Collection $observations, bool $accepted): Collection
+    {
+        $valid = [];
+        foreach (array_chunk($observations->modelKeys(), 500) as $ids) {
+            $function = $accepted ? 'cnt_module_accepted(requested.id)' : 'cnt_module_response_bound(requested.id)';
+            $values = implode(', ', array_fill(0, count($ids), '(?::uuid)'));
+            // Eloquent selected these IDs under the existing tenant predicate; return booleans only, as before.
+            foreach (DB::select('SELECT requested.id::text AS id, '.$function.' AS valid FROM (VALUES '.$values.') AS requested(id)', $ids) as $row) {
+                if ($row->valid) {
+                    $valid[$row->id] = true;
+                }
+            }
+        }
+
+        return $observations->filter(static fn (CntModulePrescreenObservation $row): bool => isset($valid[$row->id]));
     }
 }

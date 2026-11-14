@@ -221,18 +221,7 @@ final class MaterialRightsLifecycleService
                 'created_at' => $now,
             ]);
 
-            KbMaterialProcessingAttempt::query()
-                ->where('source_id', $source->id)
-                ->where('status', 'in_progress')
-                ->lockForUpdate()
-                ->get()
-                ->each(function (KbMaterialProcessingAttempt $attempt) use ($now): void {
-                    $attempt->update([
-                        'status' => 'withheld_stale',
-                        'withheld_reason' => 'original_superseded',
-                        'resolved_at' => $now,
-                    ]);
-                });
+            $this->withholdInProgressAttempts('source_id', $source->id, 'withheld_stale', 'original_superseded', $now);
 
             $this->writeAudit(
                 action: 'kb_source.original_bound',
@@ -292,18 +281,7 @@ final class MaterialRightsLifecycleService
             $source->refresh();
 
             $now = CarbonImmutable::now('UTC');
-            KbMaterialProcessingAttempt::query()
-                ->where('source_id', $source->id)
-                ->where('status', 'in_progress')
-                ->lockForUpdate()
-                ->get()
-                ->each(function (KbMaterialProcessingAttempt $attempt) use ($now): void {
-                    $attempt->update([
-                        'status' => 'withheld_stale',
-                        'withheld_reason' => 'source_revision_advanced',
-                        'resolved_at' => $now,
-                    ]);
-                });
+            $this->withholdInProgressAttempts('source_id', $source->id, 'withheld_stale', 'source_revision_advanced', $now);
 
             $this->writeAudit(
                 action: 'kb_source.edition_revision_advanced',
@@ -745,18 +723,7 @@ final class MaterialRightsLifecycleService
                 'revoke_operation_id' => $operationId,
             ]);
 
-            KbMaterialProcessingAttempt::query()
-                ->where('rights_revision_id', $revision->id)
-                ->where('status', 'in_progress')
-                ->lockForUpdate()
-                ->get()
-                ->each(function (KbMaterialProcessingAttempt $attempt) use ($revokedAt): void {
-                    $attempt->update([
-                        'status' => 'withheld_revoked',
-                        'withheld_reason' => 'rights_revision_revoked',
-                        'resolved_at' => $revokedAt,
-                    ]);
-                });
+            $this->withholdInProgressAttempts('rights_revision_id', $revision->id, 'withheld_revoked', 'rights_revision_revoked', $revokedAt);
 
             $this->writeAudit(
                 action: 'kb_source.rights_revision_revoked',
@@ -1128,6 +1095,26 @@ final class MaterialRightsLifecycleService
 
             return $attempt->refresh();
         });
+    }
+
+    private function withholdInProgressAttempts(string $column, string $id, string $status, string $reason, CarbonImmutable $at): void
+    {
+        if (! in_array($column, ['source_id', 'rights_revision_id'], true)) {
+            throw new DomainException('Unsupported processing attempt lock column.');
+        }
+
+        KbMaterialProcessingAttempt::query()
+            ->where($column, $id)
+            ->where('status', 'in_progress')
+            ->lockForUpdate()
+            ->get()
+            ->each(static function (KbMaterialProcessingAttempt $attempt) use ($status, $reason, $at): void {
+                $attempt->update([
+                    'status' => $status,
+                    'withheld_reason' => $reason,
+                    'resolved_at' => $at,
+                ]);
+            });
     }
 
     /**

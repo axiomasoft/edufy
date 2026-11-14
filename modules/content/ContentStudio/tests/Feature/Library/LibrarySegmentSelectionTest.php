@@ -8,6 +8,7 @@ use ContentStudio\Application\Content\Classification\CourseAgeRating;
 use ContentStudio\Application\Content\Library\ResolveLibrarySegment;
 use ContentStudio\Application\Content\Publication\ArchiveModule;
 use ContentStudio\Application\Content\Publication\ModuleMaterialQa;
+use ContentStudio\Application\Content\Publication\ModuleReadAuthority;
 use ContentStudio\Application\Content\Publication\PrepareModulePublication;
 use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Application\Ports\Ai\AgentTaskReader;
@@ -27,6 +28,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 
 require_once dirname(__DIR__, 2).'/Support/ModulePublicationOwnerFixture.php';
@@ -94,6 +96,23 @@ final class LibrarySegmentSelectionTest extends ServiceTestCase
             self::assertSame($clips[1]->storage_ref, $segment?->storageRef);
             self::assertSame(AgeRating::SixteenPlus, app(CourseAgeRating::class)->of($first->course_id));
             self::assertFalse(app(PublishedModuleEloquentReader::class)->isPublished($legacy->id));
+
+            $authority = app(ModuleReadAuthority::class);
+            self::assertSame([true, true, false, false], $authority->allowsMany([
+                ['module_id' => $first->id, 'accepted_id' => null],
+                ['module_id' => $second->id, 'accepted_id' => null],
+                ['module_id' => $legacy->id, 'accepted_id' => null],
+                ['module_id' => $first->id, 'accepted_id' => (string) Str::uuid7()],
+            ]));
+            $batchReads = 0;
+            DB::listen(static function ($query) use (&$batchReads): void {
+                if (str_starts_with($query->sql, 'SELECT requested.position, cnt_module_publication_current')) {
+                    $batchReads++;
+                }
+            });
+            self::assertSame(array_fill(0, 501, true), $authority->allowsMany(array_fill(0, 501, ['module_id' => $first->id, 'accepted_id' => null])));
+            self::assertSame(2, $batchReads);
+
             app(ArchiveModule::class)->execute($second->id, self::ACTOR);
             self::assertSame($clips[2]->id, app(ResolveLibrarySegment::class)->resolveForTopic($topic)?->assetId);
             self::assertSame(AgeRating::SixPlus, app(CourseAgeRating::class)->of($first->course_id));

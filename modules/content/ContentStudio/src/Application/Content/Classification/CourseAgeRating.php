@@ -21,9 +21,14 @@ final readonly class CourseAgeRating
             ->whereNotNull('age_rating')
             ->get(['id', 'age_rating']);
 
+        $allowed = app(ModuleReadAuthority::class)->allowsMany(array_map(
+            static fn (string $id): array => ['module_id' => $id, 'accepted_id' => null],
+            $ratings->modelKeys(),
+        ));
+
         $max = null;
-        foreach ($ratings as $module) {
-            if (! app(ModuleReadAuthority::class)->allows($module->id)) {
+        foreach ($ratings as $position => $module) {
+            if (! $allowed[$position]) {
                 continue;
             }
             $rating = $module->age_rating;
