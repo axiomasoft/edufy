@@ -45769,6 +45769,26 @@
             "raw_sha256": "5b731ed28b127ab95cfefb7c3a6e866fccd6d605be152e1c6670a7b3b556d9fc"
           }
         ]
+      },
+      {
+        "file": "modules/school/Analytics/tests/Unit/ParentDigestPolicyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite school Analytics unit --filter=ParentDigestPolicyTest",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-15.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-15.json.raw",
+            "raw_sha256": "139c38165c28f831e53034226e16be1db31121d2dc091a62b0d7fee49d3f7320"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [
