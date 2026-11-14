@@ -56,14 +56,33 @@ final class MarketplaceInvariantDetectors
     {
         $violations = [];
         OwnerAdmission::require('commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission');
+        $listingIds = [];
         foreach (DB::table('mkt_listings')->where('status', MktListingStatus::Published->value)->pluck('id') as $listingId) {
             if (! is_string($listingId)) {
                 throw new \LogicException('Listing id must be a string.');
             }
-            $latest = MktSubmission::query()
-                ->where('listing_id', $listingId)
-                ->orderByDesc('created_at')
-                ->first();
+            $listingIds[] = $listingId;
+        }
+
+        // Same latest row as orderByDesc(created_at)->first() per listing; violation order stays the pluck order.
+        /** @var array<string, MktSubmission> $latestByListing */
+        $latestByListing = [];
+        foreach (array_chunk($listingIds, 500) as $chunk) {
+            foreach (
+                MktSubmission::query()
+                    ->whereIn('listing_id', $chunk)
+                    ->orderByDesc('created_at')
+                    ->get() as $submission
+            ) {
+                /** @var MktSubmission $submission */
+                if (! isset($latestByListing[$submission->listing_id])) {
+                    $latestByListing[$submission->listing_id] = $submission;
+                }
+            }
+        }
+
+        foreach ($listingIds as $listingId) {
+            $latest = $latestByListing[$listingId] ?? null;
             if ($latest === null || $latest->status !== MktSubmissionStatus::Approved) {
                 $violations[] = $listingId;
             }
