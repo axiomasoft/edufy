@@ -41,7 +41,7 @@ final readonly class LessonWindowReader implements LessonWindowReaderContract
             $rows = [];
             for ($date = $first; $date <= $last; $date = $date->modify('+1 day')) {
                 $candidates = $this->candidates->forDate(date: $date->format('Y-m-d'), parityRule: $parity);
-                $periods = Period::query()->whereIn('id', array_values(array_filter(array_map(fn ($candidate) => $candidate->periodId, $candidates))))->get()->keyBy('id');
+                $periods = Period::query()->where('school_id', $schoolId)->whereIn('id', array_values(array_filter(array_map(fn ($candidate) => $candidate->periodId, $candidates))))->get()->keyBy('id');
                 foreach ($candidates as $candidate) {
                     $period = $periods->get($candidate->periodId);
                     if ($period === null) {
@@ -69,7 +69,7 @@ final readonly class LessonWindowReader implements LessonWindowReaderContract
             return new LessonWindowReadResult(complete: false, lessons: [], reason: 'unknown_timezone');
         }
         $timezone = new DateTimeZone($school->timezone);
-        $periods = Period::query()->whereIn('id', array_map(fn (LessonPeriodRequest $request): string => $request->periodId, $requests))->get()->keyBy('id');
+        $periods = Period::query()->where('school_id', $schoolId)->whereIn('id', array_map(fn (LessonPeriodRequest $request): string => $request->periodId, $requests))->get()->keyBy('id');
         $rows = [];
         foreach ($requests as $request) {
             $period = $periods->get($request->periodId);

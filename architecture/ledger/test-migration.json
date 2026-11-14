@@ -45729,6 +45729,26 @@
             "raw_sha256": "05493651523904c3d37be8f7e0e2357d663ecf8f427f767e44347b29f4a12c79"
           }
         ]
+      },
+      {
+        "file": "modules/school/Timetable/tests/Unit/Invariants/ClockSlotOverlapTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite school Timetable unit --filter=ClockSlotOverlapTest",
+            "report": "storage/hybrid/suite/s1103342207334/tuple-8.json",
+            "raw_report": "storage/hybrid/suite/s1103342207334/tuple-8.json.raw",
+            "raw_sha256": "5d70b5b93ed8697c977908b178be1d5360339522156a8590bd21d85c29bfae5b"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

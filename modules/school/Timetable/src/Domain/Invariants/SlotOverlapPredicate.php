@@ -270,7 +270,32 @@ final readonly class SlotOverlapPredicate
 
     private function timesOverlap(string $leftStartsAt, string $leftEndsAt, string $rightStartsAt, string $rightEndsAt): bool
     {
-        return $leftStartsAt < $rightEndsAt && $rightStartsAt < $leftEndsAt;
+        $leftStart = $this->clockMicros($leftStartsAt);
+        $leftEnd = $this->clockMicros($leftEndsAt);
+        $rightStart = $this->clockMicros($rightStartsAt);
+        $rightEnd = $this->clockMicros($rightEndsAt);
+        if ($leftStart === null || $leftEnd === null || $rightStart === null || $rightEnd === null) {
+            return $leftStartsAt < $rightEndsAt && $rightStartsAt < $leftEndsAt;
+        }
+
+        return $leftStart < $rightEnd && $rightStart < $leftEnd;
+    }
+
+    /** PostgreSQL time keeps up to six fractional digits; comparisons retain the half-open interval. */
+    private function clockMicros(string $time): ?int
+    {
+        if (preg_match('/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.(\d{1,6}))?$/', trim($time), $matches) !== 1) {
+            return null;
+        }
+        $hours = (int) $matches[1];
+        $minutes = (int) $matches[2];
+        $seconds = (int) ($matches[3] ?? 0);
+        $fraction = (int) str_pad($matches[4] ?? '', 6, '0');
+        if ($hours > 24 || $minutes > 59 || $seconds > 59 || ($hours === 24 && ($minutes !== 0 || $seconds !== 0 || $fraction !== 0))) {
+            return null;
+        }
+
+        return (($hours * 3600) + ($minutes * 60) + $seconds) * 1000000 + $fraction;
     }
 
     /** @param array<string, mixed> $attributes */

@@ -160,18 +160,32 @@ final readonly class LessonScheduleSlotEloquentReader implements LessonScheduleS
                     ->orderBy('id')
                     ->get()
                     ->all();
+                $missingMoveIds = [];
                 foreach ($incomingMoved as $move) {
-                    if ($move->timetable_entry_id !== null && ! in_array($move->timetable_entry_id, $entryIds, true)) {
-                        $movedEntry = TimetableEntry::query()->useWritePdo()
-                            ->where('school_id', $schoolId)
-                            ->where('class_subject_id', $classSubjectId)
-                            ->whereKey($move->timetable_entry_id)
-                            ->first();
-                        if ($movedEntry !== null) {
-                            $entries[] = $movedEntry;
-                            $entryIds[] = (string) $movedEntry->id;
-                            $changes[] = $move;
-                        }
+                    $moveEntryId = $move->timetable_entry_id;
+                    if (is_string($moveEntryId) && $moveEntryId !== '' && ! in_array($moveEntryId, $entryIds, true)) {
+                        $missingMoveIds[$moveEntryId] = true;
+                    }
+                }
+                $movedEntries = $missingMoveIds === []
+                    ? []
+                    : TimetableEntry::query()->useWritePdo()
+                        ->where('school_id', $schoolId)
+                        ->where('class_subject_id', $classSubjectId)
+                        ->whereIn('id', array_keys($missingMoveIds))
+                        ->get()
+                        ->keyBy(fn (TimetableEntry $entry): string => (string) $entry->id)
+                        ->all();
+                foreach ($incomingMoved as $move) {
+                    $moveEntryId = $move->timetable_entry_id;
+                    if (! is_string($moveEntryId) || $moveEntryId === '' || in_array($moveEntryId, $entryIds, true)) {
+                        continue;
+                    }
+                    $movedEntry = $movedEntries[$moveEntryId] ?? null;
+                    if ($movedEntry !== null) {
+                        $entries[] = $movedEntry;
+                        $entryIds[] = (string) $movedEntry->id;
+                        $changes[] = $move;
                     }
                 }
 
@@ -223,10 +237,15 @@ final readonly class LessonScheduleSlotEloquentReader implements LessonScheduleS
             $entriesById[(string) $e->id] = $e;
         }
         $incomingMove = null;
+        $incomingEntryIds = [];
         foreach ($changes as $change) {
             if ($change->change_type->value === 'moved' && $change->moved_to_date?->toDateString() === $lessonDate) {
-                $sourceEntry = $change->timetable_entry_id !== null ? ($entriesById[$change->timetable_entry_id] ?? null) : null;
+                $sourceEntry = is_string($change->timetable_entry_id) ? ($entriesById[$change->timetable_entry_id] ?? null) : null;
                 if ($sourceEntry !== null) {
+                    $targetPeriod = $change->period_id ?? $sourceEntry->period_id;
+                    if ($periodId !== null && $targetPeriod !== $periodId) {
+                        continue;
+                    }
                     $sourceDate = $change->date->toDateString();
                     $sourceTo = $sourceEntry->valid_to?->toDateString();
                     if ($sourceTo !== null && $sourceTo === $sourceDate && $validToRule === 'exclusive') {
@@ -247,6 +266,7 @@ final readonly class LessonScheduleSlotEloquentReader implements LessonScheduleS
                             reason: 'moved_origin_on_exclusive_valid_to',
                         );
                     }
+                    $incomingEntryIds[(string) $sourceEntry->id] = true;
                     $incomingMove = [$sourceEntry, $change];
                 }
             }
@@ -269,6 +289,48 @@ final readonly class LessonScheduleSlotEloquentReader implements LessonScheduleS
                 scheduleRevision: hash('sha256', 'adjacent_conflict:'.json_encode(array_map(static fn (TimetableEntry $e): string => (string) $e->id, $activeEntries))),
                 observedAt: $observedAt,
                 reason: 'valid_to_adjacent_entry_conflict',
+            );
+        }
+
+        $occupiedIds = [];
+        foreach ($activeEntries as $activeEntry) {
+            // Keep the legacy observation for a changed slot, but cancelled and outgoing
+            // occurrences do not occupy it when checking an incoming move.
+            $occupiesSlot = true;
+            foreach ($changes as $change) {
+                if ((string) $change->timetable_entry_id === (string) $activeEntry->id
+                    && $change->date->toDateString() === $lessonDate
+                    && in_array($change->change_type->value, ['cancelled', 'moved'], true)) {
+                    $occupiesSlot = false;
+                    break;
+                }
+            }
+            if ($occupiesSlot) {
+                $occupiedIds[(string) $activeEntry->id] = true;
+            }
+        }
+        foreach (array_keys($incomingEntryIds) as $incomingEntryId) {
+            $occupiedIds[$incomingEntryId] = true;
+        }
+        if (count($occupiedIds) > 1) {
+            $overlapIds = array_keys($occupiedIds);
+            sort($overlapIds, SORT_STRING);
+
+            return new LessonScheduleSlotObservation(
+                status: 'conflict',
+                schoolId: $schoolId,
+                classSubjectId: $classSubjectId,
+                lessonDate: $lessonDate,
+                periodId: $periodId,
+                timetableEntryId: null,
+                plannedTeacherId: null,
+                effectiveTeacherId: null,
+                startsAt: null,
+                endsAt: null,
+                validToRule: $validToRule,
+                scheduleRevision: hash('sha256', 'slot_overlap:'.json_encode($overlapIds)),
+                observedAt: $observedAt,
+                reason: 'overlapping_schedule_slots',
             );
         }
 
@@ -326,7 +388,7 @@ final readonly class LessonScheduleSlotEloquentReader implements LessonScheduleS
         $changeSummary = [];
 
         foreach ($changes as $change) {
-            if ($change->timetable_entry_id !== $entry->id) {
+            if ((string) $change->timetable_entry_id !== (string) $entry->id) {
                 continue;
             }
             $changeType = $change->change_type->value;

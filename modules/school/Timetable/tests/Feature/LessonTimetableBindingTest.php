@@ -7,7 +7,10 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
@@ -41,7 +44,7 @@ it('reads PG16 schedule slots with exclusive vs inclusive valid_to boundaries, a
     $studentId = (string) Str::uuid7();
 
     $validToRule = 'exclusive';
-    app()->instance(\SchoolOrg\Contracts\ScheduleRecalculator::class, new class implements \SchoolOrg\Contracts\ScheduleRecalculator
+    app()->instance(ScheduleRecalculator::class, new class implements ScheduleRecalculator
     {
         public function recalculate(string $schoolId, string $from, string $to): void {}
     });
@@ -172,5 +175,49 @@ it('reads PG16 schedule slots with exclusive vs inclusive valid_to boundaries, a
         $movedConflict = $reader->read($studentId, $studentId, $school->id, $subject->id, '2026-10-16', $period->id);
         expect($movedConflict->status)->toBe('conflict')
             ->and($movedConflict->reason)->toBe('moved_origin_on_exclusive_valid_to');
+
+        // The real database forbids overlapping ordinary rows; keep that protection.
+        expect(fn () => DB::transaction(fn () => TimetableEntry::query()->create([
+            'school_id' => $school->id, 'class_id' => $class->id, 'class_subject_id' => $subject->id,
+            'period_id' => $period->id, 'weekday' => 4, 'week_parity' => WeekParity::Any,
+            'valid_from' => '2026-10-01', 'valid_to' => null, 'teacher_id' => $teacherB,
+        ])))->toThrow(QueryException::class, 'sch_timetable_entries_no_overlap');
+
+        // An incoming moved entry and an ordinary active entry also occupy two slots.
+        $incomingChange = LessonChange::query()->create([
+            'school_id' => $school->id, 'date' => '2026-10-08', 'timetable_entry_id' => $predecessor->id,
+            'change_type' => LessonChangeType::Moved, 'moved_to_date' => '2026-10-29',
+            'period_id' => $period->id, 'created_by' => $teacherA,
+        ]);
+        $incoming = $reader->read($studentId, $studentId, $school->id, $subject->id, '2026-10-29', $period->id);
+        expect($incoming->status)->toBe('conflict')->and($incoming->reason)->toBe('overlapping_schedule_slots');
+
+        $anotherPeriod = Period::query()->create([
+            'school_id' => $school->id, 'bell_schedule_id' => $bell->id, 'number' => 3,
+            'name' => '3 урок', 'starts_at' => '10:00', 'ends_at' => '10:45',
+        ]);
+        $incomingChange->update(['period_id' => $anotherPeriod->id]);
+        $separate = $reader->read($studentId, $studentId, $school->id, $subject->id, '2026-10-29', $period->id);
+        expect($separate->status)->toBe('planned')->and($separate->periodId)->toBe($period->id)
+            ->and($separate->timetableEntryId)->toBe($successor->id);
+
+        // A changed ordinary occurrence keeps its prior observation, but does not
+        // occupy the source slot and conflict with an incoming lesson.
+        $incomingChange->update(['period_id' => $period->id]);
+        $outgoing = LessonChange::query()->create([
+            'school_id' => $school->id, 'date' => '2026-10-29', 'timetable_entry_id' => $successor->id,
+            'change_type' => LessonChangeType::Cancelled, 'created_by' => $teacherA,
+        ]);
+        $cancelled = $reader->read($studentId, $studentId, $school->id, $subject->id, '2026-10-29', $period->id);
+        expect($cancelled->status)->toBe('cancelled')->and($cancelled->reason)->toBe('slot_cancelled')
+            ->and($cancelled->timetableEntryId)->toBe($successor->id);
+
+        $outgoing->update([
+            'change_type' => LessonChangeType::Moved, 'moved_to_date' => '2026-11-05', 'period_id' => $anotherPeriod->id,
+        ]);
+        $moved = $reader->read($studentId, $studentId, $school->id, $subject->id, '2026-10-29', $period->id);
+        expect($moved->status)->toBe('moved')->and($moved->reason)->toBe('slot_moved')
+            ->and($moved->timetableEntryId)->toBe($successor->id)
+            ->and($moved->movedToDate)->toBe('2026-11-05')->and($moved->movedToPeriodId)->toBe($anotherPeriod->id);
     });
 });

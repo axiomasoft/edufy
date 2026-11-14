@@ -42,7 +42,7 @@ final readonly class BuildSessionCandidates
                     $audience = $this->audience(audiences: $audiences, subjectId: $subjectId);
                     /** @var array{allowed: bool, weekday: int, mode: string} $policy */
                     $policy = $this->calendar->resolve(audience: $audience, days: $calendarDays[$date], weekday: CarbonImmutable::parse($date)->dayOfWeekIso);
-                    if (! $policy['allowed'] || $entry->weekday !== $policy['weekday'] || ! $this->matchesParity(entry: $entry, audience: $audience, date: $date, rule: $parityRule)) {
+                    if (! $policy['allowed'] || (int) $entry->weekday !== $policy['weekday'] || ! $this->matchesParity(entry: $entry, audience: $audience, date: $date, rule: $parityRule)) {
                         continue;
                     }
                     $entryChanges = $changes->where('timetable_entry_id', $entry->id);
