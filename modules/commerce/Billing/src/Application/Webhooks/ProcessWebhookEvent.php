@@ -109,16 +109,21 @@ final readonly class ProcessWebhookEvent
 
     private function eventKind(string $eventType): ?string
     {
-        if (str_contains($eventType, 'succeeded') || $eventType === 'payment.succeeded') {
+        $refund = str_contains($eventType, 'refund');
+        $failed = str_contains($eventType, 'failed') || $eventType === 'payment.failed';
+        $succeeded = str_contains($eventType, 'succeeded') || $eventType === 'payment.succeeded';
+
+        // refund.succeeded also contains "succeeded". A failed refund stays a failure, not a credit.
+        if ($refund && ! $failed && ($succeeded || str_contains($eventType, 'refunded'))) {
+            return 'refunded';
+        }
+
+        if ($succeeded && ! $refund) {
             return 'succeeded';
         }
 
-        if (str_contains($eventType, 'failed') || $eventType === 'payment.failed') {
+        if ($failed) {
             return 'failed';
-        }
-
-        if (str_contains($eventType, 'refunded') || $eventType === 'payment.refunded') {
-            return 'refunded';
         }
 
         return null;

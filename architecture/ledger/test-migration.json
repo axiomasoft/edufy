@@ -45549,6 +45549,26 @@
             "run_id": "pre-test-discovery"
           }
         ]
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Payments/AutoTopupLockTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "command": "tools/bin/suite commerce Billing application --filter=WebhooksTest|AutoTopupLockTest|BillingPayments auto-topup",
+            "report": "storage/hybrid/suite/s1055112081831/tuple-1.json",
+            "raw_report": "storage/hybrid/suite/s1055112081831/tuple-1.json.raw",
+            "raw_sha256": "d35f9caa6397fb99facf6bc8c71f3ab34606adcb29a09927088ff152d59785f7"
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

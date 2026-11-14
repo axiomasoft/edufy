@@ -18,6 +18,7 @@ use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Enums\WebhookStatus;
+use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
@@ -140,6 +141,34 @@ describe('BillingWebhooks receive action', function (): void {
 });
 
 describe('BillingWebhooks atomicity and recovery', function (): void {
+    it('keeps payment and refund webhook effects distinct and replayable', function (string $event, PaymentStatus $expected, bool $settled): void {
+        $fixture = webhooksPrepaidPurchase();
+        if ($settled) {
+            app(ProcessWebhookEvent::class)->execute(webhookId: webhooksReceiveSucceeded($fixture['external_id']));
+        }
+        $received = app(ReceiveProviderWebhook::class)->execute(provider: 'yookassa', headers: [], payload: [
+            'external_event_id' => 'evt_kind_'.$event,
+            'event_type' => $event,
+            'external_payment_id' => $fixture['external_id'],
+        ]);
+        $action = app(ProcessWebhookEvent::class);
+        $action->execute(webhookId: $received['webhook_id']);
+        $action->execute(webhookId: $received['webhook_id']);
+
+        expect(Payment::query()->findOrFail($fixture['payment_id'])->status)->toBe($expected)
+            ->and(PaymentWebhook::query()->findOrFail($received['webhook_id'])->status)->toBe(WebhookStatus::Processed)
+            ->and(CreditEntry::query()->where('entry_type', CreditEntryType::Purchase->value)->count())->toBe($settled || $event === 'payment.succeeded' ? 1 : 0)
+            ->and(CreditEntry::query()->where('entry_type', CreditEntryType::Refund->value)->count())->toBe($settled ? 1 : 0);
+        $balance = app(CreditAccount::class)->newQuery()->where('holder_id', $fixture['school']->id)->sole()->balance;
+        expect(bccomp((string) $balance, $event === 'payment.succeeded' ? '500.0000' : '0.0000', 4))->toBe(0);
+    })->with([
+        'payment succeeds' => ['payment.succeeded', PaymentStatus::Succeeded, false],
+        'payment fails' => ['payment.failed', PaymentStatus::Failed, false],
+        'legacy payment refund' => ['payment.refunded', PaymentStatus::Refunded, true],
+        'refund succeeds' => ['refund.succeeded', PaymentStatus::Refunded, true],
+        'refund never purchases pending payment' => ['refund.succeeded', PaymentStatus::Pending, false],
+    ]);
+
     it('recovers a succeeded payment with an unfinished invoice', function (): void {
         $fixture = webhooksPrepaidPurchase();
 

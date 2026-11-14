@@ -13,6 +13,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 
 final readonly class RunAutoTopup
 {
@@ -30,45 +31,48 @@ final readonly class RunAutoTopup
         OwnerAdmission::require('commerce.application.topup.runautotopup.execute');
 
         return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId): ?string {
-            $account = CreditAccount::query()->lockForUpdate()->find($accountId);
-            if ($account === null || ! OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->shouldTrigger(account: $account)) {
-                return null;
-            }
+            // FOR UPDATE lives only until the surrounding transaction ends. Without one, two triggers both pass the balance check.
+            return DB::transaction(function () use ($accountId): ?string {
+                $account = CreditAccount::query()->lockForUpdate()->find($accountId);
+                if ($account === null || ! OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->shouldTrigger(account: $account)) {
+                    return null;
+                }
 
-            $package = OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->package(account: $account);
-            if ($package === null) {
-                return null;
-            }
+                $package = OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->package(account: $account);
+                if ($package === null) {
+                    return null;
+                }
 
-            $schoolId = $account->holder_type === LegacyMorphTypes::SCHOOL
-                ? $account->holder_id
-                : null;
+                $schoolId = $account->holder_type === LegacyMorphTypes::SCHOOL
+                    ? $account->holder_id
+                    : null;
 
-            if ($schoolId === null) {
-                return null;
-            }
+                if ($schoolId === null) {
+                    return null;
+                }
 
-            $invoiceId = OwnerAdmission::resolve($this->issueInvoice, IssueInvoice::class)->execute(
-                schoolId: $schoolId,
-                amount: $package['amount'],
-                items: [[
-                    'label' => 'Auto top-up',
-                    'credits' => $package['credits'],
-                    'amount' => $package['amount'],
-                    '_auto_topup' => true,
-                ]],
-            );
+                $invoiceId = OwnerAdmission::resolve($this->issueInvoice, IssueInvoice::class)->execute(
+                    schoolId: $schoolId,
+                    amount: $package['amount'],
+                    items: [[
+                        'label' => 'Auto top-up',
+                        'credits' => $package['credits'],
+                        'amount' => $package['amount'],
+                        '_auto_topup' => true,
+                    ]],
+                );
 
-            $paymentId = OwnerAdmission::resolve($this->registerPayment, RegisterPayment::class)->execute(
-                invoiceId: $invoiceId,
-                provider: $package['provider'],
-                autoTopup: true,
-            );
+                $paymentId = OwnerAdmission::resolve($this->registerPayment, RegisterPayment::class)->execute(
+                    invoiceId: $invoiceId,
+                    provider: $package['provider'],
+                    autoTopup: true,
+                );
 
-            OwnerAdmission::resolve($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
-            OwnerAdmission::resolve($this->markInvoicePaid, MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
+                OwnerAdmission::resolve($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
+                OwnerAdmission::resolve($this->markInvoicePaid, MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
 
-            return $paymentId;
+                return $paymentId;
+            });
         });
     }
 }
