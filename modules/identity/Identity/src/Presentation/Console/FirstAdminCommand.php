@@ -8,8 +8,10 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\BootstrapAdmin;
 use Illuminate\Console\Command;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use SensitiveParameter;
 use Throwable;
 
 /**
@@ -28,6 +30,7 @@ final class FirstAdminCommand extends Command
 
     public function handle(BootstrapAdmin $admins, TenantContext $tenant): int
     {
+        $credential = null;
         try {
             $email = $this->requiredOption('email');
             $fault = $this->option('fail-after');
@@ -50,10 +53,24 @@ final class FirstAdminCommand extends Command
 
             return self::SUCCESS;
         } catch (Throwable $exception) {
-            $this->error($exception->getMessage());
+            $this->error($this->safeMessage($exception, $credential));
 
             return self::FAILURE;
         }
+    }
+
+    /** QueryException interpolates bound password hashes; the bootstrap secret must not be echoed either. */
+    private function safeMessage(Throwable $exception, #[SensitiveParameter] ?string $credential): string
+    {
+        if ($exception instanceof QueryException) {
+            return 'Identity bootstrap failed.';
+        }
+        $message = $exception->getMessage();
+        if ($credential !== null && $credential !== '' && str_contains($message, $credential)) {
+            return 'Identity bootstrap failed.';
+        }
+
+        return $message;
     }
 
     private function requiredOption(string $name): string

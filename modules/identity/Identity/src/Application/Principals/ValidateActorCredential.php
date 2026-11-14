@@ -9,6 +9,7 @@ use Identity\Domain\Models\ActorCredential;
 use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
+use SensitiveParameter;
 
 /**
  * Online check of an opaque actor credential.
@@ -19,7 +20,7 @@ final class ValidateActorCredential
     public function __construct(private SchoolCredentialPolicy $school) {}
 
     /** @return array{account_id: string, session_revision: int, principal_revision: int, expires_at: string, credential_type?: string, school_id?: string, operation?: ?string}|null */
-    public function execute(string $secret, string $audience, ?string $schoolId = null, ?string $operation = null): ?array
+    public function execute(#[SensitiveParameter] string $secret, string $audience, ?string $schoolId = null, ?string $operation = null): ?array
     {
         if ($secret === '' || $audience === '') {
             return null;

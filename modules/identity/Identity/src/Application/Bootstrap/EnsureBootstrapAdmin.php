@@ -8,10 +8,11 @@ use Identity\Contracts\BootstrapAdmin;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
+use SensitiveParameter;
 
 final readonly class EnsureBootstrapAdmin implements BootstrapAdmin
 {
-    public function ensure(string $email, string $credential): string
+    public function ensure(string $email, #[SensitiveParameter] string $credential): string
     {
         $email = mb_strtolower(trim($email));
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($credential) < 12) {
