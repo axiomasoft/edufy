@@ -46,19 +46,34 @@ final readonly class ReferenceWireHandlers
     public function jurisdiction(OperationRequest $request): HandlerResult
     {
         $school = (string) $request->payload['school_id'];
-        if ($request->scope['type'] !== 'school' || $request->scope['id'] !== $school || ! Str::isUuid($school)) {
+        if ($request->scope['owner'] !== 'government' || $request->scope['type'] !== 'school' || $request->scope['id'] !== $school || ! Str::isUuid($school)) {
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'government.school_scope_mismatch']]);
         }
 
         return $this->tenant->runFor(new TenantKey('school', $school), fn (): HandlerResult => new HandlerResult(['result' => [
-            'authority_id' => SchoolMinistryHistory::query()->where('school_id', $school)->whereNull('valid_to')->value('ministry_id'),
+            'authority_id' => $this->currentAuthority($school),
             'revision' => $this->jurisdictions->revision($school),
         ]]));
     }
 
+    private function currentAuthority(string $school): ?string
+    {
+        $date = today()->toDateString();
+        // A scheduled transfer closes the old interval in the future. Keep it current until [valid_from, valid_to) ends.
+        $history = SchoolMinistryHistory::query()->where('school_id', $school)
+            ->where('valid_from', '<=', $date)->orderByDesc('valid_from')->get(['ministry_id', 'valid_to']);
+        foreach ($history as $row) {
+            if ($row->valid_to === null || $row->valid_to->toDateString() > $date) {
+                return $row->ministry_id;
+            }
+        }
+
+        return null;
+    }
+
     private function assertPlatform(OperationRequest $request): void
     {
-        if ($request->scope['type'] !== 'platform' || $request->scope['id'] !== null) {
+        if ($request->scope['owner'] !== 'government' || $request->scope['type'] !== 'platform' || $request->scope['id'] !== null) {
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'government.platform_scope_required']]);
         }
     }

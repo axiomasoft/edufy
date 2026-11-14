@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Tests\Feature\Wire;
 
+use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\OwnerRuntimeFixture;
@@ -73,6 +74,33 @@ final class ReferenceWireTest extends ServiceTestCase
         }
         $this->assertSame(['authority_id' => $b, 'revision' => 2], $this->wire('jurisdictions/read', $scope, ['school_id' => $school])->json('data.result'));
         $this->assertSame(403, $this->wire('jurisdictions/read', [...$scope, 'id' => (string) Str::uuid7()], ['school_id' => $school])->status());
+    }
+
+    public function test_rejects_a_foreign_scope_owner_for_both_reference_operations(): void
+    {
+        $school = (string) Str::uuid7();
+        $this->assertSame(403, $this->wire('territories/read', [
+            'type' => 'platform', 'owner' => 'school', 'id' => null, 'purpose' => 'school.territory.select',
+        ], ['country_code' => 'KZ', 'region_code' => 'ALA'])->status());
+        $this->assertSame(403, $this->wire('jurisdictions/read', [
+            'type' => 'school', 'owner' => 'school', 'id' => $school, 'purpose' => 'school.jurisdiction.read',
+        ], ['school_id' => $school])->status());
+    }
+
+    public function test_future_jurisdiction_takes_effect_only_on_its_first_day(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-14 12:00:00 UTC'));
+        $school = (string) Str::uuid7();
+        $actor = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        [$a, $b] = [Ministry::factory()->create()->id, Ministry::factory()->create()->id];
+        $scope = ['type' => 'school', 'owner' => 'government', 'id' => $school, 'purpose' => 'school.jurisdiction.read'];
+        foreach ([[$a, '2026-11-01'], [$b, '2026-11-15']] as [$ministry, $from]) {
+            app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ChangeSchoolJurisdiction::class)
+                ->execute(schoolId: $school, newMinistryId: $ministry, actorId: $actor, effectiveFrom: $from));
+        }
+        $this->assertSame(['authority_id' => $a, 'revision' => 2], $this->wire('jurisdictions/read', $scope, ['school_id' => $school])->json('data.result'));
+        $this->travelTo(CarbonImmutable::parse('2026-11-15 00:00:00 UTC'));
+        $this->assertSame(['authority_id' => $b, 'revision' => 2], $this->wire('jurisdictions/read', $scope, ['school_id' => $school])->json('data.result'));
     }
 
     /**
