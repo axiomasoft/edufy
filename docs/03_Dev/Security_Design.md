@@ -73,7 +73,7 @@ created: 2026-06-10
 | A03 Injection | Eloquent ORM (без raw SQL), валидация FormRequest; **+ prompt injection — §6** |
 | A04 Insecure Design | Threat model §6 до кода; consent-gate в домене, не в UI |
 | A05 Misconfiguration | Debug off prod; CORS allowlist; Reverb — только wss; заголовки CSP/HSTS |
-| A06 Vulnerable Components | Dependabot + `composer audit` / `npm audit` в CI |
+| A06 Vulnerable Components | `composer audit` / `npm audit` в CI |
 | A07 Auth Failures | AzGuard: Argon2id, rate limit, password reset через подписанные ссылки TTL 1 ч |
 | A08 Integrity | Подписанные образы контейнеров; lock-файлы в git |
 | A09 Logging Failures | Маскировка PII в логах ([[Observability_Design]]); транскрипты — **не логируются**; audit_log на критичные действия |
