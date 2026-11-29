@@ -17,7 +17,7 @@ use Showcase\Application\Ports\School\EnrollmentService;
 /** One activation attempt; unknown outcomes must never be retried under a new intent automatically. */
 final readonly class HttpEnrollmentService implements EnrollmentService
 {
-    /** @param null|Closure(string): CallContext $context Optional retained command context for an explicit replay. */
+    /** @param null|Closure(string, ?string): CallContext $context Optional factory for the command context. */
     public function __construct(private WireClient $client, private TenantContext $tenant, private ?Closure $context = null) {}
 
     public function activate(
@@ -28,17 +28,21 @@ final readonly class HttpEnrollmentService implements EnrollmentService
         string $actorId,
         ?string $classId = null,
         ?string $entryOrderId = null,
+        ?string $operationId = null,
     ): EnrollmentData {
         $this->tenant->assertKey(new TenantKey('school', $schoolId));
-        foreach ([$studentId, $actorId, $classId, $entryOrderId] as $id) {
+        foreach ([$studentId, $actorId, $classId, $entryOrderId, $operationId] as $id) {
             if ($id !== null && ! Str::isUuid($id)) {
                 throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:invalid:not_applied');
             }
         }
         $context = $this->context === null
-            ? new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            ? new CallContext($operationId ?? CallContext::uuid(), CallContext::uuid(), [
                 'type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'enrollment.activate',
-            ]) : ($this->context)($schoolId);
+            ]) : ($this->context)($schoolId, $operationId);
+        if ($operationId !== null && $context->operationId !== $operationId) {
+            throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:operation_mismatch:not_applied');
+        }
         if ($context->scope !== ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'enrollment.activate']) {
             throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:scope_mismatch');
         }

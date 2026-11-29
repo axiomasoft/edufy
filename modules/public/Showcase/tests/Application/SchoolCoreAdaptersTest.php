@@ -6,13 +6,16 @@ use Composer\Autoload\ClassLoader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use Showcase\Application\Ports\School\EnrollmentService;
 use Showcase\Application\Ports\School\SchoolMembershipReader;
+use Showcase\Infrastructure\Clients\School\HttpEnrollmentService;
 use Showcase\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 
 beforeEach(function (): void {
@@ -190,6 +193,38 @@ it('binds the school port to the HTTP adapter and reads from the configured owne
     expect($reader)->toBeInstanceOf(HttpSchoolMembershipReader::class);
     $data = $this->tenant->runFor(new TenantKey('school', $this->school), fn () => $reader->inSchool($this->actor, $this->school));
     expect($data->positions)->toBe(['secretary', 'teacher']);
+});
+
+it('preserves the retained activation operation id through the provider context factory', function (): void {
+    $endpoint = $this->double->endpoint();
+    putenv('PUBLIC_SCHOOL_URL='.$endpoint->baseUrl);
+    putenv('PUBLIC_SCHOOL_CREDENTIAL='.substr($endpoint->authorization(), strlen('Bearer ')));
+    $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
+    $direct = new HttpEnrollmentService(new WireClient($catalog, $endpoint), $this->tenant);
+    $bound = app(EnrollmentService::class);
+    $operationId = CallContext::uuid();
+    $enrollmentId = CallContext::uuid();
+    $result = [
+        'enrollment_id' => $enrollmentId,
+        'student_id' => $this->actor,
+        'school_id' => $this->school,
+        'education_form' => 'full_time',
+        'entry_basis' => 'initial',
+        'enrolled_at' => '2026-10-22',
+        'class_enrollment_id' => null,
+    ];
+    $plan = fn (array $data) => $this->double->plan([
+        'school.enrollment.activate' => ['scenario' => 'success', 'data' => ['result' => $data]],
+    ]);
+    $activate = fn (EnrollmentService $service) => $this->tenant->runFor(new TenantKey('school', $this->school),
+        fn () => $service->activate($this->actor, $this->school, 'full_time', '2026-10-22', $this->actor, operationId: $operationId));
+
+    $plan($result);
+    expect($activate($direct)->enrollmentId)->toBe($enrollmentId);
+
+    $plan(array_replace($result, ['enrollment_id' => CallContext::uuid()]));
+    expect($bound)->toBeInstanceOf(HttpEnrollmentService::class)
+        ->and($activate($bound)->enrollmentId)->toBe($enrollmentId);
 });
 
 it('fails closed at resolution when the owner endpoint is unconfigured', function (): void {

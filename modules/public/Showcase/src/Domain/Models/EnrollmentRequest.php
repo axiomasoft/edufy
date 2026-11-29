@@ -28,6 +28,9 @@ use Showcase\Domain\Models\Concerns\HasEnrollmentRequestWritePath;
  * @property EnrollmentRequestStatus $status
  * @property string|null $processed_by
  * @property string|null $enrollment_id
+ * @property string|null $activation_operation_id
+ * @property string|null $activation_input_digest
+ * @property CarbonImmutable|null $activation_started_at
  * @property string|null $student_user_id
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -45,6 +48,7 @@ final class EnrollmentRequest extends Model
     {
         return [
             'status' => EnrollmentRequestStatus::class,
+            'activation_started_at' => 'immutable_datetime',
         ];
     }
 

@@ -72,8 +72,8 @@ beforeEach(function (): void {
             'scenario' => $scenario, 'data' => ['result' => $data], 'delay_ms' => 1500,
         ]]);
     };
-    $this->activate = fn () => $this->tenant->runFor(new TenantKey('school', $this->school),
-        fn () => $this->enrollments->activate($this->student, $this->school, 'full_time', '2026-10-22', $this->actor, $this->classId, $this->order));
+    $this->activate = fn (?string $operationId = null) => $this->tenant->runFor(new TenantKey('school', $this->school),
+        fn () => $this->enrollments->activate($this->student, $this->school, 'full_time', '2026-10-22', $this->actor, $this->classId, $this->order, $operationId));
     $this->inSchool = fn (Closure $call) => $this->tenant->runFor(new TenantKey('school', $this->school), $call);
     $this->publicPost = ['ref' => 'news-ref-1', 'body' => 'Public news', 'status' => 'published'];
     $this->savedOwnerEnv = [];
@@ -132,6 +132,41 @@ it('uses a retained command context for an explicit idempotent replay', function
     $second = json_decode((string) $this->schoolHistory[1]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);
     expect($second)->toBe($first)->and($second['operation_id'])->toBe($context->operationId)
         ->and($second['causation_id'])->toBe($context->causationId)->and($second['reason'])->toBe($context->reason);
+});
+
+it('uses a supplied operation id in the default command context', function (): void {
+    $operationId = CallContext::uuid();
+    ($this->planEnrollment)($this->enrollment);
+
+    expect(($this->activate)($operationId)->enrollmentId)->toBe($this->enrollmentId)
+        ->and($this->schoolHistory)->toHaveCount(1);
+    $envelope = json_decode((string) $this->schoolHistory[0]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);
+    expect($envelope['operation_id'])->toBe($operationId);
+});
+
+it('rejects an invalid activation operation id before IO', function (): void {
+    expect(fn () => ($this->activate)('invalid-operation-id'))
+        ->toThrow(CapabilityUnavailable::class, 'wire:invalid:not_applied')
+        ->and($this->schoolHistory)->toBe([]);
+});
+
+it('rejects a context factory that replaces the retained operation id before IO', function (): void {
+    $operationId = CallContext::uuid();
+    $this->enrollments = new HttpEnrollmentService(
+        $this->schoolClient,
+        $this->tenant,
+        function (string $schoolId, ?string $retainedId) use ($operationId): CallContext {
+            expect($schoolId)->toBe($this->school)->and($retainedId)->toBe($operationId);
+
+            return new CallContext(CallContext::uuid(), CallContext::uuid(), [
+                'type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'enrollment.activate',
+            ]);
+        },
+    );
+
+    expect(fn () => ($this->activate)($operationId))
+        ->toThrow(CapabilityUnavailable::class, 'wire:operation_mismatch:not_applied')
+        ->and($this->schoolHistory)->toBe([]);
 });
 
 it('does not turn a failed activation or unknown outcome into success or retry', function (string $scenario, string $reason): void {
