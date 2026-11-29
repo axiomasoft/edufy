@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Exercise the real generator with controlled metadata only: no Git history, vendor or database.
+// Exercise the real generator with controlled metadata only: no Git history or database.
 require __DIR__.'/../bin/lib/workspace.php';
 
 use function EdufyTools\encodeJson;
@@ -62,7 +62,7 @@ $snapshot = static function () use ($workspace): array {
 $run = static function (string $name, array $arguments) use ($workspace, $snapshot, &$commands): array {
     // Old mtimes make even a same-byte rewrite visible, including new or removed empty directories.
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($workspace, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $entry) {
-        if (! touch($entry->getPathname(), 946684800)) {
+        if (! $entry->isLink() && ! touch($entry->getPathname(), 946684800)) {
             throw new RuntimeException('cannot set fixture mtime: '.$entry->getPathname());
         }
     }
@@ -111,6 +111,9 @@ try {
     foreach (['tools/bin/new-service', 'tools/bin/lib/workspace.php'] as $file) {
         $put($file, file_get_contents(root().'/'.$file));
     }
+    if (is_file(root().'/tools/vendor/autoload.php')) {
+        symlink(root().'/tools/vendor', $workspace.'/tools/vendor');
+    }
     $profiles = ['profiles' => [
         ['id' => 'catalog', 'kind' => 'owner', 'modules' => ['Catalog', 'Search'], 'schema' => 'catalog', 'process_roles' => ['http', 'console', 'worker']],
         ['id' => 'portal', 'kind' => 'bff', 'modules' => [], 'process_roles' => ['http', 'console']],
@@ -127,7 +130,8 @@ try {
             'extra' => ['laravel' => ['providers' => ['Fixture\\'.$module.'ServiceProvider']], 'edufy' => ['depends_on' => $dependencies]],
         ]));
     }
-    $put('compose.yaml', "services:\n  pgsql:\n    image: postgres:18\n");
+    $compose = "services:\n  pgsql:\n    image: postgres:18\n";
+    $put('compose.yaml', $compose);
     $generated = [
         'composer.json', 'artisan', 'bootstrap/app.php', 'bootstrap/providers.php', 'bootstrap/cache/.gitignore',
         'storage/app/.gitignore', 'storage/framework/cache/.gitignore', 'storage/framework/sessions/.gitignore',
@@ -154,11 +158,10 @@ try {
     $expect(isset($composer['require']['edufy/catalog'], $composer['require']['edufy/search'], $composer['require']['edufy/wire'])
         && str_contains($baseline['apps/catalog/bootstrap/providers.php'], 'CatalogServiceProvider::class')
         && str_contains($baseline['apps/catalog/bootstrap/providers.php'], 'SearchServiceProvider::class')
-        && str_contains($baseline['compose.yaml'], '  svc-catalog-worker:')
-        && str_contains($baseline['compose.yaml'], '  svc-portal:'), 'normal generation includes module dependencies, providers and process profiles');
+        && $baseline['compose.yaml'] === $compose, 'normal generation includes module dependencies and providers and preserves Compose');
     $check('healthy baseline', 0, 'new-service check: OK');
 
-    // Keep every generated-file comparison and the compose block observable, across owner and BFF apps.
+    // Keep every generated-file comparison and the Compose guard observable, across owner and BFF apps.
     foreach (['catalog', 'portal'] as $id) {
         foreach ($generated as $file) {
             $path = 'apps/'.$id.'/'.$file;
@@ -167,9 +170,13 @@ try {
             $put($path, $baseline[$path]);
         }
     }
-    $put('compose.yaml', str_replace('  svc-catalog:', '  svc-drift:', $baseline['compose.yaml']));
-    $check('compose profile drift', 1, 'compose.yaml (generated service profiles) differs from the generator');
-    $put('compose.yaml', $baseline['compose.yaml']);
+    foreach (["  svc-school:\n    image: postgres:18\n", "    volumes: [/home/user/packages:/repo]\n"] as $legacy) {
+        $put('compose.yaml', $compose.$legacy);
+        $check('forbidden Compose entry', 1, 'compose.yaml (forbidden legacy app/svc-* or host path)');
+        [$exit, , $stderr, $before, $after] = $run('normal generation refuses legacy Compose', ['--all', '--force']);
+        $expect($exit === 1 && str_contains($stderr, 'compose.yaml') && $before === $after, 'normal generation fails before writing any files');
+    }
+    $put('compose.yaml', $compose);
     $put('apps/catalog/composer.json', $baseline['apps/catalog/composer.json']."\n");
     $check('force cannot write during check', 1, 'apps/catalog/composer.json differs from the generator', ['--check', '--force']);
     $put('apps/catalog/composer.json', $baseline['apps/catalog/composer.json']);

@@ -10,7 +10,14 @@ trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 
 source "$ROOT/tools/tests/lib/workspace-copy.sh"
-copy() { workspace_copy; }
+copy() {
+  local d
+  d=$(workspace_copy) || return
+  if [ -f "$ROOT/tools/vendor/autoload.php" ]; then
+    ln -s "$ROOT/tools/vendor" "$d/tools/vendor" || return
+  fi
+  echo "$d"
+}
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib/case-watchdog.sh"
 expect() { # name, expected exit, regex, workspace dir
@@ -114,6 +121,12 @@ expect "passport without the 17 fixed sections (W8)" 1 "W8 modules/school/Journa
 # P13: a hand edit of a generated app file is W10 drift against tools/bin/new-service.
 d=$(copy); echo "// hand edit" >> "$d/apps/school/bootstrap/app.php"
 expect "generated app file drift (W10)" 1 "W10 apps/school/bootstrap/app.php" "$d"
+
+d=$(copy); sed -i '/^services:/a\  svc-school:\n    image: postgres:18' "$d/compose.yaml"
+expect "legacy Compose service (W10)" 1 'W10 compose\.yaml.*forbidden legacy' "$d"
+
+d=$(copy); sed -i '/^  pgsql:/a\    working_dir: /home/user/packages' "$d/compose.yaml"
+expect "hardcoded Compose host path (W10)" 1 'W10 compose\.yaml.*host path' "$d"
 
 # K1/K2 SQL capability policy negatives (missing consumer, unauthorized extra consumer).
 d=$(copy); service_edit "$d/apps/school/service.json" '$j->db->sql_capability_consumes=["K1"];'

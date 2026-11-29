@@ -3,6 +3,7 @@
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,44 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / ".local/workspace.env"
 DEFAULTS = {"EDUFY_TOOLS_UID": os.getuid(), "EDUFY_TOOLS_GID": os.getgid()}
+MIN_COMPOSE_VERSION = (2, 24, 4)
 USAGE = "Usage: tools/bin/workspace-env init | check | run COMMAND [ARG ...]"
+
+
+def docker_probe(env, *args):
+    return subprocess.run(["docker", *args], env=env, capture_output=True, text=True)
+
+
+def detect_docker_env(env):
+    if env.get("DOCKER_HOST"):
+        return env
+    context = docker_probe(env, "context", "show")
+    if context.returncode == 0 and context.stdout.strip() not in ("", "default"):
+        return env
+    if docker_probe(env, "info", "--format", "{{.ServerVersion}}").returncode == 0:
+        return env
+    runtime_dir = Path(env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+    socket = runtime_dir / "docker.sock"
+    return dict(env, DOCKER_HOST=f"unix://{socket}") if socket.is_socket() else env
+
+
+def require_compose_version(env):
+    try:
+        result = docker_probe(env, "compose", "version", "--short")
+        raw = result.stdout.strip().removeprefix("v")
+        version = re.match(r"^(\d+)\.(\d+)\.(\d+)", raw)
+        if result.returncode:
+            detail = f"plugin unavailable: {result.stderr.strip()}"
+        elif version is None:
+            detail = f"cannot parse version {raw!r}"
+        elif tuple(map(int, version.groups())) < MIN_COMPOSE_VERSION:
+            detail = f"found {raw}"
+        else:
+            return
+    except OSError as error:
+        detail = str(error)
+    print(f"workspace-env: docker compose >= 2.24.4 required ({detail})", file=sys.stderr)
+    sys.exit(2)
 
 
 def numeric_id(key, value):
@@ -66,9 +104,18 @@ def main(args):
 
     env = dict(os.environ, **values, COMPOSE_DISABLE_ENV_FILE="1")
     env.pop("COMPOSE_ENV_FILES", None)
+    detected = detect_docker_env(env) if shutil.which("docker", path=env.get("PATH")) else env
+    # Also check wrappers (such as dev-contour) that invoke Compose after exec.
+    direct_compose = args[0] == "run" and Path(args[1]).name == "docker" and "compose" in args[2:]
+    if args == ["check"] or direct_compose or env.get("EDUFY_WORKSPACE_REQUIRE_COMPOSE") != "0":
+        require_compose_version(detected)
     if args[0] == "run":
-        os.execvpe(args[1], args[1:], env)
+        if detected is not env:
+            subprocess.run(["docker", "info", "--format", "{{.ServerVersion}}"], env=detected,
+                           stdout=subprocess.DEVNULL, check=True)
+        os.execvpe(args[1], args[1:], detected)
 
+    env = detected
     subprocess.run(["docker", "info", "--format", "{{.ServerVersion}}"], env=env, check=True)
     env["EDUFY_SUITE_NETWORK_ID"] = "edufy-workspace-preflight"
     subprocess.run(
