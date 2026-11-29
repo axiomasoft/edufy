@@ -631,9 +631,97 @@ function contextOperations(string $root): array
     return $operations;
 }
 
+/**
+ * @param  list<array<string, mixed>>  $records
+ * @param  array<string, mixed>  $ownershipDoc
+ * @return array<string, list<string>> Sorted unique table names by module.
+ */
+function resolveModuleOwnedTables(array $records, array $ownershipDoc): array
+{
+    $byModule = [];
+    $moduleService = [];
+    $notOwned = [];
+    foreach ($records as $record) {
+        $module = $record['name'];
+        $byModule[$module] = [];
+        $moduleService[$module] = $record['service'];
+        $notOwned[$module] = array_fill_keys($record['not_owned'] ?? [], true);
+    }
+
+    $assigned = [];
+    $excludedTables = [];
+    foreach ($ownershipDoc['objects'] ?? [] as $object) {
+        if (($object['kind'] ?? null) !== 'table') {
+            continue;
+        }
+        $table = $object['name'] ?? null;
+        $service = $object['owner_service'] ?? null;
+        if (($object['technical_carrier'] ?? false) === true || in_array($service, ['runtime', 'integration'], true)) {
+            if (is_string($table)) {
+                $excludedTables[$table] = true;
+            }
+            continue;
+        }
+        if (! is_string($table) || $table === '') {
+            throw new \RuntimeException('ownership: table object without a name');
+        }
+        $module = $object['owner_module'] ?? null;
+        if (! is_string($module) || ! isset($moduleService[$module])) {
+            throw new \RuntimeException("ownership: table {$table} has missing or unknown owner_module ".json_encode($module));
+        }
+        if ($service !== $moduleService[$module]) {
+            throw new \RuntimeException("ownership: table {$table} owner_service mismatch for module {$module}");
+        }
+        if (isset($notOwned[$module][$table])) {
+            throw new \RuntimeException("ownership: table {$table} has owner_module {$module} and appears in {$module}.not_owned");
+        }
+        if (isset($assigned[$table]) && $assigned[$table] !== $module) {
+            throw new \RuntimeException("ownership: ambiguous table {$table} claimed by {$assigned[$table]} and {$module}");
+        }
+        $assigned[$table] = $module;
+    }
+
+    foreach ($records as $record) {
+        $module = $record['name'];
+        foreach ($record['owns_tables'] ?? [] as $table) {
+            if (isset($excludedTables[$table])) {
+                continue;
+            }
+            if (isset($assigned[$table]) && $assigned[$table] !== $module) {
+                throw new \RuntimeException("ownership: modules.json owns_tables conflict on {$table}: {$module} vs {$assigned[$table]}");
+            }
+            $assigned[$table] = $module;
+        }
+    }
+
+    // Prefixes validate explicit assignments. They do not add table owners.
+    foreach ($records as $record) {
+        $module = $record['name'];
+        foreach ($record['owns_prefixes'] ?? [] as $prefix) {
+            foreach ($assigned as $table => $owner) {
+                if ($owner !== $module && str_starts_with((string) $table, $prefix) && ! isset($notOwned[$module][$table])) {
+                    throw new \RuntimeException(
+                        "ownership: prefix discrepancy on {$table} (prefix '{$prefix}' of {$module}, owned by {$owner}); declare in {$module}.not_owned"
+                    );
+                }
+            }
+        }
+    }
+
+    foreach ($assigned as $table => $module) {
+        $byModule[$module][] = (string) $table;
+    }
+    ksort($byModule, SORT_STRING);
+
+    return array_map(__NAMESPACE__.'\\contextStrings', $byModule);
+}
+
 /** Derived graph and module cards. Only existing manifests, module sources and contract ports supply facts. */
 function contextArtifacts(string $root, array $services, array $modules, array $records): array
 {
+    $ownershipPath = $root.'/architecture/manifests/data-ownership.json';
+    $ownershipDoc = is_file($ownershipPath) ? readJson($ownershipPath) : ['objects' => []];
+    $resolvedTables = resolveModuleOwnedTables($records, $ownershipDoc);
     $operations = contextOperations($root);
     $providers = ['http' => [], 'events' => []];
     foreach ($services as $id => $service) {
@@ -699,7 +787,7 @@ function contextArtifacts(string $root, array $services, array $modules, array $
             $tests[$suite] = count(contextFiles($root, $module['dir'].'/tests/'.$suite));
         }
         $cards[$name] = ['module' => $name, 'service' => $module['service'], 'namespace' => $record['namespace'],
-            'path' => $record['path'], 'provider' => $record['provider'], 'owns_tables' => contextStrings($record['owns_tables']),
+            'path' => $record['path'], 'provider' => $record['provider'], 'owns_tables' => $resolvedTables[$name] ?? [],
             'handlers' => contextHandlers($root, $record['path']), 'consumes_http' => $ports,
             'events_produced' => contextStrings(array_values(array_filter($services[$module['service']]['provides']['events'] ?? [],
                 static fn (string $event): bool => str_starts_with($event, $record['module_short'].'.')))),
