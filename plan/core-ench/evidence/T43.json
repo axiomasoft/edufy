@@ -1,0 +1,121 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T43",
+  "slug": "identity-documentation-acceleration",
+  "wave": 11,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "21488867bf685bc643901a53a3b81b1dbca2aea3",
+  "completed_at": "2026-11-29T22:24:38Z",
+  "modified_files": [
+    "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
+    "modules/identity/Identity/src/Presentation/Http/PrivateDocumentation.php",
+    "modules/identity/Identity/tests/Feature/Boundary/PrivateDocumentationTest.php",
+    "docker/app.Dockerfile"
+  ],
+  "created_files": [
+    "docker/nginx/documentation-internal.conf",
+    "tools/tests/documentation-acceleration.sh"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T45",
+      "kind": "identity_image_and_workspace_check",
+      "reason": "Updated the identity-with-documentation stage and added the internal Nginx location for private documentation.",
+      "commands": [
+        "php tools/bin/workspace check",
+        "bash tools/tests/documentation-acceleration.sh"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "tools/bin/suite identity Identity integration --filter=PrivateDocumentationTest",
+      "exit_code": 0,
+      "binding_mode": "run-in-docker.sh_pg16_module_harness",
+      "log_path": "storage/hybrid/modernization/T43/private-documentation-test.log",
+      "summary": "The requested Identity integration filter passed via the repository module harness on agelto_dev-app:latest and postgres:16-alpine. All 6 tests and 163 assertions passed with Identity source resolved from the T43 worktree."
+    },
+    {
+      "command": "bash tools/tests/documentation-acceleration.sh",
+      "exit_code": 0,
+      "binding_mode": "live_nginx_fastcgi_pinned_image",
+      "log_path": "storage/hybrid/modernization/T43/documentation-acceleration.log",
+      "summary": "The production Identity stage built on the pinned web-stack fixture and nginx -t passed as www-data. Live HTTP confirmed 404 for external internal-path access, 302 for the guest, and exact private JS, CSS and HTML bytes with expected MIME types and HTML CSP for authorized requests."
+    },
+    {
+      "command": "pint --test (three Identity PHP files in the T43 diff)",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T43/pint.log",
+      "summary": "All three changed PHP files passed Pint."
+    },
+    {
+      "command": "git diff --check 21488867bf685bc643901a53a3b81b1dbca2aea3 && bash -n tools/tests/documentation-acceleration.sh",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T43/static-checks.log",
+      "summary": "Diff whitespace and Bash syntax checks passed."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T43 --base=21488867bf685bc643901a53a3b81b1dbca2aea3",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T43/plan-check-diff.log",
+      "summary": "The diff is within the allowed T43 write scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T43",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T43/plan-check-evidence.log",
+      "summary": "The evidence schema and task checks passed validation."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Internal Nginx prefix takes precedence over the public static asset regex",
+      "verified": true,
+      "note": "The snippet declares location ^~ /_internal_docs/ and the live smoke test serves JS and CSS through that location."
+    },
+    {
+      "trap": "The internal location denies direct requests",
+      "verified": true,
+      "note": "Direct GET requests to /_internal_docs/index.html and /_internal_docs/assets/app.js both returned 404."
+    },
+    {
+      "trap": "Private static assets keep a private no-store cache policy",
+      "verified": true,
+      "note": "Authorized live requests returned exact static bytes, private/no-store and no public, immutable, Expires or client-visible X-Accel-Redirect headers."
+    },
+    {
+      "trap": "Live authorization and artifact validation precede acceleration",
+      "verified": true,
+      "note": "The PostgreSQL-backed suite checked the guest, non-admin, demoted admin, revoked session, traversal, unlisted path, tampered file and symlink responses for absence of X-Accel-Redirect."
+    },
+    {
+      "trap": "PHP hashes artifacts without buffering the file body",
+      "verified": true,
+      "note": "hash_file validates SHA-256 before delivery. Acceleration returns an empty PHP body, and the direct PHP mode retains the original content assertions and streams the same bytes."
+    },
+    {
+      "trap": "Private VitePress build disables prefetch",
+      "verified": true,
+      "note": "The smoke script confirmed the existing VITEPRESS_PRIVATE_DOCS condition in docs/.vitepress/config.mts."
+    },
+    {
+      "trap": "The Identity image has one active inclusion and valid Nginx configuration",
+      "verified": true,
+      "note": "The exact stage was built with the baseline pinned web stack and synthetic artifacts. The server-level include in default.conf passed nginx -t under the runtime user."
+    },
+    {
+      "trap": "Strict scope and GEN isolation",
+      "verified": true,
+      "note": "Diff and evidence validators passed. IdentityServiceProvider.php, docker/nginx/default.conf, docs/.vitepress/config.mts and GEN files are outside the diff."
+    }
+  ],
+  "deviations": [
+    "In the mandated run-in-docker.sh container, the suite wrapper stopped at preflight because the linked worktree Git metadata was outside the Docker mount. The required filter instead ran through tools/bin/test's module harness, ledger selection and disposable PostgreSQL setup inside that runner. A worktree-first Identity autoloader used the mounted third-party dependencies without copying or rewriting vendor. See suite-wrapper-attempt.log and module-harness-invocation.log under storage/hybrid/modernization/T43/.",
+    "The Nginx build check used the production identity-with-documentation stage with a PHP authorization fixture and static test content on the pinned web stack. The Identity application authorization itself was exercised by the PostgreSQL-backed feature tests."
+  ]
+}

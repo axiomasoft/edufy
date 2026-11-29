@@ -59,6 +59,7 @@ final class PrivateDocumentationTest extends TestCase
         $this->get('/documentation/guide/topic')->assertOk()->assertContent('private topic');
         $asset = $this->get('/documentation/guide/@search.js');
         $asset->assertOk()->assertHeader('Content-Type', 'text/javascript; charset=utf-8')->assertContent('private search');
+        $asset->assertStreamedContent('private search');
         self::assertTrue($asset->headers->hasCacheControlDirective('no-store'));
         $this->head('/documentation/guide/@search.js')->assertOk()->assertContent('');
         $admin->update(['is_platform_admin' => false]);
@@ -114,6 +115,69 @@ final class PrivateDocumentationTest extends TestCase
         file_put_contents($this->artifacts.'/manifest.json', json_encode(['guide/@search.js' => [
             'mime' => 'text/html; charset=utf-8', 'sha256' => hash('sha256', 'private search')]], JSON_THROW_ON_ERROR));
         $this->get('/documentation/guide/@search.js')->assertNotFound();
+    }
+
+    public function test_accel_redirect_mode_returns_empty_body_and_internal_redirect_headers_only_for_platform_admin(): void
+    {
+        $this->app->instance(PrivateDocumentation::class, new PrivateDocumentation($this->artifacts, true));
+        $asset = '/documentation/guide/@search.js';
+        $guest = $this->get($asset)->assertStatus(302)
+            ->assertHeader('Location', '/documentation/login?next=%2Fdocumentation%2Fguide%2F%40search.js')
+            ->assertHeaderMissing('X-Accel-Redirect');
+        $this->assertPrivateNoStore($guest);
+
+        $this->login($this->user(false));
+        $this->assertPrivateNoStore($this->get($asset)->assertForbidden()->assertHeaderMissing('X-Accel-Redirect'));
+
+        $admin = $this->user(true);
+        $this->login($admin);
+        $html = $this->get('/documentation/')->assertOk()->assertContent('')
+            ->assertHeader('X-Accel-Redirect', '/_internal_docs/index.html')
+            ->assertHeader('X-Accel-Buffering', 'no')
+            ->assertHeader('Content-Type', 'text/html; charset=utf-8')
+            ->assertHeader('Content-Security-Policy')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Cross-Origin-Resource-Policy', 'same-origin')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+        $this->assertPrivateNoStore($html);
+        $js = $this->get($asset)->assertOk()->assertContent('')
+            ->assertHeader('X-Accel-Redirect', '/_internal_docs/guide/%40search.js')
+            ->assertHeader('Content-Type', 'text/javascript; charset=utf-8')
+            ->assertHeaderMissing('Content-Security-Policy');
+        $this->assertPrivateNoStore($js);
+
+        $admin->update(['is_platform_admin' => false]);
+        $this->assertPrivateNoStore($this->get($asset)->assertForbidden()->assertHeaderMissing('X-Accel-Redirect'));
+        LoginSession::query()->where('account_id', $admin->id)->update(['revoked_at' => now()]);
+        $this->assertPrivateNoStore($this->get($asset)->assertStatus(302)->assertHeaderMissing('X-Accel-Redirect'));
+    }
+
+    public function test_accel_redirect_mode_blocks_traversal_unlisted_tampered_and_symlink_without_emitting_redirect(): void
+    {
+        $site = new PrivateDocumentation($this->artifacts, true);
+        $this->app->instance(PrivateDocumentation::class, $site);
+        $this->login($this->user(true));
+        file_put_contents($this->artifacts.'/site/extra.html', 'unlisted');
+        file_put_contents($this->artifacts.'/site/index.html', 'changed');
+        rename($this->artifacts.'/site/guide/topic.html', $this->artifacts.'/outside');
+        symlink($this->artifacts.'/outside', $this->artifacts.'/site/guide/topic.html');
+
+        foreach (['../manifest.json', '..%2fmanifest.json', 'manifest.json', 'extra.html', '', 'guide/topic.html'] as $path) {
+            $response = $this->get('/documentation/'.$path)->assertNotFound()->assertHeaderMissing('X-Accel-Redirect');
+            $this->assertPrivateNoStore($response);
+        }
+
+        // These checks run without the HTTP middleware supplying cache headers.
+        foreach (['../manifest.json', '..%2fmanifest.json'] as $path) {
+            $response = TestResponse::fromBaseResponse($site->read($path));
+            $this->assertPrivateNoStore($response->assertNotFound()->assertHeaderMissing('X-Accel-Redirect'));
+        }
+    }
+
+    private function assertPrivateNoStore(TestResponse $response): void
+    {
+        self::assertTrue($response->headers->hasCacheControlDirective('private'));
+        self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
     }
 
     private function user(bool $admin): User
