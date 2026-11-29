@@ -42,7 +42,7 @@ declare(strict_types=1);
  *                                (identity.assert_canonical_reference_v1 is owned by identity_k1;
  *                                files.commit_binding_v1 is owned by files_k2), V7 every SECURITY DEFINER has an explicit trusted search_path
  *   db matrix [--out=<file>]     privilege matrix under the real LOGIN roles (allowed own CRUD; denied foreign
- *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes); exit 1 on any miss
+ *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes, role timeouts); exit 1 on any miss
  *   db roles                     planned roles and connection caps (no DB access)
  *   db digest <schema>...        admin: digest of each schema's catalog (used to prove migrate isolation)
  *   db reset <service>           admin, disposable targets only: DROP SCHEMA <schema> CASCADE and provision again
@@ -69,6 +69,8 @@ const TECHNICAL_SCHEMAS = ['integration'];
 const RECONCILIATION_FUNCTION = 'integration.reconcilerecipients(text,text,integer,text[],boolean)';
 
 const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
+
+const MAX_ROLE_TIMEOUT_MS = 2_147_483_647;
 
 function env(string $name, ?string $default = null): string
 {
@@ -165,6 +167,61 @@ function runtimeCaps(): array
     }
 
     return $caps;
+}
+
+/** @return array<string, array<string, int>> LOGIN role kind => PostgreSQL timeout => milliseconds */
+function roleTimeoutBudgets(): array
+{
+    $deadlines = readJson(root().'/architecture/manifests/resource-budgets.json')['deadlines_ms'] ?? [];
+    $timeouts = [];
+    foreach (['runtime', 'maintenance'] as $profile) {
+        foreach ([
+            'statement_timeout' => 'statement',
+            'lock_timeout' => 'lock',
+            'idle_in_transaction_session_timeout' => 'idle_in_transaction',
+        ] as $guc => $suffix) {
+            $key = $profile.'_'.$suffix;
+            $ms = $deadlines[$key] ?? null;
+            if (! is_int($ms) || $ms < 1 || $ms > MAX_ROLE_TIMEOUT_MS) {
+                fail("db: deadlines_ms.{$key} must be an integer from 1 to ".MAX_ROLE_TIMEOUT_MS);
+            }
+            $timeouts[$profile][$guc] = $ms;
+        }
+    }
+    $timeouts['migrator'] = $timeouts['maintenance'];
+
+    return $timeouts;
+}
+
+/** @return array<string, string> PostgreSQL role settings as name/value pairs */
+function roleSettings(?string $config): array
+{
+    $settings = [];
+    foreach (json_decode($config ?? '[]', true, flags: JSON_THROW_ON_ERROR) as $entry) {
+        [$name, $value] = explode('=', $entry, 2);
+        $settings[$name] = $value;
+    }
+
+    return $settings;
+}
+
+function timeoutMilliseconds(?string $value): ?int
+{
+    // Accept the provisioned milliseconds and PostgreSQL's canonical display units.
+    if ($value === null || ! preg_match('/\A(0|[1-9][0-9]*)\s*(ms|s|min|h|d)?\z/', trim($value), $matches)) {
+        return null;
+    }
+
+    $factor = match ($matches[2] ?? 'ms') {
+        'ms' => 1,
+        's' => 1_000,
+        'min' => 60_000,
+        'h' => 3_600_000,
+        'd' => 86_400_000,
+    };
+    $ms = (int) $matches[1] * $factor;
+
+    return $ms <= MAX_ROLE_TIMEOUT_MS ? $ms : null;
 }
 
 /** @return array{roles: list<array{role: string, login: bool, connection_limit: int|null, schema: string}>, sum: int, budget: int, max: int} */
@@ -1124,6 +1181,7 @@ function provision(): void
 {
     $database = env('EDUFY_DB_DATABASE');
     $plan = plannedRoles();
+    $roleTimeouts = roleTimeoutBudgets();
     if ($plan['sum'] > $plan['budget'] || $plan['budget'] > $plan['max']) {
         fail("db: connection caps {$plan['sum']} exceed the budget {$plan['budget']} (max {$plan['max']})");
     }
@@ -1153,6 +1211,9 @@ function provision(): void
         $db->exec("{$verb} ROLE {$role} LOGIN ".ROLE_ATTRIBUTES.' CONNECTION LIMIT '.(int) $r['connection_limit'].' PASSWORD '.$db->quote(password($r['role'])));
         $db->exec('GRANT CONNECT ON DATABASE '.ident($database).' TO '.$role);
         $db->exec('ALTER ROLE '.$role.' SET search_path = '.ident($r['schema']));
+        foreach ($roleTimeouts[$r['kind']] as $guc => $ms) {
+            $db->exec("ALTER ROLE {$role} SET {$guc} = '{$ms}ms'");
+        }
         // Exactly the planned memberships: none for runtime, <s>_owner (SET, no INHERIT) for migrator/maintenance.
         $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
         $members->execute([$r['role']]);
@@ -1626,6 +1687,7 @@ function matrix(): array
 {
     $schemas = array_values(schemas());
     $plan = plannedRoles();
+    $roleTimeouts = roleTimeoutBudgets();
     $db = admin();
     $db->setAttribute(\PDO::ATTR_EMULATE_PREPARES, true);
     $database = env('EDUFY_DB_DATABASE');
@@ -1658,9 +1720,9 @@ function matrix(): array
     };
     $tag = 'privilege_probe_'.bin2hex(random_bytes(4));
 
-    // Catalog: attributes, memberships, caps.
+    // Catalog: attributes, memberships, caps and LOGIN timeout defaults.
     foreach ($plan['roles'] as $r) {
-        $row = $q('SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls, rolreplication, rolinherit, rolcanlogin, rolconnlimit FROM pg_roles WHERE rolname = ?', [$r['role']])[0] ?? null;
+        $row = $q('SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls, rolreplication, rolinherit, rolcanlogin, rolconnlimit, array_to_json(rolconfig)::text AS config FROM pg_roles WHERE rolname = ?', [$r['role']])[0] ?? null;
         if ($row === null) {
             $record('attributes', $r['role'], false, 'role missing');
 
@@ -1671,6 +1733,13 @@ function matrix(): array
         $record('attributes', $r['role'].' no SUPERUSER/CREATEDB/CREATEROLE/BYPASSRLS/REPLICATION/INHERIT', $bad === [], implode(',', $bad));
         $record('attributes', $r['role'].' login='.($r['login'] ? 'yes' : 'no'), (bool) $row['rolcanlogin'] === $r['login']);
         $record('caps', $r['role'].' connection limit '.($r['connection_limit'] ?? -1), (int) $row['rolconnlimit'] === ($r['connection_limit'] ?? -1), 'actual '.$row['rolconnlimit']);
+        if ($r['login']) {
+            $settings = roleSettings($row['config']);
+            foreach ($roleTimeouts[$r['kind']] as $guc => $ms) {
+                $actual = $settings[$guc] ?? null;
+                $record('timeouts', $r['role'].' '.$guc, timeoutMilliseconds($actual) === $ms, "expected {$ms}ms, actual ".($actual ?? 'missing'));
+            }
+        }
         $members = array_column($q('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ? ORDER BY 1', [$r['role']]), 'rolname');
         $expected = in_array($r['kind'], ['migrator', 'maintenance'], true) ? [role($r['schema'], 'owner')] : [];
         $record('membership', $r['role'].' member of ['.implode(',', $expected).']', $members === $expected, 'actual ['.implode(',', $members).']');
