@@ -6,6 +6,7 @@ namespace SchoolOrg\Infrastructure;
 
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Database\Tenancy\TenantSqlTransaction;
 use LogicException;
 use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleCalendarDay;
@@ -20,7 +21,10 @@ use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class ScheduleSourceReader implements ScheduleSource
 {
-    public function __construct(private TenantContext $tenant) {}
+    public function __construct(
+        private TenantContext $tenant,
+        private ?TenantSqlTransaction $sqlTx = null,
+    ) {}
 
     public function activeSchoolIds(?string $afterId = null, int $limit = 100): array
     {
@@ -69,10 +73,13 @@ final readonly class ScheduleSourceReader implements ScheduleSource
 
     public function calendar(string $date): array
     {
-        return array_values(CalendarDay::query()->where('date', $date)->get()->map(fn (CalendarDay $day): ScheduleCalendarDay => new ScheduleCalendarDay(
-            type: $day->day_type, weekday: $day->moved_from_weekday === null ? null : (int) $day->moved_from_weekday,
-            grade: $day->grade === null ? null : (int) $day->grade, classId: $day->class_id,
-        ))->all());
+        return $this->sqlTx()->run(fn (): array => CalendarDay::query()->where('date', $date)->get()
+            ->map(fn (CalendarDay $day): ScheduleCalendarDay => new ScheduleCalendarDay(
+                type: $day->day_type,
+                weekday: $day->moved_from_weekday === null ? null : (int) $day->moved_from_weekday,
+                grade: $day->grade === null ? null : (int) $day->grade,
+                classId: $day->class_id,
+            ))->values()->all());
     }
 
     public function assertRooms(array $roomIds): void
@@ -103,5 +110,10 @@ final readonly class ScheduleSourceReader implements ScheduleSource
         }
 
         return $term->starts_on->toDateString();
+    }
+
+    private function sqlTx(): TenantSqlTransaction
+    {
+        return $this->sqlTx ?? app(TenantSqlTransaction::class);
     }
 }
