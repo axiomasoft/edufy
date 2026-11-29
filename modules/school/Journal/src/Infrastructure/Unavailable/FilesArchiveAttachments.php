@@ -10,7 +10,7 @@ use Journal\Application\Ports\Files\ArchiveAttachments;
 /** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class FilesArchiveAttachments implements ArchiveAttachments
 {
-    public function archive(string $attachableType, string $attachableId): void
+    public function archive(string $attachableType, string $attachableId, ?string $idempotencyKey = null): void
     {
         throw new CapabilityUnavailable('school.files.archive_attachments.archive', 'files', 'pending:school.files.archive_attachments.archive');
     }
