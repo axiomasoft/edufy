@@ -50,7 +50,7 @@ final class DownloadBytesController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'X-Accel-Buffering' => 'no',
         ];
-        $accelEnabled = config('files.storage.accel_redirect', filter_var(env('FILES_X_ACCEL_REDIRECT', false), FILTER_VALIDATE_BOOLEAN));
+        $accelEnabled = config('files.storage.accel_redirect', false);
         if ($accelEnabled === true && $download->localAccelPath !== null) {
             $encoded = implode('/', array_map('rawurlencode', explode('/', $download->localAccelPath)));
             $prefix = rtrim((string) config('files.storage.accel_prefix', '/_internal_files'), '/');

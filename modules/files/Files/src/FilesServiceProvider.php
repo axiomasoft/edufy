@@ -62,6 +62,7 @@ final class FilesServiceProvider extends ServiceProvider
 
             return new VaulterFileCustody(new Sha256ContentStore(new FlysystemStorageDriver($config)), $config->disk());
         });
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/storage.php', 'files.storage');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
         $this->registerUnavailableAdapters();
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));

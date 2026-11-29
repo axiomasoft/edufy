@@ -214,9 +214,12 @@ function verifyCtx(string $root): void
 
     $result = $cli('slice', 'ai.runs.decide');
     $slice = $decode($result);
+    $binding = $slice['entrypoints']['wire_binding'];
+    $boundary = $slice['commit_boundaries'][0];
     $expect($result['exit'] === 0 && $slice['schema_version'] === 'edufy.ctx-slice.v1'
-        && $slice['entrypoints']['wire_binding']['handler'] === $wire['handler']
-        && $slice['commit_boundaries'][0]['location'] === $wire['file'].':468'
+        && $binding['handler'] === $wire['handler']
+        && $boundary['wrapper'] === 'DB::transaction' && $boundary['wraps'] === $wire['handler']
+        && in_array($boundary['location'], [$wire['file'].':'.$binding['line'], $wire['file'].':'.($binding['line'] + 1)], true)
         && in_array('tools/bin/suite school Journal application', $slice['tests']['consumer_commands'], true), 'operation slice exposes paths, handler, transaction and consumer tests');
     $sliceMs = warmLatency($command('slice', 'ai.runs.decide'), $result);
     $expect($sliceMs < 150 && strlen($result['stdout']) <= 12000,
