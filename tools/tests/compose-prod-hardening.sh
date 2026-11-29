@@ -1,11 +1,31 @@
 #!/usr/bin/env bash
 # Check the normalized production role matrix and report property names only.
+# Source tasks can set COMPOSE_PROD_TEST_RENDER=1 before the canonical files are regenerated.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 php_bin="${EDUFY_PHP_BINARY:-php}"
-"$php_bin" tools/bin/compose-prod --check
-"$php_bin" tools/bin/compose-prod --check --files
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+compose_file=compose.prod.yaml
+files_compose_file=compose.prod.files.yaml
+if [[ ${COMPOSE_PROD_TEST_RENDER:-0} == 1 ]]; then
+  compose_file="$tmp/compose.prod.yaml"
+  files_compose_file="$tmp/compose.prod.files.yaml"
+  "$php_bin" tools/bin/compose-prod --render >"$compose_file"
+  "$php_bin" tools/bin/compose-prod --render --files >"$files_compose_file"
+else
+  "$php_bin" tools/bin/compose-prod --check
+  "$php_bin" tools/bin/compose-prod --check --files
+fi
+
+if grep -Eq 'COMPOSE_PARALLEL_LIMIT[[:space:]]*:?=[[:space:]]*1([[:space:]]|$)' docker/Makefile ||
+   ! grep -Fxq 'COMPOSE_PARALLEL_LIMIT ?= 4' docker/Makefile ||
+   ! grep -Fq 'run --rm --pull=never --network=none --user 0:0 --entrypoint php' docker/Makefile ||
+   ! grep -Fq '/usr/local/lib/edufy/init-storage.php' docker/Makefile; then
+  echo 'compose-prod-hardening: invalid rollout parallelism or initializer invocation' >&2
+  exit 1
+fi
 
 unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE SESSION_SECURE_COOKIE
 export DB_DATABASE=edufy_hardening DB_USERNAME=bootstrap DB_PASSWORD=bootstrap-probe
@@ -34,9 +54,7 @@ for caller in AI SCHOOL GOVERNMENT NOTIFICATIONS COMMUNITY; do
     "PLATFORM_${caller}_ACK_DIRECTORY_CREDENTIAL_SHA256=${hash%% *}"
 done
 
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-compose=(docker compose --env-file /dev/null -f compose.prod.yaml)
+compose=(docker compose --env-file /dev/null -f "$compose_file")
 if ! "${compose[@]}" config --format json >"$tmp/default.json" 2>"$tmp/error" ||
    ! "${compose[@]}" --profile realtime config --format json >"$tmp/realtime.json" 2>"$tmp/error"; then
   echo compose.config
@@ -48,7 +66,7 @@ export EDUFY_SECRETS_DIR="$tmp/secrets"
 for profile in default realtime; do
   options=()
   if [ "$profile" = realtime ]; then options+=(--profile realtime); fi
-  docker compose --env-file /dev/null -f compose.prod.files.yaml "${options[@]}" config --format json >"$tmp/$profile-files.json"
+  docker compose --env-file /dev/null -f "$files_compose_file" "${options[@]}" config --format json >"$tmp/$profile-files.json"
 done
 python3 - "$tmp" <<'PYTHON'
 import json, pathlib, sys
@@ -100,14 +118,15 @@ use function EdufyTools\services;
 
 require $argv[1].'/tools/bin/lib/workspace.php';
 
-function mountedVolume(array $role, string $volume, string $target): bool
+function mountedVolume(array $role, string $volume, string $target, bool $nocopy = false): bool
 {
     $mounts = $role['volumes'] ?? [];
     $mount = $mounts[0] ?? [];
 
     return count($mounts) === 1 && ($mount['type'] ?? null) === 'volume'
         && ($mount['source'] ?? null) === $volume && ($mount['target'] ?? null) === $target
-        && ($mount['read_only'] ?? false) === false;
+        && ($mount['read_only'] ?? false) === false
+        && ($nocopy ? ($mount['volume']['nocopy'] ?? null) === true : ! array_key_exists('nocopy', $mount['volume'] ?? []));
 }
 
 function healthcheck(array $role, array $test, string $interval, int $retries, string $start): bool
@@ -182,7 +201,7 @@ function violations(array $config, array $expected): array
                 $check(! array_key_exists($key, $env), "$name.$key");
             }
         }
-        $check(mountedVolume($app, $id.'_storage', '/var/www/html/storage'), "$name.volumes.storage");
+        $check(mountedVolume($app, $id.'_storage', '/var/www/html/storage', true), "$name.volumes.storage");
         $volumes[] = $id.'_storage';
         $deps = ['redis'];
         $schema = $manifest['db']['schema'];
@@ -212,7 +231,7 @@ function violations(array $config, array $expected): array
         $check(($app['read_only'] ?? null) === true, "$name.read_only");
         $check(in_array('ALL', $app['cap_drop'] ?? [], true), "$name.cap_drop");
         $check(in_array('no-new-privileges:true', $app['security_opt'] ?? [], true), "$name.security_opt");
-        $check(($app['stop_signal'] ?? null) === 'SIGTERM', "$name.stop_signal");
+        $check(($app['stop_signal'] ?? null) === ($role === 'http' ? 'SIGQUIT' : 'SIGTERM'), "$name.stop_signal");
         $check(in_array($app['stop_grace_period'] ?? null, ['1m30s', '90s'], true), "$name.stop_grace_period");
         $limits = $app['deploy']['resources']['limits'] ?? [];
         $check((float) ($limits['cpus'] ?? 0) === 1.0, "$name.cpus");
@@ -312,6 +331,10 @@ $negative = [
     'student-http.DB' => static function (array &$s): void { $s['student-http']['environment']['DB_PASSWORD'] = 'foreign'; },
     'school-worker.read_only' => static function (array &$s): void { unset($s['school-worker']['read_only']); },
     'school-http.tmpfs./run' => static function (array &$s): void { $s['school-http']['tmpfs'] = ['/run:mode=0755,uid=33,gid=33']; },
+    'school-http.stop_signal' => static function (array &$s): void { $s['school-http']['stop_signal'] = 'SIGTERM'; },
+    'school-worker.stop_signal' => static function (array &$s): void { $s['school-worker']['stop_signal'] = 'SIGQUIT'; },
+    'school-scheduler.volumes.storage' => static function (array &$s): void { unset($s['school-scheduler']['volumes'][0]['volume']['nocopy']); },
+    'redis.volumes' => static function (array &$s): void { $s['redis']['volumes'][0]['volume']['nocopy'] = true; },
     'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql/data']; },
 ];
 foreach ($negative as $property => $mutate) {
@@ -322,5 +345,5 @@ foreach ($negative as $property => $mutate) {
         exit(1);
     }
 }
-echo "compose-prod-hardening: both secret modes, 37 default roles, scoped wire env, Community realtime guard, and ".count($negative)." negative fixtures passed\n";
+echo "compose-prod-hardening: both secret modes, 14 nocopy volumes, 14 SIGQUIT and 23 SIGTERM default roles, scoped wire env, Community realtime guard, rollout settings and ".count($negative)." negative fixtures passed\n";
 PHP

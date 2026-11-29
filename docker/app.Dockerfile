@@ -1,6 +1,6 @@
 # Service image per Service_Monorepo_Standard §7. Build with tools/bin/image build <service>:
 # the build context is a staged copy that contains ONLY packages/ (chassis), contracts/{_shared,<service>,<consumed owners>}/,
-# modules/<service>/, apps/<service>/ and the .private/ checkouts pinned for <service>.
+# modules/<service>/, apps/<service>/, pinned .private/ checkouts and runtime assets from docker/php/ and docker/nginx/.
 # BASE_IMAGE must be pinned by digest (registry digest or local image id); there is no default on purpose.
 ARG BASE_IMAGE
 
@@ -39,7 +39,8 @@ ARG LOCK_HASH=unknown
 ARG BASE_DIGEST=unknown
 COPY --from=build --chown=www-data:www-data /repo/apps/${SERVICE}/ /var/www/html/
 COPY --from=build --chown=www-data:www-data /repo/contracts/ /var/www/html/contracts/
-COPY --from=build --chown=www-data:www-data /repo/build-report/ /var/www/html/storage/edufy-build/
+COPY --from=build --chown=www-data:www-data /repo/build-report/ /var/www/html/var/edufy-build/
+COPY --chmod=755 docker/php/init-storage.php /usr/local/lib/edufy/init-storage.php
 ENV APP_ENV=production APP_DEBUG=false PHP_OPCACHE_ENABLE=1 AUTORUN_ENABLED=false
 # The production HTTP role starts with a read-only root filesystem.
 RUN S6_INITIALIZED=true /etc/entrypoint.d/10-init-webserver-config.sh \

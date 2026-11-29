@@ -194,9 +194,38 @@ endef
 prod-config:
 	@$(verified_production) true
 
-# Docker copies the image's storage tree into each new named volume on first use.
-# Serialize container creation so sibling roles cannot populate the same volume concurrently.
-production_up = COMPOSE_PARALLEL_LIMIT=1 compose up -d --wait
+COMPOSE_PARALLEL_LIMIT ?= 4
+production_up = COMPOSE_PARALLEL_LIMIT=$(COMPOSE_PARALLEL_LIMIT) compose up -d --wait
+
+PROD_STORAGE_SCRIPT = \
+	$$config = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR); \
+	$$roles = $$argv[1] === "" ? $$config["services"] : [$$config["services"][$$argv[1]]]; \
+	$$storage = []; \
+	foreach ($$roles as $$role) { \
+		foreach ($$role["volumes"] ?? [] as $$mount) { \
+			if ($$mount["type"] === "volume" && $$mount["target"] === "/var/www/html/storage") { \
+				$$storage[$$mount["source"]] = $$role["image"]; \
+			} \
+		} \
+	} \
+	foreach ($$storage as $$source => $$image) { \
+		echo $$config["name"], " ", $$source, " ", $$config["volumes"][$$source]["name"], " ", $$image, PHP_EOL; \
+	}
+
+# Resolve each shared mount once from the same verified Compose snapshot used for rollout.
+define init_production_storage
+	storage_config="$$(compose config --format json)"; \
+	storage_volumes="$$(printf '%s\n' "$$storage_config" | $(PROD_PHP) -r '$(PROD_STORAGE_SCRIPT)' -- "$(1)")"; \
+	if [ -n "$$storage_volumes" ]; then \
+		printf '%s\n' "$$storage_volumes" | while read -r project source volume image; do \
+			"$(PROD_DOCKER)" volume create --label "com.docker.compose.project=$$project" \
+				--label "com.docker.compose.volume=$$source" "$$volume" >/dev/null; \
+			"$(PROD_DOCKER)" run --rm --pull=never --network=none --user 0:0 --entrypoint php \
+				--mount "type=volume,source=$$volume,target=/var/www/html/storage,volume-nocopy" \
+				"$$image" /usr/local/lib/edufy/init-storage.php; \
+		done; \
+	fi
+endef
 
 prod-up:
 	@$(verified_production) \
@@ -207,6 +236,7 @@ prod-up:
 		fi; \
 		set -- "$(SERVICE)"; \
 	fi; \
+	$(call init_production_storage,$${1:-}); \
 	$(production_up) $(if $(filter 1,$(FORCE_RECREATE)),--force-recreate) "$$@"
 
 prod-down:
@@ -225,6 +255,7 @@ prod-restart:
 prod-artisan:
 	@test -n "$(SERVICE)" && test -f "apps/$(SERVICE)/service.json" || { echo 'Usage: make prod-artisan SERVICE=<id> ARGS="..."' >&2; exit 1; }
 	@$(verified_production) \
+	$(call init_production_storage,$(SERVICE)-http); \
 	compose run --rm -T "$(SERVICE)-http" php artisan $(ARGS)
 
 prod-release-order:
@@ -263,10 +294,12 @@ endef
 
 prod-db-migrate:
 	@$(verified_production) \
+	$(call init_production_storage,platform-http); \
 	$(migrate_production)
 
 prod-deploy-code:
 	@$(verified_production) \
+	$(call init_production_storage); \
 	$(migrate_production); \
 	$(production_up)
 
