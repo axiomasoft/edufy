@@ -1,0 +1,167 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T24",
+  "slug": "ctx-locate-slice-and-compact-pack",
+  "wave": 5,
+  "status": "done",
+  "base_commit": "08ce528872e85f424db16430290227aec507f309",
+  "completed_at": "2026-11-29T20:29:57Z",
+  "modified_files": [
+    "tools/bin/capabilities",
+    "tools/bin/context-pack",
+    "tools/tests/static-arch/CapabilityPathTest.php",
+    "tools/tests/workspace-context.php"
+  ],
+  "created_files": [
+    "tools/bin/ctx",
+    "tools/bin/lib/context-view.php",
+    "tools/tests/ctx.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T25",
+      "kind": "ctx_smoke_verification",
+      "reason": "Added tools/bin/ctx, context-pack --compact, and ast-facts-backed tools/bin/capabilities",
+      "commands": [
+        "php tools/bin/ctx locate jrn_marks",
+        "php tools/bin/ctx slice ai.runs.decide --json",
+        "php tools/tests/ctx.php"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/tests/ctx.php",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T24/ctx.log",
+      "summary": "The original log records 36 assertions. The review rerun passed 42, covering reference ownership, all-service freshness on misses, mapped acceptance without a module, in-process hashing and compact replacement."
+    },
+    {
+      "command": "php tools/tests/workspace-context.php",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T24/workspace-context.log",
+      "summary": "108 assertions passed again after the review fixes, including the legacy nine-file pack and compact pack with missing AST facts."
+    },
+    {
+      "command": "/tmp/edufy-t17-runtime.PnEXeQ/.runtime-bin/php8.5 /tmp/edufy-t17-runtime.PnEXeQ/apps/school/vendor/bin/pest --no-configuration --do-not-record-test-run-history --colors=never tools/tests/static-arch/CapabilityPathTest.php",
+      "exit_code": 0,
+      "binding_mode": "pest_php85",
+      "log_path": "storage/hybrid/modernization/T24/capability-path-pest.log",
+      "summary": "2 tests and 14 assertions passed using the existing T17 PHP 8.5/Pest installation."
+    },
+    {
+      "command": "php tools/bin/ctx locate jrn_marks",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T24/ctx-locate-jrn-marks.log",
+      "summary": "120 ms wall time. One exact hit for school:Journal with the AST model and manifest migration."
+    },
+    {
+      "command": "php tools/bin/ctx slice ai.runs.decide --json",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T24/ctx-slice-ai-runs-decide.log",
+      "summary": "110 ms wall time. Fresh fingerprint with reachable analyzer gaps surfaced in coverage."
+    },
+    {
+      "command": "Context runtime isolation probe (php -n -d extension=ctype -d disable_functions=exec,popen,proc_open,shell_exec,system,passthru)",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T24/ctx-offline.log",
+      "summary": "L1 and L2 passed with in-process T14 fingerprints, without Composer autoload or PostgreSQL extensions."
+    },
+    {
+      "command": "Verify compact slices for all 21 manifest modules",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T24/ctx-all-modules.log",
+      "summary": "21 fresh slices passed the limits. Maximum 11958 JSON bytes and 3478 Markdown bytes."
+    },
+    {
+      "command": "Verify T07 ownership prerequisites and reproduce the baseline provenance mismatch",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T24/ownership-baseline.log",
+      "summary": "Zero legacy Modules/ paths. Module provenance paths exist. Journal resolver and card contain jrn_marks. Both conflicting SHA-256 values are present at the requested base."
+    },
+    {
+      "command": "PHP syntax checks, CLI help and git diff --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T24/lint.log",
+      "summary": "All seven PHP files parsed. Both help commands passed. Diff whitespace check passed."
+    },
+    {
+      "command": "php tools/bin/plan-check --all",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T24/plan-check-all.log",
+      "summary": "46 tasks, 14 waves and 122 generated paths validated."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T24 --base=08ce528872e85f424db16430290227aec507f309",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T24/plan-check-diff.log",
+      "summary": "All tracked and untracked changes fall within the T24 write scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T24",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T24/plan-check-evidence.log",
+      "summary": "T24 evidence schema, verification results, traps and T25 delta validated."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "1. No Laravel, PHPStan or PostgreSQL boot and warm latency below 150 ms",
+      "verified": true,
+      "note": "The review rerun retained the 150 ms warm budget for representative table, operation and compact calls. The regression suite traps popen and disables the other process APIs while checking fresh AST for locate, slice and compact Journal. The in-process SHA-256 fingerprints match T14 exports."
+    },
+    {
+      "trap": "2. Exact jrn_marks ownership and source in L1 and L2",
+      "verified": true,
+      "note": "One exact table hit for school:Journal, Journal\\Domain\\Models\\Mark at Mark.php:45, and 2026_09_13_040104_create_jrn_marks_table.php. Journal slice and generated card include jrn_marks. ParentDigestReader::openDisputeCount resolves to Journal while retaining the Analytics call site."
+    },
+    {
+      "trap": "3. All five explicit evidence tiers",
+      "verified": true,
+      "note": "Live and unavailable conditional branches have separate evidence, an unavailable-only binding stays bound_unavailable, and double/live tiers require subject-specific records. A failed live receipt leaves the AST tier in place."
+    },
+    {
+      "trap": "4. Two compact files and intact full mode",
+      "verified": true,
+      "note": "Compact Journal replaced the previous nine full artifacts with slice.json (11863 bytes) and summary.md (2281 bytes). A repeat run preserved an unrelated file. The workspace regression suite verified the full nine-file pack, stable output and all real modules."
+    },
+    {
+      "trap": "5. Fail-closed capability mutations",
+      "verified": true,
+      "note": "Sources/config/vendor hash mismatches, partial status, gaps, invalid schema and missing facts all exit 1 and preserve catalog bytes. Read-only reports warn and continue. An isolated positive run exercised enable-from-log and a qualified foreign table was refused."
+    },
+    {
+      "trap": "6. GEN isolation",
+      "verified": true,
+      "note": "plan-check verified the worktree against 08ce528872e85f424db16430290227aec507f309. All 122 GEN files are outside the diff."
+    }
+  ],
+  "deviations": [
+    {
+      "reason": "CapabilityPathTest uses Pest syntax. Direct PHPUnit using the existing dependency tree exits with Pest’s binary diagnostic. The same file passed through Pest from the already installed T17 runtime.",
+      "diagnostic_log": "storage/hybrid/modernization/T24/capability-path-test.log"
+    },
+    {
+      "reason": "The additional T07 ownership-context-coverage.php run reproduces a baseline mismatch for EnrollmentRequest.php. The SHA-256 of the tracked source differs from the provenance entry, and both files match the specified base. Ownership and provenance are outside T24 write scope.",
+      "diagnostic_log": "storage/hybrid/modernization/T24/ownership-context-coverage.log",
+      "baseline_log": "storage/hybrid/modernization/T24/ownership-baseline.log"
+    },
+    {
+      "reason": "The mutation gate checks coverage gaps at service granularity because the v1 gap records can omit the enclosing method. Read-only reports remain available with those gaps."
+    },
+    {
+      "reason": "An empty locate verifies every registered service so its freshness result can expose a stale export. This path took about 203–235 ms in three local measurements."
+    }
+  ]
+}
