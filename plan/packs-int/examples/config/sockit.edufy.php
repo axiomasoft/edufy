@@ -12,10 +12,12 @@ declare(strict_types=1);
  *   а НЕ ключом `schema` внутри `storage.deployments`.
  * - Регистрация deployment `'community'` обязательна для совпадения с `--connection=community` в канонической команде
  *   `sockit:make-panel` (Audit B3 #18); `'pgsql'` разделяет тот же `cluster` и `endpoint` (согласовано с `StorageDeployment::assertConsistent()`).
- * - Глобальный `privacy.floor` задаёт жёсткий нижний предел (`direct`); все 7 поверхностей Edufy
- *   (`tenant_default`, `class_community`, `school_community`, `club`, `subject`, `school_public`,
- *   `platform_announcements`) объявляют свои точные лимиты (включая `minor_max_scope: direct|group|contour`)
- *   в EdufySocialSurfaceProvider в строгом соответствии с modules/community/Social/config/social.php.
+ * - Глобальный `privacy.floor` задаёт жёсткий нижний предел (`direct`); все 7 поверхностей Edufy регистрируются
+ *   валидными dotted `SurfaceKindId` (`edufy.tenant-default`, `edufy.class-community`, `edufy.school-community`,
+ *   `edufy.club`, `edufy.subject`, `edufy.school-public`, `edufy.platform-announcements`) и отображаются через
+ *   `EdufySurfaceKindMap::TO_PRIVACY_FLOOR` на соответствующие ключи (`tenant_default`, `class_community`,
+ *   `school_community`, `club`, `subject`, `school_public`, `platform_announcements`) с точными лимитами
+ *   (включая `minor_max_scope: direct|group|contour`) из `modules/community/Social/config/social.php` (Audit B4 #2).
  */
 return [
     'storage' => [

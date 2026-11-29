@@ -1,5 +1,5 @@
 {
-  "$comment": "Эталон полного пакета артефактов Edufy ContractCatalog для операции files.documents.store_immutable (v3.0, закрывает Audit A2 #30-#32 и Audit B2 #12): (1) catalog_entry для contracts/files/http/v1/operations.json, (2) закрытая request_schema для contracts/files/http/v1/documents.store-immutable.request.schema.json (drive_profile, folder_path, filename, content_type, document_category, reporting_year, legal_hold, string-only properties, oneOf content_base64 vs staged_upload_id — БЕЗ byte_size и БЕЗ upload_key!), (3) response_schema для contracts/files/http/v1/documents.store-immutable.response.schema.json с исключительной верхней границей 402-ФЗ ст. 29 `(reportingYear + minYears + 1)-01-01T00:00:00Z`.",
+  "$comment": "Эталон полного пакета артефактов Edufy ContractCatalog для операции files.documents.store_immutable (v5.0, закрывает Audit A2 #30-#32, Audit B2 #12, Audit A4 #19): (1) catalog_entry для contracts/files/http/v1/operations.json, (2) закрытая request_schema для contracts/files/http/v1/documents.store-immutable.request.schema.json (drive_profile, folder_path, filename, content_type, document_category, reporting_year, legal_hold, string-only properties, oneOf content_base64 vs staged_upload_id — БЕЗ byte_size и БЕЗ upload_key!), (3) response_schema для contracts/files/http/v1/documents.store-immutable.response.schema.json с исключительной верхней границей 402-ФЗ ст. 29 `(reportingYear + minYears + 1)-01-01T00:00:00Z`. Просроченный staged_upload_id на первом выполнении возвращает строго неретраибельный ErrorCode::Invalid (HTTP 422, code='invalid', retryable=false, outcome='not_applied', details=[{\"pointer\": \"/payload/staged_upload_id\", \"reason\": \"files.staged_upload_expired\"}]) — НИКОГДА HTTP 410!",
   "catalog_entry": {
     "id": "files.documents.store_immutable",
     "method": "POST",
@@ -100,6 +100,53 @@
           {
             "pointer": "/payload/expected_sha256",
             "reason": "files.scan.infected"
+          }
+        ]
+      },
+      "request_staged_upload": {
+        "operation_id": "01950000-0000-7000-8000-00000000a109",
+        "correlation_id": "01950000-0000-7000-8000-00000000c109",
+        "causation_id": null,
+        "actor_credential": "opaque-ephemeral-service-or-actor-credential",
+        "scope": {
+          "type": "school",
+          "owner": "files",
+          "id": "01950000-0000-7000-8000-000000000001",
+          "purpose": "documents.store_immutable"
+        },
+        "reason": "billium_large_legal_document_issue",
+        "expected_revision": null,
+        "payload": {
+          "drive_profile": "billing_legal_docs",
+          "folder_path": "/live/invoice/2026/11",
+          "filename": "INV-2026-LARGE-PACKAGE.pdf",
+          "content_type": "application/pdf",
+          "document_category": "invoice",
+          "reporting_year": 2026,
+          "staged_upload_id": "01950000-0000-7000-8000-000000009001",
+          "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+          "legal_hold": {
+            "reason": "statutory_accounting_402fz",
+            "requested_until": "2032-01-01T00:00:00Z"
+          },
+          "properties": {
+            "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+            "environment": "live",
+            "seller_ref": "seller:edufy-ru-01",
+            "legal_document_ref": "ldoc:live:INV-2026-LARGE-PACKAGE"
+          }
+        }
+      },
+      "error_staged_upload_expired": {
+        "code": "invalid",
+        "operation_id": "01950000-0000-7000-8000-00000000a109",
+        "correlation_id": "01950000-0000-7000-8000-00000000c109",
+        "retryable": false,
+        "outcome": "not_applied",
+        "details": [
+          {
+            "pointer": "/payload/staged_upload_id",
+            "reason": "files.staged_upload_expired"
           }
         ]
       }
@@ -206,7 +253,7 @@
           "staged_upload_id": {
             "type": "string",
             "format": "uuid",
-            "$comment": "UUID сессии в v_upload_sessions (upload_id): сервер проверяет tenant_id, drive_id, created_by, status='assembled', неистёкший срок и серверно вычисленный sha256 на собранных байтах против expected_sha256."
+            "$comment": "UUID сессии в v_upload_sessions (upload_id): сервер проверяет tenant_id, drive_id, created_by, status='assembled', неистёкший срок (просроченный staged_upload_id на первом выполнении возвращает строго неретраибельный ErrorCode::Invalid / HTTP 422 с details=[{\"pointer\": \"/payload/staged_upload_id\", \"reason\": \"files.staged_upload_expired\"}], НИКОГДА HTTP 410!) и серверно вычисленный sha256 на собранных байтах против expected_sha256."
           },
           "expected_sha256": {
             "type": "string",

@@ -51,15 +51,15 @@
 `Chatom\Messages\Contracts\MessagePurgeMemberV2` — это лишь callback очистки собственных данных одного сообщения внутри уже разрешённого purge, а существующая операция `platform.transcript_cleanup.authorize` проверяет grant/token/hash конкретного задания очистки технических копий расшифровок в школьной области и **НЕ удостоверяет право стереть все первичные сообщения субъекта в `default` и `forum`!**
 Для закрытия этого пробела в `P8.1` (Write Set расширен на `modules/platform/Platform` + `contracts/platform/http/v1/`!):
 1. **Выделенный owner-контракт `platform.subject_erasure.authorize`** (`POST /internal/v1/subject-erasure/authorize`, `kind: "query"`, владелец **`Platform`**):
-   - Запрос: `request_id` (UUID), `subject_user_id` (UUID), `scope` (`'all_spaces' | 'default' | 'forum'`).
-   - Ответ `data.result`: `authorized` (`bool`), `held` (`bool`), `authorization_id` (`?string`), `request_id`, `subject_user_id`, `scope`, `expires_at` (ISO-8601 UTC), `holds` (массив активных судебных/модерационных/архивных hold `{hold_id, reason, space_id?, expires_at?}`), `denial_reason` (`?string`).
+   - Запрос: `request_id` (UUID), `subject_user_id` (UUID), `scope` (ровно **3** канонических enum-значения: **`'default' | 'forum' | 'all_spaces'`**, единые в схеме `Platform`, `P8.1`, `Spec 09` и `ChatomSubjectErasureOrchestrator::ALLOWED_SCOPES`, Audit B5 #9!).
+   - Ответ `data.result`: `authorized` (`bool`), `held` (`bool`), `authorization_id` (`?string`), `request_id`, `subject_user_id`, `scope` (`'default' | 'forum' | 'all_spaces'`), `expires_at` (ISO-8601 UTC), `holds` (массив активных судебных/модерационных/архивных hold `{hold_id, reason, space_id?, expires_at?}`), `denial_reason` (`?string`).
    - `platform.transcript_cleanup.authorize` **НЕ используется** для subject erasure!
 2. **Строгое разделение авторизации и исполнения (`Audit B3 #5`, единый статус `held`):**
    - **`PlatformSubjectErasureAuthorizer::authorize(string $requestId, string $subjectUserId, string $scopeKind = 'all_spaces'): SubjectErasureAuthorizationDecision`** (эталон: [community_chatom_plugin_and_sockit_driver.php](../examples/php/community_chatom_plugin_and_sockit_driver.php)):
-     - Выполняется строго вне SQL-транзакции (`S13`), вызывает `platform.subject_erasure.authorize` и возвращает **`SubjectErasureAuthorizationDecision(authorized:, held:, reason:, authorizationId:, holds:)`**.
+     - Выполняется строго вне SQL-транзакции (`S13`), проверяет допустимость `$scopeKind ∈ ['default', 'forum', 'all_spaces']`, вызывает `platform.subject_erasure.authorize`, сверяет `scope` в ответе и возвращает **`SubjectErasureAuthorizationDecision(authorized:, held:, reason:, authorizationId:, holds:)`**.
      - **НИКОГДА** не конструирует `ErasurePortResult(success: true)` самостоятельно и не рапортует завершённое стирание при `spaces_scanned = 0`!
    - **`ChatomSubjectErasureOrchestrator::eraseSubject(string $tenantId, string $requestId, string $subjectUserId, string $scopeKind = 'all_spaces'): ErasurePortResult`:**
-     - **Шаг 1 (Owner-допуск и fail-closed на `held`):** вызывает `$decision = $this->authorizer->authorize(...)`. Если `$decision->authorized === false` — возвращает fail-closed `ErasurePortResult(implemented: true, success: false, counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0], failureReason: $decision->reason ?? 'subject_erasure_denied')`. Если **`$decision->held === true`** — немедленно возвращает fail-closed:
+     - **Шаг 1 (Валидация 3-значного `scope`, owner-допуск и fail-closed на `held`):** отображает `$scopeKind` в точный список разрешённых пространств **`$expectedSpaces`** (`'all_spaces' => ['default', 'forum']`, `'default' => ['default']`, `'forum' => ['forum']`; любое иное значение → `erasure_invalid_scope`), затем вызывает `$decision = $this->authorizer->authorize(...)`. Если `$decision->authorized === false` — возвращает fail-closed `ErasurePortResult(implemented: true, success: false, counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0], failureReason: $decision->reason ?? 'subject_erasure_denied')`. Если **`$decision->held === true`** — немедленно возвращает fail-closed:
        ```php
        new ErasurePortResult(
            implemented: true,
@@ -69,10 +69,18 @@
        )
        ```
        *(КРИТИЧНО: использовать точные поля конструктора `implemented:`, `success:`, `counts:`, `failureReason:` — аргумента `succeeded:` НЕ существует!)*
-     - **Шаг 2 (Перечисление ВСЕХ spaces тенанта и физический purge + tombstones):** обходит все активные spaces тенанта (`default` и `forum` через `TenantSpaceErasureDriver::listTenantSpaces()`), выбирает сообщения субъекта батчами и для каждого сообщения вызывает Chatom purge pipeline + зарегистрированный `EdufyMessagePurgeMember implements MessagePurgeMemberV2`:
-       - `blocksPurge()` возвращает `true` при активном moderation/legal hold (сообщение пропускается и засчитывается в `counts['held']`, без тихого удаления!);
-       - для допущенных сообщений физически стираются первичные сообщения, записываются tombstones (`tombstones_written`), очищаются `edufy.file-ref` ссылки/проекции и пользовательские `chatom_message_hides` субъекта (`counts['messages_purged']`).
-     - **Шаг 3 (Квитанция ТОЛЬКО ПОСЛЕ реального purge):** фиксируется идемпотентная запись `msg_erasure_receipts (request_id UNIQUE, subject_user_id, spaces_scanned, messages_purged, tombstones_written, held_count, completed_at)`; при `held > 0` возвращается `ErasurePortResult(implemented: true, success: false, counts: ['spaces_scanned' => $spacesScanned, 'messages_purged' => $messagesPurged, 'tombstones_written' => $tombstonesWritten, 'held' => $held], failureReason: 'legal_hold_active')`, и **ТОЛЬКО ПОСЛЕ реального сканирования spaces и purge при `held === 0`** возвращается:
+     - **Шаг 2 (Fail-closed точное равенство множеств `missing` И `out-of-scope` ДО первого purge + физический purge и tombstones, `Audit B4 #20; Audit B5 #1 P0`):**
+       - `ChatomSubjectErasureOrchestrator` объявляет **`public const array REQUIRED_SPACES = ['default', 'forum'];`** и **`public const array ALLOWED_SCOPES = ['default', 'forum', 'all_spaces'];`**, вычисляет точный **`$expectedSpaces`** для авторизованного `$scopeKind` и проверяет результат `TenantSpaceErasureDriver::listTenantSpaces($tenantId, $scopeKind)` по ОБЕИМ сторонам **СТРОГО ДО первого вызова `purgeSubjectInSpace()`**:
+         1. **Пропуск обязательных spaces (`array_diff($expectedSpaces, $enumeratedSpaceKeys) !== []` или пустой список):** немедленно fail-closed с **0** вызовами `purgeSubjectInSpace()` и **0** квитанциями:
+            `new ErasurePortResult(implemented: true, success: false, counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0], failureReason: 'erasure_required_spaces_missing')`!
+         2. **Лишние / вне-scope spaces (`array_diff($enumeratedSpaceKeys, $expectedSpaces) !== []`, например драйвер вернул `['default', 'forum']` при авторизации только `'default'`, P0 `Audit B5 #1`):** немедленно fail-closed **ДО первого деструктивного вызова `purgeSubjectInSpace()`** с **0** вызовами purge и **0** квитанциями:
+            `new ErasurePortResult(implemented: true, success: false, counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0], failureReason: 'erasure_out_of_scope_spaces')`!
+       - Итерирует **СТРОГО по `$expectedSpaces`** (никогда по невалидированному списку драйвера!), выбирает сообщения субъекта батчами и вызывает Chatom purge pipeline + зарегистрированный `EdufyMessagePurgeMember implements MessagePurgeMemberV2`:
+         - `blocksPurge()` возвращает `true` при активном moderation/legal hold (сообщение пропускается и засчитывается в `counts['held']`, без тихого удаления!);
+         - для допущенных сообщений физически стираются первичные сообщения, записываются tombstones (`tombstones_written`), очищаются `edufy.file-ref` ссылки/проекции и пользовательские `chatom_message_hides` субъекта (`counts['messages_purged']`).
+     - **Шаг 3 (Долговечная квитанция `ErasureReceiptStore` СТРОГО ДО возврата `success: true`, `Audit B4 #20`):**
+       - При `held > 0` возвращается fail-closed `ErasurePortResult(implemented: true, success: false, counts: ['spaces_scanned' => $spacesScanned, 'messages_purged' => $messagesPurged, 'tombstones_written' => $tombstonesWritten, 'held' => $held], failureReason: 'legal_hold_active')` (квитанция завершения НЕ записывается!).
+       - При `held === 0` оркестратор **ДО возврата `success: true`** обязан сохранить идемпотентную долговечную квитанцию через внедрённый **`ErasureReceiptStore::record(ErasureCompletionReceipt)`** в таблицу `msg_erasure_receipts (request_id UNIQUE, tenant_id, authorization_id, subject_user_id, scope_kind, spaces_scanned, messages_purged, tombstones_written, completed_at)`, и **ТОЛЬКО ПОСЛЕ успешной фиксации квитанции** вернуть:
        ```php
        new ErasurePortResult(
            implemented: true,
@@ -142,33 +150,40 @@
   ```
   Сгенерированная миграция переносится/оборачивается в consumer-owned миграцию модуля `Social` с явным вызовом `Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute')` и 4-факторным run-bound `down()` guard (`OwnerAdmission` + `EDUFY_DB_DISPOSABLE === '1'` + `current_database() === 'edufy_clean_' . $runId` + PG comment `shobj_description(oid, 'pg_database') === 'edufy-test-run:' . $runId`, Audit B3 #7; при `packman.schema.auto_load_migrations = false`!); в `apps/community/service.json` `processes` остаётся объектом с настройками `worker.queues`.
 
-### 4.2 Все 7 поверхностей `PrivacyFloor` и реальный fail-closed `EdufySocKitRoleAuthorizer` (`Audit B2 #29; Audit B3 #2`)
-`EdufySocialSurfaceProvider` обязан **побитово** воспроизводить ВСЕ 6 полей всех **7 поверхностей** из канонического `modules/community/Social/config/social.php` (**НИКАКОГО добавления `'group'` в `class_community` и `school_community`!**):
+### 4.2 Все 7 поверхностей `PrivacyFloor` (`EdufySurfaceKindMap`), `sockit.events.deliver` и реальный fail-closed `EdufySocKitRoleAuthorizer` (`Audit B2 #29; Audit B3 #2; Audit B4 #2, #3`)
+`SocKit\Surfaces\Data\SurfaceKindId` требует dotted-идентификатор без подчёркиваний (`~^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$~D`). Поэтому `EdufySocialSurfaceProvider` регистрирует 7 валидных dotted `SurfaceKindId`, а общий класс **`Social\Infrastructure\SocKit\EdufySurfaceKindMap`** (`TO_PRIVACY_FLOOR`) отображает их 1:1 в ключи канонического `modules/community/Social/config/social.php` (**используется ОДИНАКОВО в `EdufySocKitRoleAuthorizer` И `TariffGatedActionAuthorizer`; НИКАКОГО добавления `'group'` в `class_community` и `school_community`!**):
 
-| Поверхность | `allowed_scopes` | `default_scope` | `max_scope` | `minor_max_scope` | `minor_default_scope` | `contour_levels` |
-|---|---|---|---|---|---|---|
-| `tenant_default` | `['contour', 'group', 'direct']` | `'contour'` | `'contour'` | `'contour'` | `'contour'` | `['class', 'school']` |
-| `class_community` | **`['contour', 'direct']`** | `'contour'` | `'contour'` | `'contour'` | `'contour'` | `['class']` |
-| `school_community` | **`['contour', 'direct']`** | `'contour'` | `'contour'` | `'contour'` | `'contour'` | `['school']` |
-| `club` | `['group', 'direct']` | `'group'` | `'group'` | `'group'` | `'group'` | `[]` |
-| `subject` | `['group', 'direct']` | `'group'` | `'group'` | `'group'` | `'group'` | `[]` |
-| `school_public` | `['public']` | `'public'` | `'public'` | **`'direct'`** | **`'direct'`** | `[]` |
-| `platform_announcements` | `['platform', 'public']` | `'platform'` | `'public'` | **`'direct'`** | **`'direct'`** | `[]` |
+| SocKit `SurfaceKindId` (валидный dotted ID) | Ключ `social.php` (`EdufySurfaceKindMap::TO_PRIVACY_FLOOR`) | `allowed_scopes` | `default_scope` | `max_scope` | `minor_max_scope` | `minor_default_scope` | `contour_levels` |
+|---|---|---|---|---|---|---|---|
+| `edufy.tenant-default` | `tenant_default` | `['contour', 'group', 'direct']` | `'contour'` | `'contour'` | `'contour'` | `'contour'` | `['class', 'school']` |
+| `edufy.class-community` | `class_community` | **`['contour', 'direct']`** | `'contour'` | `'contour'` | `'contour'` | `'contour'` | `['class']` |
+| `edufy.school-community` | `school_community` | **`['contour', 'direct']`** | `'contour'` | `'contour'` | `'contour'` | `'contour'` | `['school']` |
+| `edufy.club` | `club` | `['group', 'direct']` | `'group'` | `'group'` | `'group'` | `'group'` | `[]` |
+| `edufy.subject` | `subject` | `['group', 'direct']` | `'group'` | `'group'` | `'group'` | `'group'` | `[]` |
+| `edufy.school-public` | `school_public` | `['public']` | `'public'` | `'public'` | **`'direct'`** | **`'direct'`** | `[]` |
+| `edufy.platform-announcements` | `platform_announcements` | `['platform', 'public']` | `'platform'` | `'public'` | **`'direct'`** | **`'direct'`** | `[]` |
 
-- **Реальный fail-closed `EdufySocKitRoleAuthorizer::decide(ActionRequest): AuthorizationDecision` (`Audit B3 #2`):**
+- **Реальный fail-closed `EdufySocKitRoleAuthorizer::decide(ActionRequest): AuthorizationDecision` (`Audit B3 #2; Audit B4 #2, #3`):**
   - **КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО** оставлять безусловную заглушку `return AuthorizationDecision::allow(...)`!
-  - `EdufySocKitRoleAuthorizer::decide()` обязан на каждом вызове (включая реальный read path `PostStore::admitted()` → `requireAllowed()`) fail-closed проверять:
-    1. Наличие поверхности `$request->surface->kind->value` в точной 7-строчной матрице `social.php` (неизвестная поверхность → `deny`);
+  - `EdufySocKitRoleAuthorizer::decide()` обязан на каждом вызове (включая реальный read path `PostStore::admitted()` → `requireAllowed()` и outbox relay `OutboxRelay::guard()`) fail-closed проверять:
+    1. Отображение `$request->surface->kind` через **`EdufySurfaceKindMap::privacyFloorKey($request->surface->kind)`** в точную 7-строчную матрицу `social.php` (неизвестная поверхность → **`deny('privacy.unknown_surface')`**);
     2. Аутентификацию актора и запрет `ai_agent` (`S19`);
-    3. Принадлежность актора целевой школе и целевому контуру + совпадение `contour_levels` (чужая школа или чужой контур → **`deny`**!);
-    4. Все ограничения `PrivacyFloor`: `allowed_scopes`, `max_scope`, `minor_max_scope`, `minor_default_scope` (включая безусловный **`deny` для несовершеннолетнего** на `school_public` и `platform_announcements` и отказ `'group'` на `class_community`/`school_community`!);
-    5. Наличие валидной роли актора для read / write / group / moderation действий (отсутствие роли или неизвестное действие → fail-closed **`deny`**!).
+    3. **Доставка outbox-релея (`'sockit.events.deliver'`, `OutboxRelay.php:164-168` + `ActorContexts::forWorker()`, `Audit B4 #3`):** действие `'sockit.events.deliver'` допускается **СТРОГО** когда актор — доверенный воркер релея с **`$request->actor->provenance === ContextProvenance::Worker`** И **`$request->actor->kind ∈ {ActorKind::Service, ActorKind::System}`** (в рамках целевой школы для `host->type === 'school'`; `sockit.relay.handles` в `SocialServiceProvider` формирует `OperationHandle` именно от имени системного/сервисного актора релея); для любого обычного пользователя (`ActorKind::Person`) или не-воркерного provenance (`Http`/`Direct`) возвращается fail-closed **`deny('roles.worker_delivery_required')`**!
+    4. Принадлежность актора целевой школе и целевому контуру + совпадение `contour_levels` (чужая школа или чужой контур → **`deny`**!);
+    5. Все ограничения `PrivacyFloor`: `allowed_scopes`, `max_scope`, `minor_max_scope`, `minor_default_scope` (включая безусловный **`deny` для несовершеннолетнего** на `edufy.school-public` и `edufy.platform-announcements` и отказ `'group'` на `edufy.class-community`/`edufy.school-community`!);
+    6. Наличие валидной роли актора строго по **реальным upstream `commandType()` / `ActionRequest` именам `SocKit`** (`Audit B5 #11` — ZERO вымышленных имён вроде `'reactions.toggle'`, `'posts.reply'` или `'posts.moderate'`!):
+       - **Read (`MEMBER_ROLES`):** `posts.read`, `groups.read`, `reactions.read`, `reactions.counts`, `reactions.summary`, `sockit.surfaces.get`;
+       - **Write (`MEMBER_ROLES`, а на `edufy.school-public` — `MODERATION_ROLES`, на `edufy.platform-announcements` — `platform_admin`):** `posts.create`, `posts.edit`, **`posts.publish`**, `posts.delete`, `posts.audience`, **`reactions.add`**, **`reactions.remove`**, `groups.join`, `groups.leave`;
+       - **Group-admin (`GROUP_ADMIN_ROLES`: `teacher`, `curator`, `moderator`, `school_admin`, `school_director`, `platform_admin`):** `groups.create`, `groups.policy`, `groups.approve`, `groups.invite`, `groups.add_member`, `groups.remove_member`;
+       - **Moderation / surface-admin (`MODERATION_ROLES`: `moderator`, `school_admin`, `school_director`, `platform_admin`):** `posts.hold`, `posts.reject`, `posts.hide`, `posts.restore`, `reactions.rebuild`, `sockit.surfaces.create`, `sockit.surfaces.archive`, `sockit.surfaces.resume`, `sockit.surfaces.delete`;
+       - **Outbox relay worker (строго `ContextProvenance::Worker` + `ActorKind::Service|System`):** `sockit.events.deliver`;
+       - Любое неизвестное действие (включая вымышленное `'reactions.toggle'`) или отсутствие роли → fail-closed **`deny('roles.unknown_action_denied')`**!
 - **Сохранение двойной проверки в `PublicPostsHandlers` (`Audit B #44`):**
   - Перевод гидратации на `Posts::readMany()` (из `P4.5`) **НЕ снимает** существующую фильтрацию в `PublicPostsHandlers::read()`:
     1. Пересечение запрошенных `$refs` с `PostMeta::where('school_id', $school)->whereIn('sockit_post_ref', $refs)`.
     2. Проверка `$this->social->publicPostRefs(...)` (действительно ли пост остаётся публично промоутированным и не скрытым).
     3. Только затем батч-гидратация через `SocKitSocialDriver::hydrate()` → `Posts::readMany($handle, $refs)` с проверкой viewer visibility.
-  - **Обязательные production-container denial тесты в `P8.3` и `P8.4` (`Audit B3 #2`):** резолвить `SocKit\Audience\Contracts\ActionAuthorizer::class` из реального production-контейнера `apps/community` и доказать `deny` для (а) **несовершеннолетнего** на `school_public` и `platform_announcements` (а также всех 7 поверхностей `social.php` с отказом `'group'` в `class_community`/`school_community`), (б) **чужого контура / чужой школы**, и `allow` для валидного ученика в своём классе; плюс скрытие поста, отзыв промоушена и чтение комментариев в `chatom-forum` после отзыва видимости исходного поста!
+  - **Обязательные production-container denial и allow тесты в `P8.3` и `P8.4` (`Audit B3 #2; Audit B4 #2, #3`):** резолвить `SocKit\Audience\Contracts\ActionAuthorizer::class` из реального production-контейнера `apps/community` и доказать: (а) все 7 ключей `EdufySurfaceKindMap::TO_PRIVACY_FLOOR` конструируют валидные `SurfaceKindId` и выбирают свой `PrivacyFloor`; (б) `allow` для взрослого и валидного ученика в своём классе на `edufy.class-community`; (в) `allow` для воркера релея (`ContextProvenance::Worker` + `ActorKind::Service|System`) на `'sockit.events.deliver'` и **`deny`** для обычного пользователя (`ActorKind::Person`) на `'sockit.events.deliver'`; (г) `deny` для **несовершеннолетнего** на `edufy.school-public` и `edufy.platform-announcements` (а также всех 7 поверхностей `social.php` с отказом `'group'` в `edufy.class-community`/`edufy.school-community`), (д) `deny` для **чужого контура / чужой школы**; плюс скрытие поста, отзыв промоушена и чтение комментариев в `chatom-forum` после отзыва видимости исходного поста!
 
 ### 4.3 `EdufySocKitMediaResolver` и единый контракт `BridgeEventIngestor` (`Audit B2 #33, #34`)
 - **`EdufySocKitMediaResolver implements SocKit\Posts\Contracts\MediaResolver`** (эталон: [community_chatom_plugin_and_sockit_driver.php](../examples/php/community_chatom_plugin_and_sockit_driver.php), `B2 #34`):
@@ -179,9 +194,9 @@
     - `payload: ['actor_id' => $actorId, 'file_ids' => [$media->id]]`
   - Проверяет `data.result.grants[]` (`file_id === $media->id && visible === true`); при отсутствии школьного UUID или credential немедленно возвращает fail-closed `deny`.
   - Отдельно тестируются: ассоциация медиа при создании/редактировании поста И перепроверка видимости при чтении поста другим зрителем (`PostStore::view()`).
-- **Реальное событие `SocKit` и единственный канонический контракт моста в `Messenger` (`Audit B2 #33`):**
-  - `SocKit\Posts\Internal\PostMutation` публикует событие **`posts.published`** с payload `refs: ['post' => ResourceRef]`.
-  - `SocKitToMessengerOutboxConsumer` (в модуле `Social`) загружает метаданные поста (`PostMeta`), отображает поверхность SocKit в канонический scope `BridgeInbox::KNOWN_SCOPES` (`class_community → 'contour:class'`, `school_community → 'contour:school'`, `club|subject → 'group'`, прочие → `'direct'` или явный `Skipped`), и **НЕ импортирует `Messenger\Application\Bridge\BridgeInbox` напрямую**!
+- **Реальное событие `SocKit` (`EventEnvelope`) и единственный канонический контракт моста в `Messenger` (`Audit B2 #33; Audit B5 #10`):**
+  - `SocKit\Posts\Internal\PostMutation` формирует внутренний `MutationEvent(type: 'posts.published', refs: ['post' => $resource])`, который `SocKit\Operations\Internal\Envelope\Envelope` упаковывает в **`SocKit\Operations\Data\EventEnvelope`** со свойствами **`$event->eventType`** (`'posts.published'`) и **`$event->payload['post']`** (`SocKit\Support\Data\ResourceRef`) и передаёт в `OutboxConsumer::consume(EventEnvelope $event, ReplayMode $mode): DeliveryResult`.
+  - `SocKitToMessengerOutboxConsumer` (в модуле `Social`, `implements SocKit\Operations\Contracts\OutboxConsumer`) проверяет **`$event->eventType === 'posts.published'`** и извлекает `ResourceRef` из **`$event->payload['post']`** (НИКОГДА несуществующие `$event->type` или `$event->refs['post']`!), загружает метаданные поста (`PostMeta`), отображает поверхность SocKit в канонический scope `BridgeInbox::KNOWN_SCOPES` (`class_community → 'contour:class'`, `school_community → 'contour:school'`, `club|subject → 'group'`, прочие → `'direct'` или явный `Skipped`), и **НЕ импортирует `Messenger\Application\Bridge\BridgeInbox` напрямую**!
   - **Единственный канонический PHP-контракт во всех спецификациях и карточках (`Spec 09`, `Spec 10`, `P8.3`):**
     **`Messenger\Contracts\Bridge\BridgeEventIngestor::ingest(BridgeEventEnvelope $envelope): BridgeIngestResult`** (биндится на `BridgeInbox` в `MessengerServiceProvider`)!
   - Сквозной тест `posts.published → Messenger\Contracts\Bridge\BridgeEventIngestor → Reverb` запускается в `P8.4` (после `P8.2` и `P8.3`).
@@ -196,15 +211,16 @@
    - Базовый авторизатор ролей и 7 поверхностей `PrivacyFloor` реализуется конкретным классом **`Social\Infrastructure\SocKit\EdufySocKitRoleAuthorizer implements ActionAuthorizer`**.
    - Конструктор декоратора **`TariffGatedActionAuthorizer`** принимает **конкретный `EdufySocKitRoleAuthorizer $inner`** (а НЕ интерфейс `ActionAuthorizer`, который глобально связан с самим `TariffGatedActionAuthorizer`!) — либо используется явный contextual binding `$app->when(TariffGatedActionAuthorizer::class)->needs(ActionAuthorizer::class)->give(EdufySocKitRoleAuthorizer::class)`.
    - **Обязательные production-container тесты `P8.4` (`Audit B2 #52; Audit B3 #2`):** разрешить `ActionAuthorizer::class` из реального production DI-контейнера `apps/community` и проверить: (а) `deny` для несовершеннолетнего на `school_public` и `platform_announcements`, (б) `deny` для чужого контура / чужой школы, (в) `allow` для валидного ученика в своём классе, и (г) `groups.create` через `TariffGatedActionAuthorizer` (доказывая 0 циклов DI и реальное исполнение fail-closed `EdufySocKitRoleAuthorizer`!).
-2. **Точные SocKit actions и единый DTO (`Audit B #43`):**
-   - `TariffGatedActionAuthorizer::decide(ActionRequest $request): AuthorizationDecision` проверяет реальные имена действий SocKit:
+2. **Точные SocKit actions, `EdufySurfaceKindMap` и единый DTO (`Audit B #43; Audit B4 #2, #3; Audit B5 #11`):**
+   - `TariffGatedActionAuthorizer::decide(ActionRequest $request): AuthorizationDecision` после `$this->inner->decide($request)` (который проверяет строго реальные upstream actions `SocKit`, отклоняя любые вымышленные имена вроде `'reactions.toggle'`) отображает `$request->surface->kind` через **`EdufySurfaceKindMap::privacyFloorKey($request->surface->kind)`** (неизвестная поверхность → fail-closed `deny('privacy.unknown_surface')`) и проверяет реальные имена действий SocKit:
      - `'groups.create'` (`GroupMutation::commandType()`) → `community.social:clubs_enabled`
      - `'groups.policy'` (`GroupMutation::commandType()`) → `community.social:clubs_enabled`
-     - `'posts.create'` на поверхности `'school_public'` → `community.social:showcase_promote_enabled`
-     - Любое неизвестное действие `posts.promote*` на платной поверхности → fail-closed `deny`.
+     - `'posts.create'` и **`'posts.publish'`** на поверхности `edufy.school-public` (floor key `'school_public'`) → `community.social:showcase_promote_enabled`
+     - Любое неизвестное действие (включая вымышленные `posts.promote*` / `reactions.toggle`) → fail-closed `deny` (с **0** вызовами `Commerce`!).
+     - `'sockit.events.deliver'` (разрешённый внутренним авторизатором строго для воркера релея) НЕ требует тарифного права и пропускается с **0** вызовами `Commerce`!
    - School/tenant извлекается из `$request->surface->host->value` / `$request->actor->installation->id`.
    - Читает `evaluated_attributes` из `commerce.entitlements.check_many` (кэш TTL `<= 30s` с ключом `(actor_id, school_id, surface_kind, feature_key)`).
-   - При недоступности `apps/commerce` **платные коммерческие действия** (`groups.create`, `posts.create@school_public`, голосовые/опросы/AI-ассистент в `ValidateTariffEntitlementStage`) получают **fail-closed `deny`** (проверяется через настоящий `SocKit\Groups\Groups`!).
+   - При недоступности `apps/commerce` **платные коммерческие действия** (`groups.create`, `posts.create` на `edufy.school-public`, голосовые/опросы/AI-ассистент в `ValidateTariffEntitlementStage`) получают **fail-closed `deny`** (проверяется через настоящий `SocKit\Groups\Groups`!).
 3. **Железные инварианты безопасности (`S17`, `S18`, `S19`):**
    - Никакой платный тариф **никогда не расширяет `PrivacyFloor`** (`minor_max_scope` и `minor_default_scope` всех 7 поверхностей) и не обходит `idt_consents`.
    - Чтение истории, скрытие, удаление, модерация и **кризисные обращения (`ai_crisis_events`)** работают на 100% при нулевом балансе и выключенном `apps/commerce`.

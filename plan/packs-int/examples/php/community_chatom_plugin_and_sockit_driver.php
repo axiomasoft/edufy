@@ -14,6 +14,8 @@ namespace Messenger\Infrastructure\Chatom {
     use Chatom\Outbox\Data\OutboxConsumerDefinition;
     use Chatom\Plugins\Contracts\ChatomExtension;
     use Chatom\Plugins\PluginRegistrar as ChatomPluginRegistrar;
+    use DateTimeImmutable;
+    use DateTimeZone;
     use Edufy\Wire\Client\CallContext;
     use Edufy\Wire\Client\WireClient;
     use Illuminate\Support\Facades\DB;
@@ -151,6 +153,15 @@ namespace Messenger\Infrastructure\Chatom {
                 throw new LogicException('PlatformSubjectErasureAuthorizer::authorize() must execute outside SQL transaction (P-3).');
             }
 
+            if (! in_array($scopeKind, ChatomSubjectErasureOrchestrator::ALLOWED_SCOPES, true)) {
+                return new SubjectErasureAuthorizationDecision(
+                    authorized: false,
+                    held: false,
+                    reason: 'erasure_invalid_scope',
+                    authorizationId: null,
+                );
+            }
+
             $reply = $this->platformWire->call('platform.subject_erasure.authorize', [
                 'request_id' => $requestId,
                 'subject_user_id' => $subjectUserId,
@@ -183,6 +194,15 @@ namespace Messenger\Infrastructure\Chatom {
                     reason: is_string($auth['denial_reason'] ?? null) && $auth['denial_reason'] !== ''
                         ? $auth['denial_reason']
                         : 'subject_erasure_denied',
+                    authorizationId: null,
+                );
+            }
+
+            if (array_key_exists('scope', $auth) && $auth['scope'] !== $scopeKind) {
+                return new SubjectErasureAuthorizationDecision(
+                    authorized: false,
+                    held: false,
+                    reason: 'subject_erasure_scope_mismatch',
                     authorizationId: null,
                 );
             }
@@ -242,20 +262,63 @@ namespace Messenger\Infrastructure\Chatom {
     }
 
     /**
-     * Оркестратор стирания субъекта в Chatom (v4.0; Audit B3 #5).
+     * Долговечная квитанция завершённого стирания субъекта в Chatom (`msg_erasure_receipts`, P8.1; Audit B4 #20).
+     */
+    final readonly class ErasureCompletionReceipt
+    {
+        /** @param list<string> $spacesScanned */
+        public function __construct(
+            public string $tenantId,
+            public string $requestId,
+            public string $authorizationId,
+            public string $subjectUserId,
+            public string $scopeKind,
+            public array $spacesScanned,
+            public int $messagesPurged,
+            public int $tombstonesWritten,
+            public DateTimeImmutable $completedAt,
+        ) {}
+    }
+
+    /**
+     * Хранилище идемпотентных квитанций завершённого стирания субъекта (`msg_erasure_receipts`, Audit B4 #20).
+     */
+    interface ErasureReceiptStore
+    {
+        public function record(ErasureCompletionReceipt $receipt): void;
+    }
+
+    /**
+     * Оркестратор стирания субъекта в Chatom (v6.0; Audit B3 #5; Audit B4 #20; Audit B5 #1 P0, #9).
      *
      * КРИТИЧНО:
-     * 1. Вызывает `PlatformSubjectErasureAuthorizer::authorize(...)` ДО любого обхода БД.
-     * 2. Если `authorized === false` или `held === true` → немедленно fail-closed:
+     * 1. Принимает СТРОГО 3 канонических значения scope-контракта `platform.subject_erasure.authorize`:
+     *    `ALLOWED_SCOPES = ['default', 'forum', 'all_spaces']` → точный список целевых spaces `$expectedSpaces`.
+     * 2. Вызывает `PlatformSubjectErasureAuthorizer::authorize(...)` ДО любого обхода БД.
+     * 3. Если `authorized === false` или `held === true` → немедленно fail-closed:
      *    `ErasurePortResult(implemented: true, success: false, failureReason: 'legal_hold_active')` (при `held`).
-     * 3. Перечисляет ВСЕ spaces тенанта, стирает первичные сообщения и записывает tombstones через Chatom,
-     *    и ТОЛЬКО ПОСЛЕ реального purge возвращает `ErasurePortResult(implemented: true, success: true, counts: ['spaces_scanned' => ..., 'messages_purged' => ...])`!
+     * 4. СТРОГО ДО первого деструктивного вызова `purgeSubjectInSpace()` проверяет ТОЧНОЕ равенство множеств
+     *    перечисленных spaces и `$expectedSpaces`:
+     *    - пустой список или пропуск обязательного space (`array_diff($expectedSpaces, $enumeratedSpaceKeys) !== []`)
+     *      → fail-closed `erasure_required_spaces_missing` (0 purge, 0 receipts);
+     *    - ЛЮБОЙ лишний / вне-scope space (`array_diff($enumeratedSpaceKeys, $expectedSpaces) !== []`, например `'forum'`
+     *      при авторизации только `'default'`) → fail-closed `erasure_out_of_scope_spaces` (0 purge, 0 receipts, P0 Audit B5 #1)!
+     * 5. Итерирует СТРОГО по `$expectedSpaces`, стирает первичные сообщения и записывает tombstones через Chatom.
+     * 6. Сохраняет долговечную квитанцию через `ErasureReceiptStore::record(...)` строго ДО возврата
+     *    `ErasurePortResult(implemented: true, success: true, counts: ['spaces_scanned' => ..., 'messages_purged' => ...])`!
      */
     final class ChatomSubjectErasureOrchestrator
     {
+        /** @var list<string> Обязательные пространства тенанта для полного стирания субъекта */
+        public const array REQUIRED_SPACES = ['default', 'forum'];
+
+        /** @var list<string> Все 3 валидных значения scope контракта `platform.subject_erasure.authorize` (Audit B5 #9) */
+        public const array ALLOWED_SCOPES = ['default', 'forum', 'all_spaces'];
+
         public function __construct(
             private readonly PlatformSubjectErasureAuthorizer $authorizer,
             private readonly TenantSpaceErasureDriver $spaceDriver,
+            private readonly ErasureReceiptStore $receiptStore,
         ) {}
 
         public function eraseSubject(
@@ -264,6 +327,22 @@ namespace Messenger\Infrastructure\Chatom {
             string $subjectUserId,
             string $scopeKind = 'all_spaces',
         ): ErasurePortResult {
+            $expectedSpaces = match ($scopeKind) {
+                'all_spaces' => self::REQUIRED_SPACES,
+                'default' => ['default'],
+                'forum' => ['forum'],
+                default => null,
+            };
+
+            if ($expectedSpaces === null) {
+                return new ErasurePortResult(
+                    implemented: true,
+                    success: false,
+                    counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0],
+                    failureReason: 'erasure_invalid_scope',
+                );
+            }
+
             $decision = $this->authorizer->authorize($requestId, $subjectUserId, $scopeKind);
 
             if (! $decision->authorized) {
@@ -299,12 +378,49 @@ namespace Messenger\Infrastructure\Chatom {
             }
 
             $spaces = $this->spaceDriver->listTenantSpaces($tenantId, $scopeKind);
+            $enumeratedSpaceKeys = [];
+            foreach ($spaces as $space) {
+                if (! is_string($space) || $space === '') {
+                    return new ErasurePortResult(
+                        implemented: true,
+                        success: false,
+                        counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0],
+                        failureReason: 'erasure_out_of_scope_spaces',
+                    );
+                }
+                $enumeratedSpaceKeys[] = $space;
+            }
+            $enumeratedSpaceKeys = array_values(array_unique($enumeratedSpaceKeys));
+
+            // 1. Fail-closed: пустой список spaces или пропуск любого обязательного space в пределах scope (Audit B4 #20)!
+            if ($enumeratedSpaceKeys === [] || array_diff($expectedSpaces, $enumeratedSpaceKeys) !== []) {
+                return new ErasurePortResult(
+                    implemented: true,
+                    success: false,
+                    counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0],
+                    failureReason: 'erasure_required_spaces_missing',
+                );
+            }
+
+            // 2. Fail-closed (P0, Audit B5 #1): любой лишний space вне авторизованного $expectedSpaces
+            // (например, 'forum' при авторизации только 'default') отклоняется СТРОГО ДО первого purgeSubjectInSpace()
+            // с 0 вызовами purge и 0 квитанциями!
+            if (array_diff($enumeratedSpaceKeys, $expectedSpaces) !== []) {
+                return new ErasurePortResult(
+                    implemented: true,
+                    success: false,
+                    counts: ['spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0],
+                    failureReason: 'erasure_out_of_scope_spaces',
+                );
+            }
+
             $spacesScanned = 0;
             $messagesPurged = 0;
             $tombstonesWritten = 0;
             $heldMessages = 0;
 
-            foreach ($spaces as $spaceId) {
+            // Итерируем СТРОГО по проверенному $expectedSpaces (никогда по невалидированному списку драйвера)!
+            foreach ($expectedSpaces as $spaceId) {
                 $outcome = $this->spaceDriver->purgeSubjectInSpace(
                     tenantId: $tenantId,
                     spaceId: $spaceId,
@@ -331,6 +447,19 @@ namespace Messenger\Infrastructure\Chatom {
                 );
             }
 
+            // Фиксируем долговечную квитанцию завершённого стирания СТРОГО ДО возврата success: true (Audit B4 #20)!
+            $this->receiptStore->record(new ErasureCompletionReceipt(
+                tenantId: $tenantId,
+                requestId: $requestId,
+                authorizationId: $decision->authorizationId,
+                subjectUserId: $subjectUserId,
+                scopeKind: $scopeKind,
+                spacesScanned: $expectedSpaces,
+                messagesPurged: $messagesPurged,
+                tombstonesWritten: $tombstonesWritten,
+                completedAt: new DateTimeImmutable('now', new DateTimeZone('UTC')),
+            ));
+
             return new ErasurePortResult(
                 implemented: true,
                 success: true,
@@ -353,12 +482,40 @@ namespace Social\Infrastructure\SocKit {
     use Illuminate\Support\Facades\DB;
     use LogicException;
     use SocKit\Actors\Enums\ActorKind;
+    use SocKit\Actors\Enums\ContextProvenance;
     use SocKit\Audience\Contracts\ActionAuthorizer;
     use SocKit\Audience\Data\ActionRequest;
     use SocKit\Audience\Data\AuthorizationDecision;
     use SocKit\Operations\Data\OperationHandle;
     use SocKit\Posts\Contracts\MediaResolver;
     use SocKit\Posts\Data\MediaReference;
+    use SocKit\Surfaces\Data\SurfaceKindId;
+
+    /**
+     * Каноническое 1:1 отображение валидных dotted `SocKit\Surfaces\Data\SurfaceKindId`
+     * (`~^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$~D`)
+     * на 7 ключей `PrivacyFloor` из `modules/community/Social/config/social.php` (v5.0; Audit B4 #2).
+     *
+     * Используется ОДИНАКОВО в `EdufySocKitRoleAuthorizer` И `TariffGatedActionAuthorizer`.
+     */
+    final class EdufySurfaceKindMap
+    {
+        /** @var array<string, string> */
+        public const array TO_PRIVACY_FLOOR = [
+            'edufy.class-community' => 'class_community',
+            'edufy.school-community' => 'school_community',
+            'edufy.club' => 'club',
+            'edufy.subject' => 'subject',
+            'edufy.school-public' => 'school_public',
+            'edufy.platform-announcements' => 'platform_announcements',
+            'edufy.tenant-default' => 'tenant_default',
+        ];
+
+        public static function privacyFloorKey(SurfaceKindId $kind): ?string
+        {
+            return self::TO_PRIVACY_FLOOR[$kind->value] ?? null;
+        }
+    }
 
     /**
      * Поставщик audience-bound credential (`community`) текущего актора (Audit B2 #34).
@@ -396,18 +553,20 @@ namespace Social\Infrastructure\SocKit {
     }
 
     /**
-     * Конкретный базовый авторизатор ролей, членства в школе/контуре и 7 поверхностей `PrivacyFloor` (v4.0; Audit B2 #52; Audit B3 #2).
+     * Конкретный базовый авторизатор ролей, членства в школе/контуре и 7 поверхностей `PrivacyFloor` (v5.0; Audit B2 #52; Audit B3 #2; Audit B4 #2, #3).
      *
-     * КРИТИЧНО (Audit B3 #2):
+     * КРИТИЧНО (Audit B3 #2; Audit B4 #2, #3):
      * - НИКОГДА не возвращает безусловный `allow`!
      * - Fail-closed проверяет:
-     *   1. Существование поверхности в точной 7-строчной матрице `modules/community/Social/config/social.php`;
+     *   1. Отображение валидного dotted `SurfaceKindId` через `EdufySurfaceKindMap::privacyFloorKey()` в точную 7-строчную матрицу `modules/community/Social/config/social.php`;
      *   2. Аутентификацию актора и абсолютный запрет `ai_agent` (`S19`);
-     *   3. Принадлежность актора целевой школе и целевому контуру (чужая школа / чужой контур / неверный `contour_level` → `deny`!);
-     *   4. `PrivacyFloor`: `allowed_scopes`, `max_scope`, `minor_max_scope`, `minor_default_scope`, `contour_levels`
-     *      (включая безусловный отказ несовершеннолетнему на `school_public` и `platform_announcements`, и отказ `'group'`
-     *      на `class_community`/`school_community` — `S17`!);
-     *   5. Валидность роли актора для read / write / group / moderation действий (неизвестное действие → fail-closed `deny`!).
+     *   3. Для `'sockit.events.deliver'` (`OutboxRelay.php:164-168`): допускает СТРОГО воркер релея
+     *      (`ContextProvenance::Worker` + `ActorKind::Service|System` в рамках целевой школы), отклоняя обычных пользователей;
+     *   4. Принадлежность актора целевой школе и целевому контуру (чужая школа / чужой контур / неверный `contour_level` → `deny`!);
+     *   5. `PrivacyFloor`: `allowed_scopes`, `max_scope`, `minor_max_scope`, `minor_default_scope`, `contour_levels`
+     *      (включая безусловный отказ несовершеннолетнему на `edufy.school-public` и `edufy.platform-announcements`, и отказ `'group'`
+     *      на `edufy.class-community`/`edufy.school-community` — `S17`!);
+     *   6. Валидность роли актора для read / write / group / moderation действий (неизвестное действие → fail-closed `deny`!).
      * - Внедряется в `TariffGatedActionAuthorizer` по КОНКРЕТНОМУ классу (разрывает DI-цикл на `ActionAuthorizer`).
      */
     final class EdufySocKitRoleAuthorizer implements ActionAuthorizer
@@ -508,6 +667,7 @@ namespace Social\Infrastructure\SocKit {
         private const array GROUP_ADMIN_ROLES = [
             'teacher',
             'curator',
+            'moderator',
             'school_admin',
             'school_director',
             'platform_admin',
@@ -521,36 +681,50 @@ namespace Social\Infrastructure\SocKit {
             'platform_admin',
         ];
 
-        /** @var list<string> */
+        /** @var list<string> Реальные read-действия SocKit (PostStore / GroupStore / ReactionProjection / Envelope; Audit B5 #11) */
         private const array READ_ACTIONS = [
             'posts.read',
-            'posts.list',
             'groups.read',
-            'groups.list',
+            'reactions.read',
+            'reactions.counts',
+            'reactions.summary',
+            'sockit.surfaces.get',
         ];
 
-        /** @var list<string> */
+        /** @var list<string> Реальные write-действия SocKit (PostMutation / PostLifecycleMutation / ReactionMutation / MembershipMutation; Audit B5 #11) */
         private const array WRITE_ACTIONS = [
             'posts.create',
             'posts.edit',
-            'posts.reply',
-            'reactions.toggle',
+            'posts.publish',
+            'posts.delete',
+            'posts.audience',
+            'reactions.add',
+            'reactions.remove',
             'groups.join',
+            'groups.leave',
         ];
 
-        /** @var list<string> */
+        /** @var list<string> Реальные group-admin действия SocKit (GroupMutation / MembershipMutation; Audit B5 #11) */
         private const array GROUP_ADMIN_ACTIONS = [
             'groups.create',
             'groups.policy',
-            'groups.archive',
-            'groups.members.manage',
+            'groups.approve',
+            'groups.invite',
+            'groups.add_member',
+            'groups.remove_member',
         ];
 
-        /** @var list<string> */
+        /** @var list<string> Реальные moderation/surface-admin действия SocKit (PostLifecycleMutation / ReactionProjection / SurfaceMutation; Audit B5 #11) */
         private const array MODERATION_ACTIONS = [
+            'posts.hold',
+            'posts.reject',
             'posts.hide',
-            'posts.delete',
-            'posts.moderate',
+            'posts.restore',
+            'reactions.rebuild',
+            'sockit.surfaces.create',
+            'sockit.surfaces.archive',
+            'sockit.surfaces.resume',
+            'sockit.surfaces.delete',
         ];
 
         /**
@@ -570,8 +744,8 @@ namespace Social\Infrastructure\SocKit {
 
         public function decide(ActionRequest $request): AuthorizationDecision
         {
-            $surfaceKind = $request->surface->kind->value;
-            $floor = $this->privacyFloors[$surfaceKind] ?? null;
+            $surfaceFloorKey = EdufySurfaceKindMap::privacyFloorKey($request->surface->kind);
+            $floor = $surfaceFloorKey !== null ? ($this->privacyFloors[$surfaceFloorKey] ?? null) : null;
             if (! is_array($floor)) {
                 return AuthorizationDecision::deny('privacy.unknown_surface');
             }
@@ -582,6 +756,25 @@ namespace Social\Infrastructure\SocKit {
 
             if ($request->actor->kind === ActorKind::Anonymous || $request->actor->actor === null) {
                 return AuthorizationDecision::deny('actor.unauthenticated');
+            }
+
+            // OutboxRelay (`OutboxRelay.php:164-168` + `ActorContexts::forWorker()`):
+            // действие `'sockit.events.deliver'` допускается СТРОГО для воркера релея
+            // (`ContextProvenance::Worker` + `ActorKind::Service|System` в рамках целевой школы),
+            // и ЖЁСТКО отклоняется для обычных пользователей и не-воркерных контекстов (Audit B4 #3)!
+            if ($request->action === 'sockit.events.deliver') {
+                $isRelayWorker = $request->actor->provenance === ContextProvenance::Worker
+                    && in_array($request->actor->kind, [ActorKind::Service, ActorKind::System], true);
+                if (! $isRelayWorker) {
+                    return AuthorizationDecision::deny('roles.worker_delivery_required');
+                }
+
+                $workerSnapshot = $this->actorPolicy->resolve($request);
+                if ($request->surface->host->type === 'school' && ! $workerSnapshot->belongsToTargetSchool) {
+                    return AuthorizationDecision::deny('contour.foreign_school_denied');
+                }
+
+                return AuthorizationDecision::allow('roles.outbox_worker_delivery_allowed');
             }
 
             $snapshot = $this->actorPolicy->resolve($request);
@@ -640,13 +833,13 @@ namespace Social\Infrastructure\SocKit {
             }
 
             if (in_array($action, self::WRITE_ACTIONS, true)) {
-                if ($surfaceKind === 'platform_announcements') {
+                if ($surfaceFloorKey === 'platform_announcements') {
                     return $this->hasAnyRole($snapshot->roles, ['platform_admin'])
                         ? AuthorizationDecision::allow('roles.platform_write_allowed')
                         : AuthorizationDecision::deny('roles.platform_admin_required');
                 }
 
-                if ($surfaceKind === 'school_public') {
+                if ($surfaceFloorKey === 'school_public') {
                     return $this->hasAnyRole($snapshot->roles, self::MODERATION_ROLES)
                         ? AuthorizationDecision::allow('roles.school_public_write_allowed')
                         : AuthorizationDecision::deny('roles.school_staff_required');
@@ -663,7 +856,7 @@ namespace Social\Infrastructure\SocKit {
                     : AuthorizationDecision::deny('roles.group_admin_required');
             }
 
-            if (in_array($action, self::MODERATION_ACTIONS, true) || str_starts_with($action, 'posts.promote')) {
+            if (in_array($action, self::MODERATION_ACTIONS, true)) {
                 return $this->hasAnyRole($snapshot->roles, self::MODERATION_ROLES)
                     ? AuthorizationDecision::allow('roles.moderation_allowed')
                     : AuthorizationDecision::deny('roles.moderation_role_required');
@@ -764,16 +957,17 @@ namespace Social\Infrastructure\SocKit {
     }
 
     /**
-     * Эталон P8.4 (v4.0; Audit B #14, #43, #44; Audit B2 #52; Audit B3 #2):
+     * Эталон P8.4 (v5.0; Audit B #14, #43, #44; Audit B2 #52; Audit B3 #2; Audit B4 #2, #3):
      * Реализует точный SPI `SocKit\Audience\Contracts\ActionAuthorizer::decide(ActionRequest): AuthorizationDecision`.
      *
-     * КРИТИЧНО (B2 #52, B3 #2):
+     * КРИТИЧНО (B2 #52, B3 #2, B4 #2, #3):
      * - Конструктор принимает КОНКРЕТНЫЙ `EdufySocKitRoleAuthorizer $inner` (а НЕ интерфейс `ActionAuthorizer`),
      *   что полностью исключает бесконечный цикл DI при глобальной привязке
      *   `ActionAuthorizer::class => TariffGatedActionAuthorizer::class` в `SocialServiceProvider`!
-     * - Сначала ВСЕГДА исполняет реальный fail-closed `$this->inner->decide($request)` (членство/контур/7-row PrivacyFloor/роли).
-     * - Проверяет реальные SocKit actions (`groups.create`, `groups.policy`, `posts.create@school_public`).
-     * - НИКОГДА не ослабляет `PrivacyFloor` (S17) и НИКОГДА не блокирует чтение, скрытие, удаление, модерацию и кризис (S18).
+     * - Сначала ВСЕГДА исполняет реальный fail-closed `$this->inner->decide($request)` (членство/контур/7-row PrivacyFloor/роли/`sockit.events.deliver`).
+     * - Использует `EdufySurfaceKindMap::privacyFloorKey($request->surface->kind)` для отображения dotted `SurfaceKindId` в ключ `social.php`.
+     * - Проверяет реальные SocKit actions (`groups.create`, `groups.policy`, `posts.create@school_public` из `edufy.school-public`).
+     * - НИКОГДА не ослабляет `PrivacyFloor` (S17) и НИКОГДА не блокирует чтение, `sockit.events.deliver`, скрытие, удаление, модерацию и кризис (S18).
      */
     final class TariffGatedActionAuthorizer implements ActionAuthorizer
     {
@@ -783,11 +977,12 @@ namespace Social\Infrastructure\SocKit {
             'club' => true,
         ];
 
-        /** @var array<string, string> Реальные action names из SocKit GroupMutation / PostMutation */
+        /** @var array<string, string> Реальные action names из SocKit GroupMutation / PostMutation / PostLifecycleMutation */
         private const array PAID_ACTION_REQUIREMENTS = [
             'groups.create' => 'community.social:clubs_enabled',
             'groups.policy' => 'community.social:clubs_enabled',
             'posts.create@school_public' => 'community.social:showcase_promote_enabled',
+            'posts.publish@school_public' => 'community.social:showcase_promote_enabled',
         ];
 
         public function __construct(
@@ -803,18 +998,23 @@ namespace Social\Infrastructure\SocKit {
                 return $base;
             }
 
-            // 2. Определяем, относится ли действие к платным коммерческим функциям.
-            $surfaceKind = $request->surface->kind->value;
+            // 2. Отображаем dotted SocKit SurfaceKindId в канонический ключ social.php (Audit B4 #2).
+            $surfaceFloorKey = EdufySurfaceKindMap::privacyFloorKey($request->surface->kind);
+            if ($surfaceFloorKey === null) {
+                return AuthorizationDecision::deny('privacy.unknown_surface');
+            }
+
+            // 3. Определяем, относится ли действие к платным коммерческим функциям.
             $actionKey = $request->action;
-            $surfaceActionKey = $actionKey.'@'.$surfaceKind;
+            $surfaceActionKey = $actionKey.'@'.$surfaceFloorKey;
 
             $requirement = self::PAID_ACTION_REQUIREMENTS[$surfaceActionKey]
                 ?? self::PAID_ACTION_REQUIREMENTS[$actionKey]
                 ?? null;
 
-            // Чтение, модерация, скрытие, удаление, кризис и бесплатные школьные ленты НИКОГДА не зависят от Commerce!
+            // Чтение, доставка outbox-релея (`sockit.events.deliver`), модерация, скрытие, удаление, кризис и бесплатные школьные ленты НИКОГДА не зависят от Commerce!
             if ($requirement === null) {
-                if (isset(self::PAID_SURFACES[$surfaceKind]) && str_starts_with($actionKey, 'posts.promote')) {
+                if (isset(self::PAID_SURFACES[$surfaceFloorKey]) && str_starts_with($actionKey, 'posts.promote')) {
                     return AuthorizationDecision::deny('tariff.unknown_paid_action');
                 }
 

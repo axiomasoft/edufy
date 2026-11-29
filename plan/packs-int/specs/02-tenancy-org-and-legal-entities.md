@@ -182,6 +182,12 @@
    - Payload (`additionalProperties: false`): `school_id`, `billing_classification_status`, `billing_profile_classified_at`, `ownership_kind`, `billing_mode`, **`billing_profile_revision`** (`int >= 1`), `changed_at`.
    - Потребитель в `commerce/Billing` (`SchoolBillingProfileChangedConsumer`) хранит `last_applied_billing_profile_revision` в проекции `bil_school_billing_projections` и **идемпотентно отбрасывает запоздалые/устаревшие события** (`$event->revision <= $current->revision`), гарантируя, что старая доставка никогда не вернёт прежнего плательщика!
 
+### 2.4 Права ролей `SchoolOrg` для ИИ-уроков и Vaulter AI (`A4 #2`, `B4 #7`)
+- `SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader::roleFor($actorId, $permission)` сохраняет строгую проверку `str_starts_with($permission, 'app.')` (без ослабления).
+- В `P1.2` регистрируются разрешения на 6 ролях `modules/school/SchoolOrg/src/Infrastructure/Authorization/`:
+  - **`'app.ai.lesson.use'`** — во всех 6 ролях (`StudentRole`, `TeacherRole`, `HomeroomTeacherRole`, `MethodistRole`, `DirectorRole`, `SchoolAdminRole`), чтобы `school.actor_context.resolve` с явным `school_id` возвращал валидную не-`null` роль для учеников и персонала школы при проверке `EdufySpendingAuthorityVerifier::verifySchoolRole()`.
+  - **`'app.vaulter.ai.use'`** — в 5 ролях персонала (`TeacherRole`, `HomeroomTeacherRole`, `MethodistRole`, `DirectorRole`, `SchoolAdminRole`; НЕ в `StudentRole`, `ParentRole`, `SecretaryRole`) для делегации запусков Vaulter AI (`P3.5`/`P6.3`).
+
 ---
 
 ## 3. Реестр юридических лиц и реквизитов РФ (`bil_legal_entities`, `bil_billing_profiles`)

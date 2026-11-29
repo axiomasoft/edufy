@@ -39,7 +39,7 @@ use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
  * 4) `StoreImmutableHandler::prepareCommand()` — вызывается `WireKernel` ДО `dispatch()`, поэтому
  *    ПЕРВЫМ делом проверяет `IdempotencyRegistry::find($caller, $operationId)`, сверяет
  *    `authorizationBinding` + `inputHash` и НЕМЕДЛЕННО завершается при наличии сохранённого исхода
- *    (пропуская проверку `v_upload_sessions.expires_at` (`410`) и блобовый I/O), чтобы ретрай
+ *    (пропуская проверку `v_upload_sessions.expires_at` (`ErrorCode::Invalid`, HTTP 422, non-retryable, `files.staged_upload_expired`) и блобовый I/O), чтобы ретрай
  *    закоммиченной staged-загрузки после истечения `expires_at` возвращал сохранённый `200` с
  *    заголовком `Edufy-Idempotent-Replay: true`!
  *
@@ -709,7 +709,7 @@ interface StagedDocumentPreparer
  *
  * Поэтому `prepareCommand()` ОБЯЗАН ПЕРВЫМ делом проверить `IdempotencyRegistry::find()`:
  * - если исход уже сохранён (`$stored !== null`), проверяются `authorizationBinding` и `inputHash`
- *   и метод НЕМЕДЛЕННО возвращается БЕЗ проверки `v_upload_sessions.expires_at` (`410`) и БЕЗ блобового I/O;
+ *   и метод НЕМЕДЛЕННО возвращается БЕЗ проверки `v_upload_sessions.expires_at` (`ErrorCode::Invalid`, HTTP 422, non-retryable, `files.staged_upload_expired`) и БЕЗ блобового I/O;
  * - затем `WireKernel::dispatch()` (строки 112–121) перепроверяет запись под блокировкой и возвращает
  *   сохранённый `200` с заголовком `Edufy-Idempotent-Replay: true` даже ПОСЛЕ истечения `expires_at` сессии!
  */
@@ -731,7 +731,7 @@ final readonly class StoreImmutableHandler
                 throw new WireException(ErrorCode::IdempotencyConflict);
             }
 
-            // Немедленный возврат: НЕ проверяем `v_upload_sessions.expires_at` (`410`) и НЕ делаем blob I/O!
+            // Немедленный возврат: НЕ проверяем `v_upload_sessions.expires_at` (`ErrorCode::Invalid`, HTTP 422, non-retryable, `files.staged_upload_expired`) и НЕ делаем blob I/O!
             // `WireKernel::dispatch()` вернёт сохранённый 200-ответ с `Edufy-Idempotent-Replay: true`.
             return;
         }

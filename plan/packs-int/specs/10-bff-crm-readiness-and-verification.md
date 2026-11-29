@@ -27,14 +27,14 @@
    jq -e '.phpstan != null and .phpstan.scanned_php_files > 0 and .phpstan.errors == 0' "${OUT_DIR}/isolation/admin.json"
    ```
 
-### 1.2 Per-Owner Single-Audience Staff Exchange (`identity.principals.exchange`, `Audit B2 #39; Audit B3 #22`)
-`Identity\Presentation\Internal\PrincipalHandlers::exchange()` (`PrincipalHandlers.php:37`) принимает **ОДНУ строковую аудиторию** `payload.audience` (а НЕ массив audiences!) и возвращает один audience-bound credential. По схеме `contracts/identity/http/v1/principals.exchange.request.schema.json:38` (`dependentRequired`) передача `school_id` **ОБЯЗАТЕЛЬНО требует непустой массив `permissions`** (конкретные permissions семейства `app.admin.*` по паттерну `^app\.[a-z0-9_]+(?:\.[a-z0-9_]+)*$`, без литерального `*` — например, `['app.admin.access']` или доменные `['app.admin.billing.read']`, `['app.admin.files.manage']`, `['app.admin.ai.read']`, `['app.admin.moderation.manage']`, `['app.admin.community.manage']`, `['app.admin.school.read']`).
-В `P9.1` (Write Set `modules/identity/Identity/` включает `ExchangeActorCredential.php`, `ValidateActorCredential.php`, `SchoolCredentialPolicy.php` + тесты) реализуется явная политика делегирования школьных staff-прав для 6 allowlist-аудиторий (`'school'`, `'commerce'`, `'files'`, `'ai'`, `'moderation'`, `'community'`), сохраняющая строгую cross-audience `403` изоляцию и обратную совместимость `principals.validate.response.schema.json` (`credential_type: 'school_source'`).
+### 1.2 Per-Owner Single-Audience Staff Exchange (`identity.principals.exchange`, `Audit B2 #39; Audit B3 #22; Audit B4 #13, #14`)
+`Identity\Presentation\Internal\PrincipalHandlers::exchange()` (`PrincipalHandlers.php:37`) принимает **ОДНУ строковую аудиторию** `payload.audience` (а НЕ массив audiences!) и возвращает один audience-bound credential. По схеме `contracts/identity/http/v1/principals.exchange.request.schema.json:38` (`dependentRequired`) передача `school_id` **ОБЯЗАТЕЛЬНО требует непустой массив `permissions`** (12 канонических permissions семейства `app.admin.*` по паттерну `^app\.[a-z0-9_]+(?:\.[a-z0-9_]+)*$`, без литерального `*`, реально выданных в `modules/school/SchoolOrg/src/Infrastructure/Authorization/{DirectorRole,SchoolAdminRole,MethodistRole,SecretaryRole}.php` в `P9.1`: `app.admin.billing.read`, `app.admin.billing.manage`, `app.admin.tariffs.read`, `app.admin.tariffs.manage`, `app.admin.ai.read`, `app.admin.ai.reconcile`, `app.admin.documents.read`, `app.admin.documents.manage`, `app.admin.storefront.manage`, `app.admin.moderation.manage`, `app.admin.crm.read`, `app.admin.crm.manage`).
+В `P9.1` (Write Set `modules/identity/Identity/` включает `ExchangeActorCredential.php`, `ValidateActorCredential.php`, `SchoolCredentialPolicy.php` + Write Set `modules/school/SchoolOrg/` включает `{DirectorRole,SchoolAdminRole,MethodistRole,SecretaryRole}.php` + тесты) реализуется явная политика делегирования школьных staff-прав для 6 allowlist-аудиторий (`'school'`, `'commerce'`, `'files'`, `'ai'`, `'moderation'`, `'community'`), сохраняющая строгую cross-audience `403` изоляцию и обратную совместимость `principals.validate.response.schema.json` (`credential_type: 'school_source'`).
 Поэтому `apps/admin` (`StaffIdentityRelay`) реализует точный протокол:
 1. `GET /identity/csrf` + `POST /identity/login` → получение защищённой cookie `identity_session` (`Secure`, `HttpOnly`, `SameSite=lax`, `Path=/`).
 2. **Отдельный per-downstream-owner обмен:** для каждого целевого owner-сервиса (`'commerce'`, `'files'`, `'community'`, `'moderation'`, `'ai'`, `'school'`, `'government'`) выполняется отдельный вызов `identity.principals.exchange`:
-   - при school-scoped вызове (`school_id !== null`): `payload: {audience: '<single_owner>', school_id: '<uuid>', permissions: ['app.admin.<domain_perm>']}` (обязательно с `permissions`, удовлетворяя `dependentRequired` и `^app\.[a-z0-9_]+(?:\.[a-z0-9_]+)*$`, при `scope: {type: 'school', owner: 'identity', id: $schoolId}` — `PrincipalHandlers.php:47-50`!);
-   - при platform/ministry-scoped вызове (`school_id === null`): `payload: {audience: '<single_owner>'}`.
+   - при school-scoped вызове (`school_id !== null`): `payload: {audience: '<single_owner>', school_id: '<uuid>', permissions: ['app.admin.<domain_perm>']}` (обязательно с точными permissions из 12-элементного каталога `SchoolOrg`, удовлетворяющими `dependentRequired` и `^app\.[a-z0-9_]+(?:\.[a-z0-9_]+)*$`, при **`scope: {type: 'school', owner: 'identity', id: $schoolId, purpose: 'principals.exchange'}`** — обязательный `purpose` по `scope.schema.json:6` и `PrincipalHandlers.php:47-50`!);
+   - при platform/ministry-scoped вызове (`school_id === null`): `payload: {audience: '<single_owner>'}` при `scope: {type: 'platform', owner: 'identity', id: null, purpose: 'principals.exchange'}`.
    - Полученный credential кэшируется в рамках короткого TTL с ключом `(session_id, audience, school_id, permissions)` и передаётся ТОЛЬКО соответствующему owner-сервису в `CallContext::$actorCredential`.
 3. Каждый owner-сервис вызывает `identity.principals.validate` со своим именем сервиса в `payload.audience` и **независимо проверяет resource scope**:
    - `platform_admin`: `identity.global_grants.evaluate` (`platform.*`);
@@ -76,7 +76,7 @@
 | | `discoverSessions`, `readSession`, `reconcile` | **`ai`** | `ai.learning_sessions.list`, `ai.learning_sessions.read`, `ai.learning_sessions.reconcile`, `ai.agents.read` | `ai` · `school:{id}` | Пагинированные сессии обучения и сверка статуса операции |
 | | `startSession`, `updateContext`, `continueTerminalSession` | **`ai`** | `ai.learning_sessions.create`, `ai.learning_sessions.update_context`, `ai.learning_sessions.continue` | `ai` · `school:{id}` | Создание/обновление контекста (с `expected_revision`) и продолжение терминальной сессии |
 | | `requestHandoff`, `readHandoffStatus` | **`ai`** | `ai.learning_sessions.handoff`, `ai.learning_sessions.handoff_status` | `ai` · `school:{id}` | Передача учителю/куратору и статус handoff по `operation_id` |
-| **`StudentTextJourneyRelayPort`** | `submitTurn`, `continueRuntimeSession` | **`ai`** | `ai.runs.request` (с опциональным `service_context`!, Audit B3 #23), `ai.turns.continue` | `ai` · `school:{id}` или `home_homework` | 100% валидный закрытый `AgentRunRequest`: `{request: {agent_code: 'student_tutor_turn', school_id: $schoolId, service_context: $serviceContext, external_session_id: $sessionId, initiated_by: $actorId, input: {session_id: $sessionId, message_text: $text, turn_sequence: $seq, selection_revision: $rev, body_digest: $digest}}}` / продолжение runtime |
+| **`StudentTextJourneyRelayPort`** | `submitTurn`, `continueRuntimeSession` | **`ai`** | `ai.runs.request` (с опциональным `service_context`!, Audit B3 #23; Audit B4 #15), `ai.turns.continue` | `ai` · `school:{id}` или `home_homework` | 100% валидный закрытый `AgentRunRequest` для зарегистрированного в `P6.3` `AgentCode::StudentTutorTurn`: `{request: {agent_code: 'student_tutor_turn', school_id: $schoolId, service_context: $serviceContext, external_session_id: $sessionId, initiated_by: $actorId, input: {session_id: $sessionId, message_text: $text, turn_sequence: $seq, selection_revision: $rev, body_digest: $digest}}}` / продолжение runtime |
 | | `readTurnHistory`, `readTurnStatus` | **`ai`**, `community` | `ai.turns.list`, `ai.turns.status`, `ai.chat_transcript.authority`, `community.visibility.check` | `ai`, `community` · `school:{id}` | История ходов (`after_turn`), статус хода и видимость вложений |
 | **`StudentVoiceContinuityRelayPort`** | `submitVoiceUtterance` | **`ai`** | `ai.voice.utterance` (вызывает `LoqumVoiceSessionDriver` + `InteractiveConsentGate` + `service_context`) | `ai` · `school:{id}` или `home_homework` | Подача реплики с привязкой к сессии, `operation_id` и биллингу `audio_input_ms`/`audio_output_ms` |
 | | `reportPlayoutOrInterrupt` | **`ai`** | **`ai.voice.playout`** *(выделенная операция владельца `ai`, НЕ `ai.runs.decide`!)* | `ai` · `school:{id}` | Свидетельство проигрывания/прерывания (`played_ms`, `interrupted_at_ms`, `utterance_id`) |
@@ -162,7 +162,7 @@
 |---|---|---|
 | **S1** | Использование `tenant-postgres` или `laravel-pg-database` | `axiomasoft/tenant-postgres` отсутствует во всех `composer.json`/`composer.lock` и `config('tenant.facilities.database') === false` |
 | **S2** | Poison-on-restore-failure в `TenantRuntime` | Исключение в `restore()` переводит `SafeTenantRuntime` в `RuntimePoisoned` и блокирует следующий запрос в процессе |
-| **S3** | K1/K2 и общая декларация `RuntimeGrants` ACL на PG 19 | `db-clean-install.sh` C1–C15 + `k1-canonical-reference.sh` + `k2-binding.sh` на одной disposable БД + двукратный `db grants commerce` + `db matrix` (0 промахов) сохраняют полный revoke на `billium_feed_bootstrap_pin_auth` и запрет прямого `UPDATE/DELETE` на `commerce.billium_*` под `commerce_runtime` |
+| **S3** | K1/K2 и общая декларация `RuntimeGrants` ACL на PG 19 | `db-clean-install.sh` C1–C15 + `db grants all` + двукратный `db grants commerce` + `db matrix` (0 промахов) + PG19 RLS/catalog probes на `edufy_clean_${TEST_RUN_ID}` И нативные `k1-canonical-reference.sh` + `k2-binding.sh` на `edufy_${TEST_RUN_ID}_test` (`TestResourceGuard::databaseName()`) сохраняют полный revoke на `billium_feed_bootstrap_pin_auth` и запрет прямого `UPDATE/DELETE` на `commerce.billium_*` под `commerce_runtime` |
 | **S4** | Cross-tenant / cross-seller утечка (`TenantSqlGuard` / `Vaulter` / `Commerz` / `Billium RLS`) | Чтение `v_*`, `cmz_*`, `commerce.billium_*` (как таблиц с `installation_ref`, так и `billium_usage_*` без `installation_ref`) без активного контекста или с чужим `school_id`/`seller_ref` даёт `ScopeRequired` / `403` / `0 rows` |
 | **S5** | Невалидные РФ-реквизиты (ИНН/БИК/ЕКС/казначейский/р/с/ОГРН/КБК/ИКЗ/`NULL account_kind`) | `RussianRequisitesValidator` и SQL `CHECK` отклоняют каждый битый вектор и `NULL account_kind`, и принимают ОБА реальных казначейских вектора: региональный БИК `017003983` + ЕКС `40102810445370000059` + счёт `03100643000000018500` И московский УФК БИК `004525988` |
 | **S6** | Попытка `private` школы получить `ministry_delegated`, либо `public_*` школы получить `self_pay`, либо тратить до классификации | Отклоняется единой 15-ячеечной матрицей (PostgreSQL `CHECK` + доменный enum); `pending_classification` блокирует делегированные списания |
@@ -189,27 +189,34 @@
 
 ---
 
-## 6. Единый исполняемый скрипт финальной приёмки `tools/tests/packs-int-acceptance.sh` (6 блоков + 3 доказательства Astra, `Audit B2 #7, #43–#47; Audit B3 #1, #25, #26, #27, #31`)
+## 6. Единый исполняемый скрипт финальной приёмки `tools/tests/packs-int-acceptance.sh` (6 блоков + 3 доказательства Astra, `Audit B2 #7, #43–#47; Audit B3 #1, #25–#27, #31; Audit B4 #16–#19, #22; Audit B5 #14–#16, #18`)
 
 В `P9.4` финальный гейт оформляется как **ЕДИНЫЙ исполняемый скрипт `tools/tests/packs-int-acceptance.sh`** (идентичный между `Spec 10` и `P9.4`), который:
-- принимает **`EDUFY_BASE_SHA`** (единственное имя переменной базового коммита N-1 — НИКОГДА `PACKS_INT_BASELINE_SHA`!);
-- принимает переопределяемый **`OUT_DIR="${OUT_DIR:-storage/hybrid/packs-int/P9.4}"`**;
+- требует ОБЕ независимые обязательные переменные baseline SHA из preflight — **`EDUFY_BASE_SHA`** (коммит принятого базового плана `edufy`) И **`AGELTO_BASE_SHA`** (неизменный baseline SHA read-only репозитория `agelto`, зафиксированный в preflight — **ZERO silent fallback** и **ZERO самосравнения** `agelto.final_sha == agelto.base_sha` без привязки к независимому `$AGELTO_BASE_SHA`, `Audit B4 #22; Audit B5 #16`! НИКОГДА `PACKS_INT_BASELINE_SHA`!);
+- принимает переопределяемый **`OUT_DIR="${OUT_DIR:-storage/hybrid/packs-int/P9.4}"`** и генерирует **уникальный per-run `TEST_RUN_ID`** по умолчанию (**`p94_$(date -u +%m%d%H%M%S)_$$`**, соответствующий `^[a-z][a-z0-9_]{0,31}$` и наследуемый всеми child `--run-block` процессами, вместо фиксированного `packs_int_p94`, `Audit B5 #15`!);
 - **НИКОГДА не исполняет тело блока под `set +e` (`Audit B3 #1` P0):** поддерживает внутренний диспетчер **`--run-block <1..6>`**, а родительский процесс запускает каждый блок в отдельном subshell-процессе **`bash -euo pipefail "${SCRIPT_SELF}" --run-block "${idx}"`** и захватывает код возврата снаружи (`rc=0; bash ... || rc=$?`), записывая раздельные **`block-<1..6>.out`**, **`block-<1..6>.err`** и **`block-<1..6>.exit`** — любая ранняя ошибка внутри блока (`false; true`) гарантированно даёт ненулевой `block-<N>.exit`!
 - проверяет чистую установку `.private` в изолированном временном каталоге;
-- экспортирует единую run-owned БД **`EDUFY_DB_DATABASE="edufy_clean_${TEST_RUN_ID}"`** + `TEST_RUN_ID` + `EDUFY_DB_DISPOSABLE=1` + сгенерированные пароли всех LOGIN-ролей на весь Блок 3 (`db-clean-install.sh`, `k1-canonical-reference.sh`, `k2-binding.sh`, 2x `db grants commerce`, `db matrix`, `packs-int-vaulter-runtime-probe.php`) и фиксирует `SELECT current_database()` в каждом DB-артефакте (`Audit B3 #25`);
-- запускает ВСЕ **3 доказательства Astra** + ВСЕ **24 E2E** + ВСЕ **26 S** через валидированные JSON batch-манифесты (`examples/manifests/batch-p94-e2e.json` и `examples/manifests/batch-p94-stress.json`) и **единый scenario-manifest `tools/tests/packs-int-scenario-manifest.json`** (эталон: [examples/manifests/packs-int-scenario-manifest.json](../examples/manifests/packs-int-scenario-manifest.json)) с верификатором **`tools/tests/verify-packs-int-matrix.php --manifest=tools/tests/packs-int-scenario-manifest.json --junit-dir="$OUT_DIR/junit" --out="$OUT_DIR/matrix-report.json"`** (`Audit B3 #26`);
-- генерирует **`${OUT_DIR}/summary.json` динамически** из реальных файлов `block-<1..6>.exit`, `compat-meta.json`, `matrix-report.json`, `isolation/admin.json`, DB-артефактов и `multi-repo-sha-manifest.json` (12 предсуществующих репозиториев + `controllm` из `P2.1` = 13, `Audit B3 #27, #31`) — **ZERO хардкода `0`**, 1:1 проходя `jq -e` предикат `P9.4`!
+- проверяет ОБЕ run-scoped БД PG 19 в Блоке 3 под единым свежим `TEST_RUN_ID` и `EDUFY_DB_DISPOSABLE=1` (`Audit B4 #16; Audit B5 #14, #15`):
+  - **Pre-install freshness guard (`Audit B5 #15`):** СТРОГО ДО запуска `db-clean-install.sh` запрашивает `pg_database` и **немедленно падает (`exit 1`), если `edufy_clean_${TEST_RUN_ID}` уже существует** (гарантирует настоящую первичную чистую установку без переиспользования ранее мигрированной БД!);
+  - **`db_clean_install_database="edufy_clean_${TEST_RUN_ID}"`** (`db-clean-install.sh`, `db catalog`/`verify`, `db grants all`, 2x `db grants commerce`, `db matrix`, PG19 RLS/catalog probes, `packs-int-vaulter-runtime-probe.php`);
+  - **In-process K1/K2 DB receipts (`Audit B5 #14`):** передаёт **`K1_RECEIPT_OUT`** в `k1-canonical-reference.sh` и **`K2_RECEIPT_OUT`** в `k2-binding.sh` (пробрасывается в `docker compose ... run -e K2_RECEIPT_OUT` на строке 35 `k2-binding.sh` при переключении во внутренний Compose-проект!), так что **`k1-canonical-reference.php`** и **`k2-binding.php`** сами эмитируют `{database, server_version_num, comment, system_identifier}` **напрямую из того же PDO-соединения `$admin`**, на котором реально выполнились доказательства K1/K2 на **`db_proofs_database="edufy_${TEST_RUN_ID}_test"`** (`TestResourceGuard::databaseName()`) — **НИКОГДА** не читая квитанцию K2 отдельным соединением родителя!
+- запускает ВСЕ **3 доказательства Astra** + ВСЕ **24 E2E** + ВСЕ **26 S** через валидированные JSON batch-манифесты (`examples/manifests/batch-p94-e2e.json` и `examples/manifests/batch-p94-stress.json`), захватывает stdout+stderr обоих прогонов, парсит точный путь `suite batch: passed; storage/hybrid/suite/<RUN>/batch.json`, копирует точные директории прогонов в `$OUT_DIR/junit/batch-1/` и `$OUT_DIR/junit/batch-2/` с сохранением `batch.json`, `tuple-*.json` и `tuple-*.json.raw/{junit.xml,receipt.json}` (**ZERO `find -mmin`/`-newer`, ZERO `cp --backup=numbered`**, `Audit B4 #17`!) и проверяет криптографическую квитанцию `receipt.json` КАЖДОГО tuple + все 50 уникальных сценариев через **`tools/tests/verify-packs-int-matrix.php --manifest=tools/tests/packs-int-scenario-manifest.json --junit-dir="$OUT_DIR/junit" --out="$OUT_DIR/matrix-report.json"`**!
+- генерирует **`${OUT_DIR}/summary.json` динамически** из реальных файлов `block-<1..6>.exit`, `compat-meta.json`, `matrix-report.json`, `isolation/admin.json`, DB-квитанций (`clean-install-proof.json`, `db-proof-k1.json`, `db-proof-k2.json`) и 15-репозиторного `multi-repo-sha-manifest.json` со строгой привязкой **`edufy.base_sha == $EDUFY_BASE_SHA && edufy.final_sha == $CANDIDATE_SHA`**, **`agelto.base_sha == $AGELTO_BASE_SHA && agelto.final_sha == $AGELTO_BASE_SHA`**, строгим 40-hex предикатом `(type == "string") and (length == 40) and test("\\A[0-9a-f]{40}\\z")` (отклоняющим хвостовой `\n`!) и **`has("base_sha") and (.base_sha == null)`** для `controllm` (`Audit B4 #18, #19; Audit B5 #16, #18`) — **ZERO хардкода `0`**, 1:1 проходя `jq -e` предикат `P9.4`!
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Единая переменная N-1 baseline SHA, CANDIDATE_SHA и переопределяемый OUT_DIR (Audit B2 #7, #45; B3 #1, #25-#27)
+# Независимые baseline SHA (без silent fallback!), свежий per-run TEST_RUN_ID, CANDIDATE_SHA и OUT_DIR (Audit B2 #7, #45; B3 #1, #25-#27; B4 #16-#19, #22; B5 #14-#16, #18)
 SCRIPT_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
-EDUFY_BASE_SHA="${EDUFY_BASE_SHA:?Set EDUFY_BASE_SHA to the accepted N-1 Edufy commit SHA}"
+: "${EDUFY_BASE_SHA:?EDUFY_BASE_SHA must be set to the committed plan baseline SHA recorded in preflight}"
+: "${AGELTO_BASE_SHA:?AGELTO_BASE_SHA must be set to the immutable Agelto baseline SHA recorded in preflight}"
+[[ "${EDUFY_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "FAIL: EDUFY_BASE_SHA must be 40 lowercase hex chars" >&2; exit 2; }
+[[ "${AGELTO_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "FAIL: AGELTO_BASE_SHA must be 40 lowercase hex chars" >&2; exit 2; }
 CANDIDATE_SHA="$(git rev-parse HEAD)"
 OUT_DIR="${OUT_DIR:-storage/hybrid/packs-int/P9.4}"
-export TEST_RUN_ID="${TEST_RUN_ID:-packs_int_p94}"
+export TEST_RUN_ID="${TEST_RUN_ID:-p94_$(date -u +%m%d%H%M%S)_$$}"
+[[ "${TEST_RUN_ID}" =~ ^[a-z][a-z0-9_]{0,31}$ ]] || { echo "FAIL: invalid TEST_RUN_ID '${TEST_RUN_ID}'" >&2; exit 2; }
 export EDUFY_DB_HOST="${EDUFY_DB_HOST:-pgsql}"
 export EDUFY_DB_PORT="${EDUFY_DB_PORT:-5432}"
 export EDUFY_DB_DATABASE="edufy_clean_${TEST_RUN_ID}"
@@ -260,9 +267,14 @@ block_2() {
   jq -e '.phpstan != null and .phpstan.scanned_php_files > 0 and .phpstan.errors == 0' "${OUT_DIR}/isolation/admin.json"
 }
 
-# --- БЛОК 3: PG19 Clean Install (C1–C15), K1/K2 на ЕДИНОЙ run-owned БД, 2x grants + matrix, Vaulter Probe (Proof 1b + 3) ---
+# --- БЛОК 3: Pre-install freshness + PG19 Clean Install/grants/matrix на edufy_clean_${TEST_RUN_ID} И in-process K1/K2 receipts на edufy_${TEST_RUN_ID}_test (Proof 1b + 3, Audit B4 #16; Audit B5 #14, #15) ---
 block_3() {
-  # Экспортируем единые пароли LOGIN-ролей на весь Блок 3 (Audit B3 #25: одна run-owned БД edufy_clean_${TEST_RUN_ID}!)
+  : "${EDUFY_DB_ADMIN_USER:?EDUFY_DB_ADMIN_USER must be set for Block 3 PG19 checks}"
+  : "${EDUFY_DB_ADMIN_PASSWORD:?EDUFY_DB_ADMIN_PASSWORD must be set for Block 3 PG19 checks}"
+  local clean_db="edufy_clean_${TEST_RUN_ID}"
+  local proofs_db="edufy_${TEST_RUN_ID}_test"
+
+  # Экспортируем единые пароли LOGIN-ролей на весь Блок 3
   local roles role var
   roles="$(php tools/bin/db roles | php -r '$p=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR); foreach ($p["roles"] as $r) if ($r["login"]) echo $r["role"],"\n";')"
   for role in ${roles}; do
@@ -270,47 +282,118 @@ block_3() {
     [[ -n "${!var:-}" ]] || export "${var}=$(php -r 'echo bin2hex(random_bytes(18));')"
   done
 
-  record_current_db() {
-    local proof_file="$1" step_name="$2"
+  # Pre-install freshness precondition (Audit B5 #15): edufy_clean_${TEST_RUN_ID} НЕ ДОЛЖНА существовать в pg_database ДО db-clean-install.sh!
+  php -r '
+    $cleanDb = $argv[1];
+    $pdo = new PDO(
+      "pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT") ?: 5432).";dbname=postgres",
+      getenv("EDUFY_DB_ADMIN_USER"),
+      getenv("EDUFY_DB_ADMIN_PASSWORD"),
+      [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+    $stmt = $pdo->prepare("SELECT count(*) FROM pg_database WHERE datname = ?");
+    $stmt->execute([$cleanDb]);
+    if ((int) $stmt->fetchColumn() !== 0) {
+      fwrite(STDERR, "FAIL pre-install freshness: database {$cleanDb} already exists; refusing to reuse an already-migrated DB\n");
+      exit(1);
+    }
+  ' "${clean_db}"
+
+  record_clean_install_db() {
+    local proof_file="$1" expected_db="$2"
     php -r '
+      $proofFile = $argv[1];
+      $expectedDb = $argv[2];
+      $runId = getenv("TEST_RUN_ID");
       $pdo = new PDO(
-        "pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT") ?: 5432).";dbname=".getenv("EDUFY_DB_DATABASE"),
+        "pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT") ?: 5432).";dbname=".$expectedDb,
         getenv("EDUFY_DB_ADMIN_USER"),
         getenv("EDUFY_DB_ADMIN_PASSWORD"),
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
       );
-      $db = (string) $pdo->query("SELECT current_database()")->fetchColumn();
-      $expected = "edufy_clean_" . getenv("TEST_RUN_ID");
-      if ($db !== $expected) {
-        fwrite(STDERR, "FAIL {$argv[2]}: current_database()={$db} !== {$expected}\n");
+      $row = $pdo->query("SELECT current_database() AS database, current_setting(\x27server_version_num\x27)::int AS server_version_num, coalesce(shobj_description(d.oid, \x27pg_database\x27), \x27\x27) AS comment, c.system_identifier::text AS system_identifier FROM pg_database d CROSS JOIN pg_control_system() c WHERE d.datname = current_database()")->fetch(PDO::FETCH_ASSOC);
+      $db = (string) ($row["database"] ?? "");
+      $versionNum = (int) ($row["server_version_num"] ?? 0);
+      $comment = (string) ($row["comment"] ?? "");
+      $sysId = (string) ($row["system_identifier"] ?? "");
+      $expectedComment = "edufy-test-run:" . $runId;
+      if ($db !== $expectedDb || $comment !== $expectedComment || $versionNum < 190000 || ! ctype_digit($sysId)) {
+        fwrite(STDERR, "FAIL db-clean-install: db={$db} (expected {$expectedDb}), comment={$comment} (expected {$expectedComment}), server_version_num={$versionNum}, system_identifier={$sysId}\n");
         exit(1);
       }
-      file_put_contents($argv[1], json_encode(["step" => $argv[2], "database" => $db, "test_run_id" => getenv("TEST_RUN_ID"), "ok" => true], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n");
-    ' "${proof_file}" "${step_name}"
+      file_put_contents($proofFile, json_encode([
+        "step" => "db-clean-install",
+        "database" => $db,
+        "server_version_num" => $versionNum,
+        "comment" => $comment,
+        "system_identifier" => $sysId,
+        "test_run_id" => $runId,
+        "pre_install_absent" => true,
+        "ok" => true,
+      ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n");
+    ' "${proof_file}" "${expected_db}"
   }
 
+  # 1. Clean install (на гарантированно новой БД!), grants, matrix и PG19 RLS/catalog probes на edufy_clean_${TEST_RUN_ID}
+  export EDUFY_DB_DATABASE="${clean_db}"
   bash tools/tests/db-clean-install.sh
-  record_current_db "${OUT_DIR}/db/clean-install-proof.json" "db-clean-install"
+  record_clean_install_db "${OUT_DIR}/db/clean-install-proof.json" "${clean_db}"
 
-  # k1-canonical-reference.sh и k2-binding.sh (обновлённые в P9.4) используют экспортированный EDUFY_DB_DATABASE!
-  bash tools/tests/k1-canonical-reference.sh
-  record_current_db "${OUT_DIR}/db/k1-proof.json" "k1-canonical-reference"
-
-  bash tools/tests/k2-binding.sh
-  record_current_db "${OUT_DIR}/db/k2-proof.json" "k2-binding"
-
-  # Двукратный db grants commerce + db matrix на той же БД (shared ACL declaration, B2 #10)
+  php tools/bin/db catalog --out="${OUT_DIR}/db/catalog.json"
+  php tools/bin/db verify --catalog="${OUT_DIR}/db/catalog.json" --out="${OUT_DIR}/db/verify.json"
+  php tools/bin/db grants all
   php tools/bin/db grants commerce
   php tools/bin/db grants commerce
   php tools/bin/db matrix --out="${OUT_DIR}/db/matrix-after-2x-grants.json"
   jq -e '.ok == true and .counts.miss == 0' "${OUT_DIR}/db/matrix-after-2x-grants.json"
 
-  # Proof 3: зашифрованный lifecycle файла в Vaulter под реальной ролью files_runtime + 402-ФЗ legal hold
+  # 2. K1 и K2 на своей нативной БД edufy_${TEST_RUN_ID}_test (TestResourceGuard::databaseName()):
+  # квитанции db-proof-k1.json и db-proof-k2.json эмитируются СТРОГО ИЗНУТРИ k1-canonical-reference.php / k2-binding.php
+  # с того же PDO-соединения $admin (включая проброс -e K2_RECEIPT_OUT во внутренний Compose в k2-binding.sh:35),
+  # НИКОГДА отдельным родительским соединением! (Audit B4 #16; Audit B5 #14)
+  local k1_receipt="${OUT_DIR}/db/db-proof-k1.json"
+  local k2_receipt="${OUT_DIR}/db/db-proof-k2.json"
+  local k2_stage="" k2_target="${k2_receipt}"
+  rm -f "${k1_receipt}" "${k2_receipt}"
+
+  (unset EDUFY_DB_DATABASE && K1_RECEIPT_OUT="${k1_receipt}" bash tools/tests/k1-canonical-reference.sh)
+  jq -e --arg db "${proofs_db}" --arg comment "edufy-test-run:${TEST_RUN_ID}" --arg run "${TEST_RUN_ID}" '
+    .ok == true
+    and .step == "k1-canonical-reference"
+    and .database == $db
+    and .comment == $comment
+    and .test_run_id == $run
+    and (.server_version_num | type == "number" and . >= 190000)
+    and (.system_identifier | type == "string" and test("\\A[0-9]+\\z"))
+  ' "${k1_receipt}"
+
+  if [[ "${k2_receipt}" == /* || "${k2_receipt}" == ../* || "${k2_receipt}" == *"/../"* ]]; then
+    mkdir -p "storage/hybrid/packs-int/.k2-stage"
+    k2_stage="storage/hybrid/packs-int/.k2-stage/db-proof-k2-${TEST_RUN_ID}.json"
+    rm -f "${k2_stage}"
+    k2_target="${k2_stage}"
+  fi
+  (unset EDUFY_DB_DATABASE && K2_RECEIPT_OUT="${k2_target}" bash tools/tests/k2-binding.sh)
+  if [[ -n "${k2_stage}" ]]; then
+    mv "${k2_stage}" "${k2_receipt}"
+  fi
+  jq -e --arg db "${proofs_db}" --arg comment "edufy-test-run:${TEST_RUN_ID}" --arg run "${TEST_RUN_ID}" '
+    .ok == true
+    and .step == "k2-binding"
+    and .database == $db
+    and .comment == $comment
+    and .test_run_id == $run
+    and (.server_version_num | type == "number" and . >= 190000)
+    and (.system_identifier | type == "string" and test("\\A[0-9]+\\z"))
+  ' "${k2_receipt}"
+
+  # 3. Proof 3: зашифрованный lifecycle файла в Vaulter под реальной ролью files_runtime + 402-ФЗ legal hold на edufy_clean_${TEST_RUN_ID}
+  export EDUFY_DB_DATABASE="${clean_db}"
   local probe_rc=0
   php tools/tests/packs-int-vaulter-runtime-probe.php --out="${OUT_DIR}/db/vaulter-probe.json" || probe_rc=$?
   printf '%s\n' "${probe_rc}" > "${OUT_DIR}/db/vaulter-probe.exit"
   [[ "${probe_rc}" -eq 0 ]]
-  jq -e --arg db "${EDUFY_DB_DATABASE}" '.ok == true and .encrypted == true and .hold_blocked_delete == true and .database == $db' \
+  jq -e --arg db "${clean_db}" '.ok == true and .encrypted == true and .hold_blocked_delete == true and .database == $db' \
     "${OUT_DIR}/db/vaulter-probe.json"
 
   bash tools/tests/compose-prod-hardening.sh
@@ -326,21 +409,56 @@ block_4() {
     "${OUT_DIR}/matrix/crash-recovery-drill.json"
 }
 
-# --- БЛОК 5: Полная матрица E2E-01..24 + S1..26 через валидные batch-манифесты, JUnit и единый verifier (Audit B3 #26) ---
+# --- БЛОК 5: Полная матрица E2E-01..24 + S1..26 через точные директории batch-прогонов и криптографические квитанции receipt.json (Audit B4 #17) ---
 block_5() {
   rm -rf "${OUT_DIR}/junit" && mkdir -p "${OUT_DIR}/junit"
-  local stamp_file="${OUT_DIR}/matrix/.block5-start"
-  touch "${stamp_file}"
 
-  tools/bin/suite --batch plan/packs-int/examples/manifests/batch-p94-e2e.json
-  tools/bin/suite --batch plan/packs-int/examples/manifests/batch-p94-stress.json
+  run_and_collect_batch() {
+    local manifest="$1" target_dir="$2" log_file="$3"
+    local rc=0
+    tools/bin/suite --batch "${manifest}" >"${log_file}" 2>&1 || rc=$?
+    if [[ "${rc}" -ne 0 ]]; then
+      echo "FAIL: suite --batch ${manifest} exited ${rc} (see ${log_file})" >&2
+      return "${rc}"
+    fi
+    local batch_json
+    batch_json="$(sed -nE 's/^suite batch: passed; (storage\/hybrid\/suite\/[^[:space:]]+\/batch\.json)$/\1/p' "${log_file}" | tail -n 1)"
+    if [[ -z "${batch_json}" || ! -f "${batch_json}" ]]; then
+      echo "FAIL: could not parse passed batch.json path from ${log_file}" >&2
+      return 1
+    fi
+    jq -e '.status == "passed" and .exit == 0 and (.tuples | length) > 0 and all(.tuples[]; .status == "passed")' "${batch_json}" >/dev/null
+    local run_dir tuple_json
+    run_dir="$(dirname "${batch_json}")"
+    mkdir -p "${target_dir}"
+    cp -a "${run_dir}/batch.json" "${target_dir}/batch.json"
+    for tuple_json in "${run_dir}"/tuple-*.json; do
+      if [[ ! -f "${tuple_json}" ]]; then
+        echo "FAIL: no tuple-*.json found in ${run_dir}" >&2
+        return 1
+      fi
+      cp -a "${tuple_json}" "${target_dir}/"
+      if [[ ! -d "${tuple_json}.raw" || ! -f "${tuple_json}.raw/junit.xml" || ! -f "${tuple_json}.raw/receipt.json" ]]; then
+        echo "FAIL: missing raw junit.xml or receipt.json for ${tuple_json}" >&2
+        return 1
+      fi
+      cp -a "${tuple_json}.raw" "${target_dir}/"
+    done
+  }
+
+  run_and_collect_batch \
+    "plan/packs-int/examples/manifests/batch-p94-e2e.json" \
+    "${OUT_DIR}/junit/batch-1" \
+    "${OUT_DIR}/matrix/batch-1.log"
+  run_and_collect_batch \
+    "plan/packs-int/examples/manifests/batch-p94-stress.json" \
+    "${OUT_DIR}/junit/batch-2" \
+    "${OUT_DIR}/matrix/batch-2.log"
+
   php tools/bin/test service admin --suite component --out="${OUT_DIR}/junit/admin-component.json"
   php tools/bin/test service student --suite component --out="${OUT_DIR}/junit/student-component.json"
 
-  # Копируем свежие JUnit XML текущего прогона из storage/hybrid/suite/*/tuple-*.json.raw/ в ${OUT_DIR}/junit
-  find storage/hybrid/suite -type f -name '*.xml' -newer "${stamp_file}" -exec cp --backup=numbered {} "${OUT_DIR}/junit/" \;
-
-  # Верификация покрытия всех 50 сценариев (24 E2E + 26 S) по единому манифесту (ошибка при любом пропуске или 0 тестах!)
+  # Верификация receipt.json КАЖДОГО tuple (run_id, status==='retained', child_exit===0, sha256===hash_file('sha256', junit.xml)) + всех 50 уникальных сценариев
   php tools/tests/verify-packs-int-matrix.php \
     --manifest=tools/tests/packs-int-scenario-manifest.json \
     --junit-dir="${OUT_DIR}/junit" \
@@ -352,21 +470,63 @@ block_5() {
     and .security_total == 26 and .security_passed == 26
     and .zero_test_scenarios == 0
     and .missing_scenarios == 0
-    and ([.scenarios[] | .tests_executed > 0 and .passed == true] | all)
+    and .receipts_verified > 0
+    and .receipt_failures == 0
+    and all(.scenarios[]; .tests_executed > 0 and .passed == true)
   ' "${OUT_DIR}/matrix-report.json"
 }
 
-# --- БЛОК 6: tools/bin/gate --full, resource-budgets и multi-repo manifest (12 предсуществующих + controllm = 13, Audit B3 #31) ---
+# --- БЛОК 6: tools/bin/gate --full, resource-budgets и 15-репозиторный multi-repo manifest с жёсткой привязкой edufy/agelto к reviewed SHA (Audit B4 #18, #19; Audit B5 #16, #18) ---
 block_6() {
   tools/bin/gate --full
   php tools/tests/collect-multi-repo-sha-manifest.php \
     --base-sha="${EDUFY_BASE_SHA}" \
+    --agelto-base-sha="${AGELTO_BASE_SHA}" \
     --out="${OUT_DIR}/multi-repo-sha-manifest.json"
-  jq -e '
-    (.repositories | length) == 13
-    and ([.repositories[] | select(.name == "controllm") | .created_sha != null and .final_sha != null] | length) == 1
-    and ([.repositories[] | select(.name != "controllm") | .base_sha != null and .final_sha != null] | length) == 12
-    and ([.repositories[] | .clean == true] | all)
+  jq -e \
+    --arg base_sha "${EDUFY_BASE_SHA}" \
+    --arg candidate_sha "${CANDIDATE_SHA}" \
+    --arg agelto_base_sha "${AGELTO_BASE_SHA}" '
+    def is_sha: (type == "string") and (length == 40) and test("\\A[0-9a-f]{40}\\z");
+    def expected_names: [
+      "agelto",
+      "billium",
+      "chatom",
+      "commerz",
+      "controllm",
+      "edufy",
+      "packman",
+      "sockit",
+      "tariffler",
+      "tenant",
+      "vaulter",
+      "vaulter-ai",
+      "vaulter-collaboration",
+      "vaulter-editor-pro",
+      "vaulter-sheets"
+    ];
+    ($base_sha | is_sha)
+    and ($candidate_sha | is_sha)
+    and ($agelto_base_sha | is_sha)
+    and (.repositories | type == "array")
+    and (.repositories | length) == 15
+    and (([.repositories[].name] | sort) == expected_names)
+    and all(.repositories[];
+      (.dirty == false)
+      and (
+        if .name == "controllm" then
+          has("base_sha") and (.base_sha == null) and (.created_sha | is_sha) and (.final_sha | is_sha)
+        elif .name == "edufy" then
+          (.base_sha | is_sha) and (.final_sha | is_sha)
+          and (.base_sha == $base_sha) and (.final_sha == $candidate_sha)
+        elif .name == "agelto" then
+          (.base_sha | is_sha) and (.final_sha | is_sha)
+          and (.base_sha == $agelto_base_sha) and (.final_sha == $agelto_base_sha)
+        else
+          (.base_sha | is_sha) and (.final_sha | is_sha)
+        end
+      )
+    )
   ' "${OUT_DIR}/multi-repo-sha-manifest.json"
 }
 
@@ -398,11 +558,13 @@ for n in 1 2 3 4 5 6; do
   run_block "${n}"
 done
 
-# Динамическая сборка summary.json из реальных block-<1..6>.exit, compat-meta.json, matrix-report.json и proofs (ZERO хардкода 0!, Audit B3 #27)
+# Динамическая сборка summary.json из реальных block-<1..6>.exit, compat-meta.json, matrix-report.json, in-process K1/K2 receipts и строго привязанных 15 репо (ZERO хардкода 0!, Audit B3 #27; Audit B4 #16–#19; Audit B5 #14–#16, #18)
 php -r '
   $outDir = $argv[1];
   $candidateSha = $argv[2];
   $testRunId = $argv[3];
+  $edufyBaseSha = $argv[4];
+  $ageltoBaseSha = $argv[5];
 
   $readExit = static function (string $path): int {
       if (! is_file($path)) {
@@ -413,6 +575,18 @@ php -r '
   };
   $readJson = static function (string $path): array {
       return is_file($path) ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR) : [];
+  };
+  $isSha = static fn (mixed $v): bool => is_string($v) && strlen($v) === 40 && preg_match("/\\A[0-9a-f]{40}\\z/", $v) === 1;
+  $validDbReceipt = static function (array $receipt, string $expectedStep, string $expectedDb, string $runId): bool {
+      $sysId = $receipt["system_identifier"] ?? null;
+      return ($receipt["ok"] ?? false) === true
+          && ($receipt["step"] ?? null) === $expectedStep
+          && ($receipt["database"] ?? null) === $expectedDb
+          && ($receipt["comment"] ?? null) === "edufy-test-run:{$runId}"
+          && ($receipt["test_run_id"] ?? null) === $runId
+          && is_int($receipt["server_version_num"] ?? null)
+          && ($receipt["server_version_num"] >= 190000)
+          && is_string($sysId) && $sysId !== "" && ctype_digit($sysId);
   };
 
   $blocks = [];
@@ -428,22 +602,32 @@ php -r '
   $compatMeta = $readJson("{$outDir}/compat-meta.json");
   $adminIso = $readJson("{$outDir}/isolation/admin.json");
   $cleanProof = $readJson("{$outDir}/db/clean-install-proof.json");
-  $k1Proof = $readJson("{$outDir}/db/k1-proof.json");
-  $k2Proof = $readJson("{$outDir}/db/k2-proof.json");
+  $k1Proof = $readJson("{$outDir}/db/db-proof-k1.json");
+  $k2Proof = $readJson("{$outDir}/db/db-proof-k2.json");
   $drill = $readJson("{$outDir}/matrix/crash-recovery-drill.json");
   $vaulter = $readJson("{$outDir}/db/vaulter-probe.json");
   $matrix = $readJson("{$outDir}/matrix-report.json");
   $repos = $readJson("{$outDir}/multi-repo-sha-manifest.json");
 
-  $expectedDb = "edufy_clean_{$testRunId}";
+  $expectedCleanDb = "edufy_clean_{$testRunId}";
+  $expectedProofsDb = "edufy_{$testRunId}_test";
+  $cleanReceiptOk = $validDbReceipt($cleanProof, "db-clean-install", $expectedCleanDb, $testRunId)
+      && (($cleanProof["pre_install_absent"] ?? false) === true);
+  $k1ReceiptOk = $validDbReceipt($k1Proof, "k1-canonical-reference", $expectedProofsDb, $testRunId);
+  $k2ReceiptOk = $validDbReceipt($k2Proof, "k2-binding", $expectedProofsDb, $testRunId);
+  $k1Db = $k1Proof["database"] ?? null;
+  $k2Db = $k2Proof["database"] ?? null;
+  $proofsDb = ($k1ReceiptOk && $k2ReceiptOk && $k1Db === $k2Db) ? $k1Db : null;
+
   $proof1Ok = ($blocks[0]["exit_code"] === 0)
       && ($blocks[1]["exit_code"] === 0)
       && ($blocks[2]["exit_code"] === 0)
       && ((int) ($adminIso["phpstan"]["scanned_php_files"] ?? 0) > 0)
-      && (($cleanProof["database"] ?? null) === $expectedDb)
-      && (($k1Proof["database"] ?? null) === $expectedDb)
-      && (($k2Proof["database"] ?? null) === $expectedDb)
-      && is_string($compatMeta["edufy_base_sha"] ?? null);
+      && $cleanReceiptOk
+      && $k1ReceiptOk
+      && $k2ReceiptOk
+      && $isSha($compatMeta["edufy_base_sha"] ?? null)
+      && (($compatMeta["edufy_base_sha"] ?? null) === $edufyBaseSha);
 
   $proof2Exit = $readExit("{$outDir}/matrix/crash-recovery-drill.exit");
   if ($proof2Exit === 0 && ($drill["ok"] ?? false) !== true) {
@@ -451,15 +635,57 @@ php -r '
   }
 
   $proof3Exit = $readExit("{$outDir}/db/vaulter-probe.exit");
-  if ($proof3Exit === 0 && (($vaulter["ok"] ?? false) !== true || ($vaulter["database"] ?? null) !== $expectedDb)) {
+  if ($proof3Exit === 0 && (($vaulter["ok"] ?? false) !== true || ($vaulter["database"] ?? null) !== $expectedCleanDb)) {
       $proof3Exit = 1;
+  }
+
+  $expectedRepos = [
+      "agelto", "billium", "chatom", "commerz", "controllm", "edufy", "packman",
+      "sockit", "tariffler", "tenant", "vaulter", "vaulter-ai",
+      "vaulter-collaboration", "vaulter-editor-pro", "vaulter-sheets",
+  ];
+  $repoList = is_array($repos["repositories"] ?? null) ? $repos["repositories"] : [];
+  $seenNames = [];
+  $verifiedCount = 0;
+  foreach ($repoList as $repo) {
+      if (! is_array($repo) || ! is_string($repo["name"] ?? null) || ($repo["dirty"] ?? true) !== false) {
+          continue;
+      }
+      $name = $repo["name"];
+      $seenNames[] = $name;
+      $valid = match ($name) {
+          "controllm" => array_key_exists("base_sha", $repo)
+              && $repo["base_sha"] === null
+              && $isSha($repo["created_sha"] ?? null)
+              && $isSha($repo["final_sha"] ?? null),
+          "edufy" => $isSha($repo["base_sha"] ?? null)
+              && $isSha($repo["final_sha"] ?? null)
+              && $repo["base_sha"] === $edufyBaseSha
+              && $repo["final_sha"] === $candidateSha,
+          "agelto" => $isSha($repo["base_sha"] ?? null)
+              && $isSha($repo["final_sha"] ?? null)
+              && $repo["base_sha"] === $ageltoBaseSha
+              && $repo["final_sha"] === $ageltoBaseSha,
+          default => $isSha($repo["base_sha"] ?? null) && $isSha($repo["final_sha"] ?? null),
+      };
+      if ($valid) {
+          $verifiedCount++;
+      }
+  }
+  sort($seenNames);
+  if ($seenNames !== $expectedRepos) {
+      $verifiedCount = 0;
   }
 
   $summary = [
       "candidate_sha" => $candidateSha,
       "edufy_base_sha" => $compatMeta["edufy_base_sha"] ?? null,
       "edufy_head_sha" => $compatMeta["edufy_head_sha"] ?? $candidateSha,
+      "agelto_base_sha" => $ageltoBaseSha,
       "test_run_id" => $testRunId,
+      "db_clean_install_database" => $cleanReceiptOk ? ($cleanProof["database"] ?? null) : null,
+      "db_clean_install_pre_install_absent" => $cleanReceiptOk && (($cleanProof["pre_install_absent"] ?? false) === true),
+      "db_proofs_database" => $proofsDb,
       "blocks" => $blocks,
       "proofs" => [
           [
@@ -472,9 +698,25 @@ php -r '
               "contracts_compat" => [
                   "base_sha" => $compatMeta["edufy_base_sha"] ?? null,
               ],
-              "db_clean_install" => ["database" => $cleanProof["database"] ?? null],
-              "k1" => ["database" => $k1Proof["database"] ?? null],
-              "k2" => ["database" => $k2Proof["database"] ?? null],
+              "db_clean_install" => [
+                  "database" => $cleanProof["database"] ?? null,
+                  "server_version_num" => $cleanProof["server_version_num"] ?? null,
+                  "comment" => $cleanProof["comment"] ?? null,
+                  "system_identifier" => $cleanProof["system_identifier"] ?? null,
+                  "pre_install_absent" => (bool) ($cleanProof["pre_install_absent"] ?? false),
+              ],
+              "k1" => [
+                  "database" => $k1Db,
+                  "server_version_num" => $k1Proof["server_version_num"] ?? null,
+                  "comment" => $k1Proof["comment"] ?? null,
+                  "system_identifier" => $k1Proof["system_identifier"] ?? null,
+              ],
+              "k2" => [
+                  "database" => $k2Db,
+                  "server_version_num" => $k2Proof["server_version_num"] ?? null,
+                  "comment" => $k2Proof["comment"] ?? null,
+                  "system_identifier" => $k2Proof["system_identifier"] ?? null,
+              ],
           ],
           [
               "id" => "proof_2_crash_recovery_drill",
@@ -498,25 +740,28 @@ php -r '
           "security_total" => (int) ($matrix["security_total"] ?? 0),
           "zero_test_scenarios" => (int) ($matrix["zero_test_scenarios"] ?? -1),
           "missing_scenarios" => (int) ($matrix["missing_scenarios"] ?? -1),
+          "receipts_verified" => (int) ($matrix["receipts_verified"] ?? 0),
+          "receipt_failures" => (int) ($matrix["receipt_failures"] ?? -1),
       ],
-      "repositories_verified" => count($repos["repositories"] ?? []),
+      "repositories_verified" => $verifiedCount,
+      "repositories" => $repoList,
   ];
 
   file_put_contents(
       "{$outDir}/summary.json",
       json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n"
   );
-' "${OUT_DIR}" "${CANDIDATE_SHA}" "${TEST_RUN_ID}"
+' "${OUT_DIR}" "${CANDIDATE_SHA}" "${TEST_RUN_ID}" "${EDUFY_BASE_SHA}" "${AGELTO_BASE_SHA}"
 ```
 
 ### Обязательные 3 сквозных доказательства приёмки (Astra Gate, привязаны к Блокам 1, 3, 4)
-1. **Доказательство 1 (Блок 1 + Блок 3 — Clean Pin Install + DB Ownership):** чистая установка `.private/*` в изолированном временном каталоге + `W1–W11`, `db verify` (V1–V6), `0` объектов `public.billium_*`, 51 роль, K1/K2 на PG 19, `S21` и сохранённая общая декларация `RuntimeGrants` ACL после 2x `db grants commerce` + `db matrix`.
+1. **Доказательство 1 (Блок 1 + Блок 3 — Clean Pin Install + DB Ownership):** чистая установка `.private/*` в изолированном временном каталоге + `W1–W11`, pre-install проверка отсутствия `edufy_clean_${TEST_RUN_ID}` ДО `db-clean-install.sh`, `db verify` (V1–V6), `0` объектов `public.billium_*`, 51 роль, `db grants all` + 2x `db grants commerce` + `db matrix` на `edufy_clean_${TEST_RUN_ID}`, in-process K1/K2 DB receipts (`K1_RECEIPT_OUT`/`K2_RECEIPT_OUT` из `$admin` PDO-соединения внутри `k1-canonical-reference.php`/`k2-binding.php`) на PG 19 (`edufy_${TEST_RUN_ID}_test` = `TestResourceGuard::databaseName()`), и `S21`.
 2. **Доказательство 2 (Блок 4 — `packs-int-crash-recovery-drill.php`):** реальные форматы `Agelto` (`PricingSnapshot` с `units`, `ProviderUsage`, `AgentHubReceiptPolicy`) + `Tariffler` (`ReserveUsage`/`DispatchReservation`/`SettleUsage` через `WireKernel` с проверкой `WireResult::$replayed`) + `Billium` (`Execution`/`CallbackCustody`) с инъекцией падения процесса между внешним эффектом и локальным commit → точное восстановление и 0 двойных списаний.
 3. **Доказательство 3 (Блок 3 — `packs-int-vaulter-runtime-probe.php`):** полный цикл `files.documents.store_immutable` (зашифрованные байты с `wrapped_dek`) → `files.documents.issue_read_grant` (`stream_url`, точное совпадение SHA-256) → `apply_legal_hold` (402-ФЗ ст. 29) → конкурентный `delete`/`purge`/`deleteDrive` (`423 Locked`) под реальными ролями `files_runtime` и `files_k2`.
 
-### Протокол коммита `CANDIDATE_SHA`, независимых подписей и read-only изоляции ревьюера (`Audit B2 #46, #47; Audit B3 #30, #31`)
-1. **Устранение парадокса коммита и подписей (`Audit B2 #46; Audit B3 #30, #31`):**
-   - Все предварительные задачи `P0.1`–`P9.3` (и 12 предсуществующих репозиториев + созданный в `P2.1` `controllm` с `base_sha: null`, `created_sha` из `P2.1` и `final_sha` в `P9.4`, итого 13 репозиториев) закрываются и коммитятся первыми.
+### Протокол коммита `CANDIDATE_SHA`, независимых подписей и read-only изоляции ревьюера (`Audit B2 #46, #47; Audit B3 #30, #31; Audit B4 #18, #19; Audit B5 #16, #18`)
+1. **Устранение парадокса коммита и подписей (`Audit B2 #46; Audit B3 #30, #31; Audit B4 #18, #19; Audit B5 #16, #18`):**
+   - Все предварительные задачи `P0.1`–`P9.3` (и 14 предсуществующих репозиториев — включая `edufy` [`base_sha == $EDUFY_BASE_SHA && final_sha == $CANDIDATE_SHA`], read-only `agelto` по пути `/home/vostrikov/projects/agelto/agelto` [`base_sha == $AGELTO_BASE_SHA && final_sha == $AGELTO_BASE_SHA`] и `packman` — плюс созданный в `P2.1` `controllm` с `has("base_sha") and (.base_sha == null)`, `created_sha` из `P2.1` и `final_sha` в `P9.4`, итого **15 репозиториев**) закрываются и коммитятся первыми.
    - `P9.4` создаёт **окончательный кандидатный коммит `CANDIDATE_SHA`** (на кандидатной ветке/ref) и прогоняет `tools/tests/packs-int-acceptance.sh` именно на `CANDIDATE_SHA` (подтверждая `summary.json.candidate_sha === git rev-parse HEAD`). **НИКАКОГО `git commit --amend` или новых коммитов после начала ревью!**
    - **ОБА независимых ревьюера** (в штатном потоке `Gemini 4 Neon` И `GPT-6.2-Astra`; при эскалации `P9.4` на `gpt-6.2-astra` — `Gemini 4 Neon` И второй независимый не-авторский ревьюер/подпись пользователя; автор правок никогда не может быть ревьюером!) проверяют и подписывают **ТОТ ЖЕ `CANDIDATE_SHA`**.
    - После получения обеих подписей `APPROVED` целевая ветка продвигается **fast-forward на этот же неизменённый объект `CANDIDATE_SHA`**, а внешняя квитанция подписей, multi-repo `base..head` SHA-манифест и проверка `git status --short` записываются в gitignored `storage/hybrid/packs-int/PROGRESS.md` (не изменяя подписанный SHA!).

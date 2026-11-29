@@ -9,6 +9,8 @@ use DateTimeZone;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\StoredOutcome;
 use Edufy\Wire\Server\WireResponse;
 use Illuminate\Database\PostgresConnection;
@@ -16,6 +18,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
+use PDOException;
 use RuntimeException;
 use Tariffler\Core\Contracts\AuthorityVerifier;
 use Tariffler\Core\Data\AccessQuery;
@@ -26,7 +29,11 @@ use Tariffler\Core\Data\CommandIdentity;
 use Tariffler\Core\Data\CommandReceipt;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\EvidenceOutcome;
+use Tariffler\Quotas\Data\ReservationReceipt;
 use Tariffler\Quotas\Funding\GrantLedger;
+use Tariffler\Quotas\Funding\MinorUnits;
+use Throwable;
+use WeakMap;
 
 /**
  * Локальный read-порт профиля репетитора (`mkt_author_profiles`), проверяемого при `tutor_workspace` (B2 #18).
@@ -47,31 +54,41 @@ interface AuthorityHeadFreshnessReader
 }
 
 /**
- * Эталон P6.1–P6.2 (v4.0; Audit A2 #7; Audit A3 #3; Audit B2 #1, #18–#20; Audit B3 #3, #11):
+ * Эталон P6.1–P6.2 (v5.0; Audit A2 #7; Audit A3 #3; Audit A4 #2; Audit B2 #1, #18–#20; Audit B3 #3, #11; Audit B4 #4, #7, #8):
  * - `AiCreditsMeterDefinition` поставляется пакетом `axiomasoft/controllm-tariffler` (`packages/tariffler`, P4.6)
  *   и регистрируется через `$registrar->contributeSlot(MeterDefinition::class, 'controllm.ai_credits', AiCreditsMeterDefinition::class, priority: 0, key: 'ai.credits')`.
  * - `EdufyAuthorityVerifier`:
- *   1. Вызывает `school.billing_profile.read` (НЕ `school.structure.read`!), читает реальное поле
+ *   1. `verifySchoolRole()`: ВСЕГДА передаёт явный не-null `$schoolId` (из `$query->beneficiary` типа `school` или
+ *      `$query->seller` типа `school`; НИКОГДА `null`, даже для `beneficiary.type === 'student'` — т.к.
+ *      `ActorContextHandlers.php:76` возвращает `role: null` при `school_id === null`!) в `school.actor_context.resolve`
+ *      с `scope: ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'actor_context.resolve']`
+ *      и `permissions: ['app.ai.lesson.use']` (НИКОГДА `'ai.use'`, т.к. `MembershipPermissionReader.php:21` требует префикс `'app.'`!);
+ *      проверяет `actor_id === $actorId`, активное членство в школе И `$permissions['app.ai.lesson.use'] === true && is_string($role) && $role !== ''`!
+ *   2. Вызывает `school.billing_profile.read` (НЕ `school.structure.read`!), читает реальное поле
  *      **`billing_classification_status === 'classified'`** (НЕ `classification_status`!), `billing_profile_revision >= 1`
  *      и явный `billing_mode` (`self_pay` | `ministry_delegated` | `delegated_plus_topup`), БЕЗ fallback на `self_pay`!
- *   2. Вызывает реальный `school.actor_context.resolve` (`{actor_id, school_id, permissions, purpose}` ->
- *      `{actor_id, memberships[], roles[], decision_version}`): проверяет совпадение `actor_id === $actorId`,
- *      активное членство в школе И наличие записи в `roles[]` для запрошенного permission (`ai.use`) с
- *      **непустой не-null ролью** (`is_string($r['role']) && $r['role'] !== ''`)!
- *   3. Для делегированного режима вызывает реальный `government.jurisdictions.read` по закрытой схеме
- *      `contracts/government/http/v1/jurisdictions.read.response.schema.json`: читает **`authority_id`**
- *      (непустая строка, совпадающая с ожидаемым министерством) и **`revision`** (`int >= 0` — БЕЗ `ministry_id`/`active`!).
+ *   3. `verifyMinistryDelegation()`: для делегированного режима вызывает реальный `government.jurisdictions.read`
+ *      со строгим школьным scope **`scope: ['type' => 'school', 'owner' => 'government', 'id' => $schoolId, 'purpose' => 'jurisdictions.read']`**
+ *      (1:1 с `ReferenceWireHandlers.php:49`!), читая **`authority_id`** и **`revision`** (`int >= 0`).
  *   4. Для `home_homework` вызывает реальный `identity.guardianship.read`, для `tutor_workspace` —
  *      `identity.principal.resolve` + активный верифицированный профиль репетитора.
- *   5. Для неизвестного `serviceContext` или неполных/протухших доказательств возвращает fail-closed `Deny` / `Unavailable`.
+ *   5. Для неизвестного `serviceContext`, отсутствующего `$schoolId` или неполных/протухших доказательств возвращает fail-closed `Deny` / `Unavailable`.
  */
 final class EdufyAuthorityVerifier implements AuthorityVerifier
 {
+    public const string SCHOOL_AI_LESSON_PERMISSION = 'app.ai.lesson.use';
+
     private const string UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
     /** @var list<string> */
     private const array ALLOWED_BILLING_MODES = ['self_pay', 'ministry_delegated', 'delegated_plus_topup'];
 
+    /** @var \Closure(): int */
+    private readonly \Closure $transactionLevel;
+
+    /**
+     * @param  (\Closure(): int)|null  $transactionLevel
+     */
     public function __construct(
         private readonly WireClient $governmentWire,
         private readonly WireClient $schoolWire,
@@ -79,14 +96,17 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         private readonly TutorProfileStatusReader $tutorProfiles,
         private readonly AuthorityHeadFreshnessReader $headFreshness,
         private readonly int $maxStalenessSeconds = 60,
-    ) {}
+        ?\Closure $transactionLevel = null,
+    ) {
+        $this->transactionLevel = $transactionLevel ?? static fn (): int => DB::connection()->transactionLevel();
+    }
 
     /**
      * ВСЕГДА вызывается ДО открытия SQL-транзакции (Фаза 0 / prepare() из P4.2, P-3 guard).
      */
     public function verify(AccessQuery $query, string $action, ?string $operationKey = null): AuthorityProof
     {
-        if (DB::connection()->transactionLevel() > 0) {
+        if (($this->transactionLevel)() > 0) {
             throw new LogicException('EdufyAuthorityVerifier::verify() must execute outside any SQL transaction (P-3).');
         }
 
@@ -134,68 +154,23 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         DateTimeImmutable $validUntil,
     ): array {
         $evidences = [];
-        $actorId = $query->actor->externalId;
-        $requestedSchoolId = $query->beneficiary->type === 'school' ? $query->beneficiary->externalId : null;
+        $actorId = strtolower($query->actor->externalId);
 
-        // 1a. Реальный контракт school.actor_context.resolve: {actor_id, school_id, permissions, purpose}
-        // -> data.result.{actor_id, memberships[], roles[], decision_version}.
-        $actorCtxResult = $this->schoolWire->call(
-            'school.actor_context.resolve',
-            [
-                'actor_id' => $actorId,
-                'school_id' => $requestedSchoolId,
-                'permissions' => ['ai.use'],
-                'purpose' => 'tariffler.authority',
-            ],
-            new CallContext(
-                operationId: CallContext::uuid(),
-                correlationId: CallContext::uuid(),
-                scope: [
-                    'type' => $requestedSchoolId !== null ? 'school' : 'platform',
-                    'owner' => 'school',
-                    'id' => $requestedSchoolId,
-                    'purpose' => 'actor_context.resolve',
-                ],
-            ),
-        );
-
-        if (! $actorCtxResult->ok() || ! is_array($actorCtxResult->data) || ! is_array($actorCtxResult->data['result'] ?? null)) {
-            return [
-                $this->failEvidence('school_actor_context', $query->beneficiary, $query->actor, $action, $now, $validUntil, EvidenceOutcome::Unavailable),
-            ];
-        }
-
-        /** @var array{actor_id?: mixed, memberships?: list<array{school_id: string, student: bool, parent: bool, staff: bool, staff_verified: bool}>, roles?: list<array{permission?: mixed, role?: mixed}>, decision_version?: mixed} $actorCtx */
-        $actorCtx = $actorCtxResult->data['result'];
-        $requiredPermission = 'ai.use';
-
-        // Audit A3 #3: проверяем actor_id, активное членство в школе И непустую не-null роль для запрошенного permission!
-        $actorMatches = is_string($actorCtx['actor_id'] ?? null)
-            && strtolower($actorCtx['actor_id']) === strtolower($actorId);
-        $matchedMembership = $actorMatches
-            ? $this->findActiveSchoolMembership($actorCtx['memberships'] ?? [], $requestedSchoolId)
-            : null;
-        $hasGrantedRole = $this->hasGrantedPermissionRole($actorCtx['roles'] ?? [], $requiredPermission);
-
-        if ($matchedMembership === null || ! $hasGrantedRole) {
+        // Audit A4 #2: для school_lesson ВСЕГДА требуется явный не-null UUID школы (из beneficiary или seller,
+        // проброшенный из account_ref = "school:<uuid>"). НИКОГДА не отправлять school_id = null!
+        $schoolId = $this->resolveExplicitSchoolId($query);
+        if ($schoolId === null) {
             return [
                 $this->failEvidence('school_actor_context', $query->beneficiary, $query->actor, $action, $now, $validUntil, EvidenceOutcome::Deny),
             ];
         }
 
-        $schoolId = strtolower($matchedMembership['school_id']);
-        $evidences[] = new AuthorityEvidence(
-            authorityRef: new Ref('edufy', 'authority', 'school_actor_context'),
-            streamScopeRef: new Ref('edufy', 'school', $schoolId),
-            subjectScopeRef: $query->actor,
-            expectedEpoch: 1,
-            minimumSourceSeq: 0,
-            checkedAt: $now,
-            validUntil: $validUntil,
-            scope: $action,
-            outcome: EvidenceOutcome::Allow,
-            digest: hash('sha256', json_encode($actorCtx, JSON_THROW_ON_ERROR)),
-        );
+        // 1a. verifySchoolRole(): явный не-null $schoolId + ['app.ai.lesson.use'] (Audit A4 #2, B4 #7).
+        $roleEvidence = $this->verifySchoolRole($actorId, $schoolId, $query->actor, $action, $now, $validUntil);
+        $evidences[] = $roleEvidence;
+        if ($roleEvidence->outcome !== EvidenceOutcome::Allow) {
+            return $evidences;
+        }
 
         // 1b. Для beneficiary=student проверяем живое зачисление через school.enrollment.verify
         // (доказывает активность даже если outbox-доставка `contingent.school_enrollment.closed` задержана, B2 #19!).
@@ -294,50 +269,160 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
             return $evidences;
         }
 
-        // 1d. Для делегированных режимов (`ministry_delegated` | `delegated_plus_topup`) проверяем юрисдикцию Министерства.
-        // Audit B3 #11: закрытая схема `contracts/government/http/v1/jurisdictions.read.response.schema.json`
-        // возвращает СТРОГО `{authority_id: string|null, revision: int >= 0}` (БЕЗ `ministry_id` и БЕЗ `active`!).
+        // 1d. verifyMinistryDelegation(): для делегированных режимов (`ministry_delegated` | `delegated_plus_topup`)
+        // проверяем юрисдикцию Министерства с обязательным school-scope (Audit B4 #8 -> ReferenceWireHandlers.php:49).
         if ($billingMode !== 'self_pay') {
             $expectedAuthorityRaw = $bpData['authority_id'] ?? $bpData['ministry_id'] ?? null;
             $expectedAuthorityId = is_string($expectedAuthorityRaw) && trim($expectedAuthorityRaw) !== ''
                 ? strtolower(trim($expectedAuthorityRaw))
                 : null;
-            $govResult = $this->governmentWire->call(
-                'government.jurisdictions.read',
-                ['school_id' => $schoolId],
-                new CallContext(
-                    operationId: CallContext::uuid(),
-                    correlationId: CallContext::uuid(),
-                    scope: ['type' => 'platform', 'owner' => 'government', 'id' => null, 'purpose' => 'jurisdictions.read'],
-                ),
-            );
-            $govOk = $govResult->ok() && is_array($govResult->data) && is_array($govResult->data['result'] ?? null);
-            $govData = $govOk ? $govResult->data['result'] : [];
-            $govAuthorityId = is_string($govData['authority_id'] ?? null) && trim($govData['authority_id']) !== ''
-                ? strtolower(trim($govData['authority_id']))
-                : null;
-            $govRevision = is_int($govData['revision'] ?? null) ? $govData['revision'] : -1;
-
-            $jurisdictionValid = $govOk
-                && $govAuthorityId !== null
-                && $govRevision >= 0
-                && ($expectedAuthorityId === null || $govAuthorityId === $expectedAuthorityId);
-
-            $evidences[] = new AuthorityEvidence(
-                authorityRef: new Ref('edufy', 'authority', 'government'),
-                streamScopeRef: new Ref('edufy', 'school', $schoolId),
-                subjectScopeRef: new Ref('edufy', 'ministry', $govAuthorityId ?? 'unknown'),
-                expectedEpoch: max(0, $govRevision),
-                minimumSourceSeq: max(0, $govRevision),
-                checkedAt: $now,
-                validUntil: $validUntil,
-                scope: $action,
-                outcome: ! $govOk ? EvidenceOutcome::Unavailable : ($jurisdictionValid ? EvidenceOutcome::Allow : EvidenceOutcome::Deny),
-                digest: $govOk ? hash('sha256', json_encode($govData, JSON_THROW_ON_ERROR)) : null,
-            );
+            $evidences[] = $this->verifyMinistryDelegation($schoolId, $expectedAuthorityId, $action, $now, $validUntil);
         }
 
         return $evidences;
+    }
+
+    /**
+     * Извлекает явный не-null UUID школы для `school_lesson`:
+     * - если `beneficiary.type === 'school'` -> `beneficiary.externalId`;
+     * - если `beneficiary.type === 'student'` (или иного участника школы) -> `query->seller` (тип `'school'`,
+     *   заполняется из `account_ref = "school:<uuid>"` в `reserve_v2` / `budget_preview`).
+     * При отсутствии валидного UUID школы возвращает `null` (fail-closed `Deny`, НИКОГДА `school_id: null`!).
+     */
+    private function resolveExplicitSchoolId(AccessQuery $query): ?string
+    {
+        $candidate = null;
+        if ($query->beneficiary->type === 'school') {
+            $candidate = $query->beneficiary->externalId;
+        } elseif ($query->seller !== null && $query->seller->type === 'school') {
+            $candidate = $query->seller->externalId;
+        }
+
+        if (! is_string($candidate) || preg_match(self::UUID_PATTERN, $candidate) !== 1) {
+            return null;
+        }
+
+        return strtolower($candidate);
+    }
+
+    /**
+     * Audit A4 #2 + B4 #7:
+     * ВСЕГДА передаёт явный не-null `$schoolId` и `permissions: ['app.ai.lesson.use']` (НИКОГДА `'ai.use'` и
+     * НИКОГДА `school_id: null`!), проверяет `actor_id`, активное членство в `$schoolId` И
+     * `$permissions['app.ai.lesson.use'] === true && is_string($role) && $role !== ''`.
+     */
+    private function verifySchoolRole(
+        string $actorId,
+        string $schoolId,
+        Ref $actorRef,
+        string $action,
+        DateTimeImmutable $now,
+        DateTimeImmutable $validUntil,
+    ): AuthorityEvidence {
+        $actorCtxResult = $this->schoolWire->call(
+            'school.actor_context.resolve',
+            [
+                'actor_id' => $actorId,
+                'school_id' => $schoolId,
+                'permissions' => [self::SCHOOL_AI_LESSON_PERMISSION],
+                'purpose' => 'tariffler.authority',
+            ],
+            new CallContext(
+                operationId: CallContext::uuid(),
+                correlationId: CallContext::uuid(),
+                scope: [
+                    'type' => 'school',
+                    'owner' => 'school',
+                    'id' => $schoolId,
+                    'purpose' => 'actor_context.resolve',
+                ],
+            ),
+        );
+
+        if (! $actorCtxResult->ok() || ! is_array($actorCtxResult->data) || ! is_array($actorCtxResult->data['result'] ?? null)) {
+            return $this->failEvidence('school_actor_context', new Ref('edufy', 'school', $schoolId), $actorRef, $action, $now, $validUntil, EvidenceOutcome::Unavailable);
+        }
+
+        /** @var array{actor_id?: mixed, memberships?: list<array{school_id: string, student: bool, parent: bool, staff: bool, staff_verified: bool}>, roles?: list<array{permission?: mixed, role?: mixed}>, decision_version?: mixed} $actorCtx */
+        $actorCtx = $actorCtxResult->data['result'];
+
+        $actorMatches = is_string($actorCtx['actor_id'] ?? null)
+            && strtolower($actorCtx['actor_id']) === strtolower($actorId);
+        $matchedMembership = $actorMatches
+            ? $this->findActiveSchoolMembership($actorCtx['memberships'] ?? [], $schoolId)
+            : null;
+        $role = $this->resolveGrantedPermissionRole($actorCtx['roles'] ?? [], self::SCHOOL_AI_LESSON_PERMISSION);
+        $permissions = [self::SCHOOL_AI_LESSON_PERMISSION => $role !== null];
+        $hasGrantedRole = $permissions[self::SCHOOL_AI_LESSON_PERMISSION] === true && is_string($role) && $role !== '';
+
+        if ($matchedMembership === null || ! $hasGrantedRole) {
+            return $this->failEvidence('school_actor_context', new Ref('edufy', 'school', $schoolId), $actorRef, $action, $now, $validUntil, EvidenceOutcome::Deny);
+        }
+
+        return new AuthorityEvidence(
+            authorityRef: new Ref('edufy', 'authority', 'school_actor_context'),
+            streamScopeRef: new Ref('edufy', 'school', $schoolId),
+            subjectScopeRef: $actorRef,
+            expectedEpoch: 1,
+            minimumSourceSeq: 0,
+            checkedAt: $now,
+            validUntil: $validUntil,
+            scope: $action,
+            outcome: EvidenceOutcome::Allow,
+            digest: hash('sha256', json_encode($actorCtx, JSON_THROW_ON_ERROR)),
+        );
+    }
+
+    /**
+     * Audit B4 #8:
+     * Вызывает `government.jurisdictions.read` строго с `scope: ['type' => 'school', 'owner' => 'government', 'id' => $schoolId, 'purpose' => 'jurisdictions.read']`
+     * (1:1 с `modules/government/Government/src/Presentation/Internal/ReferenceWireHandlers.php:49`!).
+     */
+    private function verifyMinistryDelegation(
+        string $schoolId,
+        ?string $expectedAuthorityId,
+        string $action,
+        DateTimeImmutable $now,
+        DateTimeImmutable $validUntil,
+    ): AuthorityEvidence {
+        $govResult = $this->governmentWire->call(
+            'government.jurisdictions.read',
+            ['school_id' => $schoolId],
+            new CallContext(
+                operationId: CallContext::uuid(),
+                correlationId: CallContext::uuid(),
+                scope: [
+                    'type' => 'school',
+                    'owner' => 'government',
+                    'id' => $schoolId,
+                    'purpose' => 'jurisdictions.read',
+                ],
+            ),
+        );
+        $govOk = $govResult->ok() && is_array($govResult->data) && is_array($govResult->data['result'] ?? null);
+        $govData = $govOk ? $govResult->data['result'] : [];
+        $govAuthorityId = is_string($govData['authority_id'] ?? null) && trim($govData['authority_id']) !== ''
+            ? strtolower(trim($govData['authority_id']))
+            : null;
+        $govRevision = is_int($govData['revision'] ?? null) ? $govData['revision'] : -1;
+
+        $jurisdictionValid = $govOk
+            && $govAuthorityId !== null
+            && $govRevision >= 0
+            && ($expectedAuthorityId === null || $govAuthorityId === $expectedAuthorityId);
+
+        return new AuthorityEvidence(
+            authorityRef: new Ref('edufy', 'authority', 'government'),
+            streamScopeRef: new Ref('edufy', 'school', $schoolId),
+            subjectScopeRef: new Ref('edufy', 'ministry', $govAuthorityId ?? 'unknown'),
+            expectedEpoch: max(0, $govRevision),
+            minimumSourceSeq: max(0, $govRevision),
+            checkedAt: $now,
+            validUntil: $validUntil,
+            scope: $action,
+            outcome: ! $govOk ? EvidenceOutcome::Unavailable : ($jurisdictionValid ? EvidenceOutcome::Allow : EvidenceOutcome::Deny),
+            digest: $govOk ? hash('sha256', json_encode($govData, JSON_THROW_ON_ERROR)) : null,
+        );
     }
 
     /** @return list<AuthorityEvidence> */
@@ -492,12 +577,12 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
     }
 
     /**
-     * Audit A3 #3: проверяет, что `school.actor_context.resolve` вернул в `roles[]`
-     * запись для запрошенного `$permission` с не-null, непустой строкой `role`.
+     * Audit A3 #3 + A4 #2 + B4 #7: извлекает непустую не-null строку `role` из `roles[]`
+     * для запрошенного `$permission` (`'app.ai.lesson.use'`).
      *
      * @param  list<array{permission?: mixed, role?: mixed}>  $roles
      */
-    private function hasGrantedPermissionRole(array $roles, string $permission): bool
+    private function resolveGrantedPermissionRole(array $roles, string $permission): ?string
     {
         foreach ($roles as $entry) {
             if (! is_array($entry)) {
@@ -507,11 +592,11 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
                 continue;
             }
             if (is_string($entry['role'] ?? null) && trim($entry['role']) !== '') {
-                return true;
+                return trim($entry['role']);
             }
         }
 
-        return false;
+        return null;
     }
 
     private function failEvidence(
@@ -563,28 +648,61 @@ final class TarifflerPoolRefRegistry
 }
 
 /**
- * Исключение-маркер для ретраибельных PostgreSQL SQLSTATE (`40P01` deadlock_detected, `55P03` lock_not_available),
- * пробрасываемое через `WireKernel::dispatch()` ДО общего `catch (Throwable)` (`WireKernel.php:133`, Audit B3 #3)!
+ * Исключение-маркер для ретраибельных PostgreSQL SQLSTATE (`40001` serialization_failure, `40P01` deadlock_detected,
+ * `55P03` lock_not_available), пробрасываемое через `WireKernel::dispatch()` ДО общего `catch (Throwable)`
+ * (`WireKernel.php:133`, Audit B3 #3; Audit B5 #5)!
  *
  * В production-реализации (см. Write Set `P6.2`) этот класс живёт в
  * `packages/wire/src/Server/RetryableTransactionException.php`, а декоратор
  * `packages/wire/src/Server/RetryableAtomicIdempotencyRegistry.php` оборачивает
- * `PostgresIdempotencyRegistry::runCommand()` на границе владельца всей транзакции!
+ * `PostgresIdempotencyRegistry::runCommand()` на границе владельца всей транзакции и перехватывает
+ * КАК `RetryableTransactionException`, ТАК И сырые `PDOException` / `QueryException` с SQLSTATE из
+ * `['40001', '40P01', '55P03']` (включая дедлоки на шаге `pg_advisory_xact_lock` в `PostgresIdempotencyRegistry.php:46`!).
  */
 final class RetryableTransactionException extends RuntimeException
 {
+    /** @var list<string> */
+    public const array RETRYABLE_SQLSTATES = ['40001', '40P01', '55P03'];
+
     public function __construct(
         public readonly string $sqlState,
         string $message,
-        ?\Throwable $previous = null,
+        ?Throwable $previous = null,
     ) {
         parent::__construct($message, 0, $previous);
     }
 
+    public static function extractRetryableSqlState(Throwable $e): ?string
+    {
+        for ($cursor = $e; $cursor !== null; $cursor = $cursor->getPrevious()) {
+            if ($cursor instanceof self) {
+                return in_array($cursor->sqlState, self::RETRYABLE_SQLSTATES, true)
+                    ? $cursor->sqlState
+                    : null;
+            }
+            if ($cursor instanceof QueryException || $cursor instanceof PDOException) {
+                $sqlState = (string) ($cursor->errorInfo[0] ?? $cursor->getCode());
+                if (in_array($sqlState, self::RETRYABLE_SQLSTATES, true)) {
+                    return $sqlState;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public static function fromQueryException(QueryException $e): ?self
     {
-        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
-        if (! in_array($sqlState, ['40P01', '55P03'], true)) {
+        return self::fromThrowable($e);
+    }
+
+    public static function fromThrowable(Throwable $e): ?self
+    {
+        if ($e instanceof self) {
+            return $e;
+        }
+        $sqlState = self::extractRetryableSqlState($e);
+        if ($sqlState === null) {
             return null;
         }
 
@@ -593,12 +711,15 @@ final class RetryableTransactionException extends RuntimeException
 }
 
 /**
- * Декоратор `AtomicIdempotencyRegistry` (эталон `packages/wire/src/Server/RetryableAtomicIdempotencyRegistry.php`, Audit B3 #3):
+ * Декоратор `AtomicIdempotencyRegistry` (эталон `packages/wire/src/Server/RetryableAtomicIdempotencyRegistry.php`, Audit B3 #3; Audit B5 #5):
  * - Точная сигнатура `runCommand(string $caller, string $operationId, callable $operation): WireResponse`,
  *   где `$operation` — 0-аргументный callback `callable(): WireResponse` (1:1 с реальным `PostgresIdempotencyRegistry::runCommand()`!).
  * - `WireKernel::dispatch()` перебрасывает `RetryableTransactionException` ДО общего `catch (Throwable)`,
  *   позволяя `PostgresIdempotencyRegistry::runCommand()` чисто откатить TX (очистив `$this->activeKey` в `finally`),
  *   после чего этот декоратор повторяет ВЕСЬ `runCommand()` (включая `find()`/`StoredOutcome` replay path!) до 3 раз с jitter.
+ * - **Audit B5 #5:** ловит КАК `RetryableTransactionException`, ТАК И сырые `PDOException` / `QueryException` с SQLSTATE
+ *   в `['40001', '40P01', '55P03']`, чтобы ретраить даже дедлоки/таймауты блокировки, возникающие ДО входа в handler
+ *   (например, прямо на `SELECT pg_advisory_xact_lock(...)` в `PostgresIdempotencyRegistry.php:46` или на `COMMIT`)!
  * - При исчерпании попыток `RetryableTransactionException` всплывает во внешний `catch (Throwable)` в `WireKernel::handle()`
  *   (L93), возвращая `503 Unavailable` с `outcome: unknown`.
  */
@@ -625,9 +746,13 @@ final class RetryableAtomicIdempotencyRegistry implements AtomicIdempotencyRegis
         for ($attempt = 1; $attempt <= $this->maxAttempts; $attempt++) {
             try {
                 return $this->inner->runCommand($caller, $operationId, $operation);
-            } catch (RetryableTransactionException $e) {
-                if ($attempt === $this->maxAttempts) {
+            } catch (Throwable $e) {
+                $retryable = RetryableTransactionException::fromThrowable($e);
+                if ($retryable === null) {
                     throw $e;
+                }
+                if ($attempt === $this->maxAttempts) {
+                    throw $retryable;
                 }
                 usleep($this->baseBackoffMicros * $attempt);
             }
@@ -638,64 +763,174 @@ final class RetryableAtomicIdempotencyRegistry implements AtomicIdempotencyRegis
 }
 
 /**
- * Split-phase координатор команд Tariffler внутри Wire-транзакции (Audit B2 #1; Audit B3 #3, P4.2, P6.2):
- * 1. Фаза 0 (`prepareCommand()` в `WireKernel.php:84`, строго `transactionLevel() === 0`):
- *    вызывает `$useCase->prepare(...)` (запускает `EdufyAuthorityVerifier` ВНЕ транзакции и замораживает `PreparedUsageCommand`).
- * 2. Фаза 1 (внутри 0-аргументного callback `AtomicIdempotencyRegistry::runCommand(): WireResponse`, обёрнутого в
- *    `RetryableAtomicIdempotencyRegistry`): обработчик берёт активное `PostgresConnection`, вызывает
- *    `$useCase->executePrepared($db, $identity, $prepared)` и при `QueryException` с SQLSTATE `40P01`/`55P03`
- *    переводит его в `RetryableTransactionException`, чтобы `WireKernel::dispatch()` пробросил его наружу
- *    для чистого отката и повтора всей транзакции!
+ * Замороженная команда `ReserveUsage::prepareReserve(...)` из upstream split-phase SPI `P4.2 PR-7` (Audit A5 #20):
+ * переносит полные канонические аргументы `ReserveUsage::reserve(CommandIdentity, AccessQuery, string $meter, string $maximum)`
+ * вместе с замороженным в Tx0 `AuthorityProof` и квалификацией billing route.
  */
-interface SplitPhaseUsageCommand
+final readonly class PreparedReserveCommand
 {
-    public function prepare(AccessQuery $query, string $action, string $operationKey): object;
-
-    public function executePrepared(PostgresConnection $db, CommandIdentity $identity, object $prepared): CommandReceipt;
+    public function __construct(
+        public CommandIdentity $identity,
+        public AccessQuery $query,
+        public string $meter,
+        public string $maximum,
+        public AuthorityProof $authorityProof,
+        public ?string $consentId = null,
+        public ?object $billingRouteProof = null,
+    ) {}
 }
 
-final class CommerceSplitPhaseUsageCoordinator
+/**
+ * Канонический split-phase порт `Tariffler\Quotas\Usage\ReserveUsage` (1:1 с `P4.2 PR-7` и `ReserveUsage::reserve()`, Audit A5 #20):
+ * - `prepareReserve(CommandIdentity $identity, AccessQuery $query, string $meter, string $maximum): PreparedReserveCommand` (Tx0)
+ * - `executePreparedReserve(PostgresConnection $db, PreparedReserveCommand $prepared): ReservationReceipt` (внутри Wire TX,
+ *   возвращает реальный `Tariffler\Quotas\Data\ReservationReceipt`, НИКОГДА голый `CommandReceipt`!)
+ */
+interface PreparedTarifflerReservePort
 {
+    public function prepareReserve(
+        CommandIdentity $identity,
+        AccessQuery $query,
+        string $meter,
+        string $maximum,
+    ): PreparedReserveCommand;
+
+    public function executePreparedReserve(
+        PostgresConnection $db,
+        PreparedReserveCommand $prepared,
+    ): ReservationReceipt;
+}
+
+/**
+ * Замороженный план резервирования, кэшируемый между `prepare()` (Tx0) и `handle()` (TX)
+ * через `WeakMap<OperationRequest, PreparedReservePlan>` (Audit B4 #4; Audit A5 #20).
+ */
+final readonly class PreparedReservePlan
+{
+    public function __construct(
+        public string $inputHash,
+        public string $authorizationBinding,
+        public PreparedReserveCommand $preparedCommand,
+    ) {}
+}
+
+/**
+ * Канонический обработчик Wire-команд Tariffler `commerce.reservations.reserve_v2`, разнесённый строго по реальным
+ * lifecycle-хукам `WireKernel` (`HandlerRegistry::bind(operationId:, handler: $h->handle(...), authorize: ..., prepare: $h->prepare(...))`,
+ * Audit B4 #4; Audit A5 #20; Audit B5 #5):
+ *
+ * 1. `prepare(OperationRequest $request, string $hash, string $binding): void`:
+ *    - Вызывается `WireKernel::handle()` (L84, `HandlerRegistry::prepareCommand()`) СТРОГО при `transactionLevel() === 0`
+ *      ДО входа в `registry->runCommand()`.
+ *    - При уже сохранённом результате (`$this->registry->find(...) !== null`) пропускает внешнее I/O (сохраняя быстрый replay!).
+ *    - Валидирует `$maximum` через `Tariffler\Quotas\Funding\MinorUnits::validate()`, вызывает
+ *      `$this->reservePort->prepareReserve($identity, $query, $meter, $maximum): PreparedReserveCommand` (внешние Wire-вызовы
+ *      `EdufyAuthorityVerifier` вне TX с полными входами!) и кэширует `PreparedReservePlan` в `WeakMap<OperationRequest, PreparedReservePlan>`!
+ * 2. `handle(OperationRequest $request): HandlerResult`:
+ *    - Вызывается ВНУТРИ ЕДИНСТВЕННОЙ транзакции `WireKernel` (`registry->runCommand()`, обёрнутого в
+ *      `RetryableAtomicIdempotencyRegistry` на границе `WireKernel` — **ZERO nested `runCommand()`!**).
+ *    - Берёт замороженный план из `WeakMap` (который также переживает повторные попытки `RetryableAtomicIdempotencyRegistry`
+ *      при `40001`/`40P01`/`55P03` БЕЗ повторных внешних Wire-запросов!), вызывает
+ *      `$this->reservePort->executePreparedReserve($db, $plan->preparedCommand): ReservationReceipt`, передаёт реальный
+ *      `Tariffler\Quotas\Data\ReservationReceipt` в `$toHandlerResult`, и переводит `QueryException`/`PDOException`
+ *      (`40001`/`40P01`/`55P03`) в `RetryableTransactionException`!
+ */
+final class CommerceWireReserveHandler
+{
+    /** @var WeakMap<OperationRequest, PreparedReservePlan> */
+    private WeakMap $preparedPlans;
+
+    /** @var \Closure(): PostgresConnection */
+    private readonly \Closure $activeConnection;
+
+    /** @var \Closure(OperationRequest): AccessQuery */
+    private readonly \Closure $queryFactory;
+
+    /** @var \Closure(OperationRequest): CommandIdentity */
+    private readonly \Closure $identityFactory;
+
+    /** @var \Closure(OperationRequest): string */
+    private readonly \Closure $meterFactory;
+
+    /** @var \Closure(OperationRequest): string */
+    private readonly \Closure $maximumFactory;
+
+    /** @var \Closure(ReservationReceipt): HandlerResult */
+    private readonly \Closure $toHandlerResult;
+
     /**
      * @param  callable(): PostgresConnection  $activeConnection
-     * @param  callable(CommandReceipt): WireResponse  $toWireResponse
+     * @param  callable(OperationRequest): AccessQuery  $queryFactory
+     * @param  callable(OperationRequest): CommandIdentity  $identityFactory
+     * @param  callable(OperationRequest): string  $meterFactory
+     * @param  callable(OperationRequest): string  $maximumFactory
+     * @param  callable(ReservationReceipt): HandlerResult  $toHandlerResult
      */
-    public function executeViaWireRegistry(
-        AtomicIdempotencyRegistry $registry,
-        string $callerService,
-        string $operationId,
-        SplitPhaseUsageCommand $useCase,
-        AccessQuery $query,
-        string $action,
-        CommandIdentity $identity,
+    public function __construct(
+        private readonly PreparedTarifflerReservePort $reservePort,
+        private readonly AtomicIdempotencyRegistry $registry,
         callable $activeConnection,
-        callable $toWireResponse,
-    ): WireResponse {
-        if ($activeConnection()->transactionLevel() !== 0) {
-            throw new LogicException('Split-phase prepare() MUST start at transactionLevel() === 0 (P-3 / B2 #1).');
+        callable $queryFactory,
+        callable $identityFactory,
+        callable $meterFactory,
+        callable $maximumFactory,
+        callable $toHandlerResult,
+    ) {
+        $this->preparedPlans = new WeakMap();
+        $this->activeConnection = $activeConnection(...);
+        $this->queryFactory = $queryFactory(...);
+        $this->identityFactory = $identityFactory(...);
+        $this->meterFactory = $meterFactory(...);
+        $this->maximumFactory = $maximumFactory(...);
+        $this->toHandlerResult = $toHandlerResult(...);
+    }
+
+    public function prepare(OperationRequest $request, string $hash, string $binding): void
+    {
+        if (($this->activeConnection)()->transactionLevel() !== 0) {
+            throw new LogicException('CommerceWireReserveHandler::prepare() MUST start at transactionLevel() === 0 (P-3 / B4 #4).');
         }
 
-        // Фаза 0 (Tx0): внешние Wire-чтения полномочий строго до BEGIN.
-        $prepared = $useCase->prepare($query, $action, $identity->operationKey);
+        // Fast-path replay: если операция уже зафиксирована, не выполняем внешнее I/O (WireKernel::dispatch перепроверит под блокировкой).
+        if ($this->registry->find($request->caller->service, $request->operationId) !== null) {
+            return;
+        }
 
-        // Фаза 1: 0-аргументный callback -> WireResponse, 1:1 с реальным AtomicIdempotencyRegistry::runCommand()!
-        return $registry->runCommand(
-            $callerService,
-            $operationId,
-            static function () use ($useCase, $identity, $prepared, $activeConnection, $toWireResponse): WireResponse {
-                try {
-                    $receipt = $useCase->executePrepared($activeConnection(), $identity, $prepared);
+        $identity = ($this->identityFactory)($request);
+        $query = ($this->queryFactory)($request);
+        $meter = ($this->meterFactory)($request);
+        $maximum = MinorUnits::validate(($this->maximumFactory)($request));
 
-                    return $toWireResponse($receipt);
-                } catch (QueryException $e) {
-                    $retryable = RetryableTransactionException::fromQueryException($e);
-                    if ($retryable !== null) {
-                        throw $retryable;
-                    }
-                    throw $e;
-                }
-            },
+        $preparedCommand = $this->reservePort->prepareReserve($identity, $query, $meter, $maximum);
+
+        $this->preparedPlans[$request] = new PreparedReservePlan(
+            inputHash: $hash,
+            authorizationBinding: $binding,
+            preparedCommand: $preparedCommand,
         );
+    }
+
+    public function handle(OperationRequest $request): HandlerResult
+    {
+        $plan = $this->preparedPlans[$request] ?? null;
+        if (! $plan instanceof PreparedReservePlan) {
+            throw new LogicException('CommerceWireReserveHandler::handle() requires prepare() to have populated the WeakMap plan in Tx0.');
+        }
+
+        try {
+            $receipt = $this->reservePort->executePreparedReserve(
+                ($this->activeConnection)(),
+                $plan->preparedCommand,
+            );
+
+            return ($this->toHandlerResult)($receipt);
+        } catch (QueryException|PDOException $e) {
+            $retryable = RetryableTransactionException::fromThrowable($e);
+            if ($retryable !== null) {
+                throw $retryable;
+            }
+            throw $e;
+        }
     }
 }
 
@@ -862,9 +1097,9 @@ final class EdufyTarifflerGrantService
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
                 return $work();
-            } catch (QueryException $e) {
-                $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
-                if (! in_array($sqlState, ['40P01', '55P03'], true) || $attempt === $maxAttempts) {
+            } catch (QueryException|PDOException $e) {
+                $sqlState = RetryableTransactionException::extractRetryableSqlState($e);
+                if ($sqlState === null || $attempt === $maxAttempts) {
                     throw $e;
                 }
                 usleep(25_000 * $attempt);

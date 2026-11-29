@@ -1077,23 +1077,43 @@ namespace Billing\Infrastructure\Billium\Cutover {
     }
 
     /**
-     * Долговечный журнал денежной квалификации (`bil_monetary_qualifications`, Audit B3 #10):
-     * - хранит `(account_id, backfill_seq, reservation_id, usage_event_id, request_digest, decision)`;
-     * - обеспечивает строго монотонный `backfill_seq` по `account_id` и честный `replayed: true` на повторе!
+     * Долговечный журнал денежной квалификации + атомарный курсор по аккаунту
+     * (`commerce.bil_monetary_qualifications` + `commerce.bil_monetary_qualification_heads`, Audit B3 #10; Audit B4 #6):
+     * - `bil_monetary_qualification_heads (account_id TEXT PRIMARY KEY, last_backfill_seq BIGINT NOT NULL CHECK (last_backfill_seq >= 0), updated_at TIMESTAMPTZ NOT NULL)`
+     *   блокируется через `INSERT ... ON CONFLICT DO NOTHING` + `SELECT last_backfill_seq FROM bil_monetary_qualification_heads WHERE account_id = ? FOR UPDATE`
+     *   внутри транзакции `transactWithAccountHeadLock()`.
+     * - Под удерживаемой row-lock `FOR UPDATE` проверяется replay по `(account_id, backfill_seq)`, отклоняется
+     *   любой `$backfillSeq <= $lastBackfillSeq` (`InvalidArgumentException('backfill_seq_regression')`), и
+     *   атомарно вставляется запись в `bil_monetary_qualifications` + `UPDATE bil_monetary_qualification_heads SET last_backfill_seq = ?`!
      */
     interface MonetaryQualificationStore
     {
-        /** @return array{request_digest: string, decision: BilliumCutoverDecision}|null */
-        public function findByIdentity(
-            string $accountId,
-            string $reservationId,
-            string $usageEventId,
-            int $backfillSeq,
-        ): ?array;
+        /**
+         * Открывает SQL-транзакцию, создаёт при необходимости строку курсора `bil_monetary_qualification_heads`
+         * (`INSERT ... ON CONFLICT (account_id) DO NOTHING`), блокирует её через
+         * `SELECT last_backfill_seq FROM bil_monetary_qualification_heads WHERE account_id = ? FOR UPDATE`,
+         * передаёт текущий `$lastBackfillSeq` в `$callback` и фиксирует транзакцию.
+         *
+         * @template T
+         *
+         * @param  callable(int): T  $callback
+         * @return T
+         */
+        public function transactWithAccountHeadLock(string $accountId, callable $callback): mixed;
 
-        public function maxBackfillSeqForAccount(string $accountId): ?int;
+        /**
+         * Вызывается внутри `transactWithAccountHeadLock()` (под `FOR UPDATE` на `bil_monetary_qualification_heads`).
+         *
+         * @return array{reservation_id: string, usage_event_id: string, request_digest: string, decision: BilliumCutoverDecision}|null
+         */
+        public function findByAccountAndSeq(string $accountId, int $backfillSeq): ?array;
 
-        public function record(
+        /**
+         * Вызывается внутри `transactWithAccountHeadLock()` (под `FOR UPDATE`):
+         * атомарно вставляет строку в `bil_monetary_qualifications` И обновляет
+         * `bil_monetary_qualification_heads SET last_backfill_seq = $backfillSeq, updated_at = now()`.
+         */
+        public function recordAndAdvanceHead(
             string $accountId,
             string $reservationId,
             string $usageEventId,
@@ -1116,16 +1136,25 @@ namespace Billing\Infrastructure\Billium\Cutover {
     }
 
     /**
-     * Эталон P5.4 (Audit B #23; B2 #17; B3 #10, #29):
+     * Эталон P5.4 (v6.0; Audit B #23; B2 #17; B3 #10, #29; B4 #6; B5 #6):
      * `Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter`.
      *
-     * Исправления v4.0 (B3 #10):
+     * Исправления v6.0 (B5 #6):
      * - Денежная квалификация `qualifyAdapterParityAndUnits()` СТРОГО требует `currency === 'RUB'` и
      *   `precisionScale === 2` (отклоняет `'XCR'` / `'credit'` через `UnsupportedMonetaryCurrencyException`!;
      *   проверка единицы `credit` scale 4 вынесена в отдельный `CreditUnitCapabilityCheck`).
-     * - Персистит решение в `bil_monetary_qualifications` (`MonetaryQualificationStore`), проверяет
-     *   строгую монотонность `backfillSeq` по `accountId` (отклоняя откат/нарушение порядка `backfillSeq`!)
-     *   и возвращает `replayed: true` при идемпотентном повторе с совпадающим `request_digest`!
+     * - **СНАЧАЛА** `transactWithAccountHeadLock($accountId, ...)` берет эксклюзивный `SELECT ... FOR UPDATE`
+     *   на `commerce.bil_monetary_qualification_heads(account_id)` и проверяет уже сохранённую запись
+     *   `(account_id, backfill_seq)` в `bil_monetary_qualifications` ДО любых мутабельных проверок готовности:
+     *     1) если `(account_id, backfill_seq)` уже есть с тем же `request_digest` — немедленно возвращает
+     *        сохранённый receipt с `replayed: true` ДАЖЕ если `expected_spec_revision`, `Capabilities` или
+     *        живые readiness-проверки изменились после исходной квалификации (при расхождении digest -> конфликт)!
+     *     2) если записи нет и `$backfillSeq <= $lastBackfillSeq` — атомарно отклоняет регрессию с
+     *        `InvalidArgumentException('backfill_seq_regression')` даже под конкурентными вызовами;
+     *     3) ТОЛЬКО для действительно новой квалификации (`$backfillSeq > $lastBackfillSeq`) выполняет живые
+     *        проверки `Capabilities` / `expected_spec_revision` / `CreditUnitCapabilityCheck` /
+     *        `BilliumRuntimeReadinessProbe`, затем атомарно вставляет запись в `bil_monetary_qualifications`
+     *        и двигает `last_backfill_seq` под тем же `FOR UPDATE` lock!
      */
     final class BilliumQualifiedMoneyAdapter implements BilliumCutoverQualificationPort
     {
@@ -1174,91 +1203,114 @@ namespace Billing\Infrastructure\Billium\Cutover {
                 'usage_event_id' => $usageEventId,
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
-            // 2. Идемпотентный replay из bil_monetary_qualifications (replayed: true) или 409 при конфликте digest.
-            $existing = $this->monetaryQualifications->findByIdentity($accountId, $reservationId, $usageEventId, $backfillSeq);
-            if ($existing !== null) {
-                if (! hash_equals($existing['request_digest'], $requestDigest)) {
-                    throw new RuntimeException(sprintf(
-                        'Monetary qualification idempotency conflict for account=%s backfillSeq=%d.',
-                        $accountId,
-                        $backfillSeq,
-                    ));
-                }
-
-                $stored = $existing['decision'];
-
-                return new BilliumCutoverDecision(
-                    qualified: $stored->qualified,
-                    status: $stored->status,
-                    accountId: $stored->accountId,
-                    reservationId: $stored->reservationId,
-                    usageEventId: $stored->usageEventId,
-                    amountMinor: $stored->amountMinor,
-                    currency: $stored->currency,
-                    precisionScale: $stored->precisionScale,
-                    backfillSeq: $stored->backfillSeq,
-                    writerCustodyOwner: $stored->writerCustodyOwner,
-                    cutoverAdmitted: $stored->cutoverAdmitted,
-                    reason: $stored->reason,
-                    replayed: true,
-                    witnessKind: $stored->witnessKind,
-                );
-            }
-
-            // 3. Строгая монотонность backfillSeq по accountId (отклоняем регрессию или дубликат seq для другого события).
-            $maxSeq = $this->monetaryQualifications->maxBackfillSeqForAccount($accountId);
-            if ($maxSeq !== null && $backfillSeq <= $maxSeq) {
-                throw new RuntimeException(sprintf(
-                    'Non-monotonic backfillSeq=%d for account=%s (last qualified seq=%d).',
-                    $backfillSeq,
-                    $accountId,
-                    $maxSeq,
-                ));
-            }
-
-            // 4. Живые проверки Billium Capabilities, модулей, отдельного CreditUnitCapabilityCheck и готовности каталога/Execution.
-            if ($this->capabilities->specRevision !== $this->expectedSpecRevision) {
-                throw new RuntimeException(sprintf(
-                    'Billium specRevision mismatch: expected %s, got %s',
-                    $this->expectedSpecRevision,
-                    $this->capabilities->specRevision,
-                ));
-            }
-            foreach (['platform', 'ledger', 'usage', 'rating', 'schedule', 'documents', 'execution', 'collection'] as $requiredModule) {
-                if (! in_array($requiredModule, $this->capabilities->enabledModules, true)) {
-                    throw new RuntimeException('Required Billium module not enabled: '.$requiredModule);
-                }
-            }
-            $this->creditUnitCheck->verifyCreditUnitScale4($this->capabilities);
-            $this->readiness->assertCatalogAndExecutionReady('RUB', 2);
-
-            $decision = new BilliumCutoverDecision(
-                qualified: true,
-                status: 'qualified',
-                accountId: $accountId,
-                reservationId: $reservationId,
-                usageEventId: $usageEventId,
-                amountMinor: $amountMinor,
-                currency: 'RUB',
-                precisionScale: 2,
-                backfillSeq: $backfillSeq,
-                writerCustodyOwner: 'edufy.billing',
-                cutoverAdmitted: $cutoverAdmitted,
-                reason: null,
-                replayed: false,
-                witnessKind: 'billium_capabilities_codec_catalog_execution_'.$this->expectedSpecRevision,
-            );
-
-            $this->monetaryQualifications->record(
+            // 2. Атомарный переход курсора под SELECT ... FOR UPDATE на bil_monetary_qualification_heads(account_id) (Audit B4 #6; B5 #6):
+            // СНАЧАЛА разрешаем существующий долговечный replay по `(account_id, backfill_seq)` ДО любых мутабельных
+            // проверок `Capabilities` / `Codec` / `expected_spec_revision` / `readiness`!
+            return $this->monetaryQualifications->transactWithAccountHeadLock(
                 $accountId,
-                $reservationId,
-                $usageEventId,
-                $backfillSeq,
-                $requestDigest,
-                $decision,
-            );
+                function (int $lastBackfillSeq) use (
+                    $accountId,
+                    $reservationId,
+                    $usageEventId,
+                    $amountMinor,
+                    $backfillSeq,
+                    $cutoverAdmitted,
+                    $requestDigest,
+                ): BilliumCutoverDecision {
+                    // 2a. Проверяем существующую запись (account_id, backfill_seq) ПЕРВЫМ ШАГОМ внутри lock (Audit B5 #6):
+                    // идентичный replay всегда возвращает сохранённую квитанцию (`replayed: true`), даже если
+                    // `expected_spec_revision` или живые `Capabilities` обновились после исходного коммита!
+                    $existing = $this->monetaryQualifications->findByAccountAndSeq($accountId, $backfillSeq);
+                    if ($existing !== null) {
+                        if (
+                            $existing['reservation_id'] !== $reservationId
+                            || $existing['usage_event_id'] !== $usageEventId
+                            || ! hash_equals($existing['request_digest'], $requestDigest)
+                        ) {
+                            throw new RuntimeException(sprintf(
+                                'Monetary qualification idempotency conflict for account=%s backfillSeq=%d.',
+                                $accountId,
+                                $backfillSeq,
+                            ));
+                        }
 
-            return $decision;
+                        $stored = $existing['decision'];
+
+                        return new BilliumCutoverDecision(
+                            qualified: $stored->qualified,
+                            status: $stored->status,
+                            accountId: $stored->accountId,
+                            reservationId: $stored->reservationId,
+                            usageEventId: $stored->usageEventId,
+                            amountMinor: $stored->amountMinor,
+                            currency: $stored->currency,
+                            precisionScale: $stored->precisionScale,
+                            backfillSeq: $stored->backfillSeq,
+                            writerCustodyOwner: $stored->writerCustodyOwner,
+                            cutoverAdmitted: $stored->cutoverAdmitted,
+                            reason: $stored->reason,
+                            replayed: true,
+                            witnessKind: $stored->witnessKind,
+                        );
+                    }
+
+                    // 2b. Атомарное отклонение регрессии backfill_seq относительно заблокированного last_backfill_seq.
+                    if ($backfillSeq <= $lastBackfillSeq) {
+                        throw new InvalidArgumentException(sprintf(
+                            'backfill_seq_regression: backfillSeq=%d <= lastBackfillSeq=%d for account=%s.',
+                            $backfillSeq,
+                            $lastBackfillSeq,
+                            $accountId,
+                        ));
+                    }
+
+                    // 2c. Живые проверки Billium Capabilities, модулей, CreditUnitCapabilityCheck и готовности каталога/Execution
+                    // выполняются ТОЛЬКО для действительно новой квалификации ($backfillSeq > $lastBackfillSeq, Audit B5 #6)!
+                    if ($this->capabilities->specRevision !== $this->expectedSpecRevision) {
+                        throw new RuntimeException(sprintf(
+                            'Billium specRevision mismatch: expected %s, got %s',
+                            $this->expectedSpecRevision,
+                            $this->capabilities->specRevision,
+                        ));
+                    }
+                    foreach (['platform', 'ledger', 'usage', 'rating', 'schedule', 'documents', 'execution', 'collection'] as $requiredModule) {
+                        if (! in_array($requiredModule, $this->capabilities->enabledModules, true)) {
+                            throw new RuntimeException('Required Billium module not enabled: '.$requiredModule);
+                        }
+                    }
+                    $this->creditUnitCheck->verifyCreditUnitScale4($this->capabilities);
+                    $this->readiness->assertCatalogAndExecutionReady('RUB', 2);
+
+                    $decision = new BilliumCutoverDecision(
+                        qualified: true,
+                        status: 'qualified',
+                        accountId: $accountId,
+                        reservationId: $reservationId,
+                        usageEventId: $usageEventId,
+                        amountMinor: $amountMinor,
+                        currency: 'RUB',
+                        precisionScale: 2,
+                        backfillSeq: $backfillSeq,
+                        writerCustodyOwner: 'edufy.billing',
+                        cutoverAdmitted: $cutoverAdmitted,
+                        reason: null,
+                        replayed: false,
+                        witnessKind: 'billium_capabilities_codec_catalog_execution_'.$this->expectedSpecRevision,
+                    );
+
+                    // 2d. Атомарный INSERT в bil_monetary_qualifications + UPDATE bil_monetary_qualification_heads.
+                    $this->monetaryQualifications->recordAndAdvanceHead(
+                        $accountId,
+                        $reservationId,
+                        $usageEventId,
+                        $backfillSeq,
+                        $requestDigest,
+                        $decision,
+                    );
+
+                    return $decision;
+                },
+            );
         }
 
         public function reconcileExternalMoneyOutcome(

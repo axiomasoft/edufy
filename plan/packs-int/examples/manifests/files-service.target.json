@@ -1,5 +1,5 @@
 {
-  "_comment": "Целевые дополнения к apps/files/service.json (финальная цель после Фаз 3, 6 и 9): все 8 канонических операций Document/CRM Vault и Marketplace Assets (documents.uploads.init, documents.store_immutable, documents.issue_read_grant, documents.apply_legal_hold, documents.verify_integrity, drive.nodes.list, crm_vault.ensure_folder, commerce_assets.issue_read_grant), операции vaulter-ai, очереди сателлитов (sheets-exchange, vaulter-exchange, office-agent) и потребители Wire. ПОЭТАПНАЯ РАСКАТКА consumes.http (Audit A3 #18, B3 #20): в P3.5 в apps/files/service.json добавляется ТОЛЬКО уже существующая `ai.runs.request` (чтобы `php tools/bin/contracts check` оставался 100% GREEN в Фазе 3!); `commerce.entitlements.check_many` добавляется в P6.1 (когда commerce публикует её в provides.http); `ai.runs.events.read` добавляется в P6.3 (когда ai публикует её в provides.http).",
+  "_comment": "Целевые дополнения к apps/files/service.json (v6.0, Audit A4 #20, B4 #11, A5 #10, #12, #17, #18): provides_add.http содержит РОВНО 8 канонических операций Document/CRM Vault и Marketplace Assets из P3.4 (files.documents.{uploads.init,store_immutable,issue_read_grant,apply_legal_hold,verify_integrity}, files.drive.nodes.list, files.crm_vault.ensure_folder, files.commerce_assets.issue_read_grant — без фантомных операций vaulter_ai.*!), очереди сателлитов (files, sheets-exchange, vaulter-exchange, office-agent) и поэтапные consumes.http. ПОЭТАПНАЯ РАСКАТКА consumes.http: (1) в P3.5 в apps/files/service.json добавляется ТОЛЬКО уже существующая `ai.runs.request` (`consumes_add.http`, чтобы `php tools/bin/contracts check` оставался 100% GREEN в Фазе 3); (2) в P6.1 активируется `consumes_staged_for_p61` (`commerce.entitlements.check_many`); (3) в P6.3 активируется `consumes_staged_for_p63` (`ai.runs.events.read`, `ai.runs.request`, `identity.principals.delegate_async_run` [kind=query — 0 plaintext в `idt_wire_commands`!], `identity.principals.revoke_delegation`; валидацию `identity.principals.validate_run_delegation` потребляет владелец `ai`, а `identity.principals.validate` v1 остаётся без изменений).",
   "id": "files",
   "processes": {
     "http": {},
@@ -23,17 +23,28 @@
       "files.documents.store_immutable",
       "files.documents.uploads.init",
       "files.documents.verify_integrity",
-      "files.drive.nodes.list",
-      "files.vaulter_ai.extract_document",
-      "files.vaulter_ai.index_status"
+      "files.drive.nodes.list"
     ],
     "events": []
   },
   "consumes_add": {
     "http": [
+      "ai.runs.request"
+    ],
+    "events": []
+  },
+  "consumes_staged_for_p61": {
+    "http": [
+      "commerce.entitlements.check_many"
+    ],
+    "events": []
+  },
+  "consumes_staged_for_p63": {
+    "http": [
       "ai.runs.events.read",
       "ai.runs.request",
-      "commerce.entitlements.check_many"
+      "identity.principals.delegate_async_run",
+      "identity.principals.revoke_delegation"
     ],
     "events": []
   }

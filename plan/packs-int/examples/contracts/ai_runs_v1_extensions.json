@@ -1,0 +1,1889 @@
+{
+  "$comment": "Эталон v6.0 (Audit A4 #13, #14; Audit B4 #11, #12; Audit A5 #10, #12, #13, #16, #17, #18; Audit B5 #7, #8): закреплённый пакет JSON Schema Draft 2020-12 и Opis-валидируемых фикстур для расширений Wire-контрактов `ai` и `identity`, используемый в контрактном гейте P3.5 (до публикации владельцами в P6.3) и как точная спецификация для P6.3 и P9.2. Все 7 операций строго соответствуют правилам `tools/bin/contracts` (2-сегментные пути `/internal/v1/<resource>/<operation>`, `POST`, `idempotent: true`, `$ref` на `https://contracts.edufy.internal/_shared/{command,success,error}.schema.json`, реальные consumer port-интерфейсы и `ports: []` для moduleless BFF `student`/`admin`). КРИТИЧНЫЕ ИНВАРИАНТЫ v6.0: (1) существующая `identity.principals.validate` (v1) остаётся 100% НЕИЗМЕННОЙ (0 breaking-изменений N-1 в `schemaBreaks()`!); (2) для валидации run-bound делегаций добавлена выделенная операция `identity.principals.validate_run_delegation` (`kind: query`, проверяет `(audience='ai', school_id, run_id, operation)` и возвращает `credential_type: 'async_run_delegation'`); (3) `identity.principals.delegate_async_run` имеет `kind: query` (1:1 с `identity.principals.exchange`), чтобы `WireKernel::dispatch()` НИКОГДА не записывал clear-text `actor_credential` в `idt_wire_commands`; (4) `ai.runs.events.read` требует `run_id` в запросе, `task_id` в ответе, `next_cursor` по `oneOf` (`minLength: 1` | `null` — отклоняет `\"\"`!) и реальное имя инструмента upstream `'office_prepare'` (`OfficeOperation::Prepare->toolName()`).",
+  "version": "v1",
+  "owners": {
+    "ai": {
+      "owner": "ai",
+      "version": "v1",
+      "operations": [
+        {
+          "id": "ai.runs.request",
+          "method": "POST",
+          "path": "/internal/v1/runs/request",
+          "kind": "command",
+          "idempotent": true,
+          "idempotency_retention_days": 30,
+          "timeout_class": "sensitive",
+          "request": "runs.request.request.schema.json",
+          "responses": {
+            "202": "runs.request.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "catalog+consumer_port",
+          "status": "active",
+          "implemented_in": "contract:ai.runs.request",
+          "ports": [
+            {
+              "consumer_service": "files",
+              "consumer_module": "Files",
+              "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort",
+              "method": "requestRun",
+              "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\EdufyControLlmPort"
+            }
+          ],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a001",
+              "correlation_id": "01960000-0000-7000-8000-00000000c001",
+              "causation_id": null,
+              "actor_credential": "opaque-delegated-ai-run-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "ai",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "runs.request"
+              },
+              "reason": "vaulter_ai_profile:documents",
+              "expected_revision": null,
+              "payload": {
+                "request": {
+                  "agent_code": "vaulter_document_assistant",
+                  "school_id": "01960000-0000-7000-8000-000000000001",
+                  "service_context": "school_lesson",
+                  "initiated_by": "01960000-0000-7000-8000-000000000055",
+                  "input": {
+                    "run_id": "01960000-0000-7000-8000-000000001001",
+                    "source_event_id": "01960000-0000-7000-8000-000000002001",
+                    "turn_seq": 1,
+                    "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "profile": "documents",
+                    "policy_revision": "1",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Summarize clause 4.2 of the school contract."
+                      }
+                    ],
+                    "tools": {
+                      "office_prepare": {
+                        "type": "object",
+                        "required": [
+                          "resource_id",
+                          "read_token",
+                          "command",
+                          "arguments"
+                        ]
+                      }
+                    },
+                    "max_tokens": 16384,
+                    "max_cost_micros": 250000,
+                    "input_cost_micros_per_million": 150000,
+                    "output_cost_micros_per_million": 600000
+                  }
+                }
+              }
+            },
+            "request_vaulter_p35_base": {
+              "operation_id": "01960000-0000-7000-8000-00000000a002",
+              "correlation_id": "01960000-0000-7000-8000-00000000c002",
+              "causation_id": null,
+              "actor_credential": "opaque-delegated-ai-run-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "ai",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "runs.request"
+              },
+              "reason": "vaulter_ai_profile:documents",
+              "expected_revision": null,
+              "payload": {
+                "request": {
+                  "agent_code": "vaulter_document_assistant",
+                  "school_id": "01960000-0000-7000-8000-000000000001",
+                  "initiated_by": "01960000-0000-7000-8000-000000000055",
+                  "input": {
+                    "run_id": "01960000-0000-7000-8000-000000001001",
+                    "source_event_id": "01960000-0000-7000-8000-000000002001",
+                    "turn_seq": 1,
+                    "input_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "profile": "documents",
+                    "policy_revision": "1",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Summarize clause 4.2 of the school contract."
+                      }
+                    ],
+                    "tools": {},
+                    "max_tokens": 16384,
+                    "max_cost_micros": 250000,
+                    "input_cost_micros_per_million": 150000,
+                    "output_cost_micros_per_million": 600000
+                  }
+                }
+              }
+            },
+            "request_student_tutor_turn": {
+              "operation_id": "01960000-0000-7000-8000-00000000a003",
+              "correlation_id": "01960000-0000-7000-8000-00000000c003",
+              "causation_id": null,
+              "actor_credential": "opaque-delegated-ai-student-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "ai",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "runs.request"
+              },
+              "reason": "student_homework_turn",
+              "expected_revision": null,
+              "payload": {
+                "request": {
+                  "agent_code": "student_tutor_turn",
+                  "school_id": "01960000-0000-7000-8000-000000000001",
+                  "service_context": "home_homework",
+                  "external_session_id": "01960000-0000-7000-8000-000000007001",
+                  "initiated_by": "01960000-0000-7000-8000-000000000099",
+                  "input": {
+                    "session_id": "01960000-0000-7000-8000-000000007001",
+                    "message_text": "Explain how to solve the quadratic equation x^2 - 5x + 6 = 0.",
+                    "turn_sequence": 1,
+                    "selection_revision": 2,
+                    "body_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                  }
+                }
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a001",
+              "status": "pending",
+              "revision": null,
+              "data": {
+                "result": {
+                  "task_id": "01960000-0000-7000-8000-000000009001",
+                  "status": "queued",
+                  "reused": false
+                }
+              }
+            },
+            "error": {
+              "code": "forbidden",
+              "operation_id": "01960000-0000-7000-8000-00000000a003",
+              "correlation_id": "01960000-0000-7000-8000-00000000c003",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/payload/request/service_context",
+                  "reason": "ai.service_context.unauthorized"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "ai.runs.events.read",
+          "method": "POST",
+          "path": "/internal/v1/run-events/read",
+          "kind": "query",
+          "idempotent": true,
+          "idempotency_retention_days": 30,
+          "timeout_class": "default",
+          "request": "runs.events.read.request.schema.json",
+          "responses": {
+            "200": "runs.events.read.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "owner_protocol",
+          "status": "active",
+          "implemented_in": "contract:ai.runs.events.read",
+          "ports": [
+            {
+              "consumer_service": "files",
+              "consumer_module": "Files",
+              "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort",
+              "method": "readRunEvents",
+              "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\EdufyControLlmPort"
+            }
+          ],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a010",
+              "correlation_id": "01960000-0000-7000-8000-00000000c010",
+              "causation_id": null,
+              "actor_credential": "opaque-delegated-ai-run-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "ai",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "runs.events.read"
+              },
+              "reason": null,
+              "expected_revision": null,
+              "payload": {
+                "task_id": "01960000-0000-7000-8000-000000009001",
+                "run_id": "01960000-0000-7000-8000-000000001001",
+                "after_seq": 0,
+                "cursor": null,
+                "limit": 100
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a010",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "task_id": "01960000-0000-7000-8000-000000009001",
+                  "status": "running",
+                  "next_cursor": "cursor:v1:seq:3",
+                  "error_code": null,
+                  "events": [
+                    {
+                      "seq": 1,
+                      "type": "status",
+                      "state": "running",
+                      "created_at": "2026-11-29T12:00:01Z"
+                    },
+                    {
+                      "seq": 2,
+                      "type": "text_delta",
+                      "text": "Clause 4.2 specifies payment within 10 business days.",
+                      "created_at": "2026-11-29T12:00:02Z"
+                    },
+                    {
+                      "seq": 3,
+                      "type": "tool_call",
+                      "tool": "office_prepare",
+                      "input": {
+                        "resource_id": "01960000-0000-7000-8000-000000004001",
+                        "read_token": "rt_01960000000070008000000000004001",
+                        "command": "text.replace_exact@1",
+                        "arguments": {
+                          "block_id": "blk_4_2",
+                          "expected_text": "15 business days",
+                          "replacement_text": "10 business days"
+                        }
+                      },
+                      "provider_tool_call_id": "call_01960000_1",
+                      "created_at": "2026-11-29T12:00:03Z"
+                    }
+                  ]
+                }
+              }
+            },
+            "request_page_2": {
+              "operation_id": "01960000-0000-7000-8000-00000000a011",
+              "correlation_id": "01960000-0000-7000-8000-00000000c011",
+              "causation_id": null,
+              "actor_credential": "opaque-delegated-ai-run-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "ai",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "runs.events.read"
+              },
+              "reason": null,
+              "expected_revision": null,
+              "payload": {
+                "task_id": "01960000-0000-7000-8000-000000009001",
+                "run_id": "01960000-0000-7000-8000-000000001001",
+                "after_seq": 3,
+                "cursor": "cursor:v1:seq:3",
+                "limit": 100
+              }
+            },
+            "response_page_2_completed": {
+              "operation_id": "01960000-0000-7000-8000-00000000a011",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "task_id": "01960000-0000-7000-8000-000000009001",
+                  "status": "completed",
+                  "next_cursor": null,
+                  "error_code": null,
+                  "events": [
+                    {
+                      "seq": 4,
+                      "type": "usage",
+                      "input_tokens": 420,
+                      "output_tokens": 115,
+                      "reasoning_tokens": 0,
+                      "cached_input_tokens": 64,
+                      "verified": true,
+                      "provider_receipt_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                      "created_at": "2026-11-29T12:00:04Z"
+                    },
+                    {
+                      "seq": 5,
+                      "type": "completed",
+                      "finish_reason": "stop",
+                      "created_at": "2026-11-29T12:00:04Z"
+                    }
+                  ]
+                }
+              }
+            },
+            "response_failed": {
+              "operation_id": "01960000-0000-7000-8000-00000000a012",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "task_id": "01960000-0000-7000-8000-000000009001",
+                  "status": "failed",
+                  "next_cursor": null,
+                  "error_code": "budget_exceeded",
+                  "events": [
+                    {
+                      "seq": 4,
+                      "type": "failed",
+                      "error_code": "budget_exceeded",
+                      "retryable": false,
+                      "created_at": "2026-11-29T12:00:04Z"
+                    }
+                  ]
+                }
+              }
+            },
+            "error": {
+              "code": "forbidden",
+              "operation_id": "01960000-0000-7000-8000-00000000a010",
+              "correlation_id": "01960000-0000-7000-8000-00000000c010",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/actor_credential",
+                  "reason": "ai.delegation.invalid_or_expired"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "ai.controllm.reconciliations.list",
+          "method": "POST",
+          "path": "/internal/v1/controllm-reconciliations/list",
+          "kind": "query",
+          "idempotent": true,
+          "idempotency_retention_days": 30,
+          "timeout_class": "default",
+          "request": "controllm.reconciliations.list.request.schema.json",
+          "responses": {
+            "200": "controllm.reconciliations.list.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "owner_protocol",
+          "status": "active",
+          "implemented_in": "contract:ai.controllm.reconciliations.list",
+          "ports": [],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a020",
+              "correlation_id": "01960000-0000-7000-8000-00000000c020",
+              "causation_id": null,
+              "actor_credential": "opaque-admin-ai-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "ai",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "controllm.reconciliations.list"
+              },
+              "reason": "admin_reconciliations_panel",
+              "expected_revision": null,
+              "payload": {
+                "school_id": "01960000-0000-7000-8000-000000000001",
+                "states": [
+                  "unknown",
+                  "settled_conservative",
+                  "reconciled_overdraft"
+                ],
+                "limit": 50,
+                "cursor": null
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a020",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "items": [
+                    {
+                      "record_id": "01960000-0000-7000-8000-000000006001",
+                      "logical_request_id": "01960000-0000-7000-8000-000000006101",
+                      "school_id": "01960000-0000-7000-8000-000000000001",
+                      "state": "settled_conservative",
+                      "reserved_credits_minor": "100",
+                      "settled_credits_minor": "100",
+                      "overdraft_credits_minor": "0",
+                      "refunded_credits_minor": "0",
+                      "absorbed_credits_minor": "0",
+                      "updated_at": "2026-11-29T12:05:00Z"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            },
+            "error": {
+              "code": "forbidden",
+              "operation_id": "01960000-0000-7000-8000-00000000a020",
+              "correlation_id": "01960000-0000-7000-8000-00000000c020",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/scope",
+                  "reason": "ai.reconciliations.unauthorized"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "ai.controllm.reconciliations.resolve",
+          "method": "POST",
+          "path": "/internal/v1/controllm-reconciliations/resolve",
+          "kind": "command",
+          "idempotent": true,
+          "idempotency_retention_days": 30,
+          "timeout_class": "sensitive",
+          "request": "controllm.reconciliations.resolve.request.schema.json",
+          "responses": {
+            "200": "controllm.reconciliations.resolve.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "owner_protocol",
+          "status": "active",
+          "implemented_in": "contract:ai.controllm.reconciliations.resolve",
+          "ports": [],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a021",
+              "correlation_id": "01960000-0000-7000-8000-00000000c021",
+              "causation_id": null,
+              "actor_credential": "opaque-platform-admin-ai-credential-example",
+              "scope": {
+                "type": "platform",
+                "owner": "ai",
+                "id": null,
+                "purpose": "controllm.reconciliations.resolve"
+              },
+              "reason": "verified_late_provider_receipt_refund",
+              "expected_revision": null,
+              "payload": {
+                "record_id": "01960000-0000-7000-8000-000000006001",
+                "action": "apply_verified_receipt",
+                "provider_receipt_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "resolution_note": "Provider receipt verified; returning 40 minor credits (100 -> 60)."
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a021",
+              "status": "done",
+              "revision": 2,
+              "data": {
+                "result": {
+                  "record_id": "01960000-0000-7000-8000-000000006001",
+                  "state": "settled",
+                  "resolved_at": "2026-11-29T12:10:00Z"
+                }
+              }
+            },
+            "error": {
+              "code": "conflict",
+              "operation_id": "01960000-0000-7000-8000-00000000a021",
+              "correlation_id": "01960000-0000-7000-8000-00000000c021",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/payload/record_id",
+                  "reason": "ai.reconciliation.invalid_state_transition"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "schemas": {
+        "runs.request.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/runs.request.request.schema.json",
+          "title": "ai.runs.request request (v1 additive extension with optional service_context)",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "payload": {
+              "type": "object",
+              "required": [
+                "request"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "title": "AgentRunRequest",
+                  "properties": {
+                    "agent_code": {
+                      "type": "string"
+                    },
+                    "school_id": {
+                      "type": "string"
+                    },
+                    "service_context": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "school_lesson",
+                        "home_homework",
+                        "tutor_workspace",
+                        null
+                      ]
+                    },
+                    "input": {
+                      "type": [
+                        "array",
+                        "object"
+                      ],
+                      "items": {}
+                    },
+                    "subject_type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subject_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "student_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "initiated_by": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "credit_account_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "external_session_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "estimate": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "agent_code",
+                    "school_id",
+                    "input"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "runs.request.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/runs.request.response.schema.json",
+          "title": "ai.runs.request response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "title": "AgentRunHandle",
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "reused": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "task_id",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "runs.events.read.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/runs.events.read.request.schema.json",
+          "title": "ai.runs.events.read request",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "task_id",
+                "run_id"
+              ],
+              "properties": {
+                "task_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "run_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "after_seq": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cursor": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                }
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "runs.events.read.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/runs.events.read.response.schema.json",
+          "title": "ai.runs.events.read response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_id",
+                    "status",
+                    "events",
+                    "next_cursor"
+                  ],
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "enum": [
+                        "queued",
+                        "running",
+                        "awaiting_confirmation",
+                        "confirmed",
+                        "completed",
+                        "failed",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "next_cursor": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "error_code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 128
+                    },
+                    "events": {
+                      "type": "array",
+                      "maxItems": 200,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "seq",
+                              "type",
+                              "text",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "type": {
+                                "const": "text_delta"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "seq",
+                              "type",
+                              "tool",
+                              "input",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "type": {
+                                "const": "tool_call"
+                              },
+                              "tool": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "input": {
+                                "type": [
+                                  "object",
+                                  "string"
+                                ]
+                              },
+                              "provider_tool_call_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 128
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "seq",
+                              "type",
+                              "input_tokens",
+                              "output_tokens",
+                              "verified",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "type": {
+                                "const": "usage"
+                              },
+                              "input_tokens": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "output_tokens": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "reasoning_tokens": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "cached_input_tokens": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "verified": {
+                                "const": true
+                              },
+                              "provider_receipt_sha256": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "seq",
+                              "type",
+                              "finish_reason",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "type": {
+                                "const": "completed"
+                              },
+                              "finish_reason": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "seq",
+                              "type",
+                              "error_code",
+                              "retryable",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "type": {
+                                "const": "failed"
+                              },
+                              "error_code": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "retryable": {
+                                "type": "boolean"
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "seq",
+                              "type",
+                              "state",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "type": {
+                                "const": "status"
+                              },
+                              "state": {
+                                "enum": [
+                                  "queued",
+                                  "running",
+                                  "awaiting_confirmation",
+                                  "confirmed",
+                                  "completed",
+                                  "failed",
+                                  "rejected",
+                                  "cancelled"
+                                ]
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "controllm.reconciliations.list.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/controllm.reconciliations.list.request.schema.json",
+          "title": "ai.controllm.reconciliations.list request",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "limit"
+              ],
+              "properties": {
+                "school_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "states": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "unknown",
+                      "abandoned_unknown",
+                      "settled_conservative",
+                      "refund_pending",
+                      "overdraft_pending",
+                      "reconciled_overdraft",
+                      "platform_absorbed"
+                    ]
+                  }
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "cursor": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "controllm.reconciliations.list.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/controllm.reconciliations.list.response.schema.json",
+          "title": "ai.controllm.reconciliations.list response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "record_id",
+                          "logical_request_id",
+                          "school_id",
+                          "state",
+                          "reserved_credits_minor",
+                          "settled_credits_minor",
+                          "overdraft_credits_minor",
+                          "refunded_credits_minor",
+                          "absorbed_credits_minor",
+                          "updated_at"
+                        ],
+                        "properties": {
+                          "record_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "logical_request_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "school_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "state": {
+                            "enum": [
+                              "unknown",
+                              "abandoned_unknown",
+                              "settled_conservative",
+                              "refund_pending",
+                              "overdraft_pending",
+                              "reconciled_overdraft",
+                              "platform_absorbed"
+                            ]
+                          },
+                          "reserved_credits_minor": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                          },
+                          "settled_credits_minor": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                          },
+                          "overdraft_credits_minor": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                          },
+                          "refunded_credits_minor": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                          },
+                          "absorbed_credits_minor": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "next_cursor": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "controllm.reconciliations.resolve.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/controllm.reconciliations.resolve.request.schema.json",
+          "title": "ai.controllm.reconciliations.resolve request",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "action",
+                "resolution_note"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "action": {
+                  "enum": [
+                    "apply_verified_receipt",
+                    "absorb_platform",
+                    "retry_refund",
+                    "retry_overdraft"
+                  ]
+                },
+                "provider_receipt_sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "resolution_note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "controllm.reconciliations.resolve.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/ai/http/v1/controllm.reconciliations.resolve.response.schema.json",
+          "title": "ai.controllm.reconciliations.resolve response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "record_id",
+                    "state",
+                    "resolved_at"
+                  ],
+                  "properties": {
+                    "record_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "state": {
+                      "enum": [
+                        "settled",
+                        "reconciled_overdraft",
+                        "platform_absorbed",
+                        "refund_pending",
+                        "overdraft_pending"
+                      ]
+                    },
+                    "resolved_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "identity": {
+      "owner": "identity",
+      "version": "v1",
+      "$comment": "identity.principals.validate (v1) остается 100% НЕИЗМЕННОЙ (0 N-1 breaking changes в tools/bin/contracts compat). Для run-bound асинхронных делегаций добавляются 3 операции: validate_run_delegation (kind=query), delegate_async_run (kind=query, аналогично identity.principals.exchange — НИКОГДА не записывает clear-text actor_credential в idt_wire_commands!), revoke_delegation (kind=command).",
+      "operations": [
+        {
+          "id": "identity.principals.validate_run_delegation",
+          "method": "POST",
+          "path": "/internal/v1/principals/validate-run-delegation",
+          "kind": "query",
+          "idempotent": true,
+          "idempotency_retention_days": 7,
+          "timeout_class": "default",
+          "request": "principals.validate-run-delegation.request.schema.json",
+          "responses": {
+            "200": "principals.validate-run-delegation.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "owner_protocol",
+          "status": "active",
+          "implemented_in": "contract:identity.principals.validate_run_delegation",
+          "ports": [
+            {
+              "consumer_service": "ai",
+              "consumer_module": "AiCore",
+              "port": "AiCore\\Application\\Ports\\Identity\\ActorPrincipal",
+              "method": "accountIdForRun",
+              "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpActorPrincipal"
+            }
+          ],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a030",
+              "correlation_id": "01960000-0000-7000-8000-00000000c030",
+              "causation_id": null,
+              "actor_credential": "opaque-delegated-ai-run-credential-example",
+              "scope": {
+                "type": "platform",
+                "owner": "identity",
+                "id": null,
+                "purpose": "principals.validate_run_delegation"
+              },
+              "reason": null,
+              "expected_revision": null,
+              "payload": {
+                "audience": "ai",
+                "school_id": "01960000-0000-7000-8000-000000000001",
+                "run_id": "01960000-0000-7000-8000-000000001001",
+                "operation": "ai.runs.events.read"
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a030",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "account_id": "01960000-0000-7000-8000-000000000055",
+                  "session_revision": 3,
+                  "principal_revision": 2,
+                  "expires_at": "2026-11-29T12:15:00Z",
+                  "credential_type": "async_run_delegation",
+                  "school_id": "01960000-0000-7000-8000-000000000001",
+                  "run_id": "01960000-0000-7000-8000-000000001001",
+                  "operation": "ai.runs.events.read"
+                }
+              }
+            },
+            "error": {
+              "code": "forbidden",
+              "operation_id": "01960000-0000-7000-8000-00000000a030",
+              "correlation_id": "01960000-0000-7000-8000-00000000c030",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/payload/run_id",
+                  "reason": "identity.delegation.run_mismatch"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "identity.principals.delegate_async_run",
+          "method": "POST",
+          "path": "/internal/v1/principals/delegate-async-run",
+          "kind": "query",
+          "idempotent": true,
+          "idempotency_retention_days": 7,
+          "timeout_class": "sensitive",
+          "request": "principals.delegate-async-run.request.schema.json",
+          "responses": {
+            "200": "principals.delegate-async-run.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "owner_protocol",
+          "status": "active",
+          "implemented_in": "contract:identity.principals.delegate_async_run",
+          "ports": [
+            {
+              "consumer_service": "files",
+              "consumer_module": "Files",
+              "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort",
+              "method": "delegateAsyncRun",
+              "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\FilesRunDelegationCredentialProvider"
+            }
+          ],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a031",
+              "correlation_id": "01960000-0000-7000-8000-00000000c031",
+              "causation_id": null,
+              "actor_credential": "opaque-live-school-source-credential-example",
+              "scope": {
+                "type": "school",
+                "owner": "identity",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "principals.delegate_async_run"
+              },
+              "reason": "vaulter_ai_office_run_dispatch",
+              "expected_revision": null,
+              "payload": {
+                "audience": "ai",
+                "school_id": "01960000-0000-7000-8000-000000000001",
+                "run_id": "01960000-0000-7000-8000-000000001001",
+                "permissions": [
+                  "app.vaulter.ai.use"
+                ],
+                "operations": [
+                  "ai.runs.request",
+                  "ai.runs.read",
+                  "ai.runs.events.read"
+                ],
+                "ttl_seconds": 900
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a031",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "delegation_id": "01960000-0000-7000-8000-000000008001",
+                  "actor_credential": "opaque-delegated-ai-run-credential-example",
+                  "credential_type": "async_run_delegation",
+                  "audience": "ai",
+                  "school_id": "01960000-0000-7000-8000-000000000001",
+                  "run_id": "01960000-0000-7000-8000-000000001001",
+                  "account_id": "01960000-0000-7000-8000-000000000055",
+                  "operations": [
+                    "ai.runs.request",
+                    "ai.runs.read",
+                    "ai.runs.events.read"
+                  ],
+                  "expires_at": "2026-11-29T12:15:00Z"
+                }
+              }
+            },
+            "error": {
+              "code": "forbidden",
+              "operation_id": "01960000-0000-7000-8000-00000000a031",
+              "correlation_id": "01960000-0000-7000-8000-00000000c031",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/actor_credential",
+                  "reason": "identity.delegation.source_credential_invalid"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "identity.principals.revoke_delegation",
+          "method": "POST",
+          "path": "/internal/v1/principals/revoke-delegation",
+          "kind": "command",
+          "idempotent": true,
+          "idempotency_retention_days": 7,
+          "timeout_class": "sensitive",
+          "request": "principals.revoke-delegation.request.schema.json",
+          "responses": {
+            "200": "principals.revoke-delegation.response.schema.json",
+            "error": "../../../_shared/error.schema.json"
+          },
+          "source": "owner_protocol",
+          "status": "active",
+          "implemented_in": "contract:identity.principals.revoke_delegation",
+          "ports": [
+            {
+              "consumer_service": "files",
+              "consumer_module": "Files",
+              "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort",
+              "method": "revokeDelegation",
+              "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\FilesRunDelegationCredentialProvider"
+            }
+          ],
+          "examples": {
+            "request": {
+              "operation_id": "01960000-0000-7000-8000-00000000a032",
+              "correlation_id": "01960000-0000-7000-8000-00000000c032",
+              "causation_id": null,
+              "actor_credential": null,
+              "scope": {
+                "type": "school",
+                "owner": "identity",
+                "id": "01960000-0000-7000-8000-000000000001",
+                "purpose": "principals.revoke_delegation"
+              },
+              "reason": "run_terminal_completed",
+              "expected_revision": null,
+              "payload": {
+                "delegation_id": "01960000-0000-7000-8000-000000008001",
+                "run_id": "01960000-0000-7000-8000-000000001001",
+                "reason": "run_terminal_completed"
+              }
+            },
+            "response": {
+              "operation_id": "01960000-0000-7000-8000-00000000a032",
+              "status": "done",
+              "revision": null,
+              "data": {
+                "result": {
+                  "delegation_id": "01960000-0000-7000-8000-000000008001",
+                  "run_id": "01960000-0000-7000-8000-000000001001",
+                  "revoked": true,
+                  "revoked_at": "2026-11-29T12:04:00Z"
+                }
+              }
+            },
+            "error": {
+              "code": "not_found",
+              "operation_id": "01960000-0000-7000-8000-00000000a032",
+              "correlation_id": "01960000-0000-7000-8000-00000000c032",
+              "retryable": false,
+              "outcome": "not_applied",
+              "details": [
+                {
+                  "pointer": "/payload/delegation_id",
+                  "reason": "identity.delegation.not_found"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "schemas": {
+        "principals.validate-run-delegation.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/identity/http/v1/principals.validate-run-delegation.request.schema.json",
+          "title": "identity.principals.validate_run_delegation request",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "actor_credential": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "writeOnly": true
+            },
+            "payload": {
+              "type": "object",
+              "required": [
+                "audience",
+                "school_id",
+                "run_id",
+                "operation"
+              ],
+              "properties": {
+                "audience": {
+                  "const": "ai"
+                },
+                "school_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "run_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "ai.runs.request",
+                    "ai.runs.read",
+                    "ai.runs.decide",
+                    "ai.runs.events.read"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "principals.validate-run-delegation.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/identity/http/v1/principals.validate-run-delegation.response.schema.json",
+          "title": "identity.principals.validate_run_delegation response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "required": [
+                    "account_id",
+                    "session_revision",
+                    "principal_revision",
+                    "expires_at",
+                    "credential_type",
+                    "school_id",
+                    "run_id",
+                    "operation"
+                  ],
+                  "properties": {
+                    "account_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "session_revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "principal_revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "credential_type": {
+                      "const": "async_run_delegation",
+                      "description": "Identity-authenticated async run delegation record bound to a single (school_id, run_id, operation) tuple."
+                    },
+                    "school_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "run_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "operation": {
+                      "type": "string",
+                      "enum": [
+                        "ai.runs.request",
+                        "ai.runs.read",
+                        "ai.runs.decide",
+                        "ai.runs.events.read"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "principals.delegate-async-run.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/identity/http/v1/principals.delegate-async-run.request.schema.json",
+          "title": "identity.principals.delegate_async_run request",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "actor_credential": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "writeOnly": true
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "audience",
+                "school_id",
+                "run_id",
+                "permissions",
+                "operations",
+                "ttl_seconds"
+              ],
+              "properties": {
+                "audience": {
+                  "const": "ai"
+                },
+                "school_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "run_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "permissions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "pattern": "^app\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+                  }
+                },
+                "operations": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "ai.runs.request",
+                      "ai.runs.read",
+                      "ai.runs.events.read"
+                    ]
+                  }
+                },
+                "ttl_seconds": {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 900
+                }
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "principals.delegate-async-run.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/identity/http/v1/principals.delegate-async-run.response.schema.json",
+          "title": "identity.principals.delegate_async_run response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "delegation_id",
+                    "actor_credential",
+                    "credential_type",
+                    "audience",
+                    "school_id",
+                    "run_id",
+                    "account_id",
+                    "operations",
+                    "expires_at"
+                  ],
+                  "properties": {
+                    "delegation_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "actor_credential": {
+                      "type": "string",
+                      "minLength": 16,
+                      "maxLength": 4096,
+                      "writeOnly": true
+                    },
+                    "credential_type": {
+                      "const": "async_run_delegation"
+                    },
+                    "audience": {
+                      "const": "ai"
+                    },
+                    "school_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "run_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "account_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "operations": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 10,
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "ai.runs.request",
+                          "ai.runs.read",
+                          "ai.runs.events.read"
+                        ]
+                      }
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "principals.revoke-delegation.request.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/identity/http/v1/principals.revoke-delegation.request.schema.json",
+          "title": "identity.principals.revoke_delegation request",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+            }
+          ],
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "delegation_id",
+                "run_id"
+              ],
+              "properties": {
+                "delegation_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "run_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255
+                }
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "principals.revoke-delegation.response.schema.json": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://contracts.edufy.internal/identity/http/v1/principals.revoke-delegation.response.schema.json",
+          "title": "identity.principals.revoke_delegation response",
+          "allOf": [
+            {
+              "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+            }
+          ],
+          "properties": {
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "delegation_id",
+                    "run_id",
+                    "revoked",
+                    "revoked_at"
+                  ],
+                  "properties": {
+                    "delegation_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "run_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revoked": {
+                      "type": "boolean"
+                    },
+                    "revoked_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

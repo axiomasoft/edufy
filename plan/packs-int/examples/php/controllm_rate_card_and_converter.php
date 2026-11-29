@@ -410,7 +410,7 @@ final class DualValuationCalculator
 }
 
 /**
- * Эталон P2.2 (Canonical v4.0: A2 #6, A3 #5): OutputClampingCalculator — вычисляет доказанную совместную
+ * Эталон P2.2 (Canonical v5.0: A2 #6, A3 #5, A4 #5): OutputClampingCalculator — вычисляет доказанную совместную
  * верхнюю границу (maxOutputTokens + maxReasoningTokens) поверх ВСЕХ оплачиваемых модальностей
  * под провайдерским прайсом И активной кредитной политикой!
  *
@@ -494,16 +494,45 @@ final class OutputClampingCalculator
                 }
             }
 
-            if (self::isModalityPaid('output', $entry, $policy) && ! $entry->supportsMaxOutputTokens) {
-                throw new UnprovableUpperBoundException('unclampable_output_under_hard_stop');
+            if (
+                self::isModalityPaid('output', $entry, $policy)
+                && (! $entry->supportsMaxOutputTokens || ! $capabilities->supportsMaxOutputTokens)
+            ) {
+                return new ClampingPlan(
+                    admitted: false,
+                    maxOutputTokens: 0,
+                    maxReasoningTokens: 0,
+                    estimatedCreditsMinor: '0',
+                    reason: 'unclampable_output_under_hard_stop',
+                );
             }
 
             $reasoningPaid = self::isModalityPaid('reasoning', $entry, $policy);
-            if ($reasoningPaid && ! $entry->thinkingIncludedInOutput && ! $entry->supportsMaxReasoningTokens) {
-                throw new UnprovableUpperBoundException('unprovable_reasoning_bound_under_hard_stop');
+            if (
+                $reasoningPaid
+                && ! $entry->thinkingIncludedInOutput
+                && (! $entry->supportsMaxReasoningTokens || ! $capabilities->supportsMaxReasoningTokens)
+            ) {
+                return new ClampingPlan(
+                    admitted: false,
+                    maxOutputTokens: 0,
+                    maxReasoningTokens: 0,
+                    estimatedCreditsMinor: '0',
+                    reason: 'unclampable_reasoning_under_hard_stop',
+                );
             }
-            if ($reasoningPaid && $entry->thinkingIncludedInOutput && ! $entry->supportsMaxOutputTokens) {
-                throw new UnprovableUpperBoundException('unclampable_joint_output_reasoning_under_hard_stop');
+            if (
+                $reasoningPaid
+                && $entry->thinkingIncludedInOutput
+                && (! $entry->supportsMaxOutputTokens || ! $capabilities->supportsMaxOutputTokens)
+            ) {
+                return new ClampingPlan(
+                    admitted: false,
+                    maxOutputTokens: 0,
+                    maxReasoningTokens: 0,
+                    estimatedCreditsMinor: '0',
+                    reason: 'unclampable_joint_output_reasoning_under_hard_stop',
+                );
             }
         }
 
@@ -564,7 +593,7 @@ final class OutputClampingCalculator
             }
         } else {
             $targetOut = min($request->requestedMaxOutputTokens, $capabilities->hardMaxOutputTokens);
-            $targetReason = $entry->supportsMaxReasoningTokens
+            $targetReason = ($entry->supportsMaxReasoningTokens && $capabilities->supportsMaxReasoningTokens)
                 ? min($request->requestedMaxReasoningTokens, $capabilities->hardMaxReasoningTokens)
                 : 0;
         }

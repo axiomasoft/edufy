@@ -1,4 +1,4 @@
--- Эталон DDL PostgreSQL 19 для самостоятельного пакета ControLLM (P2.3, Canonical v4.0: A3 #1, #2, #13, #23).
+-- Эталон DDL PostgreSQL 19 для самостоятельного пакета ControLLM (P2.3, Canonical v6.0: A3 #1, #2, #13, #23; A4 #1, #3, #4, #21; A5 #1–#5).
 -- Файл: /home/vostrikov/projects/packages/controllm/packages/core/database/migrations/2026_11_29_000001_create_controllm_tables.php
 -- Требует расширение btree_gist (в Edufy установлено в public; используется для запрета пересечения интервалов rate-карт).
 --
@@ -11,12 +11,20 @@
 -- 3. Раздельные долговечные ключи КАЖДОГО внешнего эффекта:
 --      external_reserve_key, external_dispatch_key, external_capture_key,
 --      external_overdraft_key, external_release_key, external_refund_key
+--    + колонки ревизии факта (external_fact_id, external_usage_revision, external_usage_revision_digest)
+--      для консервативного capture_v2 -> позднего refund_v2 (Tariffler CorrectUsage::prepareCorrection()/executePreparedCorrection(), A4 #1, A5 #1)
 --    + журнал cllm_external_effect_intents(effect_kind IN ('reserve','dispatch','capture','overdraft','release','refund')).
 -- 4. ВСЕ кредитные суммы (до 10^28) хранятся строго в pending_credits_minor NUMERIC(38,0)
 --    (НИКОГДА в pending_amount_numeric NUMERIC(30,8), который опционален только для USD-свидетельства провайдера!).
 -- 5. В КАЖДОМ терминальном CHECK-ограничении указаны явные IS NOT NULL предикаты для КАЖДОГО операнда
---    (защита от трёхзначной логики PostgreSQL UNKNOWN, A3 #23).
--- 6. Единое каноническое событие сверки квитанции: 'receipt_reconciliation'.
+--    (защита от трёхзначной логики PostgreSQL UNKNOWN, A3 #23):
+--    - settled и reconciled_overdraft строго требуют reconciled_at IS NOT NULL (A5 #3);
+--    - platform_absorbed строго требует settled=0, overdraft=0, refunded=0, absorbed=reserved>0, reconciled_at IS NOT NULL, evidence_sha256 IS NOT NULL (A4 #21).
+-- 6. Триггер BEFORE UPDATE cllm_metering_records_enforce_transitions() жёстко обеспечивает матрицу переходов на уровне SQL (A5 #4, A5 #5):
+--    - терминальные состояния (settled, reconciled_overdraft, platform_absorbed, released, reserve_denied) ИММУТАБЕЛЬНЫ;
+--    - platform_absorbed допустим СТРОГО из unknown | abandoned_unknown (reconciled_overdraft -> platform_absorbed отклоняется SQL!);
+--    - прямой переход settled_conservative -> settled допустим СТРОГО при нулевом денежном эффекте (actual = reserved, refunded = 0, overdraft = 0, с evidence_sha256, pinned_receipt_sha256 и reconciled_at, 0 вызовов Commerce!).
+-- 7. Единое каноническое событие сверки квитанции: 'receipt_reconciliation'.
 
 CREATE TABLE cllm_rate_cards (
     id              UUID PRIMARY KEY,
@@ -90,12 +98,15 @@ CREATE TABLE cllm_policy_accounts (
 
 -- Durable intent-first леджер вызовов ИИ (15 состояний, 1:1 с протоколом P2.3 и Spec 03):
 --   reserve_pending -> reserve_denied (дефинитивный отказ до удержания; external_reserve_key IS NULL AND external_release_key IS NULL)
---   reserve_pending -> reserved -> dispatching -> settle_pending -> settled
---   dispatching -> settle_pending -> overdraft_pending -> reconciled_overdraft
+--   reserve_pending -> reserved -> dispatching -> settle_pending -> settled (settled_at NOT NULL AND reconciled_at NOT NULL!)
+--   dispatching -> settle_pending -> overdraft_pending -> reconciled_overdraft (settled_at NOT NULL AND reconciled_at NOT NULL!)
 --   reserved -> release_pending -> released (НИКОГДА напрямую reserved -> released и НИКОГДА после dispatching!)
---   dispatching | unknown -> settle_pending -> settled_conservative -> refund_pending -> settled (поздний возврат разницы через QuotaDebitPort::refund!)
---   settled_conservative -> overdraft_pending -> reconciled_overdraft (поздняя квитанция с actual > reserved!)
---   dispatching -> unknown -> abandoned_unknown | settled_conservative | platform_absorbed
+--   dispatching | unknown -> settle_pending -> settled_conservative:
+--     - actual < reserved:   settled_conservative -> refund_pending -> settled (поздний возврат разницы через commerce.reservations.refund_v2!)
+--     - actual = reserved:   settled_conservative -> settled (атомарная привязка VerifiedReceipt с 0 вторых вызовов Commerce, A5 #5!)
+--     - actual > reserved:   settled_conservative -> overdraft_pending -> reconciled_overdraft (досписание избытка через commerce.reservations.record_overdraft_v2!)
+--   dispatching -> unknown -> abandoned_unknown | settle_pending | platform_absorbed
+--   abandoned_unknown -> platform_absorbed (НИКОГДА из reconciled_overdraft или любого терминального состояния, A5 #4!)
 CREATE TABLE cllm_metering_records (
     call_id                         UUID PRIMARY KEY,
     physical_call_id                UUID NOT NULL UNIQUE,
@@ -119,9 +130,12 @@ CREATE TABLE cllm_metering_records (
     pending_evidence_sha256         CHAR(64) NULL CHECK (pending_evidence_sha256 IS NULL OR pending_evidence_sha256 ~ '^[a-f0-9]{64}$'),
     pending_credits_minor           NUMERIC(38,0) NULL CHECK (pending_credits_minor IS NULL OR (pending_credits_minor >= 0 AND pending_credits_minor <= 10000000000000000000000000000)),
     pending_amount_numeric          NUMERIC(30,8) NULL CHECK (pending_amount_numeric IS NULL OR pending_amount_numeric >= 0),
-    -- Состояние внешнего владельца резерва
+    -- Состояние внешнего владельца резерва и ревизия факта Tariffler/Commerce (для capture_v2 conservative -> refund_v2, A4 #1)
     external_reservation_ref        VARCHAR(128) NULL,
     external_state_version          BIGINT NULL CHECK (external_state_version IS NULL OR external_state_version >= 1),
+    external_fact_id                TEXT NULL,
+    external_usage_revision         INTEGER NULL CHECK (external_usage_revision IS NULL OR external_usage_revision >= 1),
+    external_usage_revision_digest  CHAR(64) NULL CHECK (external_usage_revision_digest IS NULL OR external_usage_revision_digest ~ '^[0-9a-f]{64}$'),
     dispatch_fence                  BIGINT NULL CHECK (dispatch_fence IS NULL OR dispatch_fence >= 1),
     attempt_no                      INTEGER NOT NULL DEFAULT 1 CHECK (attempt_no >= 1),
     provider                        VARCHAR(64) NOT NULL,
@@ -169,6 +183,7 @@ CREATE TABLE cllm_metering_records (
     lease_expires_at                TIMESTAMPTZ NULL,
     dispatched_at                   TIMESTAMPTZ NULL,
     settled_at                      TIMESTAMPTZ NULL,
+    reconciled_at                   TIMESTAMPTZ NULL,
     created_at                      TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     updated_at                      TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     -- Инварианты pending-переходов (каждый кредитный внешний эффект фиксирует свой ключ и pending_credits_minor NUMERIC(38,0) ДО I/O!)
@@ -219,13 +234,14 @@ CREATE TABLE cllm_metering_records (
         'dispatching', 'settle_pending', 'overdraft_pending', 'refund_pending',
         'settled', 'settled_conservative', 'reconciled_overdraft', 'unknown', 'abandoned_unknown'
     ) OR (external_dispatch_key IS NOT NULL AND dispatch_fence IS NOT NULL AND dispatched_at IS NOT NULL)),
-    -- Терминальные и расчётные инварианты с явными IS NOT NULL предикатами для КАЖДОГО операнда (A3 #1, #2, #23):
+    -- Терминальные и расчётные инварианты с явными IS NOT NULL предикатами для КАЖДОГО операнда (A3 #1, #2, #23; A5 #3):
     CHECK (state <> 'settled' OR (
         actual_credits_minor IS NOT NULL
         AND settled_credits_minor IS NOT NULL
         AND overdraft_credits_minor IS NOT NULL
         AND refunded_credits_minor IS NOT NULL
         AND settled_at IS NOT NULL
+        AND reconciled_at IS NOT NULL
         AND settled_credits_minor = actual_credits_minor
         AND overdraft_credits_minor = 0
     )),
@@ -245,6 +261,7 @@ CREATE TABLE cllm_metering_records (
         AND external_overdraft_key IS NOT NULL
         AND evidence_sha256 IS NOT NULL
         AND settled_at IS NOT NULL
+        AND reconciled_at IS NOT NULL
         AND actual_credits_minor > reserved_credits_minor
         AND settled_credits_minor = actual_credits_minor
         AND overdraft_credits_minor = actual_credits_minor - reserved_credits_minor
@@ -270,12 +287,20 @@ CREATE TABLE cllm_metering_records (
         AND settled_credits_minor = 0
         AND overdraft_credits_minor = 0
     )),
+    -- Поглощение платформой (разрешено СТРОГО из unknown | abandoned_unknown, НИКОГДА из reconciled_overdraft, A4 #21!):
     CHECK (state <> 'platform_absorbed' OR (
-        absorbed_credits_minor IS NOT NULL
-        AND settled_credits_minor IS NOT NULL
+        settled_credits_minor IS NOT NULL
         AND overdraft_credits_minor IS NOT NULL
+        AND refunded_credits_minor IS NOT NULL
+        AND absorbed_credits_minor IS NOT NULL
+        AND reserved_credits_minor IS NOT NULL
+        AND settled_credits_minor = 0
+        AND overdraft_credits_minor = 0
+        AND refunded_credits_minor = 0
+        AND absorbed_credits_minor = reserved_credits_minor
         AND absorbed_credits_minor > 0
-        AND settled_at IS NOT NULL
+        AND reconciled_at IS NOT NULL
+        AND evidence_sha256 IS NOT NULL
     )),
     CHECK (usage_json IS NULL OR usage_digest IS NOT NULL),
     CHECK (pinned_receipt_sha256 IS NULL OR evidence_sha256 IS NULL OR pinned_receipt_sha256 = evidence_sha256)
@@ -293,6 +318,52 @@ CREATE INDEX cllm_metering_attribution_gin
     ON cllm_metering_records USING GIN (attribution);
 CREATE INDEX cllm_metering_analytics_currency_idx
     ON cllm_metering_records (provider_currency, credit_scale, provider, model, created_at DESC);
+
+-- SQL-принуждение точной матрицы переходов состояний cllm_metering_records (A5 #4, A5 #5):
+-- 1. Терминальные состояния ('settled', 'reconciled_overdraft', 'platform_absorbed', 'released', 'reserve_denied') строго ИММУТАБЕЛЬНЫ.
+-- 2. 'platform_absorbed' разрешён СТРОГО при OLD.state IN ('unknown', 'abandoned_unknown') (прямой SQL UPDATE из reconciled_overdraft отклоняется!).
+-- 3. Прямой переход settled_conservative -> settled разрешён СТРОГО при нулевом денежном эффекте (actual = reserved, refunded = 0, overdraft = 0,
+--    с прикреплёнными evidence_sha256, pinned_receipt_sha256 и reconciled_at, 0 дополнительных вызовов Commerce!).
+CREATE OR REPLACE FUNCTION cllm_metering_records_enforce_transitions() RETURNS trigger AS $$
+BEGIN
+    IF OLD.state IN ('settled', 'reconciled_overdraft', 'platform_absorbed', 'released', 'reserve_denied') THEN
+        RAISE EXCEPTION 'ControLLM terminal metering state % is immutable (attempted transition to %)', OLD.state, NEW.state;
+    END IF;
+
+    IF NEW.state = OLD.state THEN
+        RETURN NEW;
+    END IF;
+
+    IF (OLD.state = 'reserve_pending'      AND NEW.state IN ('reserved', 'reserve_denied'))
+    OR (OLD.state = 'reserved'             AND NEW.state IN ('dispatching', 'release_pending'))
+    OR (OLD.state = 'dispatching'          AND NEW.state IN ('settle_pending', 'unknown'))
+    OR (OLD.state = 'settle_pending'       AND NEW.state IN ('settled', 'settled_conservative', 'overdraft_pending'))
+    OR (OLD.state = 'overdraft_pending'    AND NEW.state = 'reconciled_overdraft')
+    OR (OLD.state = 'release_pending'      AND NEW.state = 'released')
+    OR (OLD.state = 'refund_pending'       AND NEW.state = 'settled')
+    OR (OLD.state = 'settled_conservative' AND NEW.state IN ('refund_pending', 'overdraft_pending'))
+    OR (OLD.state = 'settled_conservative' AND NEW.state = 'settled'
+        AND NEW.actual_credits_minor IS NOT NULL
+        AND NEW.actual_credits_minor = OLD.reserved_credits_minor
+        AND NEW.settled_credits_minor = OLD.reserved_credits_minor
+        AND NEW.refunded_credits_minor = 0
+        AND NEW.overdraft_credits_minor = 0
+        AND NEW.evidence_sha256 IS NOT NULL
+        AND NEW.pinned_receipt_sha256 IS NOT NULL
+        AND NEW.reconciled_at IS NOT NULL)
+    OR (OLD.state = 'unknown'              AND NEW.state IN ('abandoned_unknown', 'settle_pending', 'platform_absorbed'))
+    OR (OLD.state = 'abandoned_unknown'    AND NEW.state = 'platform_absorbed')
+    THEN
+        RETURN NEW;
+    END IF;
+
+    RAISE EXCEPTION 'Illegal ControLLM metering state transition: % -> %', OLD.state, NEW.state;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_cllm_metering_records_enforce_transitions
+    BEFORE UPDATE ON cllm_metering_records
+    FOR EACH ROW EXECUTE FUNCTION cllm_metering_records_enforce_transitions();
 
 -- Независимый журнал долговечных намерений внешних эффектов: хранит состояние, ключ, digest и сумму
 -- отдельно для reserve, dispatch, capture, overdraft, release и refund (A3 #2, #13).

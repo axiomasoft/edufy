@@ -1,5 +1,5 @@
 {
-  "_comment": "Целевые дополнения к apps/commerce/service.json после Фаз 1, 5, 6, 7 и 9. Существующие v1-операции commerce.reservations.{reserve,capture,release,renew,status} остаются 100% неизменными ради N-1 совместимости; расширенный протокол вынесен в commerce.reservations.{budget_preview,reserve_v2,authorize_dispatch,capture_v2,release_v2,renew_v2,status_v2}. НЕ включает school.tenants.read (platform-only 403) и НЕ включает community-only files.references.visibility — для активов витрины используется files.commerce_assets.issue_read_grant. События billing.balance.low и billing.burn.threshold расширяются версией v2 (v1 сохраняется без ломки additionalProperties:false).",
+  "_comment": "Целевые дополнения к apps/commerce/service.json после Фаз 1, 5, 6, 7 и 9 (v6.0). Существующие v1-операции commerce.reservations.{reserve,capture,release,renew,status} остаются 100% неизменными ради N-1 совместимости; расширенный протокол вынесен в 9 v2-операций commerce.reservations.{budget_preview,reserve_v2,authorize_dispatch,capture_v2,record_overdraft_v2,refund_v2,release_v2,renew_v2,status_v2} (Audit A4 #1, #4; Audit A5 #1, #2, #21). НЕ включает school.tenants.read (platform-only 403) и НЕ включает community-only files.references.visibility — для активов витрины используется files.commerce_assets.issue_read_grant. События billing.balance.low и billing.burn.threshold расширяются версией v2 (v1 сохраняется без ломки additionalProperties:false).",
   "id": "commerce",
   "processes": {
     "http": {},
@@ -31,6 +31,8 @@
       "commerce.reservations.authorize_dispatch",
       "commerce.reservations.budget_preview",
       "commerce.reservations.capture_v2",
+      "commerce.reservations.record_overdraft_v2",
+      "commerce.reservations.refund_v2",
       "commerce.reservations.release_v2",
       "commerce.reservations.renew_v2",
       "commerce.reservations.reserve_v2",

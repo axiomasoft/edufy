@@ -27,8 +27,8 @@
 ## Инварианты приёмки фазы 5
 
 1. **Закрытая конфигурация (`BilliumOptions::TOP_KEYS`) и подключения:** `apps/commerce/config/billium.php` содержит строго разрешённые ключи пакета (`modules.composition => 'standalone-billium'`, `schema => 'commerce'`, `connection => 'commerce'`, `outbox.maintenance_connection => 'commerce_maintenance'`); оба подключения зарегистрированы в `apps/commerce/config/database.php`; хост-настройки вынесены в `apps/commerce/config/edufy-billing-host.php` (`expected_spec_revision`, `financial_session_authority`, `bindings` → `Billing\Infrastructure\Billium\Runtime\*`).
-2. **Чистая PG-схема `commerce`, общая декларация ACL и 51 роль:** после установки миграцией `2026_12_01_000100_install_billium_schema.php` под `commerce_migrator` в схеме `public` ровно **0** объектов `billium_*`; `tools/bin/db` использует общую декларацию ACL в `grantsOn()` и `matrix()` (включая полный revoke на `billium_feed_bootstrap_pin_auth` и колоночные права), подтверждённую после **2x** `php tools/bin/db grants commerce`; деструктивный `down()` требует одновременно `OwnerAdmission` + `EDUFY_DB_DISPOSABLE=1` + имя БД `^edufy_clean_[a-z][a-z0-9_]{0,31}$`.
-3. **Независимая финансовая сессия и транзакционный RLS внутри `DatabaseOperationRunner::run()`:** `FinancialAdmissionToken` валидируется по источнику, независимому от копии финансовой БД; внешний host TX вокруг `DatabaseOperationRunner::run()` **запрещён** (runner требует Tx0 и сам вызывает `RlsSessionContext::apply()` в своей транзакции); хост-политики RLS построены по реальной матрице DDL (таблицы с `installation_ref` vs таблицы `billium_usage_*` без `installation_ref`).
+2. **Чистая PG-схема `commerce`, общая декларация ACL и 51 роль:** после установки миграцией `2026_12_01_000100_install_billium_schema.php` под `commerce_migrator` в схеме `public` ровно **0** объектов `billium_*`; `tools/bin/db` использует общую декларацию ACL в `grantsOn()` и `matrix()` (включая полный revoke на `billium_feed_bootstrap_pin_auth` и колоночные права), подтверждённую после **2x** `php tools/bin/db grants commerce`; деструктивный `down()` требует одновременно **ВСЕ ЧЕТЫРЕ** run-bound предпосылки (`OwnerAdmission` + `EDUFY_DB_DISPOSABLE=1` + валидный `TEST_RUN_ID` с `current_database() === 'edufy_clean_' . $runId` + комментарий БД `shobj_description === 'edufy-test-run:' . $runId`, `Audit B5 #21`).
+3. **Независимая финансовая сессия и транзакционный RLS внутри `DatabaseOperationRunner::run()`:** `FinancialAdmissionToken` валидируется по источнику, независимому от копии финансовой БД; внешний host TX вокруг `DatabaseOperationRunner::run()` **запрещён** (runner требует Tx0 и сам вызывает `RlsSessionContext::apply()` в своей транзакции); хост-политики RLS включаются строго через **`ENABLE ROW LEVEL SECURITY` БЕЗ `FORCE ROW LEVEL SECURITY`** (`enforce_for_table_owner => false` — владелец `commerce_migrator` обходит RLS, а не-владелец `commerce_runtime` строго ограничен!) по полной **8-сегментной** матрице DDL всех **152** таблиц post-`P4.3` (pre-`P4.3` baseline = `151` + `billium_document_delivery` = `152`: A=58, B=50 [baseline 49, вкл. все 11 `billium_document_*`], C=5, D1=11, D2a=3 `source_scope` [`billium_outbox_command`, `billium_feed_subscription`, `billium_feed_bootstrap_lease`], D2b=2 `routing_scope_key` [`billium_authority_route`, `billium_intent_binding`], D3=20 parent-FK вкл. `billium_outbox_command_delivery`, D4=3 pure control-plane, `Audit B4 #1; B5 #2, #3, #20`).
 4. **Налоговая политика 2026+, `DocumentTaxArithmetic` и 402-ФЗ ст. 29:** `EdufyDocumentTaxSnapshotAdapter` берёт замороженный `taxPoint` (НЕ `now()`), передаёт `operationCategory` по строке и вызывает `DocumentTaxArithmetic::calculate()`; удержание первичных документов имеет неснижаемый минимум `max(5, $configuredYears)` и исключающую границу `(reportingYear + minYears + 1)-01-01T00:00:00Z`.
 
 ---
@@ -43,13 +43,12 @@ php tools/bin/workspace check
 php tools/bin/contracts check
 php tools/bin/contracts export --check
 php tools/bin/contracts doubles --owner=commerce
-if [[ -n "${EDUFY_BASE_SHA:-}" ]]; then
-  BASE_TMP="$(mktemp -d)"
-  trap 'rm -rf "$BASE_TMP"' EXIT
-  git archive "${EDUFY_BASE_SHA}" contracts | tar -x -C "$BASE_TMP"
-  php tools/bin/contracts compat --base-dir="$BASE_TMP/contracts" > storage/hybrid/packs-int/P5/contracts/compat.json
-  jq -e '(has("base") | not) and (.note == null) and (.base_operations > 0) and (.compared_operations > 0) and (.base_events > 0) and (.compared_events > 0) and (.breaking == 0) and (.errors == 0)' storage/hybrid/packs-int/P5/contracts/compat.json
-fi
+: "${EDUFY_BASE_SHA:?EDUFY_BASE_SHA must be set to the committed plan baseline SHA recorded in preflight}"
+BASE_TMP="$(mktemp -d)"
+trap 'rm -rf "$BASE_TMP"' EXIT
+git archive "${EDUFY_BASE_SHA}" contracts | tar -x -C "$BASE_TMP"
+php tools/bin/contracts compat --base-dir="$BASE_TMP/contracts" > storage/hybrid/packs-int/P5/contracts/compat.json
+jq -e '(has("base") | not) and (.note == null) and (.base_operations > 0) and (.compared_operations > 0) and (.base_events > 0) and (.compared_events > 0) and (.breaking == 0) and (.errors == 0)' storage/hybrid/packs-int/P5/contracts/compat.json
 tools/bin/suite --batch plan/packs-int/examples/manifests/batch-phase-05.json
 TEST_RUN_ID=p5_billium DB_TEST_OUT=storage/hybrid/packs-int/P5/db bash tools/tests/db-clean-install.sh
 cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress && cd ../..

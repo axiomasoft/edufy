@@ -1,5 +1,5 @@
 {
-  "$comment": "Полный фрагмент contracts/files/http/v1/operations.json (v4.0, совместим с Edufy\\Wire\\Contracts\\ContractCatalog и tools/bin/contracts check) для ВСЕХ 8 операций документного хранилища и витрины: 7 операций vault (`files.documents.uploads.init`, `files.documents.store_immutable`, `files.documents.issue_read_grant`, `files.documents.apply_legal_hold`, `files.documents.verify_integrity`, `files.drive.nodes.list`, `files.crm_vault.ensure_folder`) + `files.commerce_assets.issue_read_grant` для Commerz (Audit A2 #31-#32; Audit B2 #12, #13, #34, #42; Audit A3 #16, #17; Audit B3 #8). Ключ URL выдачи гранта единый везде: `stream_url`. Для крупных документов > 15 MiB используется выделенная Vaulter-операция `files.documents.uploads.init` (`v_upload_sessions`, до 500 MiB) — никогда legacy `files.uploads.create` (`att_uploads`, 32 MiB)! Секция `schemas` содержит полные JSON Schema 2020-12 всех 16 файлов для прямой валидации через ContractCatalog + SchemaValidator.",
+  "$comment": "Полный фрагмент contracts/files/http/v1/operations.json (v5.0, совместим с Edufy\\Wire\\Contracts\\ContractCatalog и tools/bin/contracts check) для ВСЕХ 8 операций документного хранилища и витрины: 7 операций vault (`files.documents.uploads.init`, `files.documents.store_immutable`, `files.documents.issue_read_grant`, `files.documents.apply_legal_hold`, `files.documents.verify_integrity`, `files.drive.nodes.list`, `files.crm_vault.ensure_folder`) + `files.commerce_assets.issue_read_grant` для Commerz (Audit A2 #31-#32; Audit B2 #12, #13, #34, #42; Audit A3 #16, #17; Audit B3 #8; Audit A4 #19). Ключ URL выдачи гранта единый везде: `stream_url`. Для крупных документов > 15 MiB используется выделенная Vaulter-операция `files.documents.uploads.init` (`v_upload_sessions`, до 500 MiB) — никогда legacy `files.uploads.create` (`att_uploads`, 32 MiB)! Просроченный staged_upload_id на первом выполнении возвращает строго неретраибельный ErrorCode::Invalid (HTTP 422, details=[{\"pointer\": \"/payload/staged_upload_id\", \"reason\": \"files.staged_upload_expired\"}]) — НИКОГДА HTTP 410! Секция `schemas` содержит полные JSON Schema 2020-12 всех 16 файлов для прямой валидации через ContractCatalog + SchemaValidator.",
   "owner": "files",
   "version": "v1",
   "operations": [
@@ -103,6 +103,19 @@
             {
               "pointer": "/payload",
               "reason": "files.scan.scanner_unavailable"
+            }
+          ]
+        },
+        "error_staged_upload_expired": {
+          "code": "invalid",
+          "operation_id": "01950000-0000-7000-8000-00000000a109",
+          "correlation_id": "01950000-0000-7000-8000-00000000c109",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/staged_upload_id",
+              "reason": "files.staged_upload_expired"
             }
           ]
         }
@@ -375,15 +388,7 @@
       "source": "owner_protocol",
       "status": "active",
       "implemented_in": "contract:files.drive.nodes.list",
-      "ports": [
-        {
-          "consumer_service": "admin",
-          "consumer_module": "AdminBff",
-          "port": "App\\Ports\\Files\\ListDriveNodes",
-          "method": "listNodes",
-          "adapter": "App\\Clients\\Files\\HttpListDriveNodes"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01950000-0000-7000-8000-00000000a105",
@@ -633,13 +638,6 @@
           "port": "Billing\\Application\\Ports\\Files\\InitDocumentUpload",
           "method": "initUpload",
           "adapter": "Billing\\Infrastructure\\Billium\\Documents\\VaulterDocumentStorageAdapter"
-        },
-        {
-          "consumer_service": "admin",
-          "consumer_module": "AdminBff",
-          "port": "App\\Ports\\Files\\InitDocumentUpload",
-          "method": "initUpload",
-          "adapter": "App\\Clients\\Files\\HttpInitDocumentUpload"
         }
       ],
       "examples": {
@@ -1408,11 +1406,16 @@
               "maximum": 100
             },
             "cursor": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "maxLength": 256
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         }
@@ -1553,11 +1556,16 @@
                   }
                 },
                 "next_cursor": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "maxLength": 256
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }

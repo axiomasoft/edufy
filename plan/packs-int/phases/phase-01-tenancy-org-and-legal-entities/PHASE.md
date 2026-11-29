@@ -26,15 +26,15 @@
 
 ## Гейт выхода Фазы 1
 
-> **Обязательно:** передай **`EDUFY_BASE_SHA`** — 40-символьный commit SHA `edufy` на момент завершения Фазы 0 — в `tools/tests/contracts-compat-n1.sh`, чтобы `contracts compat` реально сравнил N против N−1 и прошёл канонический `jq`-чек (`(has("base") | not) and (.note == null) and ...`) с записью sidecar `compat-meta.json`.
+> **Обязательно (`A5 #23`):** передай единый неизменный **`EDUFY_BASE_SHA`** — 40-символьный commit SHA `edufy`, зафиксированный на Hydrogen preflight ДО `P0.1` (НИКОГДА не подменять его на `HEAD` или конец Фазы 0!) — в `tools/tests/contracts-compat-n1.sh`, чтобы `contracts compat` реально сравнил N против N−1 и прошёл канонический `jq`-чек (`(has("base") | not) and (.note == null) and ...`) с записью sidecar `compat-meta.json`.
 
 ```bash
 set -euo pipefail
 cd /home/vostrikov/projects/edufy
 mkdir -p storage/hybrid/packs-int/phase-01
 
-# Задай фактический SHA завершения Фазы 0:
-: "${EDUFY_BASE_SHA:?Set EDUFY_BASE_SHA to the accepted Phase 0 commit SHA}"
+# Единый неизменный preflight baseline SHA (зафиксированный до P0.1):
+: "${EDUFY_BASE_SHA:?EDUFY_BASE_SHA must be set to the committed plan baseline SHA recorded at Hydrogen preflight}"
 
 php tools/bin/fetch-private --check
 if grep -rn "tenant-postgres" apps/*/composer.json apps/*/composer.lock packages/*/composer.json architecture/manifests/private-packages.json; then

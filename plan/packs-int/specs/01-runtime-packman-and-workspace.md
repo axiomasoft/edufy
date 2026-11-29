@@ -9,9 +9,9 @@
 
 ---
 
-## 1. Матрица совместимости и фактические ревизии 11 пакетных репозиториев
+## 1. Матрица совместимости и фактические ревизии 13 пакетных репозиториев (всего 15 локальных репозиториев с `edufy` и read-only `agelto`)
 
-По результатам аудита локальных рабочих деревьев (`/home/vostrikov/projects/packages/*`, база Edufy `6503d7ba6`, Agelto `ef8eefcf`):
+По результатам аудита локальных рабочих деревьев (`/home/vostrikov/projects/packages/*`, исторический предплановый снимок Edufy `6503d7ba6` — живой `EDUFY_BASE_SHA` всегда фиксируется динамически на preflight!, read-only Agelto `ef8eefcf`):
 
 | Репозиторий | Текущая ветка / SHA в зеркале | Фактические субпакеты (`subdir` → `composer.json` `name`) | Текущий `php` | Текущий `axiomasoft/packman` | Требуемые действия в P0.4 / P4 |
 |---|---|---|---|---|---|
@@ -111,12 +111,12 @@
    - Прогоняется `TEST_RUN_ID=pg19_check bash tools/tests/db-clean-install.sh` (все 15 семейств проверок **C1–C15**, расширения `btree_gist` и `vector` в `public`, 51 роль, `db verify` V1–V6, `db matrix`, K1, K2, C10 reset/remigrate).
 2. **Существующий production-кластер PG 16 → PG 19 (обязательный runbook обновления):**
    - **Шаг 1 (Freeze & Snapshot):** остановить writer-приложения (`http`/`worker`/`scheduler`), выполнить контрольную точку `CHECKPOINT;` и неизменяемый snapshot/резервную копию PG 16 тома (`pg16_data_backup`), **не изменяя** исходный PG 16 volume.
-   - **Шаг 2 (Upgrade в НОВЫЙ том PG 19 с сохранением ролей и объектных ACL, `A3 #6`):**
-     - Вариант A (рекомендуемый для zero-corruption переиндексации collation/vector): `pg_dumpall --roles-only` (все 51 роль, membership и пароли) + `pg_dump --format=custom` с PG 16 (**НЕ передавать `--no-acl`** — объектные ACL MUST сохраняться!) → чистая инициализация нового тома PG 19 (mount `/var/lib/postgresql`, `data_directory` `/var/lib/postgresql/19/...`, `archive_mode=on`), восстановление ролей + `pg_restore` → `REINDEX DATABASE ...; ANALYZE;`.
+   - **Шаг 2 (Upgrade в НОВЫЙ том PG 19 с сохранением ролей и 3-уровневых ACL, `A3 #6`, `A5 #6`, `A5 #7`):**
+     - Вариант A (рекомендуемый для zero-corruption переиндексации collation/vector): `pg_dumpall --roles-only` (все 51 роль, membership и пароли) + `pg_dump --format=custom` с PG 16 (**НЕ передавать `--no-acl`** — database/schema/relation ACL MUST сохраняться!) → инициализация прав WAL-тома (`chown -R postgres:postgres /wal_archive && chmod 0700 /wal_archive` тем же образом PG 19) → чистая инициализация нового тома PG 19 (mount `/var/lib/postgresql`, `data_directory` `/var/lib/postgresql/19/...`, `archive_mode=on`), восстановление ролей + **`pg_restore --create -d postgres`** (БЕЗ ручного `CREATE DATABASE`, чтобы восстановился `pg_database.datacl` вкл. отзыв `PUBLIC CONNECT/TEMPORARY`!) → **двумя раздельными вызовами `psql -c`**: `psql -c 'REINDEX DATABASE ...;'`, затем `psql -c 'ANALYZE;'` (`REINDEX DATABASE` нельзя совмещать с `ANALYZE` в одной транзакции `-c`, `A4 #7`!).
      - Вариант B (для крупных БД): `pg_upgrade --check`, затем `pg_upgrade` из read-only копии PG 16 data-dir в новый каталог PG 19 (`/var/lib/postgresql/19/docker`) с проверкой версий shared libraries (`pgvector`).
-   - **Шаг 3 (Пост-миграционная верификация реальным CLI `tools/bin/db` НЕПОСРЕДСТВЕННО на восстановленной БД PG 19, `A3 #6`):**
-     - Сверить `SHOW server_version_num` (`>= 190000`), `SHOW data_directory` (`^/var/lib/postgresql/19/`), версии расширений (`pg_extension`), контрольные суммы/количества строк всех 12 owner-схем, владельцев таблиц/функций (`pg_tables`/`pg_proc`), сохранность pre-cutover sentinel-строки и **сравнить снимок объектных ACL PG 16 vs восстановленной PG 19** (`0` расхождений!).
-     - Запустить реальный CLI `tools/bin/db` **напрямую против самой восстановленной БД PG 19** (у `grants` НЕТ флага `--check`, а `verify` ВСЕГДА требует `--catalog=<file>`!):
+   - **Шаг 3 (Пост-миграционная верификация реальным CLI `tools/bin/db` НЕПОСРЕДСТВЕННО на восстановленной БД PG 19, `A3 #6`, `A4 #7`, `A5 #6`):**
+     - Сверить `SHOW server_version_num` (`>= 190000`), `SHOW data_directory` (`^/var/lib/postgresql/19/`), версии расширений (`pg_extension`), контрольные суммы/количества строк всех 12 owner-схем, владельцев таблиц/функций (`pg_tables`/`pg_proc`), сохранность pre-cutover sentinel-строки и **СНАЧАЛА (СТРОГО ДО `php tools/bin/db grants all`!) сравнить полный 3-уровневый снимок ACL (`pg_database.datacl` + `pg_namespace.nspacl` + `pg_class.relacl`) PG 16 vs восстановленной PG 19** (`0` расхождений — доказывает нативное сохранение database-, schema- и relation-level ACL при `pg_restore --create`!).
+     - Запустить реальный CLI `tools/bin/db` **напрямую против самой восстановленной БД PG 19** (у `grants` НЕТ флага `--check`, а `verify` ВСЕГДА требует `--catalog=<file>`!), а после `db grants all` повторно сверить 3-уровневый diff ACL (`0` расхождений — идемпотентность):
        ```bash
        set -euo pipefail
        php tools/bin/db catalog --out="$LOG_DIR/restored-pg19-catalog.json"
@@ -124,14 +124,14 @@
        php tools/bin/db grants all
        php tools/bin/db matrix --out="$LOG_DIR/restored-pg19-matrix.json"
        ```
-   - **Шаг 4 (Разделённый протокол отката + учебный forward-recovery PG 19 после пост-cutover записи, `A3 #6`):**
+   - **Шаг 4 (Разделённый протокол отката + учебный forward-recovery PG 19 после пост-cutover записи, `A3 #6`, `A4 #7`, `A5 #6`, `A5 #7`):**
      - **Pre-write cutover rollback** *(до включения app-писателей на PG 19)*: мгновенный возврат на нетронутый read-only PG 16 volume (`/var/lib/postgresql/data`) и образ PG 16 с нулевой потерей данных (`0 data loss`), последующий `db catalog` + `db verify --catalog` + `db matrix`.
      - **Post-write cutover recovery** *(после того как writers зафиксировали хотя бы одну транзакцию на PG 19)*: переключение обратно на устаревший том PG 16 **привело бы к потере пост-cutover записей и КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО!** Единственно допустимый путь — **forward recovery на PG 19** из бэкапа PG 19 + архива WAL (либо заранее подготовленная обратная логическая репликация).
      - **Обязательный исполняемый учебный прогон в `P0.2` (4 фазы):**
        1. Поднять **реальный PG 16** (`pgvector/pgvector:pg16` / `postgres:16-alpine` + `pgvector`), выполнить `tools/bin/db provision` + `tools/bin/db migrate` для всех 12 реальных owner-схем Edufy и записать pre-cutover sentinel-строку (`42`) в реальную owner-таблицу (`school.org_school_types`).
-       2. Снять `pg_dumpall --roles-only` + `pg_dump -Fc` (без `--no-acl`) с PG 16 и восстановить ОБА артефакта в **PG 19** (`/var/lib/postgresql`, `data_directory` `^/var/lib/postgresql/19/`).
-       3. Запустить `tools/bin/db catalog`, `tools/bin/db verify --catalog=...`, `tools/bin/db grants all` и `tools/bin/db matrix` **напрямую против восстановленной БД PG 19** (доказывая перенос каталога, 51 роли, ACL и sentinel-строки `42` из PG 16 в PG 19!).
-       4. Зафиксировать подтверждённую пост-cutover запись (`99`) на PG 19, снять PG 19 бэкап + WAL (`pg_basebackup` + `pg_switch_wal()`), **полностью уничтожить и пересоздать** целевой инстанс PG 19, выполнить **forward restore на PG 19** из бэкапа/WAL PG 19 и проверить, что **`99` ВОССТАНОВЛЕНА на PG 19** (при этом на замороженном старом томе PG 16 запись `99` отсутствует!).
+       2. Снять `pg_dumpall --roles-only` + `pg_dump -Fc` (без `--no-acl`) с PG 16, проинициализировать права `/wal_archive` (`chown -R postgres:postgres && chmod 0700` тем же образом PG 19) и восстановить ОБА артефакта в **PG 19** (`/var/lib/postgresql`, `data_directory` `^/var/lib/postgresql/19/`) через **`pg_restore --create -d postgres`** (БЕЗ ручного `CREATE DATABASE`!), выполнив `REINDEX DATABASE` и `ANALYZE;` двумя раздельными вызовами `psql -c`.
+       3. Сравнить полный 3-уровневый снимок ACL (`pg_database.datacl` + `pg_namespace.nspacl` + `pg_class.relacl`) PG 16 vs восстановленной PG 19 **ДО `db grants all`** (`0` расхождений!), затем запустить `tools/bin/db catalog`, `tools/bin/db verify --catalog=...`, `tools/bin/db grants all` (+ повторный 3-уровневый diff ACL = `0`) и `tools/bin/db matrix` **напрямую против восстановленной БД PG 19** (доказывая перенос каталога, 51 роли, ACL и sentinel-строки `42` из PG 16 в PG 19!).
+       4. Снять базовый бэкап PG 19 (`pg_basebackup`), зафиксировать подтверждённую пост-cutover запись (`99`) на PG 19 в **отдельном закоммиченном `psql -c`**, затем выполнить `WAL_FILE=$(psql -tAc "SELECT pg_walfile_name(pg_switch_wal());")` + `psql -c "CHECKPOINT;"`, **дождаться в ограниченном цикле непустого файла `/wal_archive/$WAL_FILE` (`test -s`)** ДО уничтожения primary PG 19, **полностью уничтожить и пересоздать** целевой инстанс PG 19, выполнить **forward restore на PG 19** из бэкапа/WAL PG 19 и проверить, что **`99` ВОССТАНОВЛЕНА на PG 19** (при этом на замороженном старом томе PG 16 запись `99` отсутствует!).
 
 ---
 
@@ -198,7 +198,7 @@
 Для всех задач и фаз, меняющих контракты, используется единая переменная окружения **`EDUFY_BASE_SHA`** (НИКОГДА `PACKS_INT_BASELINE_SHA`!) и **замороженный канонический `jq`-гейт** + sidecar `compat-meta.json`:
 ```bash
 set -euo pipefail
-: "${EDUFY_BASE_SHA:?Set EDUFY_BASE_SHA to accepted N-1 Edufy commit SHA}"
+: "${EDUFY_BASE_SHA:?EDUFY_BASE_SHA must be set to the committed plan baseline SHA recorded at Hydrogen preflight}"
 BASE_DIR="storage/hybrid/packs-int/base-contracts-${EDUFY_BASE_SHA}"
 rm -rf "$BASE_DIR" && mkdir -p "$BASE_DIR"
 git archive "${EDUFY_BASE_SHA}" contracts | tar -x -C "$BASE_DIR" --strip-components=1
@@ -210,7 +210,7 @@ jq -n --arg base_sha "$EDUFY_BASE_SHA" --arg base_dir "$BASE_DIR" \
   '{edufy_base_sha: $base_sha, base_dir: $base_dir}' \
   > "storage/hybrid/packs-int/compat-meta.json"
 ```
-Для любых расширяемых HTTP-ответов (например `commerce.reservations.*` — где v1 остаётся 100% неизменным, а новые ответы вынесены в `reserve_v2`/`capture_v2`, и `school.structure.read`) обязателен отдельный контрактный тест **старого N-1 потребителя против нового N владельца**.
+Для любых расширяемых HTTP-ответов (например `commerce.reservations.*` — где v1 остаётся 100% неизменным, а новые операции вынесены в `reserve_v2`/`capture_v2`/`refund_v2`/`status_v2`, и `school.structure.read`) обязателен отдельный контрактный тест **старого N-1 потребителя против нового N владельца**.
 
 ### 4.5 Тестовый раннер для `packages/runtime` (без несуществующего `--suite unit`)
 В `tools/bin/test` для пакета `runtime` зарегистрирован **только** `--suite pgsql` (`packages/runtime/phpunit.pgsql.xml`, каталог `tests-pgsql/`). Вызова `tools/bin/test package runtime --suite unit` **не существует**!
