@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * K1 canonical-reference proof on a disposable database from tools/tests/k1-canonical-reference.sh.
- * Two real LOGIN connections. Skip, empty discovery and fake are not a pass.
+ * Uses real LOGIN connections. Skip, empty discovery and fake are not a pass.
  *
  * Worker mode: php k1-canonical-reference.php worker <first-uuid> <second-uuid>
  */
@@ -99,9 +99,9 @@ $source = (string) $one($admin, "SELECT prosrc FROM pg_proc p JOIN pg_namespace 
 preg_match("/set_config\\('lock_timeout', '(\\d+)ms'/", $source, $timeout);
 $check($budgetLock === 1000 && (int) ($timeout[1] ?? 0) === $budgetLock, 'function lock_timeout and deadlines_ms.runtime_lock are the same number');
 $owner = (string) $one($admin, "SELECT pg_get_userbyid(p.proowner) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1'");
-$config = (string) $one($admin, "SELECT proconfig::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1'");
+$config = (string) $one($admin, "SELECT array_to_json(p.proconfig)::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1'");
 $returns = (string) $one($admin, "SELECT pg_get_function_result(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1'");
-$check($owner === 'identity_k1' && str_contains($config, 'search_path=pg_catalog') && ! str_contains($config, 'pg_temp') && $returns === 'void', 'definer function owner, search_path and void result');
+$check($owner === 'identity_k1' && json_decode($config, true) === ['search_path=pg_catalog, pg_temp'] && $returns === 'void', 'definer function owner, search_path and void result');
 $login = (string) $one($admin, "SELECT rolcanlogin::text FROM pg_roles WHERE rolname = 'identity_k1'");
 $check($login === 'f' || $login === 'false' || $login === '0', 'identity_k1 is NOLOGIN');
 $guard = (string) $one($admin, "SELECT prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace JOIN pg_class c ON c.relnamespace = n.oid WHERE n.nspname = 'school' AND c.relname = 'jrn_marks' AND p.proname = 'k1_guard_canonical_reference' LIMIT 1");
@@ -130,13 +130,13 @@ try {
 }
 $check($absentState === '23503' && ! str_contains($absentMessage, 'account alias forbidden'), 'absent account is rejected without the alias text');
 
-$foreignState = '';
+$contentState = null;
 try {
     $content->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
 } catch (PDOException $error) {
-    $foreignState = $sqlState($error);
+    $contentState = $sqlState($error);
 }
-$check($foreignState === '42501', 'foreign runtime LOGIN is denied');
+$check($contentState === null, 'content_runtime can call K1 for a canonical account');
 
 $otherState = '';
 try {
@@ -152,16 +152,42 @@ try {
 }
 $check($otherState === '42501' && $usersState === '42501', 'allowlisted LOGIN cannot execute another identity function or read identity rows');
 
-$admin->exec('GRANT school_runtime TO content_runtime WITH INHERIT FALSE, SET TRUE');
-$content->exec('SET ROLE school_runtime');
-$setRoleState = '';
+// All provisioned service runtimes consume K1. Use a separate LOGIN for the two denial paths.
+$foreignLogin = 'k1_'.bin2hex(random_bytes(12)).'_runtime';
+$foreignIdent = quoteIdent($foreignLogin);
+$foreignPassword = bin2hex(random_bytes(24));
+$admin->exec("CREATE ROLE {$foreignIdent} LOGIN NOINHERIT PASSWORD ".$admin->quote($foreignPassword));
 try {
-    $content->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
-} catch (PDOException $error) {
-    $setRoleState = $sqlState($error);
+    $admin->exec('GRANT CONNECT ON DATABASE '.quoteIdent($database).' TO '.$foreignIdent);
+    $admin->exec("GRANT USAGE ON SCHEMA identity TO {$foreignIdent}");
+    $foreign = $pdo($foreignLogin, $foreignPassword);
+    $executePrivilege = "SELECT has_function_privilege(current_user, 'identity.assert_canonical_reference_v1(uuid)', 'EXECUTE')::int";
+    $foreignExecute = (int) $one($foreign, $executePrivilege);
+    $foreignState = '';
+    try {
+        $foreign->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
+    } catch (PDOException $error) {
+        $foreignState = $sqlState($error);
+    }
+    $check($foreignExecute === 0 && $foreignState === '42501', 'foreign runtime LOGIN is denied');
+
+    $admin->exec("GRANT school_runtime TO {$foreignIdent} WITH INHERIT FALSE, SET TRUE");
+    $foreign->exec('SET ROLE school_runtime');
+    $schoolExecute = (int) $one($foreign, $executePrivilege);
+    $setRoleState = '';
+    $setRoleMessage = '';
+    try {
+        $foreign->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
+    } catch (PDOException $error) {
+        $setRoleState = $sqlState($error);
+        $setRoleMessage = $error->getMessage();
+    }
+} finally {
+    unset($foreign);
+    $admin->exec("REVOKE USAGE ON SCHEMA identity FROM {$foreignIdent}");
+    $admin->exec('REVOKE CONNECT ON DATABASE '.quoteIdent($database).' FROM '.$foreignIdent);
+    $admin->exec("DROP ROLE {$foreignIdent}");
 }
-$content->exec('RESET ROLE');
-$admin->exec('REVOKE school_runtime FROM content_runtime');
 $definer = (string) $one($admin, "SELECT prosecdef::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1'");
 $direct = false;
 try {
@@ -174,7 +200,9 @@ try {
         $school->rollBack();
     }
 }
-$check($setRoleState === '42501' && ($definer === 't' || $definer === 'true' || $definer === '1') && $direct && $owner === 'identity_k1', 'session_user is the LOGIN; SET ROLE does not grant the call and current_user is the definer owner');
+$check($schoolExecute === 1 && $setRoleState === '42501' && str_contains($setRoleMessage, 'canonical reference denied')
+    && ($definer === 't' || $definer === 'true' || $definer === '1') && $direct && $owner === 'identity_k1',
+    'session_user is the LOGIN; SET ROLE does not grant the call and current_user is the definer owner');
 
 $admin->exec('GRANT TEMPORARY ON DATABASE '.quoteIdent($database).' TO school_runtime');
 $spoofed = false;
