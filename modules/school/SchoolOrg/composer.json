@@ -5,7 +5,6 @@
     "license": "proprietary",
     "require": {
         "axiomasoft/azguard": "dev-main",
-        "edufy/contingent": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",

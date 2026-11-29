@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Tests\Feature\Reports;
 
-use Contingent\Contracts\ClassRosterIntervalsReader;
 use Contingent\Tests\Support\RosterAdmissionFixture;
 use Contingent\Tests\Support\RosterWorld;
 use DateTimeImmutable;
@@ -15,6 +14,7 @@ use SchoolOrg\Application\Reports\AttendanceReportContextDrafts;
 use SchoolOrg\Application\Reports\AttendanceReportDrafts;
 use SchoolOrg\Application\Reports\AttendanceReportRosterDrafts;
 use SchoolOrg\Contracts\AttendanceRosterReadAdmission;
+use SchoolOrg\Contracts\ClassRosterIntervalsReader;
 
 final class AttendanceReportRosterConsumerTest extends ServiceTestCase
 {
@@ -47,6 +47,7 @@ final class AttendanceReportRosterConsumerTest extends ServiceTestCase
         self::assertNull($document['files_export']);
         self::assertCount(2, $admission->calls);
         $source = $world->tenant(fn () => app(ClassRosterIntervalsReader::class)->read($world->context, $actor));
+        self::assertSame([$student], array_column($source->intervals, 'student_id'));
         self::assertSame($source->revision, $document['sources']['roster']['source_revision']);
     }
 

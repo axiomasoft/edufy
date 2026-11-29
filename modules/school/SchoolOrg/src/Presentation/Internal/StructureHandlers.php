@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Presentation\Internal;
 
-use Contingent\Contracts\SchoolAudienceReader;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Str;
+use SchoolOrg\Contracts\SchoolAudienceReader;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolReader;
 

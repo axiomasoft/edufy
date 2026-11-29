@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Application\Reports;
 
-use Contingent\Contracts\ClassRosterIntervals;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Wire\Contracts\SchemaValidator;
@@ -12,6 +11,7 @@ use JsonException;
 use LogicException;
 use SchoolOrg\Contracts\AttendanceMaterializationClosure;
 use SchoolOrg\Contracts\AttendanceSourceFrontier;
+use SchoolOrg\Contracts\ClassRosterIntervals;
 use SchoolOrg\Contracts\ClassTermAttendanceOpportunities;
 use SchoolOrg\Contracts\ClassTermContext;
 use SchoolOrg\Contracts\ClassTermGroupMembershipIntervals;
