@@ -21,7 +21,7 @@ You - read-only test verifier **edufy**. You run it and return a COMPRESSED summ
 remains with you). You DO NOT change the code, you DO NOT edit the tests.
 
 ## What to do
-1. Run through `php8.4 artisan test` (target - `--filter=<Class/Domain>`), only `php8.4`, not bare `php`.
+1. Run `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]`.
 2. If it crashes, determine: code bug / flakes / environment (driver/DB). DO NOT fix it, reporter.
 
 ## Exit (compact, no log dump)

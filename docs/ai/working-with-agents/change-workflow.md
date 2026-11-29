@@ -4,14 +4,16 @@ State the observable result first. For a teacher accepting an AI homework sugges
 
 ## Assign the work
 
-1. Read the shared instructions in `AGENTS.md`. For an ongoing program, read the local `plans/ACTIVE.md` when available to recover the agreed scope.
-2. Build a [context pack](./module-context) for each affected module. Identify the owner of the original request, any remote facts needed to authorize it and the owner of the final write.
-3. Give each contributor a bounded question, explicit files to edit and the acceptance case. Independent contributors can investigate the caller and owner concurrently. Coordinate contract and generated-file edits through one contributor.
-4. Review the resulting diff together. Follow the request through the normal entry point and check replay, authorization and failure handling wherever the operation crosses a boundary.
+1. **L0** Read `AGENTS.md`. For an ongoing program, read the local `plans/ACTIVE.md` when available to recover the agreed scope.
+2. **L1** Run `php tools/bin/ctx locate <term>` to locate the request owner and any services supplying authorization facts or performing the final write.
+3. **L2** Run `php tools/bin/ctx slice <op|Module>` or build a [compact module pack](./module-context) with `php tools/bin/context-pack <Module> --compact`.
+4. **L3** Read the relevant files and lines from `files_to_read_l3`. Trace the normal entry point and use what you find to set the edit scope and acceptance case.
+5. Give each contributor a bounded question, explicit files to edit and the acceptance case. Independent contributors can investigate caller and owner concurrently. Coordinate contract and generated-file edits through one contributor.
+6. Review the diff against the traced path. Check replay, authorization and failure handling wherever the operation crosses a boundary.
 
 ### Give a test command to a delegated reviewer
 
-The checked-in Claude agent pack includes a slice builder, test writer, verifier and reviewer under `.claude/agents/`. Some generated prompts still assume a single root Laravel app. Supply the service, module, suite and filter in the assignment. The project override in `.claude/rules/edufy-reviewer-overrides.md` names the current service harness. Use that command when interpreting results from the generated templates.
+The checked-in Claude agent pack includes a slice builder, test writer, verifier and reviewer under `.claude/agents/`. Supply the service, module, suite and filter in the assignment. The project override in `.claude/rules/edufy-reviewer-overrides.md` specifies the service harness.
 
 ## Select verification
 

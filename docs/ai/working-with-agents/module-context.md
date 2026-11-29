@@ -2,9 +2,16 @@
 
 Start with a concrete domain action. For example, a request to change how a teacher records a mark starts in Journal. A request to change how an AI proposal becomes confirmed starts in AiCore. Use the [product guide](/product/) to identify the action and the [architecture guide](/architecture/) to locate the owner.
 
+## Read context in four levels
+
+1. **L0** Read `AGENTS.md` for the repository boundaries and tool entry points.
+2. **L1** Run `php tools/bin/ctx locate <term>` to find the owner by module, table, operation or symbol. For marks, start with `php tools/bin/ctx locate jrn_marks`.
+3. **L2** Run `php tools/bin/ctx slice <op|Module>` for the action's entry points, bindings, dependencies and test commands. For a module, `php tools/bin/context-pack <Module> --compact` writes `summary.md` and `slice.json` in its context directory.
+4. **L3** Open the relevant paths and line ranges reported under `files_to_read_l3` in `ctx slice --json` or the compact pack's `slice.json`. Follow the owner and caller paths needed for the change.
+
 ## Generate the pack
 
-Run the command from the repository root using the module's case-sensitive name. The generator reads the checked-in module card and dependency graph, the service manifest, the module's context document and the owner's wire catalog. It runs with PHP alone.
+Generate a full pack when the compact slice leaves questions about ownership, routes or dependencies. Run the command from the repository root using the module's case-sensitive name. The generator reads the checked-in module card and dependency graph, the service manifest, the module's context document and the owner's wire catalog. It runs with PHP alone.
 
 ```sh
 php tools/bin/context-pack Journal

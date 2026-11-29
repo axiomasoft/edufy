@@ -58,12 +58,12 @@ Diff, branch or list of changed files. Didn't pass it on - determine it through
 ## The main thing is the data access layer (specifics edufy)
 
 - `grep -nE '::query\(|::create\(|::where\(|::all\(|::find\('` by controllers
-  affected domain (`app/Http/Controllers/<Domain>`) — must be EMPTY,
+  affected domain (`modules/<service>/<Module>/src/Presentation/`) — must be EMPTY,
   otherwise **major**.
 - Mutations go through **Action + `*StoreRepository`** (not `Model::create()` in
   Action/controller); reading - via **`*Repository`**; `*Service` does not persist
   and does not accept Request.
-- `app/Repositories/<Domain>/` is actually created and used, not bypassed.
+- `modules/<service>/<Module>/src/Infrastructure/` is actually created and used, not bypassed.
 
 ## Others Laravel-criteria
 
@@ -110,8 +110,8 @@ Diff, branch or list of changed files. Didn't pass it on - determine it through
 
 ## Checks (edufy)
 
-- Static check of the project: `vendor/bin/pint --parallel --test -q` on modified files (project host specifics).
-- Target tests: `php8.4 artisan test --filter=<Domain>` (only `php8.4`, not bare `php`).
+- Static check of the project: `tools/vendor/bin/pint --parallel --test -q` on modified files (project host specifics).
+- Target tests: `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]` or the direct runner `php tools/bin/test`.
 - NOT push, NOT release, leave the tree clean on the same branch.
 
 ## Verdict gates (by thresholds, not «by eye»)
@@ -137,7 +137,7 @@ apply OVER this file (project axes have priority over general axes).
 Verdict: approve | needs-work
 Finds (report ALL, from top to bottom severity):
 1. [CRITICAL|HIGH|MED|LOW] file:line — what's wrong. failure_scenario: <inputs+status→failure>. Repair: ...
-Run: vendor/bin/pint --parallel --test -q (ok/N files/no), tests (ok/N fell/no)
+Run: tools/vendor/bin/pint --parallel --test -q (ok/N files/no), tests (ok/N fell/no)
 Gates: CRITICAL=<n>/0, coating=<%>/80
 Not verified: <what and why>
 ```

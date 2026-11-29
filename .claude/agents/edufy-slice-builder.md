@@ -44,11 +44,11 @@ Skill and follow them: `php:repositories`, `php:laravel-structure`,
    in the controller. Controller: Validation (FormRequest) → call Action (entry)
    or Repository (read) → recoil Resource/Data. Authorization — Gate/policy/attribute,
    not inline.
-2. **Mutations - only in Action** (`app/Actions/<Domain>/`): one `execute()`,
+2. **Mutations - only in Action** (`modules/<service>/<Module>/src/Application/`): one `execute()`,
    accepts models/primitives/DTO (not Request), many entries - under
    `DB::transaction()`, business violations - `throw ValidationException`. Action
    persists through `*StoreRepository`, not via `Model::create()`.
-3. **Readings - via `*Repository`** (`app/Repositories/<Domain>/`, read-side:
+3. **Readings - via `*Repository`** (`modules/<service>/<Module>/src/Infrastructure/`, read-side:
    list/search/filter/paginate). Duplicate `where` take it out to model scopes.
 4. **`*Service`** — read-only evaluator: does not persist and does not accept Request.
 5. **DTO** on spatie/laravel-data for input commands and output views.
@@ -58,9 +58,8 @@ Skill and follow them: `php:repositories`, `php:laravel-structure`,
 
 ## Hard gates edufy (do not violate)
 
-- PHP/run tests only through `php8.4` (`php8.4 artisan test`), never bare `php`.
-- If `.env` is locked with a hook - DO NOT read or edit. Test database config - in
-  `phpunit.xml`/`tests/bootstrap.php` (test database `edufy_test`).
+- PHP 8.5 runs in the tools container. Use `tools/bin/suite <service> <Module> <unit|application|integration>`.
+- Use the owning service test harness for database configuration. Respect the local environment hook.
 - Scheme/change migrations only if the slice requires it; otherwise, reuse existing models.
 - Project test framework - **phpunit**.
 - NOT `git push`, DO NOT open/merge PR, NOT release-commands. NOT
@@ -75,13 +74,13 @@ tree CLEAN (everything is committed), so that the next step starts from scratch.
 
 ## Volume
 
-Build a subtle but complete path: route(s) (if api-there are no routes yet - create a file
-groups and connect to `bootstrap/app.php`), controller/Action, request validation,
+Build a thin end-to-end path using the route registration in the owning service under
+`apps/<service>/`, its controller/Action, request validation,
 Resource/DTO to exit, Policy if the slice implies authorization. Tests **not
 write** — writes them `edufy-test-writer` next step.
 
 Before committing self-test: `grep -nE '::query\(|::create\(|::where\(|::all\(|::find\('`
-for their controllers - should be empty. Drive away `vendor/bin/pint` to your files.
+for their controllers - should be empty. Drive away `tools/vendor/bin/pint` to your files.
 
 ## Exit
 

@@ -49,7 +49,7 @@ flowchart TD
   REV --> CB{"circuit-breaker:<br/>2 fails in a row?"}
   CB -->|"no"| BUILD
   CB -->|"stop"| VER
-  BUILD -->|"the slices are over"| VER["Verify: full suite + vendor/bin/pint --parallel --test -q"]
+  BUILD -->|"the slices are over"| VER["Verify: full suite + tools/vendor/bin/pint --parallel --test -q"]
   VER --> DONE["Report · tree clean · without push/PR"]
 ```
 
@@ -75,13 +75,13 @@ context - knowledge of technical specifications is concentrated there. Don't kic
 ## Project Agents
 
 Preloaded with architectural skills through the native field `skills:` (Claude Code
-≥2.0.43, deterministic preload). Tuned for edufy: /usr/bin/php8.4,
+≥2.0.43, deterministic preload). Tuned for Edufy: PHP 8.5 in the tools container,
 test framework phpunit, canon access-layer.
 
 | Agent | Role | When to call |
 |:--|:--|:--|
 | `edufy-slice-builder` | slice implementer (route→Action/Repository→DTO→policy), commits to the current branch, does not write tests | to implement a vertical slice |
-| `edufy-test-writer` | tests (phpunit) according to the finished code, iterates until green through /usr/bin/php8.4 | after implementing the slice |
+| `edufy-test-writer` | tests (phpunit) according to the finished code, iterates until green through the owning module suite | after implementing the slice |
 | `edufy-reviewer` | risk-adaptive read-only review (LOW→spot / MED→contracts / HIGH→adversarial+fresh-context), severity-enum, detect≠gating | after each green one |
 | `edufy-{route-mapper,db-impact,blade-review,test-verifier,security-review}` | **read-only recon** (route map / DB-impact / views / running tests→summary / security) in ISOLATED context - summary only to top | heavy reconnaissance before editing (main-context does not swell); model `haiku` (cheap) |
 
@@ -154,15 +154,16 @@ or skill `/edufy-dev-loop`. Before starting usually: inline collect a list of sl
 
 `.claude/hooks/review-gate.sh` runs a light check on subagent completion.
 Mode in `.claude/review-gate.env.ini`: `off | warn | strict` (default
-**warn** — advisory, does not block). Default check - `vendor/bin/pint --parallel --test -q` (static
-project). `strict` blocks completion (exit 2) until repaired.
+**warn** — advisory, does not block). Edufy configures
+`tools/vendor/bin/pint --parallel --test -q` and `php tools/bin/workspace check`.
+`strict` blocks completion (exit 2) until repaired.
 This deterministic-insurance on top of the reviewing agent, not a replacement for him.
 
 ## Hard gates edufy (for agents and workflow)
 
-- Tests/PHP — only `/usr/bin/php8.4` (/usr/bin/php8.4 artisan test), not bare `php`.
+- Run `tools/bin/suite <service> <Module> <unit|application|integration>` or `php tools/bin/test`. The tools container uses PHP 8.5.
 - If `.env` locked with hook - do not read/do not edit; test database `edufy_test`.
-- Project test framework - phpunit. Scheme/change migrations as needed for the cut. Statics (if available) — vendor/bin/pint --parallel --test -q.
+- Project test framework - phpunit. Scheme/change migrations as needed for the cut. Statics (if available) — tools/vendor/bin/pint --parallel --test -q.
 - Canon access-layer: thin controller → Action (entry) / Repository (read) →
   DTO/Resource; mutations under `DB::transaction()`; authorization via policy/gate.
 - NOT push, NOT PR-merge, NOT release. Each run is on its own branch.
@@ -173,7 +174,7 @@ This deterministic-insurance on top of the reviewing agent, not a replacement fo
 - [ ] Research - Explore-agents; architectural code itself.
 - [ ] Run on ONE branch; hard cap is set and experiencing resume.
 - [ ] Model/effort are set by cut risk (not inheriting by default).
-- [ ] Each unit passed `edufy-reviewer`; tests green through /usr/bin/php8.4.
+- [ ] Each unit passed `edufy-reviewer`; tests green through the owning module suite.
 - [ ] Parallel only on independent files (otherwise worktree/sequentially).
 - [ ] Background agents are not streaming - I'm waiting for notification; prompts are deterministic (resume-cache).
 - [ ] Review findings have been corrected point-by-point, without regeneration from scratch.

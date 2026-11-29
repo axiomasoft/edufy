@@ -21,7 +21,7 @@ case "$MODE" in
         ;;
 esac
 
-python3 - "$ROOT" "$MODE" <<'PY'
+python3 - "$ROOT" "$MODE" "$MAX_BYTES" <<'PY'
 import hashlib
 import re
 import sys
@@ -29,6 +29,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 mode = sys.argv[2]
+max_bytes = int(sys.argv[3])
 guidelines = root / '.ai/guidelines'
 header = '<!-- generated from .ai/guidelines/agent-entrypoint.md by scripts/build-agent-docs.sh -->\n\n'
 boundary = '<!-- edufy:agent-entrypoint:end -->\n'
@@ -114,6 +115,9 @@ try:
                 if present is None:
                     tail += ('' if tail.endswith('\n\n') else '\n') + default
         expected[path] = header + source + boundary + tail
+    agents_bytes = len(expected[root / 'AGENTS.md'].encode('utf-8'))
+    if agents_bytes > max_bytes:
+        raise ValueError(f'Generated AGENTS.md exceeds L0 budget of {max_bytes} bytes ({agents_bytes} bytes)')
     if mode == '--check':
         if any(not p.exists() or read(p) != text for p, text in expected.items()):
             raise ValueError('Agent entrypoints are stale; run bash scripts/build-agent-docs.sh')

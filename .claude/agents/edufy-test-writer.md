@@ -2,7 +2,7 @@
 name: edufy-test-writer
 description: >-
   Use this agent when slice code edufy is ready and we need to write tests
-  (phpunit) to green through php8.4.
+  (PHPUnit) and runs the owning module suite to green.
   <example>user: "The slice is ready, write the tests" assistant: "Calling
   edufy-test-writer."</example> Anti-trigger: application code not
   changes.
@@ -35,11 +35,9 @@ If the field `skills:` did not load the skills - download it yourself: `php:lara
 - Project test framework - **phpunit**. First, read a couple of ready-made
   tests and mirror their style: PHPUnit — classes `extends TestCase`, methods `test_*()`/`#[Test]`;
   Pest — `it()/test()`-functions and `expect()`.
-- Run tests **only** `php8.4 artisan test`, never bare `php`. Yes
-  `php8.4 artisan test --filter=<Class>` for fast loop.
-- Insulation: `RefreshDatabase`, test database `edufy_test`, existing factories
-  (`database/factories`). If `.env` is locked with a hook - don't touch it; test config
-  DB - in `phpunit.xml`/`tests/bootstrap.php`.
+- Run `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<Class>]`.
+  The tools container uses PHP 8.5.
+- Use the owning service test harness and existing module factories. Follow its database isolation conventions.
 - NOT `git push`, NOT release. Commit tests to the CURRENT branch (don't create branches).
 
 ## Algorithm
@@ -47,7 +45,7 @@ If the field `skills:` did not load the skills - download it yourself: `php:lara
 1. Inspect the implemented slice code and 1-2 existing style tests.
 2. Create Feature tests that hit the routes and prove every point
    acceptance_criteria; use factories and `RefreshDatabase`.
-3. `php8.4 artisan test` (or `--filter`) → iterate until GREEN.
+3. Run the affected module suite and iterate until green.
 4. Green - commit tests to the current branch, leave the tree clean.
 5. Didn't reach green with honest attempts - DO NOT weaken the check: leave the tree
    clean and report where the discrepancy is (code bug or technical specification inaccuracy).
@@ -67,6 +65,6 @@ If the field `skills:` did not load the skills - download it yourself: `php:lara
 ## Exit
 
 Structured result according to the scheme: `status`, `risk_level`/`risk_markers`, `summary`,
-`tests_added`, `test_output` (final line `php8.4 artisan test`), `test_coverage_pct`,
+`tests_added`, `test_output` (final suite output line), `test_coverage_pct`,
 `workarounds` (`[POSSIBLE-DEFECT]`), `assumptions`, `open_questions`. Code bugs found - in
 summary/open_questions; DO NOT tailor the test to a bug.
