@@ -1,0 +1,1193 @@
+{
+  "schema_version": "edufy.plan-inventory.sql-functions.v1",
+  "source_revision": "6503d7ba675645364dd5475f927e4c42a0a94125",
+  "total_declarations": 148,
+  "security_definer_declarations": 34,
+  "needs_pg_temp_hardening_count": 19,
+  "functions": [
+    {
+      "file": "tools/bin/db",
+      "line": 372,
+      "function": "integration.regconsumer",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 385,
+      "function": "integration.appendevt",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 420,
+      "function": "integration.appendevt",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 429,
+      "function": "integration.appendevt",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 450,
+      "function": "integration.claimdelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 490,
+      "function": "integration.lockdelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 542,
+      "function": "integration.ackdelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 550,
+      "function": "integration.ackdelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 598,
+      "function": "integration.releasedelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 619,
+      "function": "integration.retrydelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 627,
+      "function": "integration.retrydelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 655,
+      "function": "integration.quarantine",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 675,
+      "function": "integration.replaydelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 691,
+      "function": "integration.reclaimdelivery",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 722,
+      "function": "integration.retirerecipient",
+      "security_definer": true,
+      "search_path": "integration, pg_temp AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 734,
+      "function": "integration.reconcilerecipients",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 867,
+      "function": "identity.assert_canonical_reference_v1",
+      "security_definer": true,
+      "search_path": "pg_catalog",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "tools/bin/db",
+      "line": 924,
+      "function": "files.commit_binding_v1",
+      "security_definer": true,
+      "search_path": "pg_catalog",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+      "line": 34,
+      "function": "ai_privacy_review_resolutions_immutable",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_10_16_150000_bind_native_run_operations.php",
+      "line": 24,
+      "function": "guard_ai_task_operation_identity",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_10_16_160000_record_session_closure_intents.php",
+      "line": 37,
+      "function": "guard_ai_session_closure",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+      "line": 31,
+      "function": "ai_wire_command_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+      "line": 25,
+      "function": "ai_run_request_admission_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/ai/AiCore/database/migrations/2026_11_05_120000_add_session_learning_context.php",
+      "line": 34,
+      "function": "guard_ai_session_learning_context",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+      "line": 40,
+      "function": "bil_generate_invoice_number",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/commerce/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+      "line": 17,
+      "function": "bil_credit_entries_append_only",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/commerce/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+      "line": 21,
+      "function": "mkt_author_ledger_append_only",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/community/Messenger/database/migrations/2026_10_11_120000_k1_canonical_reference_messenger.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/community/Messenger/database/migrations/2026_11_01_120000_bind_messenger_held_identity.php",
+      "line": 26,
+      "function": "msg_held_binding_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+      "line": 34,
+      "function": "soc_consent_review_resolutions_immutable",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+      "line": 42,
+      "function": "kb_material_revision_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+      "line": 58,
+      "function": "kb_publication_basis_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+      "line": 27,
+      "function": "kb_withdrawal_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+      "line": 44,
+      "function": "kb_withdrawn_publication_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "line": 42,
+      "function": "cnt_module_material_snapshot",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "line": 67,
+      "function": "cnt_module_revision_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "line": 93,
+      "function": "cnt_module_dependency_revision",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "line": 146,
+      "function": "cnt_module_basis_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "line": 171,
+      "function": "cnt_module_qa_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "line": 193,
+      "function": "cnt_module_qa_current",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+      "line": 50,
+      "function": "cnt_module_prescreen_body",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+      "line": 54,
+      "function": "cnt_module_publication_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+      "line": 134,
+      "function": "cnt_module_basis_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 46,
+      "function": "cnt_module_response_bound",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 67,
+      "function": "cnt_module_response_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 82,
+      "function": "cnt_module_response_binding_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 91,
+      "function": "cnt_module_accepted",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 121,
+      "function": "cnt_module_publication_current",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 135,
+      "function": "cnt_module_withdrawal_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 150,
+      "function": "cnt_module_pointer_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 170,
+      "function": "cnt_module_late_allow_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+      "line": 183,
+      "function": "cnt_module_withdrawn_publication_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "line": 113,
+      "function": "kb_source_edition_revision_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "line": 160,
+      "function": "kb_material_original_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "line": 216,
+      "function": "kb_material_rights_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "line": 289,
+      "function": "kb_material_processing_attempt_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/files/Files/database/migrations/2026_10_11_120000_k1_canonical_reference_files.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/files/Files/database/migrations/2026_10_11_140000_files_versions_prepare_receipts.php",
+      "line": 36,
+      "function": "att_files_immutable_bytes",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+      "line": 13,
+      "function": "att_export_upload_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+      "line": 32,
+      "function": "att_wire_command_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+      "line": 59,
+      "function": "gov_staff_preserve_history",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+      "line": 68,
+      "function": "gov_staff_require_approved",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+      "line": 78,
+      "function": "gov_verification_preserve_basis",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_11_120000_k1_canonical_reference_government.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_16_200000_version_vetting_basis.php",
+      "line": 19,
+      "function": "gov_verification_version_basis",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+      "line": 26,
+      "function": "gov_contingent_export_intent_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+      "line": 35,
+      "function": "gov_daily_preserve_generation",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+      "line": 46,
+      "function": "gov_daily_preserve_rows",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+      "line": 63,
+      "function": "gov_daily_advance_publication",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_000200_bind_export_upload_receipts.php",
+      "line": 13,
+      "function": "gov_contingent_export_intent_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_000200_bind_export_upload_receipts.php",
+      "line": 47,
+      "function": "gov_contingent_export_intent_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+      "line": 21,
+      "function": "gov_annual_preserve_generation",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+      "line": 59,
+      "function": "gov_vetting_intent_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+      "line": 40,
+      "function": "government.gov_jurisdiction_authority_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+      "line": 61,
+      "function": "government.gov_jurisdiction_authority_capture",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_11_07_000000_create_jurisdiction_authority_cut.php",
+      "line": 92,
+      "function": "government.gov_jurisdiction_authority_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/government/Government/database/migrations/2026_11_07_100000_publish_annual_report_heads.php",
+      "line": 50,
+      "function": "gov_annual_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+      "line": 25,
+      "function": "idt_guard_merge_shape",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+      "line": 48,
+      "function": "idt_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+      "line": 31,
+      "function": "idt_wire_command_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+      "line": 49,
+      "function": "mod_wire_command_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+      "line": 61,
+      "function": "mod_report_preparation_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+      "line": 24,
+      "function": "mod_sanction_revision",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+      "line": 47,
+      "function": "mod_sanction_capture_change",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+      "line": 79,
+      "function": "mod_held_review_admission_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+      "line": 124,
+      "function": "mod_held_review_decision_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/notifications/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+      "line": 38,
+      "function": "ntf_guard_category_floor",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/notifications/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+      "line": 54,
+      "function": "ntf_guard_registry_floor",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/notifications/Notifications/database/migrations/2026_10_11_120000_k1_canonical_reference_notifications.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_11_120000_k1_canonical_reference_platform.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+      "line": 32,
+      "function": "set_change_seq_bump",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+      "line": 41,
+      "function": "set_value_tombstone",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+      "line": 18,
+      "function": "set_change_seq_lock",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+      "line": 53,
+      "function": "retention_policy_intent_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+      "line": 73,
+      "function": "retention_policy_intent_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+      "line": 116,
+      "function": "retention_policy_intent_truncate_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/platform/Platform/database/migrations/2026_11_02_010000_create_transcript_cleanup_grants.php",
+      "line": 34,
+      "function": "transcript_cleanup_grant_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/public/Showcase/database/migrations/2026_10_11_120000_k1_canonical_reference_showcase.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Analytics/database/migrations/2026_10_11_120000_k1_canonical_reference_analytics.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Clubs/database/migrations/2026_10_21_100000_add_revision_to_org_club_staff_verifications.php",
+      "line": 27,
+      "function": "club_verification_revision_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Clubs/database/migrations/2026_10_21_100000_add_revision_to_org_club_staff_verifications.php",
+      "line": 41,
+      "function": "club_staff_revision_cascade",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+      "line": 20,
+      "function": "idt_staff_invalidate_sanction_restore",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+      "line": 30,
+      "function": "school.idt_enrollment_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+      "line": 42,
+      "function": "school.idt_enrollment_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_040000_create_enrollment_capture.php",
+      "line": 60,
+      "function": "school.idt_enrollment_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_060000_create_staff_capture.php",
+      "line": 29,
+      "function": "school.idt_staff_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_060000_create_staff_capture.php",
+      "line": 40,
+      "function": "school.idt_staff_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_060000_create_staff_capture.php",
+      "line": 56,
+      "function": "school.idt_staff_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+      "line": 29,
+      "function": "school.idt_document_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+      "line": 40,
+      "function": "school.idt_document_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Contingent/database/migrations/2026_11_07_120000_create_education_document_capture.php",
+      "line": 56,
+      "function": "school.idt_document_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_09_27_100000_create_finalized_statements.php",
+      "line": 56,
+      "function": "jrn_statement_immutable",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_09_27_100000_create_finalized_statements.php",
+      "line": 71,
+      "function": "jrn_statement_composition_guard",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_09_27_100000_create_finalized_statements.php",
+      "line": 82,
+      "function": "jrn_statement_complete",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_10_09_000100_bind_statement_purge_to_maintenance_role.php",
+      "line": 33,
+      "function": "jrn_statement_immutable",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+      "line": 31,
+      "function": "school.jrn_reporting_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+      "line": 43,
+      "function": "school.jrn_reporting_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_11_07_080000_create_journal_reporting_capture.php",
+      "line": 62,
+      "function": "school.jrn_reporting_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+      "line": 31,
+      "function": "school.jrn_gia_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+      "line": 43,
+      "function": "school.jrn_gia_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/Journal/database/migrations/2026_11_07_100000_create_journal_gia_capture.php",
+      "line": 62,
+      "function": "school.jrn_gia_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+      "line": 31,
+      "function": "org_wire_command_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+      "line": 20,
+      "function": "org_school_census_bump",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+      "line": 32,
+      "function": "org_school_census_custody",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+      "line": 39,
+      "function": "school.org_school_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+      "line": 62,
+      "function": "school.org_school_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_010000_create_school_registry_capture.php",
+      "line": 81,
+      "function": "school.org_school_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+      "line": 31,
+      "function": "school.org_structure_capture_begin",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+      "line": 51,
+      "function": "school.org_structure_capture_row",
+      "security_definer": true,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": true
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_020000_create_school_academic_structure_capture.php",
+      "line": 72,
+      "function": "school.org_structure_capture_custody",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+      "line": 16,
+      "function": "school.org_reporting_capture_assert",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+      "line": 36,
+      "function": "school.org_reporting_capture_begin",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+      "line": 51,
+      "function": "school.org_reporting_capture_next",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_030000_create_school_reporting_capture_port.php",
+      "line": 62,
+      "function": "school.org_reporting_capture_current",
+      "security_definer": false,
+      "search_path": "pg_catalog AS",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_050000_register_contingent_staff_reporting_capture.php",
+      "line": 41,
+      "function": "school.org_reporting_capture_assert",
+      "security_definer": false,
+      "search_path": "pg_catalog AS \\",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_070000_register_journal_reporting_capture.php",
+      "line": 39,
+      "function": "school.org_reporting_capture_assert",
+      "security_definer": false,
+      "search_path": "pg_catalog AS \\",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_090000_register_journal_gia_capture.php",
+      "line": 39,
+      "function": "school.org_reporting_capture_assert",
+      "security_definer": false,
+      "search_path": "pg_catalog AS \\",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/SchoolOrg/database/migrations/2026_11_07_110000_register_contingent_document_capture.php",
+      "line": 39,
+      "function": "school.org_reporting_capture_assert",
+      "security_definer": false,
+      "search_path": "pg_catalog AS \\",
+      "needs_pg_temp_hardening": false
+    },
+    {
+      "file": "modules/school/Timetable/database/migrations/2026_10_11_120000_k1_canonical_reference_timetable.php",
+      "line": 17,
+      "function": "k1_guard_canonical_reference",
+      "security_definer": false,
+      "search_path": null,
+      "needs_pg_temp_hardening": false
+    }
+  ]
+}

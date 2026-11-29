@@ -1,0 +1,200 @@
+{
+  "schema_version": "edufy.plan-inventory.hash-stores.v1",
+  "source_revision": "6503d7ba675645364dd5475f927e4c42a0a94125",
+  "count": 14,
+  "notes": [
+    "T10 expands wire command stores (input_hash), ai_run_request_admissions, mod_wire_admissions, and derived Government actor_hash.",
+    "Independent non-wire hashes (bil_reservations.request_hash, ai_tasks.request_hash, K2 prepare_input_hash) MUST NOT be altered without proven wire hash dependency."
+  ],
+  "stores": [
+    {
+      "service": "ai",
+      "module": "AiCore",
+      "migration": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": true,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "ai",
+      "module": "AiCore",
+      "migration": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "commerce",
+      "module": "Billing",
+      "migration": "modules/commerce/Billing/database/migrations/2026_10_16_190000_create_bil_wire_commands.php",
+      "tables": [
+        "bil_wire_commands"
+      ],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "content",
+      "module": "ContentStudio",
+      "migration": "modules/content/ContentStudio/database/migrations/2026_11_07_100000_create_kb_material_originals_and_rights_revisions.php",
+      "tables": [
+        "kb_material_originals",
+        "kb_material_processing_attempts",
+        "kb_material_rights_revisions"
+      ],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": false,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "files",
+      "module": "Files",
+      "migration": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": true,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "government",
+      "module": "Government",
+      "migration": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash",
+        "prepare_input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": true,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "identity",
+      "module": "Identity",
+      "migration": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": true,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "moderation",
+      "module": "Moderation",
+      "migration": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": true,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "moderation",
+      "module": "Moderation",
+      "migration": "modules/moderation/Moderation/database/migrations/2026_11_07_100100_create_mod_held_review_decisions.php",
+      "tables": [
+        "mod_held_review_admissions",
+        "mod_held_review_decisions"
+      ],
+      "hash_columns": [
+        "content_hash",
+        "input_hash"
+      ],
+      "has_char64": false,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "notifications",
+      "module": "Notifications",
+      "migration": "modules/notifications/Notifications/database/migrations/2026_10_11_180000_create_notification_external_intents.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "notifications",
+      "module": "Notifications",
+      "migration": "modules/notifications/Notifications/database/migrations/2026_10_16_210000_create_ntf_wire_commands.php",
+      "tables": [
+        "ntf_wire_commands"
+      ],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "platform",
+      "module": "Platform",
+      "migration": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+      "tables": [
+        "lifecycle_acknowledgements",
+        "lifecycle_commands",
+        "lifecycle_directory_entries",
+        "lifecycle_operations",
+        "lifecycle_subject_evidence"
+      ],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": false,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "platform",
+      "module": "Platform",
+      "migration": "modules/platform/Platform/database/migrations/2026_10_16_210000_create_platform_wire_commands.php",
+      "tables": [
+        "platform_wire_commands"
+      ],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": false,
+      "in_jcs_expansion_scope": true
+    },
+    {
+      "service": "school",
+      "module": "SchoolOrg",
+      "migration": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+      "tables": [],
+      "hash_columns": [
+        "input_hash"
+      ],
+      "has_char64": true,
+      "has_hex64_check": true,
+      "in_jcs_expansion_scope": true
+    }
+  ]
+}
