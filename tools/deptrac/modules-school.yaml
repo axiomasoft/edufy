@@ -1,0 +1,49 @@
+imports:
+  - modules-baseline.yaml
+
+deptrac:
+  paths:
+    - ../../modules/school
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+    - '#/vendor/#'
+  layers:
+    - name: SchoolOrg_Contracts
+      collectors: [{ type: classLike, value: '^SchoolOrg\\Contracts\\.*' }]
+    - name: SchoolOrg_Internal
+      collectors: [{ type: classLike, value: '^SchoolOrg\\(?!Contracts\\).*' }]
+    - name: Contingent_Contracts
+      collectors: [{ type: classLike, value: '^Contingent\\Contracts\\.*' }]
+    - name: Contingent_Internal
+      collectors: [{ type: classLike, value: '^Contingent\\(?!Contracts\\).*' }]
+    - name: Timetable_Contracts
+      collectors: [{ type: classLike, value: '^Timetable\\Contracts\\.*' }]
+    - name: Timetable_Internal
+      collectors: [{ type: classLike, value: '^Timetable\\(?!Contracts\\).*' }]
+    - name: Journal_Contracts
+      collectors: [{ type: classLike, value: '^Journal\\Contracts\\.*' }]
+    - name: Journal_Internal
+      collectors: [{ type: classLike, value: '^Journal\\(?!Contracts\\).*' }]
+    - name: Analytics_Contracts
+      collectors: [{ type: classLike, value: '^Analytics\\Contracts\\.*' }]
+    - name: Analytics_Internal
+      collectors: [{ type: classLike, value: '^Analytics\\(?!Contracts\\).*' }]
+    - name: Clubs_Contracts
+      collectors: [{ type: classLike, value: '^Clubs\\Contracts\\.*' }]
+    - name: Clubs_Internal
+      collectors: [{ type: classLike, value: '^Clubs\\(?!Contracts\\).*' }]
+
+  ruleset:
+    SchoolOrg_Contracts: []
+    SchoolOrg_Internal: [SchoolOrg_Contracts]
+    Contingent_Contracts: [SchoolOrg_Contracts]
+    Contingent_Internal: [Contingent_Contracts, SchoolOrg_Contracts]
+    Timetable_Contracts: [SchoolOrg_Contracts]
+    Timetable_Internal: [Timetable_Contracts, SchoolOrg_Contracts]
+    Journal_Contracts: [SchoolOrg_Contracts, Contingent_Contracts, Timetable_Contracts]
+    Journal_Internal: [Journal_Contracts, SchoolOrg_Contracts, Contingent_Contracts, Timetable_Contracts]
+    Analytics_Contracts: [SchoolOrg_Contracts, Contingent_Contracts, Journal_Contracts]
+    Analytics_Internal: [Analytics_Contracts, SchoolOrg_Contracts, Contingent_Contracts, Journal_Contracts]
+    Clubs_Contracts: [SchoolOrg_Contracts, Contingent_Contracts, Journal_Contracts]
+    Clubs_Internal: [Clubs_Contracts, SchoolOrg_Contracts, Contingent_Contracts, Journal_Contracts]

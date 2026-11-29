@@ -13,7 +13,7 @@ declare(strict_types=1);
  *  - composer-dependency-analyser per module (autoload section, app vendor): shadow / unused / unknown symbols.
  * Requires: composer -d apps/<s> install (vendor present) and composer -d tools install. Run in the tools container.
  * Writes <out>/<s>.json (counts + top entries) and prints a one-line summary. Findings are enforced by tools/tests/isolation-gate.php:
- * exit 1 on probe failure or refused partial facts, 64 on invalid usage. The gate also enforces dependency findings.
+ * exit 1 on probe failure, dependency findings or refused partial facts, 64 on invalid usage.
  */
 
 namespace EdufyTools;
@@ -62,6 +62,15 @@ if (! is_file($root.'/tools/vendor/bin/phpstan')) {
 
 $modules = modules();
 $service = readJson($app.'/service.json');
+$requires = [];
+foreach ($service['modules'] as $module) {
+    $m = $modules[$module];
+    $requires[$m['name']] = $m['composer']['require'] ?? [];
+}
+if (array_key_exists('edufy/contingent', $requires['edufy/school-org'] ?? [])) {
+    fail('isolation: SchoolOrg requires Contingent in production');
+}
+assertAcyclicModuleRequires($requires);
 $owners = []; // namespace prefix => service
 foreach ($modules as $m) {
     foreach (array_keys($m['composer']['autoload']['psr-4'] ?? []) as $ns) {
@@ -120,9 +129,32 @@ if ($paths !== []) {
         ."\$loader->unregister();\n\$clean->register(true);\n";
     file_put_contents($work.'/bootstrap.php', $shim);
     $neon = "includes:\n    - {$root}/tools/vendor/larastan/larastan/extension.neon\n    - {$root}/tools/phpstan/ast-facts.neon\nparameters:\n    level: {$level}\n    tmpDir: {$work}/phpstan-tmp\n"
+        ."    noImplicitQueryBuilderCall: true\n"
         ."    reportUnmatchedIgnoredErrors: false\n    treatPhpDocTypesAsCertain: false\n    bootstrapFiles:\n        - {$work}/bootstrap.php\n    scanDirectories:\n"
         .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths))."    paths:\n"
         .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths));
+    if ($id === 'identity') {
+        // Existing User::withTrashed() calls. Keep each exception tied to its file and count.
+        $legacyCalls = [
+            'Application/Consents/AppendOnlyConsentService.php' => 2,
+            'Application/Contacts/ResolveContacts.php' => 1,
+            'Application/Principals/ResolvePrincipals.php' => 2,
+            'Application/Users/MergeDuplicateAccounts.php' => 2,
+            'Application/Users/UserRecordWriter.php' => 1,
+            'Infrastructure/AccountRetentionClockReader.php' => 1,
+            'Infrastructure/CanonicalAccountReader.php' => 1,
+            'Infrastructure/Erasure/IdentityErasureHandler.php' => 1,
+            'Presentation/Internal/GlobalGrantsHandlers.php' => 1,
+        ];
+        $message = 'Call to static method Identity\\Domain\\Models\\User::withTrashed() is forwarded to the query builder.';
+        $neon .= "    ignoreErrors:\n";
+        foreach ($legacyCalls as $file => $count) {
+            $neon .= '        - message: '.json_encode('~^'.preg_quote($message, '~').'$~')."\n"
+                ."          identifier: larastan.noImplicitQueryBuilderCall\n"
+                .'          path: '.json_encode($app.'/vendor/edufy/identity/src/'.$file)."\n"
+                ."          count: {$count}\n          reportUnmatched: true\n";
+        }
+    }
     $neon .= "    edufyAstFacts:\n        service: ".json_encode($id)."\n        repoRoot: ".json_encode($root, JSON_UNESCAPED_SLASHES)
         ."\n        outputPath: ".json_encode($stagingPath, JSON_UNESCAPED_SLASHES)."\n        vendorMirrorMap:\n";
     foreach ($mirrorMap as $prefix => $relative) {
@@ -177,13 +209,14 @@ PHP;
         unlink($work.'/vendor');
     }
     $raw = implode("\n", $lines);
+    file_put_contents($work.'/phpstan.json', $raw);
     $mode = 'testbench';
     $bootError = null;
     $json = json_decode($raw, true);
     // `files` below counts files WITH findings; `scanned_php_files` is the analysed input, so a gate can tell "clean" from "nothing analysed".
     // Limit (review r2 R-2): it counts the *.php files under PHPStan's input paths, not the files PHPStan actually
     // parsed (PHPStan reports no such list); input files dropped by excludePaths/ignores are still counted.
-    $phpstan = ['exit' => $code, 'retry' => $retry, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
+    $phpstan = ['no_implicit_query_builder_call' => str_contains(file_get_contents($work.'/phpstan.neon'), "\n    noImplicitQueryBuilderCall: true\n"), 'exit' => $code, 'retry' => $retry, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
     if (! is_array($json)) {
         $phpstan['general_errors'][] = 'phpstan produced no JSON (see phpstan.stderr): '.substr(trim((string) @file_get_contents($work.'/phpstan.stderr')), 0, 600);
     } else {
@@ -236,7 +269,7 @@ foreach ($service['modules'] as $module) {
     // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
     // The self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
     // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
-    $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())"
+    $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())->setFileExtensions(['php'])"
         .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";
     $cmd = $phpBinary.' -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
         .' --config='.escapeshellarg($tmp.'/config.php')
@@ -255,26 +288,39 @@ foreach ($service['modules'] as $module) {
     $xml = implode("\n", $lines2);
     $lines2 = [];
     file_put_contents($tmp.'/report.xml', $xml);
-    $counts = ['exit' => $code2];
-    $classes = [];
-    if (preg_match_all('/<testsuite name="([^"]+)"[^>]*failures="(\d+)"/', $xml, $suites, PREG_SET_ORDER) > 0) {
-        foreach ($suites as $suite) {
-            $counts[$suite[1]] = (int) $suite[2];
+    $counts = ['exit' => $code2, 'shadow dependencies' => 0, 'unused dependencies' => 0, 'unknown classes' => 0];
+    $report = new \DOMDocument;
+    if ($xml === '' || ! $report->loadXML($xml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)
+        || $report->documentElement->tagName !== 'testsuites' || $report->doctype !== null) {
+        $counts['error'] = 'Invalid ShipMonk JUnit report: '.substr(trim((string) file_get_contents($tmp.'/stderr.txt')), 0, 600);
+    } else {
+        $classes = [];
+        $seen = [];
+        foreach ($report->documentElement->childNodes as $suite) {
+            if (! $suite instanceof \DOMElement) {
+                continue;
+            }
+            $category = $suite->getAttribute('name');
+            $failures = $suite->getAttribute('failures');
+            if ($suite->tagName !== 'testsuite' || $category === '' || isset($seen[$category]) || ! ctype_digit($failures)
+                || in_array($category, ['exit', 'error', 'unknown_classes_by_owner'], true)
+                || (int) $failures !== $suite->getElementsByTagName('testcase')->length) {
+                $counts['error'] = 'Invalid ShipMonk JUnit test suite';
+                break;
+            }
+            $seen[$category] = true;
+            $counts[$category] = (int) $failures;
+            if ($category === 'unknown classes') {
+                foreach ($suite->getElementsByTagName('testcase') as $case) {
+                    $owner = $ownerOf($case->getAttribute('name'));
+                    $classes[$owner] = ($classes[$owner] ?? 0) + 1;
+                }
+            }
         }
-    }
-    if (preg_match_all('/<testcase name="([^"]+)"/', $xml, $cases) > 0 && preg_match('/<testsuite name="unknown classes"(.*?)<\/testsuite>/s', $xml, $unknownSuite) === 1) {
-        preg_match_all('/<testcase name="([^"]+)"/', $unknownSuite[1], $unknownCases);
-        foreach ($unknownCases[1] as $class) {
-            $owner = $ownerOf(html_entity_decode($class));
-            $classes[$owner] = ($classes[$owner] ?? 0) + 1;
+        if ($classes !== []) {
+            ksort($classes);
+            $counts['unknown_classes_by_owner'] = $classes;
         }
-    }
-    if ($classes !== []) {
-        ksort($classes);
-        $counts['unknown_classes_by_owner'] = $classes;
-    }
-    if ($xml === '') {
-        $counts['error'] = substr(trim((string) file_get_contents($tmp.'/stderr.txt')), 0, 600);
     }
     $result['dependency_analyser'][$module] = $counts;
 }
@@ -289,7 +335,7 @@ $versions = array_column(astFactsManifest($root.'/tools/vendor/composer/installe
 // The isolation report keeps verbatim diagnostics, including local paths and stack traces.
 $errors = [];
 foreach ($p['general_errors'] ?? [] as $index => $message) {
-    $errors[] = str_contains($message, '/') ? "PHPStan general error ".($index + 1)." (see {$id} isolation report)" : $message;
+    $errors[] = str_contains($message, '/') ? 'PHPStan general error '.($index + 1)." (see {$id} isolation report)" : $message;
 }
 if (! $matchingSources) {
     $errors[] = 'Installed module sources differ from the workspace';
@@ -320,7 +366,36 @@ if ($facts['coverage']['status'] !== 'complete' && ! isset($opts['allow-partial'
     fwrite(STDERR, "isolation {$id}: partial AST coverage, publication refused\n");
     exit(1);
 }
+foreach ($result['dependency_analyser'] as $counts) {
+    if (array_key_exists('error', $counts) || array_filter($counts, static fn ($count): bool => is_int($count) && $count !== 0) !== []) {
+        exit(1);
+    }
+}
 exit($result['phpstan'] === null || ($result['phpstan']['general_errors'] === [] || $result['phpstan']['files'] > 0) ? 0 : 1);
+
+/** @param array<string, array<string, string>> $requires Production dependencies by service-local package. */
+function assertAcyclicModuleRequires(array $requires): void
+{
+    $active = [];
+    $visited = [];
+    $visit = static function (string $package) use (&$visit, &$active, &$visited, $requires): void {
+        if (isset($active[$package])) {
+            fail('isolation: cyclic module requirements: '.implode(' -> ', [...array_keys($active), $package]));
+        }
+        if (isset($visited[$package])) {
+            return;
+        }
+        $active[$package] = true;
+        foreach (array_keys(array_intersect_key($requires[$package], $requires)) as $dependency) {
+            $visit($dependency);
+        }
+        unset($active[$package]);
+        $visited[$package] = true;
+    };
+    foreach (array_keys($requires) as $package) {
+        $visit($package);
+    }
+}
 
 /** True only when every reported problem is a crashed parallel worker and PHPStan reported no file findings. */
 function isolationWorkerCrash(string $stdout, string $stderr): bool

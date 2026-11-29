@@ -25,7 +25,7 @@
 #   4 contracts  contracts check + export --check + compat against <base> (N/N-1)
 #   5 ledger     tools/bin/test ledger (test-migration ledger complete)
 #   6 pint       pint --test on changed PHP files and changed tools/bin scripts (CI checks the whole tree)
-#   7 quality    deptrac ratchet + static-arch rules (when PHP changed)
+#   7 quality    Deptrac ratchet (PHP or module config changes) + static-arch rules (PHP changes)
 #   8 locks      composer validate per impacted app; branch-independence probes when Composer inputs changed
 #   9 negatives  tools/tests/ci-negatives.sh + workspace-negatives.sh when tools/, .github/ or docker/ changed
 #  10 isolation  re-mirrored composer install apps/<s> (own lock) + tools/bin/isolation + isolation-gate
@@ -271,8 +271,16 @@ if [ "${#php_files[@]}" -gt 0 ] || [ "${#bin_files[@]}" -gt 0 ]; then
   [ -x tools/vendor/bin/pint ] || step tools-install tools --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
   step pint tools --entrypoint tools/vendor/bin/pint tools --test "${php_files[@]}" "${bin_files[@]}"
 fi
+if grep -qE '\.php$|^tools/deptrac/modules-[^/]+\.yaml$' "$OUT/changed.txt"; then
+  step deptrac tools --entrypoint bash tools -c '
+    rc=0
+    if [ "$1" -gt 0 ]; then
+      (cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress) || rc=1
+    fi
+    php tools/tests/module-boundary-ratchet.php --baseline-only || rc=1
+    exit "$rc"' bash "${#php_files[@]}"
+fi
 if [ "${#php_files[@]}" -gt 0 ]; then
-  step deptrac tools --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
   step static-arch tools --entrypoint php tools tools/tests/static-arch/run.php
 fi
 

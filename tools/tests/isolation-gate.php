@@ -14,10 +14,12 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__).'/bin/lib/ast-facts.php';
 
+const CDA_COUNTERS = ['exit', 'shadow dependencies', 'unused dependencies', 'unknown classes'];
+
 // Standalone acceptance run. With a report argument the gate only reads CI artifacts.
 if ($argc === 1) {
     $root = dirname(__DIR__, 2);
-    $out = $root.'/storage/hybrid/modernization/T14/isolation-gate';
+    $out = $root.'/storage/hybrid/modernization/T30/isolation-gate';
     foreach (['ai', 'student', 'admin'] as $id) {
         passthru(escapeshellarg(PHP_BINARY).' '.escapeshellarg($root.'/tools/bin/isolation').' '.$id.' --out='.escapeshellarg($out), $code);
         if ($code !== 0) {
@@ -27,6 +29,42 @@ if ($argc === 1) {
         if ($code !== 0) {
             exit($code);
         }
+        $config = $out.'/'.$id.'/phpstan.neon';
+        if ($id !== 'admin' && ! str_contains(file_get_contents($config), "\n    noImplicitQueryBuilderCall: true\n")) {
+            throw new RuntimeException("Generated configuration {$config} does not enable noImplicitQueryBuilderCall");
+        }
+    }
+    $report = json_decode(file_get_contents($out.'/ai.json'), true, flags: JSON_THROW_ON_ERROR);
+    $report['ast_facts']['path'] = $out.'/'.$report['ast_facts']['path'];
+    $tmp = $out.'/invalid-report-'.bin2hex(random_bytes(8));
+    if (! mkdir($tmp, 0700)) {
+        throw new RuntimeException("Cannot create {$tmp}");
+    }
+    $file = $tmp.'/ai.json';
+    try {
+        $cases = ['missing counters' => []];
+        foreach (CDA_COUNTERS as $key) {
+            $cases[$key] = [$key => 1];
+        }
+        $cases['error'] = ['error' => 'invalid JUnit'];
+        $cases['unused-ignore'] = ['unused-ignore' => 1];
+        foreach ($cases as $label => $counts) {
+            $invalid = $report;
+            $invalid['dependency_analyser']['AiCore'] = $counts === [] ? ['exit' => 0]
+                : $counts + $report['dependency_analyser']['AiCore'];
+            file_put_contents($file, json_encode($invalid, JSON_THROW_ON_ERROR));
+            $lines = [];
+            exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' '.escapeshellarg($file).' 2>&1', $lines, $code);
+            if ($code !== 1 || ! str_contains(implode("\n", $lines), 'dependency analyser AiCore:')) {
+                throw new RuntimeException("Gate accepted {$label}: ".implode("\n", $lines));
+            }
+            echo "isolation-gate rejects {$label}\n";
+        }
+    } finally {
+        if (is_file($file)) {
+            unlink($file);
+        }
+        rmdir($tmp);
     }
     exit(0);
 }
@@ -74,6 +112,9 @@ if ($empty) {
 } elseif (! is_array($phpstan)) {
     $failures[] = 'phpstan did not run although the service has production modules/presentation';
 } else {
+    if (($phpstan['no_implicit_query_builder_call'] ?? null) !== true) {
+        $failures[] = 'PHPStan configuration does not enable noImplicitQueryBuilderCall';
+    }
     if (($phpstan['exit'] ?? 1) !== 0) {
         $failures[] = 'phpstan exit '.json_encode($phpstan['exit'] ?? null);
     }
@@ -91,7 +132,9 @@ if ($empty) {
 }
 foreach ($expected as $module) {
     $cda = $report['dependency_analyser'][$module] ?? null;
-    if (! is_array($cda) || ($cda['exit'] ?? 1) !== 0) {
+    if (! is_array($cda) || array_key_exists('error', $cda)
+        || array_diff_key(array_fill_keys(CDA_COUNTERS, 0), $cda) !== []
+        || array_filter(array_diff_key($cda, ['unknown_classes_by_owner' => true]), static fn ($count): bool => $count !== 0) !== []) {
         $failures[] = "dependency analyser {$module}: ".json_encode($cda);
     }
 }

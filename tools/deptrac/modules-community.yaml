@@ -1,0 +1,25 @@
+imports:
+  - modules-baseline.yaml
+
+deptrac:
+  paths:
+    - ../../modules/community
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+    - '#/vendor/#'
+  layers:
+    - name: Social_Contracts
+      collectors: [{ type: classLike, value: '^Social\\Contracts\\.*' }]
+    - name: Social_Internal
+      collectors: [{ type: classLike, value: '^Social\\(?!Contracts\\).*' }]
+    - name: Messenger_Contracts
+      collectors: [{ type: classLike, value: '^Messenger\\Contracts\\.*' }]
+    - name: Messenger_Internal
+      collectors: [{ type: classLike, value: '^Messenger\\(?!Contracts\\).*' }]
+
+  ruleset:
+    Social_Contracts: []
+    Social_Internal: [Social_Contracts]
+    Messenger_Contracts: []
+    Messenger_Internal: [Messenger_Contracts]

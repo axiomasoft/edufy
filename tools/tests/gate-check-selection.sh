@@ -368,7 +368,7 @@ $line = implode(' ', $a); $step = getenv('CONTROL_FAIL');
 if (($step === 'contracts' && str_contains($line, 'tools/bin/contracts check'))
     || ($step === 'ledger' && str_contains($line, 'tools/bin/test ledger'))
     || ($step === 'pint' && str_contains($line, 'tools/vendor/bin/pint'))
-    || ($step === 'deptrac' && str_contains($line, 'deptrac analyse'))
+    || ($step === 'deptrac' && str_contains($line, 'tools/tests/module-boundary-ratchet.php --baseline-only'))
     || ($step === 'static-arch' && str_contains($line, 'static-arch/run.php'))) { exit(42); }
 // End the successful cheap-prefix control at locks; no app installs or later suites run with doubles.
 if ($step === 'locks' && str_contains($line, ' validate ')) { exit(43); }
@@ -398,6 +398,11 @@ foreach (['contracts', 'ledger', 'pint', 'deptrac', 'static-arch', 'locks'] as $
     $env = ['PATH' => $bin.':'.getenv('PATH'), 'CONTROL_LOG' => $log, 'CONTROL_FAIL' => $failure, 'GATE_MIN_MEM_MB' => '0'];
     $r = gate('fail-fast-'.$failure, $control, ['--item-base='.$item], exit: 1, env: $env);
     $commands = file_get_contents($log);
+    if ($failure === 'deptrac') {
+        need(str_contains($commands, 'deptrac analyse --config-file=layers.yaml --no-progress')
+            && str_contains($commands, 'tools/tests/module-boundary-ratchet.php --baseline-only'),
+            'Deptrac must run the vertical analysis and check the shared horizontal baseline');
+    }
     if ($failure !== 'locks') { need(! str_contains($commands, 'probe '), 'cheap failure reached expensive branch probes'); }
     need(str_contains($r['stdout'], 'FAILED at '.$failure), 'wrong controlled failure');
     if ($failure !== 'locks') { need(! in_array('locks', $r['stages'], true), 'locks executed before cheap failure'); }
@@ -410,6 +415,16 @@ foreach (['contracts', 'ledger', 'pint', 'deptrac', 'static-arch', 'locks'] as $
     $cleanupTrace = file_get_contents($unionEnv['CONTROL_LOG']);
     need(str_contains($cleanupTrace, '"rm","-f"') && str_contains($cleanupTrace, '"down","-v","--remove-orphans"'), 'failure cleanup lost');
     ok('union retains cheap failure and cleanup '.$failure);
+}
+foreach (['modules-baseline.yaml', 'modules-school.yaml'] as $config) {
+    $path = 'tools/deptrac/'.$config;
+    $d = fixture($config, fn ($d) => put($d.'/'.$path, 'deptrac: {}'));
+    $env = ['PATH' => $bin.':'.getenv('PATH'), 'CONTROL_LOG' => $evidence.'/control-'.$config.'.log',
+        'CONTROL_FAIL' => 'deptrac', 'GATE_MIN_MEM_MB' => '0'];
+    $r = gate('fail-fast-'.$config, $d, ['--item-base='.$item], exit: 1, env: $env);
+    need($r['changed_paths'] === [$path] && str_contains($r['stdout'], 'FAILED at deptrac')
+        && ! in_array('static-arch', $r['stages'], true), 'module YAML-only change missed the Deptrac check');
+    ok('module YAML-only change reaches the Deptrac check '.$config);
 }
 $env = ['PATH' => $bin.':'.getenv('PATH'), 'CONTROL_LOG' => $evidence.'/control-before.log', 'CONTROL_FAIL' => 'pint', 'GATE_MIN_MEM_MB' => '0'];
 $old = gate('fail-fast-before', $control, [], true, 1, $env);
@@ -494,7 +509,12 @@ foreach ($unionFixtures as $name => $d) {
     foreach ($union['stages'] as $stage) {
         $actual = stageTrace($union, $stage);
         $reference = stageTrace(str_starts_with($stage, 'suites-') || $stage === 'pgsql' ? $g2 : $g1, $stage);
-        need($actual !== '' && $actual === $reference, 'actual stage/scope mismatch '.$name.' '.$stage);
+        if ($stage === 'deptrac') {
+            need(str_contains($actual, '--config-file=layers.yaml --no-progress')
+                && str_contains($actual, 'tools/tests/module-boundary-ratchet.php --baseline-only'), 'Deptrac check missing '.$name);
+        } else {
+            need($actual !== '' && $actual === $reference, 'actual stage/scope mismatch '.$name.' '.$stage);
+        }
         $traces[$stage] = $actual;
     }
     need($g1['fixture_sha256'] === $g2['fixture_sha256'] && $g1['fixture_sha256'] === $union['fixture_sha256'], 'controlled candidate differs');

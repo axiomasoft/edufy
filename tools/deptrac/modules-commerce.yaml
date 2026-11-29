@@ -1,0 +1,25 @@
+imports:
+  - modules-baseline.yaml
+
+deptrac:
+  paths:
+    - ../../modules/commerce
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+    - '#/vendor/#'
+  layers:
+    - name: Billing_Contracts
+      collectors: [{ type: classLike, value: '^Billing\\Contracts\\.*' }]
+    - name: Billing_Internal
+      collectors: [{ type: classLike, value: '^Billing\\(?!Contracts\\).*' }]
+    - name: Marketplace_Contracts
+      collectors: [{ type: classLike, value: '^Marketplace\\Contracts\\.*' }]
+    - name: Marketplace_Internal
+      collectors: [{ type: classLike, value: '^Marketplace\\(?!Contracts\\).*' }]
+
+  ruleset:
+    Billing_Contracts: []
+    Billing_Internal: [Billing_Contracts]
+    Marketplace_Contracts: [Billing_Contracts]
+    Marketplace_Internal: [Marketplace_Contracts, Billing_Contracts]
