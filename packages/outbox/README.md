@@ -7,6 +7,21 @@ down/up cycle. Transactional carrier locks fence ingress before the empty check.
 Real migration tests exercise all five states, the empty control and a racing
 insert over a separate PostgreSQL connection on the owning disposable schema.
 
+Apply `2026_11_30_000200_add_intent_claim_leases.php` before deploying the
+updated `IntentWorker`. Each claim increments `attempt_count` and records a
+fresh `claim_token` and a deadline in `submitting_lease_until`. The worker
+sets `updated_at` on each state change. By default, `run($external)` claims
+one pending row (`DEFAULT_LIMIT = 1`) for 60 seconds (`DEFAULT_LEASE_SECONDS = 60`).
+Both the limit and the lease duration can be passed to `run()`.
+
+The external call runs after the claim transaction commits. The worker counts
+a confirmation only while it holds the matching token and the lease is live.
+A callback exception moves the matching claim to `uncertain`. Each run first
+calls `recoverExpired()`, which moves expired and legacy undated `submitting`
+rows to `uncertain` and returns the number recovered. Both completion and
+recovery clear the token and deadline. An external effect may already have
+succeeded, so reconcile `uncertain` rows by `idempotency_key` before any retry.
+
 `carrier_outbox` is a technical queue across the scopes of one owning service.
 Its `origin_scope_type/id` retain the explicit producer context separately from
 the event payload. OutboxWriter, transactional audit and the existing Files K2
