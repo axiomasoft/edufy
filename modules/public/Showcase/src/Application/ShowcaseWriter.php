@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Showcase\Application;
 
+use Closure;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use LogicException;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Enums\EnrollmentRequestStatus;
@@ -246,6 +249,26 @@ final readonly class ShowcaseWriter implements ShowcaseWriterContract
     public function transitionAction(string $kind, array $subject, array $payload): void
     {
         $requestId = $this->stringField(data: $subject, key: 'id');
+
+        if ($kind === 'begin_activation') {
+            $updated = EnrollmentRequest::withoutTimestamps(fn (): int => EnrollmentRequest::query()
+                ->whereKey($requestId)
+                ->where('school_id', $this->stringField(data: $subject, key: 'school_id'))
+                ->where('status', EnrollmentRequestStatus::Approved->value)
+                ->whereNull('activation_operation_id')
+                ->update([
+                    'activation_operation_id' => $this->stringField(data: $payload, key: 'activation_operation_id'),
+                    'activation_input_digest' => $this->stringField(data: $payload, key: 'activation_input_digest'),
+                    'activation_started_at' => $payload['activation_started_at'],
+                ]));
+
+            if ($updated !== 1) {
+                throw new LogicException('Enrollment request changed before activation custody was recorded.');
+            }
+
+            return;
+        }
+
         $updates = match ($kind) {
             'take_in_review' => array_filter([
                 'processed_by' => $payload['_actor_id'] ?? null,
@@ -286,13 +309,89 @@ final readonly class ShowcaseWriter implements ShowcaseWriterContract
         };
     }
 
-    public function finalizeActivation(string $requestId, string $enrollmentId, string $actorId): void
+    /**
+     * @param  Closure(string): string  $computeInputDigest
+     * @return array{school_id: string, operation_id: string}
+     */
+    public function beginActivation(string $requestId, Closure $computeInputDigest): array
     {
-        EnrollmentRequest::query()->whereKey($requestId)->update([
-            'status' => EnrollmentRequestStatus::Enrolled->value,
-            'enrollment_id' => $enrollmentId,
-            'processed_by' => $actorId,
-        ]);
+        return DB::transaction(function () use ($requestId, $computeInputDigest): array {
+            $request = EnrollmentRequest::query()->whereKey($requestId)->lockForUpdate()->firstOrFail();
+
+            if ($request->status !== EnrollmentRequestStatus::Approved) {
+                throw new LogicException('Only approved enrollment requests can be activated.');
+            }
+
+            $schoolId = $request->school_id;
+            if (! Str::isUuid($schoolId)) {
+                throw new LogicException('Enrollment request school identifier must be a UUID string.');
+            }
+
+            $inputDigest = $computeInputDigest($schoolId);
+            if ($request->activation_operation_id !== null) {
+                if (! hash_equals((string) $request->activation_input_digest, $inputDigest)) {
+                    throw new LogicException('Activation payload conflicts with retained activation custody.');
+                }
+
+                return ['school_id' => $schoolId, 'operation_id' => $request->activation_operation_id];
+            }
+
+            $operationId = (string) Str::uuid7();
+            $this->transitionAction(
+                kind: 'begin_activation',
+                subject: ['id' => $request->id, 'school_id' => $schoolId],
+                payload: [
+                    'activation_operation_id' => $operationId,
+                    'activation_input_digest' => $inputDigest,
+                    'activation_started_at' => now(),
+                ],
+            );
+
+            return ['school_id' => $schoolId, 'operation_id' => $operationId];
+        });
+    }
+
+    public function finalizeActivation(
+        string $requestId,
+        string $enrollmentId,
+        string $actorId,
+        ?string $expectedSchoolId = null,
+        ?string $expectedOperationId = null,
+    ): void {
+        DB::transaction(function () use ($requestId, $enrollmentId, $actorId, $expectedSchoolId, $expectedOperationId): void {
+            $query = EnrollmentRequest::query()
+                ->whereKey($requestId)
+                ->where('status', EnrollmentRequestStatus::Approved->value);
+
+            if ($expectedSchoolId !== null) {
+                $query->where('school_id', $expectedSchoolId);
+            }
+            if ($expectedOperationId !== null) {
+                $query->where('activation_operation_id', $expectedOperationId);
+            }
+
+            $updated = $query->update([
+                'status' => EnrollmentRequestStatus::Enrolled->value,
+                'enrollment_id' => $enrollmentId,
+                'processed_by' => $actorId,
+            ]);
+
+            if ($updated === 1) {
+                return;
+            }
+
+            $current = EnrollmentRequest::query()->whereKey($requestId)->lockForUpdate()->first();
+            if (
+                $current?->status === EnrollmentRequestStatus::Enrolled
+                && $current->enrollment_id === $enrollmentId
+                && ($expectedSchoolId === null || $current->school_id === $expectedSchoolId)
+                && ($expectedOperationId === null || $current->activation_operation_id === $expectedOperationId)
+            ) {
+                return;
+            }
+
+            throw new LogicException('Enrollment request custody changed before activation finalization.');
+        });
     }
 
     /**

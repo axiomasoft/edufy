@@ -15,5 +15,6 @@ interface EnrollmentService
         string $actorId,
         ?string $classId = null,
         ?string $entryOrderId = null,
+        ?string $operationId = null,
     ): EnrollmentData;
 }

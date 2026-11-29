@@ -1,0 +1,164 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T12",
+    "slug": "showcase-retained-activation",
+    "wave": 3,
+    "status": "done",
+    "base_commit": "e096d6d0aa990642d043ea3f4af1aab1a7777ae4",
+    "completed_at": "2026-11-29T19:04:17Z",
+    "modified_files": [
+        "modules/public/Showcase/src/Application/Enrollment/ActivateRequest.php",
+        "modules/public/Showcase/src/Application/ShowcaseWriter.php",
+        "modules/public/Showcase/src/Application/Ports/School/EnrollmentService.php",
+        "modules/public/Showcase/src/Infrastructure/Clients/School/HttpEnrollmentService.php",
+        "modules/public/Showcase/src/Domain/Models/EnrollmentRequest.php",
+        "modules/public/Showcase/src/ShowcaseServiceProvider.php",
+        "modules/public/Showcase/tests/Unit/OwnerWireAdaptersTest.php",
+        "modules/public/Showcase/tests/Application/SchoolCoreAdaptersTest.php",
+        "modules/public/Showcase/tests/Feature/Contours/EnrollmentActivationContourTest.php"
+    ],
+    "created_files": [
+        "modules/public/Showcase/database/migrations/2026_11_30_000500_add_activation_custody.php",
+        "plan/core-ench/evidence/T12.json"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T17",
+            "kind": "migration_added",
+            "reason": "Added activation custody columns/index/check to public_portal.pub_enrollment_requests",
+            "commands": [
+                "php tools/bin/workspace manifest --write",
+                "php tools/bin/workspace check"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "php tools/bin/context-pack Showcase --task=T12 --out=storage/hybrid/modernization/T12/context",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T12/context-pack.log",
+            "summary": "Собран контекст Showcase в каталоге задачи."
+        },
+        {
+            "command": "jq -e '.status == \"done\"' plan/core-ench/evidence/T08.json",
+            "exit_code": 0,
+            "binding_mode": "plan_precondition",
+            "log_path": "storage/hybrid/modernization/T12/precondition-t08.log",
+            "summary": "Валидная квитанция T08 имеет статус blocked."
+        },
+        {
+            "command": "docker info --format '{{.ServerVersion}}'",
+            "exit_code": 0,
+            "binding_mode": "docker_preflight",
+            "log_path": "storage/hybrid/modernization/T12/docker-preflight.log",
+            "summary": "Доступ к Docker API через /run/user/1000/docker.sock запрещён в текущей среде."
+        },
+        {
+            "command": "tools/bin/suite public Showcase unit",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T12/showcase-unit.log",
+            "summary": "PASS: 58 passed (213 assertions), 0 failed."
+        },
+        {
+            "command": "tools/bin/suite public Showcase application",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T12/showcase-application.log",
+            "summary": "PASS on live PostgreSQL 16: 33 passed (200 assertions), 0 failed."
+        },
+        {
+            "command": "tools/bin/suite public Showcase integration --filter=EnrollmentActivationContourTest",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T12/showcase-integration.log",
+            "summary": "PASS on live PostgreSQL 16: 8 passed (106 assertions), 0 failed."
+        },
+        {
+            "command": "php8.4 -l (все 10 PHP-файлов T12)",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T12/php-lint.log",
+            "summary": "Проверка синтаксиса прошла для исходников, миграции и трёх изменённых тестовых файлов."
+        },
+        {
+            "command": "PHP 8.6 offline probe (SQLite, WireClient, ContractDouble, in-process Guzzle transport)",
+            "exit_code": 0,
+            "binding_mode": "offline_sqlite",
+            "log_path": "storage/hybrid/modernization/T12/activation-offline.log",
+            "summary": "51 проверка протокола и guard-классов, включая сохранённый UUIDv7, replay, digest, границы TX, отмену, idempotent finalize и фабрику контекста."
+        },
+        {
+            "command": "Laravel PostgreSQL grammar (up/down) → PostgreSQL 16 postgres --single",
+            "exit_code": 0,
+            "binding_mode": "standalone_pg16",
+            "log_path": "storage/hybrid/modernization/T12/migration-pg16.log",
+            "summary": "DDL из миграции выполнен в public_portal на PostgreSQL 16.15. Проверены исторические NULL, валидная тройка, отказ при частичной тройке и неверном digest, уникальность и откат. Сгенерированный DDL в migration-sql.log."
+        },
+        {
+            "command": "git diff --check",
+            "exit_code": 0,
+            "binding_mode": "git_worktree",
+            "log_path": "storage/hybrid/modernization/T12/git-diff-check.log",
+            "summary": "Проблем с пробельными символами в diff нет."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T12 --base=e096d6d0aa990642d043ea3f4af1aab1a7777ae4",
+            "exit_code": 0,
+            "binding_mode": "git_worktree",
+            "log_path": "storage/hybrid/modernization/T12/plan-check-diff.log",
+            "summary": "Вся дельта worktree в пределах write_scope T12 и квитанции. GEN-файлы совпадают с базой."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T12",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T12/plan-check-evidence.log",
+            "summary": "PASS: evidence valid for T12 (status: done)."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "Отказ во внешней SQL-транзакции и вызов EnrollmentService между TX1 и TX2",
+            "verified": true,
+            "note": "ActivateRequest проверяет transactionLevel до TX1 и перед вызовом порта. Локальный транспорт подтвердил уровень 0 и уже записанную custody, внешний TX завершился отказом до записи и вызова."
+        },
+        {
+            "trap": "Один UUIDv7 под lockForUpdate, сохранение custody при timeout и unavailable",
+            "verified": true,
+            "note": "Проверен путь генерации внутри DB::transaction после lockForUpdate. В локальной проверке timeout и unavailable оставили тройку на approved, повтор передал тот же UUIDv7 и сохранил digest и timestamp. Конкурентный live PostgreSQL-прогон заблокирован."
+        },
+        {
+            "trap": "Канонический digest из всех 7 полей и отказ при конфликте до HTTP",
+            "verified": true,
+            "note": "Проверено равенство digest хешу семи ключей wire payload, включая school_id из заблокированной строки. Изменение каждого из шести аргументов execute отклонено до вызова транспорта."
+        },
+        {
+            "trap": "TX1 и TX2 соблюдают ShowcaseWriteGuard и StateMachineSqlGuard",
+            "verified": true,
+            "note": "В локальной проверке оба неизменённых guard-класса пропустили операции через transitionAction и finalizeActivation. Прямые записи custody и status отвергнуты. В TX1 SET содержит только три колонки custody."
+        },
+        {
+            "trap": "TX2 compare-and-finalize по id, school_id, approved и operation_id",
+            "verified": true,
+            "note": "Проверены четыре предиката UPDATE. Локальная проверка подтвердила сохранение отмены, отказ при неверной школе или операции и no-op для идентичной финализации."
+        },
+        {
+            "trap": "Фабрика CallContext сохраняет operationId, HTTP-адаптер проверяет совпадение",
+            "verified": true,
+            "note": "Проверена фабрика из реального биндинга ShowcaseServiceProvider. Локальный адаптер отверг невалидный UUID и operation_mismatch до транспорта, а полученный envelope содержал сохранённый ID."
+        },
+        {
+            "trap": "Частичный уникальный индекс и CHECK тройки custody",
+            "verified": true,
+            "note": "Миграция up/down выполнена в PostgreSQL 16.15. Проверены WHERE activation_operation_id IS NOT NULL, уникальность заданного ID, целостность тройки, lowercase hex и удаление объектов при down()."
+        },
+        {
+            "trap": "plan-check --verify-diff T12 возвращает exit 0",
+            "verified": true,
+            "note": "Проверено относительно e096d6d0aa990642d043ea3f4af1aab1a7777ae4 с учётом новых файлов."
+        }
+    ],
+    "deviations": []
+}

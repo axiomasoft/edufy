@@ -47,6 +47,16 @@ final class ShowcaseServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->app->bind(EnrollmentService::class, fn (): EnrollmentService => new HttpEnrollmentService(
             $this->schoolClient(), $this->app->make(TenantContext::class),
+            static fn (string $schoolId, ?string $operationId = null): CallContext => new CallContext(
+                operationId: $operationId ?? CallContext::uuid(),
+                correlationId: CallContext::uuid(),
+                scope: [
+                    'type' => 'school',
+                    'owner' => 'school',
+                    'id' => $schoolId,
+                    'purpose' => 'enrollment.activate',
+                ],
+            ),
         ));
         foreach ([SocialPort::class, NewsFeed::class] as $port) {
             $this->app->bind($port, fn (): HttpPublicPosts => new HttpPublicPosts(
