@@ -13,7 +13,7 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "9e6b68b221213d6b2a44e804246ce58dd3e9be70272717fcfc5d68f3330f34c3",
+        "sources_sha256": "7b255ef1dcfd913fe1d5bb843a37b17920fc38c4a3f8d4f8eceb8916f00e4979",
         "config_sha256": "4307f3d30b3c278db211b8c0888c2fda609b3faa77f2e91fa8fb7e60868fee6e",
         "vendor_sha256": "6ee88de945c98ac54ab1dfad45149c0ae375ddd070b0059ed89a8cfe64b7e443"
     },
@@ -6761,13 +6761,21 @@
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
             "line": 26,
             "from": "Identity\\Presentation\\Http\\DocumentationController::show",
+            "to": "Symfony\\Component\\HttpFoundation\\RedirectResponse::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
+            "line": 27,
+            "from": "Identity\\Presentation\\Http\\DocumentationController::show",
             "to": "Identity\\Presentation\\Http\\DocumentationController::destination",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 26,
+            "line": 27,
             "from": "Identity\\Presentation\\Http\\DocumentationController::show",
             "to": "Illuminate\\Http\\Request::getPathInfo",
             "kind": "method",
@@ -6775,15 +6783,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 26,
-            "from": "Identity\\Presentation\\Http\\DocumentationController::show",
-            "to": "Symfony\\Component\\HttpFoundation\\RedirectResponse::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 28,
+            "line": 32,
             "from": "Identity\\Presentation\\Http\\DocumentationController::show",
             "to": "Identity\\Contracts\\AccountReader::isPlatformAdministrator",
             "kind": "method",
@@ -6791,7 +6791,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 32,
+            "line": 36,
             "from": "Identity\\Presentation\\Http\\DocumentationController::show",
             "to": "Identity\\Presentation\\Http\\PrivateDocumentation::read",
             "kind": "method",
@@ -6799,7 +6799,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 37,
+            "line": 41,
             "from": "Identity\\Presentation\\Http\\DocumentationController::form",
             "to": "Identity\\Presentation\\Http\\DocumentationController::destination",
             "kind": "method",
@@ -6807,7 +6807,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 37,
+            "line": 41,
             "from": "Identity\\Presentation\\Http\\DocumentationController::form",
             "to": "Identity\\Presentation\\Http\\DocumentationController::loginForm",
             "kind": "method",
@@ -6815,40 +6815,8 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 37,
+            "line": 41,
             "from": "Identity\\Presentation\\Http\\DocumentationController::form",
-            "to": "Illuminate\\Http\\Request::input",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 42,
-            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
-            "to": "Identity\\Presentation\\Http\\DocumentationController::destination",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 42,
-            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
-            "to": "Illuminate\\Http\\Request::input",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 43,
-            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
-            "to": "Illuminate\\Http\\Request::input",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 44,
-            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
             "to": "Illuminate\\Http\\Request::input",
             "kind": "method",
             "commit_boundary": false
@@ -6857,7 +6825,15 @@
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
             "line": 46,
             "from": "Identity\\Presentation\\Http\\DocumentationController::login",
-            "to": "Identity\\Presentation\\Http\\IdentityBrowserSession::open",
+            "to": "Identity\\Presentation\\Http\\DocumentationController::destination",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
+            "line": 46,
+            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
+            "to": "Illuminate\\Http\\Request::input",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6865,7 +6841,15 @@
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
             "line": 47,
             "from": "Identity\\Presentation\\Http\\DocumentationController::login",
-            "to": "Identity\\Presentation\\Http\\DocumentationController::loginForm",
+            "to": "Illuminate\\Http\\Request::input",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
+            "line": 48,
+            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
+            "to": "Illuminate\\Http\\Request::input",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6873,13 +6857,29 @@
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
             "line": 50,
             "from": "Identity\\Presentation\\Http\\DocumentationController::login",
+            "to": "Identity\\Presentation\\Http\\IdentityBrowserSession::open",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
+            "line": 51,
+            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
+            "to": "Identity\\Presentation\\Http\\DocumentationController::loginForm",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
+            "line": 54,
+            "from": "Identity\\Presentation\\Http\\DocumentationController::login",
             "to": "Symfony\\Component\\HttpFoundation\\RedirectResponse::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 55,
+            "line": 59,
             "from": "Identity\\Presentation\\Http\\DocumentationController::logoutForm",
             "to": "Illuminate\\Contracts\\Routing\\ResponseFactory::view",
             "kind": "method",
@@ -6887,7 +6887,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 60,
+            "line": 64,
             "from": "Identity\\Presentation\\Http\\DocumentationController::logout",
             "to": "Identity\\Presentation\\Http\\IdentityBrowserSession::close",
             "kind": "method",
@@ -6895,7 +6895,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 62,
+            "line": 66,
             "from": "Identity\\Presentation\\Http\\DocumentationController::logout",
             "to": "Symfony\\Component\\HttpFoundation\\RedirectResponse::__construct",
             "kind": "new",
@@ -6903,7 +6903,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 67,
+            "line": 71,
             "from": "Identity\\Presentation\\Http\\DocumentationController::loginForm",
             "to": "Illuminate\\Contracts\\Routing\\ResponseFactory::view",
             "kind": "method",
@@ -6911,7 +6911,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/DocumentationController.php",
-            "line": 79,
+            "line": 83,
             "from": "Identity\\Presentation\\Http\\DocumentationController::destination",
             "to": "Identity\\Presentation\\Http\\PrivateDocumentation::safePath",
             "kind": "static",
@@ -7263,9 +7263,25 @@
         },
         {
             "file": "modules/identity/Identity/src/Presentation/Http/PrivateDocumentation.php",
-            "line": 32,
+            "line": 38,
             "from": "Identity\\Presentation\\Http\\PrivateDocumentation::read",
             "to": "Identity\\Presentation\\Http\\PrivateDocumentation::safePath",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/PrivateDocumentation.php",
+            "line": 61,
+            "from": "Identity\\Presentation\\Http\\PrivateDocumentation::read",
+            "to": "Identity\\Presentation\\Http\\PrivateDocumentation::useAccelRedirect",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Presentation/Http/PrivateDocumentation.php",
+            "line": 72,
+            "from": "AnonymousClass81c9f07d89fc518627ba54d468b29494::__construct",
+            "to": "Symfony\\Component\\HttpFoundation\\StreamedResponse::__construct",
             "kind": "static",
             "commit_boundary": false
         },
