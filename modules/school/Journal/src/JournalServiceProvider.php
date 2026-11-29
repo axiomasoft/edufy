@@ -8,6 +8,7 @@ use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
@@ -35,6 +36,8 @@ use Journal\Application\Homework\RequestAiCheck;
 use Journal\Application\Homework\ResolveSubmissionTerm;
 use Journal\Application\Homework\SubmissionAttachmentArchivePolicy;
 use Journal\Application\Homework\Submit;
+use Journal\Application\HomeworkDecision\ApplyHomeworkArchiveIntent;
+use Journal\Application\HomeworkDecision\PersistHomeworkDecisionEffect;
 use Journal\Application\Lesson\ConductLesson;
 use Journal\Application\Marks\BehaviorNoteWriter;
 use Journal\Application\Marks\CurrentMarkWriter;
@@ -162,11 +165,17 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);
         $this->app->scoped(abstract: StudentLessonReader::class, concrete: Infrastructure\StudentLessonReader::class);
         $this->app->bindIf(Contracts\HomeworkDecision\HomeworkTeacherDecisionPort::class, Infrastructure\Unavailable\Domain\UnavailableHomeworkTeacherDecision::class);
+        $this->app->bind(ApplyHomeworkArchiveIntent::class);
+        $this->app->bind(PersistHomeworkDecisionEffect::class);
         $this->app->scoped(Application\HomeworkDecision\HomeworkTeacherDecisionService::class, Application\HomeworkDecision\HomeworkTeacherDecisionService::class);
     }
 
     public function boot(): void
     {
+        $owners = $this->app->make(TenantSqlWriteOwnerRegistry::class);
+        $owners->register(PersistHomeworkDecisionEffect::class, 'persist');
+        $owners->register(ApplyHomeworkArchiveIntent::class, 'processOne', 'sweepSchool');
+
         $bind = function (Connection $connection): void {
             $connection->beforeExecuting(fn (string $sql, array $bindings, Connection $executing) => $this->app->make(Infrastructure\Reporting\JournalCaptureLock::class)->check($sql, $bindings, $executing));
             $connection->beforeExecuting(fn (string $sql) => $this->app->make(StatementWriteGuard::class)->check($sql));

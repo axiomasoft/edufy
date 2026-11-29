@@ -10,6 +10,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Client\WireResult;
 use Journal\Application\Ports\Files\ArchiveAttachments;
+use Ramsey\Uuid\Uuid;
 
 final readonly class HttpFilesArchiveAttachments implements ArchiveAttachments
 {
@@ -22,12 +23,25 @@ final readonly class HttpFilesArchiveAttachments implements ArchiveAttachments
     /** @param Closure(string): CallContext $context */
     public function __construct(private WireClient $client, private Closure $context) {}
 
-    public function archive(string $attachableType, string $attachableId): void
+    public function archive(string $attachableType, string $attachableId, ?string $idempotencyKey = null): void
     {
+        $context = ($this->context)('archive_attachments.archive');
+        if ($idempotencyKey !== null) {
+            $context = new CallContext(
+                Uuid::uuid5(Uuid::NAMESPACE_OID, $idempotencyKey)->toString(),
+                $context->correlationId,
+                $context->scope,
+                $context->actorCredential,
+                $context->causationId,
+                $context->expectedRevision,
+                $context->reason,
+            );
+        }
+
         $this->must($this->client->call(self::ARCHIVE, [
             'attachable_type' => $attachableType,
             'attachable_id' => $attachableId,
-        ], ($this->context)('archive_attachments.archive')), 'school.files.archive_attachments.archive');
+        ], $context), 'school.files.archive_attachments.archive');
     }
 
     public function releaseExpired(string $attachableType, string $attachableId): bool

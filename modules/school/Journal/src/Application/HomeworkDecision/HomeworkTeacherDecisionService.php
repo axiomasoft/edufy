@@ -8,13 +8,8 @@ use DomainException;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
-use Journal\Application\Homework\ResolveSubmissionTerm;
-use Journal\Application\Ports\Files\ArchiveAttachments;
 use Journal\Contracts\HomeworkDecision\HomeworkTeacherDecisionPort;
 use Journal\Contracts\HomeworkDecision\HomeworkTeacherDecisionReceipt;
-use Journal\Contracts\JournalException;
-use Journal\Contracts\MarkInput;
-use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
@@ -36,10 +31,8 @@ final readonly class HomeworkTeacherDecisionService
         private HomeworkTeacherDecisionPort $decisionPort,
         private ?TenantContext $tenant = null,
         private ?JournalPolicy $policy = null,
-        private ?MarkWriter $marks = null,
         private ?StateMachinePort $machine = null,
-        private ?ResolveSubmissionTerm $terms = null,
-        private ?ArchiveAttachments $archives = null,
+        private ?PersistHomeworkDecisionEffect $effects = null,
     ) {}
 
     /**
@@ -86,13 +79,16 @@ final readonly class HomeworkTeacherDecisionService
             throw new DomainException('H07_VIOLATION_ARTIFACT_CONFIRMATION_RECORDED_OFFICIAL_MARK');
         }
 
-        if ($persistToSubmission && ! $receipt->replayed) {
+        if ($persistToSubmission) {
             DB::transaction(function () use ($submissionId, $actorId, $aiTaskId, $actionId, $operationId, $proposalDigest, $aiArtifactPayload): void {
                 $submission = Submission::query()->whereKey($submissionId)->lockForUpdate()->firstOrFail();
                 $assignment = Assignment::query()->findOrFail($submission->assignment_id);
                 ($this->policy ?? app(JournalPolicy::class))->write(actorId: $actorId, subjectId: $assignment->classSubjectId());
 
                 $feedbackPayload = is_array($submission->ai_feedback) ? $submission->ai_feedback : [];
+                if (($feedbackPayload['confirmed_operation_id'] ?? null) === $operationId && $submission->status->value !== 'submitted') {
+                    return;
+                }
                 $feedbackPayload['confirmed_action_id'] = $actionId;
                 $feedbackPayload['confirmed_operation_id'] = $operationId;
                 $feedbackPayload['proposal_digest'] = $proposalDigest;
@@ -173,109 +169,43 @@ final readonly class HomeworkTeacherDecisionService
             teacherFeedback: $teacherFeedback,
         );
 
-        if ($persistToJournal && ! $receipt->replayed) {
-            return DB::transaction(function () use (
-                $submissionId,
-                $actorId,
-                $aiTaskId,
-                $decisionKind,
-                $markValue,
-                $teacherFeedback,
-                $receipt,
-            ): HomeworkTeacherDecisionReceipt {
-                $submission = Submission::query()->whereKey($submissionId)->lockForUpdate()->firstOrFail();
-                $assignment = Assignment::query()->findOrFail($submission->assignment_id);
-                $policy = $this->policy ?? app(JournalPolicy::class);
-                $subject = $policy->write(actorId: $actorId, subjectId: $assignment->classSubjectId());
-                $machine = $this->machine ?? app(StateMachinePort::class);
+        if ($persistToJournal) {
+            $effect = ($this->effects ?? app(PersistHomeworkDecisionEffect::class))->persist(
+                schoolId: $schoolId,
+                submissionId: $submissionId,
+                actorId: $actorId,
+                aiTaskId: $aiTaskId,
+                decisionOperationId: $decisionOperationId,
+                decisionKind: $decisionKind,
+                markValue: $markValue,
+                teacherFeedback: $teacherFeedback,
+                requiresArchive: $decisionKind === 'record_official_mark',
+                isRemoteReplay: $receipt->replayed,
+            );
+            if ($decisionKind !== 'record_official_mark') {
+                return $receipt;
+            }
 
-                if ($submission->status->value === 'ai_checked') {
-                    $machine->fire(
-                        edge: 'submission.review_ai',
-                        subjectType: 'submission',
-                        subjectId: $submissionId,
-                        actorId: $actorId,
-                    );
-                } elseif ($submission->status->value === 'submitted') {
-                    $machine->fire(
-                        edge: 'submission.review_without_ai',
-                        subjectType: 'submission',
-                        subjectId: $submissionId,
-                        actorId: $actorId,
-                    );
-                }
-
-                if ($decisionKind !== 'record_official_mark') {
-                    Submission::query()->whereKey($submissionId)->update([
-                        'reviewed_by' => $actorId,
-                        'reviewed_at' => now(),
-                        'teacher_feedback' => $teacherFeedback,
-                    ]);
-
-                    return $receipt;
-                }
-
-                if ($subject->scaleId === null) {
-                    throw new JournalException('Преподаванию не назначена шкала оценивания.');
-                }
-
-                $termId = ($this->terms ?? app(ResolveSubmissionTerm::class))->resolve(assignment: $assignment, submission: $submission);
-                $mark = ($this->marks ?? app(MarkWriter::class))->recordAiConfirmed(
-                    input: new MarkInput(
-                        studentId: $submission->student_id,
-                        classSubjectId: $assignment->classSubjectId(),
-                        kind: 'homework',
-                        value: (string) $markValue,
-                        scaleId: $subject->scaleId,
-                        classSessionId: $assignment->class_session_id,
-                        termId: $termId,
-                        comment: $teacherFeedback,
-                        assignmentId: $assignment->id,
-                        submissionId: $submission->id,
-                    ),
-                    actorId: $actorId,
-                    aiTaskId: $aiTaskId,
-                );
-
-                Submission::query()->whereKey($submissionId)->update([
-                    'mark_id' => $mark->id,
-                    'reviewed_by' => $actorId,
-                    'reviewed_at' => now(),
-                    'teacher_feedback' => $teacherFeedback,
-                ]);
-
-                $machine->fire(
-                    edge: 'submission.return',
-                    subjectType: 'submission',
-                    subjectId: $submissionId,
-                    actorId: $actorId,
-                );
-                ($this->archives ?? app(ArchiveAttachments::class))->archive(
-                    attachableType: Submission::class,
-                    attachableId: $submissionId,
-                );
-
-                return new HomeworkTeacherDecisionReceipt(
-                    schoolId: $receipt->schoolId,
-                    submissionId: $receipt->submissionId,
-                    assignmentId: $receipt->assignmentId,
-                    studentId: $receipt->studentId,
-                    actorId: $receipt->actorId,
-                    aiTaskId: $receipt->aiTaskId,
-                    actionId: $receipt->actionId,
-                    operationId: $receipt->operationId,
-                    stage: 'official_mark_recorded',
-                    decisionKind: $decisionKind,
-                    h07PredicateQualified: true,
-                    officialMarkRecorded: true,
-                    officialMarkId: $mark->id,
-                    officialMarkValue: $mark->value,
-                    teacherFeedback: $teacherFeedback,
-                    replayed: false,
-                    recoveredFromLostCommit: false,
-                    metadata: $receipt->metadata,
-                );
-            });
+            return new HomeworkTeacherDecisionReceipt(
+                schoolId: $receipt->schoolId,
+                submissionId: $receipt->submissionId,
+                assignmentId: $receipt->assignmentId,
+                studentId: $receipt->studentId,
+                actorId: $receipt->actorId,
+                aiTaskId: $receipt->aiTaskId,
+                actionId: $receipt->actionId,
+                operationId: $receipt->operationId,
+                stage: 'official_mark_recorded',
+                decisionKind: $decisionKind,
+                h07PredicateQualified: true,
+                officialMarkRecorded: true,
+                officialMarkId: $effect['mark_id'],
+                officialMarkValue: $effect['mark_value'],
+                teacherFeedback: $teacherFeedback,
+                replayed: $receipt->replayed,
+                recoveredFromLostCommit: $effect['recovered'],
+                metadata: $receipt->metadata,
+            );
         }
 
         return $receipt;

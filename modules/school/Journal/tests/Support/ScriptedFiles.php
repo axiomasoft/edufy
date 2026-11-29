@@ -28,6 +28,9 @@ final class ScriptedFiles implements ArchiveAttachments, AttachFile, HasAttachme
     /** @var array<string, true> attachable "type:id" archived by the school */
     private array $archived = [];
 
+    /** @var list<?string> */
+    public array $archiveKeys = [];
+
     public bool $unavailable = false;
 
     public static function current(): self
@@ -90,8 +93,9 @@ final class ScriptedFiles implements ArchiveAttachments, AttachFile, HasAttachme
         return false;
     }
 
-    public function archive(string $attachableType, string $attachableId): void
+    public function archive(string $attachableType, string $attachableId, ?string $idempotencyKey = null): void
     {
+        $this->archiveKeys[] = $idempotencyKey;
         $this->assertAvailable('archive_attachments.archive');
         $this->archived[$attachableType.':'.$attachableId] = true;
         foreach ($this->files as $id => $file) {
