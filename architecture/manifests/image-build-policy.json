@@ -1,0 +1,40 @@
+{
+  "schema_version": "edufy.image-build-policy.v1",
+  "builder": {
+    "require_buildkit": true,
+    "min_buildx_version": "0.12.0"
+  },
+  "attestations": {
+    "sbom": {
+      "enabled": true,
+      "format": "spdx",
+      "predicate_type": "https://spdx.dev/Document",
+      "generator_flag": "--sbom=true"
+    },
+    "provenance": {
+      "enabled": true,
+      "mode": "max",
+      "version": "v1",
+      "predicate_type": "https://slsa.dev/provenance/v1",
+      "generator_flag": "--provenance=mode=max,version=v1"
+    }
+  },
+  "exporters": {
+    "allowed": ["oci-layout", "registry", "containerd-store"],
+    "forbidden_for_release_attestation": ["classic-docker-load-only"]
+  },
+  "secret_hygiene": {
+    "forbidden_build_arg_patterns": [
+      "(?i)(password|secret|token|app_key|private_key|credential|auth_json|bearer)"
+    ],
+    "allowed_build_args": [
+      "BASE_IMAGE",
+      "SERVICE",
+      "COMPOSER_OFFLINE",
+      "BOOT_PROBE",
+      "GIT_SHA",
+      "LOCK_HASH",
+      "BASE_DIGEST"
+    ]
+  }
+}

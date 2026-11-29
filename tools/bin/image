@@ -5,7 +5,9 @@ declare(strict_types=1);
 
 /**
  * tools/bin/image build <service> [--base=<ref>] [--tag=<ref>] [--composer-cache=<directory>] [--boot-probe=strict|record] [--label=k=v ...]
+ *   [--attest=auto|required|off] [--oci-dir=<dir> | --push] [--build-arg=NAME=VALUE ...]
  * tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]
+ * tools/bin/image verify-attestations <service> (--oci-dir=<dir> | --digest=<ref@sha256:...>) [--expected-digest=<sha256:...>] [--out=<file>]
  *
  * build: stages a build context under storage/hybrid/image/<service>/context that contains ONLY
  *   packages/<chassis>/ (directories with composer.json), contracts/{_shared,<service>,<owners in service.json consumes>}/, modules/<service>/,
@@ -30,12 +32,15 @@ namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
 require __DIR__.'/lib/image-catalogs.php';
+require __DIR__.'/lib/image-attestations.php';
 require __DIR__.'/lib/private-documentation.php';
 
 [$args, $opts] = parseArgs($argv);
-if (isset($opts['help']) || count($args) !== 2 || ! in_array($args[0], ['build', 'inventory'], true)) {
+if (isset($opts['help']) || count($args) !== 2 || ! in_array($args[0], ['build', 'inventory', 'verify-attestations'], true)) {
     fwrite(STDOUT, "Usage: tools/bin/image build <service> [--tag=<ref>] [--base=<digest-ref>] [--composer-cache=<directory>]\n"
-        ."       tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]\n");
+        ."       [--attest=auto|required|off] [--oci-dir=<dir> | --push] [--build-arg=NAME=VALUE ...]\n"
+        ."       tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]\n"
+        ."       tools/bin/image verify-attestations <service> (--oci-dir=<dir> | --digest=<ref@sha256:...>) [--expected-digest=<sha256:...>] [--out=<file>]\n");
     exit(isset($opts['help']) ? 0 : 64);
 }
 [$command, $service] = $args;
@@ -44,7 +49,22 @@ if (preg_match(SERVICE_ID, $service) !== 1 || ! is_file(root()."/apps/{$service}
 }
 $tag = (string) ($opts['tag'] ?? "edufy/{$service}:local");
 
-exit($command === 'build' ? build($service, $tag, $opts) : inventory($service, $tag, $opts));
+// Preserve repeated build arguments so every occurrence is validated, including overwritten values.
+$opts['build-arg'] = [];
+foreach (array_slice($argv, 1) as $argument) {
+    if ($argument === '--build-arg' || str_starts_with($argument, '--build-arg=')) {
+        $opts['build-arg'][] = substr($argument, strlen('--build-arg='));
+    }
+}
+try {
+    exit(match ($command) {
+        'build' => build($service, $tag, $opts),
+        'inventory' => inventory($service, $tag, $opts),
+        'verify-attestations' => verifyAttestations($service, $opts),
+    });
+} catch (\RuntimeException $error) {
+    fail($error->getMessage());
+}
 
 function sh(array $cmd, ?string &$out = null, bool $passthru = false): int
 {
@@ -81,6 +101,45 @@ function labelArgs(array $opts): array
 function build(string $service, string $tag, array $opts): int
 {
     $root = root();
+    $policy = loadImageBuildPolicy($root);
+    $ociDir = $opts['oci-dir'] ?? null;
+    $push = isset($opts['push']);
+    $mode = $opts['attest'] ?? (($ociDir !== null || $push) ? 'required' : 'auto');
+    if (! in_array($mode, ['auto', 'required', 'off'], true)
+        || ($ociDir !== null && (! is_string($ociDir) || $ociDir === '' || $push))
+        || ($push && $opts['push'] !== true)
+        || ($mode === 'off' && ($ociDir !== null || $push))) {
+        fail('image: use --attest=auto|required|off and at most one attested exporter (--oci-dir=<dir> or --push)', 64);
+    }
+    if (! preg_match('~\A[a-zA-Z0-9][a-zA-Z0-9._:/-]*:([\w][\w.-]*)\z~', $tag, $tagMatch) || $tagMatch[1] === 'latest') {
+        fail('image: --tag requires an explicit tag other than the default mutable tag', 64);
+    }
+    $base = $opts['base'] ?? null;
+    $bootProbe = $opts['boot-probe'] ?? 'strict';
+    assertBuildArgsSafe($opts['build-arg'], $policy);
+    assertBuildArgsSafe(['SERVICE' => $service, 'BOOT_PROBE' => $bootProbe, ...($base === null ? [] : ['BASE_IMAGE' => $base])], $policy);
+    if (! in_array($bootProbe, ['strict', 'record'], true)) {
+        fail('image: --boot-probe expects strict or record', 64);
+    }
+    if ($base !== null && ! preg_match('~\A[a-zA-Z0-9][a-zA-Z0-9._:/-]*@sha256:[0-9a-f]{64}\z~', $base)) {
+        fail('image: --base must be pinned by digest (<ref>@sha256:...)', 64);
+    }
+    $exporter = $ociDir !== null ? 'oci-layout' : ($push ? 'registry' : null);
+    if ($exporter === null && $mode !== 'off') {
+        if (detectContainerdImageStore()) {
+            $exporter = 'containerd-store';
+        } elseif ($mode === 'required') {
+            fail('image: --attest=required cannot use classic docker --load (it silently drops OCI attestations); pass --oci-dir=<dir>, --push, or enable containerd image store');
+        } else {
+            fwrite(STDERR, "image: classic docker store detected; local --load build has no OCI attestations (use --oci-dir or --push for attested release build)\n");
+        }
+    }
+    if ($exporter !== null) {
+        if (! in_array($exporter, $policy['exporters']['allowed'], true)) {
+            fail("image: exporter {$exporter} is forbidden by policy");
+        }
+        assertBuildxSupported($policy);
+    }
     requireFreeDisk("image build {$service}");
     $stage = "{$root}/storage/hybrid/image/{$service}";
     $ctx = "{$stage}/context";
@@ -195,7 +254,6 @@ function build(string $service, string $tag, array $opts): int
         }
     }
 
-    $base = $opts['base'] ?? null;
     $baseDigest = null;
     if ($base === null) {
         fwrite(STDERR, "image: building source-free base (docker/php/Dockerfile target runtime)\n");
@@ -215,40 +273,197 @@ function build(string $service, string $tag, array $opts): int
         preg_match('/@(sha256:[0-9a-f]{64})/', (string) file_get_contents("{$root}/docker/php/Dockerfile"), $m);
         $baseDigest = 'local:'.$id.' from serversideup/php:8.5-fpm-nginx@'.($m[1] ?? 'unknown');
     } else {
-        if (preg_match('/@sha256:[0-9a-f]{64}$/', (string) $base) !== 1) {
-            fail('image: --base must be pinned by digest (<ref>@sha256:...)', 64);
-        }
-        $baseDigest = (string) $base;
+        $baseDigest = $base;
     }
     sh(['git', '-C', $root, 'rev-parse', 'HEAD'], $sha);
     $inputs = ["apps/{$service}", "modules/{$service}", 'packages', 'contracts', 'docker/app.Dockerfile',
-        'docker/php', 'docker/nginx', 'tools/bin/image', 'tools/bin/lib/image-catalogs.php', 'tools/bin/lib/private-documentation.php'];
+        'docker/php', 'docker/nginx', 'tools/bin/image', 'tools/bin/lib/image-catalogs.php', 'tools/bin/lib/private-documentation.php',
+        'tools/bin/lib/image-attestations.php', 'architecture/manifests/image-build-policy.json'];
     if ($service === 'identity') {
         array_push($inputs, 'docs', 'apps/*/service.json', 'modules/*/*/composer.json', 'architecture/manifests/modules.json', 'scripts/build-private-documentation.mjs');
     }
     sh(['git', '-C', $root, 'status', '--porcelain', '--', ...$inputs], $dirty);
     $gitSha = trim((string) $sha).(trim((string) $dirty) !== '' ? '-dirty' : '');
 
-    $cmd = array_merge(['docker', 'build', '-f', "{$root}/docker/app.Dockerfile", '-t', $tag,
-        '--target', $service === 'identity' ? 'identity-with-documentation' : 'runtime',
-        '--build-arg', "BASE_IMAGE={$base}", '--build-arg', "SERVICE={$service}",
-        '--build-arg', 'COMPOSER_OFFLINE='.($cache === null ? '0' : '1'),
-        '--build-arg', 'BOOT_PROBE='.($opts['boot-probe'] ?? 'strict'),
-        '--build-arg', "GIT_SHA={$gitSha}", '--build-arg', 'LOCK_HASH='.$lock['content-hash'],
-        '--build-arg', "BASE_DIGEST={$baseDigest}"], labelArgs($opts), $documentationLabels, [$ctx]);
-    $code = sh($cmd, $o, true);
-    if ($code === 0 && ($opts['boot-probe'] ?? 'strict') === 'record') {
-        if (sh(['docker', 'run', '--rm', '--network=none', '--entrypoint', 'cat', $tag,
-            '/var/www/html/var/edufy-build/package-discover.status'], $status) !== 0 || trim($status) !== 'ok') {
+    $buildArgs = [
+        'BASE_IMAGE' => $base, 'SERVICE' => $service, 'COMPOSER_OFFLINE' => $cache === null ? '0' : '1',
+        'BOOT_PROBE' => $bootProbe, 'GIT_SHA' => $gitSha, 'LOCK_HASH' => $lock['content-hash'], 'BASE_DIGEST' => $baseDigest,
+    ];
+    foreach ($opts['build-arg'] as $argument) {
+        [$name, $value] = explode('=', $argument, 2);
+        if (array_key_exists($name, $buildArgs) && $buildArgs[$name] !== $value) {
+            fail("image: --build-arg {$name} conflicts with the value selected by image build");
+        }
+        $buildArgs[$name] = $value;
+    }
+    assertBuildArgsSafe($buildArgs, $policy);
+    $buildOptions = ['-f', "{$root}/docker/app.Dockerfile", '-t', $tag,
+        '--target', $service === 'identity' ? 'identity-with-documentation' : 'runtime'];
+    foreach ($buildArgs as $name => $value) {
+        array_push($buildOptions, '--build-arg', "{$name}={$value}");
+    }
+    $buildOptions = [...$buildOptions, ...labelArgs($opts), ...$documentationLabels, $ctx];
+    $receipt = ['service' => $service, 'tag' => $tag, 'base' => $base, 'base_digest' => $baseDigest,
+        'git_sha' => $gitSha, 'lock_hash' => $lock['content-hash'], 'private' => $private,
+        'attestation_mode' => $exporter === null ? ($mode === 'off' ? 'off' : 'unattested_local_load') : $mode];
+    try {
+        $probeRef = $tag;
+        if ($exporter === null) {
+            $code = sh(['env', 'BUILDX_NO_DEFAULT_ATTESTATIONS=1', 'docker', 'build', ...$buildOptions], $o, true);
+        } else {
+            if ($ociDir !== null) {
+                $ociDir = attestationDirectory($ociDir, true);
+                if ($ociDir === $ctx || str_starts_with($ociDir, $ctx.'/')) {
+                    throw new \RuntimeException('image: OCI destination cannot be inside the build context');
+                }
+            }
+            [$receipt['attestations'], $receipt['image_ref']] = buildAttestedImage($tag, $exporter, $ociDir, $policy, $buildOptions);
+            $probeRef = $receipt['image_ref'];
+            $code = 0;
+            if ($bootProbe === 'record') {
+                if ($exporter === 'oci-layout') {
+                    attestationCommand(['docker', 'image', 'load', '--input', $ociDir.'/image.tar']);
+                } elseif ($exporter === 'registry') {
+                    attestationCommand(['docker', 'image', 'pull', $probeRef]);
+                }
+            }
+        }
+        if ($code === 0 && $bootProbe === 'record'
+            && (sh(['docker', 'run', '--rm', '--pull=never', '--network=none', '--entrypoint', 'cat', $probeRef,
+                '/var/www/html/var/edufy-build/package-discover.status'], $status) !== 0 || trim($status) !== 'ok')) {
             fwrite(STDERR, "image: discovery failed; the diagnostic image is available for inspection\n");
             $code = 1;
         }
+    } catch (\RuntimeException $error) {
+        fwrite(STDERR, $error->getMessage().PHP_EOL);
+        $code = 1;
     }
-    writeJson("{$stage}/build.json", ['service' => $service, 'tag' => $tag, 'base' => $base, 'base_digest' => $baseDigest,
-        'git_sha' => $gitSha, 'lock_hash' => $lock['content-hash'], 'private' => $private, 'exit' => $code]);
+    writeImageReceipt("{$stage}/build.json", [...$receipt, 'exit' => $code]);
     fwrite(STDERR, "image build {$service}: exit {$code}\n");
 
     return $code === 0 ? 0 : 1;
+}
+
+function buildAttestedImage(string $tag, string $exporter, ?string $ociDir, array $policy, array $options): array
+{
+    $metadata = tempnam(sys_get_temp_dir(), 'edufy-buildx-');
+    if ($metadata === false) {
+        throw new \RuntimeException('image: cannot allocate Buildx metadata file');
+    }
+    $archive = null;
+    $directoryLock = null;
+    try {
+        if ($ociDir !== null) {
+            $directoryLock = fopen($ociDir, 'r');
+            if (! $directoryLock || ! flock($directoryLock, LOCK_EX)) {
+                throw new \RuntimeException('image: cannot lock OCI output directory');
+            }
+            foreach (['image.tar', 'attestations.json'] as $name) {
+                $path = $ociDir.'/'.$name;
+                if (is_link($path) || (file_exists($path) && ! is_file($path))) {
+                    throw new \RuntimeException("image: unsafe OCI output {$path}");
+                }
+            }
+            $archive = tempnam($ociDir, '.edufy-oci-');
+            if ($archive === false) {
+                throw new \RuntimeException('image: cannot allocate OCI archive');
+            }
+        }
+        $output = match ($exporter) {
+            'oci-layout' => ['--output', 'type=oci,"dest='.str_replace('"', '""', $archive).'"'],
+            'registry' => ['--output', "type=image,name={$tag},push=true"],
+            'containerd-store' => ['--load'],
+        };
+        $command = ['docker', 'buildx', 'build',
+            $policy['attestations']['sbom']['generator_flag'], $policy['attestations']['provenance']['generator_flag'],
+            '--metadata-file', $metadata, ...$output, ...$options];
+        if (sh($command, $out, true) !== 0) {
+            throw new \RuntimeException('image: attested BuildKit build failed');
+        }
+        $data = attestationJson(attestationFile($metadata), 'Buildx metadata');
+        $digest = assertAttestationDigest($data['containerimage.digest'] ?? null);
+        $repository = substr($tag, 0, strrpos($tag, ':'));
+        $ref = $repository.'@'.$digest;
+        $report = match ($exporter) {
+            'oci-layout' => verifyOciArchiveAttestations($archive, $policy, $digest),
+            'registry' => verifyRegistryAttestations($repository, $digest, $policy),
+            'containerd-store' => verifyContainerdAttestations($ref, $digest, $policy),
+        };
+        if ($archive !== null) {
+            if (! rename($archive, $ociDir.'/image.tar')) {
+                throw new \RuntimeException('image: cannot publish verified OCI archive');
+            }
+            $archive = null;
+            writeImageReceipt($ociDir.'/attestations.json', $report);
+        }
+
+        return [$report, $ref];
+    } finally {
+        unlink($metadata);
+        if (is_string($archive)) {
+            unlink($archive);
+        }
+        if (is_resource($directoryLock)) {
+            fclose($directoryLock);
+        }
+    }
+}
+
+function writeImageReceipt(string $path, array $report): void
+{
+    $dir = dirname($path);
+    if (! is_dir($dir) && ! @mkdir($dir, 0777, true) && ! is_dir($dir)) {
+        throw new \RuntimeException("image: cannot create receipt directory {$dir}");
+    }
+    $temp = tempnam($dir, '.edufy-receipt-');
+    if ($temp === false) {
+        throw new \RuntimeException("image: cannot stage receipt {$path}");
+    }
+    try {
+        $bytes = encodeJson($report);
+        if (file_put_contents($temp, $bytes) !== strlen($bytes) || ! rename($temp, $path)) {
+            throw new \RuntimeException("image: cannot publish receipt {$path}");
+        }
+    } finally {
+        if (is_file($temp)) {
+            unlink($temp);
+        }
+    }
+}
+
+function verifyAttestations(string $service, array $opts): int
+{
+    $dir = $opts['oci-dir'] ?? null;
+    $ref = $opts['digest'] ?? null;
+    $expected = $opts['expected-digest'] ?? null;
+    $out = $opts['out'] ?? null;
+    if (($dir === null) === ($ref === null)) {
+        fail('image verify-attestations: pass exactly one of --oci-dir=<dir> or --digest=<ref@sha256:...>');
+    }
+    foreach (['oci-dir' => $dir, 'digest' => $ref, 'expected-digest' => $expected, 'out' => $out] as $option => $value) {
+        if ($value !== null && (! is_string($value) || $value === '')) {
+            fail("image verify-attestations: --{$option} requires a value");
+        }
+    }
+    if ($expected !== null) {
+        assertAttestationDigest($expected);
+        if ($ref !== null && ! str_ends_with($ref, '@'.$expected)) {
+            fail('image verify-attestations: --digest and --expected-digest differ');
+        }
+    }
+    $policy = loadImageBuildPolicy(root());
+    $report = $dir !== null ? verifyOciLayoutAttestations($dir, $policy, $expected) : verifyRegistryOrContainerdAttestations($ref, $policy);
+    if ($out !== null) {
+        $name = basename($out);
+        if (str_contains($out, "\0") || str_ends_with($out, '/') || in_array($name, ['.', '..'], true)) {
+            throw new \RuntimeException('image: invalid attestation receipt path');
+        }
+        $parent = attestationDirectory(dirname($out), create: true);
+        writeImageReceipt(rtrim($parent, '/').'/'.$name, $report);
+    }
+    fwrite(STDOUT, "image verify-attestations {$service}: OK ({$report['image_digest']})\n");
+
+    return 0;
 }
 
 function inventory(string $service, string $tag, array $opts): int
