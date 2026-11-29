@@ -1,0 +1,34 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/context-view.php';
+
+[$positional, $options] = parseArgs($argv);
+$usage = "Usage: tools/bin/ctx locate <query> [--json]\n"
+    ."       tools/bin/ctx slice <operation|scenario|Module> [--json]";
+if ($positional === [] && $options === ['help' => true]) {
+    echo $usage.PHP_EOL;
+    exit(0);
+}
+if (count($positional) !== 2 || ! in_array($positional[0], ['locate', 'slice'], true)
+    || trim($positional[1], " \t\r\n\\") === '' || ($options !== [] && $options !== ['json' => true])) {
+    fail($usage, 64);
+}
+
+try {
+    [$command, $target] = $positional;
+    if ($command === 'locate') {
+        $document = ctxLocate(root(), $target);
+        echo isset($options['json']) ? ctxJson($document) : formatCtxLocateText($document);
+        exit($document['hits'] === [] ? 1 : 0);
+    }
+
+    $document = ctxSlice(root(), $target);
+    echo isset($options['json']) ? ctxJson($document) : formatCtxSliceText($document);
+} catch (\RuntimeException|\JsonException $exception) {
+    fail('ctx: '.$exception->getMessage());
+}

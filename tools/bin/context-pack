@@ -10,22 +10,29 @@ namespace EdufyTools;
 require __DIR__.'/lib/workspace.php';
 
 [$positional, $options] = parseArgs($argv);
-$usage = 'Usage: tools/bin/context-pack <Module> [--task=<id>] [--out=<dir>]';
+$usage = 'Usage: tools/bin/context-pack <Module> [--task=<id>] [--out=<dir>] [--compact]';
 if ($positional === [] && $options === ['help' => true]) {
     fwrite(STDOUT, $usage.PHP_EOL
         ."Default output: .context/<task|Module>/ in the workspace; relative --out uses the current directory.\n"
         ."Run tools/bin/workspace manifest --write after changing module sources or metadata.\n"
         ."Writes module.json, service.json, contracts.json, dependencies.json, context.md, tests.txt,\n"
         ."owned-tables.json, migrations.txt and entrypoints.txt. Schema and source paths are workspace-relative.\n"
+        ."With --compact, writes slice.json and summary.md.\n"
         ."Module dependencies include local Composer requirements and remote HTTP ports.\n"
         ."Event consumption is attributed to services only in the full generated graph.\n");
     exit(0);
 }
 if (count($positional) !== 1 || preg_match(MODULE_NAME, $positional[0]) !== 1
-    || array_diff(array_keys($options), ['task', 'out']) !== []) {
+    || array_diff(array_keys($options), ['task', 'out', 'compact']) !== []) {
     fail($usage, 64);
 }
 foreach ($options as $key => $value) {
+    if ($key === 'compact') {
+        if ($value !== true) {
+            fail('context-pack: --compact does not take a value'.PHP_EOL.$usage, 64);
+        }
+        continue;
+    }
     if (! is_string($value) || $value === '' || str_contains($value, "\0")) {
         fail('context-pack: --'.$key.' requires a value'.PHP_EOL.$usage, 64);
     }
@@ -40,7 +47,27 @@ if (! is_file($cardPath)) {
     fail('context-pack: unknown module or missing card '.$module.' (run tools/bin/workspace manifest --write)', 64);
 }
 
+$out = $options['out'] ?? $root.'/.context/'.($options['task'] ?? $module);
 try {
+    if (isset($options['compact'])) {
+        require __DIR__.'/lib/context-view.php';
+        $slice = ctxSlice($root, $module);
+        $directory = rtrim($out, '/').'/';
+        writeContextFile($directory.'slice.json', ctxJson($slice));
+        writeContextFile($directory.'summary.md', renderCompactSummaryMarkdown($slice));
+        $fullPack = ['module.json', 'service.json', 'contracts.json', 'dependencies.json', 'context.md', 'tests.txt',
+            'owned-tables.json', 'migrations.txt', 'entrypoints.txt'];
+        $complete = array_filter($fullPack, static fn (string $name): bool => is_file($directory.$name)) === $fullPack;
+        foreach ($complete ? $fullPack : [] as $name) {
+            $path = $directory.$name;
+            if ((is_file($path) || is_link($path)) && ! @unlink($path)) {
+                throw new \RuntimeException('Cannot remove previous pack file '.$path);
+            }
+        }
+        fwrite(STDOUT, 'context-pack: '.$module.' -> '.$out.PHP_EOL);
+        exit(0);
+    }
+
     $card = readJson($cardPath);
     $service = readJson($root.'/apps/'.$card['service'].'/service.json');
     $graph = readJson($root.'/architecture/generated/dependencies.json');
@@ -109,7 +136,6 @@ try {
         'migrations.txt' => $lines(contextFiles($root, $directory.'/database/migrations', '.php')),
         'entrypoints.txt' => $lines(contextStrings($entrypoints)),
     ];
-    $out = $options['out'] ?? $root.'/.context/'.($options['task'] ?? $module);
     foreach ($files as $name => $contents) {
         writeContextFile(rtrim($out, '/').'/'.$name, $contents);
     }

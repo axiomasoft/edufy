@@ -3,322 +3,203 @@
 
 declare(strict_types=1);
 
-/*
- * tools/bin/capabilities path <service> <Class::method|operation-id> [--enable --reason=<text>] [--json]
- * tools/bin/capabilities enable-from-log <service> <test-log> --reason=<text>
- *   every "Capability unavailable: <id>" owned by <service> in a test log -> its Class::method -> `path --enable`
- *   (same foreign-table refusal); prints one line per id. Run `workspace manifest --write` afterwards.
- *
- * Lists every capability a use-case reaches, so a unit enables the whole needed set once instead of discovering
- * an "unavailable capability chain" one test run at a time. Static call graph over modules/<service>/<Module>/src:
- *   - OwnerAdmission::require('<id>') and ServiceCatalog::requireCapability('<id>') in each visited method,
- *   - edges: OwnerAdmission::resolve($x, T::class)->m(, app(T::class)->m(, $this->prop->m( (constructor-typed),
- *     $this->m(, T::m( ; interfaces fan out to every implementation in the service,
- *   - CapabilityUnavailable ids in Infrastructure/Unavailable adapters (foreign ports: need an owner double or wire),
- *   - DB::table('<t>') in visited methods, checked against architecture/manifests/data-ownership.json.
- *   - state-machine callbacks: ->fire(edge: '<name>' ...) follows the guard/policy/action closures of the
- *     New Named[Creation]Transition(name: '<name>', ...) block in the service's machine classes (closures are
- *     never called directly, so plain call edges miss e.g. RefundPurchase::recorded),
- * An operation id (e.g. commerce.reservations.capture) starts from the handler bound in the service provider.
- * --enable flips only capabilities owned by <service> that are not adapter ids, and refuses when a visited method
- * touches a table the service does not own; run `php tools/bin/workspace manifest --write` afterwards.
- */
+namespace EdufyTools;
 
-$root = dirname(__DIR__, 2);
-$args = array_values(array_filter(array_slice($argv, 1), fn (string $a): bool => ! str_starts_with($a, '--')));
-$opts = [];
-foreach (array_slice($argv, 1) as $a) {
-    if (str_starts_with($a, '--')) {
-        [$k, $v] = array_pad(explode('=', substr($a, 2), 2), 2, true);
-        $opts[$k] = $v;
-    }
+require __DIR__.'/lib/context-view.php';
+
+function refuseUnusableFacts(string $service): never
+{
+    fail("capabilities: refusing --enable because ast-facts/{$service}.json is stale or incomplete; run tools/bin/isolation {$service} --emit-ast-facts");
 }
-if (($args[0] ?? '') === 'enable-from-log' && count($args) === 3) {
-    [, $service, $logFile] = $args;
-    $reason = is_string($opts['reason'] ?? null) && $opts['reason'] !== '' ? $opts['reason'] : null;
-    if ($reason === null || ! is_file($logFile)) {
-        fwrite(STDERR, "capabilities: enable-from-log needs a readable log and --reason=<text>\n");
-        exit(64);
+
+function usableCapabilityFacts(array $loaded): bool
+{
+    // v1 gaps can carry a file and line without an enclosing method. Require service-level coverage.
+    return $loaded['valid'] && $loaded['freshness'] === 'fresh' && $loaded['status'] === 'complete' && $loaded['gaps'] === [];
+}
+
+function capabilityPath(string $root, string $service, string $start, array $options, array $loaded): void
+{
+    $facts = $loaded['facts'];
+    $enable = isset($options['enable']);
+    $usable = usableCapabilityFacts($loaded);
+    if ($enable && ! $usable) {
+        refuseUnusableFacts($service);
     }
-    preg_match_all('/Capability unavailable: ('.preg_quote($service, '/').'\.(?:application|infrastructure|domain|presentation|console)\.[A-Za-z0-9_.]+)/', (string) file_get_contents($logFile), $lm);
-    $sources = [];
-    foreach (glob("{$root}/modules/{$service}/*/src", GLOB_ONLYDIR) ?: [] as $src) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $f) {
-            if ($f->getExtension() === 'php') {
-                preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+(\w+)/m', (string) file_get_contents($f->getPathname()), $dm);
-                foreach ($dm[1] ?: [$f->getBasename('.php')] as $declared) {
-                    $sources[strtolower($declared)] = $declared;
-                }
+    if (! $usable) {
+        fwrite(STDERR, "WARNING: ast-facts stale/incomplete for {$service}\n");
+    }
+    $starts = ctxFactStarts($facts, $start);
+    if ($starts === [] && ($enable || $loaded['valid'])) {
+        fail("capabilities: start point {$start} not found in ast-facts/{$service}.json");
+    }
+    if ($enable && ! str_contains($start, '::')) {
+        foreach ($facts['wire_handlers'] ?? [] as $wire) {
+            if ($wire['operation_id'] === $start && ($wire['resolution'] !== 'resolved' || empty($wire['slots']['handler']))) {
+                refuseUnusableFacts($service);
             }
         }
     }
-    $rc = 0;
-    foreach (array_unique($lm[1]) as $id) {
-        $parts = explode('.', rtrim($id, '.'));
-        [$cls, $method] = $parts[1] === 'console' ? [end($parts), 'handle'] : [$parts[count($parts) - 2], end($parts)];
-        $class = $sources[strtolower($cls)] ?? null;
-        if ($class === null) {
-            echo "  ?? {$id} (no class {$cls} in modules/{$service})\n";
-            $rc = 1;
+    $graph = ctxWalkFacts($facts, $starts);
+    if ($enable && $graph['unresolved']) {
+        refuseUnusableFacts($service);
+    }
+    $manifest = $root.'/architecture/manifests/capabilities.json';
+    $catalog = readJson($manifest)['capabilities'];
+    $ownership = ctxOwnershipIndex(readJson($root.'/architecture/manifests/data-ownership.json'));
 
+    $capabilities = [];
+    foreach ($graph['capabilities'] as $use) {
+        $id = $use['capability_id'];
+        $cap = $catalog[$id] ?? [];
+        $adapter = $use['kind'] === 'unavailable_throw';
+        if ($adapter || ! isset($capabilities[$id])) {
+            $capabilities[$id] = ['id' => $id, 'available' => $cap['available'] ?? null, 'owner' => $cap['owner'] ?? null,
+                'kind' => $adapter ? 'adapter' : 'owner', 'via' => ctxShortSymbol($use['caller'])];
+        }
+    }
+    $rows = array_values($capabilities);
+    usort($rows, static fn (array $a, array $b): int => [$a['available'] === true, $a['id']] <=> [$b['available'] === true, $b['id']]);
+
+    $tables = $owners = $foreign = [];
+    foreach ($graph['tables'] as $access) {
+        $table = $access['table'];
+        if ($table === null) {
+            if ($enable) {
+                refuseUnusableFacts($service);
+            }
             continue;
         }
-        $out = [];
-        exec('php '.escapeshellarg(__FILE__).' path '.escapeshellarg($service).' '.escapeshellarg("{$class}::{$method}").' --enable '.escapeshellarg('--reason='.$reason).' 2>&1', $out, $code);
-        $last = (string) end($out);
-        echo "  {$class}::{$method}: ".($code === 0 ? $last : 'FAILED '.$last)."\n";
-        $rc = $code === 0 ? $rc : 1;
+        $via = ctxShortSymbol($access['via']);
+        $tables[$table] ??= $via;
+        $owners[$table] = ctxTableOwner($ownership, $table, $service)['owner_service'] ?? null;
+        if (! in_array($owners[$table], [$service, 'runtime'], true)) {
+            $foreign[$table] ??= $via;
+        }
+    }
+
+    if (isset($options['json'])) {
+        echo encodeJson([
+            'start' => $start, 'methods' => $graph['methods'], 'capabilities' => $rows, 'tables' => $tables,
+            'foreign_tables' => $foreign, 'freshness' => ['status' => $loaded['freshness']],
+            'coverage' => ['status' => $loaded['status'], 'gaps' => $loaded['gaps']],
+        ]);
+    } else {
+        printf("%s: %d methods, %d capabilities (%d unavailable), %d tables\n", $start, $graph['methods'], count($rows),
+            count(array_filter($rows, static fn (array $row): bool => $row['available'] !== true)), count($tables));
+        foreach ($rows as $row) {
+            printf("  %-4s %-8s %-80s %s\n", match ($row['available']) { true => 'ok', false => 'OFF', default => '??' },
+                $row['kind'], $row['id'], $row['via']);
+        }
+        foreach ($tables as $table => $via) {
+            printf("  table %-40s owner=%s %s\n", $table, $owners[$table] ?? '?', $via);
+        }
+    }
+    if (! $enable) {
+        return;
+    }
+    if ($foreign !== []) {
+        fail('capabilities: refusing --enable, foreign tables reached: '.implode(', ', array_keys($foreign)));
+    }
+    if (! is_string($options['reason'] ?? null) || $options['reason'] === '') {
+        fail('capabilities: --enable needs --reason=<text>', 64);
+    }
+    enableCapabilities($manifest, $service, $rows, $options['reason']);
+}
+
+function enableCapabilities(string $path, string $service, array $rows, string $reason): void
+{
+    // Lock the directory inode, which stays stable across atomic replacements of the manifest.
+    $lock = fopen(dirname($path), 'r');
+    if ($lock === false || ! flock($lock, LOCK_EX)) {
+        throw new \RuntimeException('cannot lock capability manifest directory');
+    }
+    $staged = null;
+    try {
+        $document = json_decode((string) file_get_contents($path), false, flags: JSON_THROW_ON_ERROR);
+        $changed = 0;
+        foreach ($rows as $row) {
+            $cap = $document->capabilities->{$row['id']} ?? null;
+            if ($row['kind'] === 'owner' && $cap?->available === false && $cap->owner === $service) {
+                $cap->available = true;
+                $cap->reason = $reason;
+                $changed++;
+            }
+        }
+        if ($changed > 0) {
+            $staged = tempnam(dirname($path), '.capabilities-');
+            $mode = fileperms($path);
+            if ($staged === false || $mode === false) {
+                throw new \RuntimeException('cannot stage capability manifest');
+            }
+            writeContextFile($staged, encodeJson($document, 2));
+            if (! chmod($staged, $mode & 0777) || ! rename($staged, $path)) {
+                throw new \RuntimeException('cannot publish capability manifest');
+            }
+        }
+        $message = "capabilities: enabled {$changed} owner capabilities; run php tools/bin/workspace manifest --write";
+        if ($changed > 0) {
+            // The gate requires capability admissions to be staged with the unit that enabled them.
+            exec('git -C '.escapeshellarg(dirname($path)).' add -- '.escapeshellarg($path), $output, $code);
+            $message .= $code === 0 ? "\ncapabilities: staged {$path}" : "\ncapabilities: WARNING could not stage {$path} (git add exit {$code})";
+        }
+        echo $message.PHP_EOL;
+    } finally {
+        if (is_string($staged) && is_file($staged)) {
+            unlink($staged);
+        }
+        fclose($lock);
+    }
+}
+
+[$args, $options] = parseArgs($argv);
+[$command, $service, $target] = array_pad($args, 3, '');
+if (count($args) !== 3 || ! in_array($command, ['path', 'enable-from-log'], true)
+    || preg_match('/^[a-z][a-z0-9_-]*$/D', $service) !== 1
+    || array_diff(array_keys($options), ['enable', 'reason', 'json']) !== []) {
+    fail("Usage: tools/bin/capabilities path <service> <Class::method|operation-id> [--enable --reason=<text>] [--json]\n"
+        ."       tools/bin/capabilities enable-from-log <service> <test-log> --reason=<text>", 64);
+}
+
+try {
+    $root = root();
+    $loaded = ctxReadFacts($root, $service, stableSnapshot: isset($options['enable']) || $command === 'enable-from-log');
+    if ($command === 'path') {
+        capabilityPath($root, $service, $target, $options, $loaded);
+        exit(0);
+    }
+
+    if (! is_string($options['reason'] ?? null) || $options['reason'] === '' || ! is_readable($target)) {
+        fail('capabilities: enable-from-log needs a readable log and --reason=<text>', 64);
+    }
+    preg_match_all('/Capability unavailable: ('.preg_quote($service, '/').'\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)/',
+        (string) file_get_contents($target), $matches);
+    if ($matches[1] !== [] && ! usableCapabilityFacts($loaded)) {
+        refuseUnusableFacts($service);
+    }
+    $starts = [];
+    foreach ($loaded['facts']['capability_uses'] ?? [] as $use) {
+        if ($use['kind'] === 'owner_require' && $use['capability_id'] !== null) {
+            $starts[$use['capability_id']][$use['caller']] = true;
+        }
+    }
+    $result = 0;
+    foreach (array_unique($matches[1]) as $id) {
+        if (! isset($starts[$id])) {
+            echo "  ?? {$id} (no owner guard in ast-facts/{$service}.json)\n";
+            $result = 1;
+            continue;
+        }
+        foreach (array_keys($starts[$id]) as $entrypoint) {
+            $arguments = [PHP_BINARY, __FILE__, 'path', $service, $entrypoint, '--enable', '--reason='.$options['reason']];
+            $output = [];
+            exec(implode(' ', array_map('escapeshellarg', $arguments)).' 2>&1', $output, $code);
+            echo '  '.$entrypoint.': '.($code === 0 ? '' : 'FAILED ').implode("\n  ", array_slice($output, -2))."\n";
+            $result = max($result, (int) ($code !== 0));
+        }
     }
     echo "capabilities: run php tools/bin/workspace manifest --write\n";
-    exit($rc);
+    exit($result);
+} catch (\RuntimeException|\JsonException $exception) {
+    fail('capabilities: '.$exception->getMessage());
 }
-if (($args[0] ?? '') !== 'path' || count($args) !== 3) {
-    fwrite(STDERR, "Usage: tools/bin/capabilities path <service> <Class::method|operation-id> [--enable --reason=<text>] [--json]\n");
-    exit(64);
-}
-[, $service, $start] = $args;
-
-// ---- index classes of the service
-$classes = []; // fqcn => [file, uses(alias=>fqcn), methods(name=>body), props(name=>list<fqcn>), implements, isInterface, ns]
-foreach (glob("{$root}/modules/{$service}/*/src", GLOB_ONLYDIR) ?: [] as $src) {
-    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS));
-    foreach ($it as $file) {
-        if ($file->getExtension() !== 'php') {
-            continue;
-        }
-        $source = (string) file_get_contents($file->getPathname());
-        // A file may declare several classes (e.g. LiveRecordingLifecycleHandler.php); index each one on
-        // its own slice of the file, sharing the namespace and imports.
-        if (preg_match('/^namespace\s+([^;]+);/m', $source, $ns) !== 1
-            || preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*(class|interface|trait|enum)\s+(\w+)([^{]*)\{/m', $source, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) < 1) {
-            continue;
-        }
-        foreach ($all as $k => $decl) {
-            $cm = array_map(fn (array $g): string => $g[0], $decl);
-            $code = substr($source, 0, (int) strpos($source, $decl[0][0])).substr($source, $decl[0][1], (($all[$k + 1][0][1] ?? strlen($source)) - $decl[0][1]));
-            $fq = $ns[1].'\\'.$cm[2];
-            $uses = [];
-            preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $code, $um, PREG_SET_ORDER);
-            foreach ($um as $u) {
-                $uses[$u[2] ?? substr($u[1], (int) strrpos($u[1], '\\') + 1)] = $u[1];
-            }
-            $resolve = function (string $name) use ($uses, $ns): string {
-                $name = ltrim($name, '\\');
-                $head = explode('\\', $name)[0];
-
-                return isset($uses[$head]) ? $uses[$head].substr($name, strlen($head)) : $ns[1].'\\'.$name;
-            };
-            $implements = [];
-            if (preg_match('/implements\s+([\w\\\\,\s]+)/', $cm[3], $im) === 1) {
-                foreach (preg_split('/\s*,\s*/', trim($im[1])) ?: [] as $i) {
-                    $implements[] = $resolve($i);
-                }
-            }
-            if (preg_match('/extends\s+([\w\\\\]+)/', $cm[3], $ex) === 1 && $cm[1] === 'interface') {
-                $implements[] = $resolve($ex[1]);
-            }
-            $methods = [];
-            preg_match_all('/function\s+(\w+)\s*\(/', $code, $fm, PREG_OFFSET_CAPTURE);
-            foreach ($fm[1] as [$name, $off]) {
-                $open = strpos($code, '{', $off);
-                $semi = strpos($code, ';', $off);
-                if ($open === false || ($semi !== false && $semi < $open)) {
-                    $methods[$name] = '';
-
-                    continue;
-                }
-                $depth = 0;
-                for ($i = $open, $n = strlen($code); $i < $n; $i++) {
-                    $depth += $code[$i] === '{' ? 1 : ($code[$i] === '}' ? -1 : 0);
-                    if ($depth === 0) {
-                        break;
-                    }
-                }
-                $methods[$name] = substr($code, $open, $i - $open + 1);
-            }
-            $props = [];
-            if (preg_match('/function\s+__construct\s*\(([^)]*)\)/s', $code, $ctor) === 1) {
-                preg_match_all('/(?:private|protected|public)\s+(?:readonly\s+)?([\w\\\\|?]+)\s+\$(\w+)/', $ctor[1], $pm, PREG_SET_ORDER);
-                foreach ($pm as $p) {
-                    $types = array_filter(explode('|', ltrim($p[1], '?')), fn (string $t): bool => ! in_array(strtolower($t), ['false', 'null', 'string', 'int', 'bool', 'array', 'float', 'callable', 'mixed'], true));
-                    $props[$p[2]] = array_map($resolve, array_values($types));
-                }
-            }
-            $classes[$fq] = ['file' => substr($file->getPathname(), strlen($root) + 1), 'resolve' => $resolve, 'methods' => $methods, 'props' => $props, 'implements' => $implements, 'interface' => $cm[1] === 'interface', 'code' => $code];
-        }
-    }
-}
-$impls = [];
-foreach ($classes as $fq => $c) {
-    foreach ($c['implements'] as $i) {
-        $impls[$i][] = $fq;
-    }
-}
-$expand = function (string $type) use (&$expand, $classes, $impls): array {
-    $out = isset($classes[$type]) && ! $classes[$type]['interface'] ? [$type] : [];
-    foreach ($impls[$type] ?? [] as $i) {
-        $out = array_merge($out, $expand($i));
-    }
-
-    return array_values(array_unique($out));
-};
-
-// state-machine transition blocks: edge name => list<[class, closure body text]>
-$transitions = [];
-foreach ($classes as $fq => $c) {
-    if (preg_match_all('/new\s+Named(?:Creation)?Transition\(\s*name:\s*\'([^\']+)\'/', $c['code'], $tm, PREG_OFFSET_CAPTURE) < 1) {
-        continue;
-    }
-    foreach ($tm[1] as $k => [$edge, $off]) {
-        $end = $tm[0][$k + 1][1] ?? strlen($c['code']);
-        $transitions[$edge][] = [$fq, substr($c['code'], $off, $end - $off)];
-    }
-}
-
-// ---- start point
-$queue = [];
-if (str_contains($start, '::')) {
-    [$cls, $m] = explode('::', $start, 2);
-    $matches = array_filter(array_keys($classes), fn (string $fq): bool => $fq === ltrim($cls, '\\') || str_ends_with($fq, '\\'.ltrim($cls, '\\')));
-    foreach ($matches as $fq) {
-        foreach ($expand($fq) ?: [$fq] as $t) {
-            $queue[] = [$t, $m];
-        }
-    }
-} else {
-    foreach ($classes as $fq => $c) {
-        if (preg_match('/->bind\(\s*\''.preg_quote($start, '/').'\'\s*,[^;]*?make\((\w+)::class\)->(\w+)\(/s', $c['code'], $bm) === 1) {
-            $queue[] = [($c['resolve'])($bm[1]), $bm[2]];
-        }
-    }
-}
-if ($queue === []) {
-    fwrite(STDERR, "capabilities: start point {$start} not found in modules/{$service}\n");
-    exit(1);
-}
-
-// ---- traverse
-$seen = [];
-$reached = []; // id => ['via' => Class::method, 'kind' => owner|adapter]
-$tables = []; // table => Class::method
-while ($queue !== []) {
-    [$fq, $m] = array_shift($queue);
-    if (isset($seen["{$fq}::{$m}"]) || ! isset($classes[$fq]['methods'][$m])) {
-        continue;
-    }
-    $seen["{$fq}::{$m}"] = true;
-    $c = $classes[$fq];
-    $body = $c['methods'][$m];
-    $via = substr($fq, (int) strrpos($fq, '\\') + 1)."::{$m}";
-    preg_match_all('/(?:OwnerAdmission::require|ServiceCatalog::requireCapability)\(\s*\'([^\']+)\'/', $body, $rm);
-    foreach ($rm[1] as $id) {
-        $reached[$id] ??= ['via' => $via, 'kind' => 'owner'];
-    }
-    if (str_contains($c['file'], '/Infrastructure/Unavailable/')) {
-        preg_match_all('/\'([a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]+){2,})\'/', $body.$c['code'], $am);
-        foreach (array_unique($am[1]) as $id) {
-            if (str_contains($c['code'], 'CapabilityUnavailable')) {
-                $reached[$id] ??= ['via' => $via, 'kind' => 'adapter'];
-            }
-        }
-    }
-    preg_match_all('/DB::table\(\s*\'([a-z0-9_]+)/', $body, $tm);
-    foreach ($tm[1] as $t) {
-        $tables[$t] ??= $via;
-    }
-    $edges = [];
-    preg_match_all('/(?:OwnerAdmission::resolve\([^,]+,\s*|app\(|make\()\\\\?([\w\\\\]+)::class\)\s*->\s*(\w+)\s*\(/', $body, $em, PREG_SET_ORDER);
-    foreach ($em as $e) {
-        $edges[] = [($c['resolve'])($e[1]), $e[2]];
-    }
-    preg_match_all('/\$this->(\w+)->(\w+)\s*\(/', $body, $pm, PREG_SET_ORDER);
-    foreach ($pm as $p) {
-        foreach ($c['props'][$p[1]] ?? [] as $t) {
-            $edges[] = [$t, $p[2]];
-        }
-    }
-    preg_match_all('/\$this->(\w+)\s*\(/', $body, $sm);
-    foreach ($sm[1] as $s) {
-        $edges[] = [$fq, $s];
-    }
-    preg_match_all('/(?<![\w$>])([A-Z]\w*)::(\w+)\s*\(/', $body, $stm, PREG_SET_ORDER);
-    foreach ($stm as $s) {
-        if (! in_array($s[1], ['OwnerAdmission', 'DB', 'self', 'static', 'parent'], true)) {
-            $edges[] = [($c['resolve'])($s[1]), $s[2]];
-        }
-        if ($s[1] === 'self' || $s[1] === 'static') {
-            $edges[] = [$fq, $s[2]];
-        }
-    }
-    preg_match_all('/->fire\(\s*(?:edge:\s*)?\'([^\']+)\'/', $body, $fm);
-    foreach (array_unique($fm[1]) as $edge) {
-        foreach ($transitions[$edge] ?? [] as [$mfq, $block]) {
-            // shared closures ($moderator/$system) live in the same method: the block text keeps only direct calls.
-            preg_match_all('/(?:app\(|make\()\\\\?([\w\\\\]+)::class\)\s*->\s*(\w+)\s*\(/', $block, $bm, PREG_SET_ORDER);
-            foreach ($bm as $b) {
-                $edges[] = [($classes[$mfq]['resolve'])($b[1]), $b[2]];
-            }
-        }
-    }
-    foreach ($edges as [$t, $mm]) {
-        foreach ($expand($t) ?: [$t] as $impl) {
-            $queue[] = [$impl, $mm];
-        }
-    }
-}
-
-// ---- report
-$capsPath = "{$root}/architecture/manifests/capabilities.json";
-$caps = json_decode((string) file_get_contents($capsPath), true, flags: JSON_THROW_ON_ERROR)['capabilities'];
-$ownership = json_decode((string) file_get_contents("{$root}/architecture/manifests/data-ownership.json"), true, flags: JSON_THROW_ON_ERROR)['objects'];
-$owner = [];
-foreach ($ownership as $o) {
-    if (($o['kind'] ?? null) === 'table') {
-        $owner[$o['name']] = $o['owner_service'];
-    }
-}
-$rows = [];
-foreach ($reached as $id => $r) {
-    $cap = $caps[$id] ?? null;
-    $rows[] = ['id' => $id, 'available' => $cap['available'] ?? null, 'owner' => $cap['owner'] ?? null, 'kind' => $r['kind'], 'via' => $r['via']];
-}
-usort($rows, fn (array $a, array $b): int => [$a['available'] === true, $a['id']] <=> [$b['available'] === true, $b['id']]);
-$foreignTables = array_filter($tables, fn (string $via, string $t): bool => ! in_array($owner[$t] ?? null, [$service, 'runtime'], true), ARRAY_FILTER_USE_BOTH);
-if (isset($opts['json'])) {
-    echo json_encode(['start' => $start, 'methods' => count($seen), 'capabilities' => $rows, 'tables' => $tables, 'foreign_tables' => $foreignTables], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
-} else {
-    printf("%s: %d methods, %d capabilities (%d unavailable), %d tables\n", $start, count($seen), count($rows), count(array_filter($rows, fn ($r) => $r['available'] !== true)), count($tables));
-    foreach ($rows as $r) {
-        printf("  %-4s %-8s %-80s %s\n", $r['available'] === true ? 'ok' : ($r['available'] === false ? 'OFF' : '??'), $r['kind'], $r['id'], $r['via']);
-    }
-    foreach ($tables as $t => $via) {
-        printf("  table %-40s owner=%s %s\n", $t, $owner[$t] ?? '?', $via);
-    }
-}
-if (isset($opts['enable'])) {
-    if ($foreignTables !== []) {
-        fwrite(STDERR, 'capabilities: refusing --enable, foreign tables reached: '.implode(', ', array_keys($foreignTables))."\n");
-        exit(1);
-    }
-    $reason = is_string($opts['reason'] ?? null) && $opts['reason'] !== '' ? $opts['reason'] : null;
-    if ($reason === null) {
-        fwrite(STDERR, "capabilities: --enable needs --reason=<text>\n");
-        exit(64);
-    }
-    $text = (string) file_get_contents($capsPath);
-    $n = 0;
-    foreach ($rows as $r) {
-        if ($r['kind'] !== 'owner' || $r['available'] !== false || $r['owner'] !== $service) {
-            continue;
-        }
-        $pattern = '/(    "'.preg_quote($r['id'], '/').'": \{\n      "available": )false(,\n      "owner": "'.preg_quote($service, '/').'",\n      "reason": )"[^"]*"/';
-        $text = (string) preg_replace($pattern, '${1}true${2}'.json_encode($reason, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $text, 1, $c);
-        $n += $c;
-    }
-    file_put_contents($capsPath, $text);
-    echo "capabilities: enabled {$n} owner capabilities; run php tools/bin/workspace manifest --write\n";
-    // Record files are committed with the unit (gate fails on unstaged records); stage what this command wrote.
-    exec('git -C '.escapeshellarg(dirname($capsPath)).' add -- '.escapeshellarg($capsPath), $o, $rc);
-    echo $rc === 0 ? "capabilities: staged {$capsPath}\n" : "capabilities: WARNING could not stage {$capsPath} (git add exit {$rc})\n";
-}
-exit(0);

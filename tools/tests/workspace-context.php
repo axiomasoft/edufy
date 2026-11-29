@@ -36,7 +36,8 @@ $run = static function (array $arguments, int $want = 0) use ($temporary, $expec
 };
 
 try {
-    foreach (['tools/bin/lib/workspace.php', 'tools/bin/workspace', 'tools/bin/context-pack'] as $path) {
+    foreach (['tools/bin/lib/workspace.php', 'tools/bin/lib/context-view.php', 'tools/bin/lib/ast-facts.php',
+        'tools/bin/workspace', 'tools/bin/context-pack'] as $path) {
         $put($path, (string) file_get_contents(root().'/'.$path));
     }
     $services = [];
@@ -187,6 +188,16 @@ PHP);
     }
     $run(['context-pack', 'Journal']);
     $expect(is_file($temporary.'/.context/Journal/module.json'), 'default output uses module name');
+    $run(['context-pack', 'Journal', '--compact', '--task=P2.5-compact']);
+    $compact = $temporary.'/.context/P2.5-compact';
+    $expect(scandir($compact) === ['.', '..', 'slice.json', 'summary.md'], 'compact pack writes only the two requested files');
+    $slice = readJson($compact.'/slice.json');
+    $expect($slice['schema_version'] === 'edufy.ctx-slice.v1' && $slice['tables']['manifest_slice'] === ['jrn_marks', 'lsn_assignments'],
+        'compact pack keeps the same owned tables as the full pack');
+    $expect($slice['coverage']['freshness'] === 'missing', 'compact pack works with JSON metadata before AST facts exist');
+    $expect(filesize($compact.'/slice.json') <= 12000 && filesize($compact.'/summary.md') <= 4000,
+        'compact pack meets both size budgets');
+    $run(['context-pack', 'Journal', '--compact=true'], 64);
     $run(['context-pack', 'Journal', '--task=../escape'], 64);
     $run(['context-pack', 'Journal', '--out'], 64);
     $run(['context-pack', 'Journal', '--unknown'], 64);
