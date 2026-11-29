@@ -8,6 +8,8 @@ specs: [S00, S16]
 audits: [DEV]
 evidence: plan/core-ench/evidence/T38.json
 log_dir: storage/hybrid/modernization/T38
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T38: Обязательное поле `binding_mode` (`live`/`double`/`mixed`/`unavailable`) в квитанциях `tools/bin/test`, `release-admit` и `release-acceptance.json`

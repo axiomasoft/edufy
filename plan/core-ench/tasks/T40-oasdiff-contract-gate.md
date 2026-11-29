@@ -8,6 +8,8 @@ specs: [S00, S13]
 audits: [BOUND, DEV]
 evidence: plan/core-ench/evidence/T40.json
 log_dir: storage/hybrid/modernization/T40
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T40: Блокирующий `oasdiff` N/N-1 breaking-change gate в `tools/bin/gate` и CI (`.github/workflows/tests.yml`)

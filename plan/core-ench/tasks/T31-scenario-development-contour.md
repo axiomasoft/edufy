@@ -8,6 +8,8 @@ specs: [S00, S16]
 audits: [DEV]
 evidence: plan/core-ench/evidence/T31.json
 log_dir: storage/hybrid/modernization/T31
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T31: Удалить legacy `svc-*`/root `app` из `compose.yaml`, добавить rootless Docker + Compose `>= 2.24.4` и сценарный `dev-contour`

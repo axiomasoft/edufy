@@ -8,6 +8,8 @@ specs: [S00, S02]
 audits: [WIRE]
 evidence: plan/core-ench/evidence/T19.json
 log_dir: storage/hybrid/modernization/T19
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T19: RFC 8785 `JsonCanonicalizer` (`jcs-sha256-v1:`) с dual-read совместимостью legacy 64-hex и `Government` `actorHash`

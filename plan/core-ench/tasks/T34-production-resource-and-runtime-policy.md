@@ -8,6 +8,8 @@ specs: [S00, S10, S11]
 audits: [OPS, NEW]
 evidence: plan/core-ench/evidence/T34.json
 log_dir: storage/hybrid/modernization/T34
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T34: Ресурсные бюджеты Production (14 HTTP), `php.ini`, `cache.serializable_classes`, `TRUSTED_PROXY=local`, `alwaysOnOneServer` и OPcache `file_cache_read_only`

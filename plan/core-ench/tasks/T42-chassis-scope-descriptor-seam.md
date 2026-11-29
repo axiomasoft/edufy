@@ -8,6 +8,8 @@ specs: [S00, S17]
 audits: [CRM]
 evidence: plan/core-ench/evidence/T42.json
 log_dir: storage/hybrid/modernization/T42
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T42: Шов `ScopeDescriptor` + параметризация `TenantSqlGuard` (с non-school фикстурой) и ratchet запрета новых продуктовых литералов в шасси

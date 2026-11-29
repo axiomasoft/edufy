@@ -8,6 +8,8 @@ specs: [S00, S18]
 audits: [TX, WIRE, OUT, DB, OPS, FILES, CTX]
 evidence: plan/core-ench/evidence/T44.json
 log_dir: storage/hybrid/modernization/T44
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T44: Воспроизводимый benchmark harness (`tools/bin/core-benchmark`) для замеров p50/p95/p99 и RSS по 8 целевым сценариям

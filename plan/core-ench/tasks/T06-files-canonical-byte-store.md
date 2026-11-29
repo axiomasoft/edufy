@@ -8,6 +8,8 @@ specs: [S00, S12]
 audits: [FILES, NEW]
 evidence: plan/core-ench/evidence/T06.json
 log_dir: storage/hybrid/modernization/T06
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T06: Единый канонический byte store для `FilesDisk` и `FileBytePurge`

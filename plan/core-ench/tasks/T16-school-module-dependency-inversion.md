@@ -8,6 +8,8 @@ specs: [S00, S13]
 audits: [BOUND]
 evidence: plan/core-ench/evidence/T16.json
 log_dir: storage/hybrid/modernization/T16
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T16: Разорвать цикл `SchoolOrg <-> Contingent`: перенести 4 контракта в `SchoolOrg\Contracts` и адаптеры в `Contingent`

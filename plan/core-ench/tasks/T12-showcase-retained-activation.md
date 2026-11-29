@@ -8,6 +8,8 @@ specs: [S00, S05]
 audits: [TX]
 evidence: plan/core-ench/evidence/T12.json
 log_dir: storage/hybrid/modernization/T12
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T12: Стабильный `activation_operation_id` (UUIDv7) + digest в `pub_enrollment_requests` и передача `CallContext`

@@ -8,6 +8,8 @@ specs: [S00, S16]
 audits: [DEV, OPS]
 evidence: plan/core-ench/evidence/T37.json
 log_dir: storage/hybrid/modernization/T37
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T37: BuildKit SBOM (SPDX) + SLSA Provenance (`mode=max,version=v1`) с OCI/containerd/registry экспортом и проверкой attestations

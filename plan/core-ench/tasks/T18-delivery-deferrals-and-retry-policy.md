@@ -8,6 +8,8 @@ specs: [S00, S06]
 audits: [OUT]
 evidence: plan/core-ench/evidence/T18.json
 log_dir: storage/hybrid/modernization/T18
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T18: Отдельный `out_of_order_deferrals`, fenced `attempts-1`, `max_attempts=12` и Equal Jitter в `integration.*`

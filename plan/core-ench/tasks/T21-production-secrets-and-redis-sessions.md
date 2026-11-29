@@ -8,6 +8,8 @@ specs: [S00, S10, S11]
 audits: [OPS, NEW]
 evidence: plan/core-ench/evidence/T21.json
 log_dir: storage/hybrid/modernization/T21
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T21: Dir-mount секретов (согласованный `FileSecrets` + inode check), Student Redis sessions и Redis 7 Multi-Part AOF

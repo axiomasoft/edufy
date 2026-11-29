@@ -8,6 +8,8 @@ specs: [S00, S02]
 audits: [WIRE, NEW]
 evidence: plan/core-ench/evidence/T10.json
 log_dir: storage/hybrid/modernization/T10
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T10: Expand-миграции `wire_commands`/`admissions` и `Government` `actor_hash` под версионный JCS (`varchar(96)`)

@@ -8,6 +8,8 @@ specs: [S00, S14]
 audits: [CTX, BOUND]
 evidence: plan/core-ench/evidence/T14.json
 log_dir: storage/hybrid/modernization/T14
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T14: Пять PHPStan 2.3 Collectors → детерминированный `architecture/generated/ast-facts/<service>.json`

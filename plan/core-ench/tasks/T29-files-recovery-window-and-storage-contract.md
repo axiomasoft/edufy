@@ -8,6 +8,8 @@ specs: [S00, S12]
 audits: [FILES]
 evidence: plan/core-ench/evidence/T29.json
 log_dir: storage/hybrid/modernization/T29
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T29: Конфигурируемый `FilesDisk`, интерфейс `ConditionalFileWrite` (S3-ready), окно `GC > PITR + 48h` и `files:verify-recovery`

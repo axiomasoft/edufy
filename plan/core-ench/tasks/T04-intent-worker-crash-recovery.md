@@ -8,6 +8,8 @@ specs: [S00, S06]
 audits: [OUT]
 evidence: plan/core-ench/evidence/T04.json
 log_dir: storage/hybrid/modernization/T04
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T04: Fenced `claim_token`, lease и crash-recovery для `IntentWorker` (`carrier_intents`)

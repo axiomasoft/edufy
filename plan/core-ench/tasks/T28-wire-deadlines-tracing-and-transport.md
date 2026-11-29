@@ -8,6 +8,8 @@ specs: [S00, S03]
 audits: [WIRE]
 evidence: plan/core-ench/evidence/T28.json
 log_dir: storage/hybrid/modernization/T28
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T28: `Edufy-Deadline-Remaining-Ms`, outbound W3C `traceparent`, `#[\NoDiscard]` и PHP 8.5 `curl_share_init_persistent` в `WireClient`

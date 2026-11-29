@@ -8,6 +8,8 @@ specs: [S00, S09]
 audits: [DB, OUT]
 evidence: plan/core-ench/evidence/T15.json
 log_dir: storage/hybrid/modernization/T15
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T15: Заменить сессионный `pg_try_advisory_lock` в `AiCore` consent worker на табличный lease + token

@@ -8,6 +8,8 @@ specs: [S00]
 audits: [TX, WIRE, OUT, DB, OPS, BOUND, CTX, FILES, DEV, CRM, NEW]
 evidence: plan/core-ench/evidence/T01.json
 log_dir: storage/hybrid/modernization/T01
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T01: Зафиксировать контракт плана, валидатор DAG/write-scope и инвентари

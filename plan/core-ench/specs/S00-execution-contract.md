@@ -18,8 +18,12 @@ specs: [S00, S01]
 audits: [WIRE, NEW]
 evidence: plan/core-ench/evidence/T03.json
 log_dir: storage/hybrid/modernization/T03
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 ```
+
+> **Правило ростера:** поля `executor` и `reviewer` в карточке `TXX-*.md` обязаны совпадать с `plan/core-ench/execution.json` и `plan/core-ench/EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md` (строгий инвариант `executor != reviewer`). При возобновлении после обрыва сессии оркестратор читает `storage/hybrid/modernization/PROGRESS.md`, `plan/core-ench/evidence/T*.json` и `git worktree list`, чтобы продолжить строго с первой незавершённой задачи текущей волны без повторного прогона уже принятых (`DONE` + `APPROVED`) задач.
 
 ## 2. Формат квитанции доказательств (`plan/core-ench/evidence/TXX.json`)
 

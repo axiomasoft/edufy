@@ -8,6 +8,8 @@ specs: [S00, S01]
 audits: [WIRE, NEW]
 evidence: plan/core-ench/evidence/T03.json
 log_dir: storage/hybrid/modernization/T03
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T03: Неблокирующий `try_lock` (`409 command_in_progress`) и фазы `observeReplay` до `prepareCommand`

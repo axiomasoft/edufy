@@ -8,6 +8,8 @@ specs: [S00]
 audits: [TX, WIRE, DB, OPS, CTX, BOUND]
 evidence: plan/core-ench/evidence/T17.json
 log_dir: storage/hybrid/modernization/T17
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T17: Интеграционный барьер Wave 3 — обновление `GEN`, `apps/school/composer.lock`, Compose и первичная генерация `ast-facts`

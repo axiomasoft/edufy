@@ -8,6 +8,8 @@ specs: [S00, S15]
 audits: [CTX]
 evidence: plan/core-ench/evidence/T24.json
 log_dir: storage/hybrid/modernization/T24
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T24: Плоский 4-уровневый CLI `tools/bin/ctx` (`locate`/`slice`), `context-pack --compact` и перевод `capabilities` на `ast-facts`

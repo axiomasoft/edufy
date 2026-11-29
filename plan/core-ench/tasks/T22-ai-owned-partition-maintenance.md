@@ -8,6 +8,8 @@ specs: [S00, S09]
 audits: [DB]
 evidence: plan/core-ench/evidence/T22.json
 log_dir: storage/hybrid/modernization/T22
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T22: AI-owned `DETACH PARTITION CONCURRENTLY` + `FINALIZE` maintenance adapter и журнал шагов

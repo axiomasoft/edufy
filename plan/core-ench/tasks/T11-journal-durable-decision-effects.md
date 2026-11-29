@@ -8,6 +8,8 @@ specs: [S00, S04]
 audits: [TX, NEW]
 evidence: plan/core-ench/evidence/T11.json
 log_dir: storage/hybrid/modernization/T11
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T11: Вынести `ArchiveAttachments` и AI IO из `DB::transaction` (`ConfirmAiCheck`, `ReviewAndReturn`, `HomeworkTeacherDecisionService`, `RejectAiCheck`) + durable local-effect recovery

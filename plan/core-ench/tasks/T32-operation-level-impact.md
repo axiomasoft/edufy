@@ -8,6 +8,8 @@ specs: [S00, S15]
 audits: [CTX, DEV]
 evidence: plan/core-ench/evidence/T32.json
 log_dir: storage/hybrid/modernization/T32
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T32: Узкий per-operation impact-анализ на базе `ast-facts` с безопасным расширением при неполном графе

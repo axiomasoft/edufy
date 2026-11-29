@@ -8,6 +8,8 @@ specs: [S00, S07]
 audits: [DB, OPS, NEW]
 evidence: plan/core-ench/evidence/T09.json
 log_dir: storage/hybrid/modernization/T09
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T09: Добавить `student` в `resource-budgets.json` и применить role-level timeouts PostgreSQL в `db provision`

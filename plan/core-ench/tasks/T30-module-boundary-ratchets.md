@@ -8,6 +8,8 @@ specs: [S00, S13]
 audits: [BOUND]
 evidence: plan/core-ench/evidence/T30.json
 log_dir: storage/hybrid/modernization/T30
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T30: Горизонтальный Deptrac per-module + baseline ratchet, Larastan `NoImplicitQueryBuilderCall` и усиление ShipMonk

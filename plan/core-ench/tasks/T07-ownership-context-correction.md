@@ -8,6 +8,8 @@ specs: [S00, S15]
 audits: [CTX]
 evidence: plan/core-ench/evidence/T07.json
 log_dir: storage/hybrid/modernization/T07
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T07: Исправить `owned-tables` (`jrn_marks` и все 21 модулей) и нормализовать 1 609 путей `Modules/` в `data-ownership.json`

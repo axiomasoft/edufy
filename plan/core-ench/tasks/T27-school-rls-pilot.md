@@ -8,6 +8,8 @@ specs: [S00, S08]
 audits: [DB]
 evidence: plan/core-ench/evidence/T27.json
 log_dir: storage/hybrid/modernization/T27
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T27: Пилот PostgreSQL 16 RLS (`ENABLE + FORCE` + InitPlan) на `school.org_calendar_days` с runtime-role и `EXPLAIN`-доказательством

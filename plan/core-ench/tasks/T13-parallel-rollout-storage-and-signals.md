@@ -8,6 +8,8 @@ specs: [S00, S10]
 audits: [OPS]
 evidence: plan/core-ench/evidence/T13.json
 log_dir: storage/hybrid/modernization/T13
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T13: Разделить `SIGQUIT` (HTTP) / `SIGTERM` (worker/scheduler), `nocopy` storage initializer и параллельный rollout

@@ -8,6 +8,8 @@ specs: [S00, S07]
 audits: [DB, NEW]
 evidence: plan/core-ench/evidence/T02.json
 log_dir: storage/hybrid/modernization/T02
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T02: Закалить SECURITY DEFINER (K1 в TX, `pg_temp`, `pg_proc` gate в `db verify`)

@@ -8,6 +8,8 @@ specs: [S00]
 audits: [CRM, OPS]
 evidence: plan/core-ench/evidence/T45.json
 log_dir: storage/hybrid/modernization/T45
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T45: Интеграционный барьер Wave 11 — финальная синхронизация `GEN`, manifests, contracts и build inputs

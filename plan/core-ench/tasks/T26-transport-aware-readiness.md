@@ -8,6 +8,8 @@ specs: [S00, S06]
 audits: [OUT, OPS, NEW]
 evidence: plan/core-ench/evidence/T26.json
 log_dir: storage/hybrid/modernization/T26
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T26: Узкая SQL-функция диагностики `integration.deliveries` и раздельные сигналы producer/consumer в `/ready`

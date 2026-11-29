@@ -8,6 +8,8 @@ specs: [S00, S10]
 audits: [OPS]
 evidence: plan/core-ench/evidence/T43.json
 log_dir: storage/hybrid/modernization/T43
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T43: Отдача приватной документации Identity `/documentation/` через Nginx `X-Accel-Redirect` (`location ^~ internal` + `private, no-store`)

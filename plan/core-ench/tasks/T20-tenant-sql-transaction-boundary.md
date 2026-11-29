@@ -8,6 +8,8 @@ specs: [S00, S08]
 audits: [DB]
 evidence: plan/core-ench/evidence/T20.json
 log_dir: storage/hybrid/modernization/T20
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T20: Примитив `TenantSqlTransaction` (`SET LOCAL` строго в короткой SQL TX) и совместимость с `ConnectionHygiene`

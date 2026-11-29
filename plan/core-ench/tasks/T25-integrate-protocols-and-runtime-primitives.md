@@ -8,6 +8,8 @@ specs: [S00]
 audits: [OUT, WIRE, DB, OPS, FILES, CTX]
 evidence: plan/core-ench/evidence/T25.json
 log_dir: storage/hybrid/modernization/T25
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T25: Интеграционный барьер Wave 5: обновление `GEN`, Compose и проверка совместимости JCS/Outbox/`ctx`

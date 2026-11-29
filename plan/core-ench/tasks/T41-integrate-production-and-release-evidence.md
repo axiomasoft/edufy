@@ -8,6 +8,8 @@ specs: [S00]
 audits: [OPS, WIRE, OUT, DEV, CTX, BOUND]
 evidence: plan/core-ench/evidence/T41.json
 log_dir: storage/hybrid/modernization/T41
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T41: Интеграционный барьер Wave 9 — синхронизация `GEN`, Compose (14 HTTP), `AGENTS.md`/`CLAUDE.md`, `ast-facts` и release receipts

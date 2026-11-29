@@ -8,6 +8,8 @@ specs: [S00]
 audits: [OUT, DB, WIRE, FILES, BOUND, DEV, CTX]
 evidence: plan/core-ench/evidence/T33.json
 log_dir: storage/hybrid/modernization/T33
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T33: Интеграционный барьер Wave 7: обновление `GEN`, проверка `W10`, RLS `EXPLAIN` и readiness-каталогов

@@ -2,15 +2,16 @@
 
 > **Снимок базы:** `6503d7ba675645364dd5475f927e4c42a0a94125` (2026-11-29)
 > **Соавторы архитектуры:** Antigravity + `gpt-6-astra` (`xhigh`), полная сверка обоих аудитов из `tmp/` по живому исходному коду
-> **Целевой исполнитель:** Codex GPT 6.2 (одна изолированная задача = один проход; единый ревьюер = максимум мелкие правки)
+> **Целевые исполнители и оркестрация:** оркестратор **Gemini 4 Hydrogen Low** (или **Neon**); исполнители **`gpt-6.2-sol`** (31 задача) и **`gpt-6.2-astra`** (15 сложных задач); независимые ревьюеры **`gpt-6.2-astra`** / **`gemini-4-neon`** (`executor != reviewer`, Double Review на `T46`) — см. [`EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md`](EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md)
 > **Стек:** PHP `~8.5.0`, Laravel `v13.35.0`, PostgreSQL `16` (+ `pgvector`), Redis `7`, Docker Compose, PHPStan `2.3.1` / Larastan `3.13.0`, Deptrac `3.0.0`, ShipMonk `1.8.4`, Opis JSON Schema `2.6.0`
 
 ## 1. Как устроена папка `plan/core-ench/`
 
 ```text
 plan/core-ench/
-  README.md                 # Эта точка входа для исполнителя и ревьюера
-  decisions.md              # Закрытые архитектурные решения (ADR) — исполнитель не спорит и не перепридумывает
+  README.md                               # Эта точка входа для исполнителя и ревьюера
+  EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md # Ростер 46 задач (sol/astra/neon), протокол worktree-параллелизма и /goal-промпт для Hydrogen
+  decisions.md                            # Закрытые архитектурные решения (ADR) — исполнитель не спорит и не перепридумывает
   audit-map.md              # Сверка всех пунктов обоих аудитов tmp/ с реальным кодом (Confirmed / Hidden / False / Deferred)
   execution.json            # Единый машиночитаемый DAG всех 46 задач (волны 0..13, зависимости, specs, проверки)
   write-scopes.json         # Строгая матрица write_scope каждой задачи (0 пересечений файлов внутри одной волны)

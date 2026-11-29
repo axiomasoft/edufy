@@ -8,6 +8,8 @@ specs: [S00, S15]
 audits: [CTX]
 evidence: plan/core-ench/evidence/T39.json
 log_dir: storage/hybrid/modernization/T39
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T39: Очистка 54 drift-вхождений в `.claude/`, обновление L0-исходников `.ai/guidelines/` и негативный gate в `tools/bin/docs-check`

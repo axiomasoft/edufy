@@ -8,6 +8,8 @@ specs: [S00, S11]
 audits: [OPS, NEW]
 evidence: plan/core-ench/evidence/T05.json
 log_dir: storage/hybrid/modernization/T05
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T05: Обязательная Identity-валидация и рекурсивный allowlist в Student `AssistedProcessController`

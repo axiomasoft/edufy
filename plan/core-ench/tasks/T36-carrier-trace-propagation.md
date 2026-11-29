@@ -8,6 +8,8 @@ specs: [S00, S03, S06]
 audits: [OUT, OPS]
 evidence: plan/core-ench/evidence/T36.json
 log_dir: storage/hybrid/modernization/T36
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T36: Сквозной W3C `traceparent` через `EventEnvelopeData`, `carrier_outbox`, `integration.publications` и `FencedConsumer`

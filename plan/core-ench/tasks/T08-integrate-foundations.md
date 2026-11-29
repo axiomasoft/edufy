@@ -8,6 +8,8 @@ specs: [S00]
 audits: [DB, WIRE, OUT, OPS, FILES, CTX]
 evidence: plan/core-ench/evidence/T08.json
 log_dir: storage/hybrid/modernization/T08
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T08: Интеграционный барьер Wave 1: регенерация `GEN`, manifests, contracts и scoped suites

@@ -8,6 +8,8 @@ specs: [S00, S03]
 audits: [WIRE, TX]
 evidence: plan/core-ench/evidence/T35.json
 log_dir: storage/hybrid/modernization/T35
+executor: gpt-6.2-astra
+reviewer: [gemini-4-neon]
 ---
 
 # T35: Бюджетирование и дедупликация наблюдений в `ai.runs.request` под 8s sensitive deadline

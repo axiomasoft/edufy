@@ -8,6 +8,8 @@ specs: [S00, S12]
 audits: [FILES]
 evidence: plan/core-ench/evidence/T23.json
 log_dir: storage/hybrid/modernization/T23
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra]
 ---
 
 # T23: Потоковая выдача и `X-Accel-Redirect` для `Files` `ServeReceipt` без буферизации 32 MiB в RAM

@@ -8,6 +8,8 @@ specs: [S00, S18]
 audits: [TX, WIRE, OUT, DB, OPS, BOUND, CTX, FILES, DEV, CRM, NEW]
 evidence: plan/core-ench/evidence/T46.json
 log_dir: storage/hybrid/modernization/T46
+executor: gpt-6.2-sol
+reviewer: [gpt-6.2-astra, gemini-4-neon]
 ---
 
 # T46: Финальная аварийная, производительная и релизная квалификация всего ядра (`F01..F15` + 8 бенчмарков + full/image/release gates)
