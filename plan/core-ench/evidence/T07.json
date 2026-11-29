@@ -1,0 +1,98 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T07",
+  "slug": "ownership-context-correction",
+  "wave": 1,
+  "status": "done",
+  "base_commit": "e7dadc8a36758be3e7b5176bb8d1bdc4f3b0d78a",
+  "completed_at": "2026-11-29T17:38:46Z",
+  "modified_files": [
+    "tools/bin/lib/workspace.php",
+    "architecture/manifests/data-ownership.json",
+    "tools/tests/workspace-context.php"
+  ],
+  "created_files": [
+    "tools/tests/ownership-context-coverage.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T08",
+      "kind": "workspace_manifests_and_catalogs",
+      "reason": "resolveModuleOwnedTables now merges canonical table ownership with explicit module tables and excludes technical carriers and tables owned by integration or runtime even when explicitly listed in modules.json. data-ownership.json normalizes 1,608 source paths and one legacy notation reference, refreshes three SHA-256 values, and marks 18 service-owned AzGuard tables as technical carriers. Refresh architecture/generated/modules/*.json, apps/*/bootstrap/catalog/data-ownership.json and module CONTEXT.md passports through the workspace manifest generator.",
+      "commands": [
+        "php tools/bin/workspace manifest --write",
+        "php tools/bin/workspace check"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/tests/ownership-context-coverage.php",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T07/ownership-context-coverage.log",
+      "summary": "21 модуль, 257 записей о таблицах с модульным владельцем, 20 таблиц Journal. Исключены 36 записей о технических носителях. Проверены 2013 ссылок с SHA-256 и отсутствие historical_missing в манифесте. Фикстура принимает исходный SHA-256 и null при отсутствии исходного хеша, отклоняет подмену хеша. Пройдены N1–N5. Фикстура с явным owns_tables исключает publications (integration) и runtime_jobs (runtime) без флага technical_carrier и сохраняет journal_only."
+    },
+    {
+      "command": "php tools/tests/workspace-context.php",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T07/workspace-context.log",
+      "summary": "102 проверки. Карточка и owned-tables.json синтетического Journal содержат jrn_marks и lsn_assignments, все 21 канонических карточки читаются через context-pack."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T07",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T07/verify-evidence.log",
+      "summary": "Схема квитанции и инварианты T07 прошли проверку."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T07 --base=e7dadc8a36758be3e7b5176bb8d1bdc4f3b0d78a --baseline-untracked=storage/hybrid/modernization/T07/baseline-untracked.log",
+      "exit_code": 0,
+      "binding_mode": "git_worktree",
+      "log_path": "storage/hybrid/modernization/T07/verify-diff.log",
+      "summary": "Относительно e7dadc8a проверены изменённые и новые файлы, включая квитанцию. Снимок исключает 17 существовавших до задачи ссылок vendor. Изменённых GEN-путей нет."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "jrn_marks принадлежит Journal и входит в контекст",
+      "verified": true,
+      "note": "Проверено на каноническом манифесте, в сгенерированной карточке фикстуры и в выводе context-pack для этой фикстуры."
+    },
+    {
+      "trap": "Устранены все вхождения Modules/ и сохранена достоверность SHA-256",
+      "verified": true,
+      "note": "Из 1609 вхождений 1608 были путями и одно было примечанием. Сохранены все 1043 объекта. Все нормализованные файлы найдены, их SHA-256 вычислены по байтам. Три значения изменились. В манифесте ноль записей historical_missing. Фикстура принимает сохранённый исходный SHA-256 или явный null при отсутствии хеша, а подмена SHA-256 вызывает RuntimeException."
+    },
+    {
+      "trap": "Технические носители исключаются даже при явной записи в owns_tables в modules.json",
+      "verified": true,
+      "note": "Проверены все 36 записей с technical_carrier: true. audit_log, domain_event_inbox, domain_event_outbox, audit_projection и audit_projection_cursor отсутствуют в Platform.owns_tables."
+    },
+    {
+      "trap": "Явный owns_tables в modules.json не возвращает таблицы integration и runtime без флага technical_carrier",
+      "verified": true,
+      "note": "До исправления тест с publications и runtime_jobs падал. После исправления из трёх явно перечисленных таблиц в Journal.owns_tables осталась только journal_only. Проверено также отсутствие всех шести таблиц integration в результатах по каноническим манифестам."
+    },
+    {
+      "trap": "owns_prefixes выявляет расхождения владения",
+      "verified": true,
+      "note": "N2 подтверждает ошибку при расхождении и сохранение SchoolOrg как явного владельца после добавления таблицы в Journal.not_owned."
+    },
+    {
+      "trap": "N1–N5 завершаются RuntimeException",
+      "verified": true,
+      "note": "Проверены конфликт owns_tables, расхождение префикса, пустой owner_module, противоречие not_owned и несовпадение owner_service."
+    },
+    {
+      "trap": "Канонические GEN-файлы оставлены барьеру T08",
+      "verified": true,
+      "note": "Изолированная синтетическая фикстура генерирует свои временные файлы в /tmp. plan-check --verify-diff T07 подтвердил границы записи. Дельта для T08 содержит команды канонической регенерации и проверки."
+    }
+  ],
+  "deviations": [
+    "18 таблиц AzGuard в identity, school и government отмечены как technical_carrier. Их существующие owner_service и owner_module сохранены согласно ownership_basis, который фиксирует владение и установку на уровне сервиса. Все шесть таблиц integration исключены по owner_service."
+  ]
+}

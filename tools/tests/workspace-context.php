@@ -19,7 +19,7 @@ $expect = static function (bool $condition, string $name) use (&$passed): void {
     $passed++;
     echo 'PASS '.$name.PHP_EOL;
 };
-$temporary = root().'/storage/hybrid-p2.5-tests-'.bin2hex(random_bytes(6));
+$temporary = sys_get_temp_dir().'/edufy-workspace-context-'.bin2hex(random_bytes(6));
 $put = static function (string $path, string $contents) use ($temporary): void {
     writeContextFile($temporary.'/'.$path, $contents);
 };
@@ -112,11 +112,19 @@ PHP);
     $json('architecture/manifests/profiles.json', ['profiles' => []]);
     $json('architecture/manifests/modules.json', ['modules' => $records]);
     $json('architecture/manifests/capabilities.json', ['schema_version' => 1, 'capabilities' => []]);
-    $json('architecture/manifests/data-ownership.json', ['objects' => [], 'migrations' => []]);
+    $withoutOwnership = contextArtifacts($temporary, $services, $modules, $records);
+    $expect($withoutOwnership['modules']['Journal']['owns_tables'] === ['lsn_assignments'], 'missing ownership catalog falls back to explicit module tables');
+    $json('architecture/manifests/data-ownership.json', [
+        'objects' => [
+            ['kind' => 'table', 'name' => 'jrn_marks', 'owner_service' => 'school', 'owner_module' => 'Journal'],
+        ],
+        'migrations' => [],
+    ]);
 
     $artifacts = contextArtifacts($temporary, $services, $modules, $records);
     $graph = json_decode(contextJson($artifacts['dependencies']), true, flags: JSON_THROW_ON_ERROR);
     $card = $artifacts['modules']['Journal'];
+    $expect($card['owns_tables'] === ['jrn_marks', 'lsn_assignments'], 'module card combines ownership catalog and explicit module tables');
     $expect($graph['modules']['Journal']['local'] === ['SchoolOrg'], 'local edges use production Composer requirements of the same service');
     $expect(count($graph['modules']['Journal']['remote']) === 1, 'remote ports are attributed to a module and deduplicated');
     $expect($graph['services']['school']['consumes']['http'] === ['identity' => ['identity.account_reader.exists']], 'HTTP owners come from provides');
@@ -157,7 +165,7 @@ PHP);
     $expect(file_get_contents($pack.'/context.md') === file_get_contents($temporary.'/modules/school/Journal/CONTEXT.md'), 'passport copied byte for byte');
     $expect(json_decode((string) file_get_contents($pack.'/service.json'))->processes->http instanceof stdClass, 'pack preserves empty service process objects');
     $expect(readJson($pack.'/module.json')['module'] === 'Journal', 'pack includes generated module card');
-    $expect(readJson($pack.'/owned-tables.json') === ['lsn_assignments'], 'pack owns tables from module metadata');
+    $expect(readJson($pack.'/owned-tables.json') === ['jrn_marks', 'lsn_assignments'], 'pack owns tables from both manifests');
     $contracts = readJson($pack.'/contracts.json')['operations'];
     $expect(array_column($contracts, 'id') === ['identity.account_reader.exists', 'school.visibility.check'], 'pack selects served and consumed operations');
     foreach ($contracts as $operation) {
