@@ -375,6 +375,7 @@ CREATE TABLE IF NOT EXISTS integration.deliveries (
     producer text NOT NULL,
     state text NOT NULL DEFAULT 'pending',
     attempts integer NOT NULL DEFAULT 0,
+    out_of_order_deferrals integer NOT NULL DEFAULT 0,
     available_at timestamptz NOT NULL DEFAULT now(),
     lease_token uuid,
     lease_expires_at timestamptz,
@@ -403,6 +404,7 @@ ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS school_id uuid;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS delivered_at timestamptz;
 -- Legacy rows have no authenticated publisher proof; never infer or backfill one from payload/name.
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS publisher_role text;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS out_of_order_deferrals integer NOT NULL DEFAULT 0;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS available_at timestamptz NOT NULL DEFAULT now();
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_token uuid;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_expires_at timestamptz;
@@ -424,6 +426,14 @@ SQL);
     $db->exec(<<<'SQL'
 DO $do$ BEGIN
     ALTER TABLE integration.deliveries ADD CONSTRAINT deliveries_state_chk CHECK (state IN ('pending','leased','completed','dead'));
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $do$;
+DO $do$ BEGIN
+    ALTER TABLE integration.deliveries ADD CONSTRAINT deliveries_attempts_nonneg_chk CHECK (attempts >= 0);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $do$;
+DO $do$ BEGIN
+    ALTER TABLE integration.deliveries ADD CONSTRAINT deliveries_deferrals_nonneg_chk CHECK (out_of_order_deferrals >= 0);
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $do$;
 CREATE OR REPLACE FUNCTION integration.regconsumer(p_key text) RETURNS void
@@ -527,7 +537,7 @@ BEGIN
     IF NOT FOUND THEN
         RETURN;
     END IF;
-    IF v_attempts >= 8 THEN
+    IF v_attempts >= 12 THEN
         UPDATE integration.deliveries
         SET state = 'dead', last_error = 'exhausted', disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
         WHERE deliveries.event_id = v_event AND consumer_key = p_key;
@@ -658,18 +668,34 @@ DECLARE
     v_state text;
     v_token uuid;
     v_expires timestamptz;
+    v_deferrals integer;
+    v_next_deferrals integer;
+    v_base double precision;
+    v_delay double precision;
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'releasedelivery denied' USING ERRCODE = '42501';
     END IF;
-    SELECT state, lease_token, lease_expires_at INTO v_state, v_token, v_expires
-    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    SELECT state, lease_token, lease_expires_at, out_of_order_deferrals
+    INTO v_state, v_token, v_expires, v_deferrals
+    FROM integration.deliveries
+    WHERE event_id = p_event_id AND consumer_key = p_key
+    FOR UPDATE;
     IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
         RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
     END IF;
+    v_next_deferrals := v_deferrals + 1;
+    -- Equal Jitter: B = min(30, 1 * 2^min(out_of_order_deferrals - 1, 5)), delay in [B/2, B]
+    v_base := LEAST(30.0, 1.0 * power(2.0, LEAST(GREATEST(v_next_deferrals - 1, 0), 5)));
+    v_delay := (v_base / 2.0) + (pg_catalog.random() * (v_base / 2.0));
     UPDATE integration.deliveries
-    SET state = 'pending', disposition = 'out_of_order', available_at = clock_timestamp() + interval '1 second',
-        lease_token = NULL, lease_expires_at = NULL
+    SET state = 'pending',
+        disposition = 'out_of_order',
+        attempts = GREATEST(attempts - 1, 0),
+        out_of_order_deferrals = v_next_deferrals,
+        available_at = clock_timestamp() + pg_catalog.make_interval(secs => v_delay),
+        lease_token = NULL,
+        lease_expires_at = NULL
     WHERE event_id = p_event_id AND consumer_key = p_key;
 END;
 $body$;
@@ -687,6 +713,8 @@ DECLARE
     v_state text;
     v_token uuid;
     v_attempts integer;
+    v_base double precision;
+    v_delay double precision;
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
@@ -696,16 +724,21 @@ BEGIN
     IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token THEN
         RETURN;
     END IF;
-    IF v_attempts >= 8 THEN
+    IF v_attempts >= 12 THEN
         UPDATE integration.deliveries
-        SET state = 'dead', last_error = COALESCE(last_error, 'exhausted'), disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        SET state = 'dead', last_error = COALESCE(last_error, 'exhausted'), disposition = 'exhausted',
+            lease_token = NULL, lease_expires_at = NULL
         WHERE event_id = p_event_id AND consumer_key = p_key;
         RETURN;
     END IF;
+    -- Equal Jitter: B = min(3600, 5 * 2^min(GREATEST(attempts - 1, 0), 10)), delay in [B/2, B]
+    v_base := LEAST(3600.0, 5.0 * power(2.0, LEAST(GREATEST(v_attempts - 1, 0), 10)));
+    v_delay := (v_base / 2.0) + (pg_catalog.random() * (v_base / 2.0));
     UPDATE integration.deliveries
     SET state = 'pending',
-        available_at = clock_timestamp() + make_interval(secs => least(3600, (5 * power(2, GREATEST(v_attempts - 1, 0)))::int)),
-        lease_token = NULL, lease_expires_at = NULL
+        available_at = clock_timestamp() + pg_catalog.make_interval(secs => v_delay),
+        lease_token = NULL,
+        lease_expires_at = NULL
     WHERE event_id = p_event_id AND consumer_key = p_key;
 END;
 $body$;
@@ -738,7 +771,7 @@ BEGIN
         RAISE EXCEPTION 'replaydelivery denied' USING ERRCODE = '42501';
     END IF;
     UPDATE integration.deliveries
-    SET state = 'pending', attempts = 0, available_at = clock_timestamp(), last_error = NULL, disposition = NULL,
+    SET state = 'pending', attempts = 0, out_of_order_deferrals = 0, available_at = clock_timestamp(), last_error = NULL, disposition = NULL,
         lease_token = NULL, lease_expires_at = NULL
     WHERE event_id = p_event_id AND consumer_key = p_key AND state = 'dead';
     GET DIAGNOSTICS v_count = ROW_COUNT;
@@ -762,7 +795,7 @@ BEGIN
     IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_expires > clock_timestamp() THEN
         RETURN;
     END IF;
-    IF v_attempts >= 8 THEN
+    IF v_attempts >= 12 THEN
         UPDATE integration.deliveries
         SET state = 'dead', last_error = 'exhausted', disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
         WHERE deliveries.event_id = p_event_id AND consumer_key = p_key;

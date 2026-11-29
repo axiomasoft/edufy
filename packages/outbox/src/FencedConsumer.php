@@ -17,7 +17,7 @@ use Throwable;
  */
 final readonly class FencedConsumer
 {
-    public const MAX_ATTEMPTS = 8;
+    public const MAX_ATTEMPTS = 12;
 
     public const BACKOFF_CAP_SECONDS = 3600;
 

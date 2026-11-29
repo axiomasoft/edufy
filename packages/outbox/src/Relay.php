@@ -317,7 +317,8 @@ class Relay
     {
         $attempts = $row->attempts + 1;
         $dead = $attempts >= $this->limit('outbox_max_attempts', 8, 20);
-        $backoff = min(3600, $this->limit('outbox_backoff_base_seconds', 5, 300) * 2 ** ($attempts - 1));
+        $base = min(3600, $this->limit('outbox_backoff_base_seconds', 5, 300) * (2 ** min(max($attempts - 1, 0), 10)));
+        $backoff = random_int(max(1, intdiv($base, 2)), $base);
         DB::table($this->outboxTable)->where('id', $row->id)->update([
             'status' => $dead ? 'dead' : 'pending', 'attempts' => $attempts, 'last_error' => $error,
             'next_attempt_at' => now()->addSeconds($backoff), 'claimed_at' => null, 'updated_at' => now(),
