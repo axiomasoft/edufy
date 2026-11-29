@@ -34,6 +34,7 @@ x-runtime-env: &runtime-env
   VIEW_COMPILED_PATH: /var/www/html/storage/framework/views
   # Laravel treats null as request-aware and accepts explicit true/false.
   SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-null}
+  TRUSTED_PROXY: ${TRUSTED_PROXY:-local}
 
 x-owner-dependencies: &owner-dependencies
   pgsql: { condition: service_healthy }
@@ -532,6 +533,8 @@ services:
     environment:
       <<: *admin-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
 
@@ -541,15 +544,17 @@ services:
     environment:
       <<: *ai-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   ai-worker:
     <<: *ai
     environment:
       <<: *ai-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=ai","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -564,6 +569,7 @@ services:
     environment:
       <<: *ai-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -579,15 +585,17 @@ services:
     environment:
       <<: *commerce-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   commerce-worker:
     <<: *commerce
     environment:
       <<: *commerce-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=commerce","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -602,6 +610,7 @@ services:
     environment:
       <<: *commerce-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -617,15 +626,17 @@ services:
     environment:
       <<: *community-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   community-worker:
     <<: *community
     environment:
       <<: *community-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=community","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -640,6 +651,7 @@ services:
     environment:
       <<: *community-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -663,18 +675,25 @@ services:
   content-http:
     <<: [*http, *content]
     stop_signal: SIGQUIT
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: '768M'
     environment:
       <<: *content-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '4'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '4'
 
   content-worker:
     <<: *content
     environment:
       <<: *content-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=content","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -689,6 +708,7 @@ services:
     environment:
       <<: *content-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -704,15 +724,17 @@ services:
     environment:
       <<: *files-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   files-worker:
     <<: *files
     environment:
       <<: *files-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=files","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -727,6 +749,7 @@ services:
     environment:
       <<: *files-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -742,15 +765,17 @@ services:
     environment:
       <<: *government-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   government-worker:
     <<: *government
     environment:
       <<: *government-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=government","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -765,6 +790,7 @@ services:
     environment:
       <<: *government-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -780,15 +806,17 @@ services:
     environment:
       <<: *identity-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   identity-worker:
     <<: *identity
     environment:
       <<: *identity-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=identity","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -803,6 +831,7 @@ services:
     environment:
       <<: *identity-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -818,15 +847,17 @@ services:
     environment:
       <<: *moderation-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   moderation-worker:
     <<: *moderation
     environment:
       <<: *moderation-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=moderation","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -841,6 +872,7 @@ services:
     environment:
       <<: *moderation-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -856,15 +888,17 @@ services:
     environment:
       <<: *notifications-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   notifications-worker:
     <<: *notifications
     environment:
       <<: *notifications-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=notifications","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -879,6 +913,7 @@ services:
     environment:
       <<: *notifications-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -894,15 +929,17 @@ services:
     environment:
       <<: *platform-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   platform-worker:
     <<: *platform
     environment:
       <<: *platform-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=platform","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -917,6 +954,7 @@ services:
     environment:
       <<: *platform-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -932,15 +970,17 @@ services:
     environment:
       <<: *public-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '2'
 
   public-worker:
     <<: *public
     environment:
       <<: *public-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=public","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -953,18 +993,25 @@ services:
   school-http:
     <<: [*http, *school]
     stop_signal: SIGQUIT
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: '768M'
     environment:
       <<: *school-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '4'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
-      PHP_FPM_PM_MAX_CHILDREN: '4'
 
   school-worker:
     <<: *school
     environment:
       <<: *school-env
       EDUFY_PROCESS_ROLE: worker
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ["php","artisan","queue:work","--queue=school","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
@@ -979,6 +1026,7 @@ services:
     environment:
       <<: *school-env
       EDUFY_PROCESS_ROLE: scheduler
+      PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
     command: ['php', 'artisan', 'schedule:work']
     healthcheck:
@@ -994,6 +1042,8 @@ services:
     environment:
       <<: *student-env
       EDUFY_PROCESS_ROLE: http
+      PHP_MEMORY_LIMIT: '128M'
+      PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
 

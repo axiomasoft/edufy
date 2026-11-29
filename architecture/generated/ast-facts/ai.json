@@ -13,13 +13,13 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "d0f1a96673f11a0fad770f2ebb6970c3cbef5d13167eb2606464901c9841e297",
+        "sources_sha256": "160500d6ba697276939a81b1154234bd0b3c2f43edb804af91f9ddcf4842110b",
         "config_sha256": "784be51cd4298d83a489204c54ffafb2c80e802f52e31536b3ed91c89568e467",
         "vendor_sha256": "a7144430b8bfe3aba82da6de0d3421f3ca21a7e8887796c67deecc3f13dc4ec9"
     },
     "coverage": {
         "status": "complete",
-        "scanned_php_files": 447,
+        "scanned_php_files": 448,
         "phpstan_exit": 0,
         "general_errors": [],
         "gaps": [
@@ -121,19 +121,19 @@
             },
             {
                 "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-                "line": 120,
+                "line": 127,
                 "section": "table_accesses",
                 "reason": "unresolved table in select()"
             },
             {
                 "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-                "line": 123,
+                "line": 130,
                 "section": "table_accesses",
                 "reason": "unresolved table in table()"
             },
             {
                 "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-                "line": 126,
+                "line": 133,
                 "section": "table_accesses",
                 "reason": "unresolved table in table()"
             }
@@ -3119,21 +3119,21 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 120,
+            "line": 127,
             "kind": "raw_sql",
             "table": null,
             "symbol": "AiCore\\Presentation\\Internal\\RunRequestsHandlers"
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 123,
+            "line": 130,
             "kind": "query_builder",
             "table": null,
             "symbol": "AiCore\\Presentation\\Internal\\RunRequestsHandlers"
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 126,
+            "line": 133,
             "kind": "query_builder",
             "table": null,
             "symbol": "AiCore\\Presentation\\Internal\\RunRequestsHandlers"
@@ -20358,7 +20358,7 @@
         {
             "file": "modules/ai/AiCore/src/Application/Profiles/SchoolOverlayComposer.php",
             "line": 385,
-            "from": "AnonymousClass755ab33df914408867b67bf29e25c264::assertCurrent",
+            "from": "AnonymousClassaa8438379f9bf409846c4f4e92c6c21b::assertCurrent",
             "to": "AgenToolsPlatform\\Core\\Common\\ContractViolation::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -22317,7 +22317,31 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/ConfirmRunAdmission.php",
-            "line": 22,
+            "line": 23,
+            "from": "AiCore\\Application\\Run\\ConfirmRunAdmission::prepare",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/ConfirmRunAdmission.php",
+            "line": 23,
+            "from": "AiCore\\Application\\Run\\ConfirmRunAdmission::prepare",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::current",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/ConfirmRunAdmission.php",
+            "line": 24,
+            "from": "AiCore\\Application\\Run\\ConfirmRunAdmission::prepare",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/ConfirmRunAdmission.php",
+            "line": 25,
             "from": "AiCore\\Application\\Run\\ConfirmRunAdmission::prepare",
             "to": "AiCore\\Application\\Run\\ConfirmAgentRun::assertAcceptanceAllowed",
             "kind": "method",
@@ -22325,7 +22349,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/ConfirmRunAdmission.php",
-            "line": 24,
+            "line": 27,
             "from": "AiCore\\Application\\Run\\ConfirmRunAdmission::prepare",
             "to": "AiCore\\Application\\Run\\ConfirmRunAdmission::__construct",
             "kind": "new",
@@ -22333,7 +22357,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/ConfirmRunAdmission.php",
-            "line": 31,
+            "line": 34,
             "from": "AiCore\\Application\\Run\\ConfirmRunAdmission::assertCurrent",
             "to": "Illuminate\\Validation\\ValidationException::withMessages",
             "kind": "static",
@@ -25261,7 +25285,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 28,
+            "line": 29,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "AiCore\\Application\\Run\\RunDataAdmission::outsideLocalTransaction",
             "kind": "method",
@@ -25269,7 +25293,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 28,
+            "line": 29,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -25277,7 +25301,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 29,
+            "line": 30,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::assertColumn",
             "kind": "static",
@@ -25285,7 +25309,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 30,
+            "line": 31,
+            "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::current",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
+            "line": 32,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "AiCore\\Application\\Ports\\Identity\\ConsentService::current",
             "kind": "method",
@@ -25293,7 +25325,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 32,
+            "line": 33,
+            "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::rememberConsent",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
+            "line": 34,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "AiCore\\Application\\Ports\\Platform\\ErasureReviewSource::requests",
             "kind": "method",
@@ -25301,15 +25341,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 33,
-            "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
-            "to": "AiCore\\Application\\Ports\\Platform\\ErasureReviewSource::requests",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 33,
+            "line": 35,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
             "kind": "method",
@@ -25317,7 +25349,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 33,
+            "line": 35,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::platform",
             "kind": "static",
@@ -25325,7 +25357,23 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 34,
+            "line": 37,
+            "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::rememberErasures",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
+            "line": 38,
+            "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::rememberErasures",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
+            "line": 39,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "Illuminate\\Validation\\ValidationException::withMessages",
             "kind": "static",
@@ -25333,7 +25381,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 37,
+            "line": 42,
+            "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
+            "line": 43,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "to": "AiCore\\Contracts\\ProfileWriteAdmission::assertProfileUpdatesAllowed",
             "kind": "method",
@@ -25341,7 +25397,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 49,
+            "line": 55,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::outsideLocalTransaction",
             "to": "Illuminate\\Foundation\\Application::bound",
             "kind": "method",
@@ -25349,7 +25405,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 51,
+            "line": 57,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::outsideLocalTransaction",
             "to": "Illuminate\\Support\\Facades\\DB::getDefaultConnection",
             "kind": "static",
@@ -25357,7 +25413,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/RunDataAdmission.php",
-            "line": 57,
+            "line": 63,
             "from": "AiCore\\Application\\Run\\RunDataAdmission::outsideLocalTransaction",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -25601,6 +25657,102 @@
             "from": "AiCore\\Application\\Run\\RunPaymentGuard::assertCaptured",
             "to": "LogicException::__construct",
             "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 28,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::__construct",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requestDeadline",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 33,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::requestDeadline",
+            "to": "Illuminate\\Foundation\\Application::bound",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 37,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::requestDeadline",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 47,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::remainingMs",
+            "to": "Edufy\\Wire\\Deadline::remainingMs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 68,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "to": "Edufy\\Wire\\Deadline::remainingMs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 69,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "to": "Edufy\\Wire\\Deadline::outboundBudgetMs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 70,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 79,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::remember",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 89,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::rememberEntitlement",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::remember",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 94,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::rememberConsent",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::remember",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 101,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::rememberErasures",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::remember",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/RunRequestObservations.php",
+            "line": 106,
+            "from": "AiCore\\Application\\Run\\RunRequestObservations::rememberMembership",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::remember",
+            "kind": "method",
             "commit_boundary": false
         },
         {
@@ -26591,15 +26743,7 @@
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
             "line": 61,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
-            "to": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort::isAgentEnabled",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 61,
-            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
-            "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::current",
             "kind": "static",
             "commit_boundary": false
         },
@@ -26607,23 +26751,31 @@
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
             "line": 62,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
-            "to": "Illuminate\\Validation\\ValidationException::withMessages",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 65,
-            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
-            "to": "AiCore\\Application\\Run\\ResolveSubjectScope::resolve",
+            "to": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort::isAgentEnabled",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 65,
+            "line": 62,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
+            "line": 63,
+            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::rememberEntitlement",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
+            "line": 64,
+            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
+            "to": "Illuminate\\Validation\\ValidationException::withMessages",
             "kind": "static",
             "commit_boundary": false
         },
@@ -26631,15 +26783,23 @@
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
             "line": 67,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
-            "to": "AiCore\\Application\\Run\\RunDataAdmission::observe",
+            "to": "AiCore\\Application\\Run\\ResolveSubjectScope::resolve",
             "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
+            "line": 67,
+            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
+            "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
             "line": 69,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
-            "to": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
+            "to": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "kind": "method",
             "commit_boundary": false
         },
@@ -26647,13 +26807,21 @@
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
             "line": 71,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
+            "to": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
+            "line": 73,
+            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Contracts\\AgentRunHandle::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 73,
+            "line": 75,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "kind": "method",
@@ -26661,7 +26829,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 76,
+            "line": 78,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Illuminate\\Validation\\ValidationException::withMessages",
             "kind": "static",
@@ -26669,7 +26837,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 79,
+            "line": 81,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Contracts\\AgentRunHandle::__construct",
             "kind": "new",
@@ -26677,7 +26845,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 86,
+            "line": 88,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Domain\\Models\\AiAgent::query",
             "kind": "static",
@@ -26685,7 +26853,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 86,
+            "line": 88,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Illuminate\\Database\\Eloquent\\Builder::firstOrFail",
             "kind": "method",
@@ -26693,7 +26861,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 86,
+            "line": 88,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -26701,7 +26869,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 89,
+            "line": 91,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -26709,7 +26877,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 92,
+            "line": 94,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
             "kind": "static",
@@ -26717,7 +26885,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 94,
+            "line": 95,
+            "from": "AiCore\\Application\\Run\\StartAgentRun::run",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
+            "line": 97,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Contracts\\AgentRunRequest::requestHash",
             "kind": "method",
@@ -26725,7 +26901,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 99,
+            "line": 102,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -26733,7 +26909,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 103,
+            "line": 106,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
             "kind": "static",
@@ -26741,7 +26917,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 103,
+            "line": 106,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Edufy\\Kernel\\StateMachine\\StateMachinePort::create",
             "kind": "method",
@@ -26749,7 +26925,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 130,
+            "line": 133,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Application\\Run\\QueueRunExecution::execute",
             "kind": "method",
@@ -26757,7 +26933,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 130,
+            "line": 133,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
             "kind": "static",
@@ -26765,7 +26941,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 132,
+            "line": 135,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Application\\Run\\StartAgentRun::buildPrompt",
             "kind": "method",
@@ -26773,7 +26949,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 140,
+            "line": 143,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
             "kind": "method",
@@ -26781,7 +26957,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 142,
+            "line": 145,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Contracts\\AgentRunHandle::__construct",
             "kind": "new",
@@ -26789,7 +26965,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 147,
+            "line": 150,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Domain\\Models\\AiTask::query",
             "kind": "static",
@@ -26797,7 +26973,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 147,
+            "line": 150,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Illuminate\\Database\\Eloquent\\Builder::firstOrFail",
             "kind": "method",
@@ -26805,7 +26981,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 147,
+            "line": 150,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -26813,7 +26989,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 149,
+            "line": 152,
             "from": "AiCore\\Application\\Run\\StartAgentRun::run",
             "to": "AiCore\\Contracts\\AgentRunHandle::__construct",
             "kind": "new",
@@ -26821,7 +26997,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 156,
+            "line": 159,
             "from": "AiCore\\Application\\Run\\StartAgentRun::outsideLocalTransaction",
             "to": "Illuminate\\Foundation\\Application::bound",
             "kind": "method",
@@ -26829,7 +27005,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 158,
+            "line": 161,
             "from": "AiCore\\Application\\Run\\StartAgentRun::outsideLocalTransaction",
             "to": "Illuminate\\Support\\Facades\\DB::getDefaultConnection",
             "kind": "static",
@@ -26837,7 +27013,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 164,
+            "line": 167,
             "from": "AiCore\\Application\\Run\\StartAgentRun::outsideLocalTransaction",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -26845,7 +27021,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 171,
+            "line": 174,
             "from": "AiCore\\Application\\Run\\StartAgentRun::buildPrompt",
             "to": "AiCore\\Infrastructure\\Agents\\HomeworkCheckAgent::buildPrompt",
             "kind": "method",
@@ -26853,7 +27029,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 171,
+            "line": 174,
             "from": "AiCore\\Application\\Run\\StartAgentRun::buildPrompt",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
             "kind": "static",
@@ -26861,7 +27037,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 175,
+            "line": 178,
             "from": "AiCore\\Application\\Run\\StartAgentRun::buildPrompt",
             "to": "AiCore\\Infrastructure\\Agents\\CrisisAgent::buildPrompt",
             "kind": "method",
@@ -26869,7 +27045,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 175,
+            "line": 178,
             "from": "AiCore\\Application\\Run\\StartAgentRun::buildPrompt",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::resolve",
             "kind": "static",
@@ -26877,7 +27053,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 191,
+            "line": 194,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::require",
             "kind": "static",
@@ -26885,7 +27061,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 193,
+            "line": 196,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "AiCore\\Domain\\Models\\AiTask::query",
             "kind": "static",
@@ -26893,7 +27069,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 193,
+            "line": 196,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
@@ -26901,7 +27077,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 193,
+            "line": 196,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -26909,7 +27085,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 193,
+            "line": 196,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -26917,7 +27093,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 193,
+            "line": 196,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -26925,7 +27101,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 193,
+            "line": 196,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
             "kind": "method",
@@ -26933,7 +27109,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 206,
+            "line": 209,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
             "to": "AiCore\\Domain\\Models\\AiTask::query",
             "kind": "static",
@@ -26941,7 +27117,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 206,
+            "line": 209,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
@@ -26949,7 +27125,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 206,
+            "line": 209,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -26957,7 +27133,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 206,
+            "line": 209,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -26965,7 +27141,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 208,
+            "line": 211,
             "from": "AiCore\\Application\\Run\\StartAgentRun::findOperationTask",
             "to": "Illuminate\\Validation\\ValidationException::withMessages",
             "kind": "static",
@@ -38333,7 +38509,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 49,
+            "line": 51,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::__construct",
             "to": "WeakMap::__construct",
             "kind": "new",
@@ -38341,7 +38517,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 54,
+            "line": 56,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "AiCore\\Presentation\\Internal\\RunScope::key",
             "kind": "static",
@@ -38349,15 +38525,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 56,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
-            "to": "Edufy\\Wire\\WireException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 60,
+            "line": 58,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38367,29 +38535,61 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 62,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
-            "to": "AiCore\\Application\\Ports\\Identity\\ActorPrincipal::accountId",
-            "kind": "method",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 64,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
-            "to": "Edufy\\Wire\\WireException::__construct",
-            "kind": "new",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requestDeadline",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 64,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "Edufy\\Wire\\Deadline::fromIncomingHeader",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 65,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "Illuminate\\Http\\Request::header",
+            "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 67,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
-            "to": "Illuminate\\Support\\Str::isUuid",
-            "kind": "static",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 68,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::requireBudget",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 69,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "AiCore\\Application\\Ports\\Identity\\ActorPrincipal::accountId",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 71,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38397,10 +38597,10 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 72,
+            "line": 74,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
-            "to": "AiCore\\Contracts\\AgentRegistry::all",
-            "kind": "method",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
             "commit_boundary": false
         },
         {
@@ -38413,7 +38613,23 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 77,
+            "line": 79,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "AiCore\\Contracts\\AgentRegistry::all",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 82,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 84,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
             "kind": "method",
@@ -38421,15 +38637,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 78,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
-            "to": "AiCore\\Application\\Ports\\School\\SchoolMembershipData::hasMembership",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 78,
+            "line": 85,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader::inSchool",
             "kind": "method",
@@ -38437,7 +38645,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 79,
+            "line": 85,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::rememberMembership",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 86,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38445,7 +38661,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 85,
+            "line": 92,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "AiCore\\Contracts\\AgentRunRequest::__construct",
             "kind": "new",
@@ -38453,7 +38669,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 96,
+            "line": 103,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\Server\\WireKernel::initialOutcome",
             "kind": "static",
@@ -38461,7 +38677,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 98,
+            "line": 105,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\Server\\InputFingerprint::forStorage",
             "kind": "method",
@@ -38469,7 +38685,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 98,
+            "line": 105,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\Server\\WireKernel::inputHash",
             "kind": "static",
@@ -38477,7 +38693,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 100,
+            "line": 107,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "Edufy\\Wire\\Server\\InputFingerprint::matchesStored",
             "kind": "method",
@@ -38485,7 +38701,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 101,
+            "line": 108,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::authorize",
             "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "kind": "method",
@@ -38493,7 +38709,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 111,
+            "line": 118,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38501,7 +38717,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 112,
+            "line": 119,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Edufy\\Wire\\Server\\IdempotencyRegistry::find",
             "kind": "method",
@@ -38509,7 +38725,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 114,
+            "line": 121,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
             "kind": "method",
@@ -38517,7 +38733,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 115,
+            "line": 122,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "kind": "method",
@@ -38525,7 +38741,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 119,
+            "line": 126,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -38533,7 +38749,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 120,
+            "line": 127,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Support\\Facades\\DB::select",
             "kind": "static",
@@ -38541,7 +38757,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 123,
+            "line": 130,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "AiCore\\Domain\\Models\\RunRequestAdmission::__construct",
             "kind": "new",
@@ -38549,7 +38765,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 123,
+            "line": 130,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "AiCore\\Domain\\Models\\RunRequestAdmission::getTable",
             "kind": "method",
@@ -38557,7 +38773,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 123,
+            "line": 130,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Database\\Query\\Builder::where",
             "kind": "method",
@@ -38565,7 +38781,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 123,
+            "line": 130,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Database\\Query\\Builder::where",
             "kind": "method",
@@ -38573,57 +38789,9 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 123,
+            "line": 130,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Support\\Facades\\DB::table",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 124,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Database\\Query\\Builder::first",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 126,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "AiCore\\Domain\\Models\\RunRequestAdmission::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 126,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "AiCore\\Domain\\Models\\RunRequestAdmission::getTable",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 126,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Database\\Query\\Builder::insert",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 126,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Support\\Facades\\DB::table",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 129,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Support\\Str::uuid7",
             "kind": "static",
             "commit_boundary": false
         },
@@ -38631,7 +38799,7 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 131,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Database\\Query\\Builder::firstOrFail",
+            "to": "Illuminate\\Database\\Query\\Builder::first",
             "kind": "method",
             "commit_boundary": false
         },
@@ -38639,71 +38807,63 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 133,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "AiCore\\Domain\\Models\\RunRequestAdmission::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 133,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "AiCore\\Domain\\Models\\RunRequestAdmission::getTable",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 133,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Database\\Query\\Builder::insert",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 133,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Support\\Facades\\DB::table",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 136,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Support\\Str::uuid7",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 138,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Database\\Query\\Builder::firstOrFail",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 140,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 137,
+            "line": 144,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::admittedRun",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 138,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "AiCore\\Presentation\\Internal\\RunScope::key",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 138,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 141,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "AiCore\\Contracts\\AgentRunner::run",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 143,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "AiCore\\Domain\\Models\\AiRunIntent::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 143,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 143,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 143,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
             "commit_boundary": false
         },
@@ -38711,23 +38871,15 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 145,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Edufy\\Wire\\WireException::__construct",
-            "kind": "new",
+            "to": "AiCore\\Presentation\\Internal\\RunScope::key",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 147,
+            "line": 145,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Edufy\\Wire\\WireException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 147,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Validation\\ValidationException::errors",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
             "kind": "method",
             "commit_boundary": false
         },
@@ -38735,15 +38887,15 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 148,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Validation\\ValidationException::errors",
-            "kind": "method",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::runWith",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 148,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Illuminate\\Validation\\ValidationException::errors",
+            "to": "AiCore\\Contracts\\AgentRunner::run",
             "kind": "method",
             "commit_boundary": false
         },
@@ -38751,125 +38903,85 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 150,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
-            "to": "Edufy\\Wire\\WireException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 158,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "Edufy\\Wire\\WireException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 162,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "AiCore\\Domain\\Models\\RunRequestAdmission::query",
+            "to": "AiCore\\Domain\\Models\\AiRunIntent::query",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 162,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "line": 150,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 162,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "line": 150,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 162,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "line": 150,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 163,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "line": 152,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 164,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
+            "line": 154,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 154,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Validation\\ValidationException::errors",
             "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 155,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Validation\\ValidationException::errors",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 155,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Illuminate\\Validation\\ValidationException::errors",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 157,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::prepare",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 165,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::admittedRun",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 166,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "AiCore\\Presentation\\Internal\\RunScope::key",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 166,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 167,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "AiCore\\Domain\\Models\\AiTask::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 167,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 167,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 167,
-            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 168,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38879,7 +38991,31 @@
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 169,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
-            "to": "AiCore\\Contracts\\AgentRunRequest::requestHash",
+            "to": "AiCore\\Domain\\Models\\RunRequestAdmission::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 169,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 169,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 169,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
             "commit_boundary": false
         },
@@ -38893,7 +39029,95 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 171,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 172,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::admittedRun",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 173,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Presentation\\Internal\\RunScope::key",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 173,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
             "line": 174,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Domain\\Models\\AiTask::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 174,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 174,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 174,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 175,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 176,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Contracts\\AgentRunRequest::requestHash",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 177,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 181,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "AiCore\\Infrastructure\\Composition\\OwnerAdmission::require",
             "kind": "static",
@@ -38901,7 +39125,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 175,
+            "line": 183,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::rememberEntitlement",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 184,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort::isAgentEnabled",
             "kind": "method",
@@ -38909,7 +39141,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 176,
+            "line": 185,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38917,7 +39149,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 179,
+            "line": 188,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "AiCore\\Application\\Run\\ResolveSubjectScope::resolve",
             "kind": "method",
@@ -38925,7 +39157,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 179,
+            "line": 188,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "AiCore\\Contracts\\AgentRegistry::get",
             "kind": "method",
@@ -38933,7 +39165,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 180,
+            "line": 189,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "AiCore\\Application\\Run\\RunDataAdmission::observe",
             "kind": "method",
@@ -38941,7 +39173,15 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 182,
+            "line": 189,
+            "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
+            "to": "AiCore\\Application\\Run\\RunRequestObservations::runWith",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+            "line": 191,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38949,7 +39189,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 182,
+            "line": 191,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "Illuminate\\Validation\\ValidationException::errors",
             "kind": "method",
@@ -38957,7 +39197,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 185,
+            "line": 194,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay",
             "to": "AiCore\\Contracts\\AgentRunHandle::__construct",
             "kind": "new",
@@ -38965,7 +39205,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 192,
+            "line": 201,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::admittedRun",
             "to": "AiCore\\Contracts\\AgentRunRequest::__construct",
             "kind": "new",
@@ -38973,7 +39213,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 199,
+            "line": 208,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -38981,7 +39221,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 200,
+            "line": 209,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "AiCore\\Presentation\\Internal\\RunScope::key",
             "kind": "static",
@@ -38989,7 +39229,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 200,
+            "line": 209,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
             "kind": "method",
@@ -38997,7 +39237,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 203,
+            "line": 212,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "AiCore\\Domain\\Models\\AiTask::query",
             "kind": "static",
@@ -39005,7 +39245,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 203,
+            "line": 212,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
@@ -39013,7 +39253,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 203,
+            "line": 212,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Illuminate\\Database\\Eloquent\\Builder::lockForUpdate",
             "kind": "method",
@@ -39021,7 +39261,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 203,
+            "line": 212,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -39029,7 +39269,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 203,
+            "line": 212,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -39037,7 +39277,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 205,
+            "line": 214,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "AiCore\\Contracts\\AgentRunRequest::requestHash",
             "kind": "method",
@@ -39045,7 +39285,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 206,
+            "line": 215,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::revalidate",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -39053,7 +39293,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 215,
+            "line": 224,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::request",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -39061,7 +39301,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 216,
+            "line": 225,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::request",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -39069,7 +39309,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 218,
+            "line": 227,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::request",
             "to": "Edufy\\Wire\\Server\\HandlerResult::__construct",
             "kind": "new",
@@ -39077,7 +39317,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 224,
+            "line": 233,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -39085,7 +39325,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 226,
+            "line": 235,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
             "to": "Edufy\\Wire\\Server\\InputFingerprint::matchesStored",
             "kind": "method",
@@ -39093,7 +39333,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 227,
+            "line": 236,
             "from": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::assertBinding",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -40108,7 +40348,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Application/Run/StartAgentRun.php",
-            "line": 191,
+            "line": 194,
             "kind": "owner_require",
             "capability_id": "ai.application.run.startagentrun.findActiveTask",
             "caller": "AiCore\\Application\\Run\\StartAgentRun::findActiveTask"
@@ -41151,7 +41391,7 @@
         },
         {
             "file": "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
-            "line": 174,
+            "line": 181,
             "kind": "owner_require",
             "capability_id": "ai.application.run.startagentrun.run",
             "caller": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::observeReplay"
