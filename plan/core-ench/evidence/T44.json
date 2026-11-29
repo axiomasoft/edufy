@@ -1,0 +1,37 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T44",
+  "wave": 11,
+  "executor": "gpt-6.2-sol",
+  "base_commit": "d21a166985ee93a2b1e9079614444a8e685aceb0",
+  "status": "done",
+  "result": "pass",
+  "blocked_by": null,
+  "modified_files": [],
+  "checks": [
+    {
+      "command": "php tools/tests/core-benchmark.php",
+      "exit_code": 0,
+      "binding_mode": "live",
+      "log_path": "storage/hybrid/modernization/T44/core-benchmark-selftest.log",
+      "summary": "Self-test passed, including phase-local indices, child RSS isolation, and live context and storage runs"
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "All 8 benchmark scenarios + self-test verified",
+      "verified": true,
+      "note": "8/8 scenarios and core-benchmark.php PASS"
+    }
+  ],
+  "canonical_metadata_deltas": [],
+  "deviations": [],
+  "slug": "modernization-performance-harness",
+  "completed_at": "2026-11-29T22:37:34Z",
+  "created_files": [
+    "architecture/manifests/core-benchmark-scenarios.json",
+    "tools/bin/core-benchmark",
+    "tools/bin/lib/core-benchmark.php",
+    "tools/tests/core-benchmark.php"
+  ]
+}

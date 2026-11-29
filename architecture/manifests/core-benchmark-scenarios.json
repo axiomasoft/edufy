@@ -1,0 +1,203 @@
+{
+  "schema_version": "edufy.core-benchmark-scenarios.v1",
+  "scenarios": [
+    {
+      "id": "wire_duplicate_contention",
+      "description": "PostgreSQL command admission and replay",
+      "requires": [
+        "pgsql"
+      ],
+      "seed": 1001,
+      "cold_iterations": 1,
+      "warm_iterations": 20,
+      "thresholds": [
+        {
+          "metric": "warm.latency_ms.p95",
+          "op": "<",
+          "target": 50.0
+        },
+        {
+          "metric": "metrics.terminal_busy_writes",
+          "op": "==",
+          "target": 0
+        },
+        {
+          "metric": "metrics.replay_status",
+          "op": "==",
+          "target": 200
+        }
+      ]
+    },
+    {
+      "id": "ai_runs_request_budget",
+      "description": "AiCore downstream deadline budget",
+      "requires": [
+        "php"
+      ],
+      "seed": 1002,
+      "cold_iterations": 1,
+      "warm_iterations": 15,
+      "thresholds": [
+        {
+          "metric": "warm.latency_ms.p99",
+          "op": "<=",
+          "target": 8000.0
+        },
+        {
+          "metric": "metrics.deadline_cutoffs",
+          "op": ">=",
+          "target": 1
+        }
+      ]
+    },
+    {
+      "id": "delivery_gap_throughput",
+      "description": "Carrier gap deferral and ordered recovery",
+      "requires": [
+        "pgsql"
+      ],
+      "seed": 1003,
+      "cold_iterations": 1,
+      "warm_iterations": 5,
+      "thresholds": [
+        {
+          "metric": "metrics.dead_letter_count",
+          "op": "==",
+          "target": 0
+        },
+        {
+          "metric": "metrics.equal_jitter_bounds_ok",
+          "op": "==",
+          "target": true
+        },
+        {
+          "metric": "metrics.out_of_order_deferrals_total",
+          "op": ">=",
+          "target": 50
+        }
+      ]
+    },
+    {
+      "id": "rls_calendar_reader",
+      "description": "Indexed tenant calendar reads with and without RLS",
+      "requires": [
+        "pgsql"
+      ],
+      "seed": 1004,
+      "cold_iterations": 2,
+      "warm_iterations": 50,
+      "dataset": {
+        "schools": 10,
+        "days_per_school": 365
+      },
+      "thresholds": [
+        {
+          "metric": "metrics.explain_initplan",
+          "op": "==",
+          "target": true
+        },
+        {
+          "metric": "metrics.rls_overhead_ok",
+          "op": "==",
+          "target": true
+        }
+      ]
+    },
+    {
+      "id": "files_streaming_download",
+      "description": "Streaming a 32 MiB file through FilesDisk",
+      "requires": [
+        "php"
+      ],
+      "seed": 1005,
+      "cold_iterations": 1,
+      "warm_iterations": 5,
+      "payload_bytes": 33554432,
+      "thresholds": [
+        {
+          "metric": "metrics.delta_rss_bytes",
+          "op": "<",
+          "target": 8388608
+        }
+      ]
+    },
+    {
+      "id": "identity_docs_accel",
+      "description": "Accelerated Identity documentation assets",
+      "requires": [
+        "php"
+      ],
+      "seed": 1006,
+      "cold_iterations": 1,
+      "warm_iterations": 50,
+      "thresholds": [
+        {
+          "metric": "metrics.x_accel_redirect_header_present",
+          "op": "==",
+          "target": true
+        },
+        {
+          "metric": "metrics.cache_control_private_no_store",
+          "op": "==",
+          "target": true
+        },
+        {
+          "metric": "metrics.body_bytes",
+          "op": "==",
+          "target": 0
+        }
+      ]
+    },
+    {
+      "id": "agent_context_lookup",
+      "description": "Progressive context lookup and full pack comparison",
+      "requires": [
+        "php"
+      ],
+      "seed": 1007,
+      "cold_iterations": 1,
+      "warm_iterations": 20,
+      "thresholds": [
+        {
+          "metric": "metrics.reduction_pct",
+          "op": ">=",
+          "target": 75.0
+        },
+        {
+          "metric": "metrics.progressive_l1_l2_bytes",
+          "op": "<=",
+          "target": 16896
+        },
+        {
+          "metric": "warm.latency_ms.p95",
+          "op": "<",
+          "target": 300.0
+        }
+      ]
+    },
+    {
+      "id": "storage_init_parallel",
+      "description": "Storage initialization with four workers versus one",
+      "requires": [
+        "php"
+      ],
+      "seed": 1008,
+      "cold_iterations": 1,
+      "warm_iterations": 3,
+      "services_count": 14,
+      "parallelism": 4,
+      "thresholds": [
+        {
+          "metric": "metrics.idempotent_rerun_ok",
+          "op": "==",
+          "target": true
+        },
+        {
+          "metric": "metrics.parallel_4_ms",
+          "op": "<",
+          "target_metric": "metrics.serial_1_ms"
+        }
+      ]
+    }
+  ]
+}
