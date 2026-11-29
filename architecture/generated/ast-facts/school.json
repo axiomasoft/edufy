@@ -18,7 +18,7 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "81eab0f5b1814489078c1424a84539fdd9031cb60776c94e915db5d55efa276c",
+        "sources_sha256": "b30b7e827ced8941537dcc21e83beb6b209b8ed9688397ecaadb1797b54cf680",
         "config_sha256": "2f189d2d44d7429752647f555f043b58a8aa0c82fc7f1035a2895622b6a474c3",
         "vendor_sha256": "78083d1c7f758cbd751650582056e47fd0e235d25f34d97927c9775905110f66"
     },
@@ -462,13 +462,13 @@
             },
             {
                 "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-                "line": 107,
+                "line": 108,
                 "section": "container_bindings",
                 "reason": "unresolved container binding"
             },
             {
                 "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-                "line": 233,
+                "line": 238,
                 "section": "table_accesses",
                 "reason": "unresolved table in select()"
             },
@@ -644,7 +644,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 225,
+            "line": 230,
             "operation_id": "school.tenants.read",
             "resolution": "resolved",
             "slots": {
@@ -659,7 +659,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 226,
+            "line": 231,
             "operation_id": "school.tenants.census",
             "resolution": "resolved",
             "slots": {
@@ -674,7 +674,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 227,
+            "line": 232,
             "operation_id": "school.visibility.check",
             "resolution": "resolved",
             "slots": {
@@ -689,7 +689,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 228,
+            "line": 233,
             "operation_id": "school.structure.read",
             "resolution": "resolved",
             "slots": {
@@ -3137,7 +3137,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 95,
+            "line": 96,
             "abstract": "SchoolOrg\\Contracts\\ReportingCapture",
             "binding_kind": "live_only",
             "concretes": [
@@ -3153,7 +3153,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 96,
+            "line": 97,
             "abstract": "SchoolOrg\\Contracts\\SchoolReportingCaptureChangesReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3169,7 +3169,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 97,
+            "line": 98,
             "abstract": "SchoolOrg\\Contracts\\AttendanceSourceFrontierContract",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3185,7 +3185,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 98,
+            "line": 99,
             "abstract": "SchoolOrg\\Contracts\\AttendanceObligationPolicy",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3201,7 +3201,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 99,
+            "line": 100,
             "abstract": "SchoolOrg\\Contracts\\SchoolOrgAttendanceSourceFrontierReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3217,7 +3217,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 100,
+            "line": 101,
             "abstract": "SchoolOrg\\Contracts\\AttendanceGroupMembershipReadAdmission",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3233,7 +3233,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 101,
+            "line": 102,
             "abstract": "SchoolOrg\\Contracts\\ClassTermGroupMembershipIntervalsReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3249,7 +3249,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 102,
+            "line": 103,
             "abstract": "SchoolOrg\\Contracts\\AttendanceSessionReadAdmission",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3265,7 +3265,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 103,
+            "line": 104,
             "abstract": "SchoolOrg\\Contracts\\ClassTermTeachingReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3281,7 +3281,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 107,
+            "line": 108,
             "abstract": null,
             "binding_kind": "unresolved",
             "concretes": [
@@ -3299,7 +3299,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 115,
+            "line": 116,
             "abstract": "SchoolOrg\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
             "binding_kind": "live_only",
             "concretes": [
@@ -3315,7 +3315,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 116,
+            "line": 117,
             "abstract": "SchoolOrg\\Contracts\\SchoolLifecycleContexts",
             "binding_kind": "live_only",
             "concretes": [
@@ -3331,7 +3331,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 117,
+            "line": 118,
             "abstract": "SchoolOrg\\Contracts\\JournalSubjectReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3347,7 +3347,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 118,
+            "line": 119,
             "abstract": "SchoolOrg\\Contracts\\ScheduleSource",
             "binding_kind": "live_only",
             "concretes": [
@@ -3363,7 +3363,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 119,
+            "line": 120,
             "abstract": "SchoolOrg\\Contracts\\ClassSubjectStudentReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3379,7 +3379,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 120,
+            "line": 121,
             "abstract": "SchoolOrg\\Contracts\\ClassGroupMembershipWriter",
             "binding_kind": "live_only",
             "concretes": [
@@ -3395,7 +3395,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 121,
+            "line": 122,
             "abstract": "SchoolOrg\\Contracts\\HomeroomClassReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3411,7 +3411,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 122,
+            "line": 123,
             "abstract": "SchoolOrg\\Contracts\\HomeroomClassRevisionReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3427,7 +3427,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 123,
+            "line": 124,
             "abstract": "SchoolOrg\\Contracts\\ClassTeachingReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3443,7 +3443,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 124,
+            "line": 125,
             "abstract": "SchoolOrg\\Contracts\\ClassTeachingEnumerator",
             "binding_kind": "live_only",
             "concretes": [
@@ -3459,7 +3459,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 125,
+            "line": 126,
             "abstract": "SchoolOrg\\Contracts\\SchoolReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3475,7 +3475,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 126,
+            "line": 127,
             "abstract": "SchoolOrg\\Contracts\\SchoolOnboarder",
             "binding_kind": "live_only",
             "concretes": [
@@ -3491,7 +3491,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 127,
+            "line": 128,
             "abstract": "SchoolOrg\\Contracts\\SchoolMinistryDenormWriter",
             "binding_kind": "live_only",
             "concretes": [
@@ -3507,7 +3507,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 129,
+            "line": 130,
             "abstract": "SchoolOrg\\Infrastructure\\Messaging\\JurisdictionChangedConsumer",
             "binding_kind": "live_only",
             "concretes": [
@@ -3523,7 +3523,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 131,
+            "line": 132,
             "abstract": "SchoolOrg\\Contracts\\SchoolClassReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3539,7 +3539,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 132,
+            "line": 133,
             "abstract": "SchoolOrg\\Contracts\\ClassTermContextReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3555,7 +3555,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 133,
+            "line": 134,
             "abstract": "SchoolOrg\\Contracts\\AttendanceRosterReadAdmission",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3571,7 +3571,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 134,
+            "line": 135,
             "abstract": "SchoolOrg\\Contracts\\LessonPackSubjectAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3587,7 +3587,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 135,
+            "line": 136,
             "abstract": "SchoolOrg\\Contracts\\LessonTeachingBindingReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3603,7 +3603,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 136,
+            "line": 137,
             "abstract": "SchoolOrg\\Contracts\\ParentProgressVisibilityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3619,7 +3619,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 137,
+            "line": 138,
             "abstract": "SchoolOrg\\Contracts\\ReportAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3635,7 +3635,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 138,
+            "line": 139,
             "abstract": "SchoolOrg\\Contracts\\ReportPolicyPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3651,7 +3651,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 139,
+            "line": 140,
             "abstract": "SchoolOrg\\Contracts\\SchoolProcessAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3667,7 +3667,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 140,
+            "line": 141,
             "abstract": "SchoolOrg\\Contracts\\SchoolProcessPolicyPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3683,7 +3683,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 141,
+            "line": 142,
             "abstract": "SchoolOrg\\Contracts\\SchoolProcessNotificationPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3699,7 +3699,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 142,
+            "line": 143,
             "abstract": "SchoolOrg\\Contracts\\PublicCardAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3715,7 +3715,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 143,
+            "line": 144,
             "abstract": "SchoolOrg\\Contracts\\FilesExport\\SchoolReportFilesExportPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3731,7 +3731,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 144,
+            "line": 145,
             "abstract": "SchoolOrg\\Application\\FilesExport\\ExportSchoolReportVersionToFiles",
             "binding_kind": "live_only",
             "concretes": [
@@ -3747,7 +3747,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 145,
+            "line": 146,
             "abstract": "SchoolOrg\\Contracts\\AssistedProcess\\SchoolAssistedProcessPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3763,7 +3763,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 146,
+            "line": 147,
             "abstract": "SchoolOrg\\Application\\ParentProgress\\ResolveParentProgressScope",
             "binding_kind": "live_only",
             "concretes": [
@@ -3779,7 +3779,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 147,
+            "line": 148,
             "abstract": "SchoolOrg\\Application\\AssistedProcess\\SchoolAssistedProcessCoordinator",
             "binding_kind": "live_only",
             "concretes": [
@@ -3795,7 +3795,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 221,
+            "line": 226,
             "abstract": "SchoolOrg\\Presentation\\Internal\\VisibilityDispatcher",
             "binding_kind": "live_only",
             "concretes": [
@@ -3811,7 +3811,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 222,
+            "line": 227,
             "abstract": "school.wire.handlers",
             "binding_kind": "live_only",
             "concretes": [
@@ -3827,7 +3827,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 232,
+            "line": 237,
             "abstract": "Edufy\\Wire\\Server\\IdempotencyRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -3843,7 +3843,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 238,
+            "line": 243,
             "abstract": "Edufy\\Wire\\Server\\WireKernel",
             "binding_kind": "live_only",
             "concretes": [
@@ -3859,7 +3859,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 298,
+            "line": 303,
             "abstract": "SchoolOrg\\Infrastructure\\Clients\\Identity\\IdentityPrincipals",
             "binding_kind": "live_only",
             "concretes": [
@@ -3875,7 +3875,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 299,
+            "line": 304,
             "abstract": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer",
             "binding_kind": "live_only",
             "concretes": [
@@ -3891,7 +3891,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 300,
+            "line": 305,
             "abstract": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3907,7 +3907,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 302,
+            "line": 307,
             "abstract": "SchoolOrg\\Application\\Ports\\School\\SchoolMembershipReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3923,7 +3923,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 303,
+            "line": 308,
             "abstract": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants",
             "binding_kind": "live_only",
             "concretes": [
@@ -5243,7 +5243,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 233,
+            "line": 238,
             "kind": "raw_sql",
             "table": null,
             "symbol": "SchoolOrg\\SchoolOrgServiceProvider"
@@ -56947,7 +56947,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 248,
-            "from": "AnonymousClassdb0746fccbac7b3e888658b248ff334a::output",
+            "from": "AnonymousClassba160ffecc4a1ee32e8889f4e1928be9::output",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -56955,7 +56955,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 253,
-            "from": "AnonymousClassdb0746fccbac7b3e888658b248ff334a::status",
+            "from": "AnonymousClassba160ffecc4a1ee32e8889f4e1928be9::status",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -56963,7 +56963,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 258,
-            "from": "AnonymousClassdb0746fccbac7b3e888658b248ff334a::isAwaitingConfirmation",
+            "from": "AnonymousClassba160ffecc4a1ee32e8889f4e1928be9::isAwaitingConfirmation",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -56971,7 +56971,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 263,
-            "from": "AnonymousClassdb0746fccbac7b3e888658b248ff334a::isCancellable",
+            "from": "AnonymousClassba160ffecc4a1ee32e8889f4e1928be9::isCancellable",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -78322,15 +78322,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 31,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::assertKey",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 31,
+            "line": 37,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::__construct",
             "kind": "new",
@@ -78338,49 +78330,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 32,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Support\\Facades\\DB::connection",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 33,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Connection::getDriverName",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 33,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Connection::transactionLevel",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 35,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "LogicException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 37,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Connection::transaction",
-            "kind": "tx_boundary",
-            "commit_boundary": true
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 38,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Connection::statement",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::assertKey",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78388,13 +78340,61 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 39,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Connection::selectOne",
+            "to": "Illuminate\\Support\\Facades\\DB::connection",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 40,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Connection::getDriverName",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 40,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Connection::transactionLevel",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 42,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "LogicException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 44,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Edufy\\Runtime\\Database\\Tenancy\\TenantSqlTransaction::run",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 44,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::sqlTx",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 46,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Connection::selectOne",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
@@ -78402,7 +78402,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 40,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
             "kind": "method",
@@ -78410,7 +78410,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 40,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -78418,7 +78418,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 40,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
@@ -78426,145 +78426,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 41,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 41,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 41,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 41,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 41,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 43,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 43,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 43,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 43,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 43,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Domain\\Models\\AcademicYear::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::get",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::limit",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::orderBy",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 45,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 47,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::count",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78572,53 +78436,13 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Application\\Reports\\ContextSnapshotUnavailable::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 50,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::firstWhere",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::get",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::limit",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::orderBy",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -78626,17 +78450,57 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::whereBetween",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 51,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Domain\\Models\\CalendarDay::query",
+            "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Domain\\Models\\AcademicYear::query",
             "kind": "static",
             "commit_boundary": false
         },
@@ -78644,7 +78508,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 52,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::getRawOriginal",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78652,15 +78516,55 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 52,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::getRawOriginal",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::limit",
             "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 52,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::orderBy",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 52,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 52,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 52,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 52,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::query",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 54,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Support\\Collection::count",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::count",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78674,9 +78578,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 58,
+            "line": 57,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Application\\Reports\\ClassTermContextMapping::map",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::firstWhere",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78684,7 +78588,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 58,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78692,7 +78596,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 58,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::limit",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78700,7 +78604,47 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 58,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::orderBy",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 58,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::useWritePdo",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 58,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 58,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereBetween",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 58,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Domain\\Models\\CalendarDay::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 59,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::getRawOriginal",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78708,47 +78652,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 59,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::map",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 59,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Support\\Collection::all",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 59,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 60,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Support\\Collection::all",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 60,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "Illuminate\\Support\\Collection::map",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 60,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::getRawOriginal",
             "kind": "method",
             "commit_boundary": false
         },
@@ -78756,21 +78660,13 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
             "line": 61,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
+            "to": "Illuminate\\Support\\Collection::count",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 61,
-            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
-            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 64,
+            "line": 62,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
             "to": "SchoolOrg\\Application\\Reports\\ContextSnapshotUnavailable::__construct",
             "kind": "new",
@@ -78778,7 +78674,111 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 76,
+            "line": 65,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Application\\Reports\\ClassTermContextMapping::map",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 65,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 65,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 65,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 66,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::map",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 66,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Support\\Collection::all",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 66,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 67,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Support\\Collection::all",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 67,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "Illuminate\\Support\\Collection::map",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 67,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 68,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 68,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 74,
+            "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::read",
+            "to": "SchoolOrg\\Application\\Reports\\ContextSnapshotUnavailable::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+            "line": 86,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
             "to": "Illuminate\\Database\\Eloquent\\Model::getAttributes",
             "kind": "method",
@@ -78786,7 +78786,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 82,
+            "line": 92,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::project",
             "to": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
             "kind": "method",
@@ -78794,7 +78794,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 92,
+            "line": 102,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
             "to": "DateTimeImmutable::__construct",
             "kind": "new",
@@ -78802,7 +78802,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 92,
+            "line": 102,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
             "to": "DateTimeImmutable::format",
             "kind": "method",
@@ -78810,7 +78810,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 92,
+            "line": 102,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
             "to": "DateTimeImmutable::setTimezone",
             "kind": "method",
@@ -78818,7 +78818,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
-            "line": 92,
+            "line": 102,
             "from": "SchoolOrg\\Infrastructure\\ClassTermContextEloquentReader::instant",
             "to": "DateTimeZone::__construct",
             "kind": "new",
@@ -81764,7 +81764,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Reconcile/OrphanReferences.php",
             "line": 126,
             "from": "SchoolOrg\\Infrastructure\\Reconcile\\OrphanReferences::carrierQuery",
-            "to": "AnonymousClass4c6404578163d2060ee29e261fe4a08e::newQuery",
+            "to": "AnonymousClass4318958f4c89e66fa7d910ec6e21741a::newQuery",
             "kind": "method",
             "commit_boundary": false
         },
@@ -81772,7 +81772,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Reconcile/OrphanReferences.php",
             "line": 126,
             "from": "SchoolOrg\\Infrastructure\\Reconcile\\OrphanReferences::carrierQuery",
-            "to": "AnonymousClass4c6404578163d2060ee29e261fe4a08e::setTable",
+            "to": "AnonymousClass4318958f4c89e66fa7d910ec6e21741a::setTable",
             "kind": "method",
             "commit_boundary": false
         },
@@ -82266,7 +82266,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 27,
+            "line": 31,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::isPlatform",
             "kind": "method",
@@ -82274,7 +82274,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 28,
+            "line": 32,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -82282,7 +82282,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Edufy\\Kernel\\Support\\ModelSnapshot::stringList",
             "kind": "static",
@@ -82290,7 +82290,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Database\\Eloquent\\Builder::limit",
             "kind": "method",
@@ -82298,7 +82298,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Database\\Eloquent\\Builder::orderBy",
             "kind": "method",
@@ -82306,7 +82306,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Database\\Eloquent\\Builder::pluck",
             "kind": "method",
@@ -82314,7 +82314,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Database\\Eloquent\\Builder::when",
             "kind": "method",
@@ -82322,7 +82322,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -82330,7 +82330,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Support\\Collection::all",
             "kind": "method",
@@ -82338,7 +82338,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 31,
+            "line": 35,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
@@ -82346,7 +82346,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 32,
+            "line": 36,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::activeSchoolIds",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -82354,7 +82354,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 42,
+            "line": 46,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
@@ -82362,7 +82362,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 42,
+            "line": 46,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
             "kind": "method",
@@ -82370,7 +82370,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 42,
+            "line": 46,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "SchoolOrg\\Domain\\Models\\ClassSubject::query",
             "kind": "static",
@@ -82378,7 +82378,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
@@ -82386,7 +82386,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
             "kind": "method",
@@ -82394,7 +82394,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Collection::keyBy",
             "kind": "method",
@@ -82402,7 +82402,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Collection::pluck",
             "kind": "method",
@@ -82410,7 +82410,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Support\\Collection::all",
             "kind": "method",
@@ -82418,7 +82418,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Support\\Collection::filter",
             "kind": "method",
@@ -82426,7 +82426,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 43,
+            "line": 47,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
             "kind": "static",
@@ -82434,7 +82434,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
@@ -82442,7 +82442,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
             "kind": "method",
@@ -82450,7 +82450,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Collection::keyBy",
             "kind": "method",
@@ -82458,7 +82458,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Collection::pluck",
             "kind": "method",
@@ -82466,7 +82466,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Support\\Collection::all",
             "kind": "method",
@@ -82474,7 +82474,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Support\\Collection::filter",
             "kind": "method",
@@ -82482,7 +82482,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 44,
+            "line": 48,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "SchoolOrg\\Domain\\Models\\ClassGroup::query",
             "kind": "static",
@@ -82490,65 +82490,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
+            "line": 50,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Builder::get",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::keyBy",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::pluck",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Support\\Collection::all",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Support\\Collection::filter",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 46,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 49,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::get",
             "kind": "method",
             "commit_boundary": false
         },
@@ -82556,13 +82500,53 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
             "line": 50,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::get",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 51,
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::keyBy",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::pluck",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "Illuminate\\Support\\Collection::all",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "Illuminate\\Support\\Collection::filter",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 50,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 53,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "Illuminate\\Database\\Eloquent\\Collection::get",
             "kind": "method",
@@ -82570,7 +82554,23 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 53,
+            "line": 54,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 55,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 57,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -82578,7 +82578,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 58,
+            "line": 62,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::audiences",
             "to": "SchoolOrg\\Contracts\\ScheduleAudience::__construct",
             "kind": "new",
@@ -82586,7 +82586,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 72,
+            "line": 76,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
+            "to": "Edufy\\Runtime\\Database\\Tenancy\\TenantSqlTransaction::run",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 76,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
             "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
@@ -82594,7 +82602,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 72,
+            "line": 76,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -82602,7 +82610,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 72,
+            "line": 76,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
             "to": "Illuminate\\Database\\Eloquent\\Collection::map",
             "kind": "method",
@@ -82610,7 +82618,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 72,
+            "line": 76,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
             "to": "Illuminate\\Support\\Collection::all",
             "kind": "method",
@@ -82618,15 +82626,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 72,
+            "line": 76,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
-            "to": "SchoolOrg\\Contracts\\ScheduleCalendarDay::__construct",
-            "kind": "new",
+            "to": "Illuminate\\Support\\Collection::values",
+            "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 72,
+            "line": 76,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
             "to": "SchoolOrg\\Domain\\Models\\CalendarDay::query",
             "kind": "static",
@@ -82634,7 +82642,23 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 81,
+            "line": 76,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
+            "to": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::sqlTx",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 77,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::calendar",
+            "to": "SchoolOrg\\Contracts\\ScheduleCalendarDay::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 88,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::assertRooms",
             "to": "Illuminate\\Database\\Eloquent\\Builder::count",
             "kind": "method",
@@ -82642,7 +82666,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 81,
+            "line": 88,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::assertRooms",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
             "kind": "method",
@@ -82650,7 +82674,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 81,
+            "line": 88,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::assertRooms",
             "to": "SchoolOrg\\Domain\\Models\\Room::query",
             "kind": "static",
@@ -82658,74 +82682,10 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 82,
+            "line": 89,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::assertRooms",
             "to": "LogicException::__construct",
             "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 90,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "LogicException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 92,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::get",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 92,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 92,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 92,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 92,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::filter",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 92,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 96,
-            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::count",
-            "kind": "method",
             "commit_boundary": false
         },
         {
@@ -82738,15 +82698,63 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 100,
+            "line": 99,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
-            "to": "Illuminate\\Database\\Eloquent\\Collection::first",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::get",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 102,
+            "line": 99,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 99,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 99,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 99,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::filter",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 99,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "SchoolOrg\\Domain\\Models\\AcademicTerm::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 103,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::count",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 104,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -82754,7 +82762,23 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
-            "line": 105,
+            "line": 107,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "Illuminate\\Database\\Eloquent\\Collection::first",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 109,
+            "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
+            "to": "LogicException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+            "line": 112,
             "from": "SchoolOrg\\Infrastructure\\ScheduleSourceReader::termStartsOn",
             "to": "Illuminate\\Support\\Carbon::toDateString",
             "kind": "method",
@@ -84034,7 +84058,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 92,
+            "line": 93,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
             "kind": "method",
@@ -84042,7 +84066,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 92,
+            "line": 93,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
             "kind": "method",
@@ -84050,17 +84074,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 92,
+            "line": 93,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::when",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 95,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84132,7 +84148,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 104,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84140,15 +84156,15 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 105,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 107,
+            "line": 106,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84156,13 +84172,21 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 108,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 109,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Edufy\\Runtime\\ServiceCatalog::requireCapability",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 110,
+            "line": 111,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::build",
             "kind": "method",
@@ -84170,17 +84194,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 114,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 115,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84282,7 +84298,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 129,
+            "line": 128,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -84290,7 +84306,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 129,
+            "line": 130,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 130,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "SchoolOrg\\Infrastructure\\Messaging\\JurisdictionChangedConsumer::__construct",
             "kind": "new",
@@ -84298,7 +84322,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 130,
+            "line": 131,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Edufy\\Outbox\\InboxDeduplicator::__construct",
             "kind": "new",
@@ -84306,15 +84330,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 130,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 130,
+            "line": 131,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84324,7 +84340,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 131,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84348,7 +84364,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 134,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84356,7 +84372,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 135,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84364,7 +84380,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 136,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84428,7 +84444,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 144,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84436,7 +84452,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 145,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84444,7 +84460,7 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 146,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84458,7 +84474,39 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 148,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 153,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bound",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 154,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
+            "to": "Edufy\\Runtime\\Database\\Tenancy\\TenantSqlPolicyRegistry::register",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 154,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 158,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Tenancy\\TenantSqlCarrierPolicies::rule",
             "kind": "method",
@@ -84466,7 +84514,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 153,
+            "line": 158,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84474,7 +84522,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 153,
+            "line": 158,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Infrastructure\\Tenancy\\SchoolOrgTenantSqlCarrierRule::__construct",
             "kind": "new",
@@ -84482,7 +84530,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 154,
+            "line": 159,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Settings\\ScopeAncestryLeases::register",
             "kind": "method",
@@ -84490,7 +84538,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 154,
+            "line": 159,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84498,7 +84546,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 155,
+            "line": 160,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::runningInConsole",
             "kind": "method",
@@ -84506,7 +84554,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 156,
+            "line": 161,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::commands",
             "kind": "method",
@@ -84514,7 +84562,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 159,
+            "line": 164,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::callAfterResolving",
             "kind": "method",
@@ -84522,7 +84570,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 160,
+            "line": 165,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::everyMinute",
             "kind": "method",
@@ -84530,7 +84578,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 160,
+            "line": 165,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
             "kind": "method",
@@ -84538,7 +84586,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 160,
+            "line": 165,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
             "kind": "method",
@@ -84546,7 +84594,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 161,
+            "line": 166,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::dailyAt",
             "kind": "method",
@@ -84554,7 +84602,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 161,
+            "line": 166,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
             "kind": "method",
@@ -84562,7 +84610,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 161,
+            "line": 166,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
             "kind": "method",
@@ -84570,7 +84618,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 164,
+            "line": 169,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar::registerErasure",
             "kind": "method",
@@ -84578,7 +84626,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 164,
+            "line": 169,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84586,7 +84634,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 166,
+            "line": 171,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerParents",
             "kind": "method",
@@ -84594,7 +84642,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 166,
+            "line": 171,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84602,7 +84650,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 169,
+            "line": 174,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
@@ -84610,7 +84658,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 170,
+            "line": 175,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -84618,7 +84666,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 171,
+            "line": 176,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::sharedLock",
             "kind": "method",
@@ -84626,7 +84674,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 173,
+            "line": 178,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::findOrFail",
             "kind": "method",
@@ -84634,7 +84682,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 180,
+            "line": 185,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerScope",
             "kind": "method",
@@ -84642,7 +84690,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 180,
+            "line": 185,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84650,7 +84698,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 183,
+            "line": 188,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -84658,7 +84706,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 183,
+            "line": 188,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -84666,7 +84714,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 184,
+            "line": 189,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -84674,7 +84722,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 184,
+            "line": 189,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -84682,7 +84730,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 184,
+            "line": 189,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -84690,7 +84738,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 184,
+            "line": 189,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
@@ -84698,7 +84746,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 187,
+            "line": 192,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerScope",
             "kind": "method",
@@ -84706,7 +84754,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 187,
+            "line": 192,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84714,7 +84762,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 189,
+            "line": 194,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -84722,7 +84770,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 189,
+            "line": 194,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -84730,7 +84778,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 189,
+            "line": 194,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -84738,7 +84786,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 189,
+            "line": 194,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
             "kind": "static",
@@ -84746,7 +84794,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 191,
+            "line": 196,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerScope",
             "kind": "method",
@@ -84754,7 +84802,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 191,
+            "line": 196,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84762,7 +84810,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 193,
+            "line": 198,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -84770,7 +84818,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 193,
+            "line": 198,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -84778,7 +84826,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 193,
+            "line": 198,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -84786,7 +84834,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 193,
+            "line": 198,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Domain\\Models\\ClassSubject::query",
             "kind": "static",
@@ -84794,7 +84842,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 196,
+            "line": 201,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Support\\Facades\\Event::listen",
             "kind": "static",
@@ -84802,7 +84850,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 197,
+            "line": 202,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Support\\Carbon::toDateString",
             "kind": "method",
@@ -84810,7 +84858,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 198,
+            "line": 203,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84818,7 +84866,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 198,
+            "line": 203,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Contracts\\ScheduleRecalculator::recalculate",
             "kind": "method",
@@ -84826,7 +84874,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 199,
+            "line": 204,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Domain\\Models\\CalendarDay::getOriginal",
             "kind": "method",
@@ -84834,7 +84882,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 200,
+            "line": 205,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Support\\Carbon::toDateString",
             "kind": "method",
@@ -84842,7 +84890,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 201,
+            "line": 206,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Support\\Carbon::toDateString",
             "kind": "method",
@@ -84850,7 +84898,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 202,
+            "line": 207,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84858,7 +84906,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 202,
+            "line": 207,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\Contracts\\ScheduleRecalculator::recalculate",
             "kind": "method",
@@ -84866,7 +84914,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 209,
+            "line": 214,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::loadRoutesFrom",
             "kind": "method",
@@ -84874,7 +84922,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 213,
+            "line": 218,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::boot",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::loadMigrationsFrom",
             "kind": "method",
@@ -84882,7 +84930,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 220,
+            "line": 225,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::mergeConfigFrom",
             "kind": "method",
@@ -84890,7 +84938,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 221,
+            "line": 226,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -84898,7 +84946,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 222,
+            "line": 227,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -84906,7 +84954,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 223,
+            "line": 228,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -84914,7 +84962,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 223,
+            "line": 228,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::__construct",
             "kind": "new",
@@ -84922,7 +84970,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 223,
+            "line": 228,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::wireContractsDir",
             "kind": "method",
@@ -84930,7 +84978,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 225,
+            "line": 230,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84938,7 +84986,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 225,
+            "line": 230,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84946,7 +84994,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 225,
+            "line": 230,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\TenantDirectoryHandlers::read",
             "kind": "method",
@@ -84954,7 +85002,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 226,
+            "line": 231,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84962,7 +85010,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 226,
+            "line": 231,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84970,7 +85018,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 226,
+            "line": 231,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\TenantCensusHandlers::read",
             "kind": "method",
@@ -84978,7 +85026,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 227,
+            "line": 232,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84986,7 +85034,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 227,
+            "line": 232,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84994,7 +85042,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 227,
+            "line": 232,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\VisibilityDispatcher::check",
             "kind": "method",
@@ -85002,7 +85050,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 228,
+            "line": 233,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -85010,33 +85058,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 228,
+            "line": 233,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 228,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "SchoolOrg\\Presentation\\Internal\\StructureHandlers::read",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 232,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 232,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
             "commit_boundary": false
         },
@@ -85044,45 +85068,21 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 233,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Illuminate\\Support\\Facades\\DB::select",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 234,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 235,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Illuminate\\Support\\Facades\\DB::transaction",
-            "kind": "tx_boundary",
-            "commit_boundary": true
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 236,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "SchoolOrg\\Domain\\Models\\WireCommand::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 236,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "SchoolOrg\\Domain\\Models\\WireCommand::getTable",
+            "to": "SchoolOrg\\Presentation\\Internal\\StructureHandlers::read",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 238,
+            "line": 237,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 237,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -85090,49 +85090,49 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 238,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Illuminate\\Support\\Facades\\DB::select",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 239,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 240,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Illuminate\\Support\\Facades\\DB::transaction",
+            "kind": "tx_boundary",
+            "commit_boundary": true
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 241,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
+            "to": "SchoolOrg\\Domain\\Models\\WireCommand::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 242,
+            "line": 241,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 242,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "SchoolOrg\\SchoolOrgServiceProvider::wireContractsDir",
+            "to": "SchoolOrg\\Domain\\Models\\WireCommand::getTable",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 244,
+            "line": 243,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 244,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 245,
-            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
             "commit_boundary": false
         },
@@ -85140,13 +85140,61 @@
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
             "line": 246,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 247,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 247,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "SchoolOrg\\SchoolOrgServiceProvider::wireContractsDir",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 249,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 249,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 250,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 256,
+            "line": 251,
+            "from": "SchoolOrg\\SchoolOrgServiceProvider::registerWire",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "line": 261,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -85154,7 +85202,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 259,
+            "line": 264,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -85162,7 +85210,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 265,
+            "line": 270,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -85170,7 +85218,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 265,
+            "line": 270,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -85178,7 +85226,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 265,
+            "line": 270,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -85186,7 +85234,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 265,
+            "line": 270,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::wireContractsDir",
             "kind": "method",
@@ -85194,7 +85242,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 272,
+            "line": 277,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -85202,7 +85250,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 275,
+            "line": 280,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -85210,7 +85258,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 281,
+            "line": 286,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -85218,7 +85266,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 281,
+            "line": 286,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -85226,7 +85274,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 281,
+            "line": 286,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -85234,7 +85282,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 281,
+            "line": 286,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::wireContractsDir",
             "kind": "method",
@@ -85242,7 +85290,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 298,
+            "line": 303,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
@@ -85250,7 +85298,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 298,
+            "line": 303,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "SchoolOrg\\Infrastructure\\Clients\\Identity\\IdentityPrincipals::__construct",
             "kind": "new",
@@ -85258,7 +85306,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 298,
+            "line": 303,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::identityClient",
             "kind": "method",
@@ -85266,7 +85314,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 299,
+            "line": 304,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -85274,7 +85322,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 300,
+            "line": 305,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -85282,7 +85330,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 300,
+            "line": 305,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "SchoolOrg\\Infrastructure\\Clients\\Government\\HttpTerritoryReader::__construct",
             "kind": "new",
@@ -85290,7 +85338,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 300,
+            "line": 305,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient",
             "kind": "method",
@@ -85298,7 +85346,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 301,
+            "line": 306,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
@@ -85306,7 +85354,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 301,
+            "line": 306,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -85314,7 +85362,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 301,
+            "line": 306,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -85322,7 +85370,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 302,
+            "line": 307,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -85330,7 +85378,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 303,
+            "line": 308,
             "from": "SchoolOrg\\SchoolOrgServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -92496,21 +92544,21 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 108,
+            "line": 109,
             "kind": "owner_require",
             "capability_id": "school.identity_account_validation",
             "caller": "SchoolOrg\\SchoolOrgServiceProvider::register"
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 259,
+            "line": 264,
             "kind": "unavailable_throw",
             "capability_id": "school.government",
             "caller": "SchoolOrg\\SchoolOrgServiceProvider::governmentClient"
         },
         {
             "file": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
-            "line": 275,
+            "line": 280,
             "kind": "unavailable_throw",
             "capability_id": "school.identity",
             "caller": "SchoolOrg\\SchoolOrgServiceProvider::identityClient"

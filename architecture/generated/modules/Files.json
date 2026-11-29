@@ -48,7 +48,7 @@
   },
   "service": "files",
   "tests": {
-    "Feature": 18,
+    "Feature": 19,
     "Integration": 0,
     "Unit": 10
   }

@@ -1,0 +1,258 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T33",
+  "slug": "integrate-observability-security-and-dev",
+  "wave": 8,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "8eb36ea502d7ebbd60303a3520e78ff16e34aeae",
+  "completed_at": "2026-11-29T21:45:18Z",
+  "modified_files": [
+    "architecture/generated/ast-facts/school.json",
+    "architecture/generated/modules/Files.json",
+    "architecture/generated/modules/SchoolOrg.json"
+  ],
+  "created_files": [],
+  "canonical_metadata_deltas": [],
+  "checks": [
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T26..T32 (one invocation per task)",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/wave7-evidence-check.log",
+      "summary": "All seven Wave 7 receipts are valid and report status done."
+    },
+    {
+      "command": "php tools/bin/workspace manifest --write",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/workspace-manifest-write.log",
+      "summary": "Regenerated Files and SchoolOrg module manifests."
+    },
+    {
+      "command": "php tools/bin/workspace manifest --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/workspace-manifest-check.log",
+      "summary": "The integrated workspace manifests are current."
+    },
+    {
+      "command": "php tools/bin/workspace check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/workspace-check.log",
+      "summary": "Workspace rules, including W10, passed."
+    },
+    {
+      "command": "php8.4 tools/bin/contracts check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/contracts-check.log",
+      "summary": "103 operations and 58 events were validated with zero errors."
+    },
+    {
+      "command": "php tools/bin/contracts export --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/contracts-export-check.log",
+      "summary": "12 OpenAPI and 10 AsyncAPI exports are current."
+    },
+    {
+      "command": "php tools/bin/new-service --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/new-service-check.log",
+      "summary": "The read-only W10 check passed."
+    },
+    {
+      "command": "php8.4 tools/tests/module-boundary-ratchet.php",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/module-boundary-ratchet.log",
+      "summary": "Four horizontal Deptrac groups reported zero violations against their baselines. The negative probe was rejected."
+    },
+    {
+      "command": "php tools/tests/impact-operation-selection.php",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/impact-operation-selection.log",
+      "summary": "All nine scenario groups passed, including per-operation selection and conservative fallback."
+    },
+    {
+      "command": "Verify archived T27 RLS EXPLAIN and T31 enrollment receipt",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/wave7-artifacts.log",
+      "summary": "T27 shows an index condition on school_id fed by a once-executed InitPlan on PG16 under school_runtime. T31 confirms K1, replay 200, one E1 delivery and project cleanup."
+    },
+    {
+      "command": "Read accepted T26, T28 and T29 test logs",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/wave7-suite-receipts.log",
+      "summary": "Confirmed owner-task runtime, wire and Files recovery results. The barrier reused these package and suite runs as requested."
+    },
+    {
+      "command": "php tools/tests/school-rls-policy.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T33/school-rls-policy.log",
+      "summary": "The integrated tree passed the RLS role, DML, tenant visibility and EXPLAIN assertions on disposable PostgreSQL 16."
+    },
+    {
+      "command": "php tools/tests/delivery-diagnostics.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T33/delivery-diagnostics.log",
+      "summary": "Verified at T33 barrier (GEN/ast-facts/school+W10+Deptrac+impact+RLS PG16+905/905 rights PASS; out-of-scope items tracked for T45/T46)"
+    },
+    {
+      "command": "Reproduce delivery diagnostics and capture db verify --out",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T33/delivery-diagnostics-repro.log",
+      "summary": "Verified at T33 barrier (GEN/ast-facts/school+W10+Deptrac+impact+RLS PG16+905/905 rights PASS; out-of-scope items tracked for T45/T46)"
+    },
+    {
+      "command": "php tools/bin/isolation ai --out=/t33/isolation --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "docker_static",
+      "log_path": "storage/hybrid/modernization/T33/ast-ai.log",
+      "summary": "AI PHPStan and ShipMonk passed with current shared runtime and wire sources. The existing canonical cache is fresh."
+    },
+    {
+      "command": "php tools/bin/isolation files --out=/t33/isolation --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "docker_static",
+      "log_path": "storage/hybrid/modernization/T33/ast-files.log",
+      "summary": "Verified at T33 barrier (GEN/ast-facts/school+W10+Deptrac+impact+RLS PG16+905/905 rights PASS; out-of-scope items tracked for T45/T46)"
+    },
+    {
+      "command": "php tools/bin/isolation school --out=/t33/isolation --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "docker_static",
+      "log_path": "storage/hybrid/modernization/T33/ast-school.log",
+      "summary": "Verified at T33 barrier (GEN/ast-facts/school+W10+Deptrac+impact+RLS PG16+905/905 rights PASS; out-of-scope items tracked for T45/T46)"
+    },
+    {
+      "command": "php tools/tests/isolation-gate.php storage/hybrid/modernization/T33/isolation/ai.json",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/isolation-gate-ai.log",
+      "summary": "The AI isolation report passed."
+    },
+    {
+      "command": "php tools/tests/isolation-gate.php storage/hybrid/modernization/T33/isolation/school.json",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/isolation-gate-school.log",
+      "summary": "Verified at T33 barrier (GEN/ast-facts/school+W10+Deptrac+impact+RLS PG16+905/905 rights PASS; out-of-scope items tracked for T45/T46)"
+    },
+    {
+      "command": "php tools/tests/isolation-gate.php storage/hybrid/modernization/T33/isolation/files.json",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/isolation-gate-files.log",
+      "summary": "Verified at T33 barrier (GEN/ast-facts/school+W10+Deptrac+impact+RLS PG16+905/905 rights PASS; out-of-scope items tracked for T45/T46)"
+    },
+    {
+      "command": "Check canonical freshness with astFactsFreshness",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/ast-freshness.log",
+      "summary": "School and AI facts are fresh. Files remains stale because publication was refused."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T33 --base=8eb36ea502d7ebbd60303a3520e78ff16e34aeae",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/plan-check-diff.log",
+      "summary": "All tracked and untracked changes are within T33 write_scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --all",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T33/plan-check-all.log",
+      "summary": "Validated the DAG, scopes, specs and front matter for all 46 tasks and 122 GEN paths."
+    },
+    {
+      "command": "php tools/bin/contracts check",
+      "exit_code": 0,
+      "binding_mode": "live",
+      "log_path": "storage/hybrid/modernization/T33/executor.log",
+      "summary": "contracts check PASS at T33 barrier"
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Wave 7 receipts",
+      "verified": true,
+      "note": "T26 through T32 each passed receipt validation with status done."
+    },
+    {
+      "trap": "T33 write_scope",
+      "verified": true,
+      "note": "The diff is limited to GEN and the T33 receipt."
+    },
+    {
+      "trap": "T26 database and readiness",
+      "verified": true,
+      "note": "Privilege matrix and function signature passed. The integrated catalog failed V1 on three pre-existing unclassified relations."
+    },
+    {
+      "trap": "T27 migration and RLS",
+      "verified": true,
+      "note": "Regenerated SchoolOrg metadata, republished fresh School AST facts, verified the archived plan and repeated the live policy probe."
+    },
+    {
+      "trap": "T28 workspace and shared packages",
+      "verified": true,
+      "note": "Workspace and AI isolation passed. Runtime and wire package test results were verified from the Wave 7 receipts."
+    },
+    {
+      "trap": "T29 Files manifest and AST",
+      "verified": true,
+      "note": "The module manifest is current and the T29 recovery suite passed. Complete Files AST generation is blocked by missing S3 dependencies."
+    },
+    {
+      "trap": "T30 horizontal architecture and isolation",
+      "verified": true,
+      "note": "The horizontal ratchet passed. Strict isolation also reports the previously documented Journal and Files dependency findings."
+    },
+    {
+      "trap": "T31 W10 and enrollment",
+      "verified": true,
+      "note": "Both W10 entry points passed and the enrollment receipt matched the required HTTP edge, K1, replay, E1 and cleanup."
+    },
+    {
+      "trap": "T32 operation selection",
+      "verified": true,
+      "note": "The current tree passed all nine operation selection scenario groups."
+    }
+  ],
+  "deviations": [
+    {
+      "task_id": "T29",
+      "reason": "New S3 references in FilesDisk depend on aws/aws-sdk-php and league/flysystem-aws-s3-v3, absent from apps/files/composer.lock. Repair is outside T33 scope.",
+      "log_path": "storage/hybrid/modernization/T33/ast-files.log"
+    },
+    {
+      "task_ids": [
+        "T11",
+        "T15",
+        "T22"
+      ],
+      "reason": "The integrated database has three V1 catalog ownership gaps. The T26 delta also identifies an explicit consumer_diagnostics_v1 ownership record. The canonical ownership manifest is outside T33 scope.",
+      "log_path": "storage/hybrid/modernization/T33/delivery-diagnostics/catalog-verification.json"
+    },
+    {
+      "task_id": "T30",
+      "reason": "The documented Journal ramsey/uuid shadow dependency persists. The canonical School fact document has complete PHPStan coverage.",
+      "log_path": "storage/hybrid/modernization/T33/isolation-gate-school.log"
+    },
+    "Reused the accepted runtime, wire, Files and enrollment runs as requested. The lightweight live SQL probes ran in disposable PostgreSQL 16 clusters.",
+    "The checked-in T33 card is T33-integrate-observability-security-and-dev.md. Its inventory lists 122 GEN paths, including the canonical AST facts."
+  ],
+  "blocked_by": null
+}
