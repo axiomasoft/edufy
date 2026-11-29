@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime\Database\Tenancy;
 
+use Closure;
+use Edufy\Kernel\Tenancy\ScopeDescriptor;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
@@ -27,12 +29,14 @@ final class TenantSqlGuard
 {
     private bool $inspecting = false;
 
+    /** @param (Closure(string): ScopeDescriptor)|null $scopeResolver */
     public function __construct(
         private readonly TenantSchoolColumnMetadataCache $schoolColumnCache,
         private readonly TenantSqlWriteOwnerRegistry $writeOwners,
         private readonly TenantSqlOwnerExemptionRegistry $ownerExemptions,
         private readonly TenantSqlCarrierPolicies $policies,
         private readonly Container $container,
+        private readonly ?Closure $scopeResolver = null,
     ) {}
 
     /** @param list<mixed> $bindings */
@@ -60,11 +64,18 @@ final class TenantSqlGuard
                 continue;
             }
 
-            $this->inspecting = true;
-            try {
-                $schoolTable = $this->schoolColumnCache->hasSchoolColumn(connection: $connection, table: $table);
-            } finally {
-                $this->inspecting = false;
+            $scope = $this->resolveScope($tenant, $table);
+            $column = $scope->columnName();
+            $hasScopeColumn = false;
+            if ($column !== null) {
+                $this->inspecting = true;
+                try {
+                    $hasScopeColumn = $column === DefaultScopeDescriptor::DEFAULT_COLUMN
+                        ? $this->schoolColumnCache->hasSchoolColumn(connection: $connection, table: $table)
+                        : $this->schoolColumnCache->hasScopeColumn(connection: $connection, table: $table, column: $column);
+                } finally {
+                    $this->inspecting = false;
+                }
             }
 
             if ($select && $this->ownerExemptions->bypassesSelect(table: $table, frames: $frames)) {
@@ -76,7 +87,7 @@ final class TenantSqlGuard
                 continue;
             }
 
-            if (! $schoolTable) {
+            if ($column === null || ! $hasScopeColumn) {
                 continue;
             }
 
@@ -84,17 +95,36 @@ final class TenantSqlGuard
                 continue;
             }
 
-            $this->checkSchoolCarrier(sql: $sql, bindings: $bindings, table: $table, frames: $frames, tenant: $tenant);
+            $this->checkSchoolCarrier(sql: $sql, bindings: $bindings, table: $table, frames: $frames, tenant: $tenant, scope: $scope, column: $column);
         }
+    }
+
+    private function resolveScope(TenantContext $tenant, string $table): ScopeDescriptor
+    {
+        if ($this->scopeResolver !== null) {
+            return ($this->scopeResolver)($table);
+        }
+
+        if (! $this->container->bound(ScopeDescriptor::class)) {
+            return DefaultScopeDescriptor::forTable($tenant, $this->policies, $table);
+        }
+
+        $scope = $this->container->make(ScopeDescriptor::class);
+        if ($scope instanceof DefaultScopeDescriptor && ! $scope->allowsNullableScope() && $this->policies->allowsNullableSchoolScope($table)) {
+            return $scope->withNullableScope(true);
+        }
+
+        return $scope;
     }
 
     /**
      * @param  list<mixed>  $bindings
      * @param  list<array<string, mixed>>  $frames
      */
-    private function checkSchoolCarrier(string $sql, array $bindings, string $table, array $frames, TenantContext $tenant): void
+    private function checkSchoolCarrier(string $sql, array $bindings, string $table, array $frames, TenantContext $tenant, ScopeDescriptor $scope, string $column): void
     {
-        $school = $tenant->key()->storedId();
+        $scopeValue = $scope->storedValue();
+        $quotedColumn = preg_quote($column, '/');
         $eloquent = false;
         $owner = false;
         foreach ($frames as $frame) {
@@ -112,23 +142,30 @@ final class TenantSqlGuard
         $insertMatched = preg_match('/^\s*insert\s+into\s+"?'.preg_quote($table, '/').'"?\s*\((.*?)\)\s*values\s*(.*)$/is', $sql, $insert) === 1;
         if ($insertMatched) {
             $columns = array_map(fn (string $column): string => trim($column, ' "'), explode(',', $insert[1]));
-            $index = array_search('school_id', $columns, true);
+            $index = array_search($column, $columns, true);
 
             if ($index === false || count($bindings) % count($columns) !== 0) {
-                throw new LogicException('Школьный INSERT требует явный school_id.');
+                throw new LogicException($column === DefaultScopeDescriptor::DEFAULT_COLUMN
+                    ? 'Школьный INSERT требует явный school_id.'
+                    : 'Scoped INSERT requires an explicit '.$column.' column.');
             }
 
             foreach (array_chunk($bindings, count($columns)) as $row) {
-                $this->assertSchoolBinding($tenant, $row[$index]);
+                $this->assertScopeBinding($tenant, $scope, $column, $row[$index]);
             }
         }
 
         if (! $isInsert) {
             // Поддерживаем однозначный конъюнктивный SQL; каждое вхождение таблицы требует собственного tenant-предиката.
-            $hasAllowedNullableSchoolScope = $school !== null && $this->policies->allowsNullableSchoolScope($table)
-                && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
+            $ambiguitySql = $sql;
+            if ($scopeValue !== null && ($scope->allowsNullableScope()
+                || ($column === DefaultScopeDescriptor::DEFAULT_COLUMN && $this->policies->allowsNullableSchoolScope($table)))) {
+                $qualified = '"?'.preg_quote($table, '/').'"?\."?'.$quotedColumn.'"?';
+                $nullablePredicate = '/\('.$qualified.'\s*=\s*\?\s+or\s+'.$qualified.'\s+is\s+null\)/i';
+                $ambiguitySql = preg_replace($nullablePredicate, '', $sql) ?? $sql;
+            }
 
-            if (! $hasAllowedNullableSchoolScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+            if (preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $ambiguitySql)) {
                 throw new LogicException('Неоднозначный школьный SQL требует отдельного scoped repository.');
             }
             preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?![a-z0-9_])(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
@@ -142,12 +179,12 @@ final class TenantSqlGuard
                     throw new LogicException('Каждое вхождение школьного носителя требует уникальный alias.');
                 }
                 $aliases[] = $alias;
-                $predicate = '/"'.preg_quote($alias, '/').'"\."school_id"\s*'.($school === null ? 'is null' : '=\s*\?').'/i';
+                $predicate = '/"'.preg_quote($alias, '/').'"\."'.$quotedColumn.'"\s*'.($scopeValue === null ? 'is null' : '=\s*\?').'/i';
                 if (! preg_match($predicate, $sql, $match, PREG_OFFSET_CAPTURE)) {
                     throw new LogicException('Каждый школьный SQL-носитель требует tenant-предикат.');
                 }
-                if ($school !== null) {
-                    $this->assertSchoolBinding($tenant, $bindings[substr_count(substr($sql, 0, $match[0][1]), '?')] ?? null);
+                if ($scopeValue !== null) {
+                    $this->assertScopeBinding($tenant, $scope, $column, $bindings[substr_count(substr($sql, 0, $match[0][1]), '?')] ?? null);
                 }
             }
         } elseif (! $insertMatched) {
@@ -155,18 +192,24 @@ final class TenantSqlGuard
         }
 
         if (preg_match('/^\s*update\b.*?\bset\b(.*?)(?:\bwhere\b|$)/is', $sql, $update)
-            && preg_match('/"?school_id"?\s*=\s*\?/', $update[1], $assignment, PREG_OFFSET_CAPTURE)) {
+            && preg_match('/"?'.$quotedColumn.'"?\s*=\s*\?/', $update[1], $assignment, PREG_OFFSET_CAPTURE)) {
             $prefix = substr($sql, 0, strpos($sql, $update[1]) + $assignment[0][1]);
-            $this->assertSchoolBinding($tenant, $bindings[substr_count($prefix, '?')] ?? null);
+            $this->assertScopeBinding($tenant, $scope, $column, $bindings[substr_count($prefix, '?')] ?? null);
         }
     }
 
-    private function assertSchoolBinding(TenantContext $tenant, mixed $schoolId): void
+    private function assertScopeBinding(TenantContext $tenant, ScopeDescriptor $scope, string $column, mixed $value): void
     {
-        if ($schoolId !== null && ! is_string($schoolId)) {
-            throw new LogicException('School binding must be a string or null.');
+        if ($column === DefaultScopeDescriptor::DEFAULT_COLUMN && ($scope instanceof DefaultScopeDescriptor || $scope instanceof TenantKey)) {
+            if ($value !== null && ! is_string($value)) {
+                throw new LogicException('School binding must be a string or null.');
+            }
+
+            TenantKey::assertColumn($tenant, $value);
+
+            return;
         }
 
-        TenantKey::assertColumn($tenant, $schoolId);
+        TenantKey::assertScopeValue($scope, $value);
     }
 }

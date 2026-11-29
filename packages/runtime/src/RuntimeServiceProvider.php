@@ -10,6 +10,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
+use Edufy\Kernel\Tenancy\ScopeDescriptor;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
@@ -20,6 +21,7 @@ use Edufy\Runtime\Console\MetricsCommand;
 use Edufy\Runtime\Console\ProgressCheckCommand;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Database\ScopeAncestrySqlGuard;
+use Edufy\Runtime\Database\Tenancy\DefaultScopeDescriptor;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
 use Edufy\Runtime\Database\Tenancy\TenantSqlGuard;
 use Edufy\Runtime\Database\Tenancy\TenantSqlPolicyRegistry;
@@ -132,6 +134,9 @@ final class RuntimeServiceProvider extends ServiceProvider
         // The in-process tenant context holder its edges need (KernelServiceProvider binds the same class in owner
         // services; a schema-less BFF has no kernel provider).
         $this->app->scopedIf(TenantContext::class, TenantContextResolver::class);
+        $this->app->bindIf(ScopeDescriptor::class, fn ($app): ScopeDescriptor => new DefaultScopeDescriptor(
+            tenant: $app->make(TenantContext::class),
+        ));
         $this->app->scopedIf(StateMachinePort::class, NamedStateMachine::class);
         // Review F1 / owner decision R1 (2026-10-09): the generic SQL guards run in every service with a schema.
         $this->app->singleton(TenantSchoolColumnMetadataCache::class);

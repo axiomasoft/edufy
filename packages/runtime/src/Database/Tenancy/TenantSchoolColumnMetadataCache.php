@@ -7,7 +7,7 @@ namespace Edufy\Runtime\Database\Tenancy;
 use Illuminate\Database\Connection;
 use LogicException;
 
-/** Bounded per connection/schema/table cache for school_id presence. Not tenant identity. */
+/** Bounded per connection/schema/table/column cache for column presence. Not tenant identity. */
 final class TenantSchoolColumnMetadataCache
 {
     public const int LIMIT = 128;
@@ -20,7 +20,16 @@ final class TenantSchoolColumnMetadataCache
 
     public function hasSchoolColumn(Connection $connection, string $table): bool
     {
-        $key = $this->key(connection: $connection, table: $table);
+        return $this->hasScopeColumn(connection: $connection, table: $table, column: 'school_id');
+    }
+
+    public function hasScopeColumn(Connection $connection, string $table, string $column): bool
+    {
+        if (preg_match('/^[a-z_][a-z0-9_]*$/D', $column) !== 1) {
+            throw new LogicException('Кэш metadata SQL требует валидное имя scope-колонки.');
+        }
+
+        $key = $this->key(connection: $connection, table: $table, column: $column);
 
         if (array_key_exists($key, $this->entries)) {
             $this->touch(key: $key);
@@ -28,7 +37,7 @@ final class TenantSchoolColumnMetadataCache
             return $this->entries[$key];
         }
 
-        $present = $connection->getSchemaBuilder()->hasColumn(table: $table, column: 'school_id');
+        $present = $connection->getSchemaBuilder()->hasColumn(table: $table, column: $column);
         $this->store(key: $key, present: $present);
 
         return $present;
@@ -52,10 +61,9 @@ final class TenantSchoolColumnMetadataCache
 
     public function forgetTable(string $connectionName, string $table): void
     {
-        $prefix = $connectionName."\0";
-        $suffix = "\0".$table;
         foreach (array_keys($this->entries) as $key) {
-            if (str_starts_with($key, $prefix) && str_ends_with($key, $suffix)) {
+            $parts = explode("\0", $key);
+            if (count($parts) === 4 && $parts[0] === $connectionName && $parts[2] === $table) {
                 unset($this->entries[$key]);
             }
         }
@@ -73,11 +81,11 @@ final class TenantSchoolColumnMetadataCache
         return preg_match('/^\s*(alter|drop|create|truncate|comment|reindex)\b/i', $sql) === 1;
     }
 
-    private function key(Connection $connection, string $table): string
+    private function key(Connection $connection, string $table, string $column): string
     {
         $connectionName = $connection->getName() ?? 'connection:'.spl_object_id($connection);
 
-        return $connectionName."\0".$this->schemaName(connection: $connection)."\0".$table;
+        return $connectionName."\0".$this->schemaName(connection: $connection)."\0".$table."\0".$column;
     }
 
     private function schemaName(Connection $connection): string
