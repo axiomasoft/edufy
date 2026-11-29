@@ -11,6 +11,7 @@ declare(strict_types=1);
 // failure, cancelled, skipped anywhere else, or a job missing from `needs` = FAIL (exit 1); unreadable input = exit 2.
 
 // dependency-review is paused with the workflow job until GitHub Code Security is available.
+// The required contracts job includes the blocking OpenAPI 3.1 oasdiff N/N-1 check.
 const REQUIRED = ['impact', 'workspace', 'isolation', 'db-clean-install', 'test-contours', 'contracts', 'service-suites', 'quality', 'ci-negatives', 'composer-audit', 'secret-scan', 'target-architecture'];
 const SKIPPABLE = ['isolation', 'service-suites'];
 

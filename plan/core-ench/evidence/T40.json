@@ -1,0 +1,148 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T40",
+  "slug": "oasdiff-contract-gate",
+  "wave": 9,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "d02056443f6b2e2d621799f3ad11787181985361",
+  "completed_at": "2026-11-29T21:59:51Z",
+  "modified_files": [
+    ".github/workflows/tests.yml",
+    "tools/bin/gate",
+    "tools/tests/ci-gate.php",
+    "tools/tests/ci-negatives.sh"
+  ],
+  "created_files": [
+    "architecture/manifests/oasdiff-tool.json",
+    "tools/bin/lib/oasdiff-check.sh",
+    "tools/tests/oasdiff-gate.sh"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T41",
+      "kind": "contract_gate_verification",
+      "reason": "Added the blocking oasdiff N/N-1 contract gate to the local gate and the required CI contracts job with a pinned SHA-256 manifest.",
+      "commands": [
+        "php tools/bin/contracts check",
+        "php tools/bin/contracts export --check",
+        "bash tools/tests/oasdiff-gate.sh"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "bash tools/tests/oasdiff-gate.sh",
+      "exit_code": 0,
+      "binding_mode": "live_local_archive",
+      "log_path": "storage/hybrid/modernization/T40/oasdiff-gate.log",
+      "summary": "All scenarios passed with the pinned oasdiff 1.11.7 binary installed from the local release archive. Additive changes passed. Incompatible changes to owner and shared schemas were rejected with unchanged OpenAPI documents, as were removed operations, removed owner contracts, invalid checksums and invalid analyzer or contract inputs."
+    },
+    {
+      "command": "Run the workflow base-selection step with a Git stub",
+      "exit_code": 0,
+      "binding_mode": "mocked_git",
+      "log_path": "storage/hybrid/modernization/T40/ci-push-base.log",
+      "summary": "An existing push base and a fetched push base produced the merge base. An unavailable commit or an absent merge base failed the step. A new branch with an all-zero BEFORE produced an empty base."
+    },
+    {
+      "command": "php tools/tests/ci-gate.php",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T40/ci-gate.log",
+      "summary": "All 12 required CI jobs reported success in the supplied NEEDS fixture."
+    },
+    {
+      "command": "php tools/bin/contracts check",
+      "exit_code": 0,
+      "binding_mode": "docker",
+      "log_path": "storage/hybrid/modernization/T40/contracts.log",
+      "summary": "Validated the contract workspace for 12 owners with zero errors."
+    },
+    {
+      "command": "php tools/bin/contracts export --check",
+      "exit_code": 0,
+      "binding_mode": "docker",
+      "log_path": "storage/hybrid/modernization/T40/contracts.log",
+      "summary": "Verified 12 generated OpenAPI and 10 generated AsyncAPI documents with zero errors."
+    },
+    {
+      "command": "Verify oasdiff 1.11.7 release archives against checksums.txt and the manifest",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T40/release-sha256.log",
+      "summary": "Both Linux release archives matched the published and manifest SHA-256 values."
+    },
+    {
+      "command": "bash tools/bin/lib/oasdiff-check.sh --base-dir=<base contracts snapshot> --head-dir=contracts --require-base",
+      "exit_code": 0,
+      "binding_mode": "live_local_archive",
+      "log_path": "storage/hybrid/modernization/T40/oasdiff-contract-baseline.log",
+      "summary": "All 12 generated OpenAPI contracts matched the supplied base commit."
+    },
+    {
+      "command": "Run the B9 section of tools/tests/ci-negatives.sh",
+      "exit_code": 0,
+      "binding_mode": "docker_scoped",
+      "log_path": "storage/hybrid/modernization/T40/ci-negatives-b9.log",
+      "summary": "The recorded scoped run passed all 14 CI gate and wiring assertions, including rejection of a failed contracts job."
+    },
+    {
+      "command": "bash -n for the changed shell scripts",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T40/bash-syntax.log",
+      "summary": "All four changed shell scripts parsed successfully."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T40 --base=d02056443f6b2e2d621799f3ad11787181985361",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T40/plan-check-diff.log",
+      "summary": "All tracked and untracked candidate changes are within T40 write_scope."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Pinned release checksums",
+      "verified": true,
+      "note": "The Linux amd64 and arm64 archives matched checksums.txt and the manifest. The analyzer version and URL are pinned."
+    },
+    {
+      "trap": "Fail-closed analyzer",
+      "verified": true,
+      "note": "The real analyzer rejected a removed operation and schema-only breaking changes in the owner and shared schemas. The wrapper rejected a removed owner contract, invalid archive hashes and a missing explicit executable."
+    },
+    {
+      "trap": "Required CI contracts job",
+      "verified": true,
+      "note": "The step is unconditional and blocking. The workflow fetches a missing nonzero push base and fails if it cannot resolve the merge base. It pins actions/cache at 0057852bfaa89a56745cba8c7296529d2fc39830."
+    },
+    {
+      "trap": "CI and local wiring",
+      "verified": true,
+      "note": "The scoped B9 run verified the workflow job set, ci-gate.needs, REQUIRED, and the blocking local and CI commands."
+    },
+    {
+      "trap": "Generated files",
+      "verified": true,
+      "note": "No generated file changed against the supplied base. The contract baseline comparison also checked all 12 OpenAPI files."
+    }
+  ],
+  "deviations": [
+    {
+      "reason": "The direct release fetch failed at TLS. The test was rerun using the local copy of the release archive through the supported file URL override, with SHA-256 verification enabled.",
+      "log_path": "storage/hybrid/modernization/T40/oasdiff-network.log"
+    },
+    {
+      "reason": "The unchanged gate-check-selection.sh fixture omits impact-shadow.php and exited 255 on both the candidate and the supplied base commit.",
+      "log_path": "storage/hybrid/modernization/T40/gate-check-selection.log",
+      "baseline_log_path": "storage/hybrid/modernization/T40/gate-check-selection-baseline.log"
+    },
+    {
+      "reason": "The recorded full CI negatives run reported 52 passing and 8 failing checks in the wider suite. The T40-specific B9 checks passed.",
+      "log_path": "storage/hybrid/modernization/T40/ci-negatives.log"
+    }
+  ],
+  "blocked_by": null
+}

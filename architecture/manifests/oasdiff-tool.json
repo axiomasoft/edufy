@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "tool": "oasdiff",
+  "version": "1.11.7",
+  "release_url_template": "https://github.com/oasdiff/oasdiff/releases/download/v{version}/oasdiff_{version}_{os}_{arch}.tar.gz",
+  "archives": {
+    "linux_amd64": {
+      "filename": "oasdiff_1.11.7_linux_amd64.tar.gz",
+      "sha256": "97f1052365f74e6fd6f4d8fa108606e09391aebb8ecbf3b5e7a4059d54327224"
+    },
+    "linux_arm64": {
+      "filename": "oasdiff_1.11.7_linux_arm64.tar.gz",
+      "sha256": "6a7394ec7129ccfbfcf4837db8426198b79e933341a96adf53b0f33498846b45"
+    }
+  }
+}

@@ -22,7 +22,7 @@
 #   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 5) — a run must not die on a full disk
 #   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files
 #   3 workspace  workspace check, manifest --check (W1–W11 incl. new-service --check, generated manifests)
-#   4 contracts  contracts check + export --check + compat against <base> (N/N-1)
+#   4 contracts  contracts check + export --check + compat + oasdiff against <base> (N/N-1)
 #   5 ledger     tools/bin/test ledger (test-migration ledger complete)
 #   6 pint       pint --test on changed PHP files and changed tools/bin scripts (CI checks the whole tree)
 #   7 quality    Deptrac ratchet (PHP or module config changes) + static-arch rules (PHP changes)
@@ -258,11 +258,15 @@ step workspace bash -c 'php tools/bin/workspace check && php tools/bin/workspace
 
 
 contracts() {
-  local nb="storage/hybrid/gate/$RUN/contracts-base"; mkdir -p "$nb"
-  if git cat-file -e "$base:contracts/_shared" 2>/dev/null; then git archive "$base" contracts | tar -x -C "$nb" --strip-components=1; fi
+  local nb="storage/hybrid/gate/$RUN/contracts-base"
+  mkdir -p "$nb" || return 1
+  if git cat-file -e "$base:contracts/_shared" 2>/dev/null; then
+    git archive "$base" contracts | tar -x -C "$nb" --strip-components=1 || return 1
+  fi
   tools --entrypoint php tools tools/bin/contracts check \
     && tools --entrypoint php tools tools/bin/contracts export --check \
-    && tools --entrypoint php tools tools/bin/contracts compat --base-dir="$nb"
+    && tools --entrypoint php tools tools/bin/contracts compat --base-dir="$nb" \
+    && bash tools/bin/lib/oasdiff-check.sh --base-dir="$nb" --head-dir=contracts
 }
 step contracts contracts
 step ledger tools --entrypoint php tools tools/bin/test ledger
