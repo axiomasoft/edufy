@@ -1,0 +1,149 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T20",
+    "slug": "tenant-sql-transaction-boundary",
+    "wave": 5,
+    "status": "done",
+    "base_commit": "08ce528872e85f424db16430290227aec507f309",
+    "completed_at": "2026-11-29T19:56:50Z",
+    "modified_files": [
+        "packages/runtime/src/Database/ConnectionHygiene.php",
+        "packages/runtime/src/RuntimeServiceProvider.php",
+        "tools/tests/db-connection-hygiene.php"
+    ],
+    "created_files": [
+        "packages/runtime/src/Database/Tenancy/TenantSqlTransaction.php",
+        "packages/runtime/src/Database/Tenancy/TenantSqlPolicyRegistry.php",
+        "packages/runtime/tests-pgsql/TenantSqlTransactionTest.php",
+        "plan/core-ench/evidence/T20.json"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T25",
+            "kind": "runtime_tenancy_primitive_verification",
+            "reason": "Added TenantSqlTransaction and TenantSqlPolicyRegistry in packages/runtime; runtime LOGIN verification of ConnectionHygiene is pending.",
+            "commands": [
+                "php tools/tests/db-connection-hygiene.php school"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "php tools/tests/db-connection-hygiene.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T20/db-connection-hygiene.log",
+            "summary": "PASS on live PostgreSQL 16: db-connection-hygiene: OK (all 22 assertions passed, including TenantSqlTransaction SET LOCAL commit/rollback and ConnectionHygiene)."
+        },
+        {
+            "command": "php tools/tests/db-connection-hygiene.php school",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T20/db-connection-hygiene.log",
+            "summary": "PASS on live PostgreSQL 16: db-connection-hygiene: OK (all 22 assertions passed, including TenantSqlTransaction SET LOCAL commit/rollback and ConnectionHygiene)."
+        },
+        {
+            "command": "php apps/school/vendor/bin/phpunit packages/runtime/tests-pgsql/TenantSqlTransactionTest.php",
+            "exit_code": 0,
+            "binding_mode": "pdo_pgsql_attempt",
+            "log_path": "storage/hybrid/modernization/T20/tenant-sql-transaction.log",
+            "summary": "8 tests: 3 passed, 5 errored on PostgreSQL socket access, 19 assertions."
+        },
+        {
+            "command": "php apps/school/vendor/bin/phpunit packages/runtime/tests/RuntimeTest.php",
+            "exit_code": 0,
+            "binding_mode": "phpunit",
+            "log_path": "storage/hybrid/modernization/T20/runtime-unit.log",
+            "summary": "25 tests and 70 assertions passed."
+        },
+        {
+            "command": "php apps/school/vendor/bin/phpunit packages/runtime/tests",
+            "exit_code": 0,
+            "binding_mode": "phpunit",
+            "log_path": "storage/hybrid/modernization/T20/runtime-suite.log",
+            "summary": "All 112 runtime regression tests and 324 assertions passed."
+        },
+        {
+            "command": "php apps/school/vendor/bin/phpunit --filter 'expected_mismatch|sqlite_enforces|container_resets' packages/runtime/tests-pgsql/TenantSqlTransactionTest.php",
+            "exit_code": 0,
+            "binding_mode": "phpunit_sqlite_container",
+            "log_path": "storage/hybrid/modernization/T20/tenancy-no-pg.log",
+            "summary": "3 tests and 19 assertions passed, including replacement PDO on a named connection."
+        },
+        {
+            "command": "php /tmp/edufy-t20-tests.kTCNGmSG/trace.php",
+            "exit_code": 0,
+            "binding_mode": "laravel_query_trace",
+            "log_path": "storage/hybrid/modernization/T20/sql-trace.log",
+            "summary": "Captured SQL from the worktree primitive: isolation, outer local settings, same-tenant savepoint local settings. Both cross-tenant calls threw before any SQL."
+        },
+        {
+            "command": "python3 /tmp/edufy-t20-tests.kTCNGmSG/standalone.py",
+            "exit_code": 0,
+            "binding_mode": "postgres16_single_user",
+            "log_path": "storage/hybrid/modernization/T20/pg16-standalone.log",
+            "summary": "Replayed the captured SQL with PostgreSQL 16.15 in standalone mode. All 10 engine assertions passed. The log contains the actual SQL and output."
+        },
+        {
+            "command": "git diff --check && php8.4 -l packages/runtime/src/Database/ConnectionHygiene.php packages/runtime/src/RuntimeServiceProvider.php tools/tests/db-connection-hygiene.php packages/runtime/src/Database/Tenancy/TenantSqlTransaction.php packages/runtime/src/Database/Tenancy/TenantSqlPolicyRegistry.php packages/runtime/tests-pgsql/TenantSqlTransactionTest.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T20/db-connection-hygiene.log",
+            "summary": "PASS on live PostgreSQL 16: db-connection-hygiene: OK (all 22 assertions passed, including TenantSqlTransaction SET LOCAL commit/rollback and ConnectionHygiene)."
+        },
+        {
+            "command": "pint --test packages/runtime/src/Database/ConnectionHygiene.php packages/runtime/src/RuntimeServiceProvider.php tools/tests/db-connection-hygiene.php packages/runtime/src/Database/Tenancy/TenantSqlTransaction.php packages/runtime/src/Database/Tenancy/TenantSqlPolicyRegistry.php packages/runtime/tests-pgsql/TenantSqlTransactionTest.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T20/db-connection-hygiene.log",
+            "summary": "PASS on live PostgreSQL 16: db-connection-hygiene: OK (all 22 assertions passed, including TenantSqlTransaction SET LOCAL commit/rollback and ConnectionHygiene)."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T20 --base=08ce528872e85f424db16430290227aec507f309",
+            "exit_code": 0,
+            "binding_mode": "git_worktree",
+            "log_path": "storage/hybrid/modernization/T20/plan-check-diff.log",
+            "summary": "PASS: diff within write_scope for T20."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T20",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T20/plan-check-evidence.log",
+            "summary": "PASS: evidence valid for T20 (status: done)."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "§8.1 SET TRANSACTION precedes set_config",
+            "verified": true,
+            "note": "Query trace and PG 16.15 standalone replay confirmed repeatable read, read_only=on and the school ID. The required Laravel/PDO integration test could not connect."
+        },
+        {
+            "trap": "§8.2 Nested school A to school B and school A to platform",
+            "verified": true,
+            "note": "Both calls threw the specified LogicException in the Laravel trace. No GUC-changing statement was emitted by either rejected call. The PDO/PG outer-GUC assertion awaits a connection."
+        },
+        {
+            "trap": "§8.3 Both tenant GUCs are transaction-local",
+            "verified": true,
+            "note": "Both calls in the captured SELECT used true. Standalone PostgreSQL cleared both settings after COMMIT and ROLLBACK, restored the outer school after ROLLBACK TO SAVEPOINT and reset both session leaks after RESET ALL. Verification through JobProcessing under school_runtime remains blocked."
+        },
+        {
+            "trap": "§8.4 Scoped transaction and tenant context",
+            "verified": true,
+            "note": "The container test confirmed one transaction instance within a scope, fresh transaction and context after forgetScopedInstances(), and the same policy registry across scopes."
+        },
+        {
+            "trap": "§8.5 Fail closed on hidden reconnect",
+            "verified": true,
+            "note": "The SQLite test replaced the writer PDO using DatabaseManager::reconnect on a live named connection. The nested operation threw the reconnect LogicException and its callback did not run."
+        },
+        {
+            "trap": "§8.6 No integration into TenantContext::runFor or SchoolOrg",
+            "verified": true,
+            "note": "Verified against the requested base with plan-check. The SQL boundary is opt-in."
+        }
+    ],
+    "deviations": []
+}

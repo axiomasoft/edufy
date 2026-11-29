@@ -22,6 +22,8 @@ use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Database\ScopeAncestrySqlGuard;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
 use Edufy\Runtime\Database\Tenancy\TenantSqlGuard;
+use Edufy\Runtime\Database\Tenancy\TenantSqlPolicyRegistry;
+use Edufy\Runtime\Database\Tenancy\TenantSqlTransaction;
 use Edufy\Runtime\Http\HealthController;
 use Edufy\Runtime\Http\Middleware\CorrelationId;
 use Edufy\Runtime\Http\ReadinessController;
@@ -123,6 +125,8 @@ final class RuntimeServiceProvider extends ServiceProvider
         // Review F1 / owner decision R1 (2026-10-09): the generic SQL guards run in every service with a schema.
         $this->app->singleton(TenantSchoolColumnMetadataCache::class);
         $this->app->singleton(TenantSqlGuard::class);
+        $this->app->singleton(TenantSqlPolicyRegistry::class);
+        $this->app->scoped(TenantSqlTransaction::class);
         $this->app->singleton(ProgressHeartbeat::class);
     }
 

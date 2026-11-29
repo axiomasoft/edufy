@@ -36,6 +36,7 @@ final class ConnectionHygiene
         if ($connection->getDriverName() !== 'pgsql' || ! $connection->getRawPdo() instanceof \PDO || $connection->transactionLevel() > 0) {
             return false;
         }
+        // SET LOCAL ends at COMMIT/ROLLBACK. RESET ALL also clears leaked session-level edufy.tenant_type and edufy.tenant_id.
         $connection->unprepared('RESET ALL; SELECT pg_advisory_unlock_all()');
         // Re-apply what the connector configured at connect time (search_path, timezone).
         $searchPath = $connection->getConfig('search_path');
