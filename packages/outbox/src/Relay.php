@@ -12,6 +12,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Jobs\OutboxPublishedJob;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Logging\CorrelationContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +31,12 @@ class Relay
 {
     public const CLAIM_TIMEOUT_SECONDS = 300;
 
-    /** Explicit platform evidence in arg13; existing 5/12-argument producer APIs remain available. */
-    public const APPEND_SQL = 'SELECT integration.appendevt(?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid, ?::boolean) AS created';
+    private const APPEND_ARGS = '?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid, ?::boolean';
+
+    /** Legacy callers still bind the 13 arguments ending with explicit platform evidence. */
+    public const APPEND_SQL = 'SELECT integration.appendevt('.self::APPEND_ARGS.') AS created';
+
+    private const APPEND_WITH_TRACE_SQL = 'SELECT integration.appendevt('.self::APPEND_ARGS.', ?::text) AS created';
 
     public function __construct(
         private readonly TenantContext $tenant,
@@ -42,6 +47,7 @@ class Relay
         private readonly string $inboxTable = 'carrier_inbox',
         private readonly ?Closure $limits = null,
         private readonly string $deliveryJob = Jobs\DeliveryJob::class,
+        private readonly ?CorrelationContext $correlation = null,
     ) {}
 
     public function sweep(): int
@@ -178,13 +184,19 @@ class Relay
             $payload = json_encode($payload, JSON_THROW_ON_ERROR);
         }
         $field = static fn (object $source, string $name): mixed => property_exists($source, $name) ? $source->{$name} : null;
+        $traceparent = OutboxWriter::validTraceparent($field($row, 'traceparent'));
+        $bindings = [
+            explode('.', (string) $row->name, 2)[0], $row->id, $row->name, (int) $row->schema_version, $literal,
+            $payload === '' ? '{}' : $payload, $field($row, 'aggregate_id'), $field($row, 'aggregate_revision'),
+            $field($row, 'occurred_at'), $field($row, 'actor_type'), $field($row, 'actor_id'), $field($row, 'school_id'),
+            $row->school_id === null,
+        ];
         try {
-            DB::selectOne(self::APPEND_SQL, [
-                explode('.', (string) $row->name, 2)[0], $row->id, $row->name, (int) $row->schema_version, $literal,
-                $payload === '' ? '{}' : $payload, $field($row, 'aggregate_id'), $field($row, 'aggregate_revision'),
-                $field($row, 'occurred_at'), $field($row, 'actor_type'), $field($row, 'actor_id'), $field($row, 'school_id'),
-                $row->school_id === null,
-            ]);
+            if ($traceparent === null) {
+                DB::selectOne(self::APPEND_SQL, $bindings);
+            } else {
+                DB::selectOne(self::APPEND_WITH_TRACE_SQL, [...$bindings, $traceparent]);
+            }
         } catch (QueryException $error) {
             // Module-test databases are not provisioned and have no integration.appendevt. 42501 is a real denial.
             if (in_array($error->errorInfo[0] ?? '', ['42883', '3F000'], true)) {
@@ -244,22 +256,30 @@ class Relay
         }
         $actorType = is_string($row->actor_type ?? null) && $row->actor_type !== '' ? $row->actor_type : 'system';
         $actorId = $row->actor_id ?? null;
-        $event = new EventEnvelopeData(
-            eventId: (string) $row->event_id,
-            name: (string) $row->name,
-            schemaVersion: (int) $row->version,
-            occurredAt: new DateTimeImmutable($row->occurred_at),
-            schoolId: is_string($row->school_id ?? null) && $row->school_id !== '' ? $row->school_id : null,
-            actor: ['type' => $actorType, 'id' => is_string($actorId) && $actorId !== '' ? $actorId : null],
-            payload: $payload,
-        );
-        $callable = $this->registry->subscriber($consumerKey);
-        $operation = static fn (): mixed => is_array($callable) && ($callable[0] ?? null) instanceof RecordsIntent
-            ? $callable[0]->intent($event) : $callable($event);
-        $result = $this->tenant->runFor($event->schoolId === null ? TenantKey::platform() : new TenantKey('school', $event->schoolId), $operation);
-        Log::info('domain-event.processed', $event->jsonSerialize() + ['consumer_key' => $consumerKey]);
+        $correlation = $this->correlation ?? app(CorrelationContext::class);
+        $previous = $correlation->snapshot();
+        try {
+            $correlation->adopt(incomingCorrelationId: null, traceparent: OutboxWriter::validTraceparent($row->traceparent ?? null));
+            $event = new EventEnvelopeData(
+                eventId: (string) $row->event_id,
+                name: (string) $row->name,
+                schemaVersion: (int) $row->version,
+                occurredAt: new DateTimeImmutable($row->occurred_at),
+                schoolId: is_string($row->school_id ?? null) && $row->school_id !== '' ? $row->school_id : null,
+                actor: ['type' => $actorType, 'id' => is_string($actorId) && $actorId !== '' ? $actorId : null],
+                payload: $payload,
+                traceparent: $correlation->traceparent(),
+            );
+            $callable = $this->registry->subscriber($consumerKey);
+            $operation = static fn (): mixed => is_array($callable) && ($callable[0] ?? null) instanceof RecordsIntent
+                ? $callable[0]->intent($event) : $callable($event);
+            $result = $this->tenant->runFor($event->schoolId === null ? TenantKey::platform() : new TenantKey('school', $event->schoolId), $operation);
+            Log::info('domain-event.processed', $event->jsonSerialize() + ['consumer_key' => $consumerKey]);
 
-        return $result;
+            return $result;
+        } finally {
+            $correlation->restore($previous);
+        }
     }
 
     private function fenced(): FencedConsumer

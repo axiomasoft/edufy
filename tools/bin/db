@@ -402,6 +402,7 @@ ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_type text;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_id uuid;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS school_id uuid;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS delivered_at timestamptz;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS traceparent varchar(55);
 -- Legacy rows have no authenticated publisher proof; never infer or backfill one from payload/name.
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS publisher_role text;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS out_of_order_deferrals integer NOT NULL DEFAULT 0;
@@ -513,6 +514,25 @@ BEGIN
     RETURN created;
 END;
 $body$;
+CREATE OR REPLACE FUNCTION integration.appendevt(
+    p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[],
+    p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
+    p_actor_type text, p_actor_id uuid, p_school_id uuid, p_explicit_platform boolean, p_traceparent text
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
+DECLARE created boolean;
+BEGIN
+    created := integration.appendevt(p_producer, p_event_id, p_name, p_version, p_recipients,
+        p_payload, p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id, p_explicit_platform);
+    IF created AND p_traceparent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$'
+        AND pg_catalog.substr(p_traceparent, 4, 32) <> '00000000000000000000000000000000'
+        AND pg_catalog.substr(p_traceparent, 37, 16) <> '0000000000000000' THEN
+        UPDATE integration.publications SET traceparent = p_traceparent
+        WHERE producer = p_producer AND event_id = p_event_id;
+    END IF;
+    RETURN created;
+END;
+$body$;
 DROP FUNCTION IF EXISTS integration.claimdelivery(text);
 CREATE FUNCTION integration.claimdelivery(p_key text)
 RETURNS TABLE (event_id uuid, producer text, lease_token uuid)
@@ -554,8 +574,9 @@ BEGIN
     RETURN NEXT;
 END;
 $body$;
-CREATE OR REPLACE FUNCTION integration.lockdelivery(p_event_id uuid, p_key text, p_token uuid)
-RETURNS TABLE (event_id uuid, name text, version integer, payload jsonb, aggregate_id text, aggregate_revision bigint, cursor_revision bigint, occurred_at timestamptz, actor_type text, actor_id uuid, school_id uuid)
+DROP FUNCTION IF EXISTS integration.lockdelivery(uuid, text, uuid);
+CREATE FUNCTION integration.lockdelivery(p_event_id uuid, p_key text, p_token uuid)
+RETURNS TABLE (event_id uuid, name text, version integer, payload jsonb, aggregate_id text, aggregate_revision bigint, cursor_revision bigint, occurred_at timestamptz, actor_type text, actor_id uuid, school_id uuid, traceparent text)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_delivery integration.deliveries%ROWTYPE;
@@ -603,6 +624,7 @@ BEGIN
     actor_type := v_publication.actor_type;
     actor_id := v_publication.actor_id;
     school_id := v_publication.school_id;
+    traceparent := v_publication.traceparent;
     RETURN NEXT;
 END;
 $body$;
@@ -936,6 +958,7 @@ SQL);
         'appendevt(text, uuid, text, integer, text[])',
         'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid)',
         'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid, boolean)',
+        'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid, boolean, text)',
         'claimdelivery(text)',
         'lockdelivery(uuid, text, uuid)',
         'ackdelivery(uuid, text)',

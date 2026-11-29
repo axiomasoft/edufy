@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Edufy\Outbox;
 
+use Closure;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Events\NotDurable;
@@ -16,11 +17,13 @@ use LogicException;
 /** Writes one outbox row on the caller's connection, inside the caller's transaction. */
 final readonly class OutboxWriter
 {
+    /** @param (Closure(): ?string)|null $traceparentProvider */
     public function __construct(
         private EventRegistry $registry,
         private TenantContext $tenant,
         private string $table = 'carrier_outbox',
         private bool $schoolColumn = false,
+        private ?Closure $traceparentProvider = null,
     ) {}
 
     public function append(DomainEvent $event): void
@@ -62,10 +65,26 @@ final readonly class OutboxWriter
         } else {
             $row += CarrierScope::columns($this->tenant->key());
         }
+        if ($this->table === 'carrier_outbox' && $this->traceparentProvider !== null) {
+            $traceparent = self::validTraceparent(($this->traceparentProvider)());
+            if ($traceparent !== null) {
+                $row['traceparent'] = $traceparent;
+            }
+        }
         // A registry-declared platform event is a platform row: it is written in an explicit platform context, so
         // the SQL tenant guard checks it as such instead of being loosened for a school/person caller.
         $platform
             ? $this->tenant->runFor(TenantKey::platform(), fn () => DB::table($this->table)->insert($row))
             : DB::table($this->table)->insert($row);
+    }
+
+    public static function validTraceparent(mixed $traceparent): ?string
+    {
+        if (! is_string($traceparent) || preg_match('/^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/D', $traceparent, $parts) !== 1
+            || $parts[1] === str_repeat('0', 32) || $parts[2] === str_repeat('0', 16)) {
+            return null;
+        }
+
+        return $traceparent;
     }
 }
