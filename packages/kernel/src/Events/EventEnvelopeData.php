@@ -22,15 +22,17 @@ final readonly class EventEnvelopeData implements JsonSerializable
         public ?string $schoolId,
         public array $actor,
         public array $payload,
+        public ?string $traceparent = null,
     ) {}
 
-    /** @return array{eventId: string, name: string, schemaVersion: int, occurredAt: string, schoolId: ?string, actor: array{type: string, id: ?string}, payload: array<string, mixed>} */
+    /** @return array{eventId: string, name: string, schemaVersion: int, occurredAt: string, schoolId: ?string, actor: array{type: string, id: ?string}, payload: array<string, mixed>, traceparent?: string} */
     public function jsonSerialize(): array
     {
         return [
             'eventId' => $this->eventId, 'name' => $this->name, 'schemaVersion' => $this->schemaVersion,
             'occurredAt' => $this->occurredAt->format('Y-m-d\TH:i:s.uP'), 'schoolId' => $this->schoolId,
             'actor' => $this->actor, 'payload' => $this->payload,
+            ...($this->traceparent === null ? [] : ['traceparent' => $this->traceparent]),
         ];
     }
 }

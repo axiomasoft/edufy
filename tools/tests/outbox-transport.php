@@ -94,5 +94,46 @@ $check($denied && $state === '42501', 'unassigned school_runtime claim is SQLSTA
 $claimed = $notifications->query("SELECT event_id::text FROM integration.claimdelivery('notify.route_event')")->fetchAll(PDO::FETCH_COLUMN);
 $check(in_array($event, $claimed, true), 'registered notifications_runtime can claim its delivery');
 
+$consumer = 'notify.trace_transport';
+$notifications->exec("SELECT integration.regconsumer('{$consumer}')");
+$appendLegacy = "SELECT integration.appendevt('journal', ?::uuid, 'journal.trace_transport', 1, ARRAY['{$consumer}'], '{}'::jsonb, NULL, NULL, now(), 'system', NULL, ?::uuid, ?::boolean";
+$append13 = $school->prepare($appendLegacy.')');
+$append14 = $school->prepare($appendLegacy.', ?::text)');
+$claimTrace = $notifications->prepare('SELECT event_id::text, lease_token::text FROM integration.claimdelivery(?)');
+$lockTrace = $notifications->prepare('SELECT traceparent FROM integration.lockdelivery(?::uuid, ?, ?::uuid)');
+$ackTrace = $notifications->prepare("SELECT integration.ackdelivery(?::uuid, ?, ?::uuid, 'applied')");
+$publication = $admin->prepare('SELECT traceparent, payload::text FROM integration.publications WHERE event_id = ?::uuid');
+$validTraceparent = '00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01';
+$cases = [
+    'valid traceparent' => [$validTraceparent, $validTraceparent, true],
+    'malformed traceparent' => ['not-a-trace', null, true],
+    'zero trace ID' => ['00-00000000000000000000000000000000-bbbbbbbbbbbbbbbb-01', null, true],
+    'zero span ID' => ['00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-0000000000000000-01', null, true],
+    'null traceparent' => [null, null, true],
+    'legacy 13-argument append' => [null, null, false],
+];
+$sequence = 0;
+foreach ($cases as $label => [$traceparent, $expected, $useTrace]) {
+    $eventId = sprintf('44444444-4444-7444-8444-%012d', ++$sequence);
+    $bindings = $expected === null ? [$eventId, $id, 'false'] : [$eventId, null, 'true'];
+    $append = $useTrace ? $append14 : $append13;
+    $append->execute($useTrace ? [...$bindings, $traceparent] : $bindings);
+    $check($append->fetchColumn() === true, "{$label} creates a publication");
+    if ($expected !== null) {
+        $append14->execute([...$bindings, '00-cccccccccccccccccccccccccccccccc-dddddddddddddddd-00']);
+        $check($append14->fetchColumn() === false, 'duplicate append cannot replace trace metadata');
+    }
+    $publication->execute([$eventId]);
+    $check($publication->fetch(PDO::FETCH_ASSOC) === ['traceparent' => $expected, 'payload' => '{}'], "{$label} is stored separately from payload");
+    $claimTrace->execute([$consumer]);
+    $claim = $claimTrace->fetch(PDO::FETCH_ASSOC);
+    $check(($claim['event_id'] ?? null) === $eventId, "{$label} is claimable");
+    if ($claim !== false) {
+        $lockTrace->execute([$eventId, $consumer, $claim['lease_token']]);
+        $check($lockTrace->fetch(PDO::FETCH_ASSOC) === ['traceparent' => $expected], "{$label} is returned by lockdelivery");
+        $ackTrace->execute([$eventId, $consumer, $claim['lease_token']]);
+    }
+}
+
 echo 'outbox-transport: '.($failed === 0 ? 'ok' : "{$failed} failed")."\n";
 exit($failed === 0 ? 0 : 1);

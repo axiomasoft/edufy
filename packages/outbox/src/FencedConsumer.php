@@ -67,7 +67,7 @@ final readonly class FencedConsumer
         try {
             return ($this->transaction)(function () use ($eventId, $token, $consumerKey, $known, $handler): string {
                 $locked = ($this->query)(
-                    'SELECT event_id::text AS event_id, name, version, payload::text AS payload, aggregate_id, aggregate_revision, cursor_revision, occurred_at, actor_type, actor_id::text AS actor_id, school_id::text AS school_id FROM integration.lockdelivery(?::uuid, ?, ?::uuid)',
+                    'SELECT event_id::text AS event_id, name, version, payload::text AS payload, aggregate_id, aggregate_revision, cursor_revision, occurred_at, actor_type, actor_id::text AS actor_id, school_id::text AS school_id, traceparent FROM integration.lockdelivery(?::uuid, ?, ?::uuid)',
                     [$eventId, $consumerKey, $token],
                 );
                 if ($locked === []) {
