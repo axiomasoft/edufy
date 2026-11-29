@@ -7,7 +7,7 @@ namespace Edufy\Kernel\Tenancy;
 use LogicException;
 
 /** Typed installation scope. A null id is never the platform key. */
-final readonly class TenantKey
+final readonly class TenantKey implements ScopeDescriptor
 {
     public const TYPES = ['school', 'ministry', 'club', 'person', 'platform'];
 
@@ -69,6 +69,49 @@ final readonly class TenantKey
         }
         if ($columnId !== null) {
             throw new LogicException('Доступ к другой школе запрещён.');
+        }
+    }
+
+    public function type(): string
+    {
+        return $this->type;
+    }
+
+    public function columnName(): ?string
+    {
+        return 'school_id';
+    }
+
+    public function storedValue(): ?string
+    {
+        return $this->storedId();
+    }
+
+    public function allowsNullableScope(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Generic value assertion for any ScopeDescriptor (used by TenantSqlGuard).
+     */
+    public static function assertScopeValue(ScopeDescriptor $scope, mixed $columnValue): void
+    {
+        if ($columnValue !== null && ! is_string($columnValue)) {
+            throw new LogicException('Scope column value must be a string or null.');
+        }
+
+        $expected = $scope->storedValue();
+        if ($expected !== null) {
+            if ($columnValue !== $expected) {
+                throw new LogicException('Cross-scope data access is forbidden.');
+            }
+
+            return;
+        }
+
+        if ($columnValue !== null) {
+            throw new LogicException('Cross-scope data access is forbidden.');
         }
     }
 }

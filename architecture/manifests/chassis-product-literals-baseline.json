@@ -1,0 +1,269 @@
+{
+  "schema_version": "edufy.chassis-product-literals-baseline.v1",
+  "source_revision": "21488867bf685bc643901a53a3b81b1dbca2aea3",
+  "policy": "Counts may decrease or stay equal. New files have a zero allowance.",
+  "tracked_literals": [
+    "school_id",
+    "ministry",
+    "club",
+    "student",
+    "edufy"
+  ],
+  "excluded_line_patterns": [
+    "^\\s*(?:namespace|use)\\s+Edufy\\\\"
+  ],
+  "files": {
+    "packages/kernel/src/Events/DomainEvent.php": {
+      "school_id": 3,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/kernel/src/Support/ModulePath.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/kernel/src/Tenancy/BelongsToTenant.php": {
+      "school_id": 4,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/kernel/src/Tenancy/BelongsToTenantScope.php": {
+      "school_id": 2,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/kernel/src/Tenancy/TenantKey.php": {
+      "school_id": 4,
+      "ministry": 1,
+      "club": 1,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/kernel/src/Tenancy/TenantQueryBuilder.php": {
+      "school_id": 6,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/kernel/src/Tenancy/TenantSqlCarrierPolicies.php": {
+      "school_id": 2,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/kernel/src/Tenancy/TenantSqlCarrierRule.php": {
+      "school_id": 2,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/outbox/src/FencedConsumer.php": {
+      "school_id": 2,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/outbox/src/LocalAuditWriter.php": {
+      "school_id": 3,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/outbox/src/OutboxServiceProvider.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 3
+    },
+    "packages/outbox/src/OutboxWriter.php": {
+      "school_id": 2,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/outbox/src/PolicySnapshot.php": {
+      "school_id": 0,
+      "ministry": 1,
+      "club": 1,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/outbox/src/ReadsPolicySnapshot.php": {
+      "school_id": 0,
+      "ministry": 5,
+      "club": 5,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/outbox/src/Relay.php": {
+      "school_id": 9,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/outbox/src/SweepCommand.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/runtime/src/Database/ConnectionHygiene.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 3
+    },
+    "packages/runtime/src/Database/Tenancy/DefaultScopeDescriptor.php": {
+      "school_id": 1,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/runtime/src/Database/Tenancy/TenantSchoolColumnMetadataCache.php": {
+      "school_id": 1,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/runtime/src/Database/Tenancy/TenantSqlGuard.php": {
+      "school_id": 2,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/runtime/src/Database/Tenancy/TenantSqlPolicyRegistry.php": {
+      "school_id": 1,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 0
+    },
+    "packages/runtime/src/Database/Tenancy/TenantSqlTransaction.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/runtime/src/Http/Middleware/WireDeadline.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/runtime/src/Logging/JsonFormatter.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/runtime/src/Observability/ProgressHeartbeat.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/runtime/src/RuntimeServiceProvider.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/runtime/src/Service.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/testing/src/AssertsRunIsolation.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/testing/src/PolicySnapshotFixture.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/testing/src/ServiceComponentTestCase.php": {
+      "school_id": 8,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/testing/src/ServiceTestCase.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 2
+    },
+    "packages/testing/src/TestResourceGuard.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 5
+    },
+    "packages/wire/src/Client/WireClient.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/wire/src/Contracts/SchemaValidator.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/wire/src/Deadline.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    },
+    "packages/wire/src/Server/WireKernel.php": {
+      "school_id": 0,
+      "ministry": 0,
+      "club": 0,
+      "student": 0,
+      "edufy": 1
+    }
+  }
+}

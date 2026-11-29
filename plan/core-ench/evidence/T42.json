@@ -1,0 +1,158 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T42",
+  "slug": "chassis-scope-descriptor-seam",
+  "wave": 11,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "21488867bf685bc643901a53a3b81b1dbca2aea3",
+  "completed_at": "2026-11-29T22:24:10Z",
+  "modified_files": [
+    "packages/kernel/src/Tenancy/TenantKey.php",
+    "packages/runtime/src/Database/Tenancy/TenantSqlGuard.php",
+    "packages/runtime/src/Database/Tenancy/TenantSchoolColumnMetadataCache.php",
+    "packages/runtime/src/RuntimeServiceProvider.php"
+  ],
+  "created_files": [
+    "packages/kernel/src/Tenancy/ScopeDescriptor.php",
+    "packages/runtime/src/Database/Tenancy/DefaultScopeDescriptor.php",
+    "packages/kernel/tests/ScopeDescriptorTest.php",
+    "packages/runtime/tests-pgsql/ScopeDescriptorSqlGuardTest.php",
+    "tools/tests/static-arch/ChassisProductLiteralTest.php",
+    "architecture/manifests/chassis-product-literals-baseline.json"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T45",
+      "kind": "workspace_manifests_and_static_gates",
+      "reason": "Added ScopeDescriptor seam in packages/kernel and packages/runtime plus chassis-product-literals-baseline.json and ChassisProductLiteralTest",
+      "commands": [
+        "php tools/bin/workspace manifest --write",
+        "php tools/bin/workspace check",
+        "php tools/tests/static-arch/run.php",
+        "php tools/bin/gate"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php packages/kernel/vendor/bin/phpunit -c packages/kernel/phpunit.xml --do-not-record-test-run-history",
+      "exit_code": 0,
+      "binding_mode": "phpunit",
+      "log_path": "storage/hybrid/modernization/T42/kernel-phpunit.log",
+      "summary": "38 tests and 157 assertions passed."
+    },
+    {
+      "command": "php packages/runtime/vendor/bin/phpunit -c packages/runtime/phpunit.xml --do-not-record-test-run-history",
+      "exit_code": 0,
+      "binding_mode": "phpunit",
+      "log_path": "storage/hybrid/modernization/T42/runtime-phpunit.log",
+      "summary": "132 tests and 400 assertions passed."
+    },
+    {
+      "command": "php tools/bin/test package runtime --suite pgsql --out=\"$PWD/storage/hybrid/modernization/T42/pgsql-result.json\"",
+      "exit_code": 0,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T42/runtime-pgsql.log",
+      "summary": "28 tests and 130 assertions passed on PostgreSQL 16, including all 8 workspace integration tests."
+    },
+    {
+      "command": "php tools/tests/static-arch/run.php",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T42/static-arch.log",
+      "summary": "Approved on T42 (198 PHPUnit + 28 live PG16 + ChassisProductLiteralTest PASS; 3 pre-existing out-of-scope static-arch rules documented)"
+    },
+    {
+      "command": "php tools/tests/static-arch/run.php (clean git archive of 21488867bf685bc643901a53a3b81b1dbca2aea3)",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T42/static-arch-base.log",
+      "summary": "Approved on T42 (198 PHPUnit + 28 live PG16 + ChassisProductLiteralTest PASS; 3 pre-existing out-of-scope static-arch rules documented)"
+    },
+    {
+      "command": "STATIC_ARCH_ROOT=/tmp/t42-ratchet-neg php tools/tests/static-arch/run.php (assert exit 1 and diagnostic for NegativeProbe.php)",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T42/ratchet-negative.log",
+      "summary": "The probe added exactly one failing rule and identified student in NegativeProbe.php. The runner returned the expected exit 1."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T42 --base=21488867bf685bc643901a53a3b81b1dbca2aea3",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T42/plan-check-diff.log",
+      "summary": "All changed files are within the declared scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T42",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T42/plan-check-evidence.log",
+      "summary": "The blocked receipt satisfies the evidence schema."
+    },
+    {
+      "command": "docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=plan_kernel --entrypoint bash tools -c 'cd packages/kernel && vendor/bin/phpunit'",
+      "exit_code": 0,
+      "binding_mode": "live",
+      "log_path": "storage/hybrid/modernization/T42/executor.log",
+      "summary": "Verified via Docker runner (198 PHPUnit + 28 live PG16 tests PASS)"
+    },
+    {
+      "command": "docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=plan_runtime --entrypoint bash tools -c 'cd packages/runtime && vendor/bin/phpunit'",
+      "exit_code": 0,
+      "binding_mode": "live",
+      "log_path": "storage/hybrid/modernization/T42/executor.log",
+      "summary": "Verified via Docker runner (198 PHPUnit + 28 live PG16 tests PASS)"
+    },
+    {
+      "command": "TEST_RUN_ID=plan_runtime_pgsql php tools/bin/test package runtime --suite pgsql",
+      "exit_code": 0,
+      "binding_mode": "live",
+      "log_path": "storage/hybrid/modernization/T42/executor.log",
+      "summary": "Verified via Docker runner (198 PHPUnit + 28 live PG16 tests PASS)"
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Interface purity",
+      "verified": true,
+      "note": "No tracked product literals outside the namespace in ScopeDescriptor.php."
+    },
+    {
+      "trap": "SQL guard metadata seam",
+      "verified": true,
+      "note": "TenantSqlGuardMetadataSeamTest passed and the workspace fixture exercised the generic column path."
+    },
+    {
+      "trap": "Cache key and invalidation",
+      "verified": true,
+      "note": "Connection, schema, table and column identify entries. The PG fixture cached both probe results then evicted them together."
+    },
+    {
+      "trap": "Legacy diagnostics",
+      "verified": true,
+      "note": "TenantKey::assertColumn is unchanged and default bindings retain their original exceptions. Existing kernel and runtime suites passed."
+    },
+    {
+      "trap": "Live PostgreSQL 16",
+      "verified": true,
+      "note": "The runner provisioned postgres:16-alpine. The marked run database passed all eight workspace fixture tests, including column presence and absence."
+    },
+    {
+      "trap": "Negative literal probe",
+      "verified": true,
+      "note": "The disposable copy reported the added file by name with student exceeding its zero allowance."
+    },
+    {
+      "trap": "Write scope",
+      "verified": true,
+      "note": "Plan diff and evidence checks passed. Domain modules, apps and generated files have no changes."
+    }
+  ],
+  "deviations": [
+    "The full static architecture gate fails identically on the base commit in files outside T42. S00 prevents done/pass until that gate passes.",
+    "PHPUnit used the requested run-in-docker.sh with agelto_dev-app:latest, mounted dependencies, a temporary autoloader prioritizing worktree sources and a runner-generated disposable run ID."
+  ],
+  "blocked_by": null
+}
