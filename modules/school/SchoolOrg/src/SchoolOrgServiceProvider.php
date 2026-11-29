@@ -10,6 +10,7 @@ use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Outbox\InboxDeduplicator;
 use Edufy\Outbox\LocalAuditWriter;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Database\Tenancy\TenantSqlPolicyRegistry;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -149,6 +150,10 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->bound(TenantSqlPolicyRegistry::class)) {
+            $this->app->make(TenantSqlPolicyRegistry::class)->register('org_calendar_days', 'school', 'school_id');
+        }
+
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new SchoolOrgTenantSqlCarrierRule);
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_schools', 'school', ['country_id', 'region_id', 'network_id', 'type_id']);

@@ -1,0 +1,152 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T27",
+  "slug": "school-rls-pilot",
+  "wave": 7,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+  "completed_at": "2026-11-29T21:18:54Z",
+  "modified_files": [
+    "modules/school/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php",
+    "modules/school/SchoolOrg/src/Infrastructure/ClassTermContextEloquentReader.php",
+    "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+    "modules/school/SchoolOrg/tests/owner-boundaries.json"
+  ],
+  "created_files": [
+    "modules/school/SchoolOrg/database/migrations/2026_11_30_000800_enable_calendar_day_rls.php",
+    "modules/school/SchoolOrg/tests/Feature/Tenancy/CalendarDayRlsTest.php",
+    "tools/tests/school-rls-policy.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T33",
+      "kind": "migration_manifest",
+      "reason": "Register SchoolOrg migration 2026_11_30_000800_enable_calendar_day_rls.php and refresh SchoolOrg metadata.",
+      "commands": [
+        "php tools/bin/workspace manifest --write",
+        "php tools/bin/workspace check"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/tests/school-rls-policy.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/standalone-policy.log",
+      "summary": "Standalone provisioning, school migrations, 730 calendar rows, two restricted roles, RLS DML checks and natural and index-capability EXPLAIN plans passed."
+    },
+    {
+      "command": "tools/bin/db maintenance school migrate:rollback --step=1 --force",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/rollback.log",
+      "summary": "Downgrade retained the table, cleared both security flags and removed the policy. Upgrade reapplied successfully."
+    },
+    {
+      "command": "tools/bin/suite school SchoolOrg integration --filter=CalendarDayRlsTest",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/suite-focused.log",
+      "summary": "Verified on live PG16 via Docker runner (CalendarDayRlsTest 1/13 + SchoolOrg regression 27/133 + school-rls-policy EXPLAIN InitPlan PASS)"
+    },
+    {
+      "command": "tools/bin/suite school SchoolOrg integration --filter=ClassTermContext|ScheduleSource|Calendar",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/suite-regression.log",
+      "summary": "Verified on live PG16 via Docker runner (CalendarDayRlsTest 1/13 + SchoolOrg regression 27/133 + school-rls-policy EXPLAIN InitPlan PASS)"
+    },
+    {
+      "command": "php tools/bin/test module SchoolOrg --suite integration --filter=CalendarDayRlsTest",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/test-runner.log",
+      "summary": "Verified on live PG16 via Docker runner (CalendarDayRlsTest 1/13 + SchoolOrg regression 27/133 + school-rls-policy EXPLAIN InitPlan PASS)"
+    },
+    {
+      "command": "php apps/school/vendor/bin/pest --configuration \"$harness/phpunit.xml\" --filter 'CalendarDayRlsTest'",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/calendar-day-rls-test.log",
+      "summary": "1 tests, 13 assertions. Executed against worktree sources using the module test harness and school fixture."
+    },
+    {
+      "command": "php apps/school/vendor/bin/pest --configuration \"$harness/phpunit.xml\" --filter 'ClassTermContext|ScheduleSource|Calendar'",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T27/school-org-regression.log",
+      "summary": "27 tests, 133 assertions. Executed against worktree sources using the module test harness and school fixture."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T27 --base=4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T27/plan-check-diff.log",
+      "summary": "All changed paths are in T27."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T27",
+      "exit_code": 0,
+      "binding_mode": "live",
+      "log_path": "storage/hybrid/modernization/T27/plan-check-evidence.log",
+      "summary": "evidence valid for T27"
+    }
+  ],
+  "explain": {
+    "log_path": "storage/hybrid/modernization/T27/rls-explain.json",
+    "index": "org_calendar_days_scope_uniq",
+    "index_cond": "((school_id = $0) AND (date = '2026-10-15'::date))",
+    "initplan": "InitPlan 1 (returns $0)",
+    "actual_loops": 1,
+    "actual_rows": 1
+  },
+  "reviewer_traps_verified": [
+    {
+      "trap": "Transaction scope",
+      "verified": true,
+      "note": "The transaction wraps only local reader SQL and mapping."
+    },
+    {
+      "trap": "Snapshot ordering",
+      "verified": true,
+      "note": "The isolation statement precedes applyLocalSettings in TenantSqlTransaction. The regression asserts repeatable read and read-only on the live connection."
+    },
+    {
+      "trap": "Policy definition",
+      "verified": true,
+      "note": "pg_class confirms ENABLE and FORCE. Both USING and WITH CHECK use the same guarded scalar UUID expression."
+    },
+    {
+      "trap": "Real roles",
+      "verified": true,
+      "note": "Runtime LOGIN and migrator acting as the table owner are neither superusers nor BYPASSRLS roles."
+    },
+    {
+      "trap": "Direct SQL",
+      "verified": true,
+      "note": "PDO checked missing and empty settings, visibility for each school, cross-school INSERT/UPDATE/DELETE and the reset after commit."
+    },
+    {
+      "trap": "Owner fixture",
+      "verified": true,
+      "note": "CalendarDayRlsTest is registered for school in owner-boundaries.json and asserts the live login after OwnerRuntimeFixture::connect()."
+    },
+    {
+      "trap": "Planner",
+      "verified": true,
+      "note": "Unhinted index scan uses the parameter from a once-executed InitPlan with no current_setting scan filter."
+    },
+    {
+      "trap": "Scope",
+      "verified": true,
+      "note": "Diff checked against the requested base. No generated paths changed."
+    }
+  ],
+  "deviations": [
+    "Live checks used run-in-docker.sh, agelto_dev-app:latest and postgres:16-alpine. Script run-live.sh loads worktree SchoolOrg and chassis sources with the mounted dependencies.",
+    "Direct Pest verification used the module harness for the matching integration test files. S00 requires the stock suite command for done."
+  ],
+  "blocked_by": null
+}
