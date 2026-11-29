@@ -224,6 +224,7 @@ gate() { # name, want-exit, regex, impact-any, php-expression mutating $needs (a
 }
 gate "B9 ci-gate passes when every job succeeded" 0 'ci-gate: OK' true ''
 gate "B9 ci-gate fails on a failed job" 1 'workspace: failure' true '$n["workspace"]["result"]="failure";'
+gate "B9 ci-gate fails when the contracts job fails" 1 'contracts: failure' false '$n["contracts"]["result"]="failure";'
 gate "B9 ci-gate fails on a cancelled job" 1 'ci-negatives: cancelled' true '$n["ci-negatives"]["result"]="cancelled";'
 gate "B9 ci-gate fails on a skipped matrix job although impact selected services" 1 'isolation: skipped' true '$n["isolation"]["result"]="skipped";'
 gate "B9 ci-gate accepts a matrix job skipped because impact selected nothing" 0 'ci-gate: OK' false '$n["isolation"]["result"]="skipped"; $n["service-suites"]["result"]="skipped";'
@@ -245,6 +246,28 @@ $req = array_map(fn ($x) => trim($x, " \x27"), explode(",", $r[1] ?? ""));
 sort($jobs); sort($needs); sort($req);
 echo $jobs === $needs && $jobs === $req ? "ci-gate covers ".count($jobs)." jobs" : "MISMATCH jobs=".json_encode($jobs)." needs=".json_encode($needs)." required=".json_encode($req);')
 check "B9 ci-gate needs == REQUIRED == every job of tests.yml" 0 0 'ci-gate covers [0-9]+ jobs' "$out"
+out=$(php -r '
+require $argv[1]."/tools/vendor/autoload.php";
+$workflow = Symfony\Component\Yaml\Yaml::parseFile($argv[1]."/.github/workflows/tests.yml");
+$contracts = $workflow["jobs"]["contracts"] ?? [];
+$command = "bash tools/bin/lib/oasdiff-check.sh --base-dir=storage/hybrid/ci/contracts-base --head-dir=contracts";
+foreach ($contracts["steps"] ?? [] as $step) {
+    if (trim($step["run"] ?? "") === $command
+        && ($step["continue-on-error"] ?? false) === false
+        && ($contracts["continue-on-error"] ?? false) === false
+        && ! isset($step["if"])
+        && ! isset($contracts["if"])
+    ) {
+        echo "contracts has a blocking oasdiff step";
+        exit(0);
+    }
+}
+fwrite(STDERR, "contracts job must run the blocking oasdiff step\n");
+exit(1);
+' "$ROOT" 2>&1); rc=$?
+check "B9 required contracts job runs oasdiff without continue-on-error" 0 "$rc" 'contracts has a blocking oasdiff step' "$out"
+out=$(sed -n '/^contracts() {$/,/^}$/p' tools/bin/gate)
+check "B9 local contracts gate chains oasdiff as a blocking command" 0 0 '^    && bash tools/bin/lib/oasdiff-check.sh --base-dir="\$nb" --head-dir=contracts$' "$out"
 [ ! -e "$ROOT/$PROBE" ] && [ ! -e "$ROOT/$SWEEP_PROBE" ] && ok "probes removed from the vendor mirror" || ko "probe left behind"
 echo "ci negatives: $pass pass, $fail fail"
 [ "$fail" = 0 ]
