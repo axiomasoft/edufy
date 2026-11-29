@@ -1,0 +1,109 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+namespace EdufyTools\CoreBenchmark;
+
+use Throwable;
+
+require __DIR__.'/lib/core-benchmark.php';
+
+function arguments(array $args): array
+{
+    $positional = $options = [];
+    foreach ($args as $arg) {
+        if (! str_starts_with($arg, '--')) {
+            $positional[] = $arg;
+
+            continue;
+        }
+        $parts = explode('=', substr($arg, 2), 2);
+        $key = $parts[0];
+        requireCondition(! isset($options[$key]) && ($parts[1] ?? true) !== '', "Invalid or repeated option --{$key}");
+        $options[$key] = $parts[1] ?? true;
+    }
+
+    return [$positional, $options];
+}
+
+function output(array $document, mixed $path): void
+{
+    if ($path !== null) {
+        requireCondition(is_string($path), '--out requires a path');
+        writeJson($path, $document);
+    }
+    echo json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+}
+
+try {
+    $action = $argv[1] ?? '';
+    if ($action === '_holder') {
+        holdWireCommand($argv[2]);
+        exit(0);
+    }
+    if ($action === '_worker' || $action === '_scenario') {
+        [$id, $spec, $workerOptions] = json_decode($argv[2] ?? '', true, flags: JSON_THROW_ON_ERROR);
+        $result = $action === '_scenario'
+            ? runScenario($id, $spec, $workerOptions, executeIteration(...))
+            : executeScenario($id, $spec, $workerOptions);
+        echo json_encode($result, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        exit(0);
+    }
+    [$positional, $options] = arguments(array_slice($argv, 2));
+    $scenarios = loadScenarioManifest(root().'/'.MANIFEST);
+    switch ($action) {
+        case 'list':
+            requireCondition($positional === [] && ($options === [] || $options === ['json' => true]), 'Usage: core-benchmark list [--json]');
+            if ($options !== []) {
+                output(readJson(root().'/'.MANIFEST), null);
+            } else {
+                foreach ($scenarios as $id => $spec) {
+                    printf("%s  seed=%d requires=%s cold=%d warm=%d\n", $id, $spec['seed'], implode(',', $spec['requires']),
+                        $spec['cold_iterations'], $spec['warm_iterations']);
+                    foreach ($spec['thresholds'] as $rule) {
+                        printf("  %s %s %s\n", $rule['metric'], $rule['op'], $rule['target_metric'] ?? json_encode($rule['target']));
+                    }
+                }
+            }
+            exit(0);
+        case 'run':
+            requireCondition($positional === [] && array_diff(array_keys($options), ['all', 'scenario', 'out', 'warmup', 'iterations', 'seed']) === []
+                && (isset($options['all']) xor isset($options['scenario'])), 'Usage: core-benchmark run (--all | --scenario=<id>) [--out=<path>] [--warmup=<n>] [--iterations=<n>] [--seed=<n>]');
+            requireCondition(! isset($options['out']) || is_string($options['out']), '--out requires a path');
+            if (isset($options['all'])) {
+                requireCondition($options['all'] === true, '--all takes no value');
+            } else {
+                $id = $options['scenario'];
+                requireCondition(is_string($id) && isset($scenarios[$id]), 'Unknown scenario');
+                $scenarios = [$id => $scenarios[$id]];
+            }
+            foreach (['warmup' => 0, 'iterations' => 1, 'seed' => 0] as $key => $minimum) {
+                if (isset($options[$key])) {
+                    $raw = $options[$key];
+                    $n = is_string($raw) && ctype_digit($raw)
+                        ? filter_var($raw, FILTER_VALIDATE_INT, ['options' => ['min_range' => $minimum]])
+                        : false;
+                    requireCondition($n !== false, "Invalid --{$key}");
+                    $options[$key] = $n;
+                }
+            }
+            $report = runReport($scenarios, $options);
+            output($report, $options['out'] ?? null);
+            exit(statusCode($report['summary']['status']));
+        case 'compare':
+            requireCondition(count($positional) === 2 && array_diff(array_keys($options), ['out']) === [],
+                'Usage: core-benchmark compare <baseline.json> <candidate.json> [--out=<path>]');
+            $diff = compareReports(readJson($positional[0]), readJson($positional[1]));
+            output($diff, $options['out'] ?? null);
+            exit(statusCode($diff['status']));
+        default:
+            throw new \RuntimeException('Usage: core-benchmark <list|run|compare>');
+    }
+} catch (EnvironmentUnavailableException $error) {
+    fwrite(STDERR, 'core-benchmark: '.$error->getMessage()."\n");
+    exit(2);
+} catch (Throwable $error) {
+    fwrite(STDERR, 'core-benchmark: '.$error->getMessage()."\n");
+    exit(1);
+}
