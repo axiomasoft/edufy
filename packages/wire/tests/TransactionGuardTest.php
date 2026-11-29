@@ -7,6 +7,7 @@ namespace Edufy\Wire\Tests;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Deadline;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
 use GuzzleHttp\Client;
@@ -30,7 +31,7 @@ final class TransactionGuardTest extends WireTestCase
         WireClient::refuseInsideTransaction(static function () use (&$open): bool {
             return $open;
         });
-        $ctx = new CallContext(self::uuid(1), self::uuid(2), ['type' => 'school', 'owner' => 'commerce', 'id' => self::uuid(9), 'purpose' => 'ai.run']);
+        $ctx = new CallContext(self::uuid(1), self::uuid(2), ['type' => 'school', 'owner' => 'commerce', 'id' => self::uuid(9), 'purpose' => 'ai.run'], deadline: Deadline::fromRemainingMs(0));
 
         $r = $client->call('commerce.reservations.status', ['reservation_id' => self::uuid(3)], $ctx);
         self::assertSame([ErrorCode::Unavailable, Outcome::NotApplied, false], [$r->error, $r->outcome, $r->retryable]);

@@ -1,0 +1,112 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T28",
+  "slug": "wire-deadlines-tracing-and-transport",
+  "wave": 7,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+  "completed_at": "2026-11-29T21:15:57Z",
+  "modified_files": [
+    "packages/runtime/src/Http/Middleware/CorrelationId.php",
+    "packages/runtime/src/Logging/CorrelationContext.php",
+    "packages/runtime/src/RuntimeServiceProvider.php",
+    "packages/wire/src/Client/CallContext.php",
+    "packages/wire/src/Client/WireClient.php",
+    "packages/wire/tests/TransactionGuardTest.php"
+  ],
+  "created_files": [
+    "packages/wire/src/Client/PersistentCurlTransport.php",
+    "packages/wire/src/Deadline.php",
+    "packages/wire/tests/DeadlinePropagationTest.php",
+    "packages/runtime/src/Http/Middleware/WireDeadline.php",
+    "plan/core-ench/evidence/T28.json"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T33",
+      "kind": "workspace_check",
+      "reason": "New shared wire and runtime classes and a new wire package test. Check package discovery and affected service AST at the barrier.",
+      "commands": [
+        "php tools/bin/workspace check",
+        "php tools/bin/isolation ai --emit-ast-facts"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T25",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T28/prerequisite.log",
+      "summary": "T25 receipt validated, status done."
+    },
+    {
+      "command": "docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=plan_wire --entrypoint bash tools -c 'cd packages/wire && vendor/bin/phpunit'",
+      "exit_code": 0,
+      "binding_mode": "docker_runner_agelto",
+      "log_path": "storage/hybrid/modernization/T28/package-wire.log",
+      "summary": "86 tests, 1315 assertions on PHP 8.6.0. One dependency deprecation in Guzzle Promises (class Is).",
+      "executed_command": "bash storage/hybrid/modernization/T28/docker-invocation.log"
+    },
+    {
+      "command": "php apps/school/vendor/bin/phpunit -c packages/runtime/phpunit.xml --bootstrap /tmp/t28/packages/wire/vendor/autoload.php --do-not-record-test-run-history --display-all-issues",
+      "exit_code": 0,
+      "binding_mode": "docker_runner_agelto",
+      "log_path": "storage/hybrid/modernization/T28/package-runtime.log",
+      "summary": "115 tests, 329 assertions on PHP 8.6.0.",
+      "executed_command": "bash storage/hybrid/modernization/T28/docker-invocation.log"
+    },
+    {
+      "command": "php /tmp/t28/probe.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T28/runtime-pg.log",
+      "summary": "21 checks across default and sensitive HTTP routes, trace lifecycle, SQL transaction caps and cleanup on PostgreSQL 16.",
+      "executed_command": "bash storage/hybrid/modernization/T28/docker-invocation.log"
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T28 --base=4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T28/plan-check-diff.log",
+      "summary": "Changed paths are within the T28 scope."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Incoming deadline clamping",
+      "verified": true,
+      "note": "Strict header parsing tested for both caps, malformed input and zero. Live routes applied the operation-specific ceilings."
+    },
+    {
+      "trap": "Preflight timeout",
+      "verified": true,
+      "note": "An 80 ms budget returned Timeout/NotApplied, retryable, and left the mock queue untouched. The transaction guard takes precedence."
+    },
+    {
+      "trap": "Persistent transport and injected clients",
+      "verified": true,
+      "note": "The share contains DNS and CONNECT only. Real HTTP uses the default transport. Injected mock requests retain their recorded options."
+    },
+    {
+      "trap": "W3C propagation",
+      "verified": true,
+      "note": "Child spans preserve trace and flags. Malformed and zero IDs are replaced. Sent JSON matches the original envelope byte for byte."
+    },
+    {
+      "trap": "NoDiscard and WireResult",
+      "verified": true,
+      "note": "Reflection instantiated the native NoDiscard attribute. The read-only WireResult path is absent from the diff."
+    },
+    {
+      "trap": "Scope and GEN isolation",
+      "verified": true,
+      "note": "Diff verification used the requested base. No generated files changed."
+    }
+  ],
+  "deviations": [
+    "The canonical compose check is bound to the user-specified run-in-docker.sh and agelto_dev-app:latest. docker-invocation.log records the exact invocation, Composer overlay and PostgreSQL probe. Mounted service dependencies are reused.",
+    "Guzzle 8.2 rejects request-level CURLOPT_SHARE. Its default transport receives the explicit DNS/CONNECT share through CurlFactory. Clients without the factory sharing API use the raw cURL option."
+  ]
+}

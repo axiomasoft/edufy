@@ -7,9 +7,9 @@ namespace Edufy\Wire\Client;
 use Closure;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Contracts\SchemaValidator;
+use Edufy\Wire\Deadline;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
-use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
@@ -53,7 +53,7 @@ final class WireClient
         private readonly array $budgets = self::BUDGETS,
         ?ClientInterface $http = null,
     ) {
-        $this->http = $http ?? new Client(['http_errors' => false, 'allow_redirects' => false]);
+        $this->http = $http ?? PersistentCurlTransport::createClient();
     }
 
     /**
@@ -83,6 +83,7 @@ final class WireClient
     }
 
     /** @param array<string, mixed> $payload */
+    #[\NoDiscard('WireResult carries outcome (applied/not_applied/unknown) and must be inspected.')]
     public function call(string $operationId, array $payload, CallContext $context): WireResult
     {
         $op = $this->catalog->operation($operationId);
@@ -100,13 +101,23 @@ final class WireClient
             return WireResult::failure($context->operationId, null, ErrorCode::Unavailable, Outcome::NotApplied, false, [['reason' => 'wire.in_transaction']]);
         }
         $budget = $this->budgets + self::BUDGETS;
+        $timeoutSeconds = $op->timeoutClass === 'sensitive' ? $budget['sensitive'] : $budget['default'];
+        $outboundMs = max(Deadline::MIN_CALL_BUDGET_MS, (int) round($timeoutSeconds * 1000));
+        if ($context->deadline !== null) {
+            $outboundMs = $context->deadline->outboundBudgetMs($outboundMs);
+            if ($outboundMs === null) {
+                return WireResult::failure($context->operationId, null, ErrorCode::Timeout, Outcome::NotApplied, true, [['reason' => 'wire.deadline_exceeded']]);
+            }
+            $timeoutSeconds = $outboundMs / 1000.0;
+        }
         try {
             $response = $this->http->request($op->method, rtrim($this->endpoint->baseUrl, '/').$op->path, [
                 'headers' => ['Authorization' => $this->endpoint->authorization(), 'Accept' => 'application/json',
-                    'Content-Type' => 'application/json', 'X-Correlation-Id' => $context->correlationId],
+                    'Content-Type' => 'application/json', 'X-Correlation-Id' => $context->correlationId,
+                    Deadline::HEADER => (string) $outboundMs, 'traceparent' => $context->childTraceparent()],
                 'body' => $wire,
-                'connect_timeout' => $budget['connect'],
-                'timeout' => $op->timeoutClass === 'sensitive' ? $budget['sensitive'] : $budget['default'],
+                'connect_timeout' => min($budget['connect'], $timeoutSeconds),
+                'timeout' => $timeoutSeconds,
                 'http_errors' => false, 'allow_redirects' => false,
             ]);
         } catch (ConnectException) {

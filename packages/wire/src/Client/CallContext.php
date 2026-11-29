@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Edufy\Wire\Client;
 
+use Edufy\Wire\Deadline;
 use InvalidArgumentException;
 use SensitiveParameter;
 
@@ -22,12 +23,34 @@ final readonly class CallContext
         public ?string $causationId = null,
         public ?int $expectedRevision = null,
         public ?string $reason = null,
+        public ?Deadline $deadline = null,
+        public ?string $traceparent = null,
     ) {
         foreach ([$operationId, $correlationId, $causationId] as $id) {
             if ($id !== null && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $id) !== 1) {
                 throw new InvalidArgumentException('operation/correlation/causation ids must be UUIDs');
             }
         }
+    }
+
+    public function childTraceparent(): string
+    {
+        $parent = $this->traceparent;
+        $traceId = str_replace('-', '', strtolower($this->correlationId));
+        $flags = '01';
+        if ($parent !== null && preg_match('/^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/D', $parent, $parts) === 1
+            && $parts[1] !== str_repeat('0', 32) && $parts[2] !== str_repeat('0', 16)) {
+            $traceId = $parts[1];
+            $flags = $parts[3];
+        }
+        if ($traceId === str_repeat('0', 32)) {
+            $traceId = str_replace('-', '', self::uuid());
+        }
+        do {
+            $spanId = bin2hex(random_bytes(8));
+        } while ($spanId === str_repeat('0', 16) || $spanId === ($parts[2] ?? null));
+
+        return "00-{$traceId}-{$spanId}-{$flags}";
     }
 
     /** @return array<string, mixed> */
