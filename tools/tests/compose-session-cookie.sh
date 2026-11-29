@@ -4,8 +4,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-export EDUFY_IMAGE='example.invalid/edufy:session-cookie-probe'
-export APP_KEY='base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+unset COMPOSE_PROFILES
+for manifest in apps/*/service.json; do
+  id="${manifest#apps/}"
+  id="${id%/service.json}"
+  prefix="EDUFY_${id^^}"
+  export "${prefix}_IMAGE=example.invalid/edufy/$id@sha256:$(printf '%064d' 1)" \
+    "${prefix}_APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" \
+    "${prefix}_DB_PASSWORD=disposable-cookie-$id"
+done
 export DB_DATABASE='edufy_cookie_probe'
 export DB_USERNAME='edufy_cookie_probe'
 export DB_PASSWORD='disposable-cookie-probe-only'
@@ -28,7 +35,19 @@ $expected = $argv[2];
 $config = json_decode(file_get_contents($argv[3]), true, flags: JSON_THROW_ON_ERROR);
 require $root.'/tools/vendor/autoload.php';
 require $root.'/modules/identity/Identity/src/Application/Sessions/IdentityAudience.php';
-foreach (['app', 'queue', 'scheduler'] as $role) {
+require $root.'/tools/bin/lib/workspace.php';
+$roles = [];
+foreach (EdufyTools\services() as $id => $manifest) {
+    foreach (['http', 'worker', 'scheduler'] as $role) {
+        if (isset($manifest['processes'][$role])) {
+            $roles[] = $id.'-'.$role;
+        }
+    }
+}
+if (count($roles) !== 37 || array_diff(array_keys($config['services']), [...$roles, 'pgsql', 'redis']) !== []) {
+    throw new RuntimeException('Unexpected default production role matrix.');
+}
+foreach ($roles as $role) {
     if (($config['services'][$role]['environment']['SESSION_SECURE_COOKIE'] ?? false) !== $expected) {
         throw new RuntimeException('Session Secure cookie override did not reach '.$role);
     }
@@ -65,4 +84,4 @@ for value in null true false; do
   fi
   "${EDUFY_PHP_BINARY:-php}" "$tmp/check.php" "$ROOT" "$value" "$tmp/config.json"
 done
-echo 'compose-session-cookie: default auto-secure and explicit true/false passed for HTTP/HTTPS'
+echo 'compose-session-cookie: null/true/false passed for all 37 default application roles and HTTP/HTTPS'

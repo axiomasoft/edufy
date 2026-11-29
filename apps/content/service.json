@@ -23,7 +23,10 @@
   ],
   "db": {
     "schema": "content",
-    "sql_capabilities": []
+    "sql_capabilities": [],
+    "sql_capability_consumes": [
+      "K1"
+    ]
   },
   "processes": {
     "http": {},

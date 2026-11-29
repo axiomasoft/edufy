@@ -313,8 +313,13 @@ foreach ($unionFixtures as $name => $d) {
 foreach ([$clean, $docs, $unionFixtures['local']] as $i => $d) {
     $oldDefault = gate('default-parity-before-'.$i, $d, ['--dry-run'], true);
     $default = gate('default-parity-after-'.$i, $d, ['--dry-run']);
-    need($oldDefault['stages'] === $default['stages'] && $oldDefault['impact'] === $default['impact']
-        && scope($oldDefault) === scope($default), 'default behavior changed'); ok('default snapshot parity '.$i);
+    need($oldDefault['impact'] === $default['impact'] && scope($oldDefault) === scope($default), 'default behavior changed');
+    if ($d === $docs) {
+        need($default['stages'] === ['docs-check'], 'docs fast path must plan only docs-check');
+    } else {
+        need($oldDefault['stages'] === $default['stages'], 'default behavior changed');
+    }
+    ok('default snapshot parity '.$i);
 }
 $invalidSuitesFor = [
     ['--suites-for=school'], ['--suites-for='], ['--suites', '--suites-for='],
@@ -342,7 +347,7 @@ $r = gate('suites-for-manifest-list', $unionFixtures['global'], ['--item-base='.
 need(serviceStages($r, 'suites-') === $all, 'valid manifests/order/duplicate selector failed'); ok('all manifest IDs accepted, canonical order, duplicate suites avoided');
 // Controlled external commands: real gate CLI/functions and real Git/impact; no checks are stubbed in production.
 $bin = $tmp.'/bin'; mkdir($bin); $realPhp = PHP_BINARY;
-put($bin.'/php', '#!/bin/sh'."\n".'case "$1" in tools/bin/doctor|tools/bin/workspace) exit 0 ;; esac'."\n".'exec '.escapeshellarg($realPhp).' "$@"'."\n");
+put($bin.'/php', '#!/bin/sh'."\n".'case "$1" in tools/bin/doctor|tools/bin/workspace|tools/bin/docs-check) exit 0 ;; esac'."\n".'exec '.escapeshellarg($realPhp).' "$@"'."\n");
 put($bin.'/bash', <<<'SH'
 #!/bin/sh
 if [ "$1" = tools/tests/lock-branch-independence.sh ]; then

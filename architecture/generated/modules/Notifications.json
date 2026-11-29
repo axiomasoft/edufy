@@ -101,8 +101,8 @@
   },
   "service": "notifications",
   "tests": {
-    "Feature": 26,
+    "Feature": 27,
     "Integration": 0,
-    "Unit": 10
+    "Unit": 11
   }
 }

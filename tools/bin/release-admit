@@ -1,0 +1,447 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+const ADMISSION_USAGE = <<<'USAGE'
+    Usage:
+      tools/bin/release-admit --manifest=<json> --expected-revision=<40-hex-sha> [--expected-base-digest=<digest>] (--out-bundle=<dir> | --out-env=<file> --out-receipt=<file>) [--allow-partial]
+      tools/bin/release-admit --verify-compose (--bundle=<dir> | --env-file=<file> [--receipt=<file>]) [--compose-file=<file>] [--snapshot-bundle=<dir>]
+      tools/bin/release-admit --snapshot-bundle=<dir> (--bundle=<dir> | --env-file=<file> [--receipt=<file>])
+    USAGE;
+
+[$args, $opts] = parseArgs($argv);
+if ($args === [] && $opts === ['help' => true]) {
+    echo ADMISSION_USAGE.PHP_EOL;
+    exit(0);
+}
+
+try {
+    $verify = isset($opts['verify-compose']);
+    $snapshot = $opts['snapshot-bundle'] ?? null;
+    $readBundle = $verify || $snapshot !== null;
+    $required = $readBundle
+        ? [isset($opts['bundle']) ? 'bundle' : 'env-file']
+        : ['manifest', 'expected-revision', ...(isset($opts['out-bundle']) ? ['out-bundle'] : ['out-env', 'out-receipt'])];
+    $optional = $readBundle
+        ? ['snapshot-bundle', ...($verify ? ['verify-compose', 'compose-file'] : []), ...(isset($opts['bundle']) ? [] : ['receipt'])]
+        : ['allow-partial', 'expected-base-digest'];
+    if ($args !== [] || array_diff(array_keys($opts), $required, $optional) !== []) {
+        throw new \RuntimeException(ADMISSION_USAGE);
+    }
+    foreach (array_unique(array_merge($required, array_keys($opts))) as $name) {
+        $value = $opts[$name] ?? null;
+        if (in_array($name, ['verify-compose', 'allow-partial'], true) ? $value !== true : (! is_string($value) || $value === '')) {
+            throw new \RuntimeException(ADMISSION_USAGE);
+        }
+    }
+
+    if ($readBundle) {
+        $bundle = $opts['bundle'] ?? null;
+        $envFile = $bundle === null ? $opts['env-file'] : $bundle.'/admitted.env';
+        $receiptFile = $bundle === null ? ($opts['receipt'] ?? null) : $bundle.'/receipt.json';
+        if ($verify) {
+            verifyProductionCompose(
+                getenv('EDUFY_DOCKER_BIN') ?: 'docker',
+                services(),
+                $envFile,
+                $receiptFile,
+                $snapshot,
+                $opts['compose-file'] ?? root().'/compose.prod.yaml',
+            );
+        } else {
+            publishAdmissionBundle(admissionPath($snapshot), ...readAdmissionPair($envFile, $receiptFile));
+        }
+    } else {
+        admitRelease(getenv('EDUFY_DOCKER_BIN') ?: 'docker', services(), $opts);
+    }
+} catch (\Throwable $error) {
+    fail('release-admit: '.$error->getMessage());
+}
+
+function immutableImage(mixed $value): bool
+{
+    return is_string($value) && ! str_starts_with($value, '-') && preg_match('/^([^[:space:]@]+@)?sha256:[0-9a-f]{64}$/D', $value) === 1;
+}
+
+function pinnedBase(mixed $value): bool
+{
+    // Support both the compound format and the current image builder's "local:... from ..." label.
+    return immutableImage($value) || (is_string($value)
+        && preg_match('/^local:sha256:[0-9a-f]{64}(?:\|upstream:| from )(.+)$/D', $value, $parts) === 1
+        && immutableImage($parts[1]));
+}
+
+function admissionCommand(array $command, string $description, ?array $environment = null): string
+{
+    $process = proc_open($command, [['file', '/dev/null', 'r'], ['pipe', 'w'], ['file', '/dev/null', 'w']], $pipes, root(), $environment);
+    if (! is_resource($process)) {
+        throw new \RuntimeException("could not run {$description}");
+    }
+    $output = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    $status = proc_close($process);
+    if ($status !== 0 || $output === false) {
+        throw new \RuntimeException("{$description} failed (exit {$status})");
+    }
+
+    return $output;
+}
+
+function admitRelease(string $docker, array $manifests, array $opts): void
+{
+    $revision = $opts['expected-revision'];
+    $base = $opts['expected-base-digest'] ?? null;
+    if (preg_match('/^[0-9a-f]{40}$/Di', $revision) !== 1) {
+        throw new \RuntimeException('--expected-revision must be a 40-hex Git revision');
+    }
+    if ($base !== null && ! pinnedBase($base)) {
+        throw new \RuntimeException('--expected-base-digest must be pinned');
+    }
+
+    $images = readJson($opts['manifest']);
+    if ($images === [] || array_diff_key($images, $manifests) !== []) {
+        throw new \RuntimeException('manifest must map known service IDs to images');
+    }
+    $missing = array_diff_key($manifests, $images);
+    if ($missing !== [] && ! isset($opts['allow-partial'])) {
+        throw new \RuntimeException('manifest is missing services: '.implode(', ', array_keys($missing)));
+    }
+    ksort($images, SORT_STRING);
+    foreach ($images as $id => $image) {
+        if (! immutableImage($image)) {
+            throw new \RuntimeException("{$id}: image must be pinned by immutable digest");
+        }
+    }
+
+    $records = [];
+    $env = '';
+    $inventoryTool = getenv('EDUFY_IMAGE_TOOL') ?: root().'/tools/bin/image';
+    foreach ($images as $id => $image) {
+        $records[$id] = admitImage($docker, $inventoryTool, $id, $image, $revision, $base);
+        $env .= 'EDUFY_'.strtoupper($id).'_IMAGE='.$image.PHP_EOL;
+    }
+
+    $receipt = [
+        'bundle_id' => bin2hex(random_bytes(16)),
+        'expected_revision' => $revision,
+        'admitted_at_utc' => gmdate('Y-m-d\TH:i:s\Z'),
+        'services' => $records,
+    ];
+    $env = admissionEnvHeader($receipt).$env;
+    $receipt['env_sha256'] = hash('sha256', $env);
+    $receiptBytes = encodeJson($receipt, 2);
+    if (isset($opts['out-bundle'])) {
+        publishAdmissionBundle(admissionPath($opts['out-bundle']), $env, $receiptBytes);
+    } else {
+        publishAdmission($opts['out-env'], $env, $opts['out-receipt'], $receiptBytes);
+    }
+    echo 'release-admit: admitted '.count($records)." service images\n";
+}
+
+function admissionEnvHeader(array $receipt): string
+{
+    // Hash the receipt payload before adding the env hash to avoid a circular digest.
+    unset($receipt['env_sha256']);
+
+    return '# EDUFY_ADMIT_RECEIPT_SHA256='.hash('sha256', encodeJson($receipt, 2))."\n"
+        .'# EDUFY_ADMIT_BUNDLE_ID='.$receipt['bundle_id']."\n";
+}
+
+function admitImage(string $docker, string $inventoryTool, string $id, string $image, string $revision, ?string $base): array
+{
+    $lock = root()."/apps/{$id}/composer.lock";
+    $lockContentHash = readJson($lock)['content-hash'] ?? null;
+    $lockSha = hash_file('sha256', $lock);
+    if (! is_string($lockContentHash) || $lockContentHash === '' || $lockSha === false) {
+        throw new \RuntimeException("{$id}: invalid workspace composer.lock");
+    }
+
+    $labels = json_decode(admissionCommand([$docker, 'image', 'inspect', '--format', '{{json .Config.Labels}}', $image],
+        "{$id}: image inspect"), true, flags: JSON_THROW_ON_ERROR);
+    $imageRevision = $labels['org.opencontainers.image.revision'] ?? null;
+    $imageBase = $labels['net.edufy.base-digest'] ?? null;
+    if (($labels['net.edufy.service'] ?? null) !== $id) {
+        throw new \RuntimeException("{$id}: net.edufy.service label mismatch");
+    }
+    if ($imageRevision !== $revision) {
+        throw new \RuntimeException("{$id}: org.opencontainers.image.revision label must match the clean expected revision");
+    }
+    if (! pinnedBase($imageBase) || ($base !== null && $imageBase !== $base)) {
+        throw new \RuntimeException("{$id}: net.edufy.base-digest label is unpinned or differs from expected provenance");
+    }
+    if (($labels['net.edufy.composer-lock-hash'] ?? null) !== $lockContentHash) {
+        throw new \RuntimeException("{$id}: composer.lock content-hash label mismatch");
+    }
+
+    $imageLock = admissionCommand([$docker, 'run', '--rm', '--pull=never', '--network=none', '--entrypoint', 'sha256sum', $image,
+        '/var/www/html/composer.lock'], "{$id}: in-image composer.lock probe");
+    if (preg_match('/^([0-9a-f]{64})  \/var\/www\/html\/composer\.lock$/D', rtrim($imageLock, "\r\n"), $match) !== 1 || $match[1] !== $lockSha) {
+        throw new \RuntimeException("{$id}: in-image composer.lock SHA-256 mismatch");
+    }
+
+    $path = tempnam(sys_get_temp_dir(), 'edufy-inventory-');
+    if ($path === false) {
+        throw new \RuntimeException("{$id}: cannot stage inventory");
+    }
+    try {
+        admissionCommand([$inventoryTool, 'inventory', $id, '--tag='.$image, '--out='.$path], "{$id}: image inventory");
+        try {
+            $inventory = readJson($path);
+        } catch (\Throwable $error) {
+            throw new \RuntimeException("{$id}: inventory report is missing or invalid", previous: $error);
+        }
+        if (($inventory['ok'] ?? null) !== true || ($inventory['package_discover'] ?? null) !== 'ok'
+            || ($inventory['service'] ?? $id) !== $id || ($inventory['image'] ?? $image) !== $image) {
+            throw new \RuntimeException("{$id}: inventory did not qualify this image and package discovery");
+        }
+    } finally {
+        unlink($path);
+    }
+
+    return [
+        'digest' => $image,
+        'labels' => $labels,
+        'lock_content_hash' => $lockContentHash,
+        'lock_sha256' => $lockSha,
+        'inventory_ok' => true,
+        'package_discover' => 'ok',
+    ];
+}
+
+function admissionPath(string $path): string
+{
+    $directory = realpath(dirname($path));
+    if ($directory === false || ! is_dir($directory)) {
+        throw new \RuntimeException('output directory does not exist: '.dirname($path));
+    }
+
+    return $directory.'/'.basename($path);
+}
+
+/** Directory locks serialize releases sharing either artifact without leaving a third file. */
+function lockAdmissionDirectories(array $paths, int $mode): array
+{
+    $directories = array_unique(array_map('dirname', $paths));
+    sort($directories, SORT_STRING);
+    $locks = [];
+    foreach ($directories as $directory) {
+        $lock = @fopen($directory, 'r');
+        if ($lock === false || ! flock($lock, $mode)) {
+            throw new \RuntimeException("cannot lock {$directory}");
+        }
+        $locks[] = $lock;
+    }
+
+    return $locks;
+}
+
+function publishAdmissionBundle(string $path, string $env, string $receipt): void
+{
+    $locks = lockAdmissionDirectories([$path], LOCK_EX);
+    $temporary = $path.'.tmp.'.getmypid();
+    $staged = false;
+    try {
+        clearstatcache(true, $path);
+        if (file_exists($path) || is_link($path)) {
+            throw new \RuntimeException("release bundle already exists: {$path}");
+        }
+        if (! @mkdir($temporary, 0700)) {
+            throw new \RuntimeException("cannot stage bundle {$path}");
+        }
+        $staged = true;
+        foreach (['admitted.env' => $env, 'receipt.json' => $receipt] as $file => $contents) {
+            $artifact = $temporary.'/'.$file;
+            if (@file_put_contents($artifact, $contents) !== strlen($contents) || ! @chmod($artifact, 0400)) {
+                throw new \RuntimeException("cannot stage {$file} for {$path}");
+            }
+        }
+        if (! @rename($temporary, $path)) {
+            throw new \RuntimeException("cannot publish release bundle {$path}");
+        }
+        $staged = false;
+    } finally {
+        if ($staged) {
+            removeAdmissionBundle($temporary);
+        }
+        foreach ($locks as $lock) {
+            fclose($lock);
+        }
+    }
+}
+
+function removeAdmissionBundle(string $path): void
+{
+    @unlink($path.'/admitted.env');
+    @unlink($path.'/receipt.json');
+    rmdir($path);
+}
+
+function publishAdmission(string $envFile, string $env, string $receiptFile, string $receipt): void
+{
+    $envPath = admissionPath($envFile);
+    $receiptPath = admissionPath($receiptFile);
+    if ($envPath === $receiptPath) {
+        throw new \RuntimeException('env and receipt must have distinct output paths');
+    }
+    $locks = lockAdmissionDirectories([$envPath, $receiptPath], LOCK_EX);
+    $staged = $backups = $published = [];
+    try {
+        foreach ([$envPath => $env, $receiptPath => $receipt] as $path => $contents) {
+            clearstatcache(true, $path);
+            if (is_link($path) || (file_exists($path) && ! is_file($path))) {
+                throw new \RuntimeException("output must be a regular file: {$path}");
+            }
+            if (is_file($path) && (fileperms($path) & 0222) === 0) {
+                throw new \RuntimeException("output is read-only: {$path}");
+            }
+            $staged[$path] = stageAdmissionFile($path, $contents);
+            if (file_exists($path)) {
+                $original = @file_get_contents($path);
+                if ($original === false) {
+                    throw new \RuntimeException("cannot back up {$path}");
+                }
+                $backups[$path] = stageAdmissionFile($path, $original);
+            }
+        }
+        foreach ($staged as $path => $temporary) {
+            if (! @rename($temporary, $path)) {
+                throw new \RuntimeException("cannot publish {$path}");
+            }
+            $published[] = $path;
+            unset($staged[$path]);
+        }
+    } catch (\Throwable $error) {
+        foreach (array_reverse($published) as $path) {
+            $restored = isset($backups[$path]) ? @rename($backups[$path], $path) : @unlink($path);
+            if (! $restored) {
+                fwrite(STDERR, "release-admit: could not restore {$path}\n");
+            }
+            unset($backups[$path]);
+        }
+        throw $error;
+    } finally {
+        foreach (array_merge($staged, $backups) as $temporary) {
+            unlink($temporary);
+        }
+        foreach ($locks as $lock) {
+            fclose($lock);
+        }
+    }
+}
+
+function stageAdmissionFile(string $path, string $contents): string
+{
+    $temporary = @tempnam(dirname($path), '.edufy-admission-');
+    if ($temporary === false) {
+        throw new \RuntimeException("cannot stage {$path}");
+    }
+    if (dirname($temporary) !== dirname($path) || @file_put_contents($temporary, $contents) !== strlen($contents)) {
+        unlink($temporary);
+        throw new \RuntimeException("cannot stage {$path} in its output directory");
+    }
+
+    return $temporary;
+}
+
+function readAdmissionPair(string $envFile, ?string $receiptFile): array
+{
+    $envFile = admissionPath($envFile);
+    $stem = str_ends_with($envFile, '.env') ? substr($envFile, 0, -4) : $envFile;
+    if ($receiptFile === null && basename($envFile) === 'admitted.env' && ! file_exists($stem.'.receipt.json')) {
+        $receiptFile = dirname($envFile).'/receipt.json';
+    }
+    $receiptFile = admissionPath($receiptFile ?? $stem.'.receipt.json');
+    $locks = lockAdmissionDirectories([$envFile, $receiptFile], LOCK_SH);
+    try {
+        $env = @file_get_contents($envFile);
+        $receipt = @file_get_contents($receiptFile);
+        if ($env === false || $receipt === false) {
+            throw new \RuntimeException('cannot read admitted env and receipt');
+        }
+
+        return [$env, $receipt];
+    } finally {
+        foreach ($locks as $lock) {
+            fclose($lock);
+        }
+    }
+}
+
+function verifyProductionCompose(string $docker, array $manifests, string $envFile, ?string $receiptFile, ?string $snapshot, string $composeFile): void
+{
+    [$env, $receiptBytes] = readAdmissionPair($envFile, $receiptFile);
+    $receipt = json_decode($receiptBytes, true, flags: JSON_THROW_ON_ERROR);
+    if (hash('sha256', $env) !== ($receipt['env_sha256'] ?? null)) {
+        throw new \RuntimeException('admitted env does not match receipt env_sha256');
+    }
+    if (! is_string($receipt['bundle_id'] ?? null) || ! str_starts_with($env, admissionEnvHeader($receipt))) {
+        throw new \RuntimeException('admitted env does not match the receipt payload or bundle ID');
+    }
+
+    $verified = false;
+    if ($snapshot === null) {
+        $verifiedEnv = stageAdmissionFile(sys_get_temp_dir().'/admitted.env', $env);
+    } else {
+        $snapshot = admissionPath($snapshot);
+        publishAdmissionBundle($snapshot, $env, $receiptBytes);
+        $verifiedEnv = $snapshot.'/admitted.env';
+    }
+    try {
+        $records = $receipt['services'] ?? [];
+        if (! is_array($records) || array_diff_key($manifests, $records) !== [] || array_diff_key($records, $manifests) !== []) {
+            throw new \RuntimeException('Compose verification requires a receipt for all workspace services');
+        }
+
+        $environment = getenv();
+        $expected = [];
+        foreach ($manifests as $id => $manifest) {
+            $image = $records[$id]['digest'] ?? null;
+            if (! immutableImage($image)) {
+                throw new \RuntimeException("{$id}: receipt is missing an immutable image");
+            }
+            $variable = 'EDUFY_'.strtoupper($id).'_IMAGE';
+            if (isset($environment[$variable]) && $environment[$variable] !== $image) {
+                throw new \RuntimeException("{$variable} conflicts with the admission receipt");
+            }
+            // Even an equal shell value must not hide a missing or changed env-file binding.
+            unset($environment[$variable]);
+            foreach (['http', 'worker', 'scheduler'] as $role) {
+                if (isset($manifest['processes'][$role])) {
+                    $expected["{$id}-{$role}"] = [$image, $manifest['db']['schema']];
+                }
+            }
+        }
+
+        $config = json_decode(admissionCommand([$docker, 'compose', '--env-file', $verifiedEnv, '-f', $composeFile,
+            'config', '--format', 'json'], 'production Compose config', $environment), true, flags: JSON_THROW_ON_ERROR);
+        $actual = $config['services'] ?? [];
+        foreach ($expected as $role => [$image, $schema]) {
+            if (($actual[$role]['image'] ?? null) !== $image) {
+                throw new \RuntimeException("{$role}: Compose image differs from the admission receipt");
+            }
+            $roleEnv = $actual[$role]['environment'] ?? [];
+            if ($schema !== null && ($roleEnv['DB_USERNAME'] ?? null) !== $schema.'_runtime') {
+                throw new \RuntimeException("{$role}: Compose DB_USERNAME must be {$schema}_runtime");
+            }
+            if ($schema === null && array_filter(array_keys($roleEnv), static fn (string $key): bool => str_starts_with($key, 'DB_')) !== []) {
+                throw new \RuntimeException("{$role}: Compose BFF environment includes DB_* settings");
+            }
+        }
+        if (array_diff_key($actual, $expected, ['pgsql' => true, 'redis' => true]) !== []) {
+            throw new \RuntimeException('production Compose includes an unadmitted application role');
+        }
+        $verified = true;
+    } finally {
+        if ($snapshot === null) {
+            unlink($verifiedEnv);
+        } elseif (! $verified) {
+            removeAdmissionBundle($snapshot);
+        }
+    }
+    echo 'release-admit: verified '.count($expected)." production Compose roles\n";
+}

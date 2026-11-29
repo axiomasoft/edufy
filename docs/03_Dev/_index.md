@@ -40,6 +40,7 @@ created: 2026-05-30
 | [[Eval_Design]] | Eval-уровни L1–L4, метрики/пороги, кризис-recall, LLM-judge, гейт миграции |
 | [[Observability_Design]] | SLO/SLI, метрики пайплайнов, алерты, PII-safe логирование |
 | [Test_Strategy](Test_Strategy.md) | Адресные проверки, границы модулей, integration/release checkpoints и evidence |
+| [Recovery_Runbook.md](Recovery_Runbook.md) | Операторские процедуры восстановления (`carrier_intents`, внешние уведомления, `ai:consents:reconcile`, `ai:ensure-partitions`) |
 | [[ИИ-ядро и педагогика]] | VLM/LLM-промпты, педагогические методики |
 | [[Аналитика ученика]] | Real-time метрики, психотипы, дашборды |
 | [[Решения v2 — закрытые вопросы (Edufy)]] | Закрытые открытые вопросы v2: принятые допущения и решения |

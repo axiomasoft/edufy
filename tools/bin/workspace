@@ -36,6 +36,9 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+if (is_file(__DIR__.'/lib/sql-capabilities.php')) {
+    require_once __DIR__.'/lib/sql-capabilities.php';
+}
 
 $command = $argv[1] ?? '';
 $flags = array_slice($argv, 2);
@@ -422,7 +425,49 @@ function check(string $root): array
     foreach (obsoleteContextCards($root, $generated) as $path) {
         $errors[] = "W8 {$path} is obsolete (run tools/bin/workspace manifest --write)";
     }
+    array_push($errors, ...sqlCapabilityErrors($services));
     array_push($errors, ...passportErrors($root, readJson($root.'/architecture/manifests/modules.json')['modules']));
+
+    return $errors;
+}
+
+/**
+ * Semantic check for db.sql_capabilities and db.sql_capability_consumes against sql-capabilities.php.
+ *
+ * @param  array<string, array<mixed>>  $services
+ * @return list<string>
+ */
+function sqlCapabilityErrors(array $services): array
+{
+    if (! is_file(__DIR__.'/lib/sql-capabilities.php')) {
+        return ['W11 tools/bin/lib/sql-capabilities.php is missing'];
+    }
+    require_once __DIR__.'/lib/sql-capabilities.php';
+
+    $errors = [];
+    foreach ($services as $id => $service) {
+        $expectedProvides = sqlCapabilityProvidesForService($id);
+        $actualProvides = $service['db']['sql_capabilities'] ?? [];
+        $expectedConsumes = ($service['kind'] ?? null) === 'bff' ? [] : sqlCapabilityConsumesForService($id);
+        $actualConsumes = $service['db']['sql_capability_consumes'] ?? [];
+
+        foreach ([
+            ['sql_capabilities', $expectedProvides, $actualProvides, 'owned'],
+            ['sql_capability_consumes', $expectedConsumes, $actualConsumes, 'consumer'],
+        ] as [$field, $expected, $actual, $kind]) {
+            $missing = array_values(array_diff($expected, $actual));
+            $extra = array_values(array_diff($actual, $expected));
+            if ($missing !== []) {
+                $errors[] = "W11 apps/{$id}/service.json db.{$field}: missing required {$kind} capability ".implode(', ', $missing);
+            }
+            if ($extra !== []) {
+                $errors[] = "W11 apps/{$id}/service.json db.{$field}: unauthorized {$kind} capability ".implode(', ', $extra);
+            }
+            if ($missing === [] && $extra === [] && $actual !== $expected) {
+                $errors[] = "W11 apps/{$id}/service.json db.{$field}: must be sorted (expected [".implode(', ', $expected).'])';
+            }
+        }
+    }
 
     return $errors;
 }
@@ -508,6 +553,19 @@ function manifests(string $root): array
     $profilesDoc['runtime_process_pair_count'] = $pairs;
     $profilesDoc['generated_by'] = 'tools/bin/workspace manifest --write (from apps/*/service.json; descriptive status fields kept)';
     $profilesDoc['profiles'] = $profiles;
+    if (isset($profilesDoc['business_sql_capabilities']) && is_array($profilesDoc['business_sql_capabilities'])) {
+        $capabilityConsumers = [];
+        foreach ($services as $id => $service) {
+            foreach ($service['db']['sql_capability_consumes'] ?? [] as $capId) {
+                $capabilityConsumers[$capId][] = $id;
+            }
+        }
+        foreach ($profilesDoc['business_sql_capabilities'] as &$capability) {
+            $capId = (string) ($capability['id'] ?? '');
+            $capability['consumers'] = contextStrings($capabilityConsumers[$capId] ?? []);
+        }
+        unset($capability);
+    }
 
     // modules.json: generated from module composer.json + owner service.json; data-ownership fields kept.
     $existingModules = [];

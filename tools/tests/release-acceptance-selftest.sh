@@ -2,6 +2,7 @@
 # Proves release-acceptance.sh on a fake inventory and fake commands.
 # A fake docker command covers default delegation; no real suite or container runs.
 set -u
+unset EDUFY_RELEASE_RECEIPTS_DIR EDUFY_RELEASE_HOST_CLAIMED EDUFY_RELEASE_IN_CONTAINER TEST_RUN_ID
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 runner=$root/tools/tests/release-acceptance.sh
@@ -246,6 +247,244 @@ if [ "$inventory_rc" -ne 0 ]; then
   bad "checked-in inventory"
 else
   ok "checked-in inventory"
+fi
+
+# 1. --receipts-dir with spaces preserves raw receipts, stdout/stderr, K2, and provenance in summary.json.
+cat >"$tmp/pass-raw.sh" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+receipt=$1
+mkdir "$receipt.raw"
+printf '%s\n' '{"status":"passed","tests":2,"passed":2,"failed":0,"skipped":0}' > "$receipt"
+cp "$receipt" "$receipt.raw/receipt.json"
+printf '%s\n' '<testsuite tests="2"/>' > "$receipt.raw/junit.xml"
+echo "scenario-stdout-ok"
+echo "scenario-stderr-note" >&2
+EOF
+cat >"$tmp/fail-raw.sh" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+receipt=$1
+mkdir "$receipt.raw"
+printf '%s\n' '{"status":"failed","tests":2,"passed":1,"failed":1,"skipped":0}' > "$receipt"
+cp "$receipt" "$receipt.raw/receipt.json"
+echo "runtime-fail-stdout"
+echo "runtime-fail-stderr" >&2
+exit 1
+EOF
+chmod +x "$tmp/pass-raw.sh" "$tmp/fail-raw.sh"
+
+write_inv "$tmp/retain-pass.json" \
+  "{\"scenario\":\"raw-pass\",\"selector\":\"RawPass\",\"disposition\":\"mapped\",\"path\":\"${tmp}/proof.php\",\"command\":\"bash ${tmp}/pass-raw.sh {receipt}\"},{\"scenario\":\"k2-pass\",\"selector\":\"k2-binding\",\"disposition\":\"mapped\",\"path\":\"${tmp}/proof.php\",\"command\":\"bash ${tmp}/k2ok.sh\"}"
+space_dir="$tmp/receipts with spaces"
+space_out="$tmp/retain-pass.out"
+space_rc=0
+TEST_RUN_ID="run_with_spaces_1" bash "$runner" --receipts-dir "$space_dir" "$tmp/retain-pass.json" >"$space_out" 2>&1 || space_rc=$?
+space_run="$space_dir/run_with_spaces_1"
+if [ "$space_rc" -ne 0 ] || [ ! -f "$space_run/summary.json" ]; then
+  bad "receipts-dir with spaces failed (rc=$space_rc)"
+  cat "$space_out"
+else
+  head_expected=$(git -C "$root" rev-parse HEAD 2>/dev/null || true)
+  inv_sha_expected=$(sha256sum "$tmp/retain-pass.json" | awk '{print $1}')
+  php -r '
+    $runDir = $argv[1];
+    $expectedHead = $argv[2];
+    $expectedInvSha = $argv[3];
+    $s = json_decode((string) file_get_contents($runDir . "/summary.json"), true, 512, JSON_THROW_ON_ERROR);
+    if (($s["run_id"] ?? null) !== "run_with_spaces_1") { exit(1); }
+    if (($s["completed"] ?? null) !== true) { exit(2); }
+    if (($s["scenarios"] ?? null) !== 2 || ($s["failed"] ?? null) !== 0 || ($s["exit_code"] ?? null) !== 0) { exit(3); }
+    if ($expectedHead !== "" && ($s["head_sha"] ?? null) !== $expectedHead) { exit(4); }
+    if (($s["inventory_sha256"] ?? null) !== $expectedInvSha) { exit(5); }
+    if (!array_key_exists("dirty_files_sha256", $s) || !is_array($s["dirty_files_sha256"])) { exit(6); }
+    $keys = array_keys($s["dirty_files_sha256"]);
+    $sorted = $keys;
+    sort($sorted, SORT_STRING);
+    if ($keys !== $sorted) { exit(7); }
+    if (($s["runtime"]["php_version"] ?? null) !== PHP_VERSION || ($s["runtime"]["in_container"] ?? null) !== false) { exit(8); }
+    $v = $s["verdicts"] ?? [];
+    if (count($v) !== 2) { exit(9); }
+    $req = ["contour","scenario","selector","disposition","command","exit_code","status","tests","reason","receipt_file","stdout_file","stderr_file"];
+    foreach ($v as $entry) {
+        foreach ($req as $k) {
+            if (!array_key_exists($k, $entry)) { exit(10); }
+        }
+        if ($entry["status"] !== "passed" || $entry["reason"] !== null || $entry["exit_code"] !== 0) { exit(11); }
+    }
+    $r0 = $runDir . "/" . $v[0]["receipt_file"];
+    if (!is_file($r0) || !is_file($r0 . ".raw/receipt.json") || !is_file($r0 . ".raw/junit.xml")) { exit(12); }
+    if (strpos((string) file_get_contents($runDir . "/" . $v[0]["stdout_file"]), "scenario-stdout-ok") === false) { exit(13); }
+    if (strpos((string) file_get_contents($runDir . "/" . $v[0]["stderr_file"]), "scenario-stderr-note") === false) { exit(14); }
+    $r1 = $runDir . "/" . $v[1]["receipt_file"];
+    if (!is_file($r1) || strpos((string) file_get_contents($r1), "k2-binding: 3 passed, 0 failed") === false) { exit(15); }
+  ' "$space_run" "$head_expected" "$inv_sha_expected"
+  if [ $? -eq 0 ]; then
+    ok "receipts-dir with spaces retains receipts, raw artifacts, and provenance"
+  else
+    bad "receipts-dir with spaces summary verification failed"
+    cat "$space_run/summary.json"
+  fi
+fi
+
+# 2. Failure retention: runtime fail and pre-execution planned/missing-path failures.
+write_inv "$tmp/retain-fail.json" \
+  "{\"scenario\":\"rt-fail\",\"selector\":\"RtFail\",\"disposition\":\"mapped\",\"path\":\"${tmp}/proof.php\",\"command\":\"bash ${tmp}/fail-raw.sh {receipt}\"},{\"scenario\":\"pl-fail\",\"selector\":\"PlFail\",\"disposition\":\"planned\",\"path\":\"${tmp}/proof.php\",\"command\":\"bash ${tmp}/mark.sh {receipt}\"},{\"scenario\":\"ms-fail\",\"selector\":\"MsFail\",\"disposition\":\"mapped\",\"path\":\"${tmp}/absent.php\",\"command\":\"bash ${tmp}/mark.sh {receipt}\"}"
+fail_dir="$tmp/fail receipts"
+fail_out="$tmp/retain-fail.out"
+fail_rc=0
+TEST_RUN_ID="fail_run_1" bash "$runner" "--receipts-dir=$fail_dir" "$tmp/retain-fail.json" >"$fail_out" 2>&1 || fail_rc=$?
+fail_run="$fail_dir/fail_run_1"
+if [ "$fail_rc" -ne 1 ] || [ ! -f "$fail_run/summary.json" ]; then
+  bad "failure retention exit/summary check (rc=$fail_rc)"
+  cat "$fail_out"
+else
+  php -r '
+    $runDir = $argv[1];
+    $s = json_decode((string) file_get_contents($runDir . "/summary.json"), true, 512, JSON_THROW_ON_ERROR);
+    if (($s["completed"] ?? null) !== true || ($s["scenarios"] ?? null) !== 3 || ($s["failed"] ?? null) !== 3 || ($s["exit_code"] ?? null) !== 1) { exit(1); }
+    $v = $s["verdicts"] ?? [];
+    if (count($v) !== 3) { exit(2); }
+    if ($v[0]["status"] !== "failed" || $v[0]["exit_code"] !== 1 || $v[0]["reason"] !== "failed" || $v[0]["tests"] !== 2) { exit(3); }
+    $r0 = $runDir . "/" . $v[0]["receipt_file"];
+    if (!is_file($r0) || !is_file($r0 . ".raw/receipt.json")) { exit(4); }
+    if (strpos((string) file_get_contents($runDir . "/" . $v[0]["stderr_file"]), "runtime-fail-stderr") === false) { exit(5); }
+    if ($v[1]["status"] !== "failed" || $v[1]["exit_code"] !== null || $v[1]["reason"] !== "planned") { exit(6); }
+    if (!is_file($runDir . "/" . $v[1]["stderr_file"]) || strpos((string) file_get_contents($runDir . "/" . $v[1]["stderr_file"]), "planned") === false) { exit(7); }
+    if ($v[2]["status"] !== "failed" || $v[2]["exit_code"] !== null || $v[2]["reason"] !== "missing-path") { exit(8); }
+    if (!is_file($runDir . "/" . $v[2]["stderr_file"]) || strpos((string) file_get_contents($runDir . "/" . $v[2]["stderr_file"]), "missing-path") === false) { exit(9); }
+  ' "$fail_run"
+  if [ $? -eq 0 ]; then
+    ok "failure retention records runtime and pre-execution failures"
+  else
+    bad "failure retention summary verification failed"
+    cat "$fail_run/summary.json"
+  fi
+fi
+
+# 3. Directory collision fails closed without overwriting existing receipts.
+if [ -f "$space_run/summary.json" ]; then
+  before_sum=$(sha256sum "$space_run/summary.json" | awk '{print $1}')
+  coll_out="$tmp/collision.out"
+  coll_rc=0
+  TEST_RUN_ID="run_with_spaces_1" bash "$runner" "--receipts-dir=$space_dir" "$tmp/good.json" >"$coll_out" 2>&1 || coll_rc=$?
+  after_sum=$(sha256sum "$space_run/summary.json" | awk '{print $1}')
+  if [ "$coll_rc" -eq 2 ] && [ "$before_sum" = "$after_sum" ]; then
+    ok "directory collision fails closed without overwriting receipts"
+  else
+    bad "directory collision did not fail closed (rc=$coll_rc)"
+    cat "$coll_out"
+  fi
+else
+  bad "directory collision skipped because prior summary missing"
+fi
+
+# 4. Delegation preservation + Docker startup failure leaves completed: false on disk.
+: >"$DOCKER_CALLS"
+del_dir="$tmp/delegated receipts"
+del_out="$tmp/delegated.out"
+del_rc=0
+TEST_RUN_ID="delegated_fail_1" bash "$tmp/tools/tests/release-acceptance.sh" "--receipts-dir=$del_dir" >"$del_out" 2>&1 || del_rc=$?
+del_run="$del_dir/delegated_fail_1"
+if [ "$del_rc" -ne 0 ] && grep -F -q 'DOCKER-CALLED' "$del_out" \
+    && grep -F -q ' up -d --wait ' "$DOCKER_CALLS" \
+    && [ -f "$del_run/summary.json" ]; then
+  inv_def_sha=$(sha256sum "$tmp/tools/tests/release-acceptance.json" | awk '{print $1}')
+  php -r '
+    $s = json_decode((string) file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+    if (($s["completed"] ?? null) !== false) { exit(1); }
+    if (($s["run_id"] ?? null) !== "delegated_fail_1") { exit(2); }
+    if (($s["inventory_sha256"] ?? null) !== $argv[2]) { exit(3); }
+    if (($s["runtime"]["in_container"] ?? null) !== false) { exit(4); }
+  ' "$del_run/summary.json" "$inv_def_sha"
+  if [ $? -eq 0 ]; then
+    ok "delegation with --receipts-dir invokes docker compose and writes completed=false before startup"
+  else
+    bad "delegated summary.json validation failed"
+    cat "$del_run/summary.json"
+  fi
+else
+  bad "delegation with --receipts-dir did not invoke docker or write initial summary (rc=$del_rc)"
+  cat "$del_out"
+fi
+
+# Also verify EDUFY_RELEASE_RECEIPTS_DIR env triggers delegation and forwards /app/... to compose run,
+# and verify container-side EDUFY_RELEASE_IN_CONTAINER=1 EDUFY_RELEASE_HOST_CLAIMED=1 handoff completes cleanly.
+cat >"$tmp/path/docker" <<'EOF'
+#!/bin/bash
+echo "$*" >> "$DOCKER_CALLS"
+echo DOCKER-CALLED >&2
+if [[ "$*" == *" up -d "* || "$*" == *" down "* ]]; then
+  exit 0
+fi
+exit 88
+EOF
+chmod +x "$tmp/path/docker"
+: >"$DOCKER_CALLS"
+env_del_dir="$tmp/env delegated"
+env_del_out="$tmp/env-del.out"
+env_del_rc=0
+EDUFY_RELEASE_RECEIPTS_DIR="$env_del_dir" TEST_RUN_ID="env_del_1" bash "$tmp/tools/tests/release-acceptance.sh" >"$env_del_out" 2>&1 || env_del_rc=$?
+if [ "$env_del_rc" -eq 88 ] \
+    && grep -F -q -- '-e EDUFY_RELEASE_IN_CONTAINER=1 -e EDUFY_RELEASE_HOST_CLAIMED=1' "$DOCKER_CALLS" \
+    && grep -F -q -- '--receipts-dir=/app/env delegated' "$DOCKER_CALLS" \
+    && [ -f "$env_del_dir/env_del_1/summary.json" ]; then
+  # Simulate the container phase using the host-claimed run dir (locally inside $tmp).
+  handoff_rc=0
+  EDUFY_RELEASE_IN_CONTAINER=1 EDUFY_RELEASE_HOST_CLAIMED=1 TEST_RUN_ID="env_del_1" \
+    bash "$tmp/tools/tests/release-acceptance.sh" "--receipts-dir=$env_del_dir" >"$tmp/handoff.out" 2>&1 || handoff_rc=$?
+  if [ "$handoff_rc" -eq 0 ] && php -r '
+    $s = json_decode((string) file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+    exit(($s["completed"] ?? null) === true && ($s["runtime"]["in_container"] ?? null) === true && ($s["failed"] ?? null) === 0 ? 0 : 1);
+  ' "$env_del_dir/env_del_1/summary.json"; then
+    ok "delegation passes /app receipts path and host-claimed container handoff finalizes summary"
+  else
+    bad "host-claimed container handoff failed (rc=$handoff_rc)"
+    cat "$tmp/handoff.out"
+  fi
+else
+  bad "EDUFY_RELEASE_RECEIPTS_DIR delegation check failed (rc=$env_del_rc)"
+  cat "$DOCKER_CALLS"
+fi
+
+# Restore mock docker for remaining tests.
+printf '%s\n' '#!/bin/bash' 'echo "$*" >> "$DOCKER_CALLS"' 'echo DOCKER-CALLED >&2' 'exit 99' >"$tmp/path/docker"
+chmod +x "$tmp/path/docker"
+
+# 5. Rejects --receipts-dir outside repo root when delegating (exit 64) and unsafe TEST_RUN_ID (exit 64).
+: >"$DOCKER_CALLS"
+outside_dir=$(mktemp -d "${TMPDIR:-/tmp}/release-acceptance-outside.XXXXXX") || exit 2
+outside_rc=0
+TEST_RUN_ID="outside_check_1" bash "$tmp/tools/tests/release-acceptance.sh" "--receipts-dir=$outside_dir" >"$tmp/outside.out" 2>&1 || outside_rc=$?
+rmdir "$outside_dir" 2>/dev/null || true
+if [ "$outside_rc" -eq 64 ] && [ ! -s "$DOCKER_CALLS" ]; then
+  ok "rejects --receipts-dir outside repo root when delegating (exit 64)"
+else
+  bad "outside --receipts-dir check failed (rc=$outside_rc)"
+  cat "$tmp/outside.out"
+fi
+
+unsafe_ok=1
+for bad_id in "../escape" "a/b" ".." "." "has space"; do
+  u_rc=0
+  TEST_RUN_ID="$bad_id" bash "$runner" "$tmp/good.json" >"$tmp/unsafe.out" 2>&1 || u_rc=$?
+  if [ "$u_rc" -ne 64 ]; then
+    bad "unsafe TEST_RUN_ID '$bad_id' returned $u_rc want 64"
+    unsafe_ok=0
+  fi
+done
+if [ "$unsafe_ok" -eq 1 ]; then
+  ok "rejects unsafe TEST_RUN_ID values with exit 64"
+fi
+
+unk_rc=0
+bash "$runner" --unknown-flag "$tmp/good.json" >"$tmp/unk.out" 2>&1 || unk_rc=$?
+two_rc=0
+bash "$runner" "$tmp/good.json" "$tmp/two.json" >"$tmp/two.out" 2>&1 || two_rc=$?
+if [ "$unk_rc" -eq 64 ] && [ "$two_rc" -eq 64 ]; then
+  ok "rejects unknown option and extra positional inventory with exit 64"
+else
+  bad "CLI option rejection failed (unk_rc=$unk_rc two_rc=$two_rc)"
 fi
 
 if [ "$fail" -ne 0 ]; then

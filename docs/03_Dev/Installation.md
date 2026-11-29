@@ -57,119 +57,152 @@ make test-env-destroy TEST_RUN_ID=p2_install_a
 `CleanInstallTest` проверяет повтор seed, оба fault point, сохранность
 credential/settings, один admin/school/audit и отрицательные actor/context
 кейсы. Код выхода `make test` и `make test-env-destroy` — 0 на проверенном
-локальном запуске 2026-09-24. Production rollout и upgrade относятся к P7.
+локальном запуске 2026-09-24.
 
-## Каталоги сервисов — PLAN2.P4.6
+## Производственные образы и допуск релиза
 
-После миграций и установки scope levels существующим `SetScopeLevelsSeeder`
-release job вызывает:
+В [compose.prod.yaml](../../compose.prod.yaml) объявлены 14 HTTP-ролей,
+12 workers и 11 schedulers. У каждого сервиса свой образ, `APP_KEY` и том
+`<service>_storage`. Каждый worker обрабатывает очереди своего сервиса из
+`apps/<service>/service.json`. У `public` объявлен worker. PostgreSQL (`pgsql`) и Redis используют закреплённые digest и
+постоянные тома `pgsql_data` и `redis_data`. Подключите TLS-прокси к сети
+Compose и направьте трафик на `<service>-http:8080`. Для production wire-вызовов
+настройте HTTPS URL и учётные данные каждой пары caller/owner по требованиям
+`OwnerEndpoint`.
 
-```bash
-tools/bin/release-catalogs platform "$PLATFORM_IMAGE"
-```
-
-`PLATFORM_IMAGE` — immutable image ID `sha256:…` или registry reference с `@sha256:…`. Job передаёт существующую сеть через
-`EDUFY_RELEASE_NETWORK` и `APP_KEY`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`,
-`DB_PASSWORD` из своего окружения; при необходимости также `DB_PORT`, `DB_SCHEMA`,
-`DB_CONNECTION` и настройки cache/Redis. Локальные `.env` не читаются.
-
-Runner проверяет owner label образа, затем запускает в нём
-`php artisan platform:catalog:sync --no-interaction` без source mounts и возвращает
-его настоящий exit. Миграции и выпуск выполняет вызывающий release job; ошибка
-останавливает дальнейшие шаги. Повторная синхронизация неизменённого settings
-каталога не меняет строки; исчезнувшие definitions становятся inactive, значения
-и overrides сохраняются. Platform settings и его локальные lifecycle declarations
-читаются из `contracts/*/platform/v1/*.json`, включённых в образ.
-
-P4.7 добавляет `contracts/*/notifications/v1/categories.json` в образ Notifications:
-только данные категорий, без кода чужих модулей. После миграций Notifications
-release job явно вызывает `tools/bin/release-catalogs notifications "$NOTIFICATIONS_IMAGE"`
-с той же immutable image и сетью/DB credentials Notifications. Команда синхронизирует
-все категории атомарно; повтор без изменений не пишет строки, отсутствующие обычные
-категории становятся inactive. Смена владельца и ослабление crisis floor запрещены.
-Ошибка sync прерывает release job; boot, queue и scheduler сами sync не запускают.
-
-После миграций и **до запуска/обновления HTTP и workers** release job обязан
-успешно завершить Notifications catalog sync из того же immutable image. Guard
-рабочих HTTP и event paths требует активную локальную проекцию; boot, admission и
-доставка не регистрируют категории. Старые category_registry/module_catalog
-операции и PHP-регистраторы удалены. Ошибка sync останавливает release до переключения
-на новый код. Возврат к прежнему образу не требует удаления проекции: её owner,
-значения и crisis floor сохранены 1:1.
-
-`crisis` принадлежит `ai/AiCore`; AI явно разрешает HTTP producer `school` через
-`additional_intent_producers: ["school"]` только у этой категории. Bearer и submit
-permission обязательны. Рабочие handlers сохраняют новый запрос, доставку и replay;
-посторонние producers отклоняются. Event guard проверяет trusted registry metadata,
-включая единственного `emitters` у локальных consumer envelope-классов. HTTP grant
-не выдаёт School право эмиссии AI crisis-события.
-
-Адресные проверки JSON loader и команды не доказывают production rollout.
-Изолированный image smoke и полная release-приёмка остаются pending до P7.3.
-
-## Application image — P2.4 → P7
-
-Образ содержит исходники, production vendor и Vite assets; app/queue/scheduler
-используют один `EDUFY_IMAGE`. В `compose.prod.yaml` единственный application
-mount — выделенный `app_storage`. Код, vendor и build не монтируются, frontend
-не собирается при старте. Пользователь — `www-data`; автоматические миграции
-при старте отключены. Compose использует отдельный проект `edufy-local`;
-`-p` позволяет задать собственный. PostgreSQL/Redis не публикуют порты.
-
-Нужны Docker/BuildKit, Python 3.12+, Git и local object databases AzGuard/Chatom.
-`AZGUARD_PATH` и `CHATOM_PATH` могут указывать на любые клоны с нужными commits;
-по умолчанию — `../packages/azguard` и `../packages/chatom`. Незакоммиченные
-файлы пакетов не читаются.
+Рендерер читает манифесты в порядке ID. После изменения ролей или очередей
+обновите сгенерированный Compose и проверьте результат.
 
 ```bash
-# Commit должен содержать Dockerfile и application-sources.json.
-make image APP_REVISION=<full-40-character-commit>
-
-# Dirty worktree: отдельный локальный build commit без изменения HEAD/index.
-python3 docker/build-application.py --snapshot
-
-# Повторная сборка snapshot по напечатанной revision:
-python3 docker/build-application.py --revision <full-40-character-commit>
-
-# Полная локальная проверка со сборкой текущего snapshot:
-bash docker/tests/application-image-contract.sh
-
-# Проверка уже собранного образа:
-EDUFY_CONTRACT_IMAGE=edufy/app:<revision> bash docker/tests/application-image-contract.sh
+php8.5 tools/bin/compose-prod --write
+php8.5 tools/bin/compose-prod --check
 ```
 
-Snapshot сохраняется под `refs/edufy/image-snapshots/<revision>` и включает
-объявленные build inputs. `.env`, runtime storage, host vendor и uploads
-не передаются. Production-слои исключают module tests и CONTEXT.md.
-Реестр `docs/03_Dev/design/19_MODULE_MAP.md` включён намеренно: его читает
-`ModuleRegistryReader` при boot. PHP и Node base images закреплены digest.
-`composer install --no-dev` и `npm ci` используют существующие lockfiles.
-[Build contexts](https://docs.docker.com/build/concepts/context/) передают
-экспортированные private archives только в dependency stage.
+Соберите по образу на каждый сервис из чистой ревизии. Сборка использует
+[сервисный Dockerfile](../../docker/app.Dockerfile) и lockfile этого сервиса.
+Подготовьте закреплённые private-зависимости через
+[tools/bin/fetch-private](../../tools/bin/fetch-private). Пример сборки и
+инвентаризации School использует `RELEASE_REVISION` с полным Git SHA.
 
-`docker/application-sources.json` связывает private path dependency с commit,
-SHA-256 `git archive` и reference из `composer.lock`. Path reference не считается
-Git-коммитом: отдельно проверяются архив и package metadata. Отсутствующий commit,
-иной hash или несоответствие lock приводят к отказу; подмена на HEAD/live checkout
-не предусмотрена. Vaulter не установлен. Labels `org.opencontainers.image.revision`
-и `net.edufy.dependency-provenance` фиксируют app commit и хеш manifest + обоих
-lockfiles. Manifest есть внутри `/usr/share/edufy/application-sources.json`.
+```bash
+php tools/bin/image build school --tag="edufy/school:$RELEASE_REVISION"
+php tools/bin/image inventory school --tag="edufy/school:$RELEASE_REVISION"
+```
 
-Контракт создаёт уникальный `edufy_image_*` Compose project с dummy credentials,
-internal network и БД `*_test`; проверяет фактическую БД до миграций и удаляет
-только собственные containers/volumes. Проверяются `/up`, vendor/assets, non-root,
-общая storage, image ID/revision всех ролей, worker commands, неизменность served
-source после правки хоста и negative fixtures `latest`, source mount, недоступный
-private source. `--validate-config <json>` вызывает тот же rejecting validator.
+Сформируйте JSON-объект из 14 пар `service → image` и укажите путь к
+нему в `RELEASE_MANIFEST`. Значение — полный
+registry reference `repository@sha256:…` или локальный image ID `sha256:…`.
+Загрузите образы в Docker Engine релиза. Выполняйте допуск из checkout
+ревизии образов, чтобы SHA-256 и Composer content hash совпадали с её
+lockfiles. `--expected-base-digest` сверяет полное значение label, включая
+upstream digest для локальной базы. `--allow-partial` предназначен для
+адресных проверок. Для production Compose нужен receipt на все 14 сервисов.
 
-**Chatom frozen:** `dc3fc722512e91771f2f7c81699e4089eb16f29a`. По указанию владельца
-обновление и миграция на новое API выполняются отдельно после разработки пакета.
-Новый commit `df2aab38eb0385cc81277149eacd89814bf36bc8` проверен и пока отвергнут:
-`package:discover` запрещает общий storage у `school_messenger` и `default`
-без `aliasOf()`/отдельных таблиц/connection. В P2.4 настройки панелей не менялись.
+```bash
+export RELEASE_BUNDLE="storage/hybrid/release/$RELEASE_REVISION"
+mkdir -p "$(dirname "$RELEASE_BUNDLE")"
+php tools/bin/release-admit --manifest="$RELEASE_MANIFEST" \
+  --expected-revision="$RELEASE_REVISION" \
+  --out-bundle="$RELEASE_BUNDLE"
+```
 
-P7 получает image ID/revision из `findings/P2-application-image.md` активного плана.
-Image ID (`sha256:…`) — локальный content digest, не registry RepoDigest.
-Registry push, production deployment, upgrade/rollback/restore, worker draining
-и release gates не проверены. Побитовая идентичность rebuild не заявлена:
-установка OS build dependencies и Vite fonts требуют сети.
+Допуск проверяет service/revision/base labels, оба хеша `composer.lock`
+и свежий inventory с успешным `package:discover`. После проверки всех образов
+команда атомарно публикует каталог с `admitted.env` и `receipt.json` и
+отклоняет уже существующий путь. Receipt содержит SHA-256 точных байтов
+env-файла. Заголовок env-файла содержит идентификатор набора и SHA-256
+содержимого receipt без поля `env_sha256`.
+
+## Развёртывание
+
+Передайте из хранилища секретов `DB_DATABASE`, `DB_USERNAME` и `DB_PASSWORD`
+для PostgreSQL bootstrap, отдельный `EDUFY_<ID>_APP_KEY` для каждого сервиса
+и `EDUFY_<ID>_DB_PASSWORD` для каждого владельца схемы. Compose закрепляет
+логин `<schema>_runtime` за каждой ролью владельца, включая
+`public_portal_runtime` для `public`. Admin и Student работают без SQL
+credentials. Admin использует Redis для кеша и сессий.
+Student использует Redis для кеша и хранит файлы сессий в tmpfs под
+`storage/framework/sessions`. Перезапуск Student очищает этот tmpfs.
+
+Передайте URL и credentials исходящих Wire-клиентов согласно их ключам
+в `compose.prod.yaml`. Для развёртывания экспортируйте `RELEASE_BUNDLE`
+с путём к каталогу релиза. По умолчанию Make использует каталог
+`storage/hybrid/release`.
+
+```bash
+make prod-config
+make prod-release-order
+```
+
+`make prod-config` проверяет актуальность Compose и сверяет образы и логины
+ролей. Для прямой проверки используйте
+`php tools/bin/release-admit --verify-compose --bundle="$RELEASE_BUNDLE"`.
+При развёртывании Make проверяет временную копию набора в закрытом каталоге.
+Все команды Compose в рамках этого запуска используют тот же проверенный env-файл.
+Конфликтующая `EDUFY_<ID>_IMAGE` в shell останавливает развёртывание.
+
+Для пары, опубликованной через `--out-env` и `--out-receipt`, передайте
+`ADMITTED_ENV` в Make или `--env-file` в CLI. По умолчанию проверка
+ищет соседний файл с суффиксом `.receipt.json`. Для другого имени
+передайте `ADMITTED_RECEIPT` в Make или `--receipt` в CLI.
+
+Запускайте DB-команды из checkout релиза с production vendor и PHP 8.5
+(`php` в `PATH`) с `pdo_pgsql`. Release runner должен иметь доступ к
+PostgreSQL. Передайте `EDUFY_DB_HOST`, `EDUFY_DB_PORT` (по умолчанию 5432),
+`EDUFY_DB_DATABASE` и отдельные `EDUFY_DB_PASSWORD_<ROLE>`.
+`EDUFY_DB_DATABASE` должна совпадать с `DB_DATABASE` в Compose.
+Для первого provision также нужны `EDUFY_DB_ADMIN_USER`,
+`EDUFY_DB_ADMIN_PASSWORD` и пароли всех плановых ролей.
+
+1. Запустите `make prod-infra` и дождитесь готовности `pgsql` и `redis`.
+   На новой базе выполните `php tools/bin/db provision` для создания схем
+   и ролей.
+2. Выполните `php tools/bin/db migrate all`. Команда применяет миграции с
+   отдельным migrator каждой owner-схемы и выдаёт runtime-права.
+3. Выполните `Platform\Database\Seeders\SetScopeLevelsSeeder`. Затем
+   вызовите `tools/bin/release-catalogs platform "$PLATFORM_IMAGE"` и
+   `tools/bin/release-catalogs notifications "$NOTIFICATIONS_IMAGE"` с
+   допущенными digest. Runner использует `EDUFY_RELEASE_NETWORK` и настройки
+   приложения соответствующего владельца, включая ключ и runtime DB credentials.
+   Platform валидирует lifecycle declarations и обновляет проекцию settings.
+   Notifications обновляет проекцию категорий с сохранением owner и crisis
+   floor. Повторная синхронизация сохраняет пользовательские значения и overrides.
+4. Выполните `php tools/bin/db maintenance ai ai:ensure-partitions` под ролью
+   `ai_maintenance`. Настройте регулярный запуск этой же команды в отдельной
+   maintenance job с `EDUFY_DB_PASSWORD_AI_MAINTENANCE`.
+5. Запустите приложения или переключите их на новые образы через `make prod-up`.
+   Compose ждёт HTTP `/up` и heartbeat у workers и schedulers.
+
+После первоначального provision `make prod-db-migrate` выполняет шаги 1–4.
+`make prod-deploy-code` также переключает контейнеры после подготовки базы.
+Ошибка подготовки останавливает release job до запуска новой версии.
+
+Используйте `make prod-artisan SERVICE=school ARGS="about"` для одноразового
+контейнера из образа `school-http`. Прямая команда для любой из 14 console-ролей
+выглядит так.
+
+```bash
+docker compose --env-file "$RELEASE_BUNDLE/admitted.env" -f compose.prod.yaml \
+  run --rm school-http php artisan about
+```
+
+`prod-up`, `prod-down`, `prod-ps`, `prod-logs` и `prod-restart` принимают
+опциональный `SERVICE=school-http`. `make prod-doctor` проверяет все
+роли Compose или роль, указанную через `SERVICE`, например `school-worker`.
+Команда требует запущенный контейнер, статус `healthy` при настроенном
+healthcheck и доступность `/up` у HTTP-ролей.
+
+`community-realtime` объявлен в профиле `realtime` и исключён из штатного
+запуска и допуска runnable-ролей. До интеграции `laravel/reverb` в
+`apps/community` явный запуск выводит причину блокировки и завершается с
+кодом 78 без перезапуска.
+
+## Откат образов
+
+Подготовьте checkout прежней ревизии, JSON-манифест и указанные в нём
+образы. Укажите проверенный `RELEASE_BUNDLE` прежней ревизии. Если набора ещё
+нет, создайте его через `tools/bin/release-admit` с полным Git SHA прежней
+ревизии. Выполните `make prod-config`, затем `make prod-up` для переключения.
+Перед переключением проверьте совместимость установленных схем и каталогов
+с выбранной ревизией. Переключение образов сохраняет тома и проекции.
+Откат схемы выполняется отдельной процедурой.

@@ -1,0 +1,47 @@
+name: Docs
+
+on:
+  push:
+    branches:
+      - main
+      - '*.x'
+    paths: &docs-paths
+      - 'docs/**'
+      - 'plans/**'
+      - '**/*.md'
+      - '.ai/guidelines/**'
+      - 'scripts/build-agent-docs.sh'
+      - 'tools/bin/docs-check'
+      - 'tools/docs-link-baseline.json'
+      - 'tools/tests/docs-check.sh'
+      - 'architecture/schemas/service.schema.json'
+      - 'apps/government/service.json'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths: *docs-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Check documentation
+        run: php tools/bin/docs-check
+
+      - name: Test documentation checks
+        run: bash tools/tests/docs-check.sh

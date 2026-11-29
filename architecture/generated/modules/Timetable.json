@@ -22,6 +22,6 @@
   "tests": {
     "Feature": 12,
     "Integration": 3,
-    "Unit": 2
+    "Unit": 3
   }
 }

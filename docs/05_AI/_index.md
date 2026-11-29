@@ -14,13 +14,13 @@ updated: 2026-11-09
 
 ## 1. Топология монорепозитория (14 сервисов, 21 модуль)
 
-Каждый сервис имеет собственное приложение Laravel в `apps/<service>/`, выделенную схему и роли PostgreSQL 16 (`<schema>_owner`, `<schema>_migrator`, `<schema>_maintenance`, `<schema>_runtime`). Доменная логика изолирована в `modules/<service>/<Module>/`.
+Каждый из 14 сервисов имеет собственное приложение Laravel в `apps/<service>/` (`composer.json`, `composer.lock`, `bootstrap/`, `config/`, `service.json`); 12 сервисов-владельцев (`kind: owner`) имеют выделенную схему и роли PostgreSQL 16 (`<schema>_owner`, `<schema>_migrator`, `<schema>_maintenance`, `<schema>_runtime`), а 2 edge-сервиса BFF (`admin`, `student`, `kind: bff`) являются schema-less (`db.schema: null`, `modules: []`, без прямого SQL). Доменная логика изолирована в 21 модуле `modules/<service>/<Module>/`.
 
 | Сервис (`apps/<service>`) | Тип | Схема БД | Модули (`modules/<service>/<Module>`) | Интегрированные пакеты экосистемы |
 |:---|:---|:---|:---|:---|
 | `identity` | owner | `identity` | `Identity` | `AzGuard` (`azguard-private`) |
 | `platform` | owner | `platform` | `Platform` | `AzGuard` |
-| `school` | owner | `school` | `SchoolOrg`, `Contingent`, `Timetable`, `Journal`, `Clubs`, `Analytics`, `Lessons`, `Grades` | — |
+| `school` | owner | `school` | `SchoolOrg`, `Contingent`, `Timetable`, `Journal`, `Clubs`, `Analytics` | — |
 | `content` | owner | `content` | `Library`, `Tutoring`, `ContentStudio` | `KnowKit` |
 | `ai` | owner | `ai` | `AiCore` | `AgenTools`, `Loqum`, `KnowKit` |
 | `commerce` | owner | `commerce` | `Billing`, `Marketplace` | `Billium` |

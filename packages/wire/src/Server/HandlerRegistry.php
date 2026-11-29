@@ -39,6 +39,10 @@ final class HandlerRegistry
         if (! isset($this->catalog->operations($this->owner)[$operationId])) {
             throw new InvalidArgumentException("{$operationId} is not declared by {$this->owner}");
         }
+        if (isset($this->handlers[$operationId])) {
+            throw new InvalidArgumentException("{$operationId} is already bound on {$this->owner}");
+        }
+
         $this->handlers[$operationId] = $handler;
         if ($authorize === null) {
             unset($this->authorizers[$operationId]);

@@ -6,7 +6,7 @@
   "boundary_input": {
     "path": "apps/*/service.json",
     "revision": 2,
-    "sha256": "535eb006166701b0cee13846333581ce731cfbde89fadd52020e0e997ce83ba3",
+    "sha256": "0ced9795a236a50ca8b8c4a450dcfed40f84b083fc4ea2adcc61c76413e55e05",
     "purpose": "permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file"
   },
   "module_count": 21,
@@ -336,12 +336,30 @@
     {
       "id": "K1",
       "owner": "identity",
-      "purpose": "canonical_reference_merge_serialization"
+      "purpose": "canonical_reference_merge_serialization",
+      "consumers": [
+        "ai",
+        "commerce",
+        "community",
+        "content",
+        "files",
+        "government",
+        "identity",
+        "moderation",
+        "notifications",
+        "platform",
+        "public",
+        "school"
+      ]
     },
     {
       "id": "K2",
       "owner": "files",
-      "purpose": "commit_time_clean_attachment_binding"
+      "purpose": "commit_time_clean_attachment_binding",
+      "consumers": [
+        "government",
+        "school"
+      ]
     }
   ],
   "technical_sql_transport_owner": "platform",

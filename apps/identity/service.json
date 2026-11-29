@@ -21,6 +21,9 @@
     "schema": "identity",
     "sql_capabilities": [
       "K1"
+    ],
+    "sql_capability_consumes": [
+      "K1"
     ]
   },
   "processes": {

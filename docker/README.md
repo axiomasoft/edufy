@@ -59,21 +59,48 @@ pgvector. Расширение включается автоматически:
 
 ## Прод
 
-ADR-006: каждый сервис собирается отдельно из `apps/<service>` —
-`php tools/bin/image build <service>` (`docker/app.Dockerfile`), затем
-`php tools/bin/image inventory <service>`. Прежний builder owner-artifact
-(`scripts/hybrid`, `docker/build-application.py`) удалён.
+Production Compose генерируется командой `php tools/bin/compose-prod --write`
+из `apps/*/service.json`. Для проверки используйте
+`php tools/bin/compose-prod --check`. Стек содержит 14 HTTP-ролей, 12 workers
+и 11 schedulers. Console-команды запускаются в одноразовых контейнерах
+через `make prod-artisan SERVICE=school ARGS="about"`.
 
-Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout
-(переход на per-service образы остаётся невыполненным). Роли образа `EDUFY_IMAGE`
-(`app`, `queue`, `scheduler`): `read_only`, tmpfs `/tmp` и `storage/framework`,
-`cap_drop: [ALL]`, `no-new-privileges`, `stop_grace_period` 90s, лимиты 1 CPU и
-512M — в `architecture/manifests/resource-budgets.json` нет контейнерных
-cpus/memory. Очередь — `queue:work` со списком `processes.worker.queues` из
-`apps/*/service.json` и `--max-jobs=1000 --max-time=3600 --memory=256`.
-Данные PostgreSQL и Redis остаются на томах, не на tmpfs.
-`bash tools/tests/compose-prod-hardening.sh` печатает только имена нарушенных
-свойств. Инструменты (QA, isolation) запускаются через `docker/compose.tools.yaml`.
+Для каждого сервиса `tools/bin/image build <id>` собирает отдельный образ из
+`docker/app.Dockerfile`. Подайте JSON-манифест с 14 immutable digest в
+`tools/bin/release-admit`. Команда проверяет revision, owner, base provenance,
+lockfile и свежий inventory с успешным `package:discover`. Флаг
+`--out-bundle=<dir>` атомарно публикует каталог с `admitted.env` и
+`receipt.json`. `make prod-config RELEASE_BUNDLE=<dir>` проверяет рендер,
+SHA-256 env-файла, образы и логины ролей. Порядок подготовки файлов, секретов и базы описан
+в инструкции по установке. [Производственное развёртывание](../docs/03_Dev/Installation.md#развёртывание)
+
+Каждый сервис получает свой образ, ключ и том хранения. Владельцы используют
+логины своих схем, а Admin и Student используют Redis. Student хранит
+сессии в `storage/framework/sessions` на tmpfs. Все роли используют
+read-only root, `cap_drop: [ALL]`, `no-new-privileges`, 90 секунд на остановку
+и лимиты 1 CPU / 512M. PostgreSQL и Redis хранят данные на постоянных томах.
+`make prod-doctor [SERVICE=<role>]` проверяет состояние контейнеров, healthcheck
+и HTTP `/up`. Healthcheck workers и schedulers проверяет heartbeat. Production
+wire URL используют HTTPS через TLS-прокси.
+
+На provisioned базе `make prod-db-migrate` запускает `pgsql` и `redis`,
+выполняет миграции всех owner-схем, готовит Platform scope levels и запускает
+`tools/bin/release-catalogs platform` и `tools/bin/release-catalogs notifications`
+с соответствующими допущенными образами. Затем он выполняет
+`php tools/bin/db maintenance ai ai:ensure-partitions`. Регулярное создание
+партиций выполняет отдельная maintenance job под `ai_maintenance`.
+После подготовки `make prod-up` запускает или переключает приложения.
+`make prod-deploy-code` выполняет всю последовательность. Compose использует
+один проверенный снимок файлов релиза на протяжении каждого запуска Make.
+
+Для отката укажите `RELEASE_BUNDLE` из checkout прежней ревизии
+и выполните `make prod-up` после проверки
+совместимости схем и каталогов. `community-realtime` заблокирован до
+интеграции `laravel/reverb` в `apps/community`. Роль доступна только в
+профиле `realtime` и при запуске завершается с кодом 78.
+
+`bash tools/tests/compose-prod-hardening.sh` проверяет матрицу и настройки
+ролей. QA и isolation запускаются через `docker/compose.tools.yaml`.
 
 ## Офлайн-оговорка
 

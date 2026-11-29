@@ -12,7 +12,8 @@
   "suites_absent": [],
   "db": {
     "schema": null,
-    "sql_capabilities": []
+    "sql_capabilities": [],
+    "sql_capability_consumes": []
   },
   "processes": {
     "http": {},

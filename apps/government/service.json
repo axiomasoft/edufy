@@ -19,7 +19,11 @@
   ],
   "db": {
     "schema": "government",
-    "sql_capabilities": []
+    "sql_capabilities": [],
+    "sql_capability_consumes": [
+      "K1",
+      "K2"
+    ]
   },
   "processes": {
     "http": {},

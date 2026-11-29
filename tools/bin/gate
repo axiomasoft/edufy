@@ -13,7 +13,7 @@
 #                Cannot be combined with --full. No prior check results are reused.
 #   --dry-run    print changed paths, impacted services and the steps that would run; no Docker, no checks
 #   docs fast path: when every changed path is docs/**, plans/**, audits/**, root *.md or contracts/*.md (impact
-#                selects no service), only JSON syntax of changed *.json is checked — nothing in Docker
+#                selects no service), validate changed JSON and run docs-check on the host
 #   EDUFY_GATE_STEP_TIMEOUT (s, default 1800; suites/db steps 2x): a step over its limit is killed and FAILS (exit 124)
 #
 # Local pre-push gate: the mandatory CI jobs, run before the push on the change
@@ -141,7 +141,11 @@ timed() {
   # mark a false timeout (spurious instant 124 under load).
   local kids; kids=$(ps -o pid= --ppid "$dog" 2>/dev/null)
   kill -TERM "$dog" 2>/dev/null; [ -z "$kids" ] || kill -TERM $kids 2>/dev/null; wait "$dog" 2>/dev/null
-  if [ -e "$OUT/.timeout.$pid" ]; then rm -f "$OUT/.timeout.$pid"; "${DC[@]}" --profile db kill >/dev/null 2>&1; return 124; fi
+  if [ -e "$OUT/.timeout.$pid" ]; then
+    rm -f "$OUT/.timeout.$pid"
+    [ "$heavy_admitted" = 0 ] || "${DC[@]}" --profile db kill >/dev/null 2>&1
+    return 124
+  fi
   return $rc
 }
 step() { # name, command...
@@ -192,12 +196,18 @@ fi
 
 # Docs/plan fast path: impact selected no service and nothing outside docs/plans/audits/*.md changed.
 if [ "$full" = 0 ] && [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|[^/]+\.md$|contracts/[^/]+\.md$)' "$OUT/changed.txt"; then
-  echo "gate: docs/plan-only change — JSON syntax only, no Docker"
+  echo "gate: docs/plan-only change — JSON and documentation checks, no Docker"
   rc=0
-  while read -r f; do
-    case "$f" in *.json) [ -f "$f" ] && { php -r 'json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);' "$f" 2>/dev/null || { echo "   FAIL invalid JSON: $f"; rc=1; }; } ;; esac
-  done <"$OUT/changed.txt"
-  [ "$rc" = 0 ] && echo "gate: PASS (docs fast path)"; exit $rc
+  if [ "$dry" = 0 ]; then
+    while read -r f; do
+      case "$f" in *.json) [ -f "$f" ] && { php -r 'json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);' "$f" 2>/dev/null || { echo "   FAIL invalid JSON: $f"; rc=1; }; } ;; esac
+    done <"$OUT/changed.txt"
+    [ "$rc" = 0 ] || [ "$keep" = 1 ] || exit 1
+  fi
+  step docs-check php tools/bin/docs-check
+  [ "$rc" = 0 ] && [ "${#failed[@]}" = 0 ] || exit 1
+  echo "gate: PASS (docs fast path)"
+  exit 0
 fi
 if [ -n "$only" ]; then
   [ "$full" = 0 ] || { echo "gate: --only cannot be combined with --full (the final run covers the whole impact)" >&2; exit 64; }

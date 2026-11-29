@@ -19,6 +19,9 @@
     "schema": "files",
     "sql_capabilities": [
       "K2"
+    ],
+    "sql_capability_consumes": [
+      "K1"
     ]
   },
   "processes": {

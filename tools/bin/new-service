@@ -26,6 +26,9 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+if (is_file(__DIR__.'/lib/sql-capabilities.php')) {
+    require_once __DIR__.'/lib/sql-capabilities.php';
+}
 
 [$args, $opts] = parseArgs($argv);
 if (isset($opts['check'])) {
@@ -140,18 +143,44 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         foreach ($roles as $role) {
             $processes[$role] = $role === 'worker' ? ['queues' => [$id]] : (object) [];
         }
-        $capabilities = [];
-        foreach ($profilesDoc['business_sql_capabilities'] ?? [] as $capability) {
-            if ($capability['owner'] === $id) {
-                $capabilities[] = $capability['id'];
+        $capabilities = function_exists(__NAMESPACE__.'\\sqlCapabilityProvidesForService')
+            ? sqlCapabilityProvidesForService($id)
+            : [];
+        if ($capabilities === [] && ! function_exists(__NAMESPACE__.'\\sqlCapabilityProvidesForService')) {
+            foreach ($profilesDoc['business_sql_capabilities'] ?? [] as $capability) {
+                if ($capability['owner'] === $id) {
+                    $capabilities[] = $capability['id'];
+                }
             }
         }
+        $consumesCapabilities = $kind === 'bff'
+            ? []
+            : (function_exists(__NAMESPACE__.'\\sqlCapabilityConsumesForService')
+                ? sqlCapabilityConsumesForService($id)
+                : []);
+        $domain = $profile['domain'] ?? match ($id) {
+            'school' => 'education',
+            'moderation' => 'trust',
+            'notifications' => 'communication',
+            'files' => 'storage',
+            'admin', 'student' => 'edge',
+            'platform', 'identity', 'community', 'content', 'ai', 'commerce', 'government', 'public' => $id,
+            default => $kind === 'bff' ? 'edge' : 'platform',
+        };
         $service = [
             'id' => $id,
+            'display_name' => $profile['display_name'] ?? $id,
+            'domain' => $domain,
+            'criticality' => $profile['criticality'] ?? 'tier-2',
+            'data' => $profile['data'] ?? ['classifications' => []],
             'kind' => $kind,
             'modules' => array_values($order),
             'skeleton_modules' => $profile['skeleton_modules'] ?? [],
-            'db' => ['schema' => $kind === 'bff' ? null : ($profile['schema'] ?? $id), 'sql_capabilities' => $capabilities],
+            'db' => [
+                'schema' => $kind === 'bff' ? null : ($profile['schema'] ?? $id),
+                'sql_capabilities' => $capabilities,
+                'sql_capability_consumes' => $consumesCapabilities,
+            ],
             'processes' => $processes,
             'provides' => ['http' => [], 'events' => []],
             'consumes' => ['http' => [], 'events' => []],

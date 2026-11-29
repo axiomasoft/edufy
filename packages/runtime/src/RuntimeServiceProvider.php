@@ -17,6 +17,7 @@ use Edufy\Runtime\Auth\OnlinePrincipalResolver;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Console\MetricsCommand;
+use Edufy\Runtime\Console\ProgressCheckCommand;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Database\ScopeAncestrySqlGuard;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
@@ -28,10 +29,12 @@ use Edufy\Runtime\Logging\CorrelationContext;
 use Edufy\Runtime\Logging\CorrelationProcessor;
 use Edufy\Runtime\Logging\JsonFormatter;
 use Edufy\Runtime\Logging\RedactionProcessor;
+use Edufy\Runtime\Observability\ProgressHeartbeat;
 use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Runtime\Unavailable\UnavailableAuditPort;
 use Edufy\Runtime\Unavailable\UnavailableEventBus;
 use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
+use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Connection;
@@ -40,11 +43,14 @@ use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Monolog\Handler\StreamHandler;
+use Throwable;
 
 final class RuntimeServiceProvider extends ServiceProvider
 {
@@ -117,6 +123,7 @@ final class RuntimeServiceProvider extends ServiceProvider
         // Review F1 / owner decision R1 (2026-10-09): the generic SQL guards run in every service with a schema.
         $this->app->singleton(TenantSchoolColumnMetadataCache::class);
         $this->app->singleton(TenantSqlGuard::class);
+        $this->app->singleton(ProgressHeartbeat::class);
     }
 
     /**
@@ -147,8 +154,16 @@ final class RuntimeServiceProvider extends ServiceProvider
         $this->app['events']->listen(JobProcessing::class, function (): void {
             ConnectionHygiene::resetAll($this->app->make(DatabaseManager::class));
         });
+        $this->app['events']->listen([Looping::class, JobProcessed::class], function (): void {
+            $this->recordProgress('worker', 'queue:work');
+        });
+        $this->app['events']->listen(CommandFinished::class, function (CommandFinished $event): void {
+            if ($event->command === 'schedule:run') {
+                $this->recordProgress('scheduler', $event->command, $event->exitCode);
+            }
+        });
         if ($this->app->runningInConsole()) {
-            $this->commands([MetricsCommand::class]);
+            $this->commands([MetricsCommand::class, ProgressCheckCommand::class]);
         }
         // Services are built without a middleware stack of their own: the correlation id wraps every request, including /up, /ready and the wire routes.
         $kernel = $this->app->make(HttpKernel::class);
@@ -165,6 +180,20 @@ final class RuntimeServiceProvider extends ServiceProvider
         } else {
             Route::get('/up', HealthController::class)->name('runtime.health');
             Route::get('/ready', ReadinessController::class)->name('runtime.ready');
+        }
+    }
+
+    private function recordProgress(string $role, string $command, int $exitCode = 0): void
+    {
+        if (getenv('EDUFY_PROCESS_ROLE') !== $role) {
+            return;
+        }
+
+        try {
+            $service = $this->app->make(ServiceIdentity::class);
+            $this->app->make(ProgressHeartbeat::class)->beat($service->id, $role, $command, $exitCode);
+        } catch (Throwable) {
+            // A heartbeat write failure leaves the previous signal to age without disrupting the process.
         }
     }
 

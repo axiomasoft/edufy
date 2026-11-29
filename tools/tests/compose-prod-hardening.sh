@@ -1,327 +1,263 @@
 #!/usr/bin/env bash
-# Normalized compose.prod.yaml: application roles (image EDUFY_IMAGE) must be
-# read-only with runtime tmpfs, cap_drop ALL, no-new-privileges, CPU/memory
-# limits and a stop grace period. The queue command must list worker queues
-# from apps/*/service.json. PostgreSQL and Redis data directories stay on
-# volumes. Prints violated property names only; fake inputs are never printed.
+# Check the normalized production role matrix and report property names only.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+php_bin="${EDUFY_PHP_BINARY:-php}"
+"$php_bin" tools/bin/compose-prod --check
 
-image='example.invalid/edufy:hardening-probe'
-export EDUFY_IMAGE="$image"
-export APP_KEY='base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
-export DB_DATABASE='edufy_hardening'
-export DB_USERNAME='edufy_hardening'
-export DB_PASSWORD='disposable-hardening-only'
+unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE SESSION_SECURE_COOKIE
+export DB_DATABASE=edufy_hardening DB_USERNAME=bootstrap DB_PASSWORD=bootstrap-probe
+for manifest in apps/*/service.json; do
+  id="${manifest#apps/}"
+  id="${id%/service.json}"
+  prefix="EDUFY_${id^^}"
+  export "${prefix}_IMAGE=example.invalid/edufy/$id@sha256:$(printf '%064d' 1)" \
+    "${prefix}_APP_KEY=key-$id" "${prefix}_DB_PASSWORD=password-$id"
+  unset "${prefix}_DB_USERNAME"
+done
+export EDUFY_SCHOOL_DB_USERNAME=school_migrator
+export GOVERNMENT_SCHOOL_URL=https://school.example.invalid GOVERNMENT_SCHOOL_CREDENTIAL=government-school-probe
+export GOVERNMENT_COMMERCE_CREDENTIAL=unconsumed-owner-probe SCHOOL_FILES_CREDENTIAL=school-files-probe
+export FILES_WIRE_SCHOOL_CREDENTIAL=files-school-probe MESSENGER_CONTENT_CREDENTIAL=messenger-content-probe
+export STUDENT_AI_SERVICE_CREDENTIAL=student-ai-probe STUDENT_IDENTITY_SERVICE_CREDENTIAL=student-identity-probe
+export ADMIN_IDENTITY_SERVICE_CREDENTIAL=unconsumed-admin-probe
+export AI_PLATFORM_URL=https://platform.example.invalid
+unset AI_PLATFORM_ACK_DIRECTORY_URL
+for caller in AI SCHOOL GOVERNMENT NOTIFICATIONS COMMUNITY; do
+  credential="${caller,,}-ack-directory-probe"
+  hash="$(printf '%s' "$credential" | sha256sum)"
+  export "${caller}_PLATFORM_ACK_DIRECTORY_CREDENTIAL=$credential" \
+    "PLATFORM_${caller}_ACK_DIRECTORY_CREDENTIAL_SHA256=${hash%% *}"
+done
 
-tmp="$(mktemp)"
-err="${tmp}.err"
-checker="${tmp}.php"
-trap 'rm -f "$tmp" "$err" "$checker"' EXIT
-if ! docker compose -f compose.prod.yaml config --format json >"$tmp" 2>"$err"; then
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+compose=(docker compose --env-file /dev/null -f compose.prod.yaml)
+if ! "${compose[@]}" config --format json >"$tmp/default.json" 2>"$tmp/error" ||
+   ! "${compose[@]}" --profile realtime config --format json >"$tmp/realtime.json" 2>"$tmp/error"; then
   echo compose.config
   exit 1
 fi
 
-cat >"$checker" <<'PHP'
+"$php_bin" /dev/stdin "$ROOT" "$tmp" <<'PHP'
 <?php
 
 declare(strict_types=1);
 
-$configPath = $argv[1] ?? '';
-$appImage = $argv[2] ?? '';
-$root = $argv[3] ?? '';
-$raw = file_get_contents($configPath);
-$config = is_string($raw) ? json_decode($raw, true) : null;
-if (!is_array($config) || !isset($config['services']) || !is_array($config['services'])) {
-    echo "compose.config\n";
+use function EdufyTools\readJson;
+use function EdufyTools\services;
+
+require $argv[1].'/tools/bin/lib/workspace.php';
+
+function mountedVolume(array $role, string $volume, string $target): bool
+{
+    $mounts = $role['volumes'] ?? [];
+    $mount = $mounts[0] ?? [];
+
+    return count($mounts) === 1 && ($mount['type'] ?? null) === 'volume'
+        && ($mount['source'] ?? null) === $volume && ($mount['target'] ?? null) === $target
+        && ($mount['read_only'] ?? false) === false;
+}
+
+function healthcheck(array $role, array $test, string $interval, int $retries, string $start): bool
+{
+    $health = $role['healthcheck'] ?? [];
+    return ($health['test'] ?? null) === $test && ($health['timeout'] ?? null) === '5s'
+        && ($health['interval'] ?? null) === $interval && ($health['retries'] ?? null) === $retries
+        && ($health['start_period'] ?? null) === $start && ! ($health['disable'] ?? false);
+}
+
+function expectedWireEnv(string $id, array $manifest): array
+{
+    $owners = array_unique(array_map(static fn ($op) => explode('.', $op, 2)[0], $manifest['consumes']['http']));
+    if ($id === 'student') {
+        $owners[] = 'ai';
+    }
+    $expected = [];
+    foreach ($owners as $owner) {
+        $prefix = strtoupper(($id === 'files' ? 'files_wire' : $id).'_'.$owner);
+        $expected[] = $prefix.'_URL';
+        $expected[] = $prefix.($manifest['kind'] === 'bff' ? '_SERVICE_CREDENTIAL' : '_CREDENTIAL');
+    }
+    if ($id === 'community') {
+        array_push($expected, 'MESSENGER_CONTENT_URL', 'MESSENGER_CONTENT_CREDENTIAL');
+    }
+    if (in_array($id, ['ai', 'community', 'government', 'notifications', 'school'], true)) {
+        $expected[] = strtoupper($id).'_PLATFORM_ACK_DIRECTORY_URL';
+    }
+
+    return $expected;
+}
+
+function violations(array $config, array $expected): array
+{
+    $actual = $config['services'];
+    $errors = [];
+    $check = static function (bool $ok, string $property) use (&$errors): void {
+        if (! $ok) {
+            $errors[] = $property;
+        }
+    };
+    $volumes = ['pgsql_data', 'redis_data'];
+    foreach ($expected as $name => [$id, $role, $manifest]) {
+        $app = $actual[$name] ?? null;
+        if ($app === null) {
+            $errors[] = "$name.service";
+            continue;
+        }
+        $env = $app['environment'] ?? [];
+        $prefix = 'EDUFY_'.strtoupper($id);
+        $check(($app['image'] ?? null) === getenv($prefix.'_IMAGE'), "$name.image");
+        $check(($app['pull_policy'] ?? null) === 'never', "$name.pull_policy");
+        $check(($env['APP_KEY'] ?? null) === getenv($prefix.'_APP_KEY'), "$name.APP_KEY");
+        $wire = expectedWireEnv($id, $manifest);
+        foreach ($wire as $key) {
+            $value = getenv($key) ?: '';
+            if ($value === '' && str_ends_with($key, '_ACK_DIRECTORY_URL')) {
+                $value = getenv(str_replace('_ACK_DIRECTORY_URL', '_URL', $key)) ?: '';
+            }
+            $check(($env[$key] ?? null) === $value, "$name.$key");
+        }
+        foreach (['GOVERNMENT_SCHOOL_CREDENTIAL', 'GOVERNMENT_COMMERCE_CREDENTIAL', 'SCHOOL_FILES_CREDENTIAL',
+            'FILES_WIRE_SCHOOL_CREDENTIAL', 'STUDENT_AI_SERVICE_CREDENTIAL', 'ADMIN_IDENTITY_SERVICE_CREDENTIAL'] as $key) {
+            if (! in_array($key, $wire, true)) {
+                $check(! array_key_exists($key, $env), "$name.$key");
+            }
+        }
+        $check(mountedVolume($app, $id.'_storage', '/var/www/html/storage'), "$name.volumes.storage");
+        $volumes[] = $id.'_storage';
+        $deps = ['redis'];
+        $schema = $manifest['db']['schema'];
+        if ($manifest['kind'] === 'bff') {
+            $check(array_filter(array_keys($env), static fn ($key) => str_starts_with($key, 'DB_')) === [], "$name.DB");
+            $check(($env['CACHE_STORE'] ?? null) === 'redis', "$name.CACHE_STORE");
+            $check(($env['SESSION_DRIVER'] ?? null) === ($id === 'student' ? 'file' : 'redis'), "$name.SESSION_DRIVER");
+            if ($id === 'student') {
+                $check(($env['SESSION_FILES'] ?? null) === '/var/www/html/storage/framework/sessions', "$name.SESSION_FILES");
+            }
+        } else {
+            $deps[] = 'pgsql';
+            foreach (['DB_CONNECTION' => 'pgsql', 'DB_HOST' => 'pgsql', 'DB_PORT' => '5432', 'DB_DATABASE' => getenv('DB_DATABASE'),
+                'DB_SCHEMA' => $schema, 'DB_USERNAME' => $schema.'_runtime', 'DB_PASSWORD' => getenv($prefix.'_DB_PASSWORD')] as $key => $value) {
+                $check(($env[$key] ?? null) === $value, "$name.$key");
+            }
+        }
+        $dependencies = $app['depends_on'] ?? [];
+        $check(count($dependencies) === count($deps), "$name.depends_on");
+        foreach ($deps as $dependency) {
+            $check(($dependencies[$dependency]['condition'] ?? null) === 'service_healthy', "$name.depends_on.$dependency");
+        }
+        foreach (['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'AUTORUN_ENABLED' => 'false',
+            'LOG_CHANNEL' => 'json', 'EDUFY_PROCESS_ROLE' => $role, 'SESSION_SECURE_COOKIE' => 'null'] as $key => $value) {
+            $check(($env[$key] ?? null) === $value, "$name.$key");
+        }
+        $check(($app['read_only'] ?? null) === true, "$name.read_only");
+        $check(in_array('ALL', $app['cap_drop'] ?? [], true), "$name.cap_drop");
+        $check(in_array('no-new-privileges:true', $app['security_opt'] ?? [], true), "$name.security_opt");
+        $check(($app['stop_signal'] ?? null) === 'SIGTERM', "$name.stop_signal");
+        $check(in_array($app['stop_grace_period'] ?? null, ['1m30s', '90s'], true), "$name.stop_grace_period");
+        $limits = $app['deploy']['resources']['limits'] ?? [];
+        $check((float) ($limits['cpus'] ?? 0) === 1.0, "$name.cpus");
+        $check(in_array((string) ($limits['memory'] ?? ''), ['536870912', '512M'], true), "$name.memory");
+        foreach (['/tmp', '/var/www/html/storage/framework'] as $path) {
+            $check(in_array($path.':mode=1777', (array) ($app['tmpfs'] ?? []), true), "$name.tmpfs.$path");
+        }
+        if ($role === 'http') {
+            $check(healthcheck($app, ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/up >/dev/null || exit 1'], '5s', 12, '20s'), "$name.healthcheck");
+        } elseif ($role === 'worker') {
+            $check(($app['command'] ?? null) === ['php', 'artisan', 'queue:work', '--queue='.implode(',', $manifest['processes']['worker']['queues']),
+                '--max-jobs=1000', '--max-time=3600', '--memory=256', '--sleep=3', '--tries=3'], "$name.command");
+            $check(healthcheck($app, ['CMD', 'php', 'artisan', 'runtime:progress-check', 'worker', '--max-age=180'], '15s', 3, '30s'), "$name.healthcheck");
+        } elseif ($role === 'scheduler') {
+            $check(($app['entrypoint'] ?? null) === ['/usr/local/bin/docker-php-serversideup-entrypoint'], "$name.entrypoint");
+            $check(($app['command'] ?? null) === ['php', 'artisan', 'schedule:work'], "$name.command");
+            $check(healthcheck($app, ['CMD', 'php', 'artisan', 'runtime:progress-check', 'scheduler', '--max-age=150'], '30s', 3, '1m30s')
+                || healthcheck($app, ['CMD', 'php', 'artisan', 'runtime:progress-check', 'scheduler', '--max-age=150'], '30s', 3, '90s'), "$name.healthcheck");
+        } else {
+            $check(($app['profiles'] ?? null) === ['realtime'], "$name.profiles");
+            $check(($app['restart'] ?? null) === 'no', "$name.restart");
+            $check(($app['healthcheck']['disable'] ?? null) === true, "$name.healthcheck");
+            $check(($app['command'] ?? null) === ['sh', '-c', "echo 'community-realtime is blocked: laravel/reverb is not installed in apps/community' >&2; exit 78"], "$name.command");
+        }
+    }
+    $infra = [
+        'pgsql' => ['/var/lib/postgresql/data', 'pgvector/pgvector:pg16@sha256:a36250871de0833b8757561c72f2477ef1ddd1101afa4e617fb552e0de514c6b'],
+        'redis' => ['/data', 'redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99'],
+    ];
+    foreach ($infra as $name => [$target, $image]) {
+        $app = $actual[$name] ?? [];
+        $check(($app['image'] ?? null) === $image, "$name.image");
+        $check(mountedVolume($app, $name.'_data', $target), "$name.volumes");
+        $check(empty($app['tmpfs']), "$name.tmpfs");
+    }
+    foreach (['ai', 'school', 'government', 'notifications', 'community'] as $caller) {
+        $credential = strtoupper($caller).'_PLATFORM_ACK_DIRECTORY_CREDENTIAL';
+        $hash = 'PLATFORM_'.strtoupper($caller).'_ACK_DIRECTORY_CREDENTIAL_SHA256';
+        foreach ($actual as $name => $app) {
+            $env = $app['environment'] ?? [];
+            $owner = $expected[$name][0] ?? null;
+            $check($owner === $caller ? ($env[$credential] ?? null) === getenv($credential) : ! array_key_exists($credential, $env), "$name.$credential");
+            $check($owner === 'platform' ? ($env[$hash] ?? null) === getenv($hash) : ! array_key_exists($hash, $env), "$name.$hash");
+        }
+    }
+    foreach (array_diff_key($actual, $expected, $infra) as $name => $_) {
+        $errors[] = "$name.unexpected";
+    }
+    $declared = array_keys($config['volumes'] ?? []);
+    $check(array_diff($declared, $volumes) === [] && array_diff($volumes, $declared) === [], 'volumes');
+
+    return $errors;
+}
+
+$expected = $profiled = [];
+$counts = ['http' => 0, 'worker' => 0, 'scheduler' => 0, 'realtime' => 0, 'console' => 0];
+foreach (services() as $id => $manifest) {
+    foreach ($manifest['processes'] as $role => $_) {
+        $counts[$role]++;
+        if ($role === 'realtime') {
+            $profiled[$id.'-'.$role] = [$id, $role, $manifest];
+        } elseif ($role !== 'console') {
+            $expected[$id.'-'.$role] = [$id, $role, $manifest];
+        }
+    }
+}
+if ($counts !== ['http' => 14, 'worker' => 12, 'scheduler' => 11, 'realtime' => 1, 'console' => 14]
+    || isset($expected['public-scheduler']) || array_keys($profiled) !== ['community-realtime']) {
+    echo "manifests.role_matrix\n";
+    exit(1);
+}
+$config = readJson($argv[2].'/default.json');
+$realtime = readJson($argv[2].'/realtime.json');
+$errors = array_unique(array_merge(violations($config, $expected), violations($realtime, $expected + $profiled)));
+if ($errors !== []) {
+    echo implode("\n", $errors), "\n";
     exit(1);
 }
 
-/** @return list<string> */
-function worker_queues(string $root): array
-{
-    $files = glob($root.'/apps/*/service.json') ?: [];
-    sort($files, SORT_STRING);
-    $queues = [];
-    foreach ($files as $file) {
-        $json = json_decode((string) file_get_contents($file), true);
-        $list = is_array($json) ? ($json['processes']['worker']['queues'] ?? null) : null;
-        if (!is_array($list)) {
-            continue;
-        }
-        foreach ($list as $queue) {
-            if (is_string($queue) && $queue !== '') {
-                $queues[] = $queue;
-            }
-        }
-    }
-
-    return $queues;
-}
-
-/** @param list<string> $queues
- *  @return list<string>
- */
-function expected_command(array $queues): array
-{
-    return [
-        'php',
-        'artisan',
-        'queue:work',
-        '--queue='.implode(',', $queues),
-        '--max-jobs=1000',
-        '--max-time=3600',
-        '--memory=256',
-        '--sleep=3',
-        '--tries=3',
-    ];
-}
-
-/** @return list<string> */
-function tmpfs_targets(mixed $tmpfs): array
-{
-    if (is_string($tmpfs)) {
-        $tmpfs = [$tmpfs];
-    }
-    if (!is_array($tmpfs)) {
-        return [];
-    }
-    $paths = [];
-    foreach ($tmpfs as $entry) {
-        if (is_string($entry)) {
-            $target = explode(':', $entry, 2)[0];
-            $option = explode(':', $entry, 2)[1] ?? '';
-            $ro = false;
-            foreach (explode(',', $option) as $part) {
-                if ($part === 'ro') {
-                    $ro = true;
-                }
-            }
-            if (!$ro) {
-                $paths[] = $target;
-            }
-        } elseif (is_array($entry) && isset($entry['target']) && ($entry['read_only'] ?? false) !== true) {
-            $paths[] = (string) $entry['target'];
-        }
-    }
-
-    return $paths;
-}
-
-/** @return list<array{target:string,type:string,read_only:bool}> */
-function volume_entries(mixed $volumes): array
-{
-    if (is_string($volumes)) {
-        $volumes = [$volumes];
-    }
-    if (!is_array($volumes)) {
-        return [];
-    }
-    $entries = [];
-    foreach ($volumes as $volume) {
-        if (is_string($volume)) {
-            $parts = explode(':', $volume);
-            $target = $parts[1] ?? $parts[0];
-            $mode = $parts[2] ?? '';
-            $entries[] = [
-                'target' => $target,
-                'type' => 'volume',
-                'read_only' => str_contains($mode, 'ro'),
-            ];
-            continue;
-        }
-        if (!is_array($volume) || !isset($volume['target'])) {
-            continue;
-        }
-        $entries[] = [
-            'target' => (string) $volume['target'],
-            'type' => (string) ($volume['type'] ?? 'volume'),
-            'read_only' => ($volume['read_only'] ?? false) === true,
-        ];
-    }
-
-    return $entries;
-}
-
-function bytes(mixed $value): ?int
-{
-    if (is_int($value)) {
-        return $value;
-    }
-    if (is_string($value) && ctype_digit($value)) {
-        return (int) $value;
-    }
-    if (is_string($value) && preg_match('/^(\d+)([KMG])$/', $value, $match) === 1) {
-        $unit = ['K' => 1024, 'M' => 1024 ** 2, 'G' => 1024 ** 3][$match[2]];
-
-        return ((int) $match[1]) * $unit;
-    }
-
-    return null;
-}
-
-function cpus_are_one(mixed $value): bool
-{
-    if (is_int($value) || is_float($value) || (is_string($value) && is_numeric($value))) {
-        return abs((float) $value - 1.0) < 0.001;
-    }
-
-    return false;
-}
-
-function grace_present(mixed $value): bool
-{
-    return $value !== null && $value !== '' && $value !== 0 && $value !== '0' && $value !== '0s';
-}
-
-/**
- * @param array<string,mixed> $services
- * @param list<string> $expectedCommand
- * @param array<string,string> $persistent
- * @return list<string>
- */
-function violations(array $services, string $appImage, array $expectedCommand, array $persistent): array
-{
-    $out = [];
-    $names = array_keys($services);
-    sort($names, SORT_STRING);
-    foreach ($names as $name) {
-        $service = $services[$name];
-        if (!is_array($service) || ($service['image'] ?? null) !== $appImage) {
-            continue;
-        }
-        if (($service['read_only'] ?? false) !== true) {
-            $out[] = $name.'.read_only';
-        }
-        $caps = $service['cap_drop'] ?? [];
-        if (!is_array($caps) || !in_array('ALL', $caps, true)) {
-            $out[] = $name.'.cap_drop';
-        }
-        $opts = $service['security_opt'] ?? [];
-        if (!is_array($opts) || !in_array('no-new-privileges:true', $opts, true)) {
-            $out[] = $name.'.security_opt';
-        }
-        $limits = $service['deploy']['resources']['limits'] ?? null;
-        if (!is_array($limits) || !cpus_are_one($limits['cpus'] ?? null)) {
-            $out[] = $name.'.cpus';
-        }
-        if (!is_array($limits) || bytes($limits['memory'] ?? null) !== 512 * 1024 * 1024) {
-            $out[] = $name.'.memory';
-        }
-        if (!grace_present($service['stop_grace_period'] ?? null)) {
-            $out[] = $name.'.stop_grace_period';
-        }
-        $tmpfs = tmpfs_targets($service['tmpfs'] ?? null);
-        if (!in_array('/tmp', $tmpfs, true)) {
-            $out[] = $name.'.tmpfs./tmp';
-        }
-        if (!in_array('/var/www/html/storage/framework', $tmpfs, true)) {
-            $out[] = $name.'.tmpfs.storage/framework';
-        }
-        $storage = false;
-        foreach (volume_entries($service['volumes'] ?? null) as $volume) {
-            if ($volume['target'] === '/var/www/html/storage' && !$volume['read_only'] && $volume['type'] !== 'tmpfs') {
-                $storage = true;
-            }
-        }
-        if (!$storage) {
-            $out[] = $name.'.volumes.storage';
-        }
-        if ($name === 'queue') {
-            $command = $service['command'] ?? null;
-            $list = is_string($command) ? preg_split('/\s+/', trim($command)) : (is_array($command) ? array_values($command) : []);
-            if ($list !== $expectedCommand) {
-                $out[] = 'queue.command';
-            }
-        }
-    }
-    if (!isset($services['queue']) || !is_array($services['queue']) || ($services['queue']['image'] ?? null) !== $appImage) {
-        $out[] = 'queue.command';
-    }
-    foreach ($persistent as $name => $path) {
-        $service = $services[$name] ?? null;
-        if (!is_array($service)) {
-            $out[] = $name.'.service';
-            continue;
-        }
-        if (in_array($path, tmpfs_targets($service['tmpfs'] ?? null), true)) {
-            $out[] = $name.'.tmpfs';
-        }
-        $kept = false;
-        foreach (volume_entries($service['volumes'] ?? null) as $volume) {
-            if ($volume['target'] === $path && !$volume['read_only'] && in_array($volume['type'], ['volume', 'bind'], true)) {
-                $kept = true;
-            }
-        }
-        if (!$kept) {
-            $out[] = $name.'.volumes';
-        }
-    }
-    $out = array_values(array_unique($out));
-    sort($out, SORT_STRING);
-
-    return $out;
-}
-
-/** @return array<string,mixed> */
-function hardened_role(string $image): array
-{
-    return [
-        'image' => $image,
-        'read_only' => true,
-        'cap_drop' => ['ALL'],
-        'security_opt' => ['no-new-privileges:true'],
-        'stop_grace_period' => '1m30s',
-        'tmpfs' => ['/tmp:mode=1777', '/var/www/html/storage/framework:mode=1777'],
-        'volumes' => [['type' => 'volume', 'target' => '/var/www/html/storage']],
-        'deploy' => ['resources' => ['limits' => ['cpus' => 1, 'memory' => '536870912']]],
-    ];
-}
-
-$queues = worker_queues($root);
-$expected = expected_command($queues);
-$persistent = [
-    'pgsql' => '/var/lib/postgresql/data',
-    'redis' => '/data',
+// Exercise the same checker on independently mutated copies of the rendered model.
+$negative = [
+    'school-http.image' => static function (array &$s): void { $s['school-http']['image'] = $s['identity-http']['image']; },
+    'school-worker.command' => static function (array &$s): void { $s['school-worker']['command'][3] .= ',identity'; },
+    'school-scheduler.DB_USERNAME' => static function (array &$s): void { $s['school-scheduler']['environment']['DB_USERNAME'] = 'school_migrator'; },
+    'government-worker.GOVERNMENT_SCHOOL_CREDENTIAL' => static function (array &$s): void { unset($s['government-worker']['environment']['GOVERNMENT_SCHOOL_CREDENTIAL']); },
+    'government-scheduler.GOVERNMENT_COMMERCE_CREDENTIAL' => static function (array &$s): void { $s['government-scheduler']['environment']['GOVERNMENT_COMMERCE_CREDENTIAL'] = 'foreign'; },
+    'ai-http.AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL' => static function (array &$s): void { unset($s['ai-http']['environment']['AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL']); },
+    'platform-http.PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => static function (array &$s): void { unset($s['platform-http']['environment']['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256']); },
+    'pgsql.PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => static function (array &$s): void { $s['pgsql']['environment']['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256'] = getenv('PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256'); },
+    'public-scheduler.unexpected' => static function (array &$s): void { $s['public-scheduler'] = []; },
+    'ai-scheduler.service' => static function (array &$s): void { unset($s['ai-scheduler']); },
+    'student-http.DB' => static function (array &$s): void { $s['student-http']['environment']['DB_PASSWORD'] = 'foreign'; },
+    'school-worker.read_only' => static function (array &$s): void { unset($s['school-worker']['read_only']); },
+    'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql/data']; },
 ];
-$fixtureImage = 'example.invalid/edufy:fixture';
-$goodQueue = hardened_role($fixtureImage);
-$goodQueue['command'] = $expected;
-$good = violations([
-    'app' => hardened_role($fixtureImage),
-    'queue' => $goodQueue,
-    'scheduler' => hardened_role($fixtureImage),
-    'pgsql' => ['image' => 'postgres', 'volumes' => [['type' => 'volume', 'target' => '/var/lib/postgresql/data']]],
-    'redis' => ['image' => 'redis', 'volumes' => [['type' => 'volume', 'target' => '/data']]],
-], $fixtureImage, $expected, $persistent);
-$bad = violations([
-    'app' => ['image' => $fixtureImage],
-    'queue' => ['image' => $fixtureImage, 'command' => ['php', 'artisan', 'queue:work']],
-    'pgsql' => ['image' => 'postgres', 'tmpfs' => ['/var/lib/postgresql/data']],
-    'redis' => ['image' => 'redis', 'volumes' => [['type' => 'volume', 'target' => '/data']]],
-], $fixtureImage, $expected, $persistent);
-$expectBad = [];
-foreach (['app', 'queue'] as $name) {
-    foreach (['read_only', 'cap_drop', 'security_opt', 'cpus', 'memory', 'stop_grace_period', 'tmpfs./tmp', 'tmpfs.storage/framework', 'volumes.storage'] as $prop) {
-        $expectBad[] = $name.'.'.$prop;
+foreach ($negative as $property => $mutate) {
+    $broken = $config;
+    $mutate($broken['services']);
+    if (! in_array($property, violations($broken, $expected), true)) {
+        echo "checker.negative.$property\n";
+        exit(1);
     }
 }
-$expectBad[] = 'queue.command';
-$expectBad[] = 'pgsql.tmpfs';
-$expectBad[] = 'pgsql.volumes';
-sort($expectBad, SORT_STRING);
-if ($good !== [] || $bad !== $expectBad) {
-    echo "checker.negative\n";
-    exit(1);
-}
-
-$found = violations($config['services'], $appImage, $expected, $persistent);
-if ($found !== []) {
-    echo implode("\n", $found), "\n";
-    exit(1);
-}
-exit(0);
+echo "compose-prod-hardening: 37 default roles, scoped wire env, Community realtime guard, and ".count($negative)." negative fixtures passed\n";
 PHP
-php8.4 "$checker" "$tmp" "$image" "$ROOT"

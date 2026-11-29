@@ -118,7 +118,8 @@
       "additionalProperties": false,
       "required": [
         "schema",
-        "sql_capabilities"
+        "sql_capabilities",
+        "sql_capability_consumes"
       ],
       "properties": {
         "schema": {
@@ -129,6 +130,17 @@
           "pattern": "^[a-z][a-z0-9_]*$"
         },
         "sql_capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "K1",
+              "K2"
+            ]
+          }
+        },
+        "sql_capability_consumes": {
           "type": "array",
           "uniqueItems": true,
           "items": {

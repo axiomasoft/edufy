@@ -56,6 +56,7 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+require __DIR__.'/lib/sql-capabilities.php';
 
 /** Object statuses in data-ownership.json that are deliberately NOT installed (V5 does not expect them). */
 const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_provider_unavailable', 'blocked_missing_implementation'];
@@ -67,14 +68,6 @@ const TECHNICAL_SCHEMAS = ['integration'];
 const RECONCILIATION_FUNCTION = 'integration.reconcilerecipients(text,text,integer,text[],boolean)';
 
 const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
-
-/**
- * Services that own a registered canonical reference (foreign-key column still present).
- * Not every runtime LOGIN. identity_runtime is always included.
- *
- * @var list<string>
- */
-const K1_REFERENCE_SERVICES = ['ai', 'commerce', 'community', 'content', 'files', 'government', 'moderation', 'notifications', 'platform', 'public', 'school'];
 
 function env(string $name, ?string $default = null): string
 {
@@ -181,13 +174,13 @@ function plannedRoles(): array
     return ['roles' => $roles, 'sum' => $sum, 'budget' => (int) $budgets['total_budgeted_connections'], 'max' => (int) $budgets['postgres_max_connections']];
 }
 
-/** @return list<string> runtime LOGINs allowed to call identity.assert_canonical_reference_v1 */
-function k1Allowlist(): array
+/** @return list<string> runtime LOGINs allowed to call a business SQL capability from sql-capabilities.php */
+function sqlCapabilityAllowlist(string $capability): array
 {
     $schemas = schemas();
     $roles = [];
-    foreach (array_merge(K1_REFERENCE_SERVICES, ['identity']) as $service) {
-        $schema = $schemas[$service] ?? fail("db: K1 allowlist service {$service} has no schema");
+    foreach (sqlCapabilityConsumers($capability) as $service) {
+        $schema = $schemas[$service] ?? fail("db: {$capability} allowlist service {$service} has no schema");
         $roles[] = role($schema, 'runtime');
     }
     sort($roles);
@@ -195,18 +188,16 @@ function k1Allowlist(): array
     return $roles;
 }
 
+/** @return list<string> runtime LOGINs allowed to call identity.assert_canonical_reference_v1 */
+function k1Allowlist(): array
+{
+    return sqlCapabilityAllowlist('K1');
+}
+
 /** @return list<string> runtime LOGINs allowed to call files.commit_binding_v1 */
 function k2Allowlist(): array
 {
-    $schemas = schemas();
-    $roles = [];
-    foreach (['school', 'government'] as $service) {
-        $schema = $schemas[$service] ?? fail("db: K2 allowlist service {$service} has no schema");
-        $roles[] = role($schema, 'runtime');
-    }
-    sort($roles);
-
-    return $roles;
+    return sqlCapabilityAllowlist('K2');
 }
 
 /** @return list<string> maintenance LOGINs allowed to reconcile the explicit rollout recipients */

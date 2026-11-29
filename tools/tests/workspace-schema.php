@@ -128,10 +128,27 @@ try {
         $path = 'architecture/schemas/'.$kind.'.schema.json';
         $put($path, (string) file_get_contents(root().'/'.$path));
     }
-    foreach (['tools/bin/workspace', 'tools/bin/lib/workspace.php', 'apps/school/service.json', 'modules/school/Journal/composer.json'] as $path) {
+    foreach (['tools/bin/workspace', 'tools/bin/lib/workspace.php', 'tools/bin/lib/sql-capabilities.php', 'apps/school/service.json', 'modules/school/Journal/composer.json'] as $path) {
         $put($path, (string) file_get_contents(root().'/'.$path));
     }
     $expect(manifestSchemaErrors($temporary) === [], 'minimal workspace conforms without vendor');
+    $service = $decode((string) file_get_contents($temporary.'/apps/school/service.json'));
+    foreach ([[], ['K1'], ['K1', 'K2']] as $consumes) {
+        $service->db->sql_capability_consumes = $consumes;
+        $put('apps/school/service.json', json_encode($service, JSON_THROW_ON_ERROR));
+        $expect(manifestSchemaErrors($temporary) === [], 'valid sql_capability_consumes passes schema: '.json_encode($consumes));
+    }
+    $service->db->sql_capability_consumes = ['K3'];
+    $put('apps/school/service.json', json_encode($service, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === ['W11 apps/school/service.json $.db.sql_capability_consumes[0]: value is not in enum'], 'invalid sql_capability_consumes enum fails W11');
+    $service->db->sql_capability_consumes = ['K1', 'K1'];
+    $put('apps/school/service.json', json_encode($service, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === ['W11 apps/school/service.json $.db.sql_capability_consumes[1]: duplicate item (uniqueItems)'], 'duplicate sql_capability_consumes fails W11');
+    unset($service->db->sql_capability_consumes);
+    $put('apps/school/service.json', json_encode($service, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === ['W11 apps/school/service.json $.db.sql_capability_consumes: required property is missing'], 'missing sql_capability_consumes fails W11');
+    $put('apps/school/service.json', (string) file_get_contents(root().'/apps/school/service.json'));
+
     $service = $decode((string) file_get_contents($temporary.'/apps/school/service.json'));
     $service->criticality = 'tier-4';
     $put('apps/school/service.json', json_encode($service, JSON_THROW_ON_ERROR));

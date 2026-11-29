@@ -113,7 +113,7 @@
   },
   "service": "community",
   "tests": {
-    "Feature": 12,
+    "Feature": 13,
     "Integration": 0,
     "Unit": 6
   }

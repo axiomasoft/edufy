@@ -1,0 +1,284 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use function EdufyTools\jsonSchemaValuesEqual;
+use function EdufyTools\passportErrors;
+use function EdufyTools\readJson;
+use function EdufyTools\root;
+use function EdufyTools\validateJsonSchema;
+
+require __DIR__.'/lib/workspace.php';
+
+const STANDARD = 'docs/03_Dev/Service_Monorepo_Standard.md';
+const SCHEMA = 'architecture/schemas/service.schema.json';
+const GOVERNMENT = 'apps/government/service.json';
+const BASELINE = 'tools/docs-link-baseline.json';
+
+/** Replace fenced blocks with whitespace so line numbers and offsets in the prose still match. */
+function markdownProse(string $markdown, ?callable $onFence = null): string
+{
+    $pattern = '~^(?<quote>(?:[ \t]*>)+)?[ \t]*(?<marker>\x60|\x7e)(?<fence>\k<marker>{2,})(?<info>[^\r\n]*)\R'
+        .'(?<body>.*?)(?:^(?(quote)\k<quote>)[ \t]*\k<marker>\k<fence>\k<marker>*[ \t]*(?=\R|\z)'
+        .'|(?(quote)^(?!\k<quote>)|(?!))|\z)~ms';
+
+    return preg_replace_callback($pattern, static function (array $match) use ($onFence): string {
+        if ($onFence !== null) {
+            $body = $match['body'][0];
+            if ($match['quote'][0] !== '') {
+                $body = preg_replace('/^'.preg_quote($match['quote'][0], '/').' ?/m', '', $body);
+            }
+            $onFence(trim($match['info'][0]), $body, $match[0][1]);
+        }
+
+        return preg_replace('/[^\r\n]/', ' ', $match[0][0]);
+    }, $markdown, flags: PREG_OFFSET_CAPTURE) ?? throw new RuntimeException('cannot parse Markdown fences');
+}
+
+function docsText(string $path): string
+{
+    $text = @file_get_contents($path);
+    if ($text === false) {
+        throw new RuntimeException("cannot read $path");
+    }
+
+    return $text;
+}
+
+function docsJson(string $root, string $path): mixed
+{
+    try {
+        return json_decode(docsText($root.'/'.$path), associative: false, flags: JSON_THROW_ON_ERROR);
+    } catch (JsonException $exception) {
+        throw new RuntimeException("$path: invalid JSON: ".$exception->getMessage(), previous: $exception);
+    }
+}
+
+/** @return list<string> */
+function standardErrors(string $root): array
+{
+    $markdown = docsText($root.'/'.STANDARD);
+    $errors = [];
+    $examples = [];
+    $prose = markdownProse($markdown, static function (string $info, string $body, int $offset) use ($markdown, &$examples, &$errors): void {
+        if (! preg_match('/^json(?:\s|$)/i', $info)) {
+            return;
+        }
+        $location = STANDARD.':'.(substr_count($markdown, "\n", 0, $offset) + 1);
+        try {
+            $examples[] = [$offset, $location, json_decode($body, associative: false, flags: JSON_THROW_ON_ERROR)];
+        } catch (JsonException $exception) {
+            $errors[] = "$location: invalid JSON fence: ".$exception->getMessage();
+        }
+    });
+
+    $government = [];
+    if (preg_match('/^##[ \t]+5\.[ \t]+[^\r\n]+/m', $prose, $section, PREG_OFFSET_CAPTURE)) {
+        $start = $section[0][1];
+        preg_match('/^#{1,2}[ \t]/m', $prose, $next, PREG_OFFSET_CAPTURE, $start + strlen($section[0][0]));
+        $end = $next[0][1] ?? strlen($prose);
+        foreach ($examples as [$offset, $location, $example]) {
+            if ($offset > $start && $offset < $end && $example instanceof stdClass
+                && ($example->id ?? null) === 'government' && ($example->kind ?? null) === 'owner') {
+                $government[] = [$location, $example];
+            }
+        }
+    }
+
+    if (count($government) !== 1) {
+        $errors[] = STANDARD.': section 5 must contain exactly one Government owner manifest example';
+
+        return $errors;
+    }
+
+    [$location, $example] = $government[0];
+    $schema = docsJson($root, SCHEMA);
+    if (! $schema instanceof stdClass && ! is_bool($schema)) {
+        throw new RuntimeException(SCHEMA.': JSON Schema object or boolean expected');
+    }
+    foreach (validateJsonSchema($example, $schema) as $error) {
+        $errors[] = "$location: Government example violates ".SCHEMA.": $error";
+    }
+    if (! jsonSchemaValuesEqual($example, docsJson($root, GOVERNMENT))) {
+        $errors[] = "$location: Government example differs from ".GOVERNMENT;
+    }
+
+    return $errors;
+}
+
+/** @return list<string> */
+function trackedMarkdown(string $root): array
+{
+    $process = proc_open(
+        ['git', 'ls-files', '-z', '--', ':(glob)docs/**/*.md', ':(glob)contracts/*.md', 'AGENTS.md', 'README.md', 'CLAUDE.md'],
+        [STDIN, ['pipe', 'w'], STDERR],
+        $pipes,
+        $root,
+    );
+    if (! is_resource($process)) {
+        throw new RuntimeException('cannot run git ls-files');
+    }
+    $output = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    if (proc_close($process) !== 0 || $output === false) {
+        throw new RuntimeException('cannot list tracked Markdown');
+    }
+
+    return $output === '' ? [] : array_values(array_unique(explode("\0", rtrim($output, "\0"))));
+}
+
+function localTargetExists(string $root, string $source, string $target): bool
+{
+    $decoded = rawurldecode(preg_replace('/\\\\([[:punct:]])/', '$1', $target));
+    if (str_starts_with($decoded, '/') || str_contains($decoded, "\0")) {
+        return false;
+    }
+    $parts = [];
+    foreach (explode('/', dirname($source).'/'.$decoded) as $part) {
+        if ($part === '..') {
+            if (array_pop($parts) === null) {
+                return false;
+            }
+        } elseif ($part !== '' && $part !== '.') {
+            $parts[] = $part;
+        }
+    }
+
+    if (in_array($parts[0] ?? '', ['audits', 'plans'], true)) {
+        return false;
+    }
+
+    $path = $root.'/'.implode('/', $parts);
+    $resolved = realpath($path);
+
+    return $resolved !== false && file_exists($path)
+        && ($resolved === $root || (str_starts_with($resolved, $root.'/')
+            && ! preg_match('~^(?:audits|plans)(?:/|$)~', substr($resolved, strlen($root) + 1))));
+}
+
+/** @return array<string, int> first occurrence of each broken raw path */
+function brokenLinks(string $root, string $source): array
+{
+    $prose = markdownProse(docsText($root.'/'.$source));
+    // Mask code spans before parsing links so a label may contain inline code.
+    $prose = preg_replace_callback(
+        '~<!--.*?-->|(?<![\\\\\x60])(?<ticks>\x60+)(?!\x60)(?:(?!\R[ \t]*\R).)*?(?<!\x60)\k<ticks>(?!\x60)~s',
+        static fn (array $match): string => preg_replace('/[^\r\n]/', ' ', $match[0]),
+        $prose,
+    ) ?? throw new RuntimeException("$source: cannot parse Markdown code spans");
+    $pattern = <<<'REGEX'
+~
+    \\ [[:punct:]] (*SKIP)(*F)
+    | (?&label) \( \s*
+        (?: <(?<angle>[^<>\r\n]*)> | (?<bare>(?:\\[[:punct:]]|[^\s()<>\\]|(?&parens))+) )
+        (?: \s+ (?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\([^()\r\n]*\)) )?
+        \s* \)
+    (?(DEFINE)
+        (?<label> \[ (?:\\[[:punct:]]|[^\[\]\\]|(?&label))* \] )
+        (?<parens> \( (?:\\[[:punct:]]|[^\s()<>\\]|(?&parens))* \) )
+    )
+~x
+REGEX;
+    if (preg_match_all($pattern, $prose, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL) === false) {
+        throw new RuntimeException("$source: cannot parse Markdown links");
+    }
+
+    $broken = [];
+    foreach ($matches as $match) {
+        $destination = $match['angle'][0] ?? $match['bare'][0];
+        $target = preg_split('/\\\\[[:punct:]](*SKIP)(*F)|#/', $destination, 2)[0];
+        if ($target === '' || preg_match('~^(?:https?://|mailto:)~i', $target) || localTargetExists($root, $source, $target)) {
+            continue;
+        }
+        $broken[$target] ??= substr_count($prose, "\n", 0, $match[0][1]) + 1;
+    }
+
+    return $broken;
+}
+
+/** @return list<string> */
+function linkErrors(string $root): array
+{
+    $entries = docsJson($root, BASELINE);
+    if (! is_array($entries)) {
+        throw new RuntimeException(BASELINE.': expected a JSON array of source/target entries');
+    }
+    $expected = [];
+    $previous = null;
+    foreach ($entries as $entry) {
+        if (! $entry instanceof stdClass || count(get_object_vars($entry)) !== 2
+            || ! is_string($entry->source ?? null) || $entry->source === '' || str_contains($entry->source, "\0")
+            || ! is_string($entry->target ?? null) || $entry->target === '' || str_contains($entry->target, "\0")) {
+            throw new RuntimeException(BASELINE.': invalid source/target entry');
+        }
+        $key = $entry->source."\0".$entry->target;
+        if ($entry->source === STANDARD || ($previous !== null && strcmp($previous, $key) >= 0)) {
+            throw new RuntimeException(BASELINE.': entries must be unique, sorted by source and target, and exclude '.STANDARD);
+        }
+        $expected[$key] = $entry;
+        $previous = $key;
+    }
+
+    $errors = [];
+    foreach (trackedMarkdown($root) as $source) {
+        $path = $root.'/'.$source;
+        // A tracked document can be removed in the working tree before staging.
+        if (! file_exists($path) && ! is_link($path)) {
+            continue;
+        }
+        if (is_link($path) || ! is_file($path)) {
+            throw new RuntimeException("$source: tracked Markdown must be a regular file");
+        }
+        foreach (brokenLinks($root, $source) as $target => $line) {
+            $key = $source."\0".$target;
+            if (isset($expected[$key])) {
+                unset($expected[$key]);
+            } else {
+                $errors[] = "$source:$line: broken local link ".json_encode(['source' => $source, 'target' => (string) $target], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            }
+        }
+    }
+    foreach ($expected as $entry) {
+        $errors[] = BASELINE.": stale entry $entry->source -> $entry->target";
+    }
+
+    return $errors;
+}
+
+$root = root();
+if ($argc > 2 || ($argc === 2 && ! str_starts_with($argv[1], '--root='))) {
+    EdufyTools\fail('Usage: tools/bin/docs-check [--root=<dir>]', 2);
+}
+if ($argc === 2) {
+    $directory = substr($argv[1], strlen('--root='));
+    $root = $directory !== '' ? realpath($directory) : false;
+    if ($root === false || ! is_dir($root)) {
+        EdufyTools\fail("docs-check: invalid root: $directory", 2);
+    }
+}
+
+try {
+    $errors = [];
+    $process = proc_open(['bash', $root.'/scripts/build-agent-docs.sh', '--check'], [STDIN, STDOUT, STDERR], $pipes, $root);
+    if (! is_resource($process) || proc_close($process) !== 0) {
+        $errors[] = 'generated agent docs check failed';
+    }
+    $modules = readJson($root.'/architecture/manifests/modules.json')['modules'] ?? null;
+    if (! is_array($modules) || ! array_is_list($modules) || $modules === []) {
+        throw new RuntimeException('architecture/manifests/modules.json: expected a non-empty modules list');
+    }
+    foreach ($modules as $module) {
+        if (! is_string($module['passport'] ?? null) || $module['passport'] === '') {
+            throw new RuntimeException('architecture/manifests/modules.json: module is missing its passport path');
+        }
+    }
+    $errors = array_merge($errors, passportErrors($root, $modules), standardErrors($root), linkErrors($root));
+    if ($errors !== []) {
+        EdufyTools\fail(implode(PHP_EOL, array_map(static fn (string $error): string => 'docs-check: '.$error, $errors)));
+    }
+} catch (JsonException|RuntimeException $exception) {
+    EdufyTools\fail('docs-check: '.$exception->getMessage());
+}
+
+echo "docs-check: OK\n";

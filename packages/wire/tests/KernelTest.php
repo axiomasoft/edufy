@@ -239,9 +239,57 @@ final class KernelTest extends WireTestCase
         $localBinding = 'actor:changed-local-revision';
         self::assertSame(403, $this->post($kernel, $this->envelope())->status);
         self::assertSame([1, 1], [$remoteCalls, $this->calls]);
-        // Rebinding an existing handler clears its old preparation and local guard.
-        $handlers->bind('commerce.reservations.reserve', static fn () => throw new RuntimeException, static fn () => 'actor:owner');
-        self::assertSame($first->body, $this->post($kernel, $this->envelope())->body);
+        try {
+            $handlers->bind('commerce.reservations.reserve', static fn () => throw new RuntimeException, static fn () => 'actor:owner');
+            self::fail('Duplicate bind was accepted.');
+        } catch (InvalidArgumentException $e) {
+            self::assertSame('commerce.reservations.reserve is already bound on commerce', $e->getMessage());
+        }
+        self::assertSame(403, $this->post($kernel, $this->envelope())->status);
+    }
+
+    public function test_rejected_duplicate_bind_preserves_all_original_callbacks(): void
+    {
+        $catalog = self::catalog();
+        $handlers = new HandlerRegistry($catalog, 'commerce');
+        $callbacks = [];
+        $handlers->bind('commerce.reservations.reserve', static function () use (&$callbacks): HandlerResult {
+            $callbacks[] = 'handler';
+
+            return new HandlerResult(['result' => ['reservation_id' => self::uuid(77), 'lease_expires_at' => '2026-10-09T00:10:00Z']]);
+        }, static function () use (&$callbacks): string {
+            $callbacks[] = 'authorize';
+
+            return 'actor:owner';
+        }, static function () use (&$callbacks): void {
+            $callbacks[] = 'prepare';
+        }, static function () use (&$callbacks): string {
+            $callbacks[] = 'revalidate';
+
+            return 'actor:owner';
+        });
+
+        $replacement = static fn () => throw new RuntimeException('Duplicate callback ran.');
+        try {
+            $handlers->bind('commerce.reservations.reserve', $replacement, $replacement, $replacement, $replacement);
+            self::fail('Duplicate bind was accepted.');
+        } catch (InvalidArgumentException $e) {
+            self::assertSame('commerce.reservations.reserve is already bound on commerce', $e->getMessage());
+        }
+
+        $kernel = new WireKernel($catalog, 'commerce', new CredentialStore('commerce', [
+            ['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => ['commerce.reservations.reserve', 'commerce.reservations.release']],
+        ], production: true), $handlers, new InMemoryIdempotencyRegistry);
+        self::assertSame(200, $this->post($kernel, $this->envelope())->status);
+        self::assertSame(['authorize', 'prepare', 'revalidate', 'handler'], $callbacks);
+
+        self::assertNull($handlers->handler('commerce.reservations.release'));
+        $unbound = $this->post($kernel, ['payload' => ['reservation_id' => self::uuid(6)]] + $this->envelope(6), self::SECRET, '/internal/v1/reservations/release');
+        self::assertSame([501, 'not_implemented'], [$unbound->status, $unbound->body['code']]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('commerce.reservations.unknown is not declared by commerce');
+        $handlers->bind('commerce.reservations.unknown', $replacement);
     }
 
     public function test_refused_preparation_does_not_poison_an_admitted_operation_with_a_terminal_outcome(): void

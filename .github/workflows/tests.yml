@@ -306,6 +306,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Host PHP version and extensions
+        run: php -v && php -m | tr '\n' ' '; echo
+
       - name: Fetch pinned AzGuard and Chatom
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
@@ -331,6 +340,7 @@ jobs:
 
       - name: Install every app (own locks, mirrored path repos)
         run: |
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools --version
           for s in $(ls apps); do
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$s install --prefer-dist --no-interaction --no-progress
           done
@@ -380,6 +390,15 @@ jobs:
           fi
           ls storage/hybrid/ci/contracts-base
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Host PHP version and extensions
+        run: php -v && php -m | tr '\n' ' '; echo
+
       - name: Fetch pinned AzGuard (apps/school for the pilot consumer test)
         run: php tools/bin/fetch-private --only=azguard-private
 
@@ -402,6 +421,7 @@ jobs:
 
       - name: Install tools, packages/wire and apps/school (own locks)
         run: |
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools --version
           for d in tools packages/wire apps/school; do
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
           done
@@ -448,6 +468,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Host PHP version and extensions
+        run: php -v && php -m | tr '\n' ' '; echo
+
       - name: Fetch pinned private packages for the service fixtures
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
@@ -478,6 +507,7 @@ jobs:
 
       - name: Install tools, service and declared fixture-owner apps (independent locks)
         run: |
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools --version
           for d in tools apps/${{ matrix.service }}; do
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
           done
@@ -548,6 +578,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Host PHP version and extensions
+        run: php -v && php -m | tr '\n' ' '; echo
+
       - name: Fetch pinned AzGuard
         run: php tools/bin/fetch-private --only=azguard-private
 
@@ -570,6 +609,7 @@ jobs:
 
       - name: Install tools and apps/school (mirrored path repos)
         run: |
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools --version
           for d in tools apps/school; do
             docker compose -f docker/compose.tools.yaml run --rm -T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
           done

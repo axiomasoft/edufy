@@ -115,6 +115,48 @@ expect "passport without the 17 fixed sections (W8)" 1 "W8 modules/school/Journa
 d=$(copy); echo "// hand edit" >> "$d/apps/school/bootstrap/app.php"
 expect "generated app file drift (W10)" 1 "W10 apps/school/bootstrap/app.php" "$d"
 
+# K1/K2 SQL capability policy negatives (missing consumer, unauthorized extra consumer).
+d=$(copy); service_edit "$d/apps/school/service.json" '$j->db->sql_capability_consumes=["K1"];'
+expect "missing required SQL capability consumer K2 on school (W11)" 1 'W11 apps/school/service\.json db\.sql_capability_consumes: missing required consumer capability K2' "$d"
+
+d=$(copy); service_edit "$d/apps/commerce/service.json" '$j->db->sql_capability_consumes=[];'
+expect "missing required SQL capability consumer K1 on commerce (W11)" 1 'W11 apps/commerce/service\.json db\.sql_capability_consumes: missing required consumer capability K1' "$d"
+
+d=$(copy); service_edit "$d/apps/files/service.json" '$j->db->sql_capability_consumes=["K1","K2"];'
+expect "unauthorized SQL capability consumer K2 on files (W11)" 1 'W11 apps/files/service\.json db\.sql_capability_consumes: unauthorized consumer capability K2' "$d"
+
+d=$(copy); service_edit "$d/apps/admin/service.json" '$j->db->sql_capability_consumes=["K1"];'
+expect "unauthorized SQL capability consumer K1 on bff admin (W11)" 1 'W11 apps/admin/service\.json db\.sql_capability_consumes: unauthorized consumer capability K1' "$d"
+
+# Missing-manifest fixture: tools/bin/new-service creates a schema-valid service.json with policy-derived SQL capabilities.
+d=$(copy)
+rm "$d/apps/government/service.json" "$d/apps/admin/service.json"
+out="$(php "$d/tools/bin/new-service" government 2>&1)"; code=$?; case_beat "new-service missing-manifest creation"
+out_admin="$(php "$d/tools/bin/new-service" admin 2>&1)"; code_admin=$?
+schema_out="$(php -r '
+require $argv[1]."/tools/bin/lib/workspace.php";
+$schema = json_decode(file_get_contents($argv[1]."/architecture/schemas/service.schema.json"), false, 512, JSON_THROW_ON_ERROR);
+foreach (["government" => [[], ["K1", "K2"]], "admin" => [[], []]] as $id => [$expectedProvides, $expectedConsumes]) {
+    $doc = json_decode(file_get_contents($argv[1]."/apps/".$id."/service.json"), false, 512, JSON_THROW_ON_ERROR);
+    $errs = EdufyTools\validateJsonSchema($doc, $schema, "\$");
+    if ($errs !== []) {
+        fwrite(STDERR, $id.": ".implode("; ", $errs)."\n");
+        exit(1);
+    }
+    if ($doc->db->sql_capabilities !== $expectedProvides || $doc->db->sql_capability_consumes !== $expectedConsumes) {
+        fwrite(STDERR, $id.": unexpected sql capabilities ".json_encode($doc->db)."\n");
+        exit(1);
+    }
+}
+' "$d" 2>&1)"; schema_code=$?
+if [ "$code" = 0 ] && [ "$code_admin" = 0 ] && [ "$schema_code" = 0 ] \
+  && grep -q "created apps/government/service.json" <<<"$out" \
+  && grep -q "created apps/admin/service.json" <<<"$out_admin"; then
+  pass=$((pass+1)); echo "PASS missing-manifest fixture creates schema-valid service.json with policy sql_capability_consumes"
+else
+  fail=$((fail+1)); echo "FAIL missing-manifest fixture: codes=$code/$code_admin/$schema_code"; echo "$out"; echo "$out_admin"; echo "$schema_out"
+fi
+
 if [ "${COMPOSER_NEGATIVE:-0}" = "1" ]; then
   d=$(copy); cp -r "$ROOT/modules" "$d/" 2>/dev/null; cp -r "$ROOT/packages" "$d/" 2>/dev/null
   mkdir -p "$d/.private"; cp -r "$ROOT/.private/azguard-private" "$d/.private/" 2>/dev/null

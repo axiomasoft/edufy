@@ -179,6 +179,7 @@ use AiCore\Presentation\Console\ExecuteAiRunsCommand;
 use AiCore\Presentation\Console\MaintainAiRunLeasesCommand;
 use AiCore\Presentation\Console\ProcessSessionClosuresCommand;
 use AiCore\Presentation\Console\ReconcileAiRunsCommand;
+use AiCore\Presentation\Console\ReconcileConsentRevocationsCommand;
 use AiCore\Presentation\Console\ReconcileCreditsCommand;
 use AiCore\Presentation\Console\RunAiDetectorsCommand;
 use AiCore\Presentation\Console\SweepAiSessionsCommand;
@@ -373,6 +374,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 MaintainAiRunLeasesCommand::class,
                 ProcessSessionClosuresCommand::class,
                 ApplyConsentRevocationsCommand::class,
+                ReconcileConsentRevocationsCommand::class,
                 ReconcileAiRunsCommand::class,
                 SweepAiSessionsCommand::class,
                 EvalTutorCommand::class,
@@ -382,7 +384,6 @@ final class AiCoreServiceProvider extends ServiceProvider
             ]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
-            $schedule->command('ai:ensure-partitions')->daily();
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:runs:leases')->everyMinute()->withoutOverlapping()->runInBackground();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
