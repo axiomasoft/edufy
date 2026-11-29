@@ -9,6 +9,9 @@ declare(strict_types=1);
  * Usage: php tools/tests/db-connection-hygiene.php [service]   Exit 0 = all assertions hold.
  */
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Database\Tenancy\TenantSqlTransaction;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Jobs\SyncJob;
@@ -19,6 +22,11 @@ $root = dirname(__DIR__, 2);
 require $root."/apps/{$service}/vendor/autoload.php";
 $app = require $root."/apps/{$service}/bootstrap/app.php";
 $app->make(Kernel::class)->bootstrap();
+// A bootstrap-installed console exception handler can render a failed probe with exit code zero.
+set_exception_handler(static function (Throwable $e): never {
+    fwrite(STDERR, 'FAIL hygiene: '.$e->getMessage()."\n");
+    exit(1);
+});
 
 $fail = 0;
 $check = static function (string $name, bool $ok, string $detail = '') use (&$fail): void {
@@ -73,6 +81,41 @@ DB::select("SELECT set_config('edufy.tenant_probe', 'in-tx', true)");
 $app['events']->dispatch(new JobProcessing('sync', $job));
 $check('an open transaction is never reset underneath', $value("SELECT current_setting('edufy.tenant_probe', true)") === 'in-tx');
 DB::rollBack();
+
+$tenant = $app->make(TenantContext::class);
+$sqlTx = $app->make(TenantSqlTransaction::class);
+$school = new TenantKey('school', $markers['edufy.tenant_id']);
+$settings = static fn (): array => array_values((array) DB::selectOne(
+    "SELECT current_setting('edufy.tenant_type', true) AS type, current_setting('edufy.tenant_id', true) AS id",
+    [],
+    false,
+));
+$checkCleared = static function (string $after) use ($settings, $check, $sqlTx): void {
+    [$type, $id] = $settings();
+    $check("tenant settings cleared after {$after}", in_array($type, [null, ''], true) && in_array($id, [null, ''], true));
+    $check("tenant transaction inactive after {$after}", ! $sqlTx->isActive());
+};
+
+$tenant->runFor($school, function () use ($sqlTx, $app, $job, $school, $settings, $check, $checkCleared): void {
+    $sqlTx->run(function () use ($app, $job, $school, $settings, $check, $sqlTx): void {
+        $check('tenant settings visible inside transaction', $settings() === ['school', $school->id]);
+        $app['events']->dispatch(new JobProcessing('sync', $job));
+        $check('JobProcessing preserves the active tenant transaction', $sqlTx->isActive() && $settings() === ['school', $school->id]);
+    });
+    $checkCleared('commit');
+
+    $rollback = new RuntimeException('roll back the tenant transaction');
+    try {
+        $sqlTx->run(function () use ($rollback, $settings, $school, $check): never {
+            $check('tenant settings visible before rollback', $settings() === ['school', $school->id]);
+            throw $rollback;
+        });
+        $check('rollback exception propagated', false);
+    } catch (RuntimeException $e) {
+        $check('rollback exception propagated', $e === $rollback);
+    }
+    $checkCleared('rollback');
+});
 
 echo 'db-connection-hygiene: '.($fail === 0 ? 'OK' : "{$fail} failed")."\n";
 exit($fail === 0 ? 0 : 1);
