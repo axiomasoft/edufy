@@ -22,6 +22,7 @@ use AiCore\Tests\Support\ErasureRequests;
 use AiCore\Tests\Support\InteractiveWorld;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Deadline;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,26 @@ final class RunRequestWireTest extends ServiceTestCase
     {
         app(TenantContext::class)->clear();
         parent::tearDown();
+    }
+
+    public function test_short_deadline_refuses_before_reserving_or_creating_a_task(): void
+    {
+        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => '1.0000']);
+        $reservations = Mockery::mock(CommerceReservations::class);
+        $reservations->shouldNotReceive('reserve');
+        app()->instance(CommerceReservations::class, $reservations);
+
+        $this->withHeader(Deadline::HEADER, '500');
+        $response = $this->wire('runs.request', ['request' => $this->body()]);
+        $this->scope(function (): void {
+            self::assertSame(0, AiTask::query()->count());
+            self::assertSame(0, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->count());
+        });
+        $response->assertStatus(503)
+            ->assertJsonPath('code', 'unavailable')
+            ->assertJsonPath('outcome', 'not_applied')
+            ->assertJsonPath('details.0.reason', 'wire.deadline_exceeded')
+            ->assertJsonPath('details.1.reason', 'commerce.reserve');
     }
 
     public function test_request_requires_principal_school_and_operation_on_every_replay(): void

@@ -9,6 +9,7 @@ use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Application\Run\ResolveSubjectScope;
 use AiCore\Application\Run\RunDataAdmission;
+use AiCore\Application\Run\RunRequestObservations;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunHandle;
 use AiCore\Contracts\AgentRunner;
@@ -19,6 +20,7 @@ use AiCore\Domain\Models\RunRequestAdmission;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Deadline;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
 use Edufy\Wire\Server\HandlerResult;
@@ -35,7 +37,7 @@ use WeakMap;
 /** The runner owns committed admission/reservation/task phases. Only the final wire receipt runs under wire locks. */
 final readonly class RunRequestsHandlers
 {
-    /** @var WeakMap<OperationRequest, array{actor: string, binding: string, run: AgentRunRequest, handle: ?AgentRunHandle}> */
+    /** @var WeakMap<OperationRequest, array{observations: RunRequestObservations, actor: string, binding: string, run: AgentRunRequest, handle: ?AgentRunHandle}> */
     private WeakMap $prepared;
 
     public function __construct(
@@ -59,6 +61,11 @@ final readonly class RunRequestsHandlers
         if (($data['school_id'] ?? null) !== $key->id) {
             throw new WireException(ErrorCode::Forbidden);
         }
+        $deadline = RunRequestObservations::requestDeadline() ?? Deadline::fromIncomingHeader(
+            request()->header(Deadline::HEADER), RunRequestObservations::SENSITIVE_BUDGET_MS,
+        );
+        $observations = new RunRequestObservations($deadline);
+        $observations->requireBudget(Deadline::MIN_CALL_BUDGET_MS, 'identity.principal');
         $actor = $this->principals->accountId($request->actorCredential, $key->id, $request->operation->id);
         if (($data['initiated_by'] ?? $actor) !== $actor || ($data['credit_account_id'] ?? null) !== null) {
             throw new WireException(ErrorCode::Forbidden);
@@ -74,8 +81,8 @@ final readonly class RunRequestsHandlers
             || strlen(json_encode($data['input'], JSON_THROW_ON_ERROR)) > 65536) {
             throw new WireException(ErrorCode::Invalid);
         }
-        $this->tenant->runFor($key, function () use ($actor, $key): void {
-            if (! $this->memberships->inSchool($actor, $key->id)->hasMembership()) {
+        $this->tenant->runFor($key, function () use ($actor, $key, $observations): void {
+            if (! $observations->rememberMembership($key->id, $actor, fn () => $this->memberships->inSchool($actor, $key->id))->hasMembership()) {
                 throw new WireException(ErrorCode::Forbidden);
             }
         });
@@ -89,7 +96,7 @@ final readonly class RunRequestsHandlers
             externalSessionId: $data['external_session_id'] ?? null,
         );
         $binding = 'ai.run.request:'.$request->caller->service.':'.$actor;
-        $this->prepared[$request] = ['actor' => $actor, 'binding' => $binding, 'run' => $run, 'handle' => null];
+        $this->prepared[$request] = ['observations' => $observations, 'actor' => $actor, 'binding' => $binding, 'run' => $run, 'handle' => null];
 
         // The service provider binds authorize, prepare and revalidate. Observe a retained
         // receipt here so its current authority is available before the local transaction.
@@ -138,7 +145,7 @@ final readonly class RunRequestsHandlers
         $this->tenant->runFor(RunScope::key($request), function () use ($request, $context, $run): void {
             try {
                 // This also re-observes entitlement and consent before returning an existing operation's task.
-                $handle = $this->runner->run($run);
+                $handle = RunRequestObservations::runWith($context['observations'], fn () => $this->runner->run($run));
             } catch (ValidationException $error) {
                 $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $run->schoolId)->where('operation_id', $run->operationId)->first();
                 if ($intent !== null && ! in_array($intent->state, [AiRunIntent::REJECTED, 'released'], true)) {
@@ -163,7 +170,7 @@ final readonly class RunRequestsHandlers
             ->where('operation_id', $request->operationId)->first() ?? throw new WireException(ErrorCode::NotFound);
         $this->assertBinding($admission->input_hash, $admission->authorization_binding, $hash, $binding, $request->fingerprint);
         $run = $this->admittedRun($context['run'], $admission->run_operation_id);
-        $handle = $this->tenant->runFor(RunScope::key($request), function () use ($run): AgentRunHandle {
+        $handle = $this->tenant->runFor(RunScope::key($request), function () use ($run, $context): AgentRunHandle {
             $task = AiTask::query()->where('ai_tasks.school_id', $run->schoolId)->where('operation_id', $run->operationId)
                 ->first() ?? throw new WireException(ErrorCode::NotFound);
             if (! hash_equals((string) $task->request_hash, $run->requestHash())) {
@@ -172,12 +179,14 @@ final readonly class RunRequestsHandlers
             // Use the runner's read-side authorities directly. Erasure during a remote
             // observation must never turn a replay into a new reservation or task.
             OwnerAdmission::require('ai.application.run.startagentrun.run');
-            if (! app(EntitlementPort::class)->isAgentEnabled(schoolId: $run->schoolId, agentCode: $run->agentCode)) {
+            $observations = $context['observations'];
+            if (! $observations->rememberEntitlement($run->schoolId, $run->agentCode,
+                fn () => app(EntitlementPort::class)->isAgentEnabled(schoolId: $run->schoolId, agentCode: $run->agentCode))) {
                 throw new WireException(ErrorCode::Forbidden);
             }
             try {
                 $scope = app(ResolveSubjectScope::class)->resolve($run, $this->agents->get(code: $run->agentCode));
-                app(RunDataAdmission::class)->observe($scope->schoolId, $scope->studentId, $run->agentCode);
+                RunRequestObservations::runWith($observations, fn () => app(RunDataAdmission::class)->observe($scope->schoolId, $scope->studentId, $run->agentCode));
             } catch (ValidationException $error) {
                 throw new WireException(isset($error->errors()['consent']) ? ErrorCode::Forbidden : ErrorCode::Invalid);
             }
