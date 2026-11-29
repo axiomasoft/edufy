@@ -10,6 +10,7 @@ use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Contracts\ProfileWriteAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Wire\Deadline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -27,13 +28,18 @@ final readonly class RunDataAdmission
         }
         $this->outsideLocalTransaction() || throw new LogicException('Provider data admission must observe owners outside a transaction.');
         TenantKey::assertColumn($this->tenant, $schoolId);
-        $consent = $this->consents->current($studentId, 'personal_data', ConsentScope::School, $schoolId);
+        $observations = RunRequestObservations::current();
+        $loadConsent = fn () => $this->consents->current($studentId, 'personal_data', ConsentScope::School, $schoolId);
+        $consent = $observations === null ? $loadConsent() : $observations->rememberConsent($schoolId, $studentId, 'personal_data', $loadConsent);
+        $schoolErasures = fn (): array => $this->erasure->requests($studentId);
+        $platformErasures = fn (): array => $this->tenant->runFor(TenantKey::platform(), $schoolErasures);
         if ($consent === null || ! $consent->granted || $consent->studentId !== $studentId || $consent->schoolId !== $schoolId || $consent->type !== 'personal_data'
-            || $this->erasure->requests($studentId) !== []
-            || $this->tenant->runFor(TenantKey::platform(), fn (): array => $this->erasure->requests($studentId)) !== []) {
+            || ($observations?->rememberErasures("school:{$schoolId}", $studentId, $schoolErasures) ?? $schoolErasures()) !== []
+            || ($observations?->rememberErasures('platform:platform', $studentId, $platformErasures) ?? $platformErasures()) !== []) {
             throw ValidationException::withMessages(['consent' => ['Current consent and absence of erasure are required before provider processing.']]);
         }
         if (in_array($agentCode, ['lesson_summary', 'recommendations'], true)) {
+            $observations?->requireBudget(Deadline::MIN_CALL_BUDGET_MS, 'profile.write_admission');
             $this->profiles->assertProfileUpdatesAllowed($studentId, $schoolId);
         }
 

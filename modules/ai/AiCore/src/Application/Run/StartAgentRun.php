@@ -58,7 +58,9 @@ final readonly class StartAgentRun implements AgentRunner
         $requestHash = $request->operationId === null ? null : $request->requestHash();
         $definition = OwnerAdmission::resolve($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
 
-        if (! OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {
+        $observations = RunRequestObservations::current();
+        $loadEntitlement = fn (): bool => OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode);
+        if (! ($observations?->rememberEntitlement($request->schoolId, $request->agentCode, $loadEntitlement) ?? $loadEntitlement())) {
             throw ValidationException::withMessages(['agent_code' => ['Агент отключён для школы.']]);
         }
 
@@ -90,6 +92,7 @@ final readonly class StartAgentRun implements AgentRunner
         }
         $estimate = $rawEstimate;
         $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
+        $observations?->requireBudget(RunRequestObservations::RESERVE_MIN_REMAINING_MS, 'commerce.reserve');
         $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
             operationId: $request->operationId, requestHash: $request->requestHash(), consentRef: $consentRef);
         // The reserved intent is the authority for money after an admission retry.
