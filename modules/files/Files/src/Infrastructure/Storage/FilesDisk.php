@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Storage;
 
-use Files\Contracts\FileBytes;
-use Illuminate\Contracts\Filesystem\Filesystem;
+use Files\Contracts\ReadableFileBytes;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use RuntimeException;
 
 /** Bytes live only on the files disk. The key is never returned to a caller. */
-final class FilesDisk implements FileBytes
+final class FilesDisk implements ReadableFileBytes
 {
     public const string CANONICAL_DISK = 'files';
 
@@ -38,6 +38,44 @@ final class FilesDisk implements FileBytes
         }
 
         return $bytes;
+    }
+
+    /** @return resource */
+    public function readStream(string $key)
+    {
+        $this->assertInsideRoot($key);
+
+        $stream = $this->disk()->readStream($key);
+        if (! is_resource($stream)) {
+            throw new RuntimeException('Cannot open file byte stream.');
+        }
+
+        return $stream;
+    }
+
+    public function localAccelPath(string $key): ?string
+    {
+        $this->assertInsideRoot($key);
+        if (str_contains($key, '\\')) {
+            return null;
+        }
+
+        $root = $this->root();
+        $realRoot = realpath($root);
+        // A custom accel root must match the alias configured in Nginx.
+        $accelRoot = config('files.storage.accel_root', '/var/www/html/storage/app/files');
+        if ($realRoot === false || ! is_string($accelRoot) || ! str_starts_with($accelRoot, '/') || $realRoot !== realpath($accelRoot)) {
+            return null;
+        }
+
+        $path = $root.'/'.$key;
+        $realPath = realpath($path);
+        if ($realPath === false || ! str_starts_with($realPath, $realRoot.DIRECTORY_SEPARATOR)
+            || ! is_file($path) || is_link($path) || $this->disk()->getConfig()['driver'] !== 'local') {
+            return null;
+        }
+
+        return preg_replace('#/+#', '/', $key);
     }
 
     public function delete(string $key): void
@@ -110,7 +148,7 @@ final class FilesDisk implements FileBytes
         return true;
     }
 
-    private function disk(): Filesystem
+    private function disk(): FilesystemAdapter
     {
         return Storage::build([
             'driver' => 'local',

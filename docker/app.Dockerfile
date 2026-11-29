@@ -46,6 +46,16 @@ ENV APP_ENV=production APP_DEBUG=false PHP_OPCACHE_ENABLE=1 AUTORUN_ENABLED=fals
 RUN S6_INITIALIZED=true /etc/entrypoint.d/10-init-webserver-config.sh \
  && test -s /etc/nginx/nginx.conf && test -s /etc/nginx/site-opts.d/http.conf \
  && test -s /etc/nginx/site-opts.d/https.conf && test -s /etc/nginx/sites-available/ssl-full
+USER root
+RUN --mount=type=bind,source=docker/nginx/files-internal.conf,target=/tmp/files-internal.conf \
+    if [ "${SERVICE}" = "files" ]; then \
+      install -D -m 644 /tmp/files-internal.conf /etc/nginx/edufy-snippets/files-internal.conf \
+      && sed -i '/^server {/a\    include /etc/nginx/edufy-snippets/files-internal.conf;' /etc/nginx/conf.d/default.conf \
+      && grep -Fq 'include /etc/nginx/edufy-snippets/files-internal.conf;' /etc/nginx/conf.d/default.conf \
+      && printf '%s\n' '[www]' 'env[FILES_X_ACCEL_REDIRECT] = ${FILES_X_ACCEL_REDIRECT:-1}' > /usr/local/etc/php-fpm.d/zz-files-accel.conf \
+      && php-fpm -t \
+      && nginx -t; \
+    fi
 LABEL net.edufy.service="${SERVICE}" \
       net.edufy.runtime-secret-files="1" \
       org.opencontainers.image.revision="${GIT_SHA}" \

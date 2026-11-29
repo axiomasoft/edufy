@@ -54,6 +54,8 @@ final class FilesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->app->singleton(Infrastructure\Storage\FilesDisk::class);
+        $this->app->alias(Contracts\FileBytes::class, Contracts\ReadableFileBytes::class);
         $this->app->bind(FileBytePurge::class);
         $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
             $config = new MediaConfig($this->app['config']);
