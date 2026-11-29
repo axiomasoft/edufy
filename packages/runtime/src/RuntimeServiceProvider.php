@@ -26,6 +26,7 @@ use Edufy\Runtime\Database\Tenancy\TenantSqlPolicyRegistry;
 use Edufy\Runtime\Database\Tenancy\TenantSqlTransaction;
 use Edufy\Runtime\Http\HealthController;
 use Edufy\Runtime\Http\Middleware\CorrelationId;
+use Edufy\Runtime\Http\Middleware\WireDeadline;
 use Edufy\Runtime\Http\ReadinessController;
 use Edufy\Runtime\Logging\CorrelationContext;
 use Edufy\Runtime\Logging\CorrelationProcessor;
@@ -36,6 +37,7 @@ use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Runtime\Unavailable\UnavailableAuditPort;
 use Edufy\Runtime\Unavailable\UnavailableEventBus;
 use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -44,10 +46,12 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\Looping;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -92,6 +96,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             $config->set($key, $override === false || $override === '' ? str_replace(['{id}', '{schema}'], [$id, $schema ?? $id], $value) : $override);
         }
         $this->app->scoped(CorrelationContext::class);
+        $this->app->scoped(WireDeadline::class);
         // Structured logs: channel `json` (stderr), the default in production unless LOG_CHANNEL says otherwise.
         $config->set('logging.channels.json', [
             'driver' => 'monolog',
@@ -174,6 +179,26 @@ final class RuntimeServiceProvider extends ServiceProvider
         if (method_exists($kernel, 'prependMiddleware')) {
             $kernel->prependMiddleware(CorrelationId::class);
         }
+        $this->app['router']->aliasMiddleware('edufy.wire.deadline', WireDeadline::class);
+        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event): void {
+            if (! $event->request->is('internal/v1/*') || ! $this->app->bound(ContractCatalog::class)) {
+                return;
+            }
+            $catalog = $this->app->make(ContractCatalog::class);
+            $owner = $this->app->make(ServiceIdentity::class)->id;
+            if (in_array($owner, $catalog->owners(), true)) {
+                $operation = $catalog->byPath($owner, $event->request->getPathInfo());
+                if ($operation !== null) {
+                    $middleware = 'edufy.wire.deadline:'.$operation->timeoutClass;
+                    if (! in_array($middleware, $event->route->middleware(), true)) {
+                        $event->route->middleware($middleware);
+                    }
+                }
+            }
+        });
+        $this->app['events']->listen(TransactionBeginning::class, function (TransactionBeginning $event): void {
+            $this->app->make(WireDeadline::class)->applySqlTimeout($event->connection);
+        });
         Auth::extend('principal', fn ($app): PrincipalGuard => new PrincipalGuard($app->make(PrincipalResolver::class)));
         if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
             // services are built without withRouting(), so no RouteServiceProvider loads the compiled cache

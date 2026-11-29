@@ -23,6 +23,10 @@ final readonly class CorrelationId
             $response = $next($request);
             $response->headers->set(self::HEADER, $id);
 
+            if (! $response->headers->has('traceparent') && $this->context->traceparent() !== null) {
+                $response->headers->set('traceparent', $this->context->traceparent());
+            }
+
             return $response;
         } finally {
             $this->context->clear();
