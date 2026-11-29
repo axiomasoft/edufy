@@ -48,6 +48,7 @@ namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
 require_once __DIR__.'/lib/timing.php';
+require_once __DIR__.'/lib/probe-results.php';
 
 const SUITES = ['module' => ['unit', 'application', 'integration'], 'service' => ['boot', 'component'], 'package' => ['pgsql']];
 /** Chassis package suites that need the run-owned database: package => suite => phpunit configuration. */
@@ -477,17 +478,17 @@ function writeModuleHarnessUntimed(string $harness, string $service, array $file
 }
 
 /** Child environment: no admin/role secrets except what the suite needs; run-scoped values set by the guard. */
-function childEnv(array $extra): array
+function childEnv(array $extra, bool $fakeDrivers = true): array
 {
     $env = getenv();
     foreach (array_keys($env) as $key) {
         if (str_starts_with($key, 'EDUFY_DB_') || str_starts_with($key, 'EDUFY_TEST_') || str_starts_with($key, 'DB_')
-            || $key === 'DATABASE_URL') {
+            || $key === 'DATABASE_URL' || array_key_exists($key, FAKE_DRIVERS)) {
             unset($env[$key]);
         }
     }
 
-    return array_merge($env, ['APP_ENV' => 'testing', 'APP_KEY' => TEST_APP_KEY, 'APP_DEBUG' => 'false'], FAKE_DRIVERS, $extra);
+    return array_merge($env, ['APP_ENV' => 'testing', 'APP_KEY' => TEST_APP_KEY, 'APP_DEBUG' => 'false'], $fakeDrivers ? FAKE_DRIVERS : [], $extra);
 }
 
 function runProcess(array $command, string $cwd, array $env): int
@@ -596,8 +597,65 @@ function classify(?array $result, int $exit): string
     return 'passed';
 }
 
+/** Derive the classification from the environment and fixtures used by this run. */
+function deriveBindingEvidence(array $summary, array $envUsed, array $ownerFixtures, ?array $rawReceipt, string $storageRoot): array
+{
+    $synthetic = [];
+    if ($summary['kind'] === 'module' && $summary['suite'] === 'unit') {
+        $synthetic[] = 'no_database';
+    }
+    $fakeKeys = array_keys(array_filter(array_intersect_key($envUsed, FAKE_DRIVERS), static fn ($value): bool => $value === 'fake'));
+    if ($fakeKeys !== []) {
+        $synthetic[] = 'fake_drivers:'.implode(',', $fakeKeys);
+    }
+    if ($ownerFixtures !== []) {
+        $synthetic[] = 'owner_boundary_fixtures:'.implode(',', $ownerFixtures);
+    }
+    $mode = $synthetic === [] ? 'live' : 'double';
+    $harness = $storageRoot.'/harness';
+    $marker = $harness.'/binding-evidence.json';
+    if ($storageRoot !== '' && (file_exists($marker) || is_link($marker))) {
+        if (is_link($harness) || is_link($marker) || ! is_file($marker)) {
+            refuse('invalid run binding evidence file');
+        }
+        try {
+            $requested = readJson($marker)['binding_mode'] ?? null;
+        } catch (\Throwable) {
+            refuse('invalid run binding evidence JSON');
+        }
+        if ($requested === 'live' && $synthetic !== []) {
+            refuse('cannot claim binding_mode=live while fake drivers or owner boundary fixtures are active');
+        }
+        if ($requested === 'unavailable') {
+            $mode = 'unavailable';
+            $synthetic[] = 'unavailable_ports';
+        }
+    }
+
+    $commit = Probe\bindingGitOutput(root(), 'rev-parse', '--verify', 'HEAD') ?? revision();
+    $input = [];
+    foreach (['kind', 'target', 'service', 'suite', 'filter', 'test_ids_sha256'] as $key) {
+        $input[$key] = $summary[$key] ?? null;
+    }
+    $input['binding_mode'] = $mode;
+    $input['synthetic_edges'] = $synthetic;
+
+    return [
+        'binding_mode' => $mode,
+        'synthetic_edges' => $synthetic,
+        'receipt_binding' => [
+            'git_commit' => is_string($commit) && preg_match('/\A[0-9a-f]{40}\z/', $commit) === 1 ? $commit : null,
+            'dirty_tree' => Probe\bindingGitOutput(root(), 'status', '--porcelain') !== '',
+            'input_digest_sha256' => hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)),
+            'image_digest' => getenv('EDUFY_IMAGE_DIGEST') ?: null,
+            'junit_sha256' => $rawReceipt['sha256'] ?? null,
+            'derived_by' => 'tools/bin/test',
+        ],
+    ];
+}
+
 /** Retain only the original report, never arbitrary application storage or environment secrets. */
-function retainJUnit(string $source, array $opts, ?int $childExit): ?array
+function retainJUnit(string $source, array $opts, ?int $childExit, array $evidence): ?array
 {
     if (! isset($opts['out']) || ! is_string($opts['out'])) {
         return null;
@@ -632,6 +690,8 @@ function retainJUnit(string $source, array $opts, ?int $childExit): ?array
         $receipt['status'] = 'retained';
         $receipt['sha256'] = hash('sha256', $bytes);
     }
+    $evidence['receipt_binding']['junit_sha256'] = $receipt['sha256'];
+    $receipt += $evidence;
     $receiptBytes = encodeJson($receipt, 2);
     if (file_put_contents($destination.'/receipt.json', $receiptBytes, LOCK_EX) !== strlen($receiptBytes)) {
         refuse('cannot persist original JUnit receipt: '.$destination);
@@ -643,8 +703,20 @@ function retainJUnit(string $source, array $opts, ?int $childExit): ?array
     return ['directory' => $destination] + $receipt;
 }
 
+function retainRunEvidence(array $summary, array $opts, array $env, array $fixtures, string $storageRoot, string $junit, ?int $exit): array
+{
+    $evidence = deriveBindingEvidence($summary + ['filter' => $opts['filter'] ?? null], $env, $fixtures, null, $storageRoot);
+    $raw = retainJUnit($storageRoot.$junit, $opts, $exit, $evidence);
+    $evidence['receipt_binding']['junit_sha256'] = $raw['sha256'] ?? null;
+
+    return $evidence + ['raw_report' => $raw];
+}
+
 function finish(array $summary, array $opts): never
 {
+    if (! isset($summary['binding_mode'])) {
+        $summary += deriveBindingEvidence($summary + ['filter' => $opts['filter'] ?? null], [], [], null, '');
+    }
     if ($GLOBALS['timingFailed'] ?? false) {
         $summary['status'] = 'failed';
         $summary['reason'] = 'Cannot persist harness timing events';
@@ -662,6 +734,14 @@ function finish(array $summary, array $opts): never
         $summary['failed'] ?? 0, $summary['errors'] ?? 0, $summary['skipped'] ?? 0, count($summary['deferred'] ?? []), $exit);
     echo $line, PHP_EOL;
     if (isset($opts['out']) && is_string($opts['out'])) {
+        if ($summary['kind'] === 'module') {
+            $command = sprintf('php tools/bin/test module %s --suite %s', $summary['target'], $summary['suite']);
+            if (is_string($opts['filter'] ?? null)) {
+                $filter = $opts['filter'];
+                $command .= ' --filter '.(preg_match('/\A[A-Za-z0-9_]+\z/', $filter) === 1 ? $filter : escapeshellarg($filter));
+            }
+            $summary['command'] = $command.' --out {receipt}';
+        }
         writeJson($opts['out'], $summary, 2);
     }
     exit($exit);
@@ -743,6 +823,8 @@ function moduleCommand(string $module, string $suite, array $opts): never
     $storage = createStorage($appDir);
     $exit = 1;
     $childExit = null;
+    $envUsed = [];
+    $ownerFixtures = [];
     $result = null;
     $dbCreated = false;
     $ownerStorages = [];
@@ -776,10 +858,11 @@ function moduleCommand(string $module, string $suite, array $opts): never
             $selected = isset($opts['filter'])
                 ? filteredOwnerBoundaryTests($manifest, $command, $harness, $env)
                 : ($manifest['tests'] ?? []);
-            $env = array_merge($env, ownerBoundaryFixtures($manifest, $selected, $db, $storage, $service, $ownerStorages));
+            $env = array_merge($env, ownerBoundaryFixtures($manifest, $selected, $db, $storage, $service, $ownerStorages, $ownerFixtures));
         }
         $command = [...$command, '--log-junit', $harness.'/junit.xml'];
-        $exit = runProcess($command, $harness, $env);
+        $envUsed = $env;
+        $exit = runProcess($command, $harness, $envUsed);
         $childExit = $exit;
         $result = junit($harness.'/junit.xml', testClassMap($files));
         $moduleIndex = modules();
@@ -787,7 +870,8 @@ function moduleCommand(string $module, string $suite, array $opts): never
             array_merge(array_map(static fn (string $m): string => $moduleIndex[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
     } finally {
         try {
-            $summary['raw_report'] = retainJUnit($storage['root'].'/harness/junit.xml', $opts, $childExit);
+            $summary += retainRunEvidence($summary + ($result ?? []), $opts, $envUsed, $ownerFixtures,
+                $storage['root'], '/harness/junit.xml', $childExit);
         } finally {
             if (! isset($opts['keep'])) {
                 if ($dbCreated) {
@@ -864,7 +948,7 @@ function filteredOwnerBoundaryTestsUntimed(array $manifest, array $command, stri
 }
 
 /** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
-function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages): array
+function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages, array &$ownerFixtures): array
 {
     if ($selected === []) {
         return [];
@@ -921,6 +1005,8 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
                 }
             }
         }
+
+        $ownerFixtures = array_keys($owners);
 
         return array_merge($runtime === null ? [] : ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
             'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)]], [
@@ -1126,6 +1212,8 @@ function serviceCommand(string $service, string $suite, array $opts): never
     $storage = createStorage($appDir);
     $exit = 1;
     $childExit = null;
+    $envUsed = [];
+    $ownerFixtures = [];
     $result = null;
     $server = null;
     $dbCreated = false;
@@ -1145,7 +1233,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
             $cluster = null;
             createDatabase($db, $service, $service, false);
             $dbCreated = true;
-            $env = array_merge($env, ownerBoundaryFixtures($fixture, $fixture['tests'], $db, $storage, $service, $ownerStorages));
+            $env = array_merge($env, ownerBoundaryFixtures($fixture, $fixture['tests'], $db, $storage, $service, $ownerStorages, $ownerFixtures));
         }
         if ($withDatabase) {
             $server = pdo($db, 'postgres');
@@ -1183,6 +1271,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
                     if (runProcess([PHP_BINARY, root().'/tools/bin/db', 'migrate', $owner], root(), $dbEnv) !== 0) {
                         refuse('Component owner fixture migration failed');
                     }
+                    $ownerFixtures[] = $owner;
                 }
                 seedCanonicalFixtures($fixture['canonical_accounts'] ?? [], $db, $passwords);
                 $env['EDUFY_TEST_CANONICAL_ACCOUNTS'] = json_encode($fixture['canonical_accounts'] ?? [], JSON_THROW_ON_ERROR);
@@ -1201,7 +1290,8 @@ function serviceCommand(string $service, string $suite, array $opts): never
         }
         $command = [PHP_BINARY, $appDir.'/vendor/bin/phpunit', '--configuration', $appDir.'/phpunit.xml', '--testsuite', ucfirst($suite),
             '--log-junit', $storage['root'].'/junit.xml', '--colors=never'];
-        $exit = runProcess($command, $appDir, childEnv($env));
+        $envUsed = childEnv($env);
+        $exit = runProcess($command, $appDir, $envUsed);
         $childExit = $exit;
         $result = junit($storage['root'].'/junit.xml');
         if ($fixtureOnly) {
@@ -1220,7 +1310,8 @@ function serviceCommand(string $service, string $suite, array $opts): never
             array_merge($moduleDirs, ['apps/'.$service, 'packages']));
     } finally {
         try {
-            $summary['raw_report'] = retainJUnit($storage['root'].'/junit.xml', $opts, $childExit);
+            $summary += retainRunEvidence($summary + ($result ?? []), $opts, $envUsed, $ownerFixtures,
+                $storage['root'], '/junit.xml', $childExit);
         } finally {
             try {
                 if (! isset($opts['keep'])) {
@@ -1258,20 +1349,22 @@ function packageCommand(string $package, string $suite, array $opts): never
     $storage = createStorage($dir);
     $exit = 1;
     $childExit = null;
+    $envUsed = [];
     $result = null;
     $dbCreated = false;
     try {
         createDatabase($db, 'public', $package, false);
         $dbCreated = true;
         $junit = $storage['root'].'/harness/junit.xml';
-        $env = childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
-            'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']]);
-        $exit = runProcess([PHP_BINARY, $dir.'/vendor/bin/phpunit', '-c', $dir.'/'.$config, '--log-junit', $junit, '--colors=never'], $dir, $env);
+        $envUsed = childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
+            'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']], fakeDrivers: false);
+        $exit = runProcess([PHP_BINARY, $dir.'/vendor/bin/phpunit', '-c', $dir.'/'.$config, '--log-junit', $junit, '--colors=never'], $dir, $envUsed);
         $childExit = $exit;
         $result = junit($junit);
     } finally {
         try {
-            $summary['raw_report'] = retainJUnit($storage['root'].'/harness/junit.xml', $opts, $childExit);
+            $summary += retainRunEvidence($summary + ($result ?? []), $opts, $envUsed, [],
+                $storage['root'], '/harness/junit.xml', $childExit);
         } finally {
             if (! isset($opts['keep'])) {
                 if ($dbCreated) {
@@ -1332,10 +1425,10 @@ function testFiles(string $dir, array $excludeTop = []): array
     });
 }
 
-function ownerBoundaryFixtures(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages): array
+function ownerBoundaryFixtures(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages, array &$ownerFixtures): array
 {
-    return timingSpan('fixtures.setup', static function () use ($manifest, $selected, $db, $storage, $service, &$ownerStorages): array {
-        return ownerBoundaryFixturesUntimed($manifest, $selected, $db, $storage, $service, $ownerStorages);
+    return timingSpan('fixtures.setup', static function () use ($manifest, $selected, $db, $storage, $service, &$ownerStorages, &$ownerFixtures): array {
+        return ownerBoundaryFixturesUntimed($manifest, $selected, $db, $storage, $service, $ownerStorages, $ownerFixtures);
     });
 }
 

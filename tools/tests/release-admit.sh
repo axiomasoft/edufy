@@ -97,7 +97,12 @@ if ($args[0] === 'compose') {
         $config = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
         switch ($fault) {
             case 'secret-swap':
-                $config['secrets']['school_db_password']['file'] = $config['secrets']['identity_db_password']['file'];
+                foreach ($config['services']['school-http']['volumes'] as &$volume) {
+                    if ($volume['target'] === '/run/secrets/school') {
+                        $volume['source'] = getenv('EDUFY_SECRETS_DIR').'/identity';
+                    }
+                }
+                unset($volume);
                 break;
             case 'compose-worker':
                 $config['services']['school-worker']['image'] = $config['services']['identity-http']['image'];
@@ -133,6 +138,15 @@ if (str_starts_with($fault, 'doctor-') && $args[0] === 'exec' && str_ends_with($
     exit($fault === 'doctor-http-down' ? 1 : 0);
 }
 $images = json_decode(file_get_contents(getenv('FIXTURE_DIR').'/fixtures.json'), true, flags: JSON_THROW_ON_ERROR);
+if ($fault === 'rollout-change' && $args[0] === 'volume' && ($args[1] ?? null) === 'create') {
+    exit(count($args) === 7 && str_starts_with($args[3], 'com.docker.compose.project=')
+        && str_starts_with($args[5], 'com.docker.compose.volume=') ? 0 : 98);
+}
+if ($fault === 'rollout-change' && $args[0] === 'run' && end($args) === '/usr/local/lib/edufy/init-storage.php') {
+    [$id, $revision] = $images[$args[count($args) - 2]] ?? [null, null];
+    exit($revision === getenv('CANDIDATE_REVISION') && str_ends_with($args[count($args) - 3], $id.'_storage,target=/var/www/html/storage,volume-nocopy')
+        ? 0 : 98);
+}
 if (array_slice($args, 0, 4) === ['image', 'inspect', '--format', '{{json .Config.Labels}}'] && isset($images[$args[4]])) {
     [$id, $revision, $content] = $images[$args[4]];
     $fault = $id === getenv('FAULT_SERVICE') ? getenv('FAULT') : '';
@@ -264,6 +278,75 @@ receipt="$tmp/admitted.receipt.json"
 admit candidate "$CANDIDATE_REVISION" "$env" "$receipt" --expected-base-digest="$REGISTRY_BASE"
 assert_artifacts candidate "$env" "$receipt" "$CANDIDATE_REVISION"
 verify "$env"
+
+# A retained acceptance run links each verdict to a scenario receipt under its run directory.
+mkdir -p "$tmp/acceptance/scenarios"
+"$php_bin" /dev/stdin "$tmp/acceptance" <<'PHP_FIXTURE'
+<?php
+$dir = $argv[1];
+$revision = getenv('CANDIDATE_REVISION');
+$scenario = ['scenario' => 'owner wire', 'selector' => 'WireTest', 'required_binding_mode' => 'live'];
+$inventory = ['contours' => [['contour' => '01', 'scenarios' => [$scenario]]]];
+$test = [
+    'status' => 'passed', 'tests' => 1, 'passed' => 1, 'failed' => 0, 'errors' => 0, 'skipped' => 0,
+    'selector' => 'WireTest',
+    'binding_mode' => 'live', 'synthetic_edges' => [],
+    'receipt_binding' => [
+        'git_commit' => $revision, 'input_digest_sha256' => str_repeat('a', 64),
+        'junit_sha256' => str_repeat('b', 64), 'derived_by' => 'tools/bin/test',
+    ],
+];
+$summary = [
+    'completed' => true, 'exit_code' => 0, 'failed' => 0, 'head_sha' => $revision, 'scenarios' => 1,
+    'verdicts' => [['contour' => '01', 'scenario' => 'owner wire', 'selector' => 'WireTest',
+        'status' => 'passed', 'exit_code' => 0, 'receipt_file' => 'scenarios/live.json']],
+];
+$write = static function (string $path, array $data) use ($dir): void {
+    file_put_contents($dir.'/'.$path, json_encode($data, JSON_THROW_ON_ERROR));
+};
+$write('inventory.json', $inventory);
+$write('scenarios/live.json', $test);
+$write('summary.json', $summary);
+$write('wrong-revision.json', array_replace($summary, ['head_sha' => getenv('PREVIOUS_REVISION')]));
+$missing = $test;
+unset($missing['binding_mode']);
+foreach ([
+    'missing-mode' => $missing,
+    'weak-mode' => array_replace($test, ['binding_mode' => 'double', 'synthetic_edges' => ['fake']]),
+    'empty-mixed' => array_replace($test, ['binding_mode' => 'mixed']),
+    'skipped-test' => array_replace($test, ['skipped' => 1]),
+    'wrong-test-revision' => array_replace($test, ['receipt_binding' => array_replace($test['receipt_binding'], ['git_commit' => getenv('PREVIOUS_REVISION')])]),
+] as $name => $receipt) {
+    $verdict = $summary['verdicts'][0];
+    unset($verdict['receipt_file']);
+    $write($name.'.json', array_replace($summary, ['verdicts' => [$verdict + ['receipt' => $receipt]]]));
+}
+PHP_FIXTURE
+admit_acceptance() {
+  admit_bundle candidate "$CANDIDATE_REVISION" "$2" --acceptance-receipt="$tmp/acceptance/$1.json" \
+    --acceptance-inventory="$tmp/acceptance/inventory.json"
+}
+admit_acceptance summary "$tmp/strict-bundle"
+verify_bundle "$tmp/strict-bundle"
+"$php_bin" -r '
+    $evidence = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR)["acceptance_evidence"];
+    exit($evidence["receipt_sha256"] === hash_file("sha256", $argv[2])
+        && $evidence["revision"] === getenv("CANDIDATE_REVISION")
+        && $evidence["scenarios_verified"] === 1 && $evidence["binding_modes"] === ["live" => 1] ? 0 : 1);
+' "$tmp/strict-bundle/receipt.json" "$tmp/acceptance/summary.json"
+reject 'missing or invalid binding_mode' admit_acceptance missing-mode "$tmp/rejected-bundle"
+reject 'binding_mode=double does not satisfy required_binding_mode=live' admit_acceptance weak-mode "$tmp/rejected-bundle"
+reject 'acceptance receipt revision differs' admit_acceptance wrong-revision "$tmp/rejected-bundle"
+reject 'invalid synthetic_edges for binding_mode=mixed' admit_acceptance empty-mixed "$tmp/rejected-bundle"
+reject 'expected passed status and zero' admit_acceptance skipped-test "$tmp/rejected-bundle"
+reject 'receipt_binding.git_commit must match' admit_acceptance wrong-test-revision "$tmp/rejected-bundle"
+[[ ! -e "$tmp/rejected-bundle" ]]
+if [[ ! -f tools/bin/lib/image-attestations.php ]]; then
+  reject 'requires tools/bin/lib/image-attestations.php' \
+    admit_bundle candidate "$CANDIDATE_REVISION" "$tmp/rejected-bundle" --attestations-dir="$tmp/acceptance"
+  [[ ! -e "$tmp/rejected-bundle" ]]
+fi
+
 EDUFY_SCHOOL_DB_USERNAME=school_migrator verify "$env"
 FAULT=compose-worker reject 'school-worker: Compose image differs' verify "$env"
 FAULT=compose-migrator reject 'school-scheduler: Compose DB_USERNAME must be school_runtime' verify "$env"
@@ -424,7 +507,7 @@ rollout="$tmp/checkout"
 mkdir -p "$rollout/docker" "$rollout/tools/bin/lib" "$rollout/architecture/manifests"
 cp docker/Makefile "$rollout/docker/"
 cp tools/bin/compose-prod tools/bin/release-admit "$rollout/tools/bin/"
-cp tools/bin/lib/workspace.php "$rollout/tools/bin/lib/"
+cp tools/bin/lib/workspace.php tools/bin/lib/probe-results.php "$rollout/tools/bin/lib/"
 cp architecture/manifests/resource-budgets.json "$rollout/architecture/manifests/"
 ln -s "$ROOT/apps" "$rollout/apps"
 for target in prod-config prod-up prod-db-migrate prod-deploy-code prod-restart; do
