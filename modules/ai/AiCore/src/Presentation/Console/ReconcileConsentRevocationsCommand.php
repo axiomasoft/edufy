@@ -27,11 +27,14 @@ final class ReconcileConsentRevocationsCommand extends Command
             return self::FAILURE;
         }
 
+        $operatorId = is_string($operator) && trim($operator) !== '' ? trim($operator) : null;
+
         try {
             $result = $worker->reconcile(
                 intentIds: $ids,
                 reason: $reason,
-                operatorId: is_string($operator) && trim($operator) !== '' ? trim($operator) : null,
+                operatorId: $operatorId,
+                ownerLabel: 'reconcile:'.($operatorId ?? 'console'),
             );
         } catch (InvalidArgumentException|RuntimeException $error) {
             $this->error($error->getMessage());
