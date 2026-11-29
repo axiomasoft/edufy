@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * tools/bin/isolation <service> [--out=<dir>] [--level=<n>]
+ * tools/bin/isolation <service> [--out=<dir>] [--level=<n>] [--emit-ast-facts[=<path>]] [--allow-partial]
  *
  * Isolation probe of one service in the context of its own application (standard §10):
  *  - PHPStan + Larastan with apps/<s>/vendor/autoload.php over the service's module sources (the mirrored copies in
@@ -13,16 +13,17 @@ declare(strict_types=1);
  *  - composer-dependency-analyser per module (autoload section, app vendor): shadow / unused / unknown symbols.
  * Requires: composer -d apps/<s> install (vendor present) and composer -d tools install. Run in the tools container.
  * Writes <out>/<s>.json (counts + top entries) and prints a one-line summary. Findings are enforced by tools/tests/isolation-gate.php:
- * exit 0 when the probe ran (whatever it found), 1 when it could not run, 64 usage.
+ * exit 1 on probe failure or refused partial facts, 64 on invalid usage. The gate also enforces dependency findings.
  */
 
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+require_once __DIR__.'/lib/ast-facts.php';
 
 [$args, $opts] = parseArgs($argv);
 if (count($args) !== 1 || preg_match(SERVICE_ID, $args[0]) !== 1) {
-    fwrite(STDERR, "Usage: tools/bin/isolation <service> [--out=<dir>] [--level=<n>]\n");
+    fwrite(STDERR, "Usage: tools/bin/isolation <service> [--out=<dir>] [--level=<n>] [--emit-ast-facts[=<path>]] [--allow-partial]\n");
     exit(64);
 }
 $id = $args[0];
@@ -36,6 +37,21 @@ $level = (int) ($opts['level'] ?? 0);
 $phpBinary = escapeshellarg(PHP_VERSION_ID >= 80500 ? PHP_BINARY : 'php8.5');
 $work = $out.'/'.$id;
 @mkdir($work, 0777, true);
+// Concurrent probes for the same service share the PHPStan config, staging path and result cache.
+$workLock = fopen($work, 'r');
+if (! $workLock || ! flock($workLock, LOCK_EX)) {
+    fail("Cannot lock isolation work directory {$work}");
+}
+$destination = $opts['emit-ast-facts'] ?? true;
+$destination = $destination === true ? $out.'/'.$id.'.ast-facts.json' : $destination;
+if ($destination === '') {
+    fail('Invalid facts destination', 64);
+}
+$destination = str_starts_with($destination, '/') ? $destination : $root.'/'.$destination;
+if (realpath(dirname($destination)) === realpath($out) && basename($destination) === $id.'.json') {
+    fail('Facts destination collides with the isolation report', 64);
+}
+$stagingPath = $work.'/ast-facts.staging.json';
 
 if (! is_file($app.'/vendor/autoload.php')) {
     fail("isolation: apps/{$id}/vendor missing; run composer -d apps/{$id} install");
@@ -75,28 +91,22 @@ $ownerOf = static function (string $class) use ($owners, $service, $id): string 
 $result = ['service' => $id, 'modules' => $service['modules'], 'level' => $level, 'phpstan' => null, 'dependency_analyser' => []];
 
 // PHPStan (+ Larastan) in the app's context.
+$mirrorMap = buildVendorMirrorMap($root, $service);
 $paths = [];
-foreach ($service['modules'] as $module) {
-    $src = $app.'/vendor/'.$modules[$module]['name'].'/src';
-    if (is_dir($src)) {
-        $paths[] = $src;
+$scannedFiles = [];
+foreach (astFactsSourceRoots($root, $mirrorMap) as $path => $relative) {
+    if (! is_dir($path)) {
+        fail("isolation: missing installed source directory {$relative}");
     }
-    // Every other production autoload root of the module (database/factories, database/seeders) is part of
-    // what the app loads, so it is analysed too (classes outside src/ were invisible before).
-    $manifest = json_decode((string) @file_get_contents($app.'/vendor/'.$modules[$module]['name'].'/composer.json'), true);
-    foreach ((array) ($manifest['autoload']['psr-4'] ?? []) as $dirs) {
-        foreach ((array) $dirs as $dir) {
-            $extra = rtrim($app.'/vendor/'.$modules[$module]['name'].'/'.trim((string) $dir, '/'), '/');
-            if ($extra !== $src && is_dir($extra) && ! in_array($extra, $paths, true)) {
-                $paths[] = $extra;
-            }
-        }
+    foreach (astFactsPhpFiles($path) as $file) {
+        $scannedFiles[$relative.substr($file, strlen($path))] = $file;
+        $paths[$path] = $path;
     }
 }
-// An explicit BFF presentation provider is production code too; modules=[] must not mean an empty probe.
-if (($service['app_providers'] ?? []) !== [] && is_dir($app.'/src')) {
-    $paths[] = $app.'/src';
-}
+$scanned = count($scannedFiles);
+$emptyBff = $paths === [] && $service['kind'] === 'bff' && $service['modules'] === [] && ($service['app_providers'] ?? []) === [];
+$fingerprints = astFactsFingerprints($root, $id);
+$matchingSources = $fingerprints['sources_sha256'] === astFactsDigest(astFactsFileHashes($scannedFiles));
 if ($paths !== []) {
     // Module code is analysed statically only (scanDirectories): executing it would fatal at include time when it
     // implements an interface of another service. The bootstrap shim loads the app autoloader without the module
@@ -109,16 +119,42 @@ if ($paths !== []) {
         ."foreach (\$loader->getPrefixesPsr4() as \$prefix => \$dirs) { \$dirs = array_values(array_filter(\$dirs, \$keep)); if (\$dirs !== []) { \$clean->setPsr4(\$prefix, \$dirs); } }\n"
         ."\$loader->unregister();\n\$clean->register(true);\n";
     file_put_contents($work.'/bootstrap.php', $shim);
-    $neon = "includes:\n    - {$root}/tools/vendor/larastan/larastan/extension.neon\nparameters:\n    level: {$level}\n    tmpDir: {$work}/phpstan-tmp\n"
+    $neon = "includes:\n    - {$root}/tools/vendor/larastan/larastan/extension.neon\n    - {$root}/tools/phpstan/ast-facts.neon\nparameters:\n    level: {$level}\n    tmpDir: {$work}/phpstan-tmp\n"
         ."    reportUnmatchedIgnoredErrors: false\n    treatPhpDocTypesAsCertain: false\n    bootstrapFiles:\n        - {$work}/bootstrap.php\n    scanDirectories:\n"
         .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths))."    paths:\n"
         .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths));
+    $neon .= "    edufyAstFacts:\n        service: ".json_encode($id)."\n        repoRoot: ".json_encode($root, JSON_UNESCAPED_SLASHES)
+        ."\n        outputPath: ".json_encode($stagingPath, JSON_UNESCAPED_SLASHES)."\n        vendorMirrorMap:\n";
+    foreach ($mirrorMap as $prefix => $relative) {
+        $neon .= '            '.json_encode($prefix, JSON_UNESCAPED_SLASHES).': '.json_encode($relative, JSON_UNESCAPED_SLASHES)."\n";
+    }
     file_put_contents($work.'/phpstan.neon', $neon);
+    // PHPStan builds its DI container before bootstrapFiles. Workers re-enter through this script too.
+    $runner = $work.'/phpstan-run.php';
+    $script = "<?php\n".'$root = '.var_export($root, true).";\n".<<<'PHP'
+spl_autoload_register(static function (string $class) use ($root): void {
+    $prefix = 'EdufyTools\\PhpStan\\';
+    if (str_starts_with($class, $prefix)) {
+        $file = $root.'/tools/phpstan/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
+require $root.'/tools/vendor/bin/phpstan';
+PHP;
+    if (file_put_contents($runner, $script) === false) {
+        fail("Cannot write PHPStan runner {$runner}");
+    }
     // Larastan's own Testbench application (cwd without bootstrap/app.php): the service app's providers are not
     // executed here; its boot is checked by apps/<s>/tests/Boot and the image boot.
     $lines = [];
-    $cmd = 'cd '.escapeshellarg($work).' && '.$phpBinary.' -d memory_limit=3G '.escapeshellarg($root.'/tools/vendor/bin/phpstan')
+    $cmd = 'cd '.escapeshellarg($work).' && APP_PACKAGES_CACHE='.escapeshellarg($work.'/packages.php')
+        .' APP_SERVICES_CACHE='.escapeshellarg($work.'/services.php').' '.$phpBinary.' -d memory_limit=3G '.escapeshellarg($runner)
         .' analyse --no-progress --error-format=json -c '.escapeshellarg($work.'/phpstan.neon').' 2>'.escapeshellarg($work.'/phpstan.stderr');
+    if (is_file($stagingPath) && ! unlink($stagingPath)) {
+        fail('Cannot discard previous AST staging document');
+    }
     exec($cmd, $lines, $code);
     // Stability (2026-10-15): a crashed PHPStan parallel worker ("Child process error ... while running parallel
     // worker") is an infrastructure failure, not a finding. Retry once single-process; never retry when PHPStan
@@ -129,6 +165,9 @@ if ($paths !== []) {
         fwrite(STDERR, "isolation {$id}: {$retry}\n");
         file_put_contents($work.'/phpstan-serial.neon', "includes:\n    - {$work}/phpstan.neon\nparameters:\n    parallel:\n        maximumNumberOfProcesses: 1\n");
         $lines = [];
+        if (is_file($stagingPath) && ! unlink($stagingPath)) {
+            fail('Cannot discard failed AST staging document');
+        }
         exec(str_replace(escapeshellarg($work.'/phpstan.neon'), escapeshellarg($work.'/phpstan-serial.neon'), $cmd), $lines, $code);
     }
     // Larastan boots Orchestra Testbench in the work directory, which may link <work>/vendor to the working path's own
@@ -141,12 +180,6 @@ if ($paths !== []) {
     $mode = 'testbench';
     $bootError = null;
     $json = json_decode($raw, true);
-    $scanned = 0;
-    foreach ($paths as $path) {
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)) as $file) {
-            $scanned += $file->isFile() && $file->getExtension() === 'php' ? 1 : 0;
-        }
-    }
     // `files` below counts files WITH findings; `scanned_php_files` is the analysed input, so a gate can tell "clean" from "nothing analysed".
     // Limit (review r2 R-2): it counts the *.php files under PHPStan's input paths, not the files PHPStan actually
     // parsed (PHPStan reports no such list); input files dropped by excludePaths/ignores are still counted.
@@ -246,8 +279,31 @@ foreach ($service['modules'] as $module) {
     $result['dependency_analyser'][$module] = $counts;
 }
 
-writeJson($out.'/'.$id.'.json', $result);
 $p = $result['phpstan'];
+$staging = $emptyBff ? ['service' => $id] + array_fill_keys([...AST_FACT_SECTIONS, 'gaps'], []) : [];
+if ($p !== null && is_file($stagingPath)) {
+    $decoded = json_decode(file_get_contents($stagingPath), true);
+    $staging = is_array($decoded) ? $decoded : [];
+}
+$versions = array_column(astFactsManifest($root.'/tools/vendor/composer/installed.json')['packages'], 'version', 'name');
+// The isolation report keeps verbatim diagnostics, including local paths and stack traces.
+$errors = [];
+foreach ($p['general_errors'] ?? [] as $index => $message) {
+    $errors[] = str_contains($message, '/') ? "PHPStan general error ".($index + 1)." (see {$id} isolation report)" : $message;
+}
+if (! $matchingSources) {
+    $errors[] = 'Installed module sources differ from the workspace';
+}
+$facts = finalizeAstFacts($staging, [
+    'service' => $id, 'kind' => $emptyBff ? 'bff_empty' : $service['kind'], 'modules' => $service['modules'],
+    'fingerprints' => $fingerprints, 'analyzer' => ['tool' => 'phpstan', 'phpstan_version' => $versions['phpstan/phpstan'],
+        'larastan_version' => ltrim($versions['larastan/larastan'], 'v'), 'level' => $level, 'retry' => $p['retry'] ?? null],
+    'scanned_php_files' => $scanned, 'phpstan_exit' => $p['exit'] ?? ($emptyBff ? 0 : 1),
+    'general_errors' => $errors, 'unknown_class_refs' => $p['unknown_class_refs'] ?? 0,
+], $destination, isset($opts['allow-partial']));
+$result['ast_facts'] = ['path' => str_starts_with($destination, $out.'/') ? substr($destination, strlen($out) + 1) : $destination,
+    'status' => $facts['coverage']['status']];
+writeJson($out.'/'.$id.'.json', $result);
 fwrite(STDOUT, sprintf(
     "isolation %s: phpstan exit=%s files=%d errors=%d unknown_class_refs=%d (owners: %s) other=%d general=%d; cda: %s\n",
     $id,
@@ -260,6 +316,10 @@ fwrite(STDOUT, sprintf(
     count($p['general_errors'] ?? []),
     implode(' ', array_map(static fn (string $mod, array $c): string => $mod.'='.json_encode(array_diff_key($c, ['unknown_classes_by_owner' => 1])), array_keys($result['dependency_analyser']), $result['dependency_analyser'])),
 ));
+if ($facts['coverage']['status'] !== 'complete' && ! isset($opts['allow-partial'])) {
+    fwrite(STDERR, "isolation {$id}: partial AST coverage, publication refused\n");
+    exit(1);
+}
 exit($result['phpstan'] === null || ($result['phpstan']['general_errors'] === [] || $result['phpstan']['files'] > 0) ? 0 : 1);
 
 /** True only when every reported problem is a crashed parallel worker and PHPStan reported no file findings. */

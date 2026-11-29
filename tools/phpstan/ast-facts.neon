@@ -1,0 +1,39 @@
+parametersSchema:
+    edufyAstFacts: structure([
+        service: string()
+        outputPath: string()
+        repoRoot: string()
+        vendorMirrorMap: arrayOf(string(), string())
+    ])
+
+parameters:
+    edufyAstFacts:
+        service: ''
+        outputPath: ''
+        repoRoot: ''
+        vendorMirrorMap: []
+
+services:
+    -
+        class: EdufyTools\PhpStan\Collectors\WireHandlerBindingCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\ContainerPortBindingCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\EloquentTableAccessCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\CallEdgeCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\CapabilityUseCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Rules\ExportAstFactsRule
+        arguments:
+            service: %edufyAstFacts.service%
+            outputPath: %edufyAstFacts.outputPath%
+            repoRoot: %edufyAstFacts.repoRoot%
+            vendorMirrorMap: %edufyAstFacts.vendorMirrorMap%
+        tags: [phpstan.rules.rule]
