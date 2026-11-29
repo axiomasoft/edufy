@@ -5,10 +5,11 @@ RUN echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
     && sed -i 's#http://nginx.org/#https://nginx.org/#' /etc/apt/sources.list.d/nginx.list \
     && install-php-extensions intl bcmath gd exif sockets pcntl pdo_pgsql pgsql zip
 WORKDIR /var/www/html
-COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY docker/php/php.ini /usr/local/etc/php/conf.d/zzz-upload.ini
+COPY --chmod=644 docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=644 docker/php/php.ini /usr/local/etc/php/conf.d/zzz-upload.ini
 COPY --chmod=755 docker/php/entrypoint.d/20-init-storage-permissions.sh /etc/entrypoint.d/20-init-storage-permissions.sh
-RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data \
+RUN ln -sf /dev/stderr /var/log/nginx/error.log \
+    && mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data \
     storage/app/public storage/app/private storage/logs bootstrap/cache public/media \
     && chown -R www-data:www-data /var/www/html
 USER www-data

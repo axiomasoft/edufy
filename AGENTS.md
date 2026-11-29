@@ -19,12 +19,12 @@
   - Architecture & manifests: `php tools/bin/workspace check` (`manifest --write` after contract changes)
   - Contracts & gates: `php tools/bin/contracts check`, `tools/bin/isolation`, `tools/bin/gate`
 - Preserve unrelated worktree changes and use scoped tests first. Follow
-  `docs/03_Dev/Test_Strategy.md`: include affected consumers and run full/image/release
+  `docs/development/testing/suites.md`: include affected consumers and run full/image/release
   gates at designated checkpoints. Write live suite logs outside package trees
   (e.g. `storage/hybrid/`).
 - For active plan work, start at `plans/ACTIVE.md` (local/gitignored; all core
   architecture programs are completed). Product and AI context lives in `docs/`;
-  use `docs/05_AI/_index.md` as the AI-context entrypoint.
+  use `docs/ai/index.md` as the AI-context entrypoint.
 - Continue active work after each result without waiting for “continue”: verify,
   diagnose failures, and take the next authorized step. Apply user authorizations
   immediately.

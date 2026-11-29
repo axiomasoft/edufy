@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/events/schoolorg.school.creation_audited/v1.schema.json",
+  "title": "schoolorg.school.creation_audited",
+  "$comment": "School commits this audit publication with its school record. Platform projects it using the authenticated producer and event ID.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "schoolorg.school.creation_audited"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "school"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "audit_id",
+        "action",
+        "scope_type",
+        "scope_id"
+      ],
+      "properties": {
+        "audit_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "const": "admin.school.create"
+        },
+        "scope_type": {
+          "const": "region"
+        },
+        "scope_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "schoolorg.school.creation_audited",
+      "version": 1,
+      "producer": "school",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "school",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "audit.project"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "audit_id": 1,
+        "action": "admin.school.create",
+        "scope_type": "region",
+        "scope_id": "01920000-0000-7000-8000-000000000002"
+      }
+    }
+  ]
+}

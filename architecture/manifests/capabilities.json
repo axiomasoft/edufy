@@ -3222,9 +3222,9 @@
       "reason": "Native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable."
     },
     "identity.school_creation": {
-      "available": false,
+      "available": true,
       "owner": "identity",
-      "reason": "owner_protocol_pending"
+      "reason": "Identity evaluates school.create for the platform administrator in the requested country through the admin AzGuard panel."
     },
     "identity.account_merge": {
       "available": true,

@@ -323,7 +323,8 @@ function impactShadow(string $root, array $args, array $opts, array $legacyPaths
                     }
                 } elseif (in_array($path, GLOBAL_ROOT_FILES, true) || array_filter(GLOBAL_PREFIXES, static fn (string $prefix): bool => str_starts_with($path, $prefix)) !== []) {
                     throw new \RuntimeException('global path: '.$path);
-                } elseif (array_filter(DOC_PREFIXES, static fn (string $prefix): bool => str_starts_with($path, $prefix)) !== []
+                } elseif ($path === 'scripts/build-private-documentation.mjs'
+                    || array_filter(DOC_PREFIXES, static fn (string $prefix): bool => str_starts_with($path, $prefix)) !== []
                     || count($segments) === 1 && str_ends_with($path, '.md')
                     || $segments[0] === 'contracts' && count($segments) === 2 && str_ends_with($path, '.md')) {
                     continue;

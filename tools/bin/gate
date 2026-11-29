@@ -185,6 +185,7 @@ if [ "$full" = 1 ] && [ "${#services[@]}" -eq 0 ]; then
   php tools/bin/impact --full --out="$OUT/impact.json" >/dev/null || exit 1
   read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"]);' "$OUT/impact.json")"
 fi
+php -r '$j=json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR); echo "gate: release image candidates [".implode(", ", $j["image_services"])."]\n";' "$OUT/impact.json"
 suite_services=()
 if [ "$suites_for_requested" = 1 ]; then
   for s in "${services[@]}"; do
@@ -195,7 +196,7 @@ if [ "$suites_for_requested" = 1 ]; then
 fi
 
 # Docs/plan fast path: impact selected no service and nothing outside docs/plans/audits/*.md changed.
-if [ "$full" = 0 ] && [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|[^/]+\.md$|contracts/[^/]+\.md$)' "$OUT/changed.txt"; then
+if [ "$full" = 0 ] && [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|scripts/build-private-documentation\.mjs$|[^/]+\.md$|contracts/[^/]+\.md$)' "$OUT/changed.txt"; then
   echo "gate: docs/plan-only change — JSON and documentation checks, no Docker"
   rc=0
   if [ "$dry" = 0 ]; then

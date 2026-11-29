@@ -91,6 +91,9 @@ final class IdentityServiceProvider extends ServiceProvider
         });
         $this->registerUnavailableAdapters();
         $this->mergeConfigFrom(dirname(__DIR__).'/config/auth.php', 'auth');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'identity.wire');
+        $this->app->bind(Presentation\Http\PrivateDocumentation::class,
+            fn () => new Presentation\Http\PrivateDocumentation(base_path('var/private-documentation')));
         $this->app->register(IdentityAdminPanelProvider::class);
         $this->app->scoped(Application\Ports\Authorization\AuthorizationEngine::class, AzGuardAuthorizationEngine::class);
         $this->app->scoped(PrincipalDirectory::class, LocalPrincipalDirectory::class);
@@ -230,6 +233,7 @@ final class IdentityServiceProvider extends ServiceProvider
             'auth.providers.users.model' => User::class,
             'auth.principal_audience' => IdentityAudience::NAME,
         ]);
+        $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'identity');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes.php');
         if ($this->app->runningInConsole()) {
             $this->commands([Presentation\Console\FirstAdminCommand::class]);

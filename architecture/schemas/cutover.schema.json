@@ -5,7 +5,7 @@
   "required": ["adr", "owners_removed", "operations", "events"],
   "properties": {
     "adr": {
-      "const": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+      "const": "docs/architecture/decisions/service-cells.md"
     },
     "owners_removed": {
       "type": "array",

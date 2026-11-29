@@ -29,6 +29,7 @@ jobs:
     name: Impact selection
     outputs:
       services: ${{ steps.impact.outputs.services }}
+      image_services: ${{ steps.impact.outputs.image_services }}
       any: ${{ steps.impact.outputs.any }}
       full: ${{ steps.impact.outputs.full }}
       php_files: ${{ steps.impact.outputs.php_files }}
@@ -98,6 +99,13 @@ jobs:
         run: |
           php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
           php tools/bin/fetch-private --check --only=azguard-private,chatom,agentools-platform
+
+      - name: Verify production secret files and Compose definitions
+        run: |
+          bash tools/tests/production-secrets.sh
+          bash tools/tests/compose-prod-hardening.sh
+          bash tools/tests/release-admit.sh
+          bash tools/tests/catalog-release.sh
 
       - name: workspace check (W1-W11, incl. new-service --check)
         run: php tools/bin/workspace check
@@ -259,6 +267,12 @@ jobs:
           for s in platform identity files notifications moderation ai commerce school government content community public; do
             composer -d apps/$s install --prefer-dist --no-interaction --no-progress
           done
+
+      - name: Install and resume the first school through live HTTPS owners
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y socat ripgrep postgresql-client openssl
+          bash tools/tests/install-owner-runtime.sh
 
       - name: Provision, migrate per service, verify, negatives
         env:

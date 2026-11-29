@@ -9,6 +9,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
+use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\PlatformAdministratorDirectory;
 use Identity\Contracts\PlatformModerationReader;
@@ -56,7 +57,13 @@ final readonly class GlobalGrantsHandlers
                 self::CLUB_VETTING_REVIEW => $this->moderation->canReviewClubVetting($actor) ? [true, 'platform_moderator'] : [false, null],
                 self::PRIVACY_REVIEW => $this->denyAsAnswer(fn (): string => app(PrivacyReviewAuthority::class)->authorize($actor, ($context['platform_only'] ?? false) === true)),
                 self::SCHOOL_CREATE => $this->denyAsAnswer(function () use ($actor, $context): string {
-                    app(SchoolCreationAuthorizer::class)->assertAllowed($actor, self::uuid($context['country_id'] ?? null, '/payload/context/country_id'));
+                    $country = self::uuid($context['country_id'] ?? null, '/payload/context/country_id');
+                    $user = User::query()->find($actor);
+                    if ($user === null) {
+                        throw new AuthorizationException('Unknown school creator.');
+                    }
+                    app(AuthorizationEngine::class)->withinContext($user, 'admin', 'country', $country,
+                        fn () => app(SchoolCreationAuthorizer::class)->assertAllowed($actor, $country));
 
                     return 'school_creator';
                 }),

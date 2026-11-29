@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 php_bin="${EDUFY_PHP_BINARY:-php}"
 "$php_bin" tools/bin/compose-prod --check
+"$php_bin" tools/bin/compose-prod --check --files
 
 unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE SESSION_SECURE_COOKIE
 export DB_DATABASE=edufy_hardening DB_USERNAME=bootstrap DB_PASSWORD=bootstrap-probe
@@ -18,6 +19,8 @@ for manifest in apps/*/service.json; do
 done
 export EDUFY_SCHOOL_DB_USERNAME=school_migrator
 export GOVERNMENT_SCHOOL_URL=https://school.example.invalid GOVERNMENT_SCHOOL_CREDENTIAL=government-school-probe
+export GOVERNMENT_SCHOOL_CREDENTIAL_SHA256="$(printf %s school-to-government-probe | sha256sum | cut -d' ' -f1)"
+export IDENTITY_SCHOOL_CREDENTIAL_SHA256="$(printf %s school-to-identity-probe | sha256sum | cut -d' ' -f1)"
 export GOVERNMENT_COMMERCE_CREDENTIAL=unconsumed-owner-probe SCHOOL_FILES_CREDENTIAL=school-files-probe
 export FILES_WIRE_SCHOOL_CREDENTIAL=files-school-probe MESSENGER_CONTENT_CREDENTIAL=messenger-content-probe
 export STUDENT_AI_SERVICE_CREDENTIAL=student-ai-probe STUDENT_IDENTITY_SERVICE_CREDENTIAL=student-identity-probe
@@ -39,6 +42,53 @@ if ! "${compose[@]}" config --format json >"$tmp/default.json" 2>"$tmp/error" ||
   echo compose.config
   exit 1
 fi
+
+# Both credential modes must retain the same process, health and resource model.
+export EDUFY_SECRETS_DIR="$tmp/secrets"
+for profile in default realtime; do
+  options=()
+  if [ "$profile" = realtime ]; then options+=(--profile realtime); fi
+  docker compose --env-file /dev/null -f compose.prod.files.yaml "${options[@]}" config --format json >"$tmp/$profile-files.json"
+done
+python3 - "$tmp" <<'PYTHON'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for profile in ['default', 'realtime']:
+    traditional = json.loads((root / (profile + '.json')).read_bytes())
+    mounted = json.loads((root / (profile + '-files.json')).read_bytes())
+    sources = mounted.pop('secrets')
+    for role, app in mounted['services'].items():
+        mounts = app.pop('secrets', [])
+        env = app['environment'] if 'environment' in app else {}
+        other = traditional['services'][role].get('environment', {})
+        if role == 'redis':
+            assert not mounts
+            continue
+        if role == 'pgsql':
+            assert env.pop('POSTGRES_PASSWORD_FILE') == '/run/secrets/postgres_password'
+            del other['POSTGRES_PASSWORD']
+            want = {'postgres_password': 'pgsql/POSTGRES_PASSWORD'}
+        else:
+            owner = role.split('-')[0]
+            want = {'app_key': owner+'/APP_KEY', 'wire.json': owner+'/wire.json'}
+            if 'DB_PASSWORD' in other:
+                want['db_password'] = owner+'/DB_PASSWORD'
+                del other['DB_PASSWORD']
+            del other['APP_KEY']
+            credentials = {key for key in other if key.endswith('_CREDENTIAL')}
+            for key in credentials:
+                del other[key]
+            assert set(filter(None, env.pop('EDUFY_WIRE_CREDENTIAL_NAMES', '').split(','))) == credentials, role
+            assert env.pop('EDUFY_RUNTIME_SECRET_FILES') == '1'
+        assert {m['target']: sources[m['source']]['file'] for m in mounts} == {
+            key: str(root/'secrets'/path) for key, path in want.items()}, role
+    # Compose preserves x-* generator anchors as informational metadata.
+    for model in (mounted, traditional):
+        for key in list(model):
+            if key.startswith('x-'):
+                del model[key]
+    assert mounted == traditional, [k for k in mounted if mounted[k] != traditional.get(k)]
+PYTHON
 
 "$php_bin" /dev/stdin "$ROOT" "$tmp" <<'PHP'
 <?php
@@ -75,6 +125,9 @@ function expectedWireEnv(string $id, array $manifest): array
         $owners[] = 'ai';
     }
     $expected = [];
+    if (in_array($id, ['government', 'identity'], true)) {
+        $expected[] = strtoupper($id).'_SCHOOL_CREDENTIAL_SHA256';
+    }
     foreach ($owners as $owner) {
         $prefix = strtoupper(($id === 'files' ? 'files_wire' : $id).'_'.$owner);
         $expected[] = $prefix.'_URL';
@@ -99,6 +152,9 @@ function violations(array $config, array $expected): array
             $errors[] = $property;
         }
     };
+    $budget = readJson(\EdufyTools\root().'/architecture/manifests/resource-budgets.json');
+    $httpLimits = array_column(array_filter($budget['process_allocations'],
+        static fn (array $entry): bool => $entry['process'] === 'http'), 'max_concurrent_processes', 'runtime');
     $volumes = ['pgsql_data', 'redis_data'];
     foreach ($expected as $name => [$id, $role, $manifest]) {
         $app = $actual[$name] ?? null;
@@ -120,7 +176,8 @@ function violations(array $config, array $expected): array
             $check(($env[$key] ?? null) === $value, "$name.$key");
         }
         foreach (['GOVERNMENT_SCHOOL_CREDENTIAL', 'GOVERNMENT_COMMERCE_CREDENTIAL', 'SCHOOL_FILES_CREDENTIAL',
-            'FILES_WIRE_SCHOOL_CREDENTIAL', 'STUDENT_AI_SERVICE_CREDENTIAL', 'ADMIN_IDENTITY_SERVICE_CREDENTIAL'] as $key) {
+            'FILES_WIRE_SCHOOL_CREDENTIAL', 'STUDENT_AI_SERVICE_CREDENTIAL', 'ADMIN_IDENTITY_SERVICE_CREDENTIAL',
+            'GOVERNMENT_SCHOOL_CREDENTIAL_SHA256', 'IDENTITY_SCHOOL_CREDENTIAL_SHA256'] as $key) {
             if (! in_array($key, $wire, true)) {
                 $check(! array_key_exists($key, $env), "$name.$key");
             }
@@ -164,6 +221,11 @@ function violations(array $config, array $expected): array
             $check(in_array($path.':mode=1777', (array) ($app['tmpfs'] ?? []), true), "$name.tmpfs.$path");
         }
         if ($role === 'http') {
+            if ($manifest['kind'] === 'owner') {
+                $check(($env['PHP_FPM_PM_MAX_CHILDREN'] ?? null) === (string) $httpLimits[$id], "$name.http_process_budget");
+            }
+            $check(($env['HEALTHCHECK_PATH'] ?? null) === '/up', "$name.supervisor_healthcheck");
+            $check(in_array('/run:exec,mode=0755,uid=33,gid=33', $app['tmpfs'] ?? [], true), "$name.tmpfs./run");
             $check(healthcheck($app, ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/up >/dev/null || exit 1'], '5s', 12, '20s'), "$name.healthcheck");
         } elseif ($role === 'worker') {
             $check(($app['command'] ?? null) === ['php', 'artisan', 'queue:work', '--queue='.implode(',', $manifest['processes']['worker']['queues']),
@@ -249,6 +311,7 @@ $negative = [
     'ai-scheduler.service' => static function (array &$s): void { unset($s['ai-scheduler']); },
     'student-http.DB' => static function (array &$s): void { $s['student-http']['environment']['DB_PASSWORD'] = 'foreign'; },
     'school-worker.read_only' => static function (array &$s): void { unset($s['school-worker']['read_only']); },
+    'school-http.tmpfs./run' => static function (array &$s): void { $s['school-http']['tmpfs'] = ['/run:mode=0755,uid=33,gid=33']; },
     'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql/data']; },
 ];
 foreach ($negative as $property => $mutate) {
@@ -259,5 +322,5 @@ foreach ($negative as $property => $mutate) {
         exit(1);
     }
 }
-echo "compose-prod-hardening: 37 default roles, scoped wire env, Community realtime guard, and ".count($negative)." negative fixtures passed\n";
+echo "compose-prod-hardening: both secret modes, 37 default roles, scoped wire env, Community realtime guard, and ".count($negative)." negative fixtures passed\n";
 PHP

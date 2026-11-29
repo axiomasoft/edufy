@@ -55,7 +55,7 @@
   },
   "service": "identity",
   "tests": {
-    "Feature": 27,
+    "Feature": 28,
     "Integration": 0,
     "Unit": 0
   }

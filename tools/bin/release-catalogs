@@ -13,7 +13,25 @@ if [[ ! "$image" =~ ^([^[:space:]@]+@)?sha256:[0-9a-f]{64}$ ]]; then
   exit 64
 fi
 : "${EDUFY_RELEASE_NETWORK:?Set the existing owner release network}"
-for name in APP_KEY DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD; do
+required=(DB_HOST DB_DATABASE DB_USERNAME)
+mounts=()
+secret_env=(APP_KEY DB_PASSWORD)
+if [[ ${EDUFY_RUNTIME_SECRET_FILES:-} == 1 ]]; then
+  [[ ${EDUFY_SECRETS_DIR:-} == /* ]] || { echo 'release-catalogs: absolute EDUFY_SECRETS_DIR required' >&2; exit 64; }
+  secret_env=(EDUFY_RUNTIME_SECRET_FILES EDUFY_WIRE_CREDENTIAL_NAMES)
+  for pair in APP_KEY:app_key DB_PASSWORD:db_password wire.json:wire.json; do
+    path="$EDUFY_SECRETS_DIR/$owner/${pair%:*}"
+    if [[ ! -f "$path" || ! -r "$path" || "$(realpath -e -- "$path")" != "$path" ]]; then
+      echo "release-catalogs: unavailable mounted secret for $owner/${pair%:*}" >&2; exit 64
+    fi
+    # Docker parses --mount with CSV quoting, including host directories containing commas.
+    quoted_path=${path//\"/\"\"}
+    mounts+=(--mount "type=bind,\"src=$quoted_path\",dst=/run/secrets/${pair#*:},readonly")
+  done
+else
+  required+=(APP_KEY DB_PASSWORD)
+fi
+for name in "${required[@]}"; do
   if [ -z "${!name:-}" ]; then echo "release-catalogs: missing $name" >&2; exit 64; fi
 done
 
@@ -25,12 +43,19 @@ if [ "$service" != "$owner" ]; then
   echo 'release-catalogs: image service label does not match the requested owner' >&2
   exit 64
 fi
+if [[ ${EDUFY_RUNTIME_SECRET_FILES:-} == 1 ]]; then
+  support=$(docker image inspect --format '{{ index .Config.Labels "net.edufy.runtime-secret-files" }}' "$image")
+  if [[ $support != 1 ]]; then
+    echo 'release-catalogs: image lacks file-secret support' >&2
+    exit 64
+  fi
+fi
 environment=(--env APP_ENV=production --env APP_DEBUG=false --env AUTORUN_ENABLED=false)
 # Pass values from the release job environment without putting credentials in argv or reading a local .env.
-for name in APP_KEY DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD DB_SCHEMA \
+for name in "${secret_env[@]}" DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_SCHEMA \
   CACHE_STORE REDIS_HOST REDIS_PORT REDIS_PASSWORD LOG_CHANNEL LOG_LEVEL; do
   if [ -v "$name" ]; then environment+=(--env "$name"); fi
 done
 exec docker run --rm --pull=never --network "$EDUFY_RELEASE_NETWORK" \
-  --workdir /var/www/html --entrypoint php "${environment[@]}" "$image" \
+  --workdir /var/www/html --entrypoint php "${mounts[@]}" "${environment[@]}" "$image" \
   artisan "$owner:catalog:sync" --no-interaction

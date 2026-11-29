@@ -1,6 +1,6 @@
 # Wire contracts
 
-Owner-controlled contracts between services; see the [service standard](../docs/03_Dev/Service_Monorepo_Standard.md#9-взаимодействие) and [wire implementation](../packages/wire/README.md). Inside a service
+Owner-controlled contracts between services; see the [HTTP operations](../docs/architecture/integration/http.md) and [wire implementation](../packages/wire/README.md). Inside a service
 modules use local PHP ports; between services only these contracts, events, or the explicit K1/K2 SQL exceptions.
 
 ```
@@ -66,7 +66,7 @@ operations, moving/removing event schemas, and removing the `academy`/`learning`
 
 ```json
 {
-  "adr": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
+  "adr": "docs/architecture/decisions/service-cells.md",
   "owners_removed": [],
   "operations": [],
   "events": []
@@ -156,7 +156,7 @@ A command keeps one operation ID and immutable input binding across retries. Ano
 
 Connect failure is not_applied; a timeout or lost/malformed reply is unknown. The client does not retry automatically. Reconcile the same operation before repeating an effect; unknown does not release custody or authorize a new operation. The [error catalogue](_shared/errors.json) defines HTTP/outcome/retryability; client-only errors are never asserted as an owner response.
 
-E1 events carry the owner-declared versioned envelope and typed payload. The owner domain change, audit and outbox commit together; delivery follows commit and consumers deduplicate in their inbox. K1 canonical Identity references and K2 prepared Files bindings are the explicit narrow SQL exceptions in [ADR-006](../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md); neither grants general foreign-table access. Schemas and contract doubles prove shape/mapping, not producer availability or business authorization.
+E1 events carry the owner-declared versioned envelope and typed payload. The owner domain change, audit and outbox commit together; delivery follows commit and consumers deduplicate in their inbox. K1 canonical Identity references and K2 prepared Files bindings are the explicit narrow SQL exceptions in [ADR-006](../docs/architecture/decisions/service-applications.md); neither grants general foreign-table access. Schemas and contract doubles prove shape/mapping, not producer availability or business authorization.
 
 ### Notification category ownership (P4.7)
 

@@ -1,0 +1,14 @@
+{
+  "name": "edufy-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev --host 127.0.0.1",
+    "build": "vitepress build",
+    "preview": "vite preview --host 127.0.0.1 --outDir .vitepress/dist --base \"${VITEPRESS_BASE:-/}\""
+  },
+  "devDependencies": {
+    "vite": "5.4.21",
+    "vitepress": "1.6.4"
+  }
+}

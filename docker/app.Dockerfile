@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Service image per Service_Monorepo_Standard §7. Build with tools/bin/image build <service>:
 # the build context is a staged copy that contains ONLY packages/ (chassis), contracts/{_shared,<service>,<consumed owners>}/,
 # modules/<service>/, apps/<service>/ and the .private/ checkouts pinned for <service>.
@@ -20,7 +19,10 @@ COPY modules/${SERVICE}/ modules/${SERVICE}/
 COPY apps/${SERVICE}/ apps/${SERVICE}/
 COPY .private/ .private/
 ENV COMPOSER_MIRROR_PATH_REPOS=1 COMPOSER_ALLOW_SUPERUSER=1
-RUN composer -d apps/${SERVICE} install --no-dev --no-scripts --prefer-dist \
+ARG COMPOSER_OFFLINE=0
+RUN --mount=type=bind,source=.composer-cache,target=/tmp/composer-cache \
+    COMPOSER_CACHE_DIR=/tmp/composer-cache COMPOSER_CACHE_READ_ONLY=1 COMPOSER_DISABLE_NETWORK=${COMPOSER_OFFLINE} \
+    composer -d apps/${SERVICE} install --no-dev --no-scripts --prefer-dist \
       --classmap-authoritative --no-interaction --no-progress
 RUN mkdir -p build-report \
  && if php apps/${SERVICE}/artisan package:discover > build-report/package-discover.txt 2>&1; then \
@@ -39,8 +41,24 @@ COPY --from=build --chown=www-data:www-data /repo/apps/${SERVICE}/ /var/www/html
 COPY --from=build --chown=www-data:www-data /repo/contracts/ /var/www/html/contracts/
 COPY --from=build --chown=www-data:www-data /repo/build-report/ /var/www/html/storage/edufy-build/
 ENV APP_ENV=production APP_DEBUG=false PHP_OPCACHE_ENABLE=1 AUTORUN_ENABLED=false
+# The production HTTP role starts with a read-only root filesystem.
+RUN S6_INITIALIZED=true /etc/entrypoint.d/10-init-webserver-config.sh \
+ && test -s /etc/nginx/nginx.conf && test -s /etc/nginx/site-opts.d/http.conf \
+ && test -s /etc/nginx/site-opts.d/https.conf && test -s /etc/nginx/sites-available/ssl-full
 LABEL net.edufy.service="${SERVICE}" \
+      net.edufy.runtime-secret-files="1" \
       org.opencontainers.image.revision="${GIT_SHA}" \
       net.edufy.composer-lock-hash="${LOCK_HASH}" \
       net.edufy.base-digest="${BASE_DIGEST}"
 USER www-data
+
+FROM runtime AS identity-with-documentation
+USER root
+RUN --mount=type=bind,source=private-documentation,target=/tmp/private-documentation \
+    mkdir -p /var/www/html/var \
+    && cp -R /tmp/private-documentation /var/www/html/var/private-documentation \
+    && chmod -R a=rX /var/www/html/var/private-documentation
+USER www-data
+
+# The default target also serves non-Identity applications.
+FROM runtime AS service

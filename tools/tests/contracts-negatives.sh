@@ -23,7 +23,7 @@ pass=0; fail=0
 BASE="$TMP/base"; mkdir -p "$BASE/tools"
 (cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin architecture/schemas/cutover.schema.json \
     architecture/schemas/unavailable-capabilities.schema.json architecture/manifests/unavailable-capabilities.json \
-    docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md "$BASE"/ \
+    docs/architecture/decisions/service-cells.md "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -mindepth 3 -maxdepth 3 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Application/Ports/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
@@ -333,9 +333,9 @@ expect "cutover rejects invalid JSON" 1 "invalid cutover registry" "$d"
 for adr in missing unlinked; do
   d=$(copy)
   if [ "$adr" = missing ]; then
-    rm "$d/docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+    rm "$d/docs/architecture/decisions/service-cells.md"
   else
-    printf 'ADR-007\n' > "$d/docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+    printf 'ADR-007\n' > "$d/docs/architecture/decisions/service-cells.md"
   fi
   expect "cutover requires a linked ADR ($adr)" 1 "ADR missing or does not reference" "$d"
 done
@@ -453,7 +453,7 @@ $metadata['provides'] = ['http' => [$id], 'events' => []];
 $metadata['consumes'] = ['http' => [], 'events' => []];
 $write($service, $metadata);
 $write('contracts/_cutover/adr-007.json', [
-    'adr' => 'docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md',
+    'adr' => 'docs/architecture/decisions/service-cells.md',
     'owners_removed' => [], 'operations' => [], 'events' => [],
 ]);
 $uuid = '01920000-0000-7000-8000-000000000001';

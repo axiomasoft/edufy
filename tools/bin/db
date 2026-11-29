@@ -48,8 +48,8 @@ declare(strict_types=1);
  *   db reset <service>           admin, disposable targets only: DROP SCHEMA <schema> CASCADE and provision again
  *
  * Env: EDUFY_DB_HOST, EDUFY_DB_PORT (5432), EDUFY_DB_DATABASE, EDUFY_DB_ADMIN_USER, EDUFY_DB_ADMIN_PASSWORD,
- *      EDUFY_DB_PASSWORD_<ROLE> per LOGIN role (e.g. EDUFY_DB_PASSWORD_SCHOOL_RUNTIME). Secrets only from the
- *      environment of the run; nothing is written to disk and child processes get only their own credential.
+ *      EDUFY_DB_PASSWORD_<ROLE> per LOGIN role (e.g. EDUFY_DB_PASSWORD_SCHOOL_RUNTIME). In file mode, read the corresponding secret under
+ *      EDUFY_SECRETS_DIR. Child processes receive the credential for their login.
  * Exit: 0 ok, 1 violation/failure, 2 missing env, 64 usage.
  */
 
@@ -57,6 +57,7 @@ namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
 require __DIR__.'/lib/sql-capabilities.php';
+require __DIR__.'/lib/production-secrets.php';
 
 /** Object statuses in data-ownership.json that are deliberately NOT installed (V5 does not expect them). */
 const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_provider_unavailable', 'blocked_missing_implementation'];
@@ -91,7 +92,11 @@ function pdo(string $user, string $password, ?string $database = null): \PDO
 
 function admin(?string $database = null): \PDO
 {
-    return pdo(env('EDUFY_DB_ADMIN_USER'), env('EDUFY_DB_ADMIN_PASSWORD'), $database);
+    $password = getenv('EDUFY_SECRET_MODE') === 'files'
+        ? readProductionSecret(env('EDUFY_SECRETS_DIR'), 'pgsql/POSTGRES_PASSWORD')
+        : env('EDUFY_DB_ADMIN_PASSWORD');
+
+    return pdo(env('EDUFY_DB_ADMIN_USER'), $password, $database);
 }
 
 function ident(string $name): string
@@ -130,6 +135,18 @@ function passwordEnv(string $role): string
 
 function password(string $role): string
 {
+    if (getenv('EDUFY_SECRET_MODE') === 'files') {
+        foreach (schemas() as $id => $schema) {
+            if ($role === $schema.'_runtime') {
+                return readProductionSecret(env('EDUFY_SECRETS_DIR'), $id.'/DB_PASSWORD');
+            }
+            if (in_array($role, [$schema.'_migrator', $schema.'_maintenance'], true)) {
+                return readProductionSecret(env('EDUFY_SECRETS_DIR'), 'release/'.$role);
+            }
+        }
+        fail("db: no secret file for login {$role}");
+    }
+
     return env(passwordEnv($role));
 }
 
@@ -1275,6 +1292,11 @@ function artisanEnv(string $service, string $role): array
         }
     }
 
+    if (getenv('EDUFY_SECRET_MODE') === 'files') {
+        $env['APP_KEY'] = readProductionSecret(env('EDUFY_SECRETS_DIR'), $service.'/APP_KEY');
+        unset($env['EDUFY_SECRETS_DIR'], $env['EDUFY_SECRET_MODE'], $env['EDUFY_RUNTIME_SECRET_FILES']);
+    }
+
     return array_merge($env, [
         'DB_CONNECTION' => 'pgsql', 'DB_HOST' => env('EDUFY_DB_HOST'), 'DB_PORT' => env('EDUFY_DB_PORT', '5432'),
         'DB_DATABASE' => env('EDUFY_DB_DATABASE'), 'DB_USERNAME' => $role, 'DB_PASSWORD' => password($role),
@@ -1284,7 +1306,7 @@ function artisanEnv(string $service, string $role): array
 
 function artisan(string $service, string $role, array $arguments): int
 {
-    $process = proc_open(array_merge(['php', root()."/apps/{$service}/artisan"], $arguments), [1 => STDOUT, 2 => STDERR], $pipes, root()."/apps/{$service}", artisanEnv($service, $role));
+    $process = proc_open(array_merge([PHP_BINARY, root()."/apps/{$service}/artisan"], $arguments), [1 => STDOUT, 2 => STDERR], $pipes, root()."/apps/{$service}", artisanEnv($service, $role));
 
     return is_resource($process) ? proc_close($process) : 1;
 }

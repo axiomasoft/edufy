@@ -13,7 +13,8 @@ declare(strict_types=1);
  *   apps/<s>/**              → s (all modules of s)
  *   contracts/<o>/**         → o + every consumer of o (apps/<c>/service.json consumes.http "o.*" or an event o provides)
  *   contracts/_shared/**, packages/**, tools/**, docker/**, .github/**, architecture/**, root build files → all services
- *   docs/**, plans/**, audits/**, root *.md, contracts/*.md                                           → no service
+ *   docs/**, the private docs builder, plans/**, audits/**, root *.md, contracts/*.md                 → no PHP suite
+ *   image_services also selects Identity for bundled docs, service manifests and Wire catalog registries
  *   anything else (unknown path, modules/<x>/ or apps/<x>/ of no service)                          → all services
  * Fails closed: an unresolvable base, an empty --files source or git failure is exit 2 (never "nothing changed").
  * --ledger-base opts into attributing ONLY appended native moved-test dispositions to their actual modules.
@@ -22,7 +23,7 @@ declare(strict_types=1);
  * Every new test must be in the change list and absent at the baseline. All other ledger data must be unchanged.
  * Unsupported/unreadable ledger changes stay global. This selection does not replace the canonical ledger gate.
  * --full selects everything (schedule runs, no usable base). Output: JSON summary on stdout (and --out); with
- * --github-output the job outputs services=<json list>, modules=<json list of "service:Module">, full, any, php_files.
+ * --github-output the job outputs services, image_services, modules (service:Module), full, any and php_files.
  * --shadow adds advisory reverse dependency selection; existing outputs still drive gate/CI unchanged.
  * task includes dirty/untracked paths, pr compares immutable commits, qualification selects all.
  * Exit: 0 ok, 2 cannot determine the change, 64 usage.
@@ -233,6 +234,7 @@ $modules = [];    // service => module => true (module-level selection)
 $wholeService = []; // service => true when every module of it is selected
 $unknown = [];
 $docs = [];
+$documentationImage = false;
 $globalBy = [];
 $phpFiles = [];
 $add = static function (string $svc, string $reason) use (&$selected): void {
@@ -244,6 +246,11 @@ foreach ($paths as $p) {
         $phpFiles[] = $p;
     }
     $seg = explode('/', $p);
+    $docsBuilder = $p === 'scripts/build-private-documentation.mjs';
+    if ($docsBuilder || str_starts_with($p, 'docs/')
+        || preg_match('#^apps/[^/]+/service\.json$|^contracts/[^/]+/(?:http/[^/]+/operations\.json|events/[^/]+/v[0-9]+\.schema\.json)$#D', $p) === 1) {
+        $documentationImage = true;
+    }
     if ($p === 'architecture/ledger/test-migration.json' && $ledgerOwners !== null) {
         foreach ($ledgerOwners as [$svc, $module]) {
             $add($svc, "native-test-ledger:{$p}");
@@ -257,7 +264,7 @@ foreach ($paths as $p) {
 
         continue;
     }
-    if (array_filter(DOC_PREFIXES, static fn (string $d): bool => str_starts_with($p, $d)) !== [] || (count($seg) === 1 && str_ends_with($p, '.md')) || ($seg[0] === 'contracts' && count($seg) === 2 && str_ends_with($p, '.md'))) {
+    if ($docsBuilder || array_filter(DOC_PREFIXES, static fn (string $d): bool => str_starts_with($p, $d)) !== [] || (count($seg) === 1 && str_ends_with($p, '.md')) || ($seg[0] === 'contracts' && count($seg) === 2 && str_ends_with($p, '.md'))) {
         $docs[] = $p;
 
         continue;
@@ -294,6 +301,11 @@ if ($isFull) {
     }
 }
 ksort($selected);
+$imageServices = array_keys($selected);
+if ($documentationImage && ! in_array('identity', $imageServices, true)) {
+    $imageServices[] = 'identity';
+    sort($imageServices, SORT_STRING);
+}
 $moduleList = [];
 foreach (array_keys($selected) as $s) {
     $names = isset($wholeService[$s]) ? ($services[$s]['modules'] ?? []) : array_keys($modules[$s] ?? []);
@@ -306,7 +318,7 @@ $summary = [
     'base' => $full ? null : ($args[0] ?? null), 'head' => $full ? null : ($args[1] ?? (isset($opts['files']) ? null : 'HEAD')),
     'changed' => count($paths), 'full' => $isFull,
     'full_reason' => $full ? '--full' : ($globalBy !== [] ? 'global path' : ($unknown !== [] ? 'unknown path' : null)),
-    'services' => array_keys($selected), 'modules' => $moduleList,
+    'services' => array_keys($selected), 'image_services' => $imageServices, 'modules' => $moduleList,
     'reasons' => array_map(static fn (array $r): array => array_slice(array_values(array_unique($r)), 0, 20), $selected),
     'global_paths' => array_slice($globalBy, 0, 50), 'unknown_paths' => $unknown, 'docs_only_paths' => count($docs),
     'php_files' => $phpFiles,
@@ -319,6 +331,7 @@ $json = encodeJson($summary, 2);
 isset($opts['out']) && file_put_contents((string) $opts['out'], $json);
 if (isset($opts['github-output'])) {
     $lines = 'services='.json_encode(array_keys($selected))."\n"
+        .'image_services='.json_encode($imageServices)."\n"
         .'modules='.json_encode($moduleList)."\n"
         .'full='.($isFull ? 'true' : 'false')."\n"
         .'any='.($selected !== [] ? 'true' : 'false')."\n"
@@ -326,5 +339,6 @@ if (isset($opts['github-output'])) {
     file_put_contents((string) $opts['github-output'], $lines, FILE_APPEND);
 }
 fwrite(STDOUT, $json);
-fwrite(STDERR, sprintf("impact: %d paths -> %s%s\n", count($paths), $isFull ? 'ALL ' : '', implode(',', array_keys($selected)) ?: '(none)'));
+fwrite(STDERR, sprintf("impact: %d paths -> %sPHP suites [%s], release images [%s]\n",
+    count($paths), $isFull ? 'all ' : '', implode(',', array_keys($selected)), implode(',', $imageServices)));
 exit(0);

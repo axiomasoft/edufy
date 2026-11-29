@@ -156,6 +156,6 @@ Key contours: `ClassRosterIntervalsTest` / `ClassRosterIntervalsReaderTest`, `Tr
 
 ## Open risks
 
-[Retained interval source and its limits](../../../docs/03_Dev/design/27_CONTINGENT_CLASS_TERM_ROSTER_INTERVALS.md):
+[Retained interval source and its limits](../../../docs/architecture/decisions/school-processes.md):
 current projection equality is not a monotonic frontier, historical baseline or concurrent
 approval fence. Production report-specific authority/policy and historical closure remain missing.

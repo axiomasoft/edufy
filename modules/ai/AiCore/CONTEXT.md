@@ -232,7 +232,7 @@ callers cannot adopt identified active tasks. SQL enforces paired, unique,
 immutable task references and refuses rollback of used custody. Nullable legacy
 callers retain their prior interface. This is orchestration, not actor permission,
 and session close still needs its own durable actor/request/finalization state.
-The schema design is in docs/03_Dev/Database_AI_Run_Custody.md.
+The schema design is in docs/ai/application/run-lifecycle.md.
 
 ### Profile authorization before local locks
 
@@ -509,7 +509,7 @@ Key contours: `KbPassageHostTest` (Content HTTP + Identity/School/Platform runti
 
 ## ADRs
 
-[ADR-009](../../../docs/03_Dev/ADR/ADR-009_school_process_ownership.md) keeps existing
+[ADR-009](../../../docs/architecture/decisions/school-processes.md) keeps existing
 AiCore reports and their writer unchanged. A future source-authorized import into
 SchoolOrg does not reinterpret historical `final` reports or transfer school approval to AiCore.
 

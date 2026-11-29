@@ -93,9 +93,12 @@ if ($args[0] === 'compose') {
     $output = stream_get_contents($pipes[1]);
     fclose($pipes[1]);
     $status = proc_close($process);
-    if ($status === 0 && in_array($fault, ['compose-worker', 'compose-migrator', 'compose-bff-db'], true)) {
+    if ($status === 0 && in_array($fault, ['compose-worker', 'compose-migrator', 'compose-bff-db', 'secret-swap'], true)) {
         $config = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
         switch ($fault) {
+            case 'secret-swap':
+                $config['secrets']['school_db_password']['file'] = $config['secrets']['identity_db_password']['file'];
+                break;
             case 'compose-worker':
                 $config['services']['school-worker']['image'] = $config['services']['identity-http']['image'];
                 break;
@@ -134,6 +137,7 @@ if (array_slice($args, 0, 4) === ['image', 'inspect', '--format', '{{json .Confi
     [$id, $revision, $content] = $images[$args[4]];
     $fault = $id === getenv('FAULT_SERVICE') ? getenv('FAULT') : '';
     echo json_encode([
+        ...($fault === 'old-image' ? [] : ['net.edufy.runtime-secret-files' => '1']),
         'net.edufy.service' => $fault === 'swap' ? 'identity' : $id,
         'org.opencontainers.image.revision' => match ($fault) {
             'empty-revision' => '', 'unknown-revision' => 'unknown',
@@ -406,12 +410,22 @@ production_make() {
 }
 
 production_make prod-config RELEASE_BUNDLE="$bundle"
+(
+  export EDUFY_SECRET_MODE=files EDUFY_SECRETS_DIR="$tmp/operator-secrets"
+  "$php_bin" tools/bin/secrets init
+  production_make prod-config RELEASE_BUNDLE="$bundle"
+  FAULT=secret-swap reject 'unexpected Compose secret source or target' verify_bundle "$bundle"
+  FAULT=old-image FAULT_SERVICE=school admit_bundle candidate "$CANDIDATE_REVISION" "$tmp/old-images"
+  reject 'school: admitted image lacks file-secret support' verify_bundle "$tmp/old-images"
+  EDUFY_SECRET_MODE=env verify_bundle "$tmp/old-images"
+)
 # Use a temporary checkout so the root Compose replacement cannot affect other tests.
 rollout="$tmp/checkout"
-mkdir -p "$rollout/docker" "$rollout/tools/bin/lib"
+mkdir -p "$rollout/docker" "$rollout/tools/bin/lib" "$rollout/architecture/manifests"
 cp docker/Makefile "$rollout/docker/"
 cp tools/bin/compose-prod tools/bin/release-admit "$rollout/tools/bin/"
 cp tools/bin/lib/workspace.php "$rollout/tools/bin/lib/"
+cp architecture/manifests/resource-budgets.json "$rollout/architecture/manifests/"
 ln -s "$ROOT/apps" "$rollout/apps"
 for target in prod-config prod-up prod-db-migrate prod-deploy-code prod-restart; do
   cp "$tmp/original.compose.yaml" "$rollout/compose.prod.yaml"

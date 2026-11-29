@@ -7,6 +7,12 @@
       ]
     },
     {
+      "class": "Platform\\Tests\\Feature\\Events\\SchoolCreationAuditTest",
+      "owners": [
+        "platform"
+      ]
+    },
+    {
       "owners": [
         "platform"
       ],

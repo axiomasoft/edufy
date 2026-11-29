@@ -9,7 +9,7 @@
 Shared kernel Edufy: tenant context, settings inheritance, audit, lifecycle,
 transactional domain events and the state-machine adapter shared by product modules.
 
-Этот словарь уточняет настройки Edufy из `docs/03_Dev/design/03_GLOSSARY.md`.
+Этот словарь уточняет настройки Edufy из `docs/architecture/data/platform.md`.
 
 ## Ubiquitous language
 
@@ -104,7 +104,7 @@ Product modules may depend on its Contracts; Platform must not import product in
 **Публичные порты.** Каталог находится в `config/settings.php`; контракт потребителя — `SettingsPort`, контракт
 регистрации владельцев носителей — `SettingsScopeRegistrar`. `set_values` хранит полиморфные
 переопределения; синхронизация каталога атомарна и проверяет совместимость сохранённых значений.
-Использование и границы: [Settings.md](../../docs/03_Dev/Settings.md).
+Использование и границы: [Каталоги настроек платформы](../../../docs/architecture/data/platform.md).
 
 Public surface: `modules/platform/Platform/src/Contracts/`; key ports include `TenantContext`,
 `EventBus`, `SettingsPort`, `AuditPort`, `DataLifecycleRegistry` and `StateMachinePort`.

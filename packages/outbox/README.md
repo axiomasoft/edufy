@@ -21,6 +21,11 @@ prevents an unpublishable marker from rolling back the same batch's real domain
 publications. It does not grant an `owner` alias, rename the marker or invent its
 remote consumers/recovery protocol. Other SQL `42501` errors still propagate.
 
+School registers `schoolorg.school.creation_audited` for `admin.school.create`.
+The transaction writes the school, its local audit record and this concrete event.
+Platform's `platform.audit.project` subscriber projects it once per event ID.
+Older quarantined markers retain their original evidence.
+
 The current 13-argument integration append declares platform explicitly; the
 5/12-argument APIs remain available. Relay resolves school/platform from the committed
 origin, independently of its worker context. A missing, invalid or unsupported

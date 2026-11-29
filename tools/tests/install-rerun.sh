@@ -70,5 +70,20 @@ check "missing options exit 64" "[ $e -eq 64 ]"
 "$root/tools/bin/install" "${opts[@]}" --fail-after=other >/dev/null 2>&1; e=$?
 check "bad fault point exit 64" "[ $e -eq 64 ]"
 
+# A corrupted state must never produce a successful commissioning report.
+printf 'admin_id=broken\nschool_id=broken\n' > "$state"
+"$root/tools/bin/install" "${opts[@]}" >/dev/null 2>&1; e=$?
+check "invalid state refuses" "[ $e -eq 1 ]"
+"$root/tools/bin/install" "${opts[@]}" --restart >/dev/null 2>&1; e=$?
+check "explicit replay repairs state" "[ $e -eq 0 ] && grep -q 'school_id=2222' $state"
+
+# Two callers sharing a new state path invoke each owner once.
+before=$(wc -l < "$work/db/calls")
+"$root/tools/bin/install" "${opts[@]}" "--state=$work/concurrent.env" >/dev/null 2>&1 & first=$!
+"$root/tools/bin/install" "${opts[@]}" "--state=$work/concurrent.env" >/dev/null 2>&1 & second=$!
+wait "$first"; a=$?; wait "$second"; b=$?
+check "parallel runs complete" "[ $a -eq 0 ] && [ $b -eq 0 ]"
+check "parallel runs invoke each owner once" "[ $(wc -l < "$work/db/calls") -eq $((before+2)) ]"
+
 echo "install-rerun: $pass passed, $fail failed"
 [ $fail -eq 0 ]

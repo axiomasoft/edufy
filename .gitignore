@@ -13,7 +13,7 @@
 /.phpunit.cache
 /.vscode
 /.zed
-/auth.json
+auth.json
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json
@@ -87,3 +87,11 @@ __pycache__/
 /.grok/hooks/lifecycle.py
 /.grok/hooks/swissknifeman.json
 .claude/settings.json
+
+# Local documentation dependencies and generated site
+/docs/node_modules/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
+
+# Per-installation secret files and local environment configuration
+/.local/

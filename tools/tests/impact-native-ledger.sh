@@ -176,8 +176,11 @@ function verify(array $fixture, ?array $modules, array $options = [], int $exit 
     if ($measure) {
         $old = cli($fixture, [], true);
         $default = cli($fixture, []);
-        ensure($old['exit'] === 0 && $default['exit'] === 0 && $old['stdout'] === $default['stdout'], $name.' default behavior changed');
+        ensure($old['exit'] === 0 && $default['exit'] === 0, $name.' default CLI failed');
         $oldSummary = json_decode($old['stdout'], true, 512, JSON_THROW_ON_ERROR);
+        $currentSummary = json_decode($default['stdout'], true, 512, JSON_THROW_ON_ERROR);
+        unset($oldSummary['image_services'], $currentSummary['image_services']);
+        ensure($oldSummary === $currentSummary, $name.' default suite selection changed');
         $measurements[$name] = ['fixture_sha256' => hash('sha256', json_encode($beforeInventory)),
             'before' => array_intersect_key($old, array_flip(['command', 'cwd', 'exit', 'elapsed_ms', 'start', 'finish', 'log']))
                 + array_intersect_key($oldSummary, array_flip(['services', 'modules', 'full'])),
@@ -284,12 +287,33 @@ verify($missing, null, ['--ledger-base='.$missingBase]);
 
 // Retain the original B3 assertions, comparing snapshot default CLI and candidate CLI in isolation.
 foreach ([['some/new/top-level/file.txt', null], ['modules/nosuchservice/Foo/src/X.php', null],
-    ['packages/wire/src/WireException.php', null], ['docs/03_Dev/Test_Strategy.md', []],
+    ['packages/wire/src/WireException.php', null], ['docs/development/testing/suites.md', []],
     ['"docs/fixtures/\\342\\204\\226-impact.md"', []], ['modules/school/SchoolOrg/src/Example.php', ['school:SchoolOrg']]] as $i => [$path, $selection]) {
     $f = ['default-'.$i, $safe[1], [$path]];
     verify($f, $selection, ['--out='.$evidence.'/default-'.$i.'.json'], measure: true);
 }
 $empty = ['empty-change', $safe[1], []]; verify($empty, null, ['--out='.$evidence.'/empty.json'], 2);
+foreach ([
+    ['docs/development/testing/suites.md', ['identity']],
+    ['docs/.vitepress/wire-catalog.mjs', ['identity']],
+    ['docs/package-lock.json', ['identity']],
+    ['scripts/build-private-documentation.mjs', ['identity']],
+    ['apps/content/service.json', ['content', 'identity']],
+    ['plans/historical.md', []],
+    ['contracts/README.md', []],
+    ['apps/content/artisan', ['content']],
+] as $i => [$path, $images]) {
+    $result = cli(['image-'.$i, $safe[1], [$path]], []);
+    ensure($result['exit'] === 0 && json_decode($result['stdout'], true, flags: JSON_THROW_ON_ERROR)['image_services'] === $images,
+        'release image selection for '.$path);
+}
+foreach (['contracts/content/http/v1/operations.json', 'contracts/content/events/item_published/v2.schema.json'] as $i => $path) {
+    $result = cli(['image-catalog-'.$i, $safe[1], [$path]], []);
+    $summary = json_decode($result['stdout'], true, flags: JSON_THROW_ON_ERROR);
+    $expected = array_unique([...$summary['services'], 'identity']);
+    sort($expected);
+    ensure($result['exit'] === 0 && $summary['image_services'] === $expected, 'catalog image selection for '.$path);
+}
 $badRef = run(['php', 'tools/bin/impact', str_repeat('0', 40)], $safe[1]);
 ensure($badRef['exit'] === 2 && preg_match('/impact: (ref .* is not a commit|git is not available)/', $badRef['stderr']) === 1, 'original unresolved-base assertion');
 $count++; echo "PASS original unresolved-base assertion\n";

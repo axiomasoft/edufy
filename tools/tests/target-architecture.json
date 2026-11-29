@@ -27,22 +27,16 @@
     {
      "kind": "path_exists",
      "paths": [
-      "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
-      "docs/03_Dev/design/20_TARGET_ARCHITECTURE.md",
-      "docs/03_Dev/integrations/README.md",
-      "docs/03_Dev/integrations/billium.requirements.md",
-      "docs/03_Dev/integrations/vaulter.requirements.md",
-      "docs/03_Dev/integrations/chatom.requirements.md",
-      "docs/03_Dev/integrations/azguard.requirements.md",
-      "docs/03_Dev/integrations/tenant.requirements.md",
-      "docs/03_Dev/integrations/agent-tools.requirements.md"
+      "docs/architecture/decisions/service-cells.md",
+      "docs/architecture/services/ownership.md",
+      "docs/architecture/reference/integrations.md"
      ]
     },
     {
      "kind": "grep_present",
      "pattern": "contracts/_cutover/adr-007\\.json",
      "paths": [
-      "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+      "docs/architecture/decisions/service-cells.md"
      ]
     }
    ]
@@ -1116,14 +1110,14 @@
     {
      "kind": "path_exists",
      "paths": [
-      "docs/03_Dev/design/processes/CONTOUR-01_enrollment.md",
-      "docs/03_Dev/design/processes/CONTOUR-02_mark-publication.md",
-      "docs/03_Dev/design/processes/CONTOUR-03_social-moderation.md",
-      "docs/03_Dev/design/processes/CONTOUR-04_ai-assessment.md",
-      "docs/03_Dev/design/processes/CONTOUR-05_crisis-signal.md",
-      "docs/03_Dev/design/processes/CONTOUR-06_payment-reservation.md",
-      "docs/03_Dev/design/processes/CONTOUR-07_file-upload.md",
-      "docs/03_Dev/design/processes/CONTOUR-08_government-report.md",
+      "docs/product/school/enrollment.md",
+      "docs/product/school/teaching.md",
+      "docs/product/services/community.md",
+      "docs/ai/application/run-lifecycle.md",
+      "docs/ai/application/tutoring-and-safety.md",
+      "docs/product/services/commerce.md",
+      "docs/architecture/reference/file-transfer.md",
+      "docs/product/school/reporting.md",
       "tools/tests/release-acceptance.sh"
      ]
     }

@@ -12,6 +12,69 @@ namespace EdufyTools;
 const SERVICE_ID = '/^[a-z][a-z0-9]*$/D';
 const MODULE_NAME = '/^[A-Z][A-Za-z0-9]*$/D';
 
+function productionEnv(string $name, ?string $default = null): string
+{
+    return '${'.$name.($default === null ? ':?Set '.$name : ':-'.$default).'}';
+}
+
+/** @return array<string, string> Service-scoped wire settings and their Compose interpolation expressions. */
+function productionWireSettings(string $id, array $manifest): array
+{
+    $owners = [];
+    foreach ($manifest['consumes']['http'] as $operation) {
+        $owners[] = explode('.', $operation, 2)[0];
+    }
+    if ($id === 'student') {
+        // The workspace relays in config/student.php use AI HTTP routes outside the Wire catalog.
+        $owners[] = 'ai';
+    }
+    $owners = array_unique($owners);
+    sort($owners, SORT_STRING);
+
+    $settings = [];
+    if (in_array($id, ['government', 'identity'], true)) {
+        $name = strtoupper($id).'_SCHOOL_CREDENTIAL_SHA256';
+        $settings[$name] = productionEnv($name, '');
+    }
+    if ($id === 'platform') {
+        // Platform's wire config authenticates ACK directory readers by hash.
+        foreach (['AI', 'SCHOOL', 'GOVERNMENT', 'NOTIFICATIONS', 'COMMUNITY'] as $reader) {
+            $name = 'PLATFORM_'.$reader.'_ACK_DIRECTORY_CREDENTIAL_SHA256';
+            $settings[$name] = productionEnv($name, '');
+        }
+    }
+    $caller = strtoupper($id).($id === 'files' ? '_WIRE' : '');
+    $credential = $manifest['kind'] === 'bff' ? '_SERVICE_CREDENTIAL' : '_CREDENTIAL';
+    foreach ($owners as $owner) {
+        $prefix = $caller.'_'.strtoupper($owner);
+        foreach ([$prefix.'_URL', $prefix.$credential] as $name) {
+            $settings[$name] = productionEnv($name, '');
+        }
+        if ($id === 'community' && $owner === 'content') {
+            foreach (['MESSENGER_CONTENT_URL', 'MESSENGER_CONTENT_CREDENTIAL'] as $name) {
+                $settings[$name] = productionEnv($name, '');
+            }
+        }
+        if ($owner === 'platform' && in_array('platform.lifecycle_school_directory.read', $manifest['consumes']['http'], true)) {
+            $settings[$prefix.'_ACK_DIRECTORY_URL'] = productionEnv($prefix.'_ACK_DIRECTORY_URL', productionEnv($prefix.'_URL', ''));
+            $settings[$prefix.'_ACK_DIRECTORY_CREDENTIAL'] = productionEnv($prefix.'_ACK_DIRECTORY_CREDENTIAL', '');
+        }
+    }
+
+    return $settings;
+}
+
+/** Container target name to owner-scoped host filename. */
+function productionSecretFiles(array $manifest): array
+{
+    $files = ['app_key' => 'APP_KEY', 'wire.json' => 'wire.json'];
+    if ($manifest['kind'] === 'owner') {
+        $files['db_password'] = 'DB_PASSWORD';
+    }
+
+    return $files;
+}
+
 function root(): string
 {
     return dirname(__DIR__, 3);

@@ -271,7 +271,7 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "ownership_basis": "modules/content/Tutoring/composer.json (Tutoring skeleton); no migration/model exists",
       "owning_slice": "C3/C4",
       "verification": [
         "missing capability must not produce publication success"
@@ -305,7 +305,7 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "ownership_basis": "modules/content/Tutoring/composer.json (Tutoring skeleton); no migration/model exists",
       "owning_slice": "C3/C4",
       "verification": [
         "missing capability must not produce publication success"

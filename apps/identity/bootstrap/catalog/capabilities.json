@@ -143,9 +143,9 @@
       "reason": "owner_protocol_pending"
     },
     "identity.school_creation": {
-      "available": false,
+      "available": true,
       "owner": "identity",
-      "reason": "owner_protocol_pending"
+      "reason": "Identity evaluates school.create for the platform administrator in the requested country through the admin AzGuard panel."
     },
     "identity.school_onboarding": {
       "available": false,

@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Initialize and apply the checkout's local tools-container identity."""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = ROOT / ".local/workspace.env"
+DEFAULTS = {"EDUFY_TOOLS_UID": os.getuid(), "EDUFY_TOOLS_GID": os.getgid()}
+USAGE = "Usage: tools/bin/workspace-env init | check | run COMMAND [ARG ...]"
+
+
+def numeric_id(key, value):
+    if not re.fullmatch(r"[0-9]{1,10}", value) or int(value) > 4294967294:
+        raise ValueError(f"{key} must be a numeric user or group ID from 0 to 4294967294")
+    return str(int(value))
+
+
+def settings():
+    values = {key: str(value) for key, value in DEFAULTS.items()}
+    if CONFIG.exists():
+        seen = set()
+        for number, line in enumerate(CONFIG.read_text().splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            key, separator, value = line.partition("=")
+            if not separator or key not in DEFAULTS or key in seen:
+                raise ValueError(f"{CONFIG}:{number}: expected a unique EDUFY_TOOLS_UID or EDUFY_TOOLS_GID assignment")
+            values[key] = numeric_id(key, value)
+            seen.add(key)
+    return {key: numeric_id(key, os.environ.get(key, value)) for key, value in values.items()}
+
+
+def initialize(values):
+    CONFIG.parent.mkdir(exist_ok=True)
+    # Publish both IDs together. A concurrent initializer or existing configuration wins.
+    with tempfile.NamedTemporaryFile(mode="w", dir=CONFIG.parent) as pending:
+        for key, value in values.items():
+            pending.write(f"{key}={value}\n")
+        pending.flush()
+        try:
+            os.link(pending.name, CONFIG)
+        except FileExistsError:
+            print(f"Keeping {CONFIG}")
+        else:
+            print(f"Created {CONFIG}")
+
+
+def main(args):
+    if args == ["--help"] or args == ["-h"]:
+        print(USAGE)
+        return 0
+    if args not in (["init"], ["check"]) and not (len(args) >= 2 and args[0] == "run"):
+        print(USAGE, file=sys.stderr)
+        return 2
+    values = settings()
+    if args == ["init"]:
+        initialize(values)
+        return 0
+
+    env = dict(os.environ, **values, COMPOSE_DISABLE_ENV_FILE="1")
+    env.pop("COMPOSE_ENV_FILES", None)
+    if args[0] == "run":
+        os.execvpe(args[1], args[1:], env)
+
+    subprocess.run(["docker", "info", "--format", "{{.ServerVersion}}"], env=env, check=True)
+    env["EDUFY_SUITE_NETWORK_ID"] = "edufy-workspace-preflight"
+    subprocess.run(
+        ["docker", "compose", "-f", "docker/compose.tools.yaml", "-f", "docker/compose.suite-network.yaml",
+         "--profile", "db", "config", "--quiet"],
+        env=env, cwd=ROOT, check=True,
+    )
+    print("Tools Compose configuration OK for container UID {EDUFY_TOOLS_UID}, GID {EDUFY_TOOLS_GID}".format(**values))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"workspace-env: {error}", file=sys.stderr)
+        sys.exit(1)

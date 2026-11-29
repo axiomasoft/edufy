@@ -86,9 +86,7 @@ installation or grant clients direct SQL access.
 
 ## Published events
 
-—
-
-нет данных на 2026-10-28
+- `schoolorg.school.creation_audited`
 
 ## Consumed contracts
 
@@ -146,17 +144,10 @@ Key contours: `ClassTermContextTest` / `ClassTermContextReaderTest`, `Attendance
 
 ## ADRs
 
-[ADR-009: internal school processes](../../../docs/03_Dev/ADR/ADR-009_school_process_ownership.md)
-chooses this existing context for the S.1 extension. The
-[process contract](../../../docs/03_Dev/design/23_SCHOOL_PROCESS_OWNERSHIP.md)
-records existing writers and future process boundaries. The completed T.1
-[class/term attendance contract](../../../docs/03_Dev/design/24_CLASS_TERM_ATTENDANCE_REPORT.md)
-defines template/schema, sources, exact preview/local approval and separate Files export.
-The [T.2-A pure native draft core](../../../docs/03_Dev/design/25_CLASS_TERM_ATTENDANCE_DRAFT_CORE.md)
-now implements packaged schema/template validation, candidate revisions and nonconfirmable preview.
-The [current context snapshot](../../../docs/03_Dev/design/26_SCHOOLORG_CLASS_TERM_CONTEXT_SNAPSHOT.md)
-adds actual owner metadata reads and the native diagnostic consumer, with separate unit/PG16 evidence.
-Report permissions/admission, policy-backed storage, historical source closure and runtime delivery remain open.
+[School process ownership](../../../docs/architecture/decisions/school-processes.md)
+records ADR-009 and the boundaries between SchoolOrg, Contingent and Journal.
+For the user-facing class and term attendance workflow, see
+[Reports and oversight](../../../docs/product/school/reporting.md).
 
 ## Non-goals
 
@@ -172,7 +163,7 @@ Report permissions/admission, policy-backed storage, historical source closure a
 
 ### T.2 retained class/org_term session inventory
 
-[Owning contract/revision/authority limits](../../../docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
+[Owning contract/revision/authority limits](../../../docs/architecture/decisions/school-processes.md).
 SchoolOrg local ClassTermSessionInventoryReader/DTO → Journal owning adapter/binding;
 SchoolOrg ClassTermTeachingReader owns current structural group/teaching dependencies.
 Separate AttendanceSessionReadAdmission defaults unavailable, independent of roster admission.

@@ -19,14 +19,14 @@ declare(strict_types=1);
  *   W6 lock freshness: content-hash of composer.json; every path package reference equals
  *      sha1(composer.json . serialize(options + relative)) of the current package (Composer reference=config).
  *   W7 third-party versions aligned across app locks unless listed in architecture/manifests/version-exceptions.json.
- *   W8 architecture/manifests/{profiles,modules}.json, architecture/generated/* (+ 19_MODULE_MAP view) equal `manifest --write` output.
+ *   W8 architecture/manifests/{profiles,modules}.json, architecture/generated/* (+ module registry view) equal `manifest --write` output.
  *      Module passports (CONTEXT.md): the 17 sections in fixed order; the generated:contracts block equals `manifest --write` output.
  *   W9 module migrations reference only tables created by the module itself or by modules it requires.
  *   W10 apps/<s> generated files (composer.json, bootstrap, config, …) and the compose profiles equal
  *      `tools/bin/new-service --check` output (P13; needs the pinned private checkouts like W4).
  *   W11 service/module manifests and Platform/Notifications release catalogs conform to their schemas and ownership.
  * manifest — generates architecture/manifests/{profiles,modules}.json from apps/<s>/service.json and the module
- *   composer.json files (+ the fenced view in docs/03_Dev/design/19_MODULE_MAP.md). Hand-maintained fields are kept:
+ *   composer.json files (+ the fenced view in docs/architecture/reference/module-map.md). Hand-maintained fields are kept:
  *   profile descriptive status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
  *   Also generates architecture/generated/dependencies.json and modules/<Module>.json from those records,
  *   service provides/consumes, contract ports, literal handler bindings and module test file counts.
@@ -647,11 +647,11 @@ function manifests(string $root): array
         $out["apps/{$id}/bootstrap/catalog/modules.json"] = pyJson($doc);
         $out["apps/{$id}/bootstrap/catalog/data-ownership.json"] = pyJson($slice);
     }
-    $mapPath = $root.'/docs/03_Dev/design/19_MODULE_MAP.md';
+    $mapPath = $root.'/docs/architecture/reference/module-map.md';
     if (is_file($mapPath)) {
         $markdown = (string) file_get_contents($mapPath);
         if (preg_match('/```json\n(\{.*?\})\n```/s', $markdown, $match, PREG_OFFSET_CAPTURE) === 1) {
-            $out['docs/03_Dev/design/19_MODULE_MAP.md'] = substr($markdown, 0, $match[1][1]).moduleView($modulesDoc).substr($markdown, $match[1][1] + strlen($match[1][0]));
+            $out['docs/architecture/reference/module-map.md'] = substr($markdown, 0, $match[1][1]).moduleView($modulesDoc).substr($markdown, $match[1][1] + strlen($match[1][0]));
         }
     }
 
@@ -682,7 +682,7 @@ function pyInline(mixed $value): string
     return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 }
 
-/** The reviewable one-module-per-line view rendered into 19_MODULE_MAP.md (same layout as the A1 catalog). */
+/** The reviewable one-module-per-line view rendered into module-map.md (same layout as the A1 catalog). */
 function moduleView(array $document): string
 {
     $header = $document;

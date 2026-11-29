@@ -1,5 +1,5 @@
 {
-  "adr": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
+  "adr": "docs/architecture/decisions/service-cells.md",
   "owners_removed": [
     "learning",
     "academy"

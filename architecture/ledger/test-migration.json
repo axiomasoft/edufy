@@ -29858,6 +29858,16 @@
         "original_sha256": null
       },
       {
+        "file": "modules/identity/Identity/tests/Feature/Boundary/PrivateDocumentationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}},
+          {"integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php",
         "status": "moved",
         "runner_results": [
@@ -32994,6 +33004,28 @@
           }
         ],
         "dependency_scan_exempt": true,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Events/SchoolCreationAuditTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "integration": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {

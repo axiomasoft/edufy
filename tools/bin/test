@@ -901,7 +901,8 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
                 refuse('Owner boundary fixture '.implode(' ', $command).' failed');
             }
         }
-        $accounts = $manifest['canonical_accounts'] ?? [];
+        // Filters may select only local SQL fixtures from a manifest that also covers Identity consumers.
+        $accounts = isset($owners['identity']) ? ($manifest['canonical_accounts'] ?? []) : [];
         seedCanonicalFixtures($accounts, $db, $passwords);
         $ownSchema = $serviceManifests[$service]['db']['schema'] ?? null;
         $runtime = is_string($ownSchema) ? $ownSchema.'_runtime' : null;

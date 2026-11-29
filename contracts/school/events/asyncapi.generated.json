@@ -468,6 +468,24 @@
             "x-edufy-consumers": [
                 "notifications"
             ]
+        },
+        "schoolorg.school.creation_audited.v1": {
+            "address": "schoolorg.school.creation_audited",
+            "messages": {
+                "schoolorg.school.creation_audited.v1": {
+                    "contentType": "application/json",
+                    "name": "schoolorg.school.creation_audited",
+                    "payload": {
+                        "schema": {
+                            "$ref": "schoolorg.school.creation_audited/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "platform"
+            ]
         }
     },
     "info": {
@@ -758,6 +776,17 @@
             "messages": [
                 {
                     "$ref": "#/channels/journal.mark.published.v1/messages/journal.mark.published.v1"
+                }
+            ]
+        },
+        "schoolorg.school.creation_audited.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/schoolorg.school.creation_audited.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/schoolorg.school.creation_audited.v1/messages/schoolorg.school.creation_audited.v1"
                 }
             ]
         }

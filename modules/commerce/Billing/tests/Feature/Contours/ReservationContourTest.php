@@ -22,7 +22,7 @@ uses(RefreshDatabase::class);
 
 /**
  * CONTOUR-06: AI lease -> commerce.reservations.reserve/status/renew/capture/release -> ledger consume.
- * Billium boundary (docs/03_Dev/integrations/billium.requirements.md, Conformance): no HTTP to a payment provider
+ * Billium boundary (docs/architecture/reference/integrations.md, Conformance): no HTTP to a payment provider
  * and the idempotency key stays stored with its input, so a retry is answered from custody and never repeats the effect.
  */
 const CONTOUR_RESERVATION_BEARER = 'commerce-reservation-contour-bearer-000001';

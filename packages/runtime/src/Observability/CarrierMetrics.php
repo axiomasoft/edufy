@@ -26,7 +26,8 @@ final readonly class CarrierMetrics
                     count(*) filter (where status = 'delivering') as delivering,
                     count(*) filter (where status = 'dead') as dead,
                     coalesce(floor(extract(epoch from now() - min(occurred_at) filter (where status in ('pending', 'delivering')))), 0) as oldest
-               from carrier_outbox where status in ('pending', 'delivering', 'dead')"
+               from carrier_outbox
+              where status = 'dead' or (relayed_at is null and status in ('pending', 'delivering'))"
         );
 
         return [

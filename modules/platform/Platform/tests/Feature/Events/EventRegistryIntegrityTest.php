@@ -32,9 +32,14 @@ final class EventRegistryIntegrityTest extends TestCase
         $definition['emitters'] = [];
         $definition['subscribers'] = [];
         self::assertSame($definition, $import, 'Consumer envelope metadata must match the owner event.');
-        $registered = array_column($registry->all(), 'class');
-        foreach ($registered as $class) {
-            self::assertTrue(is_subclass_of($class, DomainEvent::class), $class);
+        foreach ($document['events'] as $entry) {
+            $owned = $registry->definition($entry['name'], $entry['schema_version']);
+            self::assertTrue(is_subclass_of($owned['class'], DomainEvent::class), $owned['class']);
+        }
+        foreach ($document['imports'] as $entry) {
+            $imported = $registry->definition($entry['name'], $entry['schema_version']);
+            self::assertSame([], $imported['emitters']);
+            self::assertFalse(class_exists($imported['class']));
         }
         self::assertIsArray($document['events'] ?? null);
     }

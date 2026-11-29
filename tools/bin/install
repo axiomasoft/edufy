@@ -45,7 +45,12 @@ read -r -a identity_artisan <<< "${EDUFY_IDENTITY_ARTISAN:-php apps/identity/art
 read -r -a school_artisan <<< "${EDUFY_SCHOOL_ARTISAN:-php apps/school/artisan}"
 
 mkdir -p "$(dirname "$state")"
+# Atomic replacement changes the state inode, so callers lock a separate file.
+(umask 077; touch -- "$state.lock")
+exec 9>>"$state.lock"
+flock -x 9
 admin_id='' school_id=''
+uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
 if [[ $restart -eq 0 && -f "$state" ]]; then
     while IFS='=' read -r key value; do
         case "$key" in
@@ -53,13 +58,19 @@ if [[ $restart -eq 0 && -f "$state" ]]; then
             school_id) school_id="$value" ;;
         esac
     done < "$state"
+    if [[ ! $admin_id =~ ^${uuid}$ || ( -n $school_id && ! $school_id =~ ^${uuid}$ ) ]]; then
+        echo "install: invalid state file; check the path or use --restart to replay both owner steps" >&2
+        exit 1
+    fi
 fi
 write_state() {
-    (umask 077; printf 'admin_id=%s\nschool_id=%s\n' "$admin_id" "$school_id" > "$state.tmp")
-    mv "$state.tmp" "$state"
+    local temporary
+    temporary=$(mktemp -- "$state.XXXXXXXX")
+    printf 'admin_id=%s\nschool_id=%s\n' "$admin_id" "$school_id" > "$temporary"
+    mv -- "$temporary" "$state"
 }
 # extract `key=<value>` printed by an owner command
-pick() { sed -n "s/^$1=\\([0-9a-fA-F-]\\{36\\}\\)\$/\\1/p" | tail -1; }
+pick() { sed -nE "s/^$1=($uuid)\$/\\1/p" | tail -1; }
 
 if [[ -n "$admin_id" ]]; then
     echo "install: step 1/2 identity:first-admin already done (admin_id=$admin_id)"

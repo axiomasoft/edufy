@@ -139,7 +139,7 @@ Key contours: marks, attendance, homework submissions, annual/term statements, a
 
 ### T.2 retained class/org_term session inventory
 
-[Owning contract/revision/authority limits](../../../docs/03_Dev/design/28_JOURNAL_CLASS_TERM_SESSION_INVENTORY.md).
+[Owning contract/revision/authority limits](../../../docs/architecture/decisions/school-processes.md).
 SchoolOrg local ClassTermSessionInventoryReader/DTO → Journal owning adapter/binding;
 SchoolOrg ClassTermTeachingReader owns current structural group/teaching dependencies.
 Separate AttendanceSessionReadAdmission defaults unavailable, independent of roster admission.

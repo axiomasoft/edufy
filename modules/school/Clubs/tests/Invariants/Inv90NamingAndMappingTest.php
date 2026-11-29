@@ -2,36 +2,41 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\File;
+namespace Clubs\Tests\Invariants;
 
-require_once __DIR__.'/bootstrap.php';
+use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\TestCase;
 
-it('Inv90 excludes org_clubs from the Ed-Fi mapping table in section 7', function (): void {
-    $schema = File::get((dirname(__DIR__, 5).'/docs/03_Dev/Database_Schema (Edufy).md'));
-    preg_match('/## 7\. Маппинг на международные стандарты.*?(?=## 7\.1|\z)/s', $schema, $section);
-    $mapping = $section[0] ?? $schema;
-
-    expect($mapping)->not->toMatch('/\|\s*org_clubs\b/');
-});
-
-it('Inv90 keeps the word section out of Clubs module identifiers', function (): void {
-    $violations = [];
-
-    foreach (File::allFiles((dirname(__DIR__, 2).'/src')) as $file) {
-        if ($file->getExtension() !== 'php') {
-            continue;
-        }
-
-        $tokens = token_get_all(File::get($file->getPathname()));
-        foreach ($tokens as $token) {
-            if (! is_array($token) || ! in_array($token[0], [T_STRING, T_CLASS, T_INTERFACE, T_TRAIT, T_FUNCTION], true)) {
-                continue;
-            }
-            if (preg_match('/section/i', $token[1]) === 1) {
-                $violations[] = str_replace(dirname(__DIR__, 5).'/', '', $file->getPathname()).':'.$token[2];
-            }
-        }
+final class Inv90NamingAndMappingTest extends TestCase
+{
+    public function test_ed_fi_mapping_excludes_org_clubs(): void
+    {
+        $schema = (new Filesystem)->get(dirname(__DIR__, 5).'/docs/architecture/reference/education-data.md');
+        self::assertSame(1, preg_match('/^## Education data mapping\R(.*?)(?=^## |\z)/ms', $schema, $section));
+        self::assertDoesNotMatchRegularExpression('/\|\s*org_clubs\b/', $section[1]);
     }
 
-    expect($violations)->toBe([]);
-});
+    public function test_clubs_identifiers_exclude_the_word_section(): void
+    {
+        $filesystem = new Filesystem;
+        $violations = [];
+
+        foreach ($filesystem->allFiles(dirname(__DIR__, 2).'/src') as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $tokens = token_get_all($filesystem->get($file->getPathname()));
+            foreach ($tokens as $token) {
+                if (! is_array($token) || ! in_array($token[0], [T_STRING, T_CLASS, T_INTERFACE, T_TRAIT, T_FUNCTION], true)) {
+                    continue;
+                }
+                if (preg_match('/section/i', $token[1]) === 1) {
+                    $violations[] = str_replace(dirname(__DIR__, 5).'/', '', $file->getPathname()).':'.$token[2];
+                }
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
+}

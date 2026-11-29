@@ -4,20 +4,22 @@
 declare(strict_types=1);
 
 /**
- * tools/bin/image build <service> [--base=<ref>] [--tag=<ref>] [--boot-probe=strict|record] [--label=k=v ...]
+ * tools/bin/image build <service> [--base=<ref>] [--tag=<ref>] [--composer-cache=<directory>] [--boot-probe=strict|record] [--label=k=v ...]
  * tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]
  *
  * build: stages a build context under storage/hybrid/image/<service>/context that contains ONLY
  *   packages/<chassis>/ (directories with composer.json), contracts/{_shared,<service>,<owners in service.json consumes>}/, modules/<service>/,
  *   apps/<service>/ and the pinned .private checkouts referenced by apps/<service>/composer.json;
- *   Platform/Notifications also carry all producer JSON catalogs for their own catalog sync;
+ *   Platform/Notifications also carry all producer JSON catalogs for their own catalog sync.
+ *   Identity carries the verified VitePress site, built from docs and owner registries;
  *   no vendor, tests, .env, storage content or .git. Then builds docker/app.Dockerfile (§7).
  *   Without --base the source-free base (docker/php/Dockerfile target runtime, itself pinned by
  *   upstream digest) is built locally and referenced by its image id.
  * inventory: runs the image (no network, no env files) and checks
- *   I1 installed packages ⊆ non-dev packages of apps/<service>/composer.lock (same versions),
+ *   I1 installed packages match the non-dev packages of apps/<service>/composer.lock (same versions),
  *   I2 no edufy/* package of another service, I3 no class of another service's module namespace
- *   in the authoritative classmap, I4 no .env / .private / tests in the image.
+ *   in the authoritative classmap, I4 no .env / .private / tests in the image,
+ *   I5 only Identity ships private documentation, with a read-only site and matching manifest.
  *   Writes JSON; exit 0 when all hold, 1 on violations.
  * build refuses to start below EDUFY_MIN_FREE_GB free (default 5; exit 75): on Docker vfs every layer is a full copy,
  * and a build that runs out of space mid-way leaves partial layers and broken refs behind. Old images: tools/bin/doctor prune.
@@ -28,10 +30,12 @@ namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
 require __DIR__.'/lib/image-catalogs.php';
+require __DIR__.'/lib/private-documentation.php';
 
 [$args, $opts] = parseArgs($argv);
 if (isset($opts['help']) || count($args) !== 2 || ! in_array($args[0], ['build', 'inventory'], true)) {
-    fwrite(STDOUT, "Usage: tools/bin/image build|inventory <service> [options]\n");
+    fwrite(STDOUT, "Usage: tools/bin/image build <service> [--tag=<ref>] [--base=<digest-ref>] [--composer-cache=<directory>]\n"
+        ."       tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]\n");
     exit(isset($opts['help']) ? 0 : 64);
 }
 [$command, $service] = $args;
@@ -80,13 +84,19 @@ function build(string $service, string $tag, array $opts): int
     requireFreeDisk("image build {$service}");
     $stage = "{$root}/storage/hybrid/image/{$service}";
     $ctx = "{$stage}/context";
-    sh(['rm', '-rf', $ctx]);
+    if (! is_dir($stage) && ! mkdir($stage, 0777, true) && ! is_dir($stage)) {
+        fail("image: cannot create {$stage}");
+    }
+    $buildLock = fopen($stage.'/build.lock', 'c');
+    if (! $buildLock || ! flock($buildLock, LOCK_EX) || sh(['rm', '-rf', $ctx]) !== 0) {
+        fail("image: cannot prepare a clean context for {$service}");
+    }
     @mkdir($ctx.'/contracts/'.$service, 0777, true);
     @mkdir($ctx.'/.private', 0777, true);
-    $exclude = ['--exclude=.git', '--exclude=vendor', '--exclude=node_modules', '--exclude=tests', '--exclude=.env', '--exclude=.env.*', '--exclude=CONTEXT.md'];
+    $exclude = ['--exclude=.git', '--exclude=vendor', '--exclude=node_modules', '--exclude=tests', '--exclude=.env', '--exclude=.env.*', '--exclude=auth.json', '--exclude=.npmrc', '--exclude=CONTEXT.md'];
     $copy = static function (string $rel) use ($root, $ctx, $exclude): void {
         @mkdir(dirname("{$ctx}/{$rel}"), 0777, true);
-        $extra = str_starts_with($rel, 'apps/') ? ['--exclude=/storage/**', '--include=/storage/', '--exclude=/bootstrap/cache/*.php'] : [];
+        $extra = str_starts_with($rel, 'apps/') ? ['--exclude=/storage/**', '--include=/storage/', '--exclude=/bootstrap/cache/*.php', '--exclude=/var/private-documentation/'] : [];
         if (sh(array_merge(['rsync', '-a', '--delete'], $exclude, $extra, ["{$root}/{$rel}/", "{$ctx}/{$rel}/"]), $out) !== 0) {
             fail("image: staging {$rel} failed: {$out}");
         }
@@ -122,6 +132,18 @@ function build(string $service, string $tag, array $opts): int
         @mkdir("{$ctx}/modules/{$service}", 0777, true); // service without modules (admin skeleton); COPY needs the dir
     }
     $copy("apps/{$service}");
+    $documentationLabels = [];
+    if ($service === 'identity') {
+        $artifact = $ctx.'/private-documentation';
+        if (sh(['node', $root.'/scripts/build-private-documentation.mjs', $artifact.'/site'], $out, true) !== 0) {
+            fail('image: failed to build private documentation');
+        }
+        $manifest = encodeJson(privateDocumentationManifest($artifact.'/site', $ctx.'/modules/identity/Identity/resources/documentation-mime.json'));
+        if (file_put_contents($artifact.'/manifest.json', $manifest) !== strlen($manifest)) {
+            fail('image: could not write the private documentation manifest');
+        }
+        $documentationLabels = ['--label', 'net.edufy.private-documentation-manifest='.hash('sha256', $manifest)];
+    }
     // apps/<s>/storage skeleton (directories + .gitignore only)
     sh(['rsync', '-a', '--include=*/', '--include=.gitignore', '--exclude=*', "{$root}/apps/{$service}/storage/", "{$ctx}/apps/{$service}/storage/"]);
     $composer = readJson("{$root}/apps/{$service}/composer.json");
@@ -138,17 +160,52 @@ function build(string $service, string $tag, array $opts): int
         }
     }
 
+    $lock = readJson("{$root}/apps/{$service}/composer.lock");
+    $cache = $opts['composer-cache'] ?? null;
+    $archives = $ctx.'/.composer-cache/files';
+    if (! mkdir($archives, 0777, true)) {
+        fail('image: cannot stage Composer cache');
+    }
+    if ($cache !== null) {
+        if (! is_string($cache) || ! is_dir($cache.'/files')) {
+            fail('image: --composer-cache requires a populated Composer cache directory', 64);
+        }
+        // Stage only locked production dist archives. Composer still installs and validates the lock.
+        foreach ($lock['packages'] as $package) {
+            $dist = $package['dist'] ?? [];
+            if (($dist['type'] ?? null) === 'path') {
+                continue;
+            }
+            $name = $package['name'];
+            if (($dist['type'] ?? null) !== 'zip' || ! isset($dist['url'])
+                || ! preg_match('~\A[a-z0-9_.-]+/[a-z0-9_.-]+\z~D', $name) || str_contains($name, '..')) {
+                fail("image: unsupported cached distribution for {$name}");
+            }
+            $relative = $name.'/'.sha1($dist['url']).'.zip';
+            $source = $cache.'/files/'.$relative;
+            if (! is_file($source) || ! mkdir($archives.'/'.$name, 0777, true) || ! copy($source, $archives.'/'.$relative)) {
+                fail("image: missing or unreadable locked distribution for {$name}");
+            }
+        }
+    }
+
     $base = $opts['base'] ?? null;
     $baseDigest = null;
     if ($base === null) {
         fwrite(STDERR, "image: building source-free base (docker/php/Dockerfile target runtime)\n");
-        if (sh(array_merge(['docker', 'build', '--target', 'runtime', '-f', "{$root}/docker/php/Dockerfile", '-t', 'edufy/base:runtime'], labelArgs($opts), [$root]), $o, true) !== 0) {
+        $iidFile = $stage.'/base.iid';
+        if (sh(array_merge(['docker', 'build', '--target', 'runtime', '--iidfile', $iidFile, '-f', "{$root}/docker/php/Dockerfile", '-t', 'edufy/base:runtime'], labelArgs($opts), [$root]), $o, true) !== 0) {
             fail('image: base build failed');
         }
-        sh(['docker', 'image', 'inspect', '--format', '{{.Id}}', 'edufy/base:runtime'], $id);
-        $id = trim((string) $id);
-        $base = 'edufy/base:'.substr(str_replace('sha256:', '', $id), 0, 12);
-        sh(['docker', 'tag', 'edufy/base:runtime', $base]);
+        $id = trim((string) file_get_contents($iidFile));
+        if (! preg_match('/^sha256:([0-9a-f]{64})$/D', $id, $match)) {
+            fail('image: Docker did not return a base image ID');
+        }
+        // Capture this build's base even when another checkout updates the shared runtime tag.
+        $base = 'edufy/base:'.$match[1];
+        if (sh(['docker', 'tag', $id, $base]) !== 0) {
+            fail('image: cannot tag the selected local base');
+        }
         preg_match('/@(sha256:[0-9a-f]{64})/', (string) file_get_contents("{$root}/docker/php/Dockerfile"), $m);
         $baseDigest = 'local:'.$id.' from serversideup/php:8.5-fpm-nginx@'.($m[1] ?? 'unknown');
     } else {
@@ -158,17 +215,29 @@ function build(string $service, string $tag, array $opts): int
         $baseDigest = (string) $base;
     }
     sh(['git', '-C', $root, 'rev-parse', 'HEAD'], $sha);
-    sh(['git', '-C', $root, 'status', '--porcelain', '--', "apps/{$service}", "modules/{$service}", 'packages', 'contracts',
-        'docker/app.Dockerfile', 'tools/bin/image', 'tools/bin/lib/image-catalogs.php'], $dirty);
+    $inputs = ["apps/{$service}", "modules/{$service}", 'packages', 'contracts', 'docker/app.Dockerfile',
+        'docker/php', 'docker/nginx', 'tools/bin/image', 'tools/bin/lib/image-catalogs.php', 'tools/bin/lib/private-documentation.php'];
+    if ($service === 'identity') {
+        array_push($inputs, 'docs', 'apps/*/service.json', 'modules/*/*/composer.json', 'architecture/manifests/modules.json', 'scripts/build-private-documentation.mjs');
+    }
+    sh(['git', '-C', $root, 'status', '--porcelain', '--', ...$inputs], $dirty);
     $gitSha = trim((string) $sha).(trim((string) $dirty) !== '' ? '-dirty' : '');
-    $lock = readJson("{$root}/apps/{$service}/composer.lock");
 
     $cmd = array_merge(['docker', 'build', '-f', "{$root}/docker/app.Dockerfile", '-t', $tag,
+        '--target', $service === 'identity' ? 'identity-with-documentation' : 'runtime',
         '--build-arg', "BASE_IMAGE={$base}", '--build-arg', "SERVICE={$service}",
+        '--build-arg', 'COMPOSER_OFFLINE='.($cache === null ? '0' : '1'),
         '--build-arg', 'BOOT_PROBE='.($opts['boot-probe'] ?? 'strict'),
         '--build-arg', "GIT_SHA={$gitSha}", '--build-arg', 'LOCK_HASH='.$lock['content-hash'],
-        '--build-arg', "BASE_DIGEST={$baseDigest}"], labelArgs($opts), [$ctx]);
+        '--build-arg', "BASE_DIGEST={$baseDigest}"], labelArgs($opts), $documentationLabels, [$ctx]);
     $code = sh($cmd, $o, true);
+    if ($code === 0 && ($opts['boot-probe'] ?? 'strict') === 'record') {
+        if (sh(['docker', 'run', '--rm', '--network=none', '--entrypoint', 'cat', $tag,
+            '/var/www/html/storage/edufy-build/package-discover.status'], $status) !== 0 || trim($status) !== 'ok') {
+            fwrite(STDERR, "image: discovery failed; the diagnostic image is available for inspection\n");
+            $code = 1;
+        }
+    }
     writeJson("{$stage}/build.json", ['service' => $service, 'tag' => $tag, 'base' => $base, 'base_digest' => $baseDigest,
         'git_sha' => $gitSha, 'lock_hash' => $lock['content-hash'], 'private' => $private, 'exit' => $code]);
     fwrite(STDERR, "image build {$service}: exit {$code}\n");
@@ -187,11 +256,20 @@ function inventory(string $service, string $tag, array $opts): int
         $map = @include '/var/www/html/vendor/composer/autoload_classmap.php';
         $r['classmap'] = is_array($map) ? array_keys($map) : null;
         $r['authoritative'] = str_contains((string) @file_get_contents('/var/www/html/vendor/composer/autoload_real.php'), 'setClassMapAuthoritative(true)');
-        foreach (['/var/www/html/.env', '/var/www/html/.private', '/var/www/html/tests', '/var/www/html/phpunit.xml', '/repo'] as $f) { $r['files'][$f] = file_exists($f); }
+        foreach (['/var/www/html/.env', '/var/www/html/auth.json', '/var/www/html/.npmrc', '/var/www/html/.private', '/var/www/html/tests', '/var/www/html/phpunit.xml', '/repo'] as $f) { $r['files'][$f] = file_exists($f); }
         $r['package_discover'] = trim((string) @file_get_contents('/var/www/html/storage/edufy-build/package-discover.status'));
+        try {
+            $r['documentation_files'] = inspectPrivateDocumentation($argv[1]);
+            $r['documentation_hash'] = $r['documentation_files'] ? hash_file('sha256', '/var/www/html/var/private-documentation/manifest.json') : null;
+            $r['documentation_error'] = null;
+        } catch (\Throwable $e) {
+            $r['documentation_files'] = 0;
+            $r['documentation_error'] = $e->getMessage();
+        }
         echo json_encode($r);
         PHP;
-    $code = sh(['docker', 'run', '--rm', '--network=none', '--label', 'net.edufy.purpose=service-image-inventory', '--entrypoint', 'php', $tag, '-r', $probe], $out);
+    $probe = substr(file_get_contents(__DIR__.'/lib/private-documentation.php'), strlen('<?php'))."\n".$probe;
+    $code = sh(['docker', 'run', '--rm', '--network=none', '--label', 'net.edufy.purpose=service-image-inventory', '--entrypoint', 'php', $tag, '-r', $probe, '--', $service], $out);
     if ($code !== 0) {
         fail("image inventory: cannot run {$tag}: {$out}");
     }
@@ -200,6 +278,7 @@ function inventory(string $service, string $tag, array $opts): int
         fail("image inventory: unreadable probe output: {$out}");
     }
     sh(['docker', 'image', 'inspect', '--format', '{{json .Config.Labels}}', $tag], $labels);
+    $labels = json_decode((string) $labels, true);
 
     $lock = readJson("{$root}/apps/{$service}/composer.lock");
     $allowed = [];
@@ -207,6 +286,17 @@ function inventory(string $service, string $tag, array $opts): int
         $allowed[$p['name']] = $p['version'];
     }
     $violations = [];
+    if (($data['package_discover'] ?? null) !== 'ok') {
+        $violations[] = 'Package discovery did not pass';
+    }
+    if ($data['documentation_error'] !== null) {
+        $violations[] = 'I5 '.$data['documentation_error'];
+    } elseif (($labels['net.edufy.private-documentation-manifest'] ?? null) !== $data['documentation_hash']) {
+        $violations[] = 'I5 private documentation manifest digest differs from the image label';
+    }
+    foreach (array_diff_key($allowed, $data['packages']) as $name => $version) {
+        $violations[] = "I1 locked package {$name} {$version} missing from image";
+    }
     foreach ($data['packages'] as $name => $version) {
         if (! isset($allowed[$name])) {
             $violations[] = "I1 package {$name} not in non-dev lock of apps/{$service}";
@@ -245,13 +335,14 @@ function inventory(string $service, string $tag, array $opts): int
     $result = [
         'service' => $service,
         'image' => $tag,
-        'labels' => json_decode((string) $labels, true),
+        'labels' => $labels,
         'installed_packages' => count($data['packages']),
         'lock_non_dev_packages' => count($allowed),
         'classmap_classes' => count($data['classmap'] ?? []),
         'classmap_authoritative' => $data['authoritative'],
         'foreign_module_classes' => array_map('count', $foreign),
         'package_discover' => $data['package_discover'] ?: 'unknown',
+        'private_documentation_files' => $data['documentation_files'],
         'violations' => $violations,
         'ok' => $violations === [],
     ];

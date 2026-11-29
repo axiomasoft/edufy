@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolCreationAuthorizer (owner: identity); owning Identity protocol pending. */
+/** School asks Identity to evaluate school.create for the actor in the selected country. */
 interface SchoolCreationAuthorizer
 {
     public function assertAllowed(string $actorId, string $countryId): void;

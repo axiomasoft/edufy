@@ -8,6 +8,9 @@ COPY="$TMP/workspace"
 mkdir "$COPY"
 # Copy the live content of tracked and new non-ignored files (excluding untracked audits/ and plans/) so this also tests changes awaiting a commit.
 git -C "$ROOT" ls-files -z --cached --others --exclude-standard --deduplicate -- ':!audits' ':!audits/**' ':!plans' ':!plans/**' |
+    while IFS= read -r -d '' file; do
+        if [[ -e "$ROOT/$file" || -L "$ROOT/$file" ]]; then printf '%s\0' "$file"; fi
+    done |
     tar -C "$ROOT" --create --file=- --null --no-recursion --files-from=- |
     tar -C "$COPY" --extract --file=-
 cp "$ROOT/tools/docs-link-baseline.json" "$COPY/tools/docs-link-baseline.json"
@@ -79,10 +82,10 @@ mv "$COPY/$passport" "$TMP/passport"
 check 'missing expected module passport' 1 "W8 $passport:"
 mv "$TMP/passport" "$COPY/$passport"
 
-STANDARD="$COPY/docs/03_Dev/Service_Monorepo_Standard.md"
+STANDARD="$COPY/docs/architecture/reference/service-manifest.md"
 cp "$STANDARD" "$TMP/standard"
 sed -i '0,/"name": "edufy\/app-government",/s//"name": ,/' "$STANDARD"
-check 'corrupted section 4 Composer JSON fence' 1 'invalid JSON fence'
+check 'corrupted Composer JSON fence' 1 'invalid JSON fence'
 cp "$TMP/standard" "$STANDARD"
 sed -i '0,/"http": {},/s//"http": [],/' "$STANDARD"
 check 'Government example with an array in place of a JSON object' 1 'Government example violates architecture/schemas/service.schema.json'

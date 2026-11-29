@@ -145,7 +145,9 @@ function pair(string $name, string $d, array $services, ?array $modules, bool $n
     ok($name); return $new;
 }
 $docs = fixture('docs', fn ($d) => put($d.'/docs/item.md', 'current item'));
-pair('docs-after-broad-branch', $docs, [], []);
+$docsGate = pair('docs-after-broad-branch', $docs, [], []);
+need($docsGate['impact']['image_services'] === ['identity'] && str_contains($docsGate['stdout'], 'release image candidates [identity]'),
+    'docs-only gate must report the Identity image while retaining lightweight checks');
 $module = fixture('module', fn ($d) => put($d.'/modules/school/Clubs/src/Current.php', '<?php // item code'));
 $r = pair('module-code', $module, ['school'], ['school:Clubs']);
 need($r['branch_probe_services'] === [], 'prior Composer work triggered probes');

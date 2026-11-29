@@ -2,12 +2,21 @@
 
 declare(strict_types=1);
 
+use Identity\Presentation\Http\DocumentationController;
 use Identity\Presentation\Http\IdentityAuthResponse;
 use Identity\Presentation\Http\IdentityLoginController;
 use Identity\Presentation\Http\IdentityLoginCsrf;
 use Identity\Presentation\Http\ReviewerRelayController;
 use Identity\Presentation\Internal\IdentityWireController;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware([IdentityAuthResponse::class, 'web', IdentityLoginCsrf::class])->prefix('documentation')->group(function (): void {
+    Route::get('login', [DocumentationController::class, 'form']);
+    Route::post('login', [DocumentationController::class, 'login']);
+    Route::get('logout', [DocumentationController::class, 'logoutForm']);
+    Route::post('logout', [DocumentationController::class, 'logout']);
+    Route::get('{path?}', [DocumentationController::class, 'show'])->where('path', '.*');
+});
 
 Route::middleware([IdentityAuthResponse::class, ReviewerRelayController::class, 'web', IdentityLoginCsrf::class])->group(function (): void {
     Route::get('/identity/csrf', [IdentityLoginController::class, 'csrf']);

@@ -13,9 +13,8 @@ use SchoolOrg\Application\Ports\Government\TerritorySelection;
 
 /**
  * Consumer adapter: SchoolOrg's own TerritoryReader port over the government owner contract
- * `government.territories.read` (contracts/government/http/v1). Not bound yet — the Unavailable adapter stays bound
- * until the government endpoint exists. Every failure fails closed as CapabilityUnavailable with the wire code;
- * the owner's answer is mapped into the consumer's own DTO (no shared PHP types with government).
+ * `government.territories.read` (contracts/government/http/v1). Every wire failure raises CapabilityUnavailable.
+ * The adapter maps the owner's answer into School's TerritorySelection.
  */
 final readonly class HttpTerritoryReader implements TerritoryReader
 {

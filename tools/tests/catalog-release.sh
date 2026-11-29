@@ -13,6 +13,10 @@ image="sha256:$(printf 'a%.0s' {1..64})"
 cat >"$temporary/docker" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ $1 == image && $4 == *net.edufy.runtime-secret-files* ]]; then
+  echo "${CATALOG_FILE_SUPPORT:-1}"
+  exit 0
+fi
 if [ "$1" = image ]; then printf '%s\n' "$FAKE_SERVICE"; exit 0; fi
 printf '%s\0' "$@" >"$CATALOG_TEST_DIR/argv"
 exit "$FAKE_EXIT"
@@ -46,6 +50,30 @@ assert not any('ENFORCE' in a or 'CUTOVER' in a for a in args), args
 PY
   passed=$((passed + 1))
 done
+(
+  export EDUFY_RUNTIME_SECRET_FILES=1 EDUFY_SECRETS_DIR="$temporary/owner, secrets" DB_CONNECTION=pgsql
+  unset APP_KEY DB_PASSWORD
+  for owner in notifications platform; do
+    export FAKE_SERVICE=$owner DB_USERNAME="${owner}_runtime"
+    mkdir -p "$EDUFY_SECRETS_DIR/$owner"
+    for file in APP_KEY DB_PASSWORD wire.json; do touch "$EDUFY_SECRETS_DIR/$owner/$file"; done
+    expect_exit 0 bash "$ROOT/tools/bin/release-catalogs" "$owner" "$image"
+    python3 - "$temporary/argv" "$owner" <<'PYTHON'
+import csv, os, pathlib, sys
+args = pathlib.Path(sys.argv[1]).read_bytes().decode().rstrip('\0').split('\0')
+mounts = [next(csv.reader([args[i+1]])) for i, value in enumerate(args) if value == '--mount']
+assert len(mounts) == 3
+for source, target in [('APP_KEY', 'app_key'), ('DB_PASSWORD', 'db_password'), ('wire.json', 'wire.json')]:
+    host_file = pathlib.Path(os.environ['EDUFY_SECRETS_DIR'], sys.argv[2], source)
+    assert ['type=bind', 'src='+str(host_file), 'dst=/run/secrets/'+target, 'readonly'] in mounts
+assert all(k in args for k in ['EDUFY_RUNTIME_SECRET_FILES', 'DB_CONNECTION', 'DB_USERNAME'])
+assert all(k not in args for k in ['DB_PASSWORD', 'APP_KEY'])
+PYTHON
+    CATALOG_FILE_SUPPORT=0 expect_exit 64 bash "$ROOT/tools/bin/release-catalogs" "$owner" "$image"
+    unlink "$EDUFY_SECRETS_DIR/$owner/DB_PASSWORD"
+    expect_exit 64 bash "$ROOT/tools/bin/release-catalogs" "$owner" "$image"
+  done
+)
 export FAKE_SERVICE=notifications FAKE_EXIT=17
 expect_exit 17 bash "$ROOT/tools/bin/release-catalogs" notifications "$image"
-echo "catalog release entrypoint: $passed pass (fake Docker, no image/release smoke)"
+echo "catalog release entrypoint: $passed environment-mode checks and both file-backed owner invocations passed (fake Docker)"

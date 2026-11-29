@@ -114,8 +114,10 @@ sel=$(impact modules/nosuchservice/Foo/src/X.php | services_of)
 check "B3 module dir of no service selects every service" 0 0 ' full$' "$sel"
 sel=$(impact packages/wire/src/WireException.php | services_of)
 check "B3 chassis package selects every service" 0 0 ' full$' "$sel"
-sel=$(impact docs/03_Dev/Test_Strategy.md | services_of)
-check "B3 docs-only change selects no service" 0 0 '^$' "$sel"
+sel=$(impact docs/development/testing/suites.md | services_of)
+check "B3 docs-only change selects no PHP suite" 0 0 '^$' "$sel"
+sel=$(impact docs/development/testing/suites.md | php -r 'echo implode(",",json_decode(stream_get_contents(STDIN), true)["image_services"]);')
+check "B3 a page change rebuilds Identity" 0 0 '^identity$' "$sel"
 sel=$(printf '"docs/fixtures/\\342\\204\\226-impact.md"\n' | php tools/bin/impact --files=- 2>/dev/null | services_of)
 check "B3 git-quoted non-ASCII docs path is docs, not unknown" 0 0 '^$' "$sel"
 out=$(php tools/bin/impact 0000000000000000000000000000000000000000 2>&1); rc=$?
@@ -125,7 +127,7 @@ check "B3 empty change list fails closed" 2 $rc 'never assumed' "$out"
 # a consumer that calls an owner op without declaring it would escape impact selection -> contracts check refuses it
 mkdir -p "$TMP/cc/tools"
 cp -r --parents contracts packages/wire/src tools/bin architecture/schemas/cutover.schema.json \
-  docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md "$TMP/cc"/
+  docs/architecture/decisions/service-cells.md "$TMP/cc"/
 find apps -maxdepth 2 -name service.json -exec cp --parents {} "$TMP/cc"/ \;
 find modules -mindepth 3 -maxdepth 3 -name composer.json -exec cp --parents {} "$TMP/cc"/ \;
 find modules \( -path 'modules/*/*/src/Application/Ports/*.php' -o -path 'modules/*/*/src/Contracts/*.php' \) -exec cp --parents {} "$TMP/cc"/ \;
@@ -159,7 +161,7 @@ cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
 for d in apps/*/tests; do [ -d "$d" ] && cp -r --parents "$d" "$TMP/sa"/; done
 cp -r --parents tools/bin/capabilities architecture/manifests/capabilities.json "$TMP/sa"/
 cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/table-ownership-baseline.json architecture/ledger/test-migration.json "$TMP/sa"/
-cp --parents docs/03_Dev/design/19_MODULE_MAP.md deptrac.yaml "$TMP/sa"/
+cp --parents docs/architecture/reference/module-map.md deptrac.yaml "$TMP/sa"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"

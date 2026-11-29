@@ -26,8 +26,15 @@ final readonly class EnsureSchool implements SchoolOnboarder
         private TenantContext|Closure|null $tenant = null,
     ) {}
 
-    public function ensure(string $actorId, string $countryCode, string $regionCode, string $schoolKey, ?string $name = null): string
-    {
+    /** @param (Closure(): void)|null $beforeCommit */
+    public function ensure(
+        string $actorId,
+        string $countryCode,
+        string $regionCode,
+        string $schoolKey,
+        ?string $name = null,
+        ?Closure $beforeCommit = null,
+    ): string {
         ServiceCatalog::requireCapability('school.onboarding.create');
         if (preg_match('/^[a-z0-9][a-z0-9-]{2,63}$/D', $schoolKey) !== 1) {
             throw new RuntimeException('School key must use 3–64 lowercase letters, digits or hyphens.');
@@ -40,7 +47,8 @@ final readonly class EnsureSchool implements SchoolOnboarder
 
         $this->resolveAuthorizer()->assertAllowed(actorId: $actorId, countryId: $territory->countryId);
 
-        return DB::transaction(function () use ($actorId, $territory, $countryCode, $regionCode, $schoolKey, $name): string {
+        return DB::transaction(function () use ($actorId, $territory, $countryCode, $regionCode, $schoolKey, $name, $beforeCommit): string {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['edufy-school-onboard']);
             $school = School::query()->firstOrCreate(
                 attributes: ['public_slug' => $schoolKey],
                 values: [
@@ -74,6 +82,10 @@ final readonly class EnsureSchool implements SchoolOnboarder
                         ],
                     ));
                 });
+            }
+
+            if ($beforeCommit !== null) {
+                $beforeCommit();
             }
 
             return $school->id;

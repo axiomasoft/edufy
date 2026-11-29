@@ -6,6 +6,7 @@ namespace Platform\Application\Events;
 
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Outbox\LocalEventRegistry;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
@@ -25,6 +26,8 @@ final readonly class EventRegistryReader implements EventRegistry
     /** @var array<string, class-string> */
     private array $handlers;
 
+    private LocalEventRegistry $imports;
+
     /**
      * @param  array<string, array<mixed, mixed>>  $documents
      * @param  list<array{name: string, module_short: string}>  $modules
@@ -38,12 +41,23 @@ final readonly class EventRegistryReader implements EventRegistry
         }
         $events = [];
         $handlers = [];
+        $imports = [];
         $normalizedDocuments = [];
         foreach ($documents as $module => $document) {
+            $declarations = $document['imports'] ?? [];
+            if (! is_array($declarations) || ! array_is_list($declarations)) {
+                throw new LogicException('Expected a list of imported events.');
+            }
+            foreach ($declarations as $import) {
+                if (! is_array($import) || ! is_string($import['owner_module'] ?? null) || isset($shorts[$import['owner_module']])) {
+                    throw new LogicException('Imported events require a foreign owner.');
+                }
+                $imports[] = $import;
+            }
             $document = self::normalizeDocument($document);
             $normalizedDocuments[$module] = $document;
             foreach ($document['handlers'] as $key => $handler) {
-                if (! preg_match('/^'.preg_quote($shorts[$module] ?? '', '/').'\.[a-z][a-z0-9_]*$/', $key)
+                if (! preg_match('/^'.preg_quote($shorts[$module] ?? '', '/').'(?:\.[a-z][a-z0-9_]*)+$/D', $key)
                     || isset($handlers[$key])) {
                     throw new LogicException('Некорректный ключ или коллизия подписчика.');
                 }
@@ -78,9 +92,16 @@ final readonly class EventRegistryReader implements EventRegistry
                 $events[$key] = $entry;
             }
         }
+        $this->imports = new LocalEventRegistry($container, [], $imports);
+        foreach ($this->imports->all() as $entry) {
+            if (isset($events[$entry['name'].':'.$entry['schema_version']])
+                || array_diff($entry['subscribers'], array_keys($handlers)) !== []) {
+                throw new LogicException('Imported event conflicts with an owned event or has no local handler.');
+            }
+        }
         foreach ($events as $entry) {
             foreach ($entry['subscribers'] as $key) {
-                if (! preg_match('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/D', $key)) {
+                if (! preg_match('/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/D', $key)) {
                     throw new LogicException('Некорректный ключ подписчика.');
                 }
                 // Foreign service recipients are routing keys. Only this app's modules own PHP handlers.
@@ -276,12 +297,12 @@ final readonly class EventRegistryReader implements EventRegistry
 
     public function all(): array
     {
-        return array_values($this->events);
+        return [...array_values($this->events), ...$this->imports->all()];
     }
 
     public function definition(string $name, int $version): array
     {
-        return $this->events[$name.':'.$version] ?? throw new LogicException('Событие/версия отсутствует в реестре.');
+        return $this->events[$name.':'.$version] ?? $this->imports->definition($name, $version);
     }
 
     public function subscriber(string $consumerKey): callable
@@ -299,7 +320,8 @@ final readonly class EventRegistryReader implements EventRegistry
 
     public function validate(DomainEvent $event): array
     {
-        $entry = $this->definition(name: $event::name(), version: $event->schemaVersion);
+        $entry = $this->events[$event::name().':'.$event->schemaVersion]
+            ?? throw new LogicException('Публиковать можно только собственные события модуля.');
         if ($entry['status'] === 'removed' || $entry['class'] !== $event::class) {
             throw new LogicException('Публикация удалённого события или неверного класса запрещена.');
         }

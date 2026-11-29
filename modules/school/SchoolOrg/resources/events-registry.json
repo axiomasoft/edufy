@@ -1,5 +1,23 @@
 {
-    "events": [],
+    "events": [
+        {
+            "name": "schoolorg.school.creation_audited",
+            "schema_version": 1,
+            "owner_module": "SchoolOrg",
+            "class": "SchoolOrg\\Domain\\Events\\SchoolCreationAudited",
+            "payload_fields": [
+                {"name": "audit_id", "type": "integer", "required": true},
+                {"name": "action", "type": "enum", "values": ["admin.school.create"], "required": true},
+                {"name": "scope_type", "type": "enum", "values": ["region"], "required": true},
+                {"name": "scope_id", "type": "uuid", "required": true}
+            ],
+            "emitters": ["SchoolOrg"],
+            "subscribers": ["platform.audit.project"],
+            "scope": "school",
+            "cancellable": false,
+            "status": "active"
+        }
+    ],
     "handlers": {
         "school.jurisdiction_projection": "SchoolOrg\\Infrastructure\\Messaging\\JurisdictionChangedConsumer"
     },

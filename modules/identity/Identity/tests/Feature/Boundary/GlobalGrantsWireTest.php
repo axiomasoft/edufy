@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature\Boundary;
 
+use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -35,6 +36,29 @@ final class GlobalGrantsWireTest extends TestCase
         $this->assertSame(200, $denied->status());
         $this->assertFalse($denied->json('data.result.allowed'));
         $this->assertNull($denied->json('data.result.basis'));
+    }
+
+    public function test_school_creation_checks_the_requested_country_and_current_administrator(): void
+    {
+        $this->allowCaller('school', ['identity.global_grants.evaluate']);
+        $admin = User::factory()->create(['is_platform_admin' => true]);
+        $user = User::factory()->create();
+        $blocked = User::factory()->create(['is_platform_admin' => true, 'blocked_at' => now()]);
+        $context = ['country_id' => (string) Str::uuid7(), 'platform_only' => true];
+        $operation = 'identity.global_grants.evaluate';
+        $payload = ['permission' => 'school.create', 'context' => $context];
+
+        foreach ([$admin->id => true, $user->id => false, $blocked->id => false] as $actor => $expected) {
+            $response = $this->wire($operation, ['actor_id' => $actor] + $payload);
+            $this->assertSame(200, $response->status(), (string) $response->getContent());
+            $this->assertSame($expected, $response->json('data.result.allowed'));
+            $this->assertNull(app(AuthorizationEngine::class)->currentContext('admin'));
+        }
+
+        $schoolScope = ['type' => 'school', 'id' => (string) Str::uuid7()];
+        $response = $this->wire($operation, ['actor_id' => $admin->id] + $payload, $schoolScope);
+        $this->assertSame(200, $response->status());
+        $this->assertFalse($response->json('data.result.allowed'));
     }
 
     public function test_a_failing_grant_source_is_a_wire_error_not_a_deny(): void

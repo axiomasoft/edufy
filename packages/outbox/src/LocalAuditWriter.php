@@ -9,6 +9,8 @@ use DateTimeZone;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,8 @@ use LogicException;
 /** Owner-local audit on carrier_audit. Retention and erasure stay with the platform audit table. */
 final readonly class LocalAuditWriter implements AuditPort
 {
-    public function __construct(private TenantContext $tenant) {}
+    /** @param array<string, class-string<DomainEvent>> $eventsByAction Owner-declared, registered audit publications. */
+    public function __construct(private TenantContext $tenant, private array $eventsByAction = []) {}
 
     public function write(AuditRecord $record): AuditKey
     {
@@ -41,21 +44,32 @@ final readonly class LocalAuditWriter implements AuditPort
         if (! is_object($row) || ! isset($row->id, $row->created_at)) {
             throw new LogicException('Audit insert did not return a row.');
         }
+        $key = new AuditKey(id: (int) $row->id, createdAt: new DateTimeImmutable((string) $row->created_at));
         if (DB::connection()->transactionLevel() > 0) {
+            $actor = ['type' => $record->actorId === null ? 'system' : 'user', 'id' => $record->actorId];
+            $payload = [
+                'audit_id' => $key->id,
+                'action' => $record->action,
+                'scope_type' => $record->scopeType,
+                'scope_id' => $record->scopeId,
+            ];
+            $eventClass = $this->eventsByAction[$record->action] ?? null;
+            if ($eventClass !== null) {
+                app(OutboxWriter::class)->append(new $eventClass(
+                    $this->tenant, app(EventRegistry::class), $payload, actor: $actor, occurredAt: $created,
+                ));
+
+                return $key;
+            }
             $eventId = (string) Str::uuid7();
             DB::table('carrier_outbox')->insert(CarrierScope::columns($this->tenant->key()) + [
                 'id' => $eventId,
                 'name' => 'owner.audit.recorded',
                 'schema_version' => 1,
                 'owner_module' => 'owner',
-                'actor_type' => $record->actorId === null ? 'system' : 'user',
+                'actor_type' => $actor['type'],
                 'actor_id' => $record->actorId,
-                'payload' => json_encode([
-                    'audit_id' => (int) $row->id,
-                    'action' => $record->action,
-                    'scope_type' => $record->scopeType,
-                    'scope_id' => $record->scopeId,
-                ], JSON_THROW_ON_ERROR),
+                'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
                 'occurred_at' => $created,
                 'next_attempt_at' => $created,
                 'created_at' => $created,
@@ -63,7 +77,7 @@ final readonly class LocalAuditWriter implements AuditPort
             ]);
         }
 
-        return new AuditKey(id: (int) $row->id, createdAt: new DateTimeImmutable((string) $row->created_at));
+        return $key;
     }
 
     public function sensitiveRead(AuditRecord $record, callable $read): mixed

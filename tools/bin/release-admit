@@ -51,7 +51,7 @@ try {
                 $envFile,
                 $receiptFile,
                 $snapshot,
-                $opts['compose-file'] ?? root().'/compose.prod.yaml',
+                $opts['compose-file'] ?? root().(getenv('EDUFY_SECRET_MODE') === 'files' ? '/compose.prod.files.yaml' : '/compose.prod.yaml'),
             );
         } else {
             publishAdmissionBundle(admissionPath($snapshot), ...readAdmissionPair($envFile, $receiptFile));
@@ -372,6 +372,29 @@ function readAdmissionPair(string $envFile, ?string $receiptFile): array
     }
 }
 
+/** Check the actual Compose render, including paths resolved relative to a release snapshot. */
+function verifyRoleSecretFiles(array $config, string $role, string $directory, array $expected): void
+{
+    $app = $config['services'][$role] ?? [];
+    $mounts = $app['secrets'] ?? [];
+    if (count($mounts) !== count($expected)) {
+        throw new \RuntimeException("{$role}: unexpected Compose secret mounts");
+    }
+    foreach ($mounts as $mount) {
+        $target = $mount['target'] ?? '';
+        $source = $config['secrets'][$mount['source'] ?? '']['file'] ?? null;
+        if (! isset($expected[$target]) || $source !== $directory.'/'.$expected[$target]) {
+            throw new \RuntimeException("{$role}: unexpected Compose secret source or target");
+        }
+        unset($expected[$target]);
+    }
+    foreach (array_keys($app['environment'] ?? []) as $name) {
+        if (in_array($name, ['APP_KEY', 'DB_PASSWORD', 'POSTGRES_PASSWORD'], true) || str_ends_with($name, '_CREDENTIAL')) {
+            throw new \RuntimeException("{$role}: plaintext credential setting in file-backed Compose");
+        }
+    }
+}
+
 function verifyProductionCompose(string $docker, array $manifests, string $envFile, ?string $receiptFile, ?string $snapshot, string $composeFile): void
 {
     [$env, $receiptBytes] = readAdmissionPair($envFile, $receiptFile);
@@ -398,8 +421,12 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
         }
 
         $environment = getenv();
+        $fileMode = getenv('EDUFY_SECRET_MODE') === 'files';
         $expected = [];
         foreach ($manifests as $id => $manifest) {
+            if ($fileMode && ($records[$id]['labels']['net.edufy.runtime-secret-files'] ?? null) !== '1') {
+                throw new \RuntimeException("{$id}: admitted image lacks file-secret support");
+            }
             $image = $records[$id]['digest'] ?? null;
             if (! immutableImage($image)) {
                 throw new \RuntimeException("{$id}: receipt is missing an immutable image");
@@ -412,7 +439,7 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
             unset($environment[$variable]);
             foreach (['http', 'worker', 'scheduler'] as $role) {
                 if (isset($manifest['processes'][$role])) {
-                    $expected["{$id}-{$role}"] = [$image, $manifest['db']['schema']];
+                    $expected["{$id}-{$role}"] = [$image, $manifest, $id];
                 }
             }
         }
@@ -420,11 +447,30 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
         $config = json_decode(admissionCommand([$docker, 'compose', '--env-file', $verifiedEnv, '-f', $composeFile,
             'config', '--format', 'json'], 'production Compose config', $environment), true, flags: JSON_THROW_ON_ERROR);
         $actual = $config['services'] ?? [];
-        foreach ($expected as $role => [$image, $schema]) {
+        $directory = (string) getenv('EDUFY_SECRETS_DIR');
+        if ($fileMode) {
+            if (! str_starts_with($directory, '/')) {
+                throw new \RuntimeException('EDUFY_SECRETS_DIR must be absolute for file-backed Compose');
+            }
+            verifyRoleSecretFiles($config, 'pgsql', $directory, ['postgres_password' => 'pgsql/POSTGRES_PASSWORD']);
+            if (($actual['pgsql']['environment']['POSTGRES_PASSWORD_FILE'] ?? null) !== '/run/secrets/postgres_password') {
+                throw new \RuntimeException('pgsql: native password file is missing');
+            }
+            verifyRoleSecretFiles($config, 'redis', $directory, []);
+        }
+        foreach ($expected as $role => [$image, $manifest, $id]) {
+            $schema = $manifest['db']['schema'];
             if (($actual[$role]['image'] ?? null) !== $image) {
                 throw new \RuntimeException("{$role}: Compose image differs from the admission receipt");
             }
             $roleEnv = $actual[$role]['environment'] ?? [];
+            if ($fileMode) {
+                $paths = array_map(static fn (string $file): string => $id.'/'.$file, productionSecretFiles($manifest));
+                verifyRoleSecretFiles($config, $role, $directory, $paths);
+                if (($roleEnv['EDUFY_RUNTIME_SECRET_FILES'] ?? null) !== '1') {
+                    throw new \RuntimeException("{$role}: file-backed application bootstrap is missing");
+                }
+            }
             if ($schema !== null && ($roleEnv['DB_USERNAME'] ?? null) !== $schema.'_runtime') {
                 throw new \RuntimeException("{$role}: Compose DB_USERNAME must be {$schema}_runtime");
             }

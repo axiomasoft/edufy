@@ -13,7 +13,9 @@
       "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer"
     }
   ],
-  "events_produced": [],
+  "events_produced": [
+    "schoolorg.school.creation_audited"
+  ],
   "handlers": [
     "school.structure.read",
     "school.tenants.census",

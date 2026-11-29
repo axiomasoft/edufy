@@ -22,7 +22,7 @@ function clubJournalForbiddenPatterns(string $source): array
 }
 
 it('retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac', function (): void {
-    $map = File::get(base_path('docs/03_Dev/design/19_MODULE_MAP.md'));
+    $map = File::get(base_path('docs/architecture/reference/module-map.md'));
     expect(preg_match('/```json\s*(\{.*?\})\s*```/s', $map, $json))->toBe(1);
     $modules = array_column(json_decode($json[1], true, flags: JSON_THROW_ON_ERROR)['modules'], null, 'name');
     $dependencies = $modules['Clubs']['depends_on'];

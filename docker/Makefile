@@ -27,7 +27,18 @@ PROD_ENV = $(or $(ADMITTED_ENV),$(RELEASE_BUNDLE)/admitted.env)
 PROD_ADMISSION = $(if $(or $(ADMITTED_ENV),$(ADMITTED_RECEIPT)),\
 	--env-file="$(PROD_ENV)" $(if $(ADMITTED_RECEIPT),--receipt="$(ADMITTED_RECEIPT)"),\
 	--bundle="$(RELEASE_BUNDLE)")
-COMPOSE_PROD = "$(PROD_DOCKER)" compose --env-file "$(PROD_ENV)" -f compose.prod.yaml
+EDUFY_SECRET_MODE ?= env
+export EDUFY_SECRET_MODE EDUFY_SECRETS_DIR
+ifeq ($(EDUFY_SECRET_MODE),files)
+PROD_COMPOSE_FILE := compose.prod.files.yaml
+PROD_CHECK_MODE := --files
+PROD_CHECK_SECRETS = $(PROD_PHP) tools/bin/secrets check;
+else ifeq ($(EDUFY_SECRET_MODE),env)
+PROD_COMPOSE_FILE := compose.prod.yaml
+else
+$(error EDUFY_SECRET_MODE must be env or files)
+endif
+COMPOSE_PROD = "$(PROD_DOCKER)" compose --env-file "$(PROD_ENV)" -f $(PROD_COMPOSE_FILE)
 
 help:
 	@echo "DEV:"
@@ -48,7 +59,8 @@ help:
 	@echo "  make image EDUFY_SERVICE=<service>              — образ сервиса (tools/bin/image)"
 	@echo "PROD (compose.prod.yaml):"
 	@echo "  make prod-config                              — проверить Compose и admission receipt"
-	@echo "  make prod-up | prod-down | prod-ps | prod-logs | prod-restart [SERVICE=<role>]"
+	@echo "  make prod-up [SERVICE=<role>] [FORCE_RECREATE=1]"
+	@echo "  make prod-down | prod-ps | prod-logs | prod-restart [SERVICE=<role>]"
 	@echo "  make prod-artisan SERVICE=<id> ARGS=\"...\""
 	@echo "  make prod-release-order | prod-infra | prod-db-migrate | prod-deploy-code [RELEASE_BUNDLE=<dir>]"
 	@echo "  make prod-doctor [SERVICE=<role>]"
@@ -172,8 +184,8 @@ define verified_production
 	snapshot="$$(mktemp -d)"; \
 	trap 'rm -rf -- "$$snapshot"' EXIT; \
 	trap 'exit 1' HUP INT TERM; \
-	cp compose.prod.yaml "$$snapshot/compose.prod.yaml"; \
-	$(PROD_PHP) tools/bin/compose-prod --check "$$snapshot/compose.prod.yaml"; \
+	$(PROD_CHECK_SECRETS) cp "$(PROD_COMPOSE_FILE)" "$$snapshot/compose.prod.yaml"; \
+	$(PROD_PHP) tools/bin/compose-prod --check "$$snapshot/compose.prod.yaml" $(PROD_CHECK_MODE); \
 	$(PROD_PHP) tools/bin/release-admit $(PROD_ADMISSION) --snapshot-bundle="$$snapshot/bundle"; \
 	EDUFY_DOCKER_BIN="$(PROD_DOCKER)" $(PROD_PHP) tools/bin/release-admit --verify-compose --compose-file="$$snapshot/compose.prod.yaml" --bundle="$$snapshot/bundle"; \
 	compose() { "$(PROD_DOCKER)" compose --env-file "$$snapshot/bundle/admitted.env" -f "$$snapshot/compose.prod.yaml" "$$@"; };
@@ -181,6 +193,10 @@ endef
 
 prod-config:
 	@$(verified_production) true
+
+# Docker copies the image's storage tree into each new named volume on first use.
+# Serialize container creation so sibling roles cannot populate the same volume concurrently.
+production_up = COMPOSE_PARALLEL_LIMIT=1 compose up -d --wait
 
 prod-up:
 	@$(verified_production) \
@@ -191,7 +207,7 @@ prod-up:
 		fi; \
 		set -- "$(SERVICE)"; \
 	fi; \
-	compose up -d --wait "$$@"
+	$(production_up) $(if $(filter 1,$(FORCE_RECREATE)),--force-recreate) "$$@"
 
 prod-down:
 	$(COMPOSE_PROD) down $(SERVICE)
@@ -230,7 +246,7 @@ PROD_CATALOG_SCRIPT = \
 	foreach (["platform", "notifications"] as $$owner) { \
 		$$app = $$config["services"][$$owner."-http"]; \
 		$$env = array_intersect_key(getenv(), array_flip(["PATH", "HOME", "DOCKER_CONFIG", "DOCKER_HOST", "DOCKER_CONTEXT", \
-			"DOCKER_CERT_PATH", "DOCKER_TLS_VERIFY", "EDUFY_HEAVY_LOCK", "EDUFY_HEAVY_LOCK_TIMEOUT"])); \
+			"DOCKER_CERT_PATH", "DOCKER_TLS_VERIFY", "EDUFY_HEAVY_LOCK", "EDUFY_HEAVY_LOCK_TIMEOUT", "EDUFY_SECRETS_DIR"])); \
 		$$env += ["EDUFY_RELEASE_NETWORK" => $$config["networks"]["edufy_network"]["name"]] + $$app["environment"]; \
 		$$job = proc_open(["tools/bin/release-catalogs", $$owner, $$app["image"]], [STDIN, STDOUT, STDERR], $$pipes, null, $$env); \
 		$$status = is_resource($$job) ? proc_close($$job) : 1; \
@@ -252,7 +268,7 @@ prod-db-migrate:
 prod-deploy-code:
 	@$(verified_production) \
 	$(migrate_production); \
-	compose up -d --wait
+	$(production_up)
 
 # An exited one-off command must not count as a service container.
 PROD_CONTAINER_STATE = \

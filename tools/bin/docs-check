@@ -11,7 +11,7 @@ use function EdufyTools\validateJsonSchema;
 
 require __DIR__.'/lib/workspace.php';
 
-const STANDARD = 'docs/03_Dev/Service_Monorepo_Standard.md';
+const STANDARD = 'docs/architecture/reference/service-manifest.md';
 const SCHEMA = 'architecture/schemas/service.schema.json';
 const GOVERNMENT = 'apps/government/service.json';
 const BASELINE = 'tools/docs-link-baseline.json';
@@ -74,7 +74,7 @@ function standardErrors(string $root): array
     });
 
     $government = [];
-    if (preg_match('/^##[ \t]+5\.[ \t]+[^\r\n]+/m', $prose, $section, PREG_OFFSET_CAPTURE)) {
+    if (preg_match('/^## Government service manifest$/m', $prose, $section, PREG_OFFSET_CAPTURE)) {
         $start = $section[0][1];
         preg_match('/^#{1,2}[ \t]/m', $prose, $next, PREG_OFFSET_CAPTURE, $start + strlen($section[0][0]));
         $end = $next[0][1] ?? strlen($prose);
@@ -87,7 +87,7 @@ function standardErrors(string $root): array
     }
 
     if (count($government) !== 1) {
-        $errors[] = STANDARD.': section 5 must contain exactly one Government owner manifest example';
+        $errors[] = STANDARD.': Government service manifest section must contain exactly one Government owner manifest example';
 
         return $errors;
     }
@@ -131,11 +131,13 @@ function trackedMarkdown(string $root): array
 function localTargetExists(string $root, string $source, string $target): bool
 {
     $decoded = rawurldecode(preg_replace('/\\\\([[:punct:]])/', '$1', $target));
-    if (str_starts_with($decoded, '/') || str_contains($decoded, "\0")) {
+    $sitePage = str_starts_with($source, 'docs/');
+    if (str_contains($decoded, "\0") || (str_starts_with($decoded, '/') && ! $sitePage)) {
         return false;
     }
     $parts = [];
-    foreach (explode('/', dirname($source).'/'.$decoded) as $part) {
+    $relative = str_starts_with($decoded, '/') ? 'docs'.$decoded : dirname($source).'/'.$decoded;
+    foreach (explode('/', $relative) as $part) {
         if ($part === '..') {
             if (array_pop($parts) === null) {
                 return false;
@@ -150,6 +152,9 @@ function localTargetExists(string $root, string $source, string $target): bool
     }
 
     $path = $root.'/'.implode('/', $parts);
+    if ($sitePage && ! file_exists($path) && is_file($path.'.md')) {
+        $path .= '.md';
+    }
     $resolved = realpath($path);
 
     return $resolved !== false && file_exists($path)

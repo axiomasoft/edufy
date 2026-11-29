@@ -19,6 +19,7 @@ final class Service
 {
     public static function configure(string $basePath, string $id): ApplicationBuilder
     {
+        FileSecrets::load();
         $identity = new ServiceIdentity($id);
         $app = new Application($basePath);
         $app->instance(ServiceIdentity::class, $identity);

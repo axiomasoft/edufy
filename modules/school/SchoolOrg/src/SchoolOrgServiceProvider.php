@@ -8,6 +8,7 @@ use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Outbox\InboxDeduplicator;
+use Edufy\Outbox\LocalAuditWriter;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
@@ -88,6 +89,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->when(LocalAuditWriter::class)->needs('$eventsByAction')->give([
+            'admin.school.create' => Domain\Events\SchoolCreationAudited::class,
+        ]);
         $this->app->bind(Contracts\ReportingCapture::class, Infrastructure\Reporting\LocalReportingCapture::class);
         $this->app->bind(Contracts\SchoolReportingCaptureChangesReader::class, Infrastructure\Reporting\SchoolReportingCaptureChangesEloquentReader::class);
         $this->app->bind(Contracts\AttendanceSourceFrontierContract::class, Application\Reports\UnavailableAttendanceSourceFrontierContract::class);
