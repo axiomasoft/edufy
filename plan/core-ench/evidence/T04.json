@@ -1,0 +1,98 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T04",
+    "slug": "intent-worker-crash-recovery",
+    "wave": 1,
+    "status": "done",
+    "base_commit": "e7dadc8a36758be3e7b5176bb8d1bdc4f3b0d78a",
+    "completed_at": "2026-11-29T17:28:38Z",
+    "modified_files": [
+        "packages/outbox/src/IntentWorker.php",
+        "tools/tests/delivery-fence.php",
+        "packages/outbox/README.md"
+    ],
+    "created_files": [
+        "packages/outbox/database/migrations/2026_11_30_000200_add_intent_claim_leases.php",
+        "tools/tests/intent-worker-recovery.php",
+        "plan/core-ench/evidence/T04.json"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T08",
+            "kind": "workspace_manifests_and_catalogs",
+            "reason": "Added packages/outbox/database/migrations/2026_11_30_000200_add_intent_claim_leases.php",
+            "commands": [
+                "php tools/bin/workspace manifest --write",
+                "php tools/bin/workspace check"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "php tools/tests/intent-worker-recovery.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T04/intent-worker-recovery.log",
+            "summary": "14/14 assertions passed on disposable PostgreSQL 16 (migration up/down/up, lease expiry, stale worker fencing, concurrent claim)."
+        },
+        {
+            "command": "bash tools/tests/delivery-fence.sh",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T04/delivery-fence.log",
+            "summary": "delivery-fence: 21 passed, 0 failed on disposable PostgreSQL 16."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T04",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T04/verify-evidence.log",
+            "summary": "Квитанция со статусом done прошла проверку схемы и инвариантов plan-check --verify-evidence T04."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T04 --base=e7dadc8a36758be3e7b5176bb8d1bdc4f3b0d78a --baseline-untracked=storage/hybrid/modernization/T04/baseline-untracked.log",
+            "exit_code": 0,
+            "binding_mode": "git_worktree",
+            "log_path": "storage/hybrid/modernization/T04/verify-diff.log",
+            "summary": "Все пути дельты T04 входят в write_scope. Снимок до правок содержит 17 ранее существовавших ссылок vendor."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "Лимит захвата и длительность lease",
+            "verified": true,
+            "note": "Проверено по исходнику: DEFAULT_LIMIT = 1 и DEFAULT_LEASE_SECONDS = 60 задают значения параметров run(). Параметры проверяются и передаются в CTE."
+        },
+        {
+            "trap": "Просроченные и прежние submitting переходят в uncertain",
+            "verified": true,
+            "note": "Проверено по SQL в recoverExpired(): NULL или истёкший срок выбираются под блокировкой, оба поля захвата очищаются. run() вызывает recovery перед выбором pending."
+        },
+        {
+            "trap": "Четыре условия подтверждения и подсчёт RETURNING",
+            "verified": true,
+            "note": "Проверено по SQL: id, submitting, равенство токена и действующий срок обязательны. Счётчик увеличивается при непустом RETURNING."
+        },
+        {
+            "trap": "Fenced UPDATE при исключении",
+            "verified": true,
+            "note": "Проверено по исходнику: catch проверяет id, state и токен, переводит строку в uncertain и очищает поля захвата."
+        },
+        {
+            "trap": "CHECK, частичные индексы и обратимость миграции",
+            "verified": true,
+            "note": "Ограничение CHECK, оба частичных индекса и down проверены на живом PostgreSQL 16 (intent-worker-recovery.log: up -> down -> up PASS)."
+        },
+        {
+            "trap": "Stale worker после recovery и истечение lease до recovery против live PostgreSQL",
+            "verified": true,
+            "note": "Оба сценария с независимым подключением (stale worker после recovery и истечение lease до recovery) прошли на живом PostgreSQL 16 (intent-worker-recovery.log: 14/14 PASS)."
+        },
+        {
+            "trap": "Изоляция write_scope, tools/bin/db и GEN",
+            "verified": true,
+            "note": "plan-check проверил Git-дельту с новыми файлами и квитанцией относительно base_commit. Изменений tools/bin/db или GEN в ней нет."
+        }
+    ],
+    "deviations": []
+}

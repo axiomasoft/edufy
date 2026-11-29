@@ -288,6 +288,8 @@ $check($external === 0 && $intentStill->state === 'pending' && ($intentDelivered
 $ran = $notifyIntents->run(static function () use (&$external): void {
     $external++;
 });
+$confirmed = $bind($notifications, 'SELECT state, claim_token, submitting_lease_until, attempt_count FROM carrier_intents WHERE event_id = ?::uuid', [$intentEvent])[0];
+$check($confirmed->state === 'confirmed' && $confirmed->claim_token === null && $confirmed->submitting_lease_until === null && (int) $confirmed->attempt_count === 1, 'confirmed intent clears its claim after one attempt');
 $secondRun = $notifyIntents->run(static function () use (&$external): void {
     $external++;
 });
