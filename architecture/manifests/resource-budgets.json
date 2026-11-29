@@ -507,6 +507,26 @@
       "connection_cap": 0,
       "php_memory_mb": 256,
       "status": "hypothesis_unmeasured"
+    },
+    {
+      "runtime": "student",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 0,
+      "connection_cap": 0,
+      "php_memory_mb": 128,
+      "status": "hypothesis_unmeasured"
+    },
+    {
+      "runtime": "student",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 0,
+      "connection_cap": 0,
+      "php_memory_mb": 256,
+      "status": "hypothesis_unmeasured"
     }
   ],
   "additional_allocations": [
@@ -539,13 +559,15 @@
   "deadlines_ms": {
     "runtime_statement": 5000,
     "runtime_lock": 1000,
+    "runtime_idle_in_transaction": 10000,
     "short_transaction": 2000,
     "protected_command": 8000,
     "http_connect": 500,
     "http_total": 2000,
     "heavy_report_statement": 30000,
     "maintenance_lock": 2000,
-    "maintenance_statement": 60000
+    "maintenance_statement": 60000,
+    "maintenance_idle_in_transaction": 30000
   },
   "dataset": {
     "id": "hybrid_validation_v1",
