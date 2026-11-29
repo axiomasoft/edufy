@@ -83,7 +83,13 @@ RUN --mount=type=bind,source=private-documentation,target=/tmp/private-documenta
     mkdir -p /var/www/html/var \
     && cp -R /tmp/private-documentation /var/www/html/var/private-documentation \
     && chmod -R a=rX /var/www/html/var/private-documentation
+RUN install -d -m 755 /etc/nginx/edufy-snippets
+COPY --chmod=644 docker/nginx/documentation-internal.conf /etc/nginx/edufy-snippets/documentation-internal.conf
+RUN sed -i '/location \^~ \/documentation\//i\    include /etc/nginx/edufy-snippets/documentation-internal.conf;' /etc/nginx/conf.d/default.conf \
+    && grep -Fq 'include /etc/nginx/edufy-snippets/documentation-internal.conf;' /etc/nginx/conf.d/default.conf
+ENV IDENTITY_DOCS_X_ACCEL_REDIRECT=1
 USER www-data
+RUN nginx -t
 
 # The default target also serves non-Identity applications.
 FROM runtime AS service

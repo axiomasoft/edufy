@@ -23,10 +23,14 @@ final readonly class DocumentationController
     {
         $session = $this->sessions->current($request);
         if ($session === null) {
-            return new RedirectResponse('/documentation/login?next='.rawurlencode($this->destination($request->getPathInfo())));
+            return new RedirectResponse(
+                '/documentation/login?next='.rawurlencode($this->destination($request->getPathInfo())),
+                302,
+                ['Cache-Control' => 'private, no-store'],
+            );
         }
         if (! $accounts->isPlatformAdministrator($session->account_id)) {
-            return response('Access requires a platform administrator account.', 403);
+            return response('Access requires a platform administrator account.', 403, ['Cache-Control' => 'private, no-store']);
         }
 
         return $site->read($path);
