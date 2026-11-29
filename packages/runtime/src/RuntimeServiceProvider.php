@@ -39,6 +39,9 @@ use Edufy\Runtime\Unavailable\UnavailableEventBus;
 use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Console\Scheduling\CallbackEvent;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Connection;
@@ -94,6 +97,9 @@ final class RuntimeServiceProvider extends ServiceProvider
             // The env override is applied explicitly: not every key is read from env by the framework config
             // (database.connections.pgsql.search_path is hard-coded to 'public' there).
             $config->set($key, $override === false || $override === '' ? str_replace(['{id}', '{schema}'], [$id, $schema ?? $id], $value) : $override);
+        }
+        if ($config->get('cache.serializable_classes') === null) {
+            $config->set('cache.serializable_classes', false);
         }
         $this->app->scoped(CorrelationContext::class);
         $this->app->scoped(WireDeadline::class);
@@ -173,6 +179,20 @@ final class RuntimeServiceProvider extends ServiceProvider
         });
         if ($this->app->runningInConsole()) {
             $this->commands([MetricsCommand::class, ProgressCheckCommand::class]);
+        }
+        if (method_exists(Schedule::class, 'alwaysOnOneServer')) {
+            Schedule::alwaysOnOneServer();
+        } else {
+            // Console routes can add events after boot. Apply the policy just before the schedule runs.
+            $this->app['events']->listen(CommandStarting::class, function (CommandStarting $command): void {
+                if ($command->command === 'schedule:run') {
+                    foreach ($this->app->make(Schedule::class)->events() as $event) {
+                        if (! $event instanceof CallbackEvent || $event->description !== null) {
+                            $event->onOneServer();
+                        }
+                    }
+                }
+            });
         }
         // Services are built without a middleware stack of their own: the correlation id wraps every request, including /up, /ready and the wire routes.
         $kernel = $this->app->make(HttpKernel::class);
