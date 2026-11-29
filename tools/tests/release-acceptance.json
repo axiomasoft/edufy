@@ -8,49 +8,56 @@
                     "selector": "ActivateEnrollmentTest",
                     "path": "modules/school/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Contingent --suite application --filter ActivateEnrollmentTest --out {receipt}"
+                    "command": "php tools/bin/test module Contingent --suite application --filter ActivateEnrollmentTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "wire replay, body conflict, policy refusal",
                     "selector": "EnrollmentActivateWireTest",
                     "path": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentActivateWireTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Contingent --suite application --filter EnrollmentActivateWireTest --out {receipt}"
+                    "command": "php tools/bin/test module Contingent --suite application --filter EnrollmentActivateWireTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "one contingent.enrollment.activated",
                     "selector": "EnrollmentContourTest",
                     "path": "modules/school/Contingent/tests/Feature/Contours/EnrollmentContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Contingent --suite application --filter EnrollmentContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Contingent --suite application --filter EnrollmentContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "timeout and stale client are not success",
                     "selector": "OwnerWireAdaptersTest",
                     "path": "modules/public/Showcase/tests/Unit/OwnerWireAdaptersTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Showcase --suite unit --filter OwnerWireAdaptersTest --out {receipt}"
+                    "command": "php tools/bin/test module Showcase --suite unit --filter OwnerWireAdaptersTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "unknown outcome does not finalize the application",
                     "selector": "EnrollmentActivationContourTest",
                     "path": "modules/public/Showcase/tests/Feature/Contours/EnrollmentActivationContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Showcase --suite application --filter EnrollmentActivationContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Showcase --suite application --filter EnrollmentActivationContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "enrollment route audience student",
                     "selector": "EventRoutingRegistryTest",
                     "path": "modules/notifications/Notifications/tests/Feature/Routing/EventRoutingRegistryTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter EventRoutingRegistryTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter EventRoutingRegistryTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "closed notifications.events.route",
                     "selector": "EnrollmentNotificationContourTest",
                     "path": "modules/notifications/Notifications/tests/Feature/Contours/EnrollmentNotificationContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter EnrollmentNotificationContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter EnrollmentNotificationContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 }
             ]
         },
@@ -62,35 +69,40 @@
                     "selector": "JournalWorkflowTest",
                     "path": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter JournalWorkflowTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter JournalWorkflowTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "one journal.mark.published and one correction",
                     "selector": "MarkPublicationContourTest",
                     "path": "modules/school/Journal/tests/Feature/Contours/MarkPublicationContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter MarkPublicationContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter MarkPublicationContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "digest hides a disputed mark and replays once",
                     "selector": "ParentDigestTest",
                     "path": "modules/school/Analytics/tests/Feature/ParentDigestTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Analytics --suite application --filter ParentDigestTest --out {receipt}"
+                    "command": "php tools/bin/test module Analytics --suite application --filter ParentDigestTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "grades route is in the registry",
                     "selector": "EventRoutingRegistryTest",
                     "path": "modules/notifications/Notifications/tests/Feature/Routing/EventRoutingRegistryTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter EventRoutingRegistryTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter EventRoutingRegistryTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "grades route audience student",
                     "selector": "MarkNotificationContourTest",
                     "path": "modules/notifications/Notifications/tests/Feature/Contours/MarkNotificationContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter MarkNotificationContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter MarkNotificationContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 }
             ]
         },
@@ -102,7 +114,8 @@
                     "selector": "SocialModerationContourTest",
                     "path": "modules/community/Social/tests/Feature/Contours/SocialModerationContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Social --suite application --filter SocialModerationContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Social --suite application --filter SocialModerationContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 }
             ]
         },
@@ -114,84 +127,96 @@
                     "selector": "AiAssessmentContourTest",
                     "path": "modules/ai/AiCore/tests/Feature/Contours/AiAssessmentContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module AiCore --suite application --filter AiAssessmentContourTest --out {receipt}"
+                    "command": "php tools/bin/test module AiCore --suite application --filter AiAssessmentContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "one capture without a repeat on confirm",
                     "selector": "RunIntentTest",
                     "path": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module AiCore --suite application --filter RunIntentTest --out {receipt}"
+                    "command": "php tools/bin/test module AiCore --suite application --filter RunIntentTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "withdrawn consent",
                     "selector": "ProposalBoundaryTest",
                     "path": "modules/ai/AiCore/tests/Feature/Run/ProposalBoundaryTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module AiCore --suite application --filter ProposalBoundaryTest --out {receipt}"
+                    "command": "php tools/bin/test module AiCore --suite application --filter ProposalBoundaryTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "reservation client refusal duplicate and timeout",
                     "selector": "HttpCommerceReservationsTest",
                     "path": "modules/ai/AiCore/tests/Unit/Clients/Commerce/HttpCommerceReservationsTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module AiCore --suite unit --filter HttpCommerceReservationsTest --out {receipt}"
+                    "command": "php tools/bin/test module AiCore --suite unit --filter HttpCommerceReservationsTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "consent client",
                     "selector": "ConsentClientTest",
                     "path": "modules/ai/AiCore/tests/Feature/Run/ConsentClientTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module AiCore --suite application --filter ConsentClientTest --out {receipt}"
+                    "command": "php tools/bin/test module AiCore --suite application --filter ConsentClientTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "entitlement client",
                     "selector": "AgentEntitlementsClientTest",
                     "path": "modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module AiCore --suite application --filter AgentEntitlementsClientTest --out {receipt}"
+                    "command": "php tools/bin/test module AiCore --suite application --filter AgentEntitlementsClientTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "journal preview failure and foreign task",
                     "selector": "HomeworkAiRequestTransactionTest",
                     "path": "modules/school/Journal/tests/Feature/Homework/HomeworkAiRequestTransactionTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter HomeworkAiRequestTransactionTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter HomeworkAiRequestTransactionTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "off mode does not call a run",
                     "selector": "NativeHomeworkAcceptanceTest",
                     "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter NativeHomeworkAcceptanceTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter NativeHomeworkAcceptanceTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "one ai_confirmed mark",
                     "selector": "test_confirmation_returns_one_mark_with_the_teacher_override_and_retains_the_proposal",
                     "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter test_confirmation_returns_one_mark_with_the_teacher_override_and_retains_the_proposal --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter test_confirmation_returns_one_mark_with_the_teacher_override_and_retains_the_proposal --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "closed journal ports do not confirm",
                     "selector": "NativeHomeworkOwnerBoundaryTest",
                     "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter NativeHomeworkOwnerBoundaryTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter NativeHomeworkOwnerBoundaryTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "read sees the proposal and decide writes no mark",
                     "selector": "AiAssessmentConfirmContourTest",
                     "path": "modules/school/Journal/tests/Feature/Contours/AiAssessmentConfirmContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite application --filter AiAssessmentConfirmContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite application --filter AiAssessmentConfirmContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "runs client without a network on an empty url",
                     "selector": "ConfiguredAgentRunsTest",
                     "path": "modules/school/Journal/tests/Unit/Clients/Ai/ConfiguredAgentRunsTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Journal --suite unit --filter ConfiguredAgentRunsTest --out {receipt}"
+                    "command": "php tools/bin/test module Journal --suite unit --filter ConfiguredAgentRunsTest --out {receipt}",
+                    "required_binding_mode": "double"
                 }
             ]
         },
@@ -203,49 +228,56 @@
                     "selector": "CrisisWithoutAiTest",
                     "path": "modules/moderation/Moderation/tests/Feature/CrisisWithoutAiTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Moderation --suite application --filter CrisisWithoutAiTest --out {receipt}"
+                    "command": "php tools/bin/test module Moderation --suite application --filter CrisisWithoutAiTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "revoked moderator contact then the current school roster",
                     "selector": "ManualCrisisContourTest",
                     "path": "modules/moderation/Moderation/tests/Feature/ManualCrisisContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Moderation --suite application --filter ManualCrisisContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Moderation --suite application --filter ManualCrisisContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "manual inbox delivery",
                     "selector": "NativeManualCrisisInboxTest",
                     "path": "modules/notifications/Notifications/tests/Feature/NativeManualCrisisInboxTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter NativeManualCrisisInboxTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter NativeManualCrisisInboxTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "school unavailable keeps the intent uncertain",
                     "selector": "CrisisDeliveryContourTest",
                     "path": "modules/notifications/Notifications/tests/Feature/Contours/CrisisDeliveryContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter CrisisDeliveryContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter CrisisDeliveryContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "native crisis inbox",
                     "selector": "NativeCrisisInboxTest",
                     "path": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Notifications --suite application --filter NativeCrisisInboxTest --out {receipt}"
+                    "command": "php tools/bin/test module Notifications --suite application --filter NativeCrisisInboxTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "fork failure keeps one fork_failed event",
                     "selector": "CrisisSignalContourTest",
                     "path": "modules/moderation/Moderation/tests/Feature/Contours/CrisisSignalContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Moderation --suite application --filter CrisisSignalContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Moderation --suite application --filter CrisisSignalContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "root crisis predicates",
                     "selector": "NativeRootCrisisPredicatesTest",
                     "path": "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Moderation --suite application --filter NativeRootCrisisPredicatesTest --out {receipt}"
+                    "command": "php tools/bin/test module Moderation --suite application --filter NativeRootCrisisPredicatesTest --out {receipt}",
+                    "required_binding_mode": "double"
                 }
             ]
         },
@@ -257,28 +289,32 @@
                     "selector": "ReservationContourTest",
                     "path": "modules/commerce/Billing/tests/Feature/Contours/ReservationContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Billing --suite application --filter ReservationContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Billing --suite application --filter ReservationContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "wire reserve capture release",
                     "selector": "ReserveWireTest",
                     "path": "modules/commerce/Billing/tests/Feature/Reservations/ReserveWireTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Billing --suite application --filter ReserveWireTest --out {receipt}"
+                    "command": "php tools/bin/test module Billing --suite application --filter ReserveWireTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "lost response and parallel replay",
                     "selector": "WireDurabilityTest",
                     "path": "modules/commerce/Billing/tests/Feature/Reservations/WireDurabilityTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Billing --suite application --filter WireDurabilityTest --out {receipt}"
+                    "command": "php tools/bin/test module Billing --suite application --filter WireDurabilityTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "concurrent reserve stays within the balance",
                     "selector": "ReserveConcurrencyTest",
                     "path": "modules/commerce/Billing/tests/Feature/Reservations/ReserveConcurrencyTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Billing --suite application --filter ReserveConcurrencyTest --out {receipt}"
+                    "command": "php tools/bin/test module Billing --suite application --filter ReserveConcurrencyTest --out {receipt}",
+                    "required_binding_mode": "double"
                 }
             ]
         },
@@ -290,56 +326,64 @@
                     "selector": "UploadProtocolTest",
                     "path": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter UploadProtocolTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter UploadProtocolTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "upload command runtime",
                     "selector": "FilesCommandRuntimeTest",
                     "path": "modules/files/Files/tests/Feature/FilesCommandRuntimeTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter FilesCommandRuntimeTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter FilesCommandRuntimeTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "files feature",
                     "selector": "FilesTest",
                     "path": "modules/files/Files/tests/Feature/FilesTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter FilesTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter FilesTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "club vetting attachments",
                     "selector": "ClubVettingAttachmentsTest",
                     "path": "modules/files/Files/tests/Feature/ClubVettingAttachmentsTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter ClubVettingAttachmentsTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter ClubVettingAttachmentsTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "club visibility bridge",
                     "selector": "ClubVisibilityBridgeTest",
                     "path": "modules/files/Files/tests/Feature/ClubVisibilityBridgeTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter ClubVisibilityBridgeTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter ClubVisibilityBridgeTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "file lifecycle holds",
                     "selector": "FileLifecycleTest",
                     "path": "modules/files/Files/tests/Feature/FileLifecycleTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter FileLifecycleTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter FileLifecycleTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "academic archive lifecycle",
                     "selector": "AcademicArchiveLifecycleTest",
                     "path": "modules/files/Files/tests/Feature/AcademicArchiveLifecycleTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Files --suite application --filter AcademicArchiveLifecycleTest --out {receipt}"
+                    "command": "php tools/bin/test module Files --suite application --filter AcademicArchiveLifecycleTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "k2 binding",
                     "selector": "k2-binding",
                     "path": "tools/tests/k2-binding.php",
                     "disposition": "mapped",
-                    "command": "bash tools/tests/k2-binding.sh"
+                    "command": "php tools/bin/lib/probe-results.php k2-binding {receipt}",
+                    "required_binding_mode": "live"
                 }
             ]
         },
@@ -351,14 +395,34 @@
                     "selector": "SchoolUnavailableLocalReadContourTest",
                     "path": "modules/government/Government/tests/Feature/Contours/SchoolUnavailableLocalReadContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Government --suite application --filter SchoolUnavailableLocalReadContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Government --suite application --filter SchoolUnavailableLocalReadContourTest --out {receipt}",
+                    "required_binding_mode": "double"
                 },
                 {
                     "scenario": "local facts missing or incomplete",
                     "selector": "GovernmentReportContourTest",
                     "path": "modules/government/Government/tests/Feature/Boundary/GovernmentReportContourTest.php",
                     "disposition": "mapped",
-                    "command": "php tools/bin/test module Government --suite application --filter GovernmentReportContourTest --out {receipt}"
+                    "command": "php tools/bin/test module Government --suite application --filter GovernmentReportContourTest --out {receipt}",
+                    "required_binding_mode": "double"
+                }
+            ]
+        }
+    ],
+    "host_contours": [
+        {
+            "contour": "01",
+            "scenarios": [
+                {
+                    "scenario": "live public->school enrollment activation over HTTP Wire + K1 + E1",
+                    "selector": "dev-contour:enrollment",
+                    "path": "tools/bin/dev-contour",
+                    "disposition": "mapped",
+                    "required_binding_mode": "mixed",
+                    "required_live_edges": [
+                        "public->school:school.enrollment.activate"
+                    ],
+                    "command": "bash tools/bin/dev-contour verify enrollment --out={receipt} && php tools/bin/lib/probe-results.php enrollment {receipt}"
                 }
             ]
         }

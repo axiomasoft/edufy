@@ -6,10 +6,11 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+require __DIR__.'/lib/probe-results.php';
 
 const ADMISSION_USAGE = <<<'USAGE'
     Usage:
-      tools/bin/release-admit --manifest=<json> --expected-revision=<40-hex-sha> [--expected-base-digest=<digest>] (--out-bundle=<dir> | --out-env=<file> --out-receipt=<file>) [--allow-partial]
+      tools/bin/release-admit --manifest=<json> --expected-revision=<40-hex-sha> [--expected-base-digest=<digest>] (--out-bundle=<dir> | --out-env=<file> --out-receipt=<file>) [--allow-partial] [--acceptance-receipt=<file> [--acceptance-inventory=<file>]] [--attestations-dir=<dir>]
       tools/bin/release-admit --verify-compose (--bundle=<dir> | --env-file=<file> [--receipt=<file>]) [--compose-file=<file>] [--snapshot-bundle=<dir>]
       tools/bin/release-admit --snapshot-bundle=<dir> (--bundle=<dir> | --env-file=<file> [--receipt=<file>])
     USAGE;
@@ -29,7 +30,7 @@ try {
         : ['manifest', 'expected-revision', ...(isset($opts['out-bundle']) ? ['out-bundle'] : ['out-env', 'out-receipt'])];
     $optional = $readBundle
         ? ['snapshot-bundle', ...($verify ? ['verify-compose', 'compose-file'] : []), ...(isset($opts['bundle']) ? [] : ['receipt'])]
-        : ['allow-partial', 'expected-base-digest'];
+        : ['allow-partial', 'expected-base-digest', 'acceptance-receipt', 'acceptance-inventory', 'attestations-dir'];
     if ($args !== [] || array_diff(array_keys($opts), $required, $optional) !== []) {
         throw new \RuntimeException(ADMISSION_USAGE);
     }
@@ -118,11 +119,32 @@ function admitRelease(string $docker, array $manifests, array $opts): void
         }
     }
 
+    if (isset($opts['acceptance-inventory']) && ! isset($opts['acceptance-receipt'])) {
+        throw new \RuntimeException('--acceptance-inventory requires --acceptance-receipt');
+    }
+    $acceptance = isset($opts['acceptance-receipt'])
+        ? admissionAcceptanceEvidence($opts['acceptance-receipt'], $opts['acceptance-inventory'] ?? root().'/tools/tests/release-acceptance.json', $revision)
+        : [];
+    $attestationsDir = $opts['attestations-dir'] ?? null;
+    $policy = null;
+    if ($attestationsDir !== null) {
+        $library = __DIR__.'/lib/image-attestations.php';
+        if (! is_file($library)) {
+            throw new \RuntimeException('--attestations-dir requires tools/bin/lib/image-attestations.php');
+        }
+        require_once $library;
+        $policy = loadImageBuildPolicy(root());
+    }
+
     $records = [];
     $env = '';
     $inventoryTool = getenv('EDUFY_IMAGE_TOOL') ?: root().'/tools/bin/image';
     foreach ($images as $id => $image) {
         $records[$id] = admitImage($docker, $inventoryTool, $id, $image, $revision, $base);
+        if ($policy !== null) {
+            $digest = substr($records[$id]['digest'], -71); // Strip any registry and repository prefix.
+            $records[$id]['attestations'] = verifyOciLayoutAttestations($attestationsDir.'/'.$id, $policy, $digest);
+        }
         $env .= 'EDUFY_'.strtoupper($id).'_IMAGE='.$image.PHP_EOL;
     }
 
@@ -131,7 +153,7 @@ function admitRelease(string $docker, array $manifests, array $opts): void
         'expected_revision' => $revision,
         'admitted_at_utc' => gmdate('Y-m-d\TH:i:s\Z'),
         'services' => $records,
-    ];
+    ] + $acceptance;
     $env = admissionEnvHeader($receipt).$env;
     $receipt['env_sha256'] = hash('sha256', $env);
     $receiptBytes = encodeJson($receipt, 2);
@@ -141,6 +163,59 @@ function admitRelease(string $docker, array $manifests, array $opts): void
         publishAdmission($opts['out-env'], $env, $opts['out-receipt'], $receiptBytes);
     }
     echo 'release-admit: admitted '.count($records)." service images\n";
+}
+
+function admissionAcceptanceEvidence(string $path, string $inventoryPath, string $revision): array
+{
+    $bytes = @file_get_contents($path);
+    if ($bytes === false) {
+        throw new \RuntimeException('cannot read acceptance receipt '.$path);
+    }
+    $summary = json_decode($bytes, true, flags: JSON_THROW_ON_ERROR);
+    if (! is_array($summary)) {
+        throw new \RuntimeException('invalid acceptance receipt '.$path);
+    }
+
+    $inventoryBytes = @file_get_contents($inventoryPath);
+    if ($inventoryBytes === false) {
+        throw new \RuntimeException('cannot read acceptance inventory '.$inventoryPath);
+    }
+    if (array_key_exists('inventory_sha256', $summary) && $summary['inventory_sha256'] !== hash('sha256', $inventoryBytes)) {
+        throw new \RuntimeException('binding-evidence: acceptance inventory digest mismatch');
+    }
+    $inventory = json_decode($inventoryBytes, true, flags: JSON_THROW_ON_ERROR);
+    if (! is_array($inventory)) {
+        throw new \RuntimeException('invalid acceptance inventory '.$inventoryPath);
+    }
+
+    $directory = dirname(realpath($path) ?: $path);
+    foreach (['verdicts', 'scenarios'] as $key) {
+        if (! is_array($summary[$key] ?? null)) {
+            continue;
+        }
+        foreach ($summary[$key] as &$verdict) {
+            if (! is_array($verdict) || ! isset($verdict['receipt_file'])) {
+                continue;
+            }
+            $relative = $verdict['receipt_file'];
+            $linked = is_string($relative) && $relative !== '' && ! str_starts_with($relative, '/') && ! str_contains($relative, "\0")
+                ? realpath($directory.'/'.$relative)
+                : false;
+            if ($linked === false || ! str_starts_with($linked, $directory === '/' ? '/' : $directory.'/') || ! is_file($linked)) {
+                throw new \RuntimeException('binding-evidence: linked scenario receipt must be a file inside the acceptance run');
+            }
+            if (array_key_exists('receipt', $verdict)) {
+                throw new \RuntimeException('binding-evidence: scenario has both an embedded and a linked receipt');
+            }
+            $verdict['receipt'] = readJson($linked);
+        }
+        unset($verdict);
+    }
+
+    return ['acceptance_evidence' => [
+        'receipt_sha256' => hash('sha256', $bytes),
+        'revision' => $revision,
+    ] + Probe\verifyAcceptanceReceipt($summary, $inventory, $revision)];
 }
 
 function admissionEnvHeader(array $receipt): string
@@ -373,20 +448,29 @@ function readAdmissionPair(string $envFile, ?string $receiptFile): array
 }
 
 /** Check the actual Compose render, including paths resolved relative to a release snapshot. */
-function verifyRoleSecretFiles(array $config, string $role, string $directory, array $expected): void
+function verifyRoleSecretDirectory(array $config, string $role, string $directory, ?string $owner): void
 {
     $app = $config['services'][$role] ?? [];
-    $mounts = $app['secrets'] ?? [];
-    if (count($mounts) !== count($expected)) {
+    $matched = false;
+    if (($app['secrets'] ?? []) !== []) {
         throw new \RuntimeException("{$role}: unexpected Compose secret mounts");
     }
-    foreach ($mounts as $mount) {
-        $target = $mount['target'] ?? '';
-        $source = $config['secrets'][$mount['source'] ?? '']['file'] ?? null;
-        if (! isset($expected[$target]) || $source !== $directory.'/'.$expected[$target]) {
+    foreach ($app['volumes'] ?? [] as $mount) {
+        $target = rtrim($mount['target'] ?? '', '/');
+        $source = rtrim($mount['source'] ?? '', '/');
+        if ($target !== '/run/secrets' && ! str_starts_with($target, '/run/secrets/')
+            && $source !== $directory && ! str_starts_with($source, $directory.'/')) {
+            continue;
+        }
+        if ($matched || $owner === null || $target !== '/run/secrets/'.$owner || $source !== $directory.'/'.$owner
+            || ($mount['type'] ?? null) !== 'bind' || ($mount['read_only'] ?? null) !== true
+            || ($mount['bind']['create_host_path'] ?? null) !== false) {
             throw new \RuntimeException("{$role}: unexpected Compose secret source or target");
         }
-        unset($expected[$target]);
+        $matched = true;
+    }
+    if ($owner !== null && ! $matched) {
+        throw new \RuntimeException("{$role}: missing Compose secret directory mount");
     }
     foreach (array_keys($app['environment'] ?? []) as $name) {
         if (in_array($name, ['APP_KEY', 'DB_PASSWORD', 'POSTGRES_PASSWORD'], true) || str_ends_with($name, '_CREDENTIAL')) {
@@ -447,16 +531,16 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
         $config = json_decode(admissionCommand([$docker, 'compose', '--env-file', $verifiedEnv, '-f', $composeFile,
             'config', '--format', 'json'], 'production Compose config', $environment), true, flags: JSON_THROW_ON_ERROR);
         $actual = $config['services'] ?? [];
-        $directory = (string) getenv('EDUFY_SECRETS_DIR');
+        $directory = rtrim((string) getenv('EDUFY_SECRETS_DIR'), '/');
         if ($fileMode) {
             if (! str_starts_with($directory, '/')) {
                 throw new \RuntimeException('EDUFY_SECRETS_DIR must be absolute for file-backed Compose');
             }
-            verifyRoleSecretFiles($config, 'pgsql', $directory, ['postgres_password' => 'pgsql/POSTGRES_PASSWORD']);
-            if (($actual['pgsql']['environment']['POSTGRES_PASSWORD_FILE'] ?? null) !== '/run/secrets/postgres_password') {
+            verifyRoleSecretDirectory($config, 'pgsql', $directory, 'pgsql');
+            if (($actual['pgsql']['environment']['POSTGRES_PASSWORD_FILE'] ?? null) !== '/run/secrets/pgsql/POSTGRES_PASSWORD') {
                 throw new \RuntimeException('pgsql: native password file is missing');
             }
-            verifyRoleSecretFiles($config, 'redis', $directory, []);
+            verifyRoleSecretDirectory($config, 'redis', $directory, null);
         }
         foreach ($expected as $role => [$image, $manifest, $id]) {
             $schema = $manifest['db']['schema'];
@@ -465,9 +549,9 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
             }
             $roleEnv = $actual[$role]['environment'] ?? [];
             if ($fileMode) {
-                $paths = array_map(static fn (string $file): string => $id.'/'.$file, productionSecretFiles($manifest));
-                verifyRoleSecretFiles($config, $role, $directory, $paths);
-                if (($roleEnv['EDUFY_RUNTIME_SECRET_FILES'] ?? null) !== '1') {
+                verifyRoleSecretDirectory($config, $role, $directory, $id);
+                if (($roleEnv['EDUFY_RUNTIME_SECRET_FILES'] ?? null) !== '1'
+                    || ($roleEnv['EDUFY_RUNTIME_SECRETS_DIR'] ?? null) !== '/run/secrets/'.$id) {
                     throw new \RuntimeException("{$role}: file-backed application bootstrap is missing");
                 }
             }

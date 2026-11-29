@@ -83,7 +83,7 @@ check "P3 Identity integration passes, own database dropped" 0 "$rc" "$([ "$db" 
 check "P4 service boot" 0 "$(t ${base}_p4 service school --suite boot)"
 # Original reports survive cleanup, including a real failing/terminated child. The temporary package test is
 # run-owned, never installed vendor, and is removed by the existing exit trap even if a check fails.
-report_root="storage/hybrid/test-runner-${base}-reports"
+report_root="${EDUFY_TEST_RUNNER_REPORT_DIR:-storage/hybrid/test-runner-${base}-reports}"
 fixture="packages/testing/tests-pgsql/ReportRetentionChildTest.php"
 [ ! -e "$report_root" ] && [ ! -e "$fixture" ] || { echo 'report fixture already exists'; exit 2; }
 mkdir -p "$report_root"
@@ -115,26 +115,34 @@ raw() { # summary/report SHA and original child exit, independent of runner clas
     $xml=$argv[1].".raw/junit.xml";
     $ok=$receipt["run_id"]===$summary["run_id"] && $receipt["child_exit"]===(int)$argv[2]
         && $summary["runner_exit"]===(int)$argv[2] && $receipt["status"]===$argv[3];
+    $binding = $summary["receipt_binding"] ?? [];
+    $mode = $argv[4];
+    $synthetic = $summary["synthetic_edges"] ?? null;
+    $ok = $ok && $summary["binding_mode"] === $mode && $receipt["binding_mode"] === $mode
+        && is_array($synthetic) && array_is_list($synthetic) && $receipt["synthetic_edges"] === $synthetic
+        && ($mode === "live" ? $synthetic === [] : $synthetic !== [])
+        && $receipt["receipt_binding"] === $binding && $binding["junit_sha256"] === $receipt["sha256"]
+        && $binding["derived_by"] === "tools/bin/test" && preg_match("/^[0-9a-f]{64}$/D", $binding["input_digest_sha256"]) === 1;
     if ($argv[3]==="retained") {
         $doc=new DOMDocument; $doc->load($xml);
         $ok=$ok && hash_file("sha256",$xml)===$receipt["sha256"]
             && $doc->getElementsByTagName("testcase")->length===$summary["tests"];
     } else { $ok=$ok && !file_exists($xml) && $receipt["sha256"]===null; }
     exit($ok?0:1);
-  ' "$1" "$2" "$3"
+  ' "$1" "$2" "$3" "$4"
 }
 rc=$(t ${base}_r1 module Journal --suite unit --out="$report_root/module.json")
-raw "$report_root/module.json" 0 retained; extra=$?
+raw "$report_root/module.json" 0 retained double; extra=$?
 check "R1 module original JUnit survives storage cleanup" 0 "$rc" "$([ "$extra" = 0 ] && [ ! -e apps/school/storage/framework/testing/runs/${base}_r1 ] && echo 0 || echo 1)"
 rc=$(t ${base}_r2 service school --suite boot --out="$report_root/service.json")
-raw "$report_root/service.json" 0 retained; extra=$?
+raw "$report_root/service.json" 0 retained double; extra=$?
 check "R2 service original JUnit survives storage cleanup" 0 "$rc" "$extra"
 rc=$(EDUFY_REPORT_RETENTION_CASE=fail t ${base}_r3 package testing --suite pgsql --out="$report_root/failed.json")
-raw "$report_root/failed.json" 1 retained; extra=$?
+raw "$report_root/failed.json" 1 retained live; extra=$?
 check "R3 failed child keeps its original report and exit, drops own DB/storage" 1 "$rc" "$([ "$extra" = 0 ] && [ -z "$(sql "SELECT datname FROM pg_database WHERE datname='edufy_${base}_r3_test'")" ] && [ ! -e packages/testing/storage/framework/testing/runs/${base}_r3 ] && echo 0 || echo 1)"
 rc=$(EDUFY_REPORT_RETENTION_CASE=abort t ${base}_r4 package testing --suite pgsql --out="$report_root/absent.json")
 # Locked PHPUnit reports premature termination as child exit 2 via its shutdown handler.
-raw "$report_root/absent.json" 2 absent; extra=$?
+raw "$report_root/absent.json" 2 absent live; extra=$?
 check "R4 terminated child keeps actual exit and explicit absent XML" 1 "$rc" "$([ "$extra" = 0 ] && [ -z "$(sql "SELECT datname FROM pg_database WHERE datname='edufy_${base}_r4_test'")" ] && [ ! -e packages/testing/storage/framework/testing/runs/${base}_r4 ] && echo 0 || echo 1)"
 mkdir "$report_root/foreign"; printf 'foreign report marker\n' > "$report_root/foreign/marker"
 ln -s "$PWD/$report_root/foreign" "$report_root/refused.json.raw"
