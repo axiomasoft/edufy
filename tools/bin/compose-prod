@@ -13,15 +13,18 @@ if ($files) {
     array_pop($arguments);
 }
 $mode = $arguments[0] ?? '';
-if (! (($mode === '--write' && count($arguments) === 1) || ($mode === '--check' && count($arguments) <= 2))) {
-    fail('Usage: tools/bin/compose-prod --write [--files] | --check [<compose-file>] [--files]', 64);
+if (! ((in_array($mode, ['--write', '--render'], true) && count($arguments) === 1)
+    || ($mode === '--check' && count($arguments) <= 2))) {
+    fail('Usage: tools/bin/compose-prod --write|--render [--files] | --check [<compose-file>] [--files]', 64);
 }
 
 try {
     $name = $files ? 'compose.prod.files.yaml' : 'compose.prod.yaml';
     $path = $arguments[1] ?? root().'/'.$name;
     $contents = renderProductionCompose(services(), $files);
-    if ($mode === '--write') {
+    if ($mode === '--render') {
+        echo $contents;
+    } elseif ($mode === '--write') {
         if (file_put_contents($path, $contents) !== strlen($contents)) {
             fail("compose-prod: cannot write {$name}");
         }
@@ -80,13 +83,14 @@ function renderProductionCompose(array $manifests, bool $files): string
           redis: { condition: service_healthy }
 
         x-http: &http
+          stop_signal: SIGQUIT
           # S6 and Nginx need writable runtime directories on a read-only root.
           tmpfs:
             - '/tmp:mode=1777'
             - '/var/www/html/storage/framework:mode=1777'
             - '/run:exec,mode=0755,uid=33,gid=33'
             - '/var/cache/nginx:mode=0755,uid=33,gid=33'
-          # The framework tmpfs hides the directories prepared in the image.
+          # The framework tmpfs hides the directories prepared on the storage volume.
           entrypoint:
             - sh
             - -ec
@@ -198,7 +202,11 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
         '  image: ${'.$imageEnv.':?Set '.$imageEnv.' to the admitted immutable digest}',
         '  depends_on: *'.($owner ? 'owner' : 'bff').'-dependencies',
         '  volumes:',
-        "    - {$id}_storage:/var/www/html/storage",
+        '    - type: volume',
+        "      source: {$id}_storage",
+        '      target: /var/www/html/storage',
+        '      volume:',
+        '        nocopy: true',
     ];
     if ($files) {
         $lines[] = '  secrets:';
@@ -261,7 +269,7 @@ function productionWireEnv(string $id, array $manifest, bool $files): array
 function renderProductionRole(string $id, string $role, array $process): string
 {
     if ($role === 'http') {
-        return "  {$id}-http:\n    <<: [*http, *{$id}]\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: http\n      S6_READ_ONLY_ROOT: '1'\n      HEALTHCHECK_PATH: '/up'";
+        return "  {$id}-http:\n    <<: [*http, *{$id}]\n    stop_signal: SIGQUIT\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: http\n      S6_READ_ONLY_ROOT: '1'\n      HEALTHCHECK_PATH: '/up'";
     }
     $header = "  {$id}-{$role}:\n    <<: *{$id}\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: {$role}";
     $cliEntrypoint = "    entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']";

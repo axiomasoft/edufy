@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  * build: stages a build context under storage/hybrid/image/<service>/context that contains ONLY
  *   packages/<chassis>/ (directories with composer.json), contracts/{_shared,<service>,<owners in service.json consumes>}/, modules/<service>/,
- *   apps/<service>/ and the pinned .private checkouts referenced by apps/<service>/composer.json;
+ *   apps/<service>/, pinned .private checkouts referenced by apps/<service>/composer.json, and runtime assets from docker/php/ and docker/nginx/;
  *   Platform/Notifications also carry all producer JSON catalogs for their own catalog sync.
  *   Identity carries the verified VitePress site, built from docs and owner registries;
  *   no vendor, tests, .env, storage content or .git. Then builds docker/app.Dockerfile (§7).
@@ -132,6 +132,12 @@ function build(string $service, string $tag, array $opts): int
         @mkdir("{$ctx}/modules/{$service}", 0777, true); // service without modules (admin skeleton); COPY needs the dir
     }
     $copy("apps/{$service}");
+    foreach (['docker/php', 'docker/nginx'] as $assetDir) {
+        @mkdir("{$ctx}/{$assetDir}", 0777, true);
+        if (sh(['rsync', '-a', '--exclude=Dockerfile', "{$root}/{$assetDir}/", "{$ctx}/{$assetDir}/"], $out) !== 0) {
+            fail("image: staging {$assetDir} failed: {$out}");
+        }
+    }
     $documentationLabels = [];
     if ($service === 'identity') {
         $artifact = $ctx.'/private-documentation';
@@ -233,7 +239,7 @@ function build(string $service, string $tag, array $opts): int
     $code = sh($cmd, $o, true);
     if ($code === 0 && ($opts['boot-probe'] ?? 'strict') === 'record') {
         if (sh(['docker', 'run', '--rm', '--network=none', '--entrypoint', 'cat', $tag,
-            '/var/www/html/storage/edufy-build/package-discover.status'], $status) !== 0 || trim($status) !== 'ok') {
+            '/var/www/html/var/edufy-build/package-discover.status'], $status) !== 0 || trim($status) !== 'ok') {
             fwrite(STDERR, "image: discovery failed; the diagnostic image is available for inspection\n");
             $code = 1;
         }
@@ -257,7 +263,7 @@ function inventory(string $service, string $tag, array $opts): int
         $r['classmap'] = is_array($map) ? array_keys($map) : null;
         $r['authoritative'] = str_contains((string) @file_get_contents('/var/www/html/vendor/composer/autoload_real.php'), 'setClassMapAuthoritative(true)');
         foreach (['/var/www/html/.env', '/var/www/html/auth.json', '/var/www/html/.npmrc', '/var/www/html/.private', '/var/www/html/tests', '/var/www/html/phpunit.xml', '/repo'] as $f) { $r['files'][$f] = file_exists($f); }
-        $r['package_discover'] = trim((string) @file_get_contents('/var/www/html/storage/edufy-build/package-discover.status'));
+        $r['package_discover'] = trim((string) @file_get_contents('/var/www/html/var/edufy-build/package-discover.status'));
         try {
             $r['documentation_files'] = inspectPrivateDocumentation($argv[1]);
             $r['documentation_hash'] = $r['documentation_files'] ? hash_file('sha256', '/var/www/html/var/private-documentation/manifest.json') : null;

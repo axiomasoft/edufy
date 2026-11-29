@@ -48,6 +48,10 @@ make prod-doctor
 
 To separate preparation and rollout, run `make prod-db-migrate` followed by `make prod-up` after successful preparation. On a new installation, [commission the first administrator and school](../runbooks/bootstrap.md). The default rollout excludes the Community realtime role. Its explicit `realtime` profile exits with code 78 until the runtime integration is available.
 
+Application roles share one persistent storage volume per service. Compose mounts it with `volume.nocopy: true` so Docker skips populating the volume from the image. Rebuild and admit the service images with `init-storage.php` before the first rollout with this Compose model. `prod-up` and `prod-deploy-code` resolve volume names and admitted image digests from the verified Compose snapshot. They run `init-storage.php` once per selected volume from its admitted image with `--network=none`, the storage mount alone and no deployment secrets. The initializer locks the volume, prepares Laravel's directories and records the storage schema version. Existing uploads and logs retain their content and ownership. `prod-db-migrate` and `prod-artisan` also initialize storage before their one-off Compose containers use it.
+
+Compose starts up to four operations in parallel by default (`COMPOSE_PARALLEL_LIMIT ?= 4`). Set `COMPOSE_PARALLEL_LIMIT=1 make prod-up` to serialize a rollout. HTTP containers receive `SIGQUIT` to drain active requests. Workers and schedulers receive `SIGTERM` to shut down their Laravel processes gracefully.
+
 ## Serve the private documentation
 
 Set `SESSION_SECURE_COOKIE=true` in the production environment before starting Identity behind the HTTPS proxy. The browser then sends its Identity session cookie only over secure connections.
