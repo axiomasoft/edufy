@@ -8,41 +8,91 @@ use Files\Contracts\FileBytes;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use RuntimeException;
 
 /** Bytes live only on the files disk. The key is never returned to a caller. */
 final class FilesDisk implements FileBytes
 {
+    public const string CANONICAL_DISK = 'files';
+
+    public function diskName(): string
+    {
+        return self::CANONICAL_DISK;
+    }
+
     public function put(string $key, string $bytes): void
     {
         $this->assertInsideRoot($key);
-        $this->disk()->put($key, $bytes);
+        if ($this->disk()->put($key, $bytes) === false) {
+            throw new RuntimeException("Failed to write file bytes for key: {$key}");
+        }
     }
 
     public function get(string $key): string
     {
         $this->assertInsideRoot($key);
 
-        return $this->disk()->get($key);
+        $bytes = $this->disk()->get($key);
+        if (! is_string($bytes)) {
+            throw new RuntimeException("File bytes not found for key: {$key}");
+        }
+
+        return $bytes;
     }
 
     public function delete(string $key): void
     {
-        if (! $this->insideRoot($key) || ! $this->disk()->exists($key)) {
-            return;
+        $this->assertInsideRoot($key);
+        $disk = $this->disk();
+        if ($disk->exists($key) && (! $disk->delete($key) || $disk->exists($key))) {
+            throw new RuntimeException("Failed to delete file bytes for key: {$key}");
         }
-        $this->disk()->delete($key);
     }
 
     public function exists(string $key): bool
     {
-        return $this->insideRoot($key) && $this->disk()->exists($key);
+        return $this->unsafePathReason($key) === null && $this->disk()->exists($key);
     }
 
     private function assertInsideRoot(string $key): void
     {
-        if (! $this->insideRoot($key)) {
-            throw new InvalidArgumentException('File storage key escapes the files disk.');
+        $reason = $this->unsafePathReason($key);
+        if ($reason !== null) {
+            throw new InvalidArgumentException($reason);
         }
+    }
+
+    private function unsafePathReason(string $key): ?string
+    {
+        if (! $this->insideRoot($key)) {
+            return 'File storage key escapes the files disk.';
+        }
+
+        $root = $this->root();
+        clearstatcache(true);
+        if (is_link($root)) {
+            return 'File storage key cannot traverse a symbolic link.';
+        }
+        $realRoot = realpath($root);
+        $candidate = $root;
+        // Flysystem treats backslashes as separators and ignores empty segments.
+        foreach (explode('/', str_replace('\\', '/', $key)) as $segment) {
+            if ($segment === '') {
+                continue;
+            }
+            $candidate .= '/'.$segment;
+            if (is_link($candidate)) {
+                return 'File storage key cannot traverse a symbolic link.';
+            }
+            if ($realRoot !== false && file_exists($candidate)) {
+                $realCandidate = realpath($candidate);
+                if ($realCandidate === false || ! str_starts_with($realCandidate, $realRoot.DIRECTORY_SEPARATOR)) {
+                    return 'File storage key escapes the files disk.';
+                }
+            }
+        }
+
+        return null;
     }
 
     /** Reject absolute paths and '.' / '..' segments. Ordinary relative keys (versions/{uuid}) stay valid. */
@@ -64,8 +114,13 @@ final class FilesDisk implements FileBytes
     {
         return Storage::build([
             'driver' => 'local',
-            'root' => storage_path('app/files'),
+            'root' => $this->root(),
             'throw' => true,
         ]);
+    }
+
+    private function root(): string
+    {
+        return storage_path('app/files');
     }
 }

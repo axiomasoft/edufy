@@ -6,7 +6,9 @@ namespace Files\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Files\Contracts\FileBytes;
 use Files\Domain\Models\File;
+use Files\Infrastructure\Storage\FilesDisk;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -14,7 +16,11 @@ use RuntimeException;
 /** Deletes expired file bytes and keeps the tombstone row. A second pass does not delete again. */
 final readonly class FileBytePurge
 {
-    public function __construct(private FileRetentionLock $lock, private Factory $storage) {}
+    public function __construct(
+        private FileRetentionLock $lock,
+        private FileBytes $bytes,
+        private ?Factory $legacyStorage = null,
+    ) {}
 
     public function purge(CarbonImmutable $at, int $days = 730): RetentionResult
     {
@@ -50,10 +56,7 @@ final readonly class FileBytePurge
                 if (! $file instanceof File) {
                     return is_string($file) ? $file : null;
                 }
-                $disk = $this->storage->disk($file->disk);
-                if ($disk->exists($file->storage_key) && ! $disk->delete($file->storage_key) || $disk->exists($file->storage_key)) {
-                    throw new RuntimeException('Provider failed to delete expired attachment bytes.');
-                }
+                $this->deleteBytes($file);
                 DB::transaction(function () use ($file, $at): void {
                     File::query()->whereKey($file->id)->update(['bytes_purged_at' => $at]);
                 });
@@ -70,5 +73,26 @@ final readonly class FileBytePurge
         }
 
         return $result;
+    }
+
+    private function deleteBytes(File $file): void
+    {
+        $canonicalDisk = $this->bytes instanceof FilesDisk ? $this->bytes->diskName() : FilesDisk::CANONICAL_DISK;
+        if ($file->disk === $canonicalDisk) {
+            $this->bytes->delete($file->storage_key);
+            if ($this->bytes->exists($file->storage_key)) {
+                throw new RuntimeException('Canonical file byte store failed to delete expired attachment bytes.');
+            }
+
+            return;
+        }
+
+        if ($this->legacyStorage === null) {
+            throw new RuntimeException("Unsupported non-canonical file disk: {$file->disk}");
+        }
+        $disk = $this->legacyStorage->disk($file->disk);
+        if (($disk->exists($file->storage_key) && ! $disk->delete($file->storage_key)) || $disk->exists($file->storage_key)) {
+            throw new RuntimeException('Provider failed to delete expired attachment bytes.');
+        }
     }
 }

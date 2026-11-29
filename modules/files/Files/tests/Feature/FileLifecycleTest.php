@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
+use Files\Contracts\FileBytes;
 use Files\Contracts\Hold;
 use Files\Domain\Detectors\HeldPurgeCandidatesDetector;
 use Files\Domain\Models\File;
@@ -107,7 +108,11 @@ SQL);
             $provider->shouldNotReceive('disk');
             $at = CarbonImmutable::now('UTC');
 
-            $result = (new FileBytePurge(lock: app(FileRetentionLock::class), storage: $provider))->purge(at: $at);
+            $result = (new FileBytePurge(
+                lock: app(FileRetentionLock::class),
+                bytes: app(FileBytes::class),
+                legacyStorage: $provider,
+            ))->purge(at: $at);
 
             $this->assertSame(['candidates' => 1, 'purged' => 0, 'skipped' => ['unknown_hold' => 1]], $result->toArray());
             $this->assertSame([$file->id], app(HeldPurgeCandidatesDetector::class)->ids(olderThan: $at->subDays(730), at: $at));
