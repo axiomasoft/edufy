@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Edufy\Runtime\Observability;
 
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Own-schema transport metrics (carrier outbox/inbox). Reads only the service's search_path; never calls other
- * services, never issues DDL, and exposes counts and ages only (no payloads, ids or database errors).
+ * Transport metrics from the service's own schema and its role-scoped delivery diagnostics.
+ * Exposes counts and ages only.
  */
 final readonly class CarrierMetrics
 {
@@ -49,5 +50,42 @@ final readonly class CarrierMetrics
         );
 
         return ['processed_total' => (int) $row->total, 'processed_last_hour' => (int) $row->recent];
+    }
+
+    /**
+     * @return array{
+     *     pending_ready: int,
+     *     pending_out_of_order: int,
+     *     leased: int,
+     *     dead_exhausted: int,
+     *     dead_quarantined: int,
+     *     oldest_pending_age_seconds: int
+     * }|null
+     */
+    public function consumerDeliveries(): ?array
+    {
+        try {
+            $row = $this->db->connection()->selectOne(
+                'SELECT pending_ready, pending_out_of_order, leased, dead_exhausted, dead_quarantined, oldest_pending_age_seconds FROM integration.consumer_diagnostics_v1()'
+            );
+        } catch (QueryException $error) {
+            if (in_array((string) ($error->errorInfo[0] ?? ''), ['42883', '3F000'], true)) {
+                return null;
+            }
+            throw $error;
+        }
+
+        if ($row === null) {
+            return null;
+        }
+
+        return [
+            'pending_ready' => (int) $row->pending_ready,
+            'pending_out_of_order' => (int) $row->pending_out_of_order,
+            'leased' => (int) $row->leased,
+            'dead_exhausted' => (int) $row->dead_exhausted,
+            'dead_quarantined' => (int) $row->dead_quarantined,
+            'oldest_pending_age_seconds' => max(0, (int) $row->oldest_pending_age_seconds),
+        ];
     }
 }
