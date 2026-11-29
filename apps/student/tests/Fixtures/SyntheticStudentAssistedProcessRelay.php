@@ -16,6 +16,16 @@ final class SyntheticStudentAssistedProcessRelay implements StudentAssistedProce
 {
     public const string WITNESS_KIND = 'SYNTHETIC_STUDENT_ASSISTED_PROCESS_P10_WITNESS';
 
+    public bool $injectLeakedFields = false;
+
+    public string $viewState = 'ready';
+
+    public int $readCalls = 0;
+
+    public int $confirmCalls = 0;
+
+    public array $lastActionPayload = [];
+
     /** @var array<string, array{actor_id: string, school_id: string, audience: string, student_ids: list<string>, consent: bool, confirmable: bool, hold_active: bool}> */
     public array $actors = [];
 
@@ -77,6 +87,7 @@ final class SyntheticStudentAssistedProcessRelay implements StudentAssistedProce
         ?string $studentId = null,
         ?string $factRevision = null,
     ): array {
+        $this->readCalls++;
         $actor = $this->actors[$proof->credential] ?? null;
         if ($actor === null) {
             return ['status' => 401, 'body' => ['state' => 'expired']];
@@ -105,26 +116,33 @@ final class SyntheticStudentAssistedProcessRelay implements StudentAssistedProce
 
         $confirmable = $actor['confirmable'] && ! $actor['hold_active'];
 
-        return [
-            'status' => 200,
-            'body' => [
-                'state' => 'ready',
-                'process_id' => $processId,
-                'process_kind' => $processKind,
-                'audience' => $audience,
-                'student_id' => $studentId,
-                'fact_revision' => $factRevision ?? $process['fact_revision'],
-                'confirmable' => $confirmable,
-                'hold_active' => $actor['hold_active'],
-                'data_minimized' => true,
-                'explanation_text' => "Объяснение процесса [{$processKind}] по ревизии {$process['fact_revision']}",
-                'proposal' => [
-                    'facts' => $minimizedFacts,
-                    'suggested_action' => "confirm:{$processKind}",
-                ],
-                'witness' => self::WITNESS_KIND,
+        $body = [
+            'state' => $this->viewState,
+            'process_id' => $processId,
+            'process_kind' => $processKind,
+            'audience' => $audience,
+            'student_id' => $studentId,
+            'fact_revision' => $factRevision ?? $process['fact_revision'],
+            'confirmable' => $confirmable,
+            'hold_active' => $actor['hold_active'],
+            'data_minimized' => true,
+            'explanation_text' => "Объяснение процесса [{$processKind}] по ревизии {$process['fact_revision']}",
+            'proposal' => [
+                'facts' => $minimizedFacts,
+                'suggested_action' => "confirm:{$processKind}",
             ],
+            'witness' => self::WITNESS_KIND,
         ];
+        if ($this->injectLeakedFields) {
+            $body['proposal']['facts'] = $process['facts'] + [
+                'progress_summary' => ['private_text' => 'unexpected nested fact'],
+                'other_students_grades' => 1,
+            ];
+            $body['proposal']['secret_leak'] = 'unexpected proposal field';
+            $body['nested_debug'] = ['actor_credential' => 'leaked fixture credential'];
+        }
+
+        return ['status' => 200, 'body' => $body];
     }
 
     public function confirmAssistedProcessAction(
@@ -134,6 +152,8 @@ final class SyntheticStudentAssistedProcessRelay implements StudentAssistedProce
         array $payload,
         string $bodyDigest,
     ): array {
+        $this->confirmCalls++;
+        $this->lastActionPayload = $payload['action_payload'];
         $actor = $this->actors[$proof->credential] ?? null;
         if ($actor === null) {
             return ['status' => 401, 'body' => ['state' => 'expired']];
