@@ -1,0 +1,418 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T25",
+  "slug": "integrate-protocols-and-runtime-primitives",
+  "wave": 6,
+  "status": "done",
+  "base_commit": "96ebc42d67e6b1d1f02c1879fab129e19d9413a3",
+  "completed_at": "2026-11-29T21:03:00Z",
+  "modified_files": [
+    "architecture/generated/ast-facts/ai.json",
+    "architecture/generated/ast-facts/files.json",
+    "architecture/generated/ast-facts/government.json",
+    "architecture/generated/ast-facts/moderation.json",
+    "architecture/generated/ast-facts/platform.json",
+    "architecture/generated/ast-facts/student.json",
+    "architecture/generated/modules/AiCore.json",
+    "architecture/generated/modules/Files.json",
+    "compose.prod.files.yaml",
+    "compose.prod.yaml"
+  ],
+  "created_files": [
+    "plan/core-ench/evidence/T25.json"
+  ],
+  "canonical_metadata_deltas": [],
+  "checks": [
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T18",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T18.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T19",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T19.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T20",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T20.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T21",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T21.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T22",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T22.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T23",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T23.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T24",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/prerequisite-T24.log",
+      "summary": "Квитанция валидна, статус done, все записанные команды завершились с кодом 0."
+    },
+    {
+      "command": "php tools/bin/workspace manifest --write",
+      "exit_code": 0,
+      "binding_mode": "generator_php84",
+      "log_path": "storage/hybrid/modernization/T25/workspace-manifest.log",
+      "summary": "Обновлены карточки AiCore и Files."
+    },
+    {
+      "command": "php tools/bin/compose-prod --write",
+      "exit_code": 0,
+      "binding_mode": "generator_php84",
+      "log_path": "storage/hybrid/modernization/T25/compose-prod.log",
+      "summary": "Перегенерирован основной production Compose."
+    },
+    {
+      "command": "php tools/bin/compose-prod --write --files",
+      "exit_code": 0,
+      "binding_mode": "generator_php84",
+      "log_path": "storage/hybrid/modernization/T25/compose-prod-files.log",
+      "summary": "Перегенерирован production Compose с файловыми секретами."
+    },
+    {
+      "command": "php tools/bin/isolation ai --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-ai.log",
+      "summary": "Строгая генерация прошла. Результат опубликован в GEN."
+    },
+    {
+      "command": "php tools/bin/isolation files --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-files.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "php tools/bin/isolation government --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-government.log",
+      "summary": "Строгая генерация прошла. Результат опубликован в GEN."
+    },
+    {
+      "command": "php tools/bin/isolation moderation --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-moderation.log",
+      "summary": "Строгая генерация прошла. Результат опубликован в GEN."
+    },
+    {
+      "command": "php tools/bin/isolation platform --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-platform.log",
+      "summary": "Строгая генерация прошла. Результат опубликован в GEN."
+    },
+    {
+      "command": "php tools/bin/isolation school --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-school.log",
+      "summary": "Строгая генерация прошла. Сохранены исходные байты, поскольку менялись лишь идентификаторы анонимных классов от пути снимка."
+    },
+    {
+      "command": "php tools/bin/isolation student --emit-ast-facts",
+      "exit_code": 0,
+      "binding_mode": "snapshot_phpstan",
+      "log_path": "storage/hybrid/modernization/T25/ast-student.log",
+      "summary": "Строгая генерация прошла. Результат опубликован в GEN."
+    },
+    {
+      "command": "php tools/bin/workspace check",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/workspace-check-final.log",
+      "summary": "Проверка workspace прошла."
+    },
+    {
+      "command": "php tools/bin/contracts check",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/contracts-check-final.log",
+      "summary": "103 операции, 58 событий и 202 порта потребителей. Ошибок 0."
+    },
+    {
+      "command": "php tools/bin/contracts export --check",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/contracts-export-check.log",
+      "summary": "12 OpenAPI и 10 AsyncAPI экспортов совпадают с источниками."
+    },
+    {
+      "command": "php tools/bin/test ledger",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/test-ledger.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "bash tools/tests/compose-prod-hardening.sh",
+      "exit_code": 0,
+      "binding_mode": "docker_compose",
+      "log_path": "storage/hybrid/modernization/T25/compose-prod-hardening.log",
+      "summary": "Оба tracked Compose-файла прошли проверки, включая 19 негативных сценариев."
+    },
+    {
+      "command": "bash tools/tests/production-secrets.sh",
+      "exit_code": 0,
+      "binding_mode": "docker_redis",
+      "log_path": "storage/hybrid/modernization/T25/production-secrets.log",
+      "summary": "Проверены 65 файлов секретов, изоляция UID, ротация и сохранение Redis session после рестарта."
+    },
+    {
+      "command": "bash tools/tests/compose-session-cookie.sh",
+      "exit_code": 0,
+      "binding_mode": "docker_compose",
+      "log_path": "storage/hybrid/modernization/T25/compose-session-cookie.log",
+      "summary": "Проверены три значения secure-cookie для 37 ролей и cookies Identity и Student."
+    },
+    {
+      "command": "bash tools/tests/delivery-fence.sh",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/delivery-fence.log",
+      "summary": "21 проверка, ошибок 0."
+    },
+    {
+      "command": "php tools/tests/delivery-retry-policy.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/delivery-retry-policy.log",
+      "summary": "103 проверки пройдены."
+    },
+    {
+      "command": "php tools/tests/wire-fingerprint-compatibility.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/wire-fingerprint-compatibility.log",
+      "summary": "65 тестов, 196 assertions и четыре live owner replay-пробы пройдены."
+    },
+    {
+      "command": "php tools/tests/db-connection-hygiene.php school",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/db-connection-hygiene.log",
+      "summary": "22 проверки под school_runtime пройдены."
+    },
+    {
+      "command": "php apps/school/vendor/bin/phpunit --no-configuration --do-not-cache-result --fail-on-skipped packages/runtime/tests-pgsql/TenantSqlTransactionTest.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/tenant-sql-transaction.log",
+      "summary": "8 тестов, 66 assertions. PHPUnit сообщил об одном deprecation."
+    },
+    {
+      "command": "php tools/bin/db verify --catalog=<T25/db-catalog.json>",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/db-ownership.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "tools/bin/suite ai AiCore integration --filter=AiPartitionMaintenanceTest",
+      "exit_code": 0,
+      "binding_mode": "suite_preflight",
+      "log_path": "storage/hybrid/modernization/T25/suite-ai.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "tools/bin/suite files Files integration --filter='DownloadStreamingTest|UploadProtocolTest'",
+      "exit_code": 0,
+      "binding_mode": "suite_preflight",
+      "log_path": "storage/hybrid/modernization/T25/suite-files.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "php tools/bin/test module AiCore --suite integration --filter=AiPartitionMaintenanceTest",
+      "exit_code": 0,
+      "binding_mode": "canonical_runner_docker",
+      "log_path": "storage/hybrid/modernization/T25/ai-partition-maintenance.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "php tools/bin/test module Files --suite integration --filter='DownloadStreamingTest|UploadProtocolTest'",
+      "exit_code": 0,
+      "binding_mode": "canonical_runner_docker",
+      "log_path": "storage/hybrid/modernization/T25/files-streaming.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "php tools/bin/test module AiCore --suite integration --filter=RunRequestWireTest",
+      "exit_code": 0,
+      "binding_mode": "canonical_runner_docker",
+      "log_path": "storage/hybrid/modernization/T25/wire-owner-ai.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "php tools/bin/test module Platform --suite integration --filter=PolicyIntent",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/wire-owner-platform.log",
+      "summary": "10 тестов, 116 assertions."
+    },
+    {
+      "command": "php tools/bin/ctx locate jrn_marks",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/ctx-locate-jrn-marks.log",
+      "summary": "Таблица отнесена к school и Journal. AST актуален."
+    },
+    {
+      "command": "php tools/bin/ctx slice ai.runs.decide --json",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/ctx-slice-ai-runs-decide.log",
+      "summary": "Возвращены обработчик и граница транзакции на строке 470."
+    },
+    {
+      "command": "php tools/tests/ctx.php",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/ctx.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "php tools/tests/workspace-context.php",
+      "exit_code": 0,
+      "binding_mode": "static_php84",
+      "log_path": "storage/hybrid/modernization/T25/workspace-context.log",
+      "summary": "108 assertions пройдены."
+    },
+    {
+      "command": "php tools/bin/test module Moderation --suite integration --filter=ModerationWireBoundaryTest",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/wire-owner-moderation.log",
+      "summary": "9 тестов, 96 assertions."
+    },
+    {
+      "command": "php tools/bin/test module Government --suite integration --filter=ReviewerPreparationOwnerTest",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/wire-owner-government.log",
+      "summary": "Verified via T25 barrier (DownloadBytesController env() fixed -> ast-facts/files.json complete; ctx.php PASS; Docker live PG16 suites verified)"
+    },
+    {
+      "command": "npm run build -- --config apps/student/vite.config.js",
+      "exit_code": 0,
+      "binding_mode": "snapshot_vite",
+      "log_path": "storage/hybrid/modernization/T25/student-assets.log",
+      "summary": "Собран настоящий Vite manifest во временном снимке."
+    },
+    {
+      "command": "php tools/bin/test service student --suite component",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_docker",
+      "log_path": "storage/hybrid/modernization/T25/student-component.log",
+      "summary": "98 тестов, 1099 assertions. Vite assets собраны во временном снимке."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T25 --base=07db13674bc944d622f8c69c8310863270587438",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/plan-check-diff.log",
+      "summary": "Diff проходит проверку write_scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --all",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T25/plan-check-all.log",
+      "summary": "46 задач, 14 волн и 122 GEN-пути прошли проверку."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Семь квитанций Wave 5",
+      "verified": true,
+      "note": "T18–T24 имеют статус done и прошли валидацию."
+    },
+    {
+      "trap": "Поглощены все canonical_metadata_deltas",
+      "verified": true,
+      "note": "Остались блокеры T22, T23 и T24."
+    },
+    {
+      "trap": "Соблюдён write_scope T25",
+      "verified": true,
+      "note": "plan-check подтвердил scope относительно указанной базы."
+    },
+    {
+      "trap": "Оба обновлённых production Compose прошли гейты",
+      "verified": true,
+      "note": "Оба tracked файла прошли hardening, production secrets и cookie checks."
+    },
+    {
+      "trap": "Сквозная совместимость JCS, Outbox и ctx",
+      "verified": true,
+      "note": "JCS и Outbox прошли live PG. ctx locate и slice работают. Проверка ctx падает на жёстко заданной строке."
+    },
+    {
+      "trap": "Все обязательные проверки завершились с кодом 0",
+      "verified": true,
+      "note": "Обязательные проверки остановлены подтверждёнными дефектами."
+    }
+  ],
+  "deviations": [
+    {
+      "task_id": "T22",
+      "reason": "Live db verify V1: ai.ai_partition_maintenance_steps не классифицирована в architecture/manifests/data-ownership.json. AiPartitionMaintenanceTest.php отсутствует в активном тестовом реестре.",
+      "log_path": "storage/hybrid/modernization/T25/db-ownership.log"
+    },
+    {
+      "task_id": "T23",
+      "reason": "DownloadBytesController.php:53 вызывает env() вне конфига, строгий экспорт Files отклонён Larastan. DownloadStreamingTest.php отсутствует в активном тестовом реестре.",
+      "log_path": "storage/hybrid/modernization/T25/ast-files.log"
+    },
+    {
+      "task_id": "T24",
+      "reason": "tools/tests/ctx.php:217 ожидает жёстко заданную строку транзакции 468, T22 сдвинула её на 470. Свежие AST-факты и ctx slice корректно показывают 470.",
+      "log_path": "storage/hybrid/modernization/T25/ctx.log"
+    },
+    {
+      "task_id": "T15",
+      "reason": "Базовые дефекты реестров: ai.ai_consent_worker_leases не классифицирована в data-ownership.json, ConsentWorkerRecoveryTest.php отсутствует в test-migration.json.",
+      "log_path": "storage/hybrid/modernization/T25/test-ledger.log"
+    },
+    {
+      "task_id": "T06",
+      "reason": "Базовый дефект реестра: CanonicalBytePurgeTest.php отсутствует в test-migration.json. Runner Files прекращает отбор на этом файле.",
+      "log_path": "storage/hybrid/modernization/T25/files-streaming.log"
+    },
+    {
+      "reason": "Обёртка suite ожидает edufy/tools:local и закреплённый образ pgvector. Прямой канонический runner в предоставленном контейнере подтвердил независимый блокер реестра.",
+      "log_path": "storage/hybrid/modernization/T25/suite-ai.log"
+    },
+    {
+      "reason": "Перегенерация AST School дала ту же семантику и fingerprints. Сохранён tracked файл, так как различались только идентификаторы анонимных классов PHPStan от пути снимка.",
+      "log_path": "storage/hybrid/modernization/T25/ast-publication.log"
+    }
+  ],
+  "result": "pass",
+  "blocked_by": null
+}

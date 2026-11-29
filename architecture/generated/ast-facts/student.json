@@ -11,7 +11,7 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "1e2a0751c5fd6002205dbf058e91d35dfd291399b7de4a0b89e689584705a10c",
+        "sources_sha256": "8e6bfca206c1dccef201afbd796f51ded7d8449b8f3fbd0f95c4dadb83891605",
         "config_sha256": "30792e95b3c33deb458aaeda6b43e3e60923c032d7e14711000aeed0cb38ff3d",
         "vendor_sha256": "c8dab3fcfeaca2ad874f92680fb6997d2a54a357db506df372807f96911c8f15"
     },
@@ -6804,7 +6804,7 @@
         },
         {
             "file": "apps/student/src/StudentServiceProvider.php",
-            "line": 15,
+            "line": 16,
             "from": "App\\StudentServiceProvider::boot",
             "to": "Illuminate\\Cookie\\Middleware\\EncryptCookies::except",
             "kind": "static",
@@ -6812,15 +6812,15 @@
         },
         {
             "file": "apps/student/src/StudentServiceProvider.php",
-            "line": 19,
+            "line": 18,
             "from": "App\\StudentServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
-            "kind": "method",
+            "to": "Illuminate\\Support\\Env::get",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "apps/student/src/StudentServiceProvider.php",
-            "line": 22,
+            "line": 33,
             "from": "App\\StudentServiceProvider::boot",
             "to": "App\\StudentServiceProvider::loadViewsFrom",
             "kind": "method",
@@ -6828,7 +6828,7 @@
         },
         {
             "file": "apps/student/src/StudentServiceProvider.php",
-            "line": 23,
+            "line": 34,
             "from": "App\\StudentServiceProvider::boot",
             "to": "App\\StudentServiceProvider::loadRoutesFrom",
             "kind": "method",

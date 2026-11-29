@@ -13,13 +13,13 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "e390527d3c0846c45525d32f0263b34e8979669f73b7381eb7d71323284c885d",
+        "sources_sha256": "8aa39ee16a47180a6e43b55c097fd1c3740bc3492f147caaf208e1a5cf1eeed9",
         "config_sha256": "7e1951a6cc9f2075c71d1298e6803c5199fc8e9418a093fdef75d05ed3417cab",
         "vendor_sha256": "f86e9254b063c3d7d3517f249ec9302f0eca96b7d8d121a1fe8d5b4d1ccb12b6"
     },
     "coverage": {
         "status": "complete",
-        "scanned_php_files": 88,
+        "scanned_php_files": 90,
         "phpstan_exit": 0,
         "general_errors": [],
         "gaps": [
@@ -43,13 +43,13 @@
             },
             {
                 "file": "modules/files/Files/src/FilesServiceProvider.php",
-                "line": 72,
+                "line": 75,
                 "section": "table_accesses",
                 "reason": "unresolved table in select()"
             },
             {
                 "file": "modules/files/Files/src/FilesServiceProvider.php",
-                "line": 139,
+                "line": 142,
                 "section": "capability_uses",
                 "reason": "dynamic capability ID"
             },
@@ -70,7 +70,7 @@
     "wire_handlers": [
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 83,
+            "line": 86,
             "operation_id": "files.uploads.create",
             "resolution": "resolved",
             "slots": {
@@ -94,7 +94,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 84,
+            "line": 87,
             "operation_id": "files.attachments.prepare",
             "resolution": "resolved",
             "slots": {
@@ -118,7 +118,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 85,
+            "line": 88,
             "operation_id": "files.attachments.status",
             "resolution": "resolved",
             "slots": {
@@ -133,7 +133,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 86,
+            "line": 89,
             "operation_id": "files.downloads.authorize",
             "resolution": "resolved",
             "slots": {
@@ -148,7 +148,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 87,
+            "line": 90,
             "operation_id": "files.references.visibility",
             "resolution": "resolved",
             "slots": {
@@ -163,7 +163,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 88,
+            "line": 91,
             "operation_id": "files.attach_file.attach",
             "resolution": "resolved",
             "slots": {
@@ -187,7 +187,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 89,
+            "line": 92,
             "operation_id": "files.replace_attachments.replace",
             "resolution": "resolved",
             "slots": {
@@ -211,7 +211,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 90,
+            "line": 93,
             "operation_id": "files.archive_attachments.archive",
             "resolution": "resolved",
             "slots": {
@@ -235,7 +235,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 91,
+            "line": 94,
             "operation_id": "files.archive_attachments.archive_file_if_archived",
             "resolution": "resolved",
             "slots": {
@@ -259,7 +259,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 92,
+            "line": 95,
             "operation_id": "files.archive_attachments.release_expired",
             "resolution": "resolved",
             "slots": {
@@ -283,7 +283,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 93,
+            "line": 96,
             "operation_id": "files.has_attachment.has_attachment",
             "resolution": "resolved",
             "slots": {
@@ -317,6 +317,22 @@
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 57,
+            "abstract": "Files\\Infrastructure\\Storage\\FilesDisk",
+            "binding_kind": "live_only",
+            "concretes": [
+                "Files\\Infrastructure\\Storage\\FilesDisk"
+            ],
+            "live_concretes": [
+                "Files\\Infrastructure\\Storage\\FilesDisk"
+            ],
+            "unavailable_concretes": [],
+            "method": "singleton",
+            "provider_class": "Files\\FilesServiceProvider",
+            "provider_method": "register"
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 59,
             "abstract": "Files\\Infrastructure\\Lifecycle\\FileBytePurge",
             "binding_kind": "live_only",
             "concretes": [
@@ -332,7 +348,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 58,
+            "line": 60,
             "abstract": "Files\\Infrastructure\\Vaulter\\VaulterFileCustody",
             "binding_kind": "live_only",
             "concretes": [
@@ -348,7 +364,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 65,
+            "line": 68,
             "abstract": "Edufy\\Wire\\Contracts\\ContractCatalog",
             "binding_kind": "live_only",
             "concretes": [
@@ -364,7 +380,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 66,
+            "line": 69,
             "abstract": "Edufy\\Wire\\Server\\CredentialStore",
             "binding_kind": "live_only",
             "concretes": [
@@ -380,7 +396,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 71,
+            "line": 74,
             "abstract": "Edufy\\Wire\\Server\\IdempotencyRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -396,7 +412,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 77,
+            "line": 80,
             "abstract": "Edufy\\Wire\\Server\\WireKernel",
             "binding_kind": "live_only",
             "concretes": [
@@ -412,7 +428,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 113,
+            "line": 116,
             "abstract": "Files\\Application\\Permissions\\ObjectPermission",
             "binding_kind": "live_only",
             "concretes": [
@@ -428,7 +444,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 114,
+            "line": 117,
             "abstract": "Files\\Application\\Permissions\\CanonicalActor",
             "binding_kind": "live_only",
             "concretes": [
@@ -444,7 +460,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 115,
+            "line": 118,
             "abstract": "Files\\Contracts\\ReplaceAttachments",
             "binding_kind": "live_only",
             "concretes": [
@@ -460,7 +476,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 116,
+            "line": 119,
             "abstract": "Files\\Contracts\\AttachableRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -476,7 +492,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 117,
+            "line": 120,
             "abstract": "Files\\Contracts\\UploadFile",
             "binding_kind": "live_only",
             "concretes": [
@@ -492,7 +508,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 118,
+            "line": 121,
             "abstract": "Files\\Contracts\\AttachFile",
             "binding_kind": "live_only",
             "concretes": [
@@ -508,7 +524,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 119,
+            "line": 122,
             "abstract": "Files\\Contracts\\ArchiveAttachments",
             "binding_kind": "live_only",
             "concretes": [
@@ -524,7 +540,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 120,
+            "line": 123,
             "abstract": "Files\\Contracts\\ResolveDownload",
             "binding_kind": "live_only",
             "concretes": [
@@ -540,7 +556,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 121,
+            "line": 124,
             "abstract": "Files\\Contracts\\PublishFile",
             "binding_kind": "live_only",
             "concretes": [
@@ -556,7 +572,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 122,
+            "line": 125,
             "abstract": "Files\\Contracts\\Hold",
             "binding_kind": "live_only",
             "concretes": [
@@ -572,7 +588,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 123,
+            "line": 126,
             "abstract": "Files\\Contracts\\ReleaseHold",
             "binding_kind": "live_only",
             "concretes": [
@@ -588,7 +604,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 124,
+            "line": 127,
             "abstract": "Files\\Contracts\\HasAttachment",
             "binding_kind": "live_only",
             "concretes": [
@@ -604,7 +620,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 125,
+            "line": 128,
             "abstract": "Files\\Contracts\\AttachmentRetentionFacts",
             "binding_kind": "live_only",
             "concretes": [
@@ -620,7 +636,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 126,
+            "line": 129,
             "abstract": "Files\\Application\\ResolveDownload",
             "binding_kind": "live_only",
             "concretes": [
@@ -636,7 +652,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 127,
+            "line": 130,
             "abstract": "Files\\Application\\PublishFile",
             "binding_kind": "live_only",
             "concretes": [
@@ -652,7 +668,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 128,
+            "line": 131,
             "abstract": "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy",
             "binding_kind": "live_only",
             "concretes": [
@@ -668,7 +684,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 129,
+            "line": 132,
             "abstract": "Files\\Infrastructure\\Erasure\\FileErasureHandler",
             "binding_kind": "live_only",
             "concretes": [
@@ -684,7 +700,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 179,
+            "line": 182,
             "abstract": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -700,7 +716,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 180,
+            "line": 183,
             "abstract": "Files\\Contracts\\ExactVersion\\ExactVersionBindingPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -716,7 +732,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 181,
+            "line": 184,
             "abstract": "Files\\Application\\ExactVersion\\BindExactVersionFile",
             "binding_kind": "live_only",
             "concretes": [
@@ -732,7 +748,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 182,
+            "line": 185,
             "abstract": "Files\\Application\\ExactVersion\\ReconcileExactVersionReceipt",
             "binding_kind": "live_only",
             "concretes": [
@@ -827,7 +843,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 72,
+            "line": 75,
             "kind": "raw_sql",
             "table": null,
             "symbol": "Files\\FilesServiceProvider"
@@ -1937,106 +1953,170 @@
         },
         {
             "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 25,
+            "line": 28,
             "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Domain\\Models\\DownloadReceipt::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 25,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::find",
+            "to": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 27,
+            "line": 28,
             "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 29,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\Permissions\\CanonicalActor::accountId",
+            "to": "Files\\Application\\Downloads\\ServeReceipt::openStream",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 30,
+            "line": 32,
             "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 33,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\ScopeTenant::run",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 34,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Domain\\Models\\File::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 34,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::find",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 36,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 38,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\Downloads\\DownloadAuthorization::receiptStillValid",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 39,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Contracts\\FileBytes::exists",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
-            "line": 40,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
-            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
+            "to": "RuntimeException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
             "line": 43,
-            "from": "Files\\Application\\Downloads\\ServeReceipt::execute",
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Domain\\Models\\DownloadReceipt::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 43,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::find",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 45,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 47,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Permissions\\CanonicalActor::accountId",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 48,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 51,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\ScopeTenant::run",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 52,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Domain\\Models\\File::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 52,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::find",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 54,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 56,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Downloads\\DownloadAuthorization::receiptStillValid",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 57,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Contracts\\FileBytes::exists",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 58,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Downloads\\DownloadDenied::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 61,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Application\\Downloads\\AuthorizedDownload::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 67,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
+            "to": "Files\\Contracts\\ReadableFileBytes::localAccelPath",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 76,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::openStream",
+            "to": "Files\\Contracts\\ReadableFileBytes::readStream",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 82,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::openStream",
+            "to": "RuntimeException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 85,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::openStream",
             "to": "Files\\Contracts\\FileBytes::get",
             "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+            "line": 87,
+            "from": "Files\\Application\\Downloads\\ServeReceipt::openStream",
+            "to": "RuntimeException::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
@@ -4259,7 +4339,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 57,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4267,7 +4347,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 58,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4275,13 +4355,29 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 59,
             "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 60,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 61,
+            "from": "Files\\FilesServiceProvider::register",
             "to": "Vaulter\\Media\\Configuration\\MediaConfig::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 61,
+            "line": 63,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Infrastructure\\Vaulter\\VaulterFileCustody::__construct",
             "kind": "new",
@@ -4289,7 +4385,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 61,
+            "line": 63,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Vaulter\\Media\\Cas\\FlysystemStorageDriver::__construct",
             "kind": "new",
@@ -4297,7 +4393,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 61,
+            "line": 63,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Vaulter\\Media\\Cas\\Sha256ContentStore::__construct",
             "kind": "new",
@@ -4305,7 +4401,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 61,
+            "line": 63,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Vaulter\\Media\\Configuration\\MediaConfig::disk",
             "kind": "method",
@@ -4313,7 +4409,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 63,
+            "line": 65,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\FilesServiceProvider::mergeConfigFrom",
             "kind": "method",
@@ -4321,7 +4417,15 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 64,
+            "line": 66,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Files\\FilesServiceProvider::mergeConfigFrom",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 67,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\FilesServiceProvider::registerUnavailableAdapters",
             "kind": "method",
@@ -4329,7 +4433,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 65,
+            "line": 68,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -4337,7 +4441,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 65,
+            "line": 68,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\FilesServiceProvider::contractsDir",
             "kind": "method",
@@ -4345,15 +4449,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 65,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 66,
+            "line": 68,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -4362,30 +4458,6 @@
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 69,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 69,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 71,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 71,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -4395,13 +4467,45 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 72,
             "from": "Files\\FilesServiceProvider::register",
+            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 72,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 74,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 74,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 75,
+            "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::select",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 73,
+            "line": 76,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -4409,7 +4513,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 74,
+            "line": 77,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4417,7 +4521,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 75,
+            "line": 78,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Domain\\Models\\WireCommand::__construct",
             "kind": "new",
@@ -4425,7 +4529,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 75,
+            "line": 78,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Domain\\Models\\WireCommand::getTable",
             "kind": "method",
@@ -4433,7 +4537,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 77,
+            "line": 80,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -4441,7 +4545,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 78,
+            "line": 81,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -4449,7 +4553,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 79,
+            "line": 82,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::__construct",
             "kind": "new",
@@ -4457,7 +4561,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 80,
+            "line": 83,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -4465,7 +4569,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 83,
+            "line": 86,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4473,7 +4577,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 83,
+            "line": 86,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
             "kind": "method",
@@ -4481,7 +4585,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 83,
+            "line": 86,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::createUpload",
             "kind": "method",
@@ -4489,7 +4593,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 83,
+            "line": 86,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4497,7 +4601,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 84,
+            "line": 87,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4505,7 +4609,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 84,
+            "line": 87,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
             "kind": "method",
@@ -4513,7 +4617,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 84,
+            "line": 87,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::prepare",
             "kind": "method",
@@ -4521,7 +4625,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 84,
+            "line": 87,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4529,7 +4633,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 85,
+            "line": 88,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4537,7 +4641,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 85,
+            "line": 88,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Application\\Prepare\\PreparedStatus::query",
             "kind": "method",
@@ -4545,7 +4649,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 85,
+            "line": 88,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -4553,7 +4657,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 86,
+            "line": 89,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4561,7 +4665,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 86,
+            "line": 89,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeDownload",
             "kind": "method",
@@ -4569,7 +4673,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 87,
+            "line": 90,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4577,7 +4681,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 87,
+            "line": 90,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\ReferenceVisibilityHandler::check",
             "kind": "method",
@@ -4585,7 +4689,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 87,
+            "line": 90,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -4593,7 +4697,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 88,
+            "line": 91,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4601,7 +4705,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 88,
+            "line": 91,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::attach",
             "kind": "method",
@@ -4609,7 +4713,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 88,
+            "line": 91,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
             "kind": "method",
@@ -4617,7 +4721,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 88,
+            "line": 91,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4625,7 +4729,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 89,
+            "line": 92,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4633,7 +4737,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 89,
+            "line": 92,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
             "kind": "method",
@@ -4641,7 +4745,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 89,
+            "line": 92,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::replace",
             "kind": "method",
@@ -4649,7 +4753,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 89,
+            "line": 92,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4657,7 +4761,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 90,
+            "line": 93,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4665,7 +4769,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 90,
+            "line": 93,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::archive",
             "kind": "method",
@@ -4673,7 +4777,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 90,
+            "line": 93,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
             "kind": "method",
@@ -4681,7 +4785,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 90,
+            "line": 93,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4689,7 +4793,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 91,
+            "line": 94,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -4697,7 +4801,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 91,
+            "line": 94,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::archiveFileIfArchived",
             "kind": "method",
@@ -4705,7 +4809,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 91,
+            "line": 94,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
             "kind": "method",
@@ -4713,7 +4817,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 91,
+            "line": 94,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -4721,49 +4825,9 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 92,
+            "line": 95,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 92,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 92,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Files\\Presentation\\Internal\\FilesHandlers::releaseExpired",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 92,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Support\\Facades\\DB::transaction",
-            "kind": "tx_boundary",
-            "commit_boundary": true
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 93,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 93,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Files\\Presentation\\Internal\\FilesHandlers::hasAttachment",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4771,21 +4835,53 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 95,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
-            "kind": "new",
+            "to": "Files\\Presentation\\Internal\\FilesHandlers::authorizeCommand",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 95,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Files\\Presentation\\Internal\\FilesHandlers::releaseExpired",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 95,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Support\\Facades\\DB::transaction",
+            "kind": "tx_boundary",
+            "commit_boundary": true
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 96,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 96,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Files\\Presentation\\Internal\\FilesHandlers::hasAttachment",
+            "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 98,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
+            "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 100,
+            "line": 101,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -4793,25 +4889,9 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 113,
+            "line": 103,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 114,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 115,
-            "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4819,7 +4899,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 116,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4835,7 +4915,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 118,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4843,7 +4923,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 119,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4891,7 +4971,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 125,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4915,7 +4995,7 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 128,
             "from": "Files\\FilesServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4929,7 +5009,31 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 138,
+            "line": 130,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 131,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 132,
+            "from": "Files\\FilesServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 141,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::beforeResolving",
             "kind": "method",
@@ -4937,7 +5041,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 139,
+            "line": 142,
             "from": "Files\\FilesServiceProvider::register",
             "to": "Edufy\\Runtime\\ServiceCatalog::requireCapability",
             "kind": "static",
@@ -4945,17 +5049,9 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 146,
+            "line": 149,
             "from": "Files\\FilesServiceProvider::boot",
             "to": "Edufy\\Kernel\\Lifecycle\\RetentionReaderRegistrar::register",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 146,
-            "from": "Files\\FilesServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4969,15 +5065,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 151,
-            "from": "Files\\FilesServiceProvider::boot",
-            "to": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar::register",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 151,
+            "line": 152,
             "from": "Files\\FilesServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -4985,23 +5073,15 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 152,
+            "line": 154,
             "from": "Files\\FilesServiceProvider::boot",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlOwnerExemptions::register",
+            "to": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar::register",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 152,
-            "from": "Files\\FilesServiceProvider::boot",
-            "to": "Files\\Infrastructure\\Tenancy\\FilesTenantSqlExemption::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 152,
+            "line": 154,
             "from": "Files\\FilesServiceProvider::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -5011,8 +5091,16 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 155,
             "from": "Files\\FilesServiceProvider::boot",
-            "to": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar::registerErasure",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlOwnerExemptions::register",
             "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 155,
+            "from": "Files\\FilesServiceProvider::boot",
+            "to": "Files\\Infrastructure\\Tenancy\\FilesTenantSqlExemption::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
@@ -5027,13 +5115,29 @@
             "file": "modules/files/Files/src/FilesServiceProvider.php",
             "line": 158,
             "from": "Files\\FilesServiceProvider::boot",
+            "to": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar::registerErasure",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 158,
+            "from": "Files\\FilesServiceProvider::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/FilesServiceProvider.php",
+            "line": 161,
+            "from": "Files\\FilesServiceProvider::boot",
             "to": "Files\\FilesServiceProvider::loadMigrationsFrom",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 159,
+            "line": 162,
             "from": "Files\\FilesServiceProvider::boot",
             "to": "Files\\FilesServiceProvider::loadRoutesFrom",
             "kind": "method",
@@ -5041,7 +5145,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 179,
+            "line": 182,
             "from": "Files\\FilesServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -5049,7 +5153,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 180,
+            "line": 183,
             "from": "Files\\FilesServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
@@ -5057,7 +5161,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 181,
+            "line": 184,
             "from": "Files\\FilesServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
@@ -5065,7 +5169,7 @@
         },
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 182,
+            "line": 185,
             "from": "Files\\FilesServiceProvider::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
@@ -6403,7 +6507,7 @@
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
             "line": 26,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::put",
-            "to": "Illuminate\\Contracts\\Filesystem\\Filesystem::put",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::put",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6435,7 +6539,7 @@
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
             "line": 35,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::get",
-            "to": "Illuminate\\Contracts\\Filesystem\\Filesystem::get",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::get",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6449,7 +6553,71 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 45,
+            "line": 46,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::readStream",
+            "to": "Files\\Infrastructure\\Storage\\FilesDisk::assertInsideRoot",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 48,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::readStream",
+            "to": "Files\\Infrastructure\\Storage\\FilesDisk::disk",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 48,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::readStream",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::readStream",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 50,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::readStream",
+            "to": "RuntimeException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 58,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::localAccelPath",
+            "to": "Files\\Infrastructure\\Storage\\FilesDisk::assertInsideRoot",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 63,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::localAccelPath",
+            "to": "Files\\Infrastructure\\Storage\\FilesDisk::root",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 74,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::localAccelPath",
+            "to": "Files\\Infrastructure\\Storage\\FilesDisk::disk",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 74,
+            "from": "Files\\Infrastructure\\Storage\\FilesDisk::localAccelPath",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::getConfig",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
+            "line": 83,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::delete",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::assertInsideRoot",
             "kind": "method",
@@ -6457,7 +6625,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 46,
+            "line": 84,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::delete",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::disk",
             "kind": "method",
@@ -6465,31 +6633,31 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 47,
+            "line": 85,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::delete",
-            "to": "Illuminate\\Contracts\\Filesystem\\Filesystem::delete",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::delete",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 47,
+            "line": 85,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::delete",
-            "to": "Illuminate\\Contracts\\Filesystem\\Filesystem::exists",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::exists",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 47,
+            "line": 85,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::delete",
-            "to": "Illuminate\\Contracts\\Filesystem\\Filesystem::exists",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::exists",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 48,
+            "line": 86,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::delete",
             "to": "RuntimeException::__construct",
             "kind": "new",
@@ -6497,7 +6665,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 54,
+            "line": 92,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::exists",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::disk",
             "kind": "method",
@@ -6505,7 +6673,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 54,
+            "line": 92,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::exists",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::unsafePathReason",
             "kind": "method",
@@ -6513,15 +6681,15 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 54,
+            "line": 92,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::exists",
-            "to": "Illuminate\\Contracts\\Filesystem\\Filesystem::exists",
+            "to": "Illuminate\\Filesystem\\FilesystemAdapter::exists",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 59,
+            "line": 97,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::assertInsideRoot",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::unsafePathReason",
             "kind": "method",
@@ -6529,7 +6697,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 61,
+            "line": 99,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::assertInsideRoot",
             "to": "InvalidArgumentException::__construct",
             "kind": "new",
@@ -6537,7 +6705,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 67,
+            "line": 105,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::unsafePathReason",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::insideRoot",
             "kind": "method",
@@ -6545,7 +6713,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 71,
+            "line": 109,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::unsafePathReason",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::root",
             "kind": "method",
@@ -6553,7 +6721,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 115,
+            "line": 153,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::disk",
             "to": "Illuminate\\Support\\Facades\\Storage::build",
             "kind": "static",
@@ -6561,7 +6729,7 @@
         },
         {
             "file": "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php",
-            "line": 117,
+            "line": 155,
             "from": "Files\\Infrastructure\\Storage\\FilesDisk::disk",
             "to": "Files\\Infrastructure\\Storage\\FilesDisk::root",
             "kind": "method",
@@ -6833,7 +7001,7 @@
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 24,
+            "line": 28,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
             "to": "Edufy\\Wire\\Server\\CredentialStore::authenticate",
             "kind": "method",
@@ -6841,7 +7009,7 @@
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 24,
+            "line": 28,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
             "to": "Illuminate\\Http\\Request::header",
             "kind": "method",
@@ -6849,15 +7017,15 @@
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 26,
+            "line": 30,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
-            "to": "Illuminate\\Http\\Response::__construct",
+            "to": "Symfony\\Component\\HttpFoundation\\Response::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 28,
+            "line": 32,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
             "to": "Edufy\\Wire\\Server\\CallerIdentity::may",
             "kind": "method",
@@ -6865,15 +7033,15 @@
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 29,
+            "line": 33,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
-            "to": "Illuminate\\Http\\Response::__construct",
+            "to": "Symfony\\Component\\HttpFoundation\\Response::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 31,
+            "line": 35,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
             "to": "Illuminate\\Http\\Request::header",
             "kind": "method",
@@ -6881,26 +7049,42 @@
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 33,
+            "line": 37,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
-            "to": "Files\\Application\\Downloads\\ServeReceipt::execute",
+            "to": "Files\\Application\\Downloads\\ServeReceipt::authorizeForDelivery",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 39,
+            "line": 43,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
-            "to": "Illuminate\\Http\\Response::__construct",
+            "to": "Symfony\\Component\\HttpFoundation\\Response::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
-            "line": 42,
+            "line": 58,
             "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
-            "to": "Illuminate\\Http\\Response::__construct",
+            "to": "Symfony\\Component\\HttpFoundation\\Response::__construct",
             "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
+            "line": 61,
+            "from": "Files\\Presentation\\Http\\DownloadBytesController::__invoke",
+            "to": "Files\\Application\\Downloads\\ServeReceipt::openStream",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
+            "line": 87,
+            "from": "AnonymousClass3dac552bd18766ff466b3877207801b0::__construct",
+            "to": "Symfony\\Component\\HttpFoundation\\StreamedResponse::__construct",
+            "kind": "static",
             "commit_boundary": false
         },
         {
@@ -8251,7 +8435,7 @@
     "capability_uses": [
         {
             "file": "modules/files/Files/src/FilesServiceProvider.php",
-            "line": 139,
+            "line": 142,
             "kind": "owner_require",
             "capability_id": null,
             "caller": "Files\\FilesServiceProvider::register"

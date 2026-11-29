@@ -76,14 +76,16 @@ x-admin: &admin
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: admin_app_key
-      target: app_key
-    - source: admin_wire_json
-      target: wire.json
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/admin
+      target: /run/secrets/admin
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &admin-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/admin
     CACHE_STORE: ${ADMIN_CACHE_STORE:-redis}
     SESSION_DRIVER: ${ADMIN_SESSION_DRIVER:-redis}
     EDUFY_WIRE_CREDENTIAL_NAMES: ''
@@ -98,16 +100,16 @@ x-ai: &ai
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: ai_app_key
-      target: app_key
-    - source: ai_wire_json
-      target: wire.json
-    - source: ai_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/ai
+      target: /run/secrets/ai
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &ai-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/ai
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -136,16 +138,16 @@ x-commerce: &commerce
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: commerce_app_key
-      target: app_key
-    - source: commerce_wire_json
-      target: wire.json
-    - source: commerce_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/commerce
+      target: /run/secrets/commerce
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &commerce-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/commerce
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -170,16 +172,16 @@ x-community: &community
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: community_app_key
-      target: app_key
-    - source: community_wire_json
-      target: wire.json
-    - source: community_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/community
+      target: /run/secrets/community
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &community-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/community
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -210,16 +212,16 @@ x-content: &content
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: content_app_key
-      target: app_key
-    - source: content_wire_json
-      target: wire.json
-    - source: content_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/content
+      target: /run/secrets/content
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &content-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/content
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -247,16 +249,16 @@ x-files: &files
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: files_app_key
-      target: app_key
-    - source: files_wire_json
-      target: wire.json
-    - source: files_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files
+      target: /run/secrets/files
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &files-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/files
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -284,16 +286,16 @@ x-government: &government
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: government_app_key
-      target: app_key
-    - source: government_wire_json
-      target: wire.json
-    - source: government_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/government
+      target: /run/secrets/government
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &government-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/government
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -322,16 +324,16 @@ x-identity: &identity
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: identity_app_key
-      target: app_key
-    - source: identity_wire_json
-      target: wire.json
-    - source: identity_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/identity
+      target: /run/secrets/identity
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &identity-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/identity
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -357,16 +359,16 @@ x-moderation: &moderation
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: moderation_app_key
-      target: app_key
-    - source: moderation_wire_json
-      target: wire.json
-    - source: moderation_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/moderation
+      target: /run/secrets/moderation
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &moderation-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/moderation
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -393,16 +395,16 @@ x-notifications: &notifications
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: notifications_app_key
-      target: app_key
-    - source: notifications_wire_json
-      target: wire.json
-    - source: notifications_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/notifications
+      target: /run/secrets/notifications
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &notifications-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/notifications
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -428,16 +430,16 @@ x-platform: &platform
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: platform_app_key
-      target: app_key
-    - source: platform_wire_json
-      target: wire.json
-    - source: platform_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/platform
+      target: /run/secrets/platform
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &platform-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/platform
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -466,16 +468,16 @@ x-public: &public
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: public_app_key
-      target: app_key
-    - source: public_wire_json
-      target: wire.json
-    - source: public_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/public
+      target: /run/secrets/public
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &public-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/public
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -500,16 +502,16 @@ x-school: &school
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: school_app_key
-      target: app_key
-    - source: school_wire_json
-      target: wire.json
-    - source: school_db_password
-      target: db_password
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/school
+      target: /run/secrets/school
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &school-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/school
     DB_CONNECTION: pgsql
     DB_HOST: pgsql
     DB_PORT: 5432
@@ -541,17 +543,18 @@ x-student: &student
       target: /var/www/html/storage
       volume:
         nocopy: true
-  secrets:
-    - source: student_app_key
-      target: app_key
-    - source: student_wire_json
-      target: wire.json
+    - type: bind
+      source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/student
+      target: /run/secrets/student
+      read_only: true
+      bind:
+        create_host_path: false
   environment: &student-env
     <<: *runtime-env
     EDUFY_RUNTIME_SECRET_FILES: '1'
+    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/student
     CACHE_STORE: ${STUDENT_CACHE_STORE:-redis}
-    SESSION_DRIVER: file
-    SESSION_FILES: /var/www/html/storage/framework/sessions
+    SESSION_DRIVER: ${STUDENT_SESSION_DRIVER:-redis}
     STUDENT_AI_URL: ${STUDENT_AI_URL:-}
     STUDENT_IDENTITY_URL: ${STUDENT_IDENTITY_URL:-}
     EDUFY_WIRE_CREDENTIAL_NAMES: 'STUDENT_AI_SERVICE_CREDENTIAL,STUDENT_IDENTITY_SERVICE_CREDENTIAL'
@@ -1033,13 +1036,16 @@ services:
     restart: unless-stopped
     volumes:
       - pgsql_data:/var/lib/postgresql/data
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/pgsql
+        target: /run/secrets/pgsql
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
       POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE}
       POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME}
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-    secrets:
-      - source: pgsql_password
-        target: postgres_password
+      POSTGRES_PASSWORD_FILE: /run/secrets/pgsql/POSTGRES_PASSWORD
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
       interval: 2s
@@ -1050,6 +1056,16 @@ services:
   redis:
     image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
     restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-512mb}
+      - --maxmemory-policy
+      - noeviction
     volumes:
       - redis_data:/data
     healthcheck:
@@ -1080,87 +1096,3 @@ volumes:
   public_storage:
   school_storage:
   student_storage:
-
-secrets:
-  admin_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/admin/APP_KEY
-  admin_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/admin/wire.json
-  ai_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/ai/APP_KEY
-  ai_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/ai/wire.json
-  ai_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/ai/DB_PASSWORD
-  commerce_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/commerce/APP_KEY
-  commerce_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/commerce/wire.json
-  commerce_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/commerce/DB_PASSWORD
-  community_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/community/APP_KEY
-  community_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/community/wire.json
-  community_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/community/DB_PASSWORD
-  content_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/content/APP_KEY
-  content_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/content/wire.json
-  content_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/content/DB_PASSWORD
-  files_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/APP_KEY
-  files_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/wire.json
-  files_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/DB_PASSWORD
-  government_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/government/APP_KEY
-  government_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/government/wire.json
-  government_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/government/DB_PASSWORD
-  identity_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/identity/APP_KEY
-  identity_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/identity/wire.json
-  identity_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/identity/DB_PASSWORD
-  moderation_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/moderation/APP_KEY
-  moderation_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/moderation/wire.json
-  moderation_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/moderation/DB_PASSWORD
-  notifications_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/notifications/APP_KEY
-  notifications_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/notifications/wire.json
-  notifications_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/notifications/DB_PASSWORD
-  platform_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/platform/APP_KEY
-  platform_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/platform/wire.json
-  platform_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/platform/DB_PASSWORD
-  public_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/public/APP_KEY
-  public_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/public/wire.json
-  public_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/public/DB_PASSWORD
-  school_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/school/APP_KEY
-  school_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/school/wire.json
-  school_db_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/school/DB_PASSWORD
-  student_app_key:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/student/APP_KEY
-  student_wire_json:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/student/wire.json
-  pgsql_password:
-    file: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/pgsql/POSTGRES_PASSWORD

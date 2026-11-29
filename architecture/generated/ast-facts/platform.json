@@ -13,7 +13,7 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "64dae9a3c1b0c3a3398e0c014c27edff602caeb05ef7327a3b66342cda34f9d9",
+        "sources_sha256": "5c21fc633caa886892f3cc3633a3fcc5a7fe63838920fb1464aa5f99b8b7dac5",
         "config_sha256": "eeac6cbe957a799fb7f595429e8da464f777635462569e89bfdc521204975a06",
         "vendor_sha256": "559aed7f9f1bd1903388d20fac081f4d5072c7ac915b2aa5b82ebbbb0d134855"
     },
@@ -13453,13 +13453,21 @@
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
             "line": 45,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
+            "to": "Edufy\\Wire\\Server\\InputFingerprint::matchesStored",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
+            "line": 47,
+            "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 48,
+            "line": 51,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
             "kind": "method",
@@ -13467,7 +13475,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 48,
+            "line": 51,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::__construct",
             "kind": "new",
@@ -13475,7 +13483,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 48,
+            "line": 51,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
             "to": "Platform\\Application\\Lifecycle\\PolicyDestructiveIntents::acquireForCaller",
             "kind": "method",
@@ -13483,7 +13491,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 52,
+            "line": 55,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -13491,7 +13499,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 58,
+            "line": 61,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::acquire",
             "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "kind": "method",
@@ -13499,7 +13507,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 63,
+            "line": 66,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::read",
             "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::authorize",
             "kind": "method",
@@ -13507,7 +13515,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 65,
+            "line": 68,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::read",
             "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "kind": "method",
@@ -13515,7 +13523,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 71,
+            "line": 74,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
             "kind": "method",
@@ -13523,7 +13531,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 71,
+            "line": 74,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::__construct",
             "kind": "new",
@@ -13531,7 +13539,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 71,
+            "line": 74,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "to": "Platform\\Application\\Lifecycle\\PolicyDestructiveIntents::readForCaller",
             "kind": "method",
@@ -13539,7 +13547,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 75,
+            "line": 78,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
@@ -13547,7 +13555,7 @@
         },
         {
             "file": "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php",
-            "line": 78,
+            "line": 81,
             "from": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::readRecord",
             "to": "Edufy\\Wire\\Server\\HandlerResult::__construct",
             "kind": "new",

@@ -519,8 +519,7 @@ x-student: &student
     <<: *runtime-env
     APP_KEY: ${EDUFY_STUDENT_APP_KEY:?Set EDUFY_STUDENT_APP_KEY}
     CACHE_STORE: ${STUDENT_CACHE_STORE:-redis}
-    SESSION_DRIVER: file
-    SESSION_FILES: /var/www/html/storage/framework/sessions
+    SESSION_DRIVER: ${STUDENT_SESSION_DRIVER:-redis}
     STUDENT_AI_URL: ${STUDENT_AI_URL:-}
     STUDENT_AI_SERVICE_CREDENTIAL: ${STUDENT_AI_SERVICE_CREDENTIAL:-}
     STUDENT_IDENTITY_URL: ${STUDENT_IDENTITY_URL:-}
@@ -1017,6 +1016,16 @@ services:
   redis:
     image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
     restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-512mb}
+      - --maxmemory-policy
+      - noeviction
     volumes:
       - redis_data:/data
     healthcheck:
