@@ -131,6 +131,7 @@ use AiCore\Infrastructure\Interactive\NoAvatarAdapterCatalog;
 use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiTaskPayloadRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\LocalAiPartitionRetention;
 use AiCore\Infrastructure\Lifecycle\AiVlmSessionSubjectResolver;
 use AiCore\Infrastructure\Lifecycle\AuthorizedPersonalArtifactWriter;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
@@ -163,7 +164,6 @@ use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
 use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource;
-use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
 use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use AiCore\Infrastructure\Unavailable\SchoolSchoolMembershipReader;
@@ -311,7 +311,9 @@ final class AiCoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
-        $this->app->make(TenantSqlOwnerExemptions::class)->register(new AiCoreTenantSqlExemption);
+        $exemptions = $this->app->make(TenantSqlOwnerExemptions::class);
+        $exemptions->register(new AiCoreTenantSqlExemption);
+        $exemptions->register(new AiTaskPayloadRetentionPolicy);
         $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations', 'ai_sessions');
 
         $this->app->make(AgentDefinitions::class)->registerAll();
@@ -534,7 +536,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(CreditLedgerQuery::class, fn (Application $app): CreditLedgerQuery => $this->billingClient($app) ?? new CommerceCreditLedgerQuery);
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => $this->acknowledgedSchoolDirectory($this->app));
         $this->app->bind(EntitlementPort::class, fn (Application $app): EntitlementPort => $this->billingClient($app) ?? new CommerceEntitlementPort);
-        $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
+        $this->app->bind(PartitionRetentionPort::class, LocalAiPartitionRetention::class);
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(CrisisStakeholderReader::class, function (Application $app): CrisisStakeholderReader {
             $client = $this->schoolClient($app);
