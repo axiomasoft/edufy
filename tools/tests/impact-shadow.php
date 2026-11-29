@@ -88,7 +88,7 @@ function pass(string $name): void
 try {
     $seed = $temporary.'/seed';
     mkdir($seed);
-    foreach (['tools/bin/impact', 'tools/bin/lib/workspace.php', 'tools/bin/lib/test-ledger.php', 'tools/bin/lib/impact-shadow.php',
+    foreach (['tools/bin/impact', 'tools/bin/lib/workspace.php', 'tools/bin/lib/test-ledger.php', 'tools/bin/lib/impact-shadow.php', 'tools/bin/lib/ast-facts.php',
         'architecture/ledger/test-migration.json'] as $path) {
         put($seed.'/'.$path, file_get_contents($root.'/'.$path));
     }
@@ -138,6 +138,19 @@ try {
     }
     ensure(! $shadow['full'] && $shadow['advisory_only'], 'unexpected implementation selection');
     pass('implementation owner reaches fixture, HTTP, event, contract-port and local consumers; legacy unchanged');
+
+    $directory = fixture('contract-without-graph');
+    $path = 'contracts/identity/http/v1/operations.json';
+    $catalog = json_decode(file_get_contents($directory.'/'.$path), true);
+    $catalog['operations'][0]['description'] = 'Changed operation';
+    document($directory.'/'.$path, $catalog);
+    $selection = select($directory, [$base, commit($directory), '--shadow']);
+    foreach ([$selection, $selection['shadow']] as $result) {
+        ensure($result['narrowed_operations'] === []
+            && $result['fallbacks'] === ['contract-fallback-incomplete-graph:identity:missing-or-unparseable'], 'missing graph diagnostic');
+    }
+    ensure(in_array('school:Journal', $selection['shadow']['modules'], true), 'shadow fallback lost declared port');
+    pass('missing graph falls back with a diagnostic and retains shadow contract edges');
 
     $local = fixture('local-consumer');
     put($local.'/'.$journal, '<?php // changed owner');

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * line, '-' = stdin; no git needed) — are attributed to services:
  *   modules/<s>/<Module>/**  → s (and the module itself for module suites)
  *   apps/<s>/**              → s (all modules of s)
- *   contracts/<o>/**         → o + every consumer of o (apps/<c>/service.json consumes.http "o.*" or an event o provides)
+ *   contracts/<o>/**         → affected operation modules where proven; otherwise o and its consumers
  *   contracts/_shared/**, packages/**, tools/**, docker/**, .github/**, architecture/**, root build files → all services
  *   docs/**, the private docs builder, plans/**, audits/**, root *.md, contracts/*.md                 → no PHP suite
  *   image_services also selects Identity for bundled docs, service manifests and Wire catalog registries
@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+require_once __DIR__.'/lib/impact-shadow.php';
 
 [$args, $opts] = parseArgs($argv);
 if (isset($opts['scope']) && (! isset($opts['shadow']) || ! in_array($opts['scope'], ['task', 'pr', 'qualification'], true))
@@ -232,6 +233,9 @@ foreach ($services as $id => $s) {
 $selected = [];   // service => list of reasons
 $modules = [];    // service => module => true (module-level selection)
 $wholeService = []; // service => true when every module of it is selected
+$contractSelection = null;
+$contractFullReason = null;
+$narrowedOperations = $fallbacks = [];
 $unknown = [];
 $docs = [];
 $documentationImage = false;
@@ -261,6 +265,9 @@ foreach ($paths as $p) {
     }
     if (in_array($p, GLOBAL_ROOT_FILES, true) || array_filter(GLOBAL_PREFIXES, static fn (string $g): bool => str_starts_with($p, $g)) !== []) {
         $globalBy[] = $p;
+        if (str_starts_with($p, 'contracts/_shared/')) {
+            $fallbacks[] = "contract-fallback-shared-path:{$p}";
+        }
 
         continue;
     }
@@ -282,18 +289,42 @@ foreach ($paths as $p) {
         continue;
     }
     if ($seg[0] === 'contracts' && count($seg) >= 3 && isset($services[$seg[1]])) {
-        $add($seg[1], "contract-owner:{$p}");
-        $wholeService[$seg[1]] = true;
-        foreach (array_keys($consumers[$seg[1]] ?? []) as $c) {
-            $add($c, "contract-consumer:{$p}");
-            $wholeService[$c] = true;
+        if ($contractSelection === null) {
+            $base = $head = null;
+            try {
+                if (isset($args[0])) {
+                    $base = impactShadowCommit($root, $args[0]);
+                    $head = isset($opts['files']) ? null : impactShadowCommit($root, $args[1] ?? 'HEAD');
+                }
+            } catch (\RuntimeException) {
+                $base = null;
+            }
+            $contractSelection = new ImpactContractSelection($root, $base, $head, $services, $consumers);
         }
+        $contract = $contractSelection->select($p, $seg[1]);
+        if ($contract['full'] ?? false) {
+            $contractFullReason ??= $contract['fallbacks'][0];
+        }
+        foreach ($contract['whole'] as $id => $_) {
+            $add($id, ($id === $seg[1] ? 'contract-owner:' : 'contract-consumer:').$p);
+            $wholeService[$id] = true;
+        }
+        foreach ($contract['modules'] as $id => $hits) {
+            foreach ($hits as $name => $reasons) {
+                $modules[$id][$name] = true;
+                foreach ($reasons as $reason) {
+                    $add($id, $reason);
+                }
+            }
+        }
+        $narrowedOperations += $contract['narrowed'];
+        array_push($fallbacks, ...$contract['fallbacks']);
 
         continue;
     }
     $unknown[] = $p;
 }
-$isFull = $full || $globalBy !== [] || $unknown !== [];
+$isFull = $full || $globalBy !== [] || $unknown !== [] || $contractFullReason !== null;
 if ($isFull) {
     foreach ($all as $s) {
         $wholeService[$s] = true;
@@ -314,18 +345,19 @@ foreach (array_keys($selected) as $s) {
         $moduleList[] = "{$s}:{$m}";
     }
 }
+ksort($narrowedOperations, SORT_STRING);
 $summary = [
     'base' => $full ? null : ($args[0] ?? null), 'head' => $full ? null : ($args[1] ?? (isset($opts['files']) ? null : 'HEAD')),
     'changed' => count($paths), 'full' => $isFull,
-    'full_reason' => $full ? '--full' : ($globalBy !== [] ? 'global path' : ($unknown !== [] ? 'unknown path' : null)),
+    'full_reason' => $full ? '--full' : ($globalBy !== [] ? 'global path' : ($unknown !== [] ? 'unknown path' : $contractFullReason)),
     'services' => array_keys($selected), 'image_services' => $imageServices, 'modules' => $moduleList,
     'reasons' => array_map(static fn (array $r): array => array_slice(array_values(array_unique($r)), 0, 20), $selected),
     'global_paths' => array_slice($globalBy, 0, 50), 'unknown_paths' => $unknown, 'docs_only_paths' => count($docs),
     'php_files' => $phpFiles,
+    'narrowed_operations' => array_values($narrowedOperations), 'fallbacks' => array_values(array_unique($fallbacks)),
 ];
 if (isset($opts['shadow'])) {
-    require __DIR__.'/lib/impact-shadow.php';
-    $summary['shadow'] = impactShadow($root, $args, $opts, $paths, $services, $comparison);
+    $summary['shadow'] = impactShadow($root, $args, $opts, $paths, $services, $comparison, $consumers);
 }
 $json = encodeJson($summary, 2);
 isset($opts['out']) && file_put_contents((string) $opts['out'], $json);
