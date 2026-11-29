@@ -906,11 +906,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "499063275c76d18d4e347ef52fa321128672a520"
+                "reference": "0f3aa090c46693f95aa341a906b4579c6c7c281d"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
-                "edufy/contingent": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
@@ -10271,9 +10270,10 @@
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-filter": "*",
+        "ext-intl": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*"
     },
-    "platform-dev": [],
-    "plugin-api-version": "2.9.0"
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
 }

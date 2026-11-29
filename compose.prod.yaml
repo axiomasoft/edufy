@@ -43,13 +43,14 @@ x-bff-dependencies: &bff-dependencies
   redis: { condition: service_healthy }
 
 x-http: &http
+  stop_signal: SIGQUIT
   # S6 and Nginx need writable runtime directories on a read-only root.
   tmpfs:
     - '/tmp:mode=1777'
     - '/var/www/html/storage/framework:mode=1777'
     - '/run:exec,mode=0755,uid=33,gid=33'
     - '/var/cache/nginx:mode=0755,uid=33,gid=33'
-  # The framework tmpfs hides the directories prepared in the image.
+  # The framework tmpfs hides the directories prepared on the storage volume.
   entrypoint:
     - sh
     - -ec
@@ -70,7 +71,11 @@ x-admin: &admin
   image: ${EDUFY_ADMIN_IMAGE:?Set EDUFY_ADMIN_IMAGE to the admitted immutable digest}
   depends_on: *bff-dependencies
   volumes:
-    - admin_storage:/var/www/html/storage
+    - type: volume
+      source: admin_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &admin-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_ADMIN_APP_KEY:?Set EDUFY_ADMIN_APP_KEY}
@@ -82,7 +87,11 @@ x-ai: &ai
   image: ${EDUFY_AI_IMAGE:?Set EDUFY_AI_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - ai_storage:/var/www/html/storage
+    - type: volume
+      source: ai_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &ai-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_AI_APP_KEY:?Set EDUFY_AI_APP_KEY}
@@ -116,7 +125,11 @@ x-commerce: &commerce
   image: ${EDUFY_COMMERCE_IMAGE:?Set EDUFY_COMMERCE_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - commerce_storage:/var/www/html/storage
+    - type: volume
+      source: commerce_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &commerce-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_COMMERCE_APP_KEY:?Set EDUFY_COMMERCE_APP_KEY}
@@ -142,7 +155,11 @@ x-community: &community
   image: ${EDUFY_COMMUNITY_IMAGE:?Set EDUFY_COMMUNITY_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - community_storage:/var/www/html/storage
+    - type: volume
+      source: community_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &community-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_COMMUNITY_APP_KEY:?Set EDUFY_COMMUNITY_APP_KEY}
@@ -180,7 +197,11 @@ x-content: &content
   image: ${EDUFY_CONTENT_IMAGE:?Set EDUFY_CONTENT_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - content_storage:/var/www/html/storage
+    - type: volume
+      source: content_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &content-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_CONTENT_APP_KEY:?Set EDUFY_CONTENT_APP_KEY}
@@ -212,7 +233,11 @@ x-files: &files
   image: ${EDUFY_FILES_IMAGE:?Set EDUFY_FILES_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - files_storage:/var/www/html/storage
+    - type: volume
+      source: files_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &files-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_FILES_APP_KEY:?Set EDUFY_FILES_APP_KEY}
@@ -244,7 +269,11 @@ x-government: &government
   image: ${EDUFY_GOVERNMENT_IMAGE:?Set EDUFY_GOVERNMENT_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - government_storage:/var/www/html/storage
+    - type: volume
+      source: government_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &government-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_GOVERNMENT_APP_KEY:?Set EDUFY_GOVERNMENT_APP_KEY}
@@ -277,7 +306,11 @@ x-identity: &identity
   image: ${EDUFY_IDENTITY_IMAGE:?Set EDUFY_IDENTITY_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - identity_storage:/var/www/html/storage
+    - type: volume
+      source: identity_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &identity-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_IDENTITY_APP_KEY:?Set EDUFY_IDENTITY_APP_KEY}
@@ -304,7 +337,11 @@ x-moderation: &moderation
   image: ${EDUFY_MODERATION_IMAGE:?Set EDUFY_MODERATION_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - moderation_storage:/var/www/html/storage
+    - type: volume
+      source: moderation_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &moderation-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_MODERATION_APP_KEY:?Set EDUFY_MODERATION_APP_KEY}
@@ -334,7 +371,11 @@ x-notifications: &notifications
   image: ${EDUFY_NOTIFICATIONS_IMAGE:?Set EDUFY_NOTIFICATIONS_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - notifications_storage:/var/www/html/storage
+    - type: volume
+      source: notifications_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &notifications-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_NOTIFICATIONS_APP_KEY:?Set EDUFY_NOTIFICATIONS_APP_KEY}
@@ -362,7 +403,11 @@ x-platform: &platform
   image: ${EDUFY_PLATFORM_IMAGE:?Set EDUFY_PLATFORM_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - platform_storage:/var/www/html/storage
+    - type: volume
+      source: platform_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &platform-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_PLATFORM_APP_KEY:?Set EDUFY_PLATFORM_APP_KEY}
@@ -391,7 +436,11 @@ x-public: &public
   image: ${EDUFY_PUBLIC_IMAGE:?Set EDUFY_PUBLIC_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - public_storage:/var/www/html/storage
+    - type: volume
+      source: public_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &public-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_PUBLIC_APP_KEY:?Set EDUFY_PUBLIC_APP_KEY}
@@ -417,7 +466,11 @@ x-school: &school
   image: ${EDUFY_SCHOOL_IMAGE:?Set EDUFY_SCHOOL_IMAGE to the admitted immutable digest}
   depends_on: *owner-dependencies
   volumes:
-    - school_storage:/var/www/html/storage
+    - type: volume
+      source: school_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &school-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_SCHOOL_APP_KEY:?Set EDUFY_SCHOOL_APP_KEY}
@@ -457,7 +510,11 @@ x-student: &student
   image: ${EDUFY_STUDENT_IMAGE:?Set EDUFY_STUDENT_IMAGE to the admitted immutable digest}
   depends_on: *bff-dependencies
   volumes:
-    - student_storage:/var/www/html/storage
+    - type: volume
+      source: student_storage
+      target: /var/www/html/storage
+      volume:
+        nocopy: true
   environment: &student-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_STUDENT_APP_KEY:?Set EDUFY_STUDENT_APP_KEY}
@@ -472,6 +529,7 @@ x-student: &student
 services:
   admin-http:
     <<: [*http, *admin]
+    stop_signal: SIGQUIT
     environment:
       <<: *admin-env
       EDUFY_PROCESS_ROLE: http
@@ -480,6 +538,7 @@ services:
 
   ai-http:
     <<: [*http, *ai]
+    stop_signal: SIGQUIT
     environment:
       <<: *ai-env
       EDUFY_PROCESS_ROLE: http
@@ -517,6 +576,7 @@ services:
 
   commerce-http:
     <<: [*http, *commerce]
+    stop_signal: SIGQUIT
     environment:
       <<: *commerce-env
       EDUFY_PROCESS_ROLE: http
@@ -554,6 +614,7 @@ services:
 
   community-http:
     <<: [*http, *community]
+    stop_signal: SIGQUIT
     environment:
       <<: *community-env
       EDUFY_PROCESS_ROLE: http
@@ -602,6 +663,7 @@ services:
 
   content-http:
     <<: [*http, *content]
+    stop_signal: SIGQUIT
     environment:
       <<: *content-env
       EDUFY_PROCESS_ROLE: http
@@ -639,6 +701,7 @@ services:
 
   files-http:
     <<: [*http, *files]
+    stop_signal: SIGQUIT
     environment:
       <<: *files-env
       EDUFY_PROCESS_ROLE: http
@@ -676,6 +739,7 @@ services:
 
   government-http:
     <<: [*http, *government]
+    stop_signal: SIGQUIT
     environment:
       <<: *government-env
       EDUFY_PROCESS_ROLE: http
@@ -713,6 +777,7 @@ services:
 
   identity-http:
     <<: [*http, *identity]
+    stop_signal: SIGQUIT
     environment:
       <<: *identity-env
       EDUFY_PROCESS_ROLE: http
@@ -750,6 +815,7 @@ services:
 
   moderation-http:
     <<: [*http, *moderation]
+    stop_signal: SIGQUIT
     environment:
       <<: *moderation-env
       EDUFY_PROCESS_ROLE: http
@@ -787,6 +853,7 @@ services:
 
   notifications-http:
     <<: [*http, *notifications]
+    stop_signal: SIGQUIT
     environment:
       <<: *notifications-env
       EDUFY_PROCESS_ROLE: http
@@ -824,6 +891,7 @@ services:
 
   platform-http:
     <<: [*http, *platform]
+    stop_signal: SIGQUIT
     environment:
       <<: *platform-env
       EDUFY_PROCESS_ROLE: http
@@ -861,6 +929,7 @@ services:
 
   public-http:
     <<: [*http, *public]
+    stop_signal: SIGQUIT
     environment:
       <<: *public-env
       EDUFY_PROCESS_ROLE: http
@@ -884,6 +953,7 @@ services:
 
   school-http:
     <<: [*http, *school]
+    stop_signal: SIGQUIT
     environment:
       <<: *school-env
       EDUFY_PROCESS_ROLE: http
@@ -921,6 +991,7 @@ services:
 
   student-http:
     <<: [*http, *student]
+    stop_signal: SIGQUIT
     environment:
       <<: *student-env
       EDUFY_PROCESS_ROLE: http

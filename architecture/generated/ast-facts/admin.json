@@ -1,0 +1,30 @@
+{
+    "schema_version": "edufy.ast-facts.v1",
+    "service": "admin",
+    "kind": "bff_empty",
+    "modules": [],
+    "analyzer": {
+        "tool": "phpstan",
+        "phpstan_version": "2.3.1",
+        "larastan_version": "3.13.0",
+        "level": 0,
+        "retry": null
+    },
+    "fingerprints": {
+        "sources_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "config_sha256": "ea8b2ef83285832ba0db6fdbdd2e522313a38d0beafd80620b44a24b0f375a3b",
+        "vendor_sha256": "09b5cedce69c18c1f2e431e6c6dc4475309058bc153625f2d864b98ab0c244ea"
+    },
+    "coverage": {
+        "status": "complete",
+        "scanned_php_files": 0,
+        "phpstan_exit": 0,
+        "general_errors": [],
+        "gaps": []
+    },
+    "wire_handlers": [],
+    "container_bindings": [],
+    "table_accesses": [],
+    "call_edges": [],
+    "capability_uses": []
+}

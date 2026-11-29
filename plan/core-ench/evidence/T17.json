@@ -1,0 +1,422 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T17",
+  "slug": "integrate-owner-recovery-and-analysis",
+  "wave": 4,
+  "status": "blocked",
+  "base_commit": "f30ab52ef0535eb4c0ace71605f5439291e10d8f",
+  "completed_at": "2026-11-29T19:43:32Z",
+  "modified_files": [
+    "apps/ai/bootstrap/catalog/modules.json",
+    "apps/commerce/bootstrap/catalog/modules.json",
+    "apps/community/bootstrap/catalog/modules.json",
+    "apps/content/bootstrap/catalog/modules.json",
+    "apps/files/bootstrap/catalog/modules.json",
+    "apps/government/bootstrap/catalog/modules.json",
+    "apps/identity/bootstrap/catalog/modules.json",
+    "apps/moderation/bootstrap/catalog/modules.json",
+    "apps/notifications/bootstrap/catalog/modules.json",
+    "apps/platform/bootstrap/catalog/modules.json",
+    "apps/public/bootstrap/catalog/modules.json",
+    "apps/school/bootstrap/catalog/modules.json",
+    "apps/school/composer.lock",
+    "architecture/generated/dependencies.json",
+    "architecture/generated/modules/AiCore.json",
+    "architecture/generated/modules/Journal.json",
+    "architecture/manifests/modules.json",
+    "compose.prod.files.yaml",
+    "compose.prod.yaml",
+    "docs/architecture/reference/module-map.md"
+  ],
+  "created_files": [
+    "architecture/generated/ast-facts/admin.json",
+    "architecture/generated/ast-facts/ai.json",
+    "architecture/generated/ast-facts/commerce.json",
+    "architecture/generated/ast-facts/community.json",
+    "architecture/generated/ast-facts/content.json",
+    "architecture/generated/ast-facts/files.json",
+    "architecture/generated/ast-facts/government.json",
+    "architecture/generated/ast-facts/identity.json",
+    "architecture/generated/ast-facts/moderation.json",
+    "architecture/generated/ast-facts/notifications.json",
+    "architecture/generated/ast-facts/platform.json",
+    "architecture/generated/ast-facts/public.json",
+    "architecture/generated/ast-facts/school.json",
+    "architecture/generated/ast-facts/student.json",
+    "plan/core-ench/evidence/T17.json"
+  ],
+  "canonical_metadata_deltas": [],
+  "checks": [
+    {
+      "command": "Read T09–T16 evidence and canonical_metadata_deltas",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/wave3-evidence.log",
+      "summary": "All eight receipts reviewed. User confirmed Wave 3 accepted and merged at the T17 base."
+    },
+    {
+      "command": "composer -d apps/school update --lock --no-interaction --no-install --no-audit",
+      "exit_code": 0,
+      "binding_mode": "offline_composer",
+      "log_path": "storage/hybrid/modernization/T17/school-composer-lock-cached.log",
+      "summary": "Composer 2.11.3 and PHP 8.5 resolved the lock using the existing local cache. Removed the SchoolOrg requirement on Contingent."
+    },
+    {
+      "command": "composer -d tools dump-autoload --no-interaction",
+      "exit_code": 0,
+      "binding_mode": "isolated_vendor",
+      "log_path": "storage/hybrid/modernization/T17/tools-dump-autoload.log",
+      "summary": "Regenerated tool autoload in a disposable repository snapshot."
+    },
+    {
+      "command": "composer -d apps/school install --no-interaction --no-progress",
+      "exit_code": 0,
+      "binding_mode": "isolated_vendor",
+      "log_path": "storage/hybrid/modernization/T17/snapshot-school-install.log",
+      "summary": "Installed the updated SchoolOrg lock entry and rebuilt the application autoload in the snapshot."
+    },
+    {
+      "command": "Synchronize and verify snapshot path-package mirrors",
+      "exit_code": 0,
+      "binding_mode": "isolated_vendor",
+      "log_path": "storage/hybrid/modernization/T17/snapshot-vendor-sync.log",
+      "summary": "Mirrors for the 14 services were checked against the source included in the T17 candidate."
+    },
+    {
+      "command": "php tools/bin/workspace manifest --write",
+      "exit_code": 0,
+      "binding_mode": "generator",
+      "log_path": "storage/hybrid/modernization/T17/workspace-manifest.log",
+      "summary": "Regenerated the workspace manifests, service catalogs and dependency graph."
+    },
+    {
+      "command": "php tools/bin/compose-prod --write",
+      "exit_code": 0,
+      "binding_mode": "generator",
+      "log_path": "storage/hybrid/modernization/T17/compose-prod-write.log",
+      "summary": "Regenerated the default Compose file."
+    },
+    {
+      "command": "php tools/bin/compose-prod --write --files",
+      "exit_code": 0,
+      "binding_mode": "generator",
+      "log_path": "storage/hybrid/modernization/T17/compose-prod-files-write.log",
+      "summary": "Regenerated the file-secrets Compose file."
+    },
+    {
+      "command": "php tools/bin/workspace check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/workspace-check.log",
+      "summary": "Workspace passed including W6, W8 and W9."
+    },
+    {
+      "command": "php8.4 tools/bin/contracts check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/contracts-check.log",
+      "summary": "103 operations, 58 events, 202 consumer ports and 129 client calls checked with zero errors."
+    },
+    {
+      "command": "php8.4 tools/bin/contracts export --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/contracts-export-check.log",
+      "summary": "12 OpenAPI and 10 AsyncAPI exports match their sources."
+    },
+    {
+      "command": "bash tools/tests/compose-prod-hardening.sh",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/compose-prod-hardening.log",
+      "summary": "Both secret modes passed. Each has 14 nocopy volumes, 14 SIGQUIT and 23 SIGTERM defaults. 18 negative fixtures passed."
+    },
+    {
+      "command": "php tools/tests/school-module-dag.php",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/school-module-dag.log",
+      "summary": "All six school modules sort topologically and SchoolOrg/src has zero Contingent namespace references."
+    },
+    {
+      "command": "php8.4 tools/bin/isolation <service> --out=<T17/isolation-run1> --emit-ast-facts=<T17/ast-facts/service.json>",
+      "exit_code": 0,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/ast-facts-all14.log",
+      "summary": "Strict AST export for all 14 services. Per-service commands and analyzer diagnostics are stored under T17."
+    },
+    {
+      "command": "php8.4 tools/bin/isolation <ai|school|student> --out=<T17/isolation-run2> --emit-ast-facts=<T17/ast-facts-run2/service.json>",
+      "exit_code": 0,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/ast-facts-run2.log",
+      "summary": "Independent second generation for ai, school and student."
+    },
+    {
+      "command": "Validate and compare first and second AST facts for ai, school and student",
+      "exit_code": 0,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/ast-facts-determinism.log",
+      "summary": "Compared SHA-256 and exact file bytes for the three required services."
+    },
+    {
+      "command": "Validate and publish T17 AST facts to architecture/generated/ast-facts/",
+      "exit_code": 0,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/ast-facts-publish.log",
+      "summary": "Validated schema, complete coverage, zero general errors, no absolute or vendor mirror paths, and fresh source/config/lock fingerprints before publication."
+    },
+    {
+      "command": "php8.4 tools/tests/ast-facts.php",
+      "exit_code": 0,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/ast-facts-test.log",
+      "summary": "Ran the repository AST facts acceptance test."
+    },
+    {
+      "command": "php8.4 tools/tests/isolation-gate.php",
+      "exit_code": 0,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/isolation-gate-standalone.log",
+      "summary": "Ran the standalone repository isolation gate."
+    },
+    {
+      "command": "php8.4 tools/tests/isolation-gate.php <service-report.json> (all 14 services)",
+      "exit_code": 1,
+      "binding_mode": "serial_phpstan",
+      "log_path": "storage/hybrid/modernization/T17/isolation-gate.log",
+      "summary": "13 service reports passed. School failed dependency analysis because Journal uses Ramsey\\Uuid\\Uuid without declaring ramsey/uuid (T11)."
+    },
+    {
+      "command": "docker info --format '{{.ServerVersion}}'",
+      "exit_code": 1,
+      "binding_mode": "docker",
+      "log_path": "storage/hybrid/modernization/T17/docker-info.log",
+      "summary": "Docker access denied for the configured socket."
+    },
+    {
+      "command": "pg_ctl -w start (disposable PostgreSQL 16, Unix socket only)",
+      "exit_code": 1,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T17/pg-start.log",
+      "summary": "The sandbox refused to bind the PostgreSQL Unix-domain socket."
+    },
+    {
+      "command": "bash tools/tests/db-clean-install.sh",
+      "exit_code": 1,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T17/db-clean-install.log",
+      "summary": "PostgreSQL socket blocked by sandbox. The script could not provision or migrate the disposable database."
+    },
+    {
+      "command": "php tools/tests/db-role-timeouts.php",
+      "exit_code": 255,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T17/db-role-timeouts.log",
+      "summary": "Static budget checks passed. Live role checks could not connect to PostgreSQL."
+    },
+    {
+      "command": "php tools/tests/wire-fingerprint-schema.php",
+      "exit_code": 1,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T17/wire-fingerprint-schema.log",
+      "summary": "Could not connect to the disposable PostgreSQL database to exercise the fingerprint schema."
+    },
+    {
+      "command": "php tools/bin/db catalog --out=<T17/db-catalog.json>",
+      "exit_code": 1,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T17/db-catalog.log",
+      "summary": "Could not connect to PostgreSQL to collect the migrated catalog."
+    },
+    {
+      "command": "php tools/bin/db verify --catalog=<T17/db-catalog.json>",
+      "exit_code": 255,
+      "binding_mode": "catalog",
+      "log_path": "storage/hybrid/modernization/T17/db-verify.log",
+      "summary": "Catalog unavailable because the disposable PostgreSQL runtime could not start."
+    },
+    {
+      "command": "tools/bin/suite school Journal integration --filter='HomeworkTeacherDecisionJourneyTest|HomeworkWorkflowTest|HomeworkEffectRecoveryTest|AiAssessmentConfirmContourTest'",
+      "exit_code": 2,
+      "binding_mode": "docker_pg",
+      "log_path": "storage/hybrid/modernization/T17/suite-journal.log",
+      "summary": "Suite preflight could not access the Docker tools image. No assertions executed."
+    },
+    {
+      "command": "php8.5 tools/bin/test module Journal --suite integration --filter='HomeworkTeacherDecisionJourneyTest|HomeworkWorkflowTest|HomeworkEffectRecoveryTest|AiAssessmentConfirmContourTest'",
+      "exit_code": 2,
+      "binding_mode": "local_admission",
+      "log_path": "storage/hybrid/modernization/T17/direct-journal.log",
+      "summary": "test: test: modules/school/Journal/tests/Feature/HomeworkDecision/HomeworkEffectRecoveryTest.php: no ledger status"
+    },
+    {
+      "command": "tools/bin/suite public Showcase integration --filter=EnrollmentActivationContourTest",
+      "exit_code": 2,
+      "binding_mode": "docker_pg",
+      "log_path": "storage/hybrid/modernization/T17/suite-showcase.log",
+      "summary": "Suite preflight could not access the Docker tools image. No assertions executed."
+    },
+    {
+      "command": "php8.5 tools/bin/test module Showcase --suite integration --filter=EnrollmentActivationContourTest",
+      "exit_code": 2,
+      "binding_mode": "local_admission",
+      "log_path": "storage/hybrid/modernization/T17/direct-showcase.log",
+      "summary": "test: DB_HOST/DB_PORT must be pgsql:5432 (the disposable test PostgreSQL), got ':5432'"
+    },
+    {
+      "command": "tools/bin/suite ai AiCore integration --filter='ConsentWorkerRecoveryTest|ConsentCascadeDeliveryTest'",
+      "exit_code": 2,
+      "binding_mode": "docker_pg",
+      "log_path": "storage/hybrid/modernization/T17/suite-ai.log",
+      "summary": "Suite preflight could not access the Docker tools image. No assertions executed."
+    },
+    {
+      "command": "php8.5 tools/bin/test module AiCore --suite integration --filter='ConsentWorkerRecoveryTest|ConsentCascadeDeliveryTest'",
+      "exit_code": 2,
+      "binding_mode": "local_admission",
+      "log_path": "storage/hybrid/modernization/T17/direct-ai.log",
+      "summary": "test: test: modules/ai/AiCore/tests/Feature/Interactive/ConsentWorkerRecoveryTest.php: no ledger status"
+    },
+    {
+      "command": "tools/bin/suite school SchoolOrg integration",
+      "exit_code": 2,
+      "binding_mode": "docker_pg",
+      "log_path": "storage/hybrid/modernization/T17/suite-school-org.log",
+      "summary": "Suite preflight could not access the Docker tools image. No assertions executed."
+    },
+    {
+      "command": "php8.5 tools/bin/test module SchoolOrg --suite integration",
+      "exit_code": 2,
+      "binding_mode": "local_admission",
+      "log_path": "storage/hybrid/modernization/T17/direct-school-org.log",
+      "summary": "test: DB_HOST/DB_PORT must be pgsql:5432 (the disposable test PostgreSQL), got ':5432'"
+    },
+    {
+      "command": "tools/bin/suite school Contingent integration",
+      "exit_code": 2,
+      "binding_mode": "docker_pg",
+      "log_path": "storage/hybrid/modernization/T17/suite-contingent.log",
+      "summary": "Suite preflight could not access the Docker tools image. No assertions executed."
+    },
+    {
+      "command": "php8.5 tools/bin/test module Contingent --suite integration",
+      "exit_code": 2,
+      "binding_mode": "local_admission",
+      "log_path": "storage/hybrid/modernization/T17/direct-contingent.log",
+      "summary": "test: DB_HOST/DB_PORT must be pgsql:5432 (the disposable test PostgreSQL), got ':5432'"
+    },
+    {
+      "command": "php tools/bin/test ledger",
+      "exit_code": 1,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/test-ledger.log",
+      "summary": "The validator found missing test dispositions, including T15 ConsentWorkerRecoveryTest. Direct Journal admission separately detected the missing T11 disposition."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/git-diff-check.log",
+      "summary": "Verified tracked diff for whitespace errors."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T17 --base=f30ab52ef0535eb4c0ace71605f5439291e10d8f",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/plan-check-diff.log",
+      "summary": "Validated final workspace changes against the T17 write scope at the requested baseline."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T17",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T17/plan-check-evidence.log",
+      "summary": "Validated the T17 evidence schema and invariants."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Wave 3 receipts and accumulated metadata deltas",
+      "verified": false,
+      "note": "All eight approved receipts were read. The user superseded recorded dependency statuses. T11 test ledger registration is still missing and is outside T17 scope; live SQL verification is blocked."
+    },
+    {
+      "trap": "Only generated files, School lock and T17 evidence changed",
+      "verified": true,
+      "note": "The changed paths were compared against the approved inventory and the explicit T17 allowances."
+    },
+    {
+      "trap": "School lock and dependency graph reflect T16",
+      "verified": true,
+      "note": "The SchoolOrg path package no longer requires Contingent, and the local School module graph passes W9."
+    },
+    {
+      "trap": "Both generated Compose variants pass hardening",
+      "verified": true,
+      "note": "The normal and file-secrets variants passed the same hardening assertions."
+    },
+    {
+      "trap": "Fourteen canonical AST fact files and byte-for-byte repeatability",
+      "verified": true,
+      "note": "14 canonical facts files published. The first and second runs for ai, school and student were compared."
+    },
+    {
+      "trap": "Workspace, contracts, clean database install and all five integration suites pass",
+      "verified": false,
+      "note": "Workspace and contracts passed. The database run and all five suites are blocked by runtime access; T11 and T15 also fail ledger admission."
+    },
+    {
+      "trap": "T17 evidence passes the plan validator",
+      "verified": true,
+      "note": "The evidence is checked by the T17 plan validator."
+    }
+  ],
+  "deviations": [
+    {
+      "reason": "The user approved Wave 3 at the specified base and instructed T17 to proceed despite historical blocked evidence.",
+      "task_ids": [
+        "T11",
+        "T13",
+        "T15",
+        "T16"
+      ]
+    },
+    {
+      "reason": "The default Composer cache was not writable. Composer 2.11.3 used a writable local cache with networking disabled. The T17 lock was generated without installing dependencies in the repository."
+    },
+    {
+      "reason": "Default PHP is 8.3. Contract and isolation entry points used PHP 8.4. Isolation invoked PHP 8.5 for the dependency runtime. The PHPStan subprocess ran serially in the disposable snapshot because parallel work attempted to open a forbidden TCP listener."
+    },
+    {
+      "reason": "Docker API access and a disposable PostgreSQL 16 socket are unavailable in the managed sandbox. The clean-install test, live role and schema checks, db verify and five integration runs could not complete.",
+      "task_ids": [
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T15",
+        "T16"
+      ]
+    },
+    {
+      "reason": "The direct Journal and AiCore integration runners refused tests absent from architecture/ledger/test-migration.json. This ledger is outside the authorized write scope.",
+      "task_ids": [
+        "T11",
+        "T15"
+      ],
+      "missing_tests": [
+        "modules/school/Journal/tests/Feature/HomeworkDecision/HomeworkEffectRecoveryTest.php",
+        "modules/ai/AiCore/tests/Feature/Interactive/ConsentWorkerRecoveryTest.php"
+      ]
+    },
+    {
+      "reason": "School isolation gate detected an undeclared direct dependency on ramsey/uuid in Journal. The source owner is T11 (97a87e6871). All 14 AST documents still meet the strict publication criteria.",
+      "task_ids": [
+        "T11"
+      ],
+      "source": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php:53",
+      "log_path": "storage/hybrid/modernization/T17/isolation-run1/school/cda/Journal/report.xml"
+    }
+  ]
+}
