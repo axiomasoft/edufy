@@ -1,0 +1,82 @@
+# Existing cross-module class pairs. Remove entries as the dependencies are repaired.
+deptrac:
+  skip_violations:
+    Analytics\AnalyticsServiceProvider:
+      - SchoolOrg\SchoolOrgServiceProvider
+    Analytics\Infrastructure\Government\GovernmentSchoolFactsReader:
+      - Contingent\Domain\Enums\EnrollmentEntryBasis
+      - Contingent\Domain\Enums\EnrollmentExitBasis
+      - Contingent\Domain\Models\EducationDocument
+      - Contingent\Domain\Models\SchoolEnrollment
+      - Contingent\Domain\Models\SchoolStaff
+      - Contingent\Domain\Models\StudentEnrollment
+      - SchoolOrg\Domain\Models\AcademicYear
+      - SchoolOrg\Domain\Models\SchoolClass
+    Analytics\Presentation\Internal\GovernmentSchoolFactsWireHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Clubs\ClubsServiceProvider:
+      - Contingent\Presentation\Internal\AudienceContributions
+      - SchoolOrg\Presentation\Internal\VisibilityDispatcher
+      - SchoolOrg\SchoolOrgServiceProvider
+    Clubs\Presentation\Internal\ClubMembershipHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Clubs\Presentation\Internal\ClubVisibilityHandler:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Contingent\Application\ClassTransfer\ClassGroupMembershipProcessHandler:
+      - SchoolOrg\Domain\Models\ClassGroup
+    Contingent\Application\ClassTransfer\ClassTransferProcessHandler:
+      - SchoolOrg\Domain\Models\SchoolClass
+    Contingent\ContingentServiceProvider:
+      - SchoolOrg\Domain\Models\ClassGroupMember
+      - SchoolOrg\SchoolOrgServiceProvider
+    Contingent\Domain\Fsm\Policies\CanManageClassGroupMembership:
+      - SchoolOrg\Domain\Models\ClassGroup
+      - SchoolOrg\Domain\Models\ClassSubject
+    Contingent\Infrastructure\Audience\SchoolAudienceEloquentReader:
+      - SchoolOrg\Domain\Models\AcademicYear
+      - SchoolOrg\Domain\Models\ClassSubject
+      - SchoolOrg\Domain\Models\SchoolClass
+    Contingent\Infrastructure\CrisisStakeholderEloquentReader:
+      - SchoolOrg\Domain\Models\SchoolClass
+    Contingent\Presentation\Internal\ActorContextHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Contingent\Presentation\Internal\AudienceHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Contingent\Presentation\Internal\EnrollmentHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Contingent\Presentation\Internal\EnrollmentVerifyHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Journal\Infrastructure\Reporting\ClassTermAttendanceOpportunitiesEloquentReader:
+      - Contingent\Domain\Models\EnrollmentLeave
+    Journal\JournalServiceProvider:
+      - SchoolOrg\Presentation\Internal\VisibilityDispatcher
+      - SchoolOrg\SchoolOrgServiceProvider
+    Journal\Presentation\Internal\ParentVisibilityWireHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Journal\Presentation\Internal\VisibilityWireHandlers:
+      - SchoolOrg\Presentation\Internal\SchoolWireScope
+    Marketplace\Domain\Market\Models\MktPurchase:
+      - Billing\Domain\Models\Payment
+    Marketplace\Infrastructure\Market\MarketplacePaymentRegistrar:
+      - Billing\Application\Payments\RegisterPayment
+      - Billing\Domain\LegacyMorphTypes
+    Marketplace\MarketplaceServiceProvider:
+      - Billing\Application\Webhooks\WebhookProcessingObserver
+    Messenger\Contracts\MessengerPort:
+      - Messenger\Application\Ports\Platform\ErasurePortResult
+    Social\Contracts\SocialPort:
+      - Social\Application\Ports\Platform\ErasurePortResult
+    Timetable\Application\Materialization\TimetableAttendanceMaterializationEloquentReader:
+      - SchoolOrg\Application\Reports\ContextSnapshotUnavailable
+    Timetable\Application\TimetableWriter:
+      - SchoolOrg\Domain\Models\ClassSubject
+      - SchoolOrg\Domain\Models\School
+    Timetable\Domain\Invariants\SlotOverlapPredicate:
+      - SchoolOrg\Domain\Models\ClassSubject
+    Timetable\Domain\Models\TimetableEntry:
+      - SchoolOrg\Domain\Models\ClassSubject
+
+# Each service sees only its own class pairs. The ratchet test checks usage across all four.
+services:
+  Deptrac\Deptrac\Core\Analyser\EventHandler\UnmatchedSkippedViolations:
+    autowire: true

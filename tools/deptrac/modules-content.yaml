@@ -1,0 +1,31 @@
+imports:
+  - modules-baseline.yaml
+
+deptrac:
+  paths:
+    - ../../modules/content
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+    - '#/vendor/#'
+  layers:
+    - name: ContentStudio_Contracts
+      collectors: [{ type: classLike, value: '^ContentStudio\\Contracts\\.*' }]
+    - name: ContentStudio_Internal
+      collectors: [{ type: classLike, value: '^ContentStudio\\(?!Contracts\\).*' }]
+    - name: Library_Contracts
+      collectors: [{ type: classLike, value: '^Library\\Contracts\\.*' }]
+    - name: Library_Internal
+      collectors: [{ type: classLike, value: '^Library\\(?!Contracts\\).*' }]
+    - name: Tutoring_Contracts
+      collectors: [{ type: classLike, value: '^Tutoring\\Contracts\\.*' }]
+    - name: Tutoring_Internal
+      collectors: [{ type: classLike, value: '^Tutoring\\(?!Contracts\\).*' }]
+
+  ruleset:
+    ContentStudio_Contracts: []
+    ContentStudio_Internal: [ContentStudio_Contracts]
+    Library_Contracts: []
+    Library_Internal: [Library_Contracts]
+    Tutoring_Contracts: []
+    Tutoring_Internal: [Tutoring_Contracts]
