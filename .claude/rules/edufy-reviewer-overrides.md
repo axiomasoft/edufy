@@ -17,8 +17,8 @@ Upgrade: harness agent-packs upgrade --pack backend-laravel --target .
    - Межсервисные HTTP-операции и события описаны в `contracts/<owner>/` и вызываются через порты (`Application/Ports/<Owner>/`) и адаптеры (`Infrastructure/Clients/<Owner>/`). Прямой импорт классов или таблиц чужого сервиса запрещён (`Deptrac`, `TableOwnershipTest`, `isolation`).
 
 2. **Актуальный запуск тестов и проверок (PHP 8.5 в контейнере `tools`)**:
-   - **Никогда** не запускать `/usr/bin/php8.4 artisan test`, `make test-module` или `scripts/test-artisan.php`.
-   - Точечный запуск модуля: `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]` (или пакетно: `tools/bin/suite --batch <tuples.json>`).
+   - **Никогда** не запускать корневой Artisan, устаревшие бинарники PHP 8.4, `make test-module` или `scripts/test-artisan.php`.
+   - Точечный запуск модуля: `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]` (или пакетно: `tools/bin/suite --batch <tuples.json>`). Прямой запуск: `php tools/bin/test`.
    - Быстрые статические гейты:
      - `php tools/bin/workspace check` (после правок контрактов/манифестов: `php tools/bin/workspace manifest --write`)
      - `php tools/bin/contracts check`

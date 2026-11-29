@@ -14,7 +14,7 @@ Upgrade: harness agent-packs upgrade --pack backend-laravel --target .
 
 When working with tests (depth - skills `php:laravel-testing`, `php:test-isolation-guard`):
 
-- Run only `php8.4 artisan test` (project host specifics), not bare `php`.
+- Run `tools/bin/suite <service> <Module> <unit|application|integration>` or the direct runner `php tools/bin/test`.
 - Project test framework - `phpunit`: read 1-2 existing tests and mirror their style (PHPUnit — classes `extends TestCase`; Pest — `it()/test()`-functions).
 - Insulation: `RefreshDatabase` + test database `edufy_test` + existing factories.
 - For changed behavior - test; existing checks should not be weakened.

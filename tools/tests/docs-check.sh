@@ -7,7 +7,8 @@ trap 'rm -rf "$TMP"' EXIT
 COPY="$TMP/workspace"
 mkdir "$COPY"
 # Copy the live content of tracked and new non-ignored files (excluding untracked audits/ and plans/) so this also tests changes awaiting a commit.
-git -C "$ROOT" ls-files -z --cached --others --exclude-standard --deduplicate -- ':!audits' ':!audits/**' ':!plans' ':!plans/**' |
+git -C "$ROOT" ls-files -z --cached --others --exclude-standard --deduplicate -- \
+    ':!audits' ':!audits/**' ':!plans' ':!plans/**' ':(exclude,glob)**/vendor/**' |
     while IFS= read -r -d '' file; do
         if [[ -e "$ROOT/$file" || -L "$ROOT/$file" ]]; then printf '%s\0' "$file"; fi
     done |
@@ -15,7 +16,21 @@ git -C "$ROOT" ls-files -z --cached --others --exclude-standard --deduplicate --
     tar -C "$COPY" --extract --file=-
 cp "$ROOT/tools/docs-link-baseline.json" "$COPY/tools/docs-link-baseline.json"
 git -C "$COPY" init --quiet --template=
-git -C "$COPY" add -f -- ':(glob)docs/**/*.md' ':(glob)contracts/*.md' AGENTS.md README.md CLAUDE.md
+if [[ ${EDUFY_DOCS_CHECK_SYNC_COPY:-0} == 1 ]]; then
+    bash "$COPY/scripts/build-agent-docs.sh"
+    printf 'Generated AGENTS.md in fixture (%s bytes)\n' "$(wc -c < "$COPY/AGENTS.md")"
+fi
+# Place drafts in the fixture before building its index, as with copied local files.
+drafts=$(mktemp -d "$COPY/docs/ai/docs-check-drafts.XXXXXX")
+printf '%s\n' 'php8.4 artisan test' >"$drafts/draft.txt"
+printf '%s\n' 'php8.4 artisan test' '[Broken draft link](missing.md)' >"$drafts/draft.md"
+git -C "$COPY" add -f -- ':(glob)docs/**/*.md' ':(exclude)docs/ai/**' ':(glob)contracts/*.md' AGENTS.md README.md CLAUDE.md
+for guidance in .claude .ai/guidelines docs/ai; do
+    if [[ -d "$COPY/$guidance" ]]; then
+        git -C "$ROOT" ls-files -z -- "$guidance" |
+            git -C "$COPY" add -f --pathspec-from-file=- --pathspec-file-nul
+    fi
+done
 
 check() {
     local name=$1 expected=$2 diagnostic=$3 status=0
@@ -32,6 +47,9 @@ mkdir "$COPY/audits"
 mkdir -p "$TMP/external-plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION"
 touch "$COPY/audits/arch.md" "$TMP/external-plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md"
 ln -s "$TMP/external-plans" "$COPY/plans"
+check 'untracked docs/ai drafts are ignored' 0 'docs-check: OK'
+rm "$drafts/draft.txt" "$drafts/draft.md"
+rmdir "$drafts"
 check 'tracked workspace with local audits and external plans' 0 'docs-check: OK'
 before=$output
 mv "$COPY/audits" "$TMP/audits"
@@ -106,3 +124,43 @@ for agent_doc in AGENTS.md CLAUDE.md; do
     check "stale generated $agent_doc" 1 'Agent entrypoints are stale'
     mv "$TMP/agent-doc" "$COPY/$agent_doc"
 done
+
+check_drift() {
+    local path=$1 sample=$2 kind=$3
+    cp "$COPY/$path" "$TMP/drift-original"
+    printf '\n%s\n' "$sample" >>"$COPY/$path"
+    check "$path rejects $kind" 1 "agent drift ($kind)"
+    mv "$TMP/drift-original" "$COPY/$path"
+}
+
+check_drift .claude/rules/tests.md 'php8.4 artisan test' php8_4
+check_drift .ai/guidelines/agent-entrypoint.md 'php artisan test' root_artisan_test
+check_drift .claude/agents/edufy-slice-builder.md 'app/Actions/Foo' legacy_app_actions
+check_drift .claude/workflows/edufy-dev-loop.js '// /home/tester/edufy' hardcoded_host_path
+check_drift .claude/rules/edufy-reviewer-overrides.md 'NEVER use /home/tester/edufy' hardcoded_host_path
+check_drift .claude/rules/edufy-reviewer-overrides.md 'Use php8.4' php8_4
+check_drift docs/ai/working-with-agents/module-context.md 'Modules/Journal/Models/Mark.php' legacy_modules_path
+
+ALLOWLIST="$COPY/.claude/rules/edufy-reviewer-overrides.md"
+cp "$ALLOWLIST" "$TMP/drift-original"
+printf '\n%s\n' 'Никогда не запускайте php8.4 artisan test.' >>"$ALLOWLIST"
+check 'explicit prohibition in the allowlist' 0 'docs-check: OK'
+mv "$TMP/drift-original" "$ALLOWLIST"
+
+printf '%s\n' 'php8.4 artisan test' >"$COPY/.claude/settings.local.json"
+check 'untracked local agent settings' 0 'docs-check: OK'
+rm "$COPY/.claude/settings.local.json"
+
+AGENTS_COPY="$COPY/AGENTS.md"
+cp "$AGENTS_COPY" "$TMP/agent-doc"
+sed -i "3i $(printf '%2048s' '' | tr ' ' x)" "$AGENTS_COPY"
+check 'oversized AGENTS.md' 1 'docs-check: AGENTS.md exceeds L0 budget of 2048 bytes'
+mv "$TMP/agent-doc" "$AGENTS_COPY"
+
+SOURCE_COPY="$COPY/.ai/guidelines/agent-entrypoint.md"
+cp "$SOURCE_COPY" "$TMP/entrypoint"
+padding=$((2048 - $(wc -c < "$SOURCE_COPY") - 1))
+printf '%*s\n' "$padding" '' >>"$SOURCE_COPY"
+check 'generated header and boundary count toward the L0 budget' 1 'Generated AGENTS.md exceeds L0 budget of 2048 bytes'
+mv "$TMP/entrypoint" "$SOURCE_COPY"
+check 'restored workspace' 0 'docs-check: OK'

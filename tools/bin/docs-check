@@ -15,6 +15,16 @@ const STANDARD = 'docs/architecture/reference/service-manifest.md';
 const SCHEMA = 'architecture/schemas/service.schema.json';
 const GOVERNMENT = 'apps/government/service.json';
 const BASELINE = 'tools/docs-link-baseline.json';
+const AGENT_DRIFT_PATTERNS = [
+    'php8_4' => '/\bphp8\.4\b/i',
+    'root_artisan_test' => '/\b(?:php\s+)?artisan\s+test\b/i',
+    'legacy_app_actions' => '/\bapp\/Actions\//',
+    'hardcoded_host_path' => '#/(?:home|Users)/[A-Za-z0-9_.-]+/#',
+    'legacy_modules_path' => '/(?<![a-z])Modules\/[A-Z][A-Za-z0-9]*\//',
+];
+const AGENT_DRIFT_ALLOWLIST = ['.claude/rules/edufy-reviewer-overrides.md' => true];
+const AGENT_DRIFT_FORBID_MARKER = '/\b(?:Никогда|NEVER|запрещено|forbidden|removed|legacy-forbidden)\b/iu';
+const AGENTS_MAX_BYTES = 2048;
 
 /** Replace fenced blocks with whitespace so line numbers and offsets in the prose still match. */
 function markdownProse(string $markdown, ?callable $onFence = null): string
@@ -108,10 +118,10 @@ function standardErrors(string $root): array
 }
 
 /** @return list<string> */
-function trackedMarkdown(string $root): array
+function trackedFiles(string $root, array $pathspecs): array
 {
     $process = proc_open(
-        ['git', 'ls-files', '-z', '--', ':(glob)docs/**/*.md', ':(glob)contracts/*.md', 'AGENTS.md', 'README.md', 'CLAUDE.md'],
+        ['git', 'ls-files', '-z', '--', ...$pathspecs],
         [STDIN, ['pipe', 'w'], STDERR],
         $pipes,
         $root,
@@ -122,10 +132,48 @@ function trackedMarkdown(string $root): array
     $output = stream_get_contents($pipes[1]);
     fclose($pipes[1]);
     if (proc_close($process) !== 0 || $output === false) {
-        throw new RuntimeException('cannot list tracked Markdown');
+        throw new RuntimeException('cannot list tracked files');
     }
 
     return $output === '' ? [] : array_values(array_unique(explode("\0", rtrim($output, "\0"))));
+}
+
+/** @return list<string> */
+function agentDriftErrors(string $root): array
+{
+    $errors = [];
+    $files = trackedFiles($root, ['.claude', '.ai/guidelines', 'AGENTS.md', 'CLAUDE.md', 'docs/ai']);
+    $agents = $root.'/AGENTS.md';
+    if (file_exists($agents) || is_link($agents)) {
+        if (is_link($agents) || ! is_file($agents) || ($bytes = filesize($agents)) === false) {
+            throw new RuntimeException('cannot measure AGENTS.md');
+        }
+        if ($bytes > AGENTS_MAX_BYTES) {
+            $errors[] = 'AGENTS.md exceeds L0 budget of '.AGENTS_MAX_BYTES.' bytes';
+        }
+    }
+
+    foreach ($files as $source) {
+        $path = $root.'/'.$source;
+        if (is_link($path) || ! is_file($path)) {
+            throw new RuntimeException("$source: tracked agent guidance must be a regular file");
+        }
+        foreach (explode("\n", docsText($path)) as $index => $line) {
+            $forbidden = isset(AGENT_DRIFT_ALLOWLIST[$source]) && preg_match(AGENT_DRIFT_FORBID_MARKER, $line) === 1;
+            foreach (AGENT_DRIFT_PATTERNS as $kind => $pattern) {
+                $matched = preg_match($pattern, $line);
+                if ($matched === false) {
+                    throw new RuntimeException("$source: cannot scan for agent drift ($kind)");
+                }
+                if ($matched === 1 && ($kind === 'hardcoded_host_path' || ! $forbidden)) {
+                    $lineNo = $index + 1;
+                    $errors[] = "$source:$lineNo: agent drift ($kind): ".trim($line);
+                }
+            }
+        }
+    }
+
+    return $errors;
 }
 
 function localTargetExists(string $root, string $source, string $target): bool
@@ -226,7 +274,7 @@ function linkErrors(string $root): array
     }
 
     $errors = [];
-    foreach (trackedMarkdown($root) as $source) {
+    foreach (trackedFiles($root, [':(glob)docs/**/*.md', ':(glob)contracts/*.md', 'AGENTS.md', 'README.md', 'CLAUDE.md']) as $source) {
         $path = $root.'/'.$source;
         // A tracked document can be removed in the working tree before staging.
         if (! file_exists($path) && ! is_link($path)) {
@@ -278,7 +326,7 @@ try {
             throw new RuntimeException('architecture/manifests/modules.json: module is missing its passport path');
         }
     }
-    $errors = array_merge($errors, passportErrors($root, $modules), standardErrors($root), linkErrors($root));
+    $errors = array_merge($errors, passportErrors($root, $modules), standardErrors($root), linkErrors($root), agentDriftErrors($root));
     if ($errors !== []) {
         EdufyTools\fail(implode(PHP_EOL, array_map(static fn (string $error): string => 'docs-check: '.$error, $errors)));
     }

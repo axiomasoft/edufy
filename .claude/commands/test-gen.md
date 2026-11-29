@@ -12,4 +12,4 @@ Upgrade: harness agent-packs upgrade --pack backend-laravel --target .
 Добавь минимальные phpunit-тесты на изменённое поведение: один happy path и один
 негативный. Следуй `.claude/rules/tests.md` (изоляция БД, зеркалить стиль существующих тестов,
 честность — обходки помечать `[POSSIBLE-DEFECT]`).
-Прогоняй только затронутое: `php8.4 artisan test --filter=…`. Существующие проверки не ослаблять.
+Прогоняй только затронутое: `tools/bin/suite <service> <Module> <unit|application|integration> --filter=…`. Существующие проверки не ослаблять.

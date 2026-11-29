@@ -23,7 +23,7 @@ export const meta = {
 // performs, and does not invent product volume.
 // ---------------------------------------------------------------------------
 
-const PROJECT_DIR = '/home/vostrikov/projects/edufy'
+const PROJECT_DIR = process.env.EDUFY_ROOT || process.cwd()
 
 // Lesson overnight-run: hardcap MUST survive resume. args on resume may not
 // fly → default we keep the literal IN THE SCRIPT, and not just in args.
@@ -53,9 +53,9 @@ const ALL_SLICES = (args && Array.isArray(args.slices)) ? args.slices : []
 const SLICES = ALL_SLICES.slice(0, MAX)
 
 const HARD_GATES = `HARD GATES edufy (do not violate):
-- PHP/tests ONLY via 'php8.4' (php8.4 artisan test), not bare 'php'.
-- If .env is locked with a hook - do not read or edit; test database config in phpunit.xml/tests/bootstrap.php (edufy_test).
-- Project test framework - phpunit: mirrors the style of existing tests. Scheme/change migrations only if the slice requires it. Static check (if configured) — vendor/bin/pint --parallel --test -q.
+- Use PHP 8.5 in the tools container. Run 'tools/bin/suite <service> <Module> <unit|application|integration>' or 'php tools/bin/test'. Locate ownership with 'php tools/bin/ctx locate <term>'.
+- If .env is locked with a hook - do not read or edit; use the owning service test harness for database configuration.
+- Project test framework - phpunit: mirrors the style of existing tests. Scheme/change migrations only if the slice requires it. Static check (if configured) — tools/vendor/bin/pint --parallel --test -q.
 - NOT git push, DO NOT open/flicker PR, NOT release. NOT migrate:fresh/drop for anything other than the test database.
 - .claude/agents|workflows|hooks with generated-header DO NOT edit - overrides in .claude/rules/*-overrides.md.
 - All cuts are built on ONE branch ${BRANCH}. Agents DO NOT create or switch branches - they commit to the current one and leave the tree clean.
@@ -89,7 +89,7 @@ phase('Setup')
 await safeAgent(
   `B ${PROJECT_DIR} prepare a working branch and check the environment BEFORE distributing slices.
 1. 'git status' — if the tree is dirty, stop and report (DO NOT overwrite other people's edits).
-2. ENV-PREFLIGHT (environment blocker ≠ code bug): 'php8.4 -v' (version); 'php8.4 -r "print_r(PDO::getAvailableDrivers());"' — the required database driver is present; trial 'php8.4 artisan test --filter=__preflight_nonexistent__' does not crash with environment fatality. Driver/version/config broken → STOP the run and report (chatom F3: php without worker pdo_sqlite popped up only on the first DB-test).
+2. ENV-PREFLIGHT: check 'php -v' and the required PDO driver inside the tools container. Run a scoped module suite for one planned slice to verify the runner. Report environment blockers before proceeding.
 3. Thread: if ${BRANCH} exists - 'git checkout ${BRANCH}'. Otherwise 'git checkout ${BASE}' then 'git checkout -b ${BRANCH}'.
 4. Confirm: environment ok, current branch = ${BRANCH}, tree is clean, last commit (subject).
 NOT push, DO NOT delete branches.
@@ -111,7 +111,7 @@ const SLICE_RESULT_SCHEMA = {
     summary: { type: 'string' },
     files_changed: { type: 'array', items: { type: 'string' } },
     tests_added: { type: 'array', items: { type: 'string' } },
-    test_output: { type: 'string', description: 'final line php8.4 artisan test' },
+    test_output: { type: 'string', description: 'final module suite output line' },
     test_coverage_pct: { type: 'number', description: 'coverage of changed behavior, % (rating)' },
     workarounds: { type: 'array', items: { type: 'string' }, description: 'workarounds/force configs for the sake of green - each = [POSSIBLE-DEFECT] for reviewer' },
     tool_failures: { type: 'array', items: { type: 'string' }, description: 'engine/tool was not available when checking an external fact (perplexity-web locked/TIMEOUT, context7 empty, MCP lay down) → the fact remains unverified, a REPEATE PASS is needed. DO NOT guess, DO NOT mask' },
@@ -177,7 +177,7 @@ ${HARD_GATES}`,
     `You're in the current thread ${BRANCH} in ${PROJECT_DIR}; slice is already implemented:
 ${JSON.stringify(slice, null, 2)}
 
-Write tests (phpunit), proving acceptance_criteria, and iterate 'php8.4 artisan test' to GREEN.
+Write tests (phpunit), proving acceptance_criteria, and run the affected module suites to green.
 - Green → commit tests to ${BRANCH}, status='green', fill in test_output with the final line.
 - Didn't reach green honestly → DO NOT weaken the tests: leave the tree clean, status='deferred', explain in summary+open_questions (implementation remains in ${BRANCH}).
 MUST be completed risk_level (LOW|MED|HIGH) and risk_markers (concurrency/transactions/data-integrity/queue-semantics/connectors) — rate blast-radius slice; test_coverage_pct — behavior change coverage assessment.
@@ -209,7 +209,7 @@ ${HARD_GATES}`,
 RISK=${risk}; risk_markers: ${markers}. ${depth}
 ${workarounds}
 Check canon access-layer (grep ::query/::create/::where/::all/::find by domain controllers - empty), correctness, authorization and acceptance_criteria: ${JSON.stringify(slice.acceptance_criteria)}.
-Report ALL findings: severity ∈ {LOW,MED,HIGH,CRITICAL} + location(file:line) + failure_scenario; when in doubt - higher, do not filter yourself (filtering/merge — by packet gates). Drive away vendor/bin/pint --parallel --test -q on modified files and 'php8.4 artisan test --filter=${slice.domain || ''}'. DO NOT change the files, the tree is clean.
+Report ALL findings: severity ∈ {LOW,MED,HIGH,CRITICAL} + location(file:line) + failure_scenario; when in doubt - higher, do not filter yourself (filtering/merge — by packet gates). Drive away tools/vendor/bin/pint --parallel --test -q on modified files and 'tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]' for the slice's owning module. DO NOT change the files, the tree is clean.
 ${HARD_GATES}`,
       { label: `review:${slice.id}`, phase: 'Build', agentType: 'edufy-reviewer', model: rl.model, effort: rl.effort }
     )
@@ -235,9 +235,9 @@ phase('Verify')
 const verify = await safeAgent(
   `Final check of the run in ${PROJECT_DIR}, thread ${BRANCH}:
 1. 'git status' — tree clean, current branch ${BRANCH}.
-2. grep -rnE '::query\\(|::create\\(|::where\\(|::all\\(|::find\\(' by app/Http/Controllers and app/Actions — list remaining hits (in controllers should be 0).
-3. Full 'php8.4 artisan test' — number/status.
-4. 'vendor/bin/pint --test' — clean.
+2. grep -rnE '::query\\(|::create\\(|::where\\(|::all\\(|::find\\(' in the affected modules under src/Presentation and src/Application — list remaining hits (in controllers should be 0).
+3. Run 'tools/bin/suite <service>' for each affected service. Report counts and status.
+4. 'tools/vendor/bin/pint --test' — clean.
 Brief summary: is the access layer clean, tests (number/fell), what's left. Don't change the files, don't push.
 ${HARD_GATES}`,
   { label: 'final-verify', phase: 'Verify', effort: 'high' }

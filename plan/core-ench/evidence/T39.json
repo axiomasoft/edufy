@@ -1,0 +1,149 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T39",
+  "slug": "agent-context-drift-cleanup",
+  "wave": 9,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "d02056443f6b2e2d621799f3ad11787181985361",
+  "completed_at": "2026-11-29T21:53:39Z",
+  "modified_files": [
+    ".ai/guidelines/agent-entrypoint.md",
+    ".claude/agents/edufy-reviewer.md",
+    ".claude/agents/edufy-slice-builder.md",
+    ".claude/agents/edufy-test-verifier.md",
+    ".claude/agents/edufy-test-writer.md",
+    ".claude/commands/test-gen.md",
+    ".claude/guidelines/subagents-and-workflows.md",
+    ".claude/rules/edufy-reviewer-overrides.md",
+    ".claude/rules/tests.md",
+    ".claude/workflows/edufy-dev-loop.js",
+    ".claude/workflows/edufy-mvp-build.js",
+    "docs/ai/working-with-agents/change-workflow.md",
+    "docs/ai/working-with-agents/module-context.md",
+    "scripts/build-agent-docs.sh",
+    "tools/bin/docs-check",
+    "tools/tests/docs-check.sh"
+  ],
+  "created_files": [],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T41",
+      "kind": "agent_docs_regenerate",
+      "reason": "Updated .ai/guidelines/agent-entrypoint.md and scripts/build-agent-docs.sh. Regenerate the GEN entrypoints AGENTS.md and CLAUDE.md and run strict docs-check.sh.",
+      "commands": [
+        "bash scripts/build-agent-docs.sh",
+        "bash tools/tests/docs-check.sh"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "bash tools/tests/docs-check.sh",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "isolated_copy",
+      "log_path": "storage/hybrid/modernization/T39/docs-check.log",
+      "summary": "EDUFY_DOCS_CHECK_SYNC_COPY=1 regenerates the fixture only. All 25 cases passed, including stale docs, five drift patterns, allowlist behavior and size limits. Rendered AGENTS.md is 1895 bytes."
+    },
+    {
+      "command": "unset EDUFY_DOCS_CHECK_SYNC_COPY; assert exit 1 and stale-agent-doc diagnostic from bash tools/tests/docs-check.sh",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "isolated_copy",
+      "log_path": "storage/hybrid/modernization/T39/docs-check-strict.log",
+      "summary": "Strict default rejected the stale pre-barrier fixture with the expected diagnostic."
+    },
+    {
+      "command": "node --check - on both workflow bodies in the Claude async wrapper",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T39/js-syntax.log",
+      "summary": "Both workflows parsed in the async-function context used by the Claude loader."
+    },
+    {
+      "command": "php -l tools/bin/docs-check && bash -n scripts/build-agent-docs.sh && bash -n tools/tests/docs-check.sh",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T39/scripts-lint.log",
+      "summary": "PHP CLI and both shell scripts passed syntax checks."
+    },
+    {
+      "command": "git grep -nP for all AGENT_DRIFT_PATTERNS across tracked agent-context paths",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T39/zero-drift-grep.log",
+      "summary": "Zero tracked matches for the five drift patterns."
+    },
+    {
+      "command": "php tools/bin/ctx locate jrn_marks && php tools/bin/ctx slice Journal --json && php tools/bin/context-pack Journal --compact --out=<temp>",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "isolated_copy",
+      "log_path": "storage/hybrid/modernization/T39/context.log",
+      "summary": "Locate reported school:Journal. The slice and compact pack supplied files_to_read_l3 and the pack contained summary.md."
+    },
+    {
+      "command": "git diff --check; check GEN and inventory against base and validate fixture copy paths",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T39/boundaries.log",
+      "summary": "Generated entrypoints and the drift inventory match the base. Fixture copy excludes all vendor directories."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T39 --base=d02056443f6b2e2d621799f3ad11787181985361",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T39/plan-check-diff.log",
+      "summary": "The working-tree changes are within T39 write_scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T39",
+      "exit_code": 0,
+      "result": "pass",
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T39/plan-check-evidence.log",
+      "summary": "The S00 validator accepted the T39 evidence."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Tracked drift inventory cleaned",
+      "verified": true,
+      "note": "All 52 historical tracked hits were addressed across ten files. An independent Git search found zero current matches for all five gate patterns."
+    },
+    {
+      "trap": "Portable workflow root and JavaScript syntax",
+      "verified": true,
+      "note": "The dev loop uses process.env.EDUFY_ROOT || process.cwd(). Both workflow bodies passed Node syntax validation in the Claude async wrapper."
+    },
+    {
+      "trap": "Tracked-only drift scan and L0 budget",
+      "verified": true,
+      "note": "Git enumerates tracked paths. The gate rejects all five kinds, including hardcoded host paths in the allowlist, and enforces 2048 bytes for AGENTS.md."
+    },
+    {
+      "trap": "Negative cases and strict stale check",
+      "verified": true,
+      "note": "Fixtures exercise every drift kind, explicit prohibition handling, untracked local settings, oversized AGENTS.md and generator overhead. Strict mode rejected stale docs."
+    },
+    {
+      "trap": "Generated docs reserved for T41",
+      "verified": true,
+      "note": "Working-tree AGENTS.md and CLAUDE.md match the base. The regeneration delta targets T41."
+    },
+    {
+      "trap": "Local settings and historical inventory preserved",
+      "verified": true,
+      "note": "No changes were made to .claude/settings.local.json or the frozen inventory."
+    }
+  ],
+  "deviations": [
+    "The original Claude workflows use top-level return. Direct node --check treats the files as standalone modules and rejects that syntax. Syntax validation used node --check on the async wrapper, retaining the Claude loader return values."
+  ]
+}
