@@ -33,6 +33,7 @@ use Files\Infrastructure\Clients\HttpCanonicalActor;
 use Files\Infrastructure\Clients\HttpObjectPermission;
 use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
+use Files\Infrastructure\Lifecycle\FileBytePurge;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
@@ -53,6 +54,7 @@ final class FilesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->app->bind(FileBytePurge::class);
         $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
             $config = new MediaConfig($this->app['config']);
 
