@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check the normalized production role matrix and report property names only.
-# Source tasks can set COMPOSE_PROD_TEST_RENDER=1 before the canonical files are regenerated.
+# Source tasks can set EDUFY_COMPOSE_RENDER_TMP=1 before the canonical files are regenerated.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -9,11 +9,11 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 compose_file=compose.prod.yaml
 files_compose_file=compose.prod.files.yaml
-if [[ ${COMPOSE_PROD_TEST_RENDER:-0} == 1 ]]; then
+if [[ ${EDUFY_COMPOSE_RENDER_TMP:-0} == 1 ]]; then
   compose_file="$tmp/compose.prod.yaml"
   files_compose_file="$tmp/compose.prod.files.yaml"
-  "$php_bin" tools/bin/compose-prod --render >"$compose_file"
-  "$php_bin" tools/bin/compose-prod --render --files >"$files_compose_file"
+  "$php_bin" tools/bin/compose-prod --write "$compose_file"
+  "$php_bin" tools/bin/compose-prod --write "$files_compose_file" --files
 else
   "$php_bin" tools/bin/compose-prod --check
   "$php_bin" tools/bin/compose-prod --check --files
@@ -27,7 +27,7 @@ if grep -Eq 'COMPOSE_PARALLEL_LIMIT[[:space:]]*:?=[[:space:]]*1([[:space:]]|$)' 
   exit 1
 fi
 
-unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE STUDENT_SESSION_DRIVER REDIS_MAXMEMORY SESSION_SECURE_COOKIE
+unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE STUDENT_SESSION_DRIVER REDIS_MAXMEMORY SESSION_SECURE_COOKIE TRUSTED_PROXY
 export DB_DATABASE=edufy_hardening DB_USERNAME=bootstrap DB_PASSWORD=bootstrap-probe
 for manifest in apps/*/service.json; do
   id="${manifest#apps/}"
@@ -195,8 +195,12 @@ function violations(array $config, array $expected): array
         }
     };
     $budget = readJson(\EdufyTools\root().'/architecture/manifests/resource-budgets.json');
-    $httpLimits = array_column(array_filter($budget['process_allocations'],
-        static fn (array $entry): bool => $entry['process'] === 'http'), 'max_concurrent_processes', 'runtime');
+    $httpAllocations = [];
+    foreach ($budget['process_allocations'] as $allocation) {
+        if ($allocation['process'] === 'http') {
+            $httpAllocations[$allocation['runtime']] = $allocation;
+        }
+    }
     $volumes = ['pgsql_data', 'redis_data'];
     foreach ($expected as $name => [$id, $role, $manifest]) {
         $app = $actual[$name] ?? null;
@@ -246,7 +250,7 @@ function violations(array $config, array $expected): array
             $check(($dependencies[$dependency]['condition'] ?? null) === 'service_healthy', "$name.depends_on.$dependency");
         }
         foreach (['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'AUTORUN_ENABLED' => 'false',
-            'LOG_CHANNEL' => 'json', 'EDUFY_PROCESS_ROLE' => $role, 'SESSION_SECURE_COOKIE' => 'null'] as $key => $value) {
+            'LOG_CHANNEL' => 'json', 'EDUFY_PROCESS_ROLE' => $role, 'SESSION_SECURE_COOKIE' => 'null', 'TRUSTED_PROXY' => 'local'] as $key => $value) {
             $check(($env[$key] ?? null) === $value, "$name.$key");
         }
         $check(($app['read_only'] ?? null) === true, "$name.read_only");
@@ -256,14 +260,22 @@ function violations(array $config, array $expected): array
         $check(in_array($app['stop_grace_period'] ?? null, ['1m30s', '90s'], true), "$name.stop_grace_period");
         $limits = $app['deploy']['resources']['limits'] ?? [];
         $check((float) ($limits['cpus'] ?? 0) === 1.0, "$name.cpus");
-        $check(in_array((string) ($limits['memory'] ?? ''), ['536870912', '512M'], true), "$name.memory");
+        $containerMemoryMb = 512;
+        if ($role === 'http') {
+            $children = $httpAllocations[$id]['max_concurrent_processes'] ?? 0;
+            $phpMemoryMb = $httpAllocations[$id]['php_memory_mb'] ?? 0;
+            $containerMemoryMb = (int) ceil(($children * $phpMemoryMb + 256) / 64) * 64;
+            $check($children > 0 && ($env['PHP_FPM_PM_MAX_CHILDREN'] ?? null) === (string) $children, "$name.http_process_budget");
+            $check($phpMemoryMb > 0 && ($env['PHP_MEMORY_LIMIT'] ?? null) === $phpMemoryMb.'M', "$name.PHP_MEMORY_LIMIT");
+            $check($containerMemoryMb === (in_array($id, ['school', 'content'], true) ? 768 : 512), "$name.manifest_memory");
+        } elseif ($role === 'worker' || $role === 'scheduler') {
+            $check(($env['PHP_MEMORY_LIMIT'] ?? null) === '256M', "$name.PHP_MEMORY_LIMIT");
+        }
+        $check(in_array((string) ($limits['memory'] ?? ''), [(string) ($containerMemoryMb * 1048576), $containerMemoryMb.'M'], true), "$name.memory");
         foreach (['/tmp', '/var/www/html/storage/framework'] as $path) {
             $check(in_array($path.':mode=1777', (array) ($app['tmpfs'] ?? []), true), "$name.tmpfs.$path");
         }
         if ($role === 'http') {
-            if ($manifest['kind'] === 'owner') {
-                $check(($env['PHP_FPM_PM_MAX_CHILDREN'] ?? null) === (string) $httpLimits[$id], "$name.http_process_budget");
-            }
             $check(($env['HEALTHCHECK_PATH'] ?? null) === '/up', "$name.supervisor_healthcheck");
             $check(in_array('/run:exec,mode=0755,uid=33,gid=33', $app['tmpfs'] ?? [], true), "$name.tmpfs./run");
             $check(healthcheck($app, ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/up >/dev/null || exit 1'], '5s', 12, '20s'), "$name.healthcheck");
@@ -314,6 +326,32 @@ function violations(array $config, array $expected): array
     return $errors;
 }
 
+$iniPath = $argv[1].'/docker/php/php.ini';
+$ini = parse_ini_file($iniPath, scanner_mode: INI_SCANNER_TYPED);
+if (str_contains(file_get_contents($iniPath), '1G')) {
+    echo "php.ini.memory_limit\n";
+    exit(1);
+}
+foreach (['memory_limit' => '256M', 'opcache.file_cache_read_only' => 1,
+    'opcache.file_cache' => '/var/cache/php-opcache', 'opcache.validate_timestamps' => 0] as $key => $value) {
+    if (($ini[$key] ?? null) !== $value) {
+        echo "php.ini.$key\n";
+        exit(1);
+    }
+}
+$dockerfile = file_get_contents($argv[1].'/docker/app.Dockerfile');
+foreach ([
+    'COPY --chmod=644 docker/php/php.ini /usr/local/etc/php/conf.d/zzzz-edufy.ini',
+    'RUN sed -i \'s/^memory_limit = 256M$/memory_limit = ${PHP_MEMORY_LIMIT:-256M}/\' /usr/local/etc/php/conf.d/zzzz-edufy.ini',
+    '/usr/local/lib/edufy/warm-opcache.php',
+    'chmod -R a=rX /var/cache/php-opcache',
+] as $directive) {
+    if (! str_contains($dockerfile, $directive)) {
+        echo "app.Dockerfile: missing $directive\n";
+        exit(1);
+    }
+}
+
 $expected = $profiled = [];
 $counts = ['http' => 0, 'worker' => 0, 'scheduler' => 0, 'realtime' => 0, 'console' => 0];
 foreach (services() as $id => $manifest) {
@@ -341,6 +379,12 @@ if ($errors !== []) {
 
 // Exercise the same checker on independently mutated copies of the rendered model.
 $negative = [
+    'admin-http.http_process_budget' => static function (array &$s): void { unset($s['admin-http']['environment']['PHP_FPM_PM_MAX_CHILDREN']); },
+    'student-http.PHP_MEMORY_LIMIT' => static function (array &$s): void { $s['student-http']['environment']['PHP_MEMORY_LIMIT'] = '256M'; },
+    'school-http.memory' => static function (array &$s): void { $s['school-http']['deploy']['resources']['limits']['memory'] = '512M'; },
+    'content-http.memory' => static function (array &$s): void { $s['content-http']['deploy']['resources']['limits']['memory'] = '512M'; },
+    'school-worker.PHP_MEMORY_LIMIT' => static function (array &$s): void { unset($s['school-worker']['environment']['PHP_MEMORY_LIMIT']); },
+    'school-scheduler.TRUSTED_PROXY' => static function (array &$s): void { $s['school-scheduler']['environment']['TRUSTED_PROXY'] = '*'; },
     'school-http.image' => static function (array &$s): void { $s['school-http']['image'] = $s['identity-http']['image']; },
     'school-worker.command' => static function (array &$s): void { $s['school-worker']['command'][3] .= ',identity'; },
     'school-scheduler.DB_USERNAME' => static function (array &$s): void { $s['school-scheduler']['environment']['DB_USERNAME'] = 'school_migrator'; },
@@ -369,5 +413,5 @@ foreach ($negative as $property => $mutate) {
         exit(1);
     }
 }
-echo "compose-prod-hardening: both secret modes, 14 nocopy volumes, 14 SIGQUIT and 23 SIGTERM default roles, scoped wire env, Community realtime guard, rollout settings and ".count($negative)." negative fixtures passed\n";
+echo "compose-prod-hardening: both secret modes, 14 HTTP budgets, CLI memory, trusted proxy policy, read-only OPcache, 14 nocopy volumes, 14 SIGQUIT and 23 SIGTERM default roles, scoped wire env, Community realtime guard, rollout settings and ".count($negative)." negative fixtures passed\n";
 PHP

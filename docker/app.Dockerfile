@@ -47,6 +47,20 @@ RUN S6_INITIALIZED=true /etc/entrypoint.d/10-init-webserver-config.sh \
  && test -s /etc/nginx/nginx.conf && test -s /etc/nginx/site-opts.d/http.conf \
  && test -s /etc/nginx/site-opts.d/https.conf && test -s /etc/nginx/sites-available/ssl-full
 USER root
+COPY --chmod=644 docker/php/php.ini /usr/local/etc/php/conf.d/zzzz-edufy.ini
+COPY --chmod=755 docker/php/warm-opcache.php /usr/local/lib/edufy/warm-opcache.php
+# Load the per-role memory limit after the base image's zzz-upload.ini.
+RUN sed -i 's/^memory_limit = 256M$/memory_limit = ${PHP_MEMORY_LIMIT:-256M}/' /usr/local/etc/php/conf.d/zzzz-edufy.ini \
+ && mkdir -p /var/cache/php-opcache \
+ && php -d opcache.enable_cli=1 \
+        -d opcache.file_cache=/var/cache/php-opcache \
+        -d opcache.file_cache_only=0 \
+        -d opcache.file_cache_read_only=0 \
+        -d opcache.validate_timestamps=0 \
+        -d opcache.file_update_protection=0 \
+        /usr/local/lib/edufy/warm-opcache.php \
+ && chown -R root:root /var/cache/php-opcache \
+ && chmod -R a=rX /var/cache/php-opcache
 RUN --mount=type=bind,source=docker/nginx/files-internal.conf,target=/tmp/files-internal.conf \
     if [ "${SERVICE}" = "files" ]; then \
       install -D -m 644 /tmp/files-internal.conf /etc/nginx/edufy-snippets/files-internal.conf \

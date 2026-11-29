@@ -1,0 +1,139 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T34",
+  "slug": "production-resource-and-runtime-policy",
+  "wave": 9,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "d02056443f6b2e2d621799f3ad11787181985361",
+  "completed_at": "2026-11-29T21:55:55Z",
+  "modified_files": [
+    "tools/bin/compose-prod",
+    "docker/php/php.ini",
+    "docker/app.Dockerfile",
+    "packages/runtime/src/Service.php",
+    "packages/runtime/src/RuntimeServiceProvider.php",
+    "packages/runtime/tests/RuntimeTest.php",
+    "tools/tests/compose-prod-hardening.sh",
+    "docker/production.env.example"
+  ],
+  "created_files": [
+    "docker/php/warm-opcache.php",
+    "packages/runtime/tests/RuntimePolicyTest.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T41",
+      "kind": "compose_prod_regenerate",
+      "reason": "tools/bin/compose-prod updated with BFF PHP_FPM_PM_MAX_CHILDREN, 768M memory limit for school-http/content-http, PHP_MEMORY_LIMIT, and TRUSTED_PROXY=local",
+      "commands": [
+        "php tools/bin/compose-prod --write",
+        "php tools/bin/compose-prod --write --files",
+        "bash tools/tests/compose-prod-hardening.sh"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/vendor/bin/phpunit --configuration packages/runtime/phpunit.xml --bootstrap \"$bootstrap\" --do-not-record-test-run-history --display-phpunit-deprecations",
+      "exit_code": 0,
+      "binding_mode": "docker_runtime",
+      "log_path": "storage/hybrid/modernization/T34/runtime-package.log",
+      "summary": "132 tests and 400 assertions passed with autoloading pinned to the worktree sources. Coverage includes cache deserialization, real HTTP middleware requests, and the scheduler default."
+    },
+    {
+      "command": "bash tools/tests/compose-prod-hardening.sh",
+      "exit_code": 0,
+      "binding_mode": "docker_compose_temp_render",
+      "log_path": "storage/hybrid/modernization/T34/compose-prod-hardening.log",
+      "summary": "EDUFY_COMPOSE_RENDER_TMP=1 verified both credential modes and both profiles, all 14 HTTP resource budgets, CLI limits, proxy policy, and 25 negative hardening fixtures plus eight negative secret mount fixtures. Both canonical Compose checks reject the stale output."
+    },
+    {
+      "command": "Compose temporary target round trip and default hardening stale-output rejection",
+      "exit_code": 0,
+      "binding_mode": "docker_cli",
+      "log_path": "storage/hybrid/modernization/T34/compose-prod-strict.log",
+      "summary": "Both explicit target paths pass the write and check round trip. The hardening script defaults to strict checking and correctly rejects stale canonical output."
+    },
+    {
+      "command": "php -l docker/php/warm-opcache.php",
+      "exit_code": 0,
+      "binding_mode": "docker_cli",
+      "log_path": "storage/hybrid/modernization/T34/warm-opcache-lint.log",
+      "summary": "The OPcache warming script passed PHP syntax validation."
+    },
+    {
+      "command": "Validate docker/php/php.ini in PHP CLI and FPM",
+      "exit_code": 0,
+      "binding_mode": "docker_cli_fpm",
+      "log_path": "storage/hybrid/modernization/T34/php-ini-check.log",
+      "summary": "Effective memory limits are 128M for HTTP and 256M for CLI roles and the fallback. FPM accepted 2 and 4 max children and preserves the process environment. File cache read-only and disabled timestamp validation were verified."
+    },
+    {
+      "command": "Exercise docker/php/warm-opcache.php with a fixture and the mounted School classmap",
+      "exit_code": 0,
+      "binding_mode": "docker_opcache",
+      "log_path": "storage/hybrid/modernization/T34/warm-opcache-runtime.log",
+      "summary": "Compiled one unique fixture and 9438 classmap files. Missing and empty classmaps exit 1. The www-data process read the cached opcode and executed a cache miss without creating a cache file."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T34 --base=d02056443f6b2e2d621799f3ad11787181985361",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T34/plan-check-diff.log",
+      "summary": "All changes are within T34 write_scope and the evidence path."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T34",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T34/plan-check-evidence.log",
+      "summary": "Evidence schema and S00 validation passed."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Both BFF HTTP roles receive the manifest FPM limit",
+      "verified": true,
+      "note": "The normalized role matrix checks the max_children value for all 14 HTTP roles, including admin and student."
+    },
+    {
+      "trap": "HTTP container limits include the process budget and overhead",
+      "verified": true,
+      "note": "The Compose checks assert 768M for School and Content, 512M for other HTTP and CLI roles, and PHP limits of 128M for HTTP and 256M for workers and schedulers."
+    },
+    {
+      "trap": "Production PHP and OPcache INI defaults",
+      "verified": true,
+      "note": "The source INI has a 256M fallback and enabled read-only file cache. The Docker probe confirmed the CLI and FPM settings."
+    },
+    {
+      "trap": "Build-time OPcache warming and read-only permissions",
+      "verified": true,
+      "note": "The Dockerfile invokes the warming script and makes the cache immutable to www-data. A Docker probe compiled the mounted School classmap and verified a read-only hit and miss."
+    },
+    {
+      "trap": "Cache object deserialization and explicit allowlists",
+      "verified": true,
+      "note": "RuntimePolicyTest checks incomplete-class results from direct deserialization and the serializing cache store, verifies both magic-method counters stay zero, and checks that an explicit allowlist works."
+    },
+    {
+      "trap": "Local proxy trust and rejection of forwarded headers from public peers",
+      "verified": true,
+      "note": "HTTP Kernel tests accept a private proxy, reject a public peer, disable loopback trust with none, honor explicit CIDRs, and reject catch-all tokens."
+    },
+    {
+      "trap": "Scheduled commands use the one-server policy",
+      "verified": true,
+      "note": "RuntimePolicyTest verifies onOneServer on the scheduled command after the same event enumeration used by Laravel at execution time."
+    },
+    {
+      "trap": "Canonical Compose regeneration belongs to T41",
+      "verified": true,
+      "note": "Both tracked files are untouched. The T41 delta records the generators and the strict hardening check. Docker checks confirmed stale canonical output is rejected."
+    }
+  ],
+  "deviations": [
+    "Docker verification used the requested run-in-docker.sh and agelto_dev-app:latest. PHPUnit used mounted dependencies with a temporary bootstrap selecting worktree sources. Compose and Python binaries were supplied to the ephemeral test container."
+  ]
+}

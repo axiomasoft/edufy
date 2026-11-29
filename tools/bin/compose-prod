@@ -7,15 +7,19 @@ namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
 
+const OVERHEAD_MB = 256;
+const DEFAULT_PHP_MEMORY_MB = 256;
+const DEFAULT_CONTAINER_MEMORY_MB = 512;
+
 $arguments = array_slice($argv, 1);
 $files = end($arguments) === '--files';
 if ($files) {
     array_pop($arguments);
 }
 $mode = $arguments[0] ?? '';
-if (! ((in_array($mode, ['--write', '--render'], true) && count($arguments) === 1)
-    || ($mode === '--check' && count($arguments) <= 2))) {
-    fail('Usage: tools/bin/compose-prod --write|--render [--files] | --check [<compose-file>] [--files]', 64);
+if (! (($mode === '--render' && count($arguments) === 1)
+    || (in_array($mode, ['--write', '--check'], true) && count($arguments) <= 2))) {
+    fail('Usage: tools/bin/compose-prod --render [--files] | --write|--check [<compose-file>] [--files]', 64);
 }
 
 try {
@@ -74,6 +78,7 @@ function renderProductionCompose(array $manifests, bool $files): string
           VIEW_COMPILED_PATH: /var/www/html/storage/framework/views
           # Laravel treats null as request-aware and accepts explicit true/false.
           SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-null}
+          TRUSTED_PROXY: ${TRUSTED_PROXY:-local}
 
         x-owner-dependencies: &owner-dependencies
           pgsql: { condition: service_healthy }
@@ -109,8 +114,10 @@ function renderProductionCompose(array $manifests, bool $files): string
         YAML;
 
     $budget = readJson(root().'/architecture/manifests/resource-budgets.json');
-    $httpAllocations = array_column(array_filter($budget['process_allocations'],
-        static fn (array $entry): bool => $entry['process'] === 'http'), 'max_concurrent_processes', 'runtime');
+    $allocations = [];
+    foreach ($budget['process_allocations'] as $allocation) {
+        $allocations[$allocation['runtime']][$allocation['process']] = $allocation;
+    }
     $cells = [];
     $roles = [];
     $volumes = [];
@@ -119,15 +126,7 @@ function renderProductionCompose(array $manifests, bool $files): string
         $volumes[] = "  {$id}_storage:";
         foreach (['http', 'worker', 'scheduler', 'realtime'] as $role) {
             if (isset($manifest['processes'][$role])) {
-                $definition = renderProductionRole($id, $role, $manifest['processes'][$role]);
-                if ($role === 'http' && $manifest['kind'] === 'owner') {
-                    $limit = $httpAllocations[$id] ?? null;
-                    if (! is_int($limit) || $limit < 1) {
-                        fail("compose-prod: missing HTTP process allocation for {$id}");
-                    }
-                    $definition .= "\n      PHP_FPM_PM_MAX_CHILDREN: '{$limit}'";
-                }
-                $roles[] = $definition;
+                $roles[] = renderProductionRole($id, $role, $manifest['processes'][$role], $allocations[$id][$role] ?? []);
             }
         }
     }
@@ -279,17 +278,46 @@ function productionWireEnv(string $id, array $manifest, bool $files): array
     return $lines;
 }
 
-function renderProductionRole(string $id, string $role, array $process): string
+function ceilTo64(int $mb): int
 {
+    return (int) (ceil($mb / 64) * 64);
+}
+
+function renderProductionRole(string $id, string $role, array $process, array $allocation): string
+{
+    $header = "  {$id}-{$role}:";
+    $processes = 1;
+    $phpMemoryMb = $allocation['php_memory_mb'] ?? DEFAULT_PHP_MEMORY_MB;
     if ($role === 'http') {
-        return "  {$id}-http:\n    <<: [*http, *{$id}]\n    stop_signal: SIGQUIT\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: http\n      S6_READ_ONLY_ROOT: '1'\n      HEALTHCHECK_PATH: '/up'";
+        $processes = $allocation['max_concurrent_processes'] ?? null;
+        if (! is_int($processes) || $processes < 1 || ! isset($allocation['php_memory_mb'])) {
+            fail("compose-prod: missing HTTP process allocation for {$id}");
+        }
+        $header .= "\n    <<: [*http, *{$id}]\n    stop_signal: SIGQUIT";
+    } else {
+        $header .= "\n    <<: *{$id}";
     }
-    $header = "  {$id}-{$role}:\n    <<: *{$id}\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: {$role}";
+    if (! is_int($phpMemoryMb) || $phpMemoryMb < 1) {
+        fail("compose-prod: invalid PHP memory allocation for {$id}-{$role}");
+    }
+    if ($role !== 'realtime') {
+        $containerMemoryMb = ceilTo64($processes * $phpMemoryMb + OVERHEAD_MB);
+        if ($containerMemoryMb !== DEFAULT_CONTAINER_MEMORY_MB) {
+            $header .= "\n    deploy:\n      resources:\n        limits:\n          cpus: \"1\"\n          memory: '${containerMemoryMb}M'";
+        }
+    }
+    $header .= "\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: {$role}";
+    if ($role !== 'realtime') {
+        $header .= "\n      PHP_MEMORY_LIMIT: '${phpMemoryMb}M'";
+    }
+    if ($role === 'http') {
+        return $header."\n      PHP_FPM_PM_MAX_CHILDREN: '{$processes}'\n      S6_READ_ONLY_ROOT: '1'\n      HEALTHCHECK_PATH: '/up'";
+    }
     $cliEntrypoint = "    entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']";
     $definition = match ($role) {
         'worker' => $cliEntrypoint."\n    command: ".json_encode([
             'php', 'artisan', 'queue:work', '--queue='.implode(',', $process['queues']),
-            '--max-jobs=1000', '--max-time=3600', '--memory=256', '--sleep=3', '--tries=3',
+            '--max-jobs=1000', '--max-time=3600', '--memory='.$phpMemoryMb, '--sleep=3', '--tries=3',
         ], JSON_THROW_ON_ERROR)."\n".<<<'YAML'
                 healthcheck:
                   test: ['CMD', 'php', 'artisan', 'runtime:progress-check', 'worker', '--max-age=180']

@@ -73,7 +73,7 @@ final class RuntimeTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['CACHE_PREFIX', 'APP_KEY', 'APP_DEBUG', 'APP_ENV'] as $env) {
+        foreach (['CACHE_PREFIX', 'APP_KEY', 'APP_DEBUG', 'APP_ENV', 'TRUSTED_PROXY'] as $env) {
             putenv($env);
         }
         HandleExceptions::flushState($this);
