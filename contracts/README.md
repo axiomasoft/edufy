@@ -154,6 +154,12 @@ not activate them or replace the legacy `SessionKnowledgePort` binding.
 
 A command keeps one operation ID and immutable input binding across retries. Another actor or changed input cannot adopt it. The owner registry commits the outcome with its local domain effect, audit and outbox. Owner IO/preparation happens before SQL locks; a network handler must not be wrapped in a registry transaction. Local rollback does not undo another owner commit. Missing providers and unknown authority fail closed.
 
+When another transaction holds the command lock, the owner returns HTTP 409
+`command_in_progress` with `retryable=true`, `outcome=unknown` and `Retry-After: 1`.
+The owner never records this reply in `*_wire_commands`. WireClient exposes the delay
+without retrying. Reuse the same operation ID. During reader-first rollout set
+`WIRE_IDEMPOTENCY_FAIL_FAST=0` until all clients understand the new code, then unset it.
+
 Connect failure is not_applied; a timeout or lost/malformed reply is unknown. The client does not retry automatically. Reconcile the same operation before repeating an effect; unknown does not release custody or authorize a new operation. The [error catalogue](_shared/errors.json) defines HTTP/outcome/retryability; client-only errors are never asserted as an owner response.
 
 E1 events carry the owner-declared versioned envelope and typed payload. The owner domain change, audit and outbox commit together; delivery follows commit and consumers deduplicate in their inbox. K1 canonical Identity references and K2 prepared Files bindings are the explicit narrow SQL exceptions in [ADR-006](../docs/architecture/decisions/service-applications.md); neither grants general foreign-table access. Schemas and contract doubles prove shape/mapping, not producer availability or business authorization.

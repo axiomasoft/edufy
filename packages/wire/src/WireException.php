@@ -10,8 +10,12 @@ use RuntimeException;
 final class WireException extends RuntimeException
 {
     /** @param list<array{pointer?: string, reason: string}> $details */
-    public function __construct(public readonly ErrorCode $error, public readonly array $details = [], public readonly ?Outcome $outcome = null)
-    {
+    public function __construct(
+        public readonly ErrorCode $error,
+        public readonly array $details = [],
+        public readonly ?Outcome $outcome = null,
+        public readonly ?int $retryAfterSeconds = null,
+    ) {
         if ($error->clientOnly()) {
             throw new \InvalidArgumentException("{$error->value} is client-only and cannot be answered by an owner");
         }

@@ -33,6 +33,7 @@ uses(ServiceTestCase::class, CommittedDatabase::class);
 const DURABLE_WIRE_BEARER = 'commerce-durable-wire-credential-00000001';
 
 beforeEach(function (): void {
+    $this->assertTrue(function_exists('bcmul'), 'Billing reserves require ext-bcmath. Run this suite with edufy/tools:local built from docker/php/Dockerfile.');
     BillingPolicy::forPlatform();
     config()->set('commerce.wire.credentials', [['caller' => 'ai', 'sha256' => hash('sha256', DURABLE_WIRE_BEARER), 'testing' => true,
         'operations' => ['commerce.reservations.reserve', 'commerce.reservations.capture', 'commerce.reservations.release', 'commerce.reservations.renew']]]);
@@ -193,7 +194,7 @@ it('counts missing-account and insufficient-credit refusals once per executed co
 
 it('replays renewal after restart without extending its lease again', function (): void {
     durableRuntime();
-    $id = durableReserve($this->account->id)->json('data.result.reservation_id');
+    $id = durableReserve($this->account->id)->assertOk()->json('data.result.reservation_id');
     $operation = (string) Str::uuid7();
     $this->travel(1)->minutes();
     $first = durableWire($operation, 'renew', ['reservation_id' => $id, 'lease_seconds' => 600]);
@@ -207,7 +208,7 @@ it('replays renewal after restart without extending its lease again', function (
 
 it('rolls back capture and ledger when the command outcome cannot commit', function (): void {
     durableRuntime();
-    $id = durableReserve($this->account->id)->json('data.result.reservation_id');
+    $id = durableReserve($this->account->id)->assertOk()->json('data.result.reservation_id');
     $operation = (string) Str::uuid7();
     DB::connection('fixture_admin')->statement("ALTER TABLE bil_wire_commands ADD CONSTRAINT fail_receipt CHECK (operation_id <> '{$operation}')");
     $body = ['reservation_id' => $id, 'amount' => ['minor_units' => 25000, 'unit' => 'XCR']];
@@ -225,7 +226,7 @@ it('rolls back capture and ledger when the command outcome cannot commit', funct
 
 it('recovers a lost commit acknowledgment from the durable outcome without another debit', function (): void {
     durableRuntime();
-    $id = durableReserve($this->account->id)->json('data.result.reservation_id');
+    $id = durableReserve($this->account->id)->assertOk()->json('data.result.reservation_id');
     $operation = (string) Str::uuid7();
     $body = ['reservation_id' => $id, 'amount' => ['minor_units' => 25000, 'unit' => 'XCR']];
     resetDurableKernel(durableRegistry(static function (callable $operation): never {
@@ -245,22 +246,35 @@ it('recovers a lost commit acknowledgment from the durable outcome without anoth
 it('recovers after a worker is killed between SQL commit and its response', function (): void {
     durableRuntime();
     expect(function_exists('pcntl_fork'))->toBeTrue();
-    $id = durableReserve($this->account->id)->json('data.result.reservation_id');
+    $id = durableReserve($this->account->id)->assertOk()->json('data.result.reservation_id');
     $operation = (string) Str::uuid7();
     $body = ['reservation_id' => $id, 'amount' => ['minor_units' => 25000, 'unit' => 'XCR']];
-    DB::disconnect();
+    // Each process must open its own PostgreSQL sessions, including any fixture connections.
+    foreach (array_keys(DB::getConnections()) as $name) {
+        DB::disconnect($name);
+    }
     $pid = pcntl_fork();
     if ($pid === 0) {
-        DB::purge();
-        resetDurableKernel(durableRegistry(static function (callable $operation): never {
-            DB::transaction($operation);
-            posix_kill(getmypid(), SIGKILL);
-            throw new RuntimeException('Worker kill failed.');
-        }));
-        durableWire($operation, 'capture', $body);
+        // SIGALRM distinguishes a stalled worker from the expected post-commit SIGKILL.
+        pcntl_signal(SIGALRM, SIG_DFL);
+        pcntl_alarm(10);
+        try {
+            resetDurableKernel(durableRegistry(static function (callable $operation): never {
+                DB::transaction($operation);
+                posix_kill(getmypid(), SIGKILL);
+                throw new RuntimeException('Worker kill failed.');
+            }));
+            durableWire($operation, 'capture', $body);
+        } catch (Throwable $error) {
+            fwrite(STDERR, "Capture worker failed: ".$error::class."\n");
+        }
         exit(12);
     }
-    pcntl_waitpid($pid, $status);
+    expect($pid)->toBeGreaterThan(0);
+    do {
+        $waited = pcntl_waitpid($pid, $status);
+    } while ($waited === -1 && pcntl_get_last_error() === PCNTL_EINTR);
+    expect($waited)->toBe($pid);
     expect(pcntl_wifsignaled($status))->toBeTrue()->and(pcntl_wtermsig($status))->toBe(SIGKILL);
     DB::purge();
     resetDurableKernel();
@@ -269,59 +283,48 @@ it('recovers after a worker is killed between SQL commit and its response', func
         ->and(app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->account->fresh()->balance))->toBe('7.5000');
 });
 
-it('serializes physical runtime workers retrying the same command', function (): void {
+it('fast-fails during capture and recovers after the holder finishes', function (bool $commit): void {
     durableRuntime();
-    expect(function_exists('pcntl_fork'))->toBeTrue();
-    $id = durableReserve($this->account->id)->json('data.result.reservation_id');
+    $id = durableReserve($this->account->id)->assertOk()->json('data.result.reservation_id');
     $operation = (string) Str::uuid7();
     $body = ['reservation_id' => $id, 'amount' => ['minor_units' => 25000, 'unit' => 'XCR']];
-    $dir = sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'-'.bin2hex(random_bytes(4));
-    mkdir($dir);
-    DB::disconnect();
-    $pids = [];
-    for ($i = 0; $i < 3; $i++) {
-        $pid = pcntl_fork();
-        if ($pid === 0) {
-            DB::purge();
-            try {
-                $login = DB::selectOne('SELECT session_user AS login')->login;
-                file_put_contents($dir.'/ready-'.$i, 'ready');
-                $deadline = microtime(true) + 5;
-                while (! is_file($dir.'/start') && microtime(true) < $deadline) {
-                    usleep(1000);
-                }
-                $response = durableWire($operation, 'capture', $body);
-                $result = [$login, $response->status(), $response->json('data.result.state'), $response->headers->get('Edufy-Idempotent-Replay')];
-            } catch (Throwable $error) {
-                $result = ['error', $error::class];
-            }
-            file_put_contents($dir.'/result-'.$i, json_encode($result, JSON_THROW_ON_ERROR));
-            posix_kill(getmypid(), SIGKILL);
+    $original = DB::getDefaultConnection();
+    // A resolved connection's config includes its name. Eloquent uses that name for saves on hydrated rows.
+    config()->set('database.connections.capture_contender', config('database.connections.'.$original));
+    $holder = DB::connection();
+    $holder->beginTransaction();
+    try {
+        // The outer transaction holds both the real capture effect and its command lock.
+        durableWire($operation, 'capture', $body)->assertOk();
+        DB::setDefaultConnection('capture_contender');
+        DB::statement("SET lock_timeout = '1s'");
+        expect(Reservation::query()->findOrFail($id)->getConnectionName())->toBe('capture_contender');
+        $start = hrtime(true);
+        $busy = durableWire($operation, 'capture', $body);
+        expect(hrtime(true) - $start)->toBeLessThan(250_000_000);
+        $busy->assertStatus(409)->assertHeader('Retry-After', '1')->assertJsonPath('code', 'command_in_progress')
+            ->assertJsonPath('retryable', true)->assertJsonPath('outcome', 'unknown');
+        expect(DB::transactionLevel())->toBe(0)
+            ->and(DB::table('bil_wire_commands')->where('operation_id', $operation)->count())->toBe(0)
+            ->and(CreditEntry::query()->where('reference_id', $id)->count())->toBe(0);
+        if ($commit) {
+            $holder->commit();
+        } else {
+            $holder->rollBack();
+            durableWire($operation, 'capture', $body)->assertOk()->assertHeaderMissing('Edufy-Idempotent-Replay');
         }
-        $pids[] = $pid;
+        durableWire($operation, 'capture', $body)->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
+        expect(DB::table('bil_wire_commands')->where('operation_id', $operation)->count())->toBe(1)
+            ->and(CreditEntry::query()->where('reference_id', $id)->count())->toBe(1)
+            ->and(app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->account->fresh()->balance))->toBe('7.5000');
+    } finally {
+        DB::setDefaultConnection($original);
+        if ($holder->transactionLevel() > 0) {
+            $holder->rollBack();
+        }
+        DB::purge('capture_contender');
     }
-    $deadline = microtime(true) + 5;
-    while (count(glob($dir.'/ready-*')) < 3 && microtime(true) < $deadline) {
-        usleep(1000);
-    }
-    file_put_contents($dir.'/start', 'start');
-    foreach ($pids as $pid) {
-        pcntl_waitpid($pid, $status);
-    }
-    DB::purge();
-    $replays = 0;
-    for ($i = 0; $i < 3; $i++) {
-        $row = json_decode(file_get_contents($dir.'/result-'.$i), true, flags: JSON_THROW_ON_ERROR);
-        expect(array_slice($row, 0, 3))->toBe(['commerce_runtime', 200, 'captured']);
-        $replays += ($row[3] ?? null) === 'true' ? 1 : 0;
-    }
-    foreach (glob($dir.'/*') as $file) {
-        unlink($file);
-    }
-    rmdir($dir);
-    expect($replays)->toBe(2)->and(CreditEntry::query()->where('reference_id', $id)->count())->toBe(1)
-        ->and(app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->account->fresh()->balance))->toBe('7.5000');
-});
+})->with(['committed capture' => [true], 'aborted capture' => [false]]);
 
 it('preserves used command custody on downgrade and round trips an empty store', function (): void {
     $root = dirname((new ReflectionClass(Reservation::class))->getFileName(), 4);

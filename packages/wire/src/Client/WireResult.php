@@ -22,6 +22,7 @@ final readonly class WireResult
         public bool $retryable,
         public array $details,
         public bool $replayed,
+        public ?int $retryAfterSeconds = null,
     ) {}
 
     public static function success(string $operationId, int $http, string $status, ?int $revision, mixed $data, bool $replayed): self
@@ -30,9 +31,17 @@ final readonly class WireResult
     }
 
     /** @param list<array{pointer?: string, reason: string}> $details */
-    public static function failure(string $operationId, ?int $http, ErrorCode $code, ?Outcome $outcome = null, ?bool $retryable = null, array $details = [], bool $replayed = false): self
-    {
-        return new self($operationId, $http, null, null, null, $code, $outcome ?? $code->defaultOutcome(), $retryable ?? $code->retryable(), $details, $replayed);
+    public static function failure(
+        string $operationId,
+        ?int $http,
+        ErrorCode $code,
+        ?Outcome $outcome = null,
+        ?bool $retryable = null,
+        array $details = [],
+        bool $replayed = false,
+        ?int $retryAfterSeconds = null,
+    ): self {
+        return new self($operationId, $http, null, null, null, $code, $outcome ?? $code->defaultOutcome(), $retryable ?? $code->retryable(), $details, $replayed, $retryAfterSeconds);
     }
 
     public function ok(): bool

@@ -127,17 +127,20 @@ final class WireClient
 
             return WireResult::success($context->operationId, $status, $body['status'], $body['revision'], $body['data'], $replayed);
         }
+        $delay = $response->getHeaderLine('Retry-After');
+        $seconds = ctype_digit($delay) ? filter_var(ltrim($delay, '0'), FILTER_VALIDATE_INT) : false;
+        $retryAfter = $seconds === false ? null : $seconds;
         if (is_array($body) && $validator->validate($json, SchemaValidator::BASE.'_shared/error.schema.json') === []) {
             $code = ErrorCode::from($body['code']);
             if ($code->http() !== $status) {
-                return WireResult::failure($context->operationId, $status, ErrorCode::ContractViolation, Outcome::Unknown, false);
+                return WireResult::failure($context->operationId, $status, ErrorCode::ContractViolation, Outcome::Unknown, false, retryAfterSeconds: $retryAfter);
             }
 
-            return WireResult::failure($context->operationId, $status, $code, Outcome::from($body['outcome']), (bool) $body['retryable'], $body['details'], $replayed);
+            return WireResult::failure($context->operationId, $status, $code, Outcome::from($body['outcome']), (bool) $body['retryable'], $body['details'], $replayed, $retryAfter);
         }
         // Not an owner wire reply (proxy/gateway page, wrong success code): a 5xx may have been applied.
         $code = ErrorCode::forHttpStatus($status);
 
-        return WireResult::failure($context->operationId, $status, $code, $status >= 500 || $status < 400 ? Outcome::Unknown : Outcome::NotApplied, $code->retryable());
+        return WireResult::failure($context->operationId, $status, $code, $status >= 500 || $status < 400 ? Outcome::Unknown : Outcome::NotApplied, $code->retryable(), retryAfterSeconds: $retryAfter);
     }
 }

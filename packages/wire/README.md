@@ -21,6 +21,17 @@ and outcome, and rolls back local effects on an unknown/5xx response. Inject
 queries and transactions from the same guarded connection; direct PDO access is
 unnecessary. The handler must keep definitive rejections free of partial effects.
 
+After current authorization, a fresh command runs `prepare` outside the transaction.
+An exact retained command runs the optional read-only `observeReplay` callback there.
+Under the command lock, both paths revalidate authority and check the receipt again.
+
+With fast-fail enabled, a held command lock returns HTTP 409 `command_in_progress`,
+`retryable=true`, `outcome=unknown` and `Retry-After: 1`. This response never enters
+`*_wire_commands`. `WireClient` exposes the delay as `retryAfterSeconds` and makes
+one attempt. The caller can reconcile or retry with the same operation ID.
+Set `WIRE_IDEMPOTENCY_FAIL_FAST=0` during a rolling deployment to retain blocking
+locks until every client understands the new code. Unset it to enable fast-fail.
+
 Commerce registers this adapter and an owner-local table. Other mutable owners
 still require owner-local atomic registry integration: owner IO/preparation must precede the transaction.
 Do not wrap a network handler in a registry transaction. Minimum retention is
@@ -31,3 +42,12 @@ for rollout/rollback. Query-only and closed surfaces are not implemented command
 `Testing/ContractDouble` uses explicit double-only service authority. Its file
 registry preserves the binding between HTTP requests. Neither double proves
 business authorization. Tests run with `TEST_RUN_ID` and package-local PHPUnit.
+
+The Billing durability suite exercises real credit reservations and needs PHP's
+BCMath extension in the process running Pest. From the workspace root, build the
+repository's tools image and run the owner integration suite.
+
+```sh
+EDUFY_TOOLS_UID="$(id -u)" EDUFY_TOOLS_GID="$(id -g)" docker compose -f docker/compose.tools.yaml build tools
+tools/bin/suite commerce Billing integration --filter=WireDurabilityTest
+```

@@ -49,19 +49,35 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
      */
     private const int FRESHNESS = 120;
 
+    private const array HTTP_OPTIONS = ['http_errors' => false, 'timeout' => 30];
+
     private ControlledVettingClock $clock;
+
+    private static ?OwnerApplications $servers = null;
+
+    private static array $filesEnv;
+
+    private static array $governmentEnv;
+
+    private static array $filesCredentials;
+
+    private static array $governmentCredentials;
+
+    private static string $identityUrl;
+
+    private static string $filesUrl;
+
+    private static string $identityBearer;
+
+    private static string $filesBearer;
+
+    private static string $governmentBearer;
+
+    private static string $defaultGovernmentUrl;
 
     private OwnerApplications $owners;
 
     private array $environment = [];
-
-    private array $filesEnv;
-
-    private array $governmentEnv;
-
-    private array $filesCredentials;
-
-    private array $governmentCredentials;
 
     private string $reviewer;
 
@@ -71,23 +87,16 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     private array $login;
 
-    private string $identityUrl;
-
     private string $governmentUrl;
-
-    private string $filesUrl;
-
-    private string $identityBearer;
-
-    private string $filesBearer;
-
-    private string $governmentBearer;
 
     private array $before;
 
     protected function setUp(): void
     {
+        // Pest prints its class summary at the end. Identify the active scenario if the outer runner times out.
+        fwrite(STDERR, 'ReviewerPreparationOwnerTest '.$this->name().PHP_EOL);
         parent::setUp();
+        $this->owners = new OwnerApplications;
         $this->clock = new ControlledVettingClock;
         $this->app->instance(VettingClock::class, $this->clock);
         $this->artisan('migrate:fresh')->assertSuccessful();
@@ -95,42 +104,16 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
         [$this->reviewer, $this->candidate] = json_decode(getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
         $ministry = Ministry::factory()->create();
-        $this->owners = new OwnerApplications;
+        $this->env('BCRYPT_ROUNDS', '4');
         $runtimes = json_decode(getenv('EDUFY_TEST_RUNTIME_APPS'), true, flags: JSON_THROW_ON_ERROR);
         $runtimes['government'] = ['username' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'password' => getenv('EDUFY_TEST_OWNER_PASSWORD'), 'database_owner' => getenv('DB_USERNAME')];
         $this->env('EDUFY_TEST_RUNTIME_APPS', json_encode($runtimes, JSON_THROW_ON_ERROR));
-        $this->identityBearer = bin2hex(random_bytes(24));
-        $this->filesBearer = bin2hex(random_bytes(24));
-        $this->governmentBearer = bin2hex(random_bytes(24));
-        $callback = bin2hex(random_bytes(24));
-        $governmentAddress = OwnerApplications::address();
-        $this->identityUrl = $this->owners->serve('identity', array_map(fn ($caller) => ['caller' => $caller,
-            'sha256' => hash('sha256', $this->identityBearer.($caller === 'files' ? 'files' : '')), 'testing' => true,
-            'operations' => $caller === 'files' ? ['identity.principals.validate'] : ['identity.principals.validate', 'identity.principal.resolve', 'identity.global_grants.holders']], ['government', 'files']), [
-                'IDENTITY_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'IDENTITY_GOVERNMENT_CREDENTIAL' => $this->governmentBearer,
-                'EDUFY_REVIEWER_RELAY_HTTP' => '1',
-                'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php',
-            ]);
-        $this->filesEnv = ['FILES_WIRE_IDENTITY_URL' => $this->identityUrl, 'FILES_WIRE_IDENTITY_CREDENTIAL' => $this->identityBearer.'files',
-            'FILES_WIRE_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'FILES_WIRE_GOVERNMENT_CREDENTIAL' => $callback];
-        $this->filesCredentials = [['caller' => 'government', 'sha256' => hash('sha256', $this->filesBearer), 'testing' => true,
-            'operations' => ['files.attachments.prepare', 'files.attachments.status']]];
-        $this->filesUrl = $this->owners->serve('files', $this->filesCredentials, $this->filesEnv);
-        $moderationBearer = bin2hex(random_bytes(24));
-        $moderationUrl = $this->owners->serve('moderation', [['caller' => 'government', 'sha256' => hash('sha256', $moderationBearer),
-            'testing' => true, 'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status']]]);
-        // The served runtime widens observation freshness so host load cannot turn an owner answer into 503 (D-24).
-        $this->governmentEnv = ['GOVERNMENT_VETTING_FRESHNESS_SECONDS' => (string) self::FRESHNESS, 'GOVERNMENT_IDENTITY_URL' => $this->identityUrl, 'GOVERNMENT_IDENTITY_CREDENTIAL' => $this->identityBearer,
-            'GOVERNMENT_FILES_URL' => $this->filesUrl, 'GOVERNMENT_FILES_CREDENTIAL' => $this->filesBearer,
-            'GOVERNMENT_MODERATION_URL' => $moderationUrl, 'GOVERNMENT_MODERATION_CREDENTIAL' => $moderationBearer];
-        $this->governmentCredentials = [
-            ['caller' => 'identity', 'sha256' => hash('sha256', $this->governmentBearer), 'testing' => true,
-                'operations' => ['government.vetting.approve', 'government.vetting.approval_status']],
-            ['caller' => 'files', 'sha256' => hash('sha256', $callback), 'testing' => true, 'operations' => ['government.visibility.check']],
-        ];
-        $this->governmentUrl = $this->owners->serve('government', $this->governmentCredentials, $this->governmentEnv, $governmentAddress);
-        config()->set('government.wire.credentials', $this->governmentCredentials);
-        foreach ($this->governmentEnv as $k => $value) {
+        if (self::$servers === null) {
+            self::startServers();
+        }
+        $this->governmentUrl = self::$defaultGovernmentUrl;
+        config()->set('government.wire.credentials', self::$governmentCredentials);
+        foreach (self::$governmentEnv as $k => $value) {
             $this->env($k, $value);
         }
         $this->login = $this->identity('setup');
@@ -151,7 +134,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     protected function tearDown(): void
     {
-        $this->owners->stop();
+        if (isset($this->owners)) {
+            $this->owners->stop();
+        }
         DB::disconnect('prepare_probe');
         foreach ($this->environment as $key => $value) {
             putenv($value === false ? $key : $key.'='.$value);
@@ -160,19 +145,63 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         parent::tearDown();
     }
 
+    // The standard HTTP servers boot fresh owner applications on every request. The clock fixture has its own server.
+    private static function startServers(): void
+    {
+        $servers = new OwnerApplications;
+        self::$identityBearer = bin2hex(random_bytes(24));
+        self::$filesBearer = bin2hex(random_bytes(24));
+        self::$governmentBearer = bin2hex(random_bytes(24));
+        $callback = bin2hex(random_bytes(24));
+        $governmentAddress = OwnerApplications::address();
+        self::$identityUrl = $servers->serve('identity', array_map(fn ($caller) => ['caller' => $caller,
+            'sha256' => hash('sha256', self::$identityBearer.($caller === 'files' ? 'files' : '')), 'testing' => true,
+            'operations' => $caller === 'files' ? ['identity.principals.validate'] : ['identity.principals.validate', 'identity.principal.resolve', 'identity.global_grants.holders']], ['government', 'files']), [
+                'IDENTITY_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'IDENTITY_GOVERNMENT_CREDENTIAL' => self::$governmentBearer,
+                'EDUFY_REVIEWER_RELAY_HTTP' => '1',
+                'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php',
+            ]);
+        self::$filesEnv = ['FILES_WIRE_IDENTITY_URL' => self::$identityUrl, 'FILES_WIRE_IDENTITY_CREDENTIAL' => self::$identityBearer.'files',
+            'FILES_WIRE_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'FILES_WIRE_GOVERNMENT_CREDENTIAL' => $callback];
+        self::$filesCredentials = [['caller' => 'government', 'sha256' => hash('sha256', self::$filesBearer), 'testing' => true,
+            'operations' => ['files.attachments.prepare', 'files.attachments.status']]];
+        self::$filesUrl = $servers->serve('files', self::$filesCredentials, self::$filesEnv);
+        $moderationBearer = bin2hex(random_bytes(24));
+        $moderationUrl = $servers->serve('moderation', [['caller' => 'government', 'sha256' => hash('sha256', $moderationBearer),
+            'testing' => true, 'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status']]]);
+        // The served runtime widens observation freshness so host load cannot turn an owner answer into 503 (D-24).
+        self::$governmentEnv = ['GOVERNMENT_VETTING_FRESHNESS_SECONDS' => (string) self::FRESHNESS, 'GOVERNMENT_IDENTITY_URL' => self::$identityUrl, 'GOVERNMENT_IDENTITY_CREDENTIAL' => self::$identityBearer,
+            'GOVERNMENT_FILES_URL' => self::$filesUrl, 'GOVERNMENT_FILES_CREDENTIAL' => self::$filesBearer,
+            'GOVERNMENT_MODERATION_URL' => $moderationUrl, 'GOVERNMENT_MODERATION_CREDENTIAL' => $moderationBearer];
+        self::$governmentCredentials = [
+            ['caller' => 'identity', 'sha256' => hash('sha256', self::$governmentBearer), 'testing' => true,
+                'operations' => ['government.vetting.approve', 'government.vetting.approval_status']],
+            ['caller' => 'files', 'sha256' => hash('sha256', $callback), 'testing' => true, 'operations' => ['government.visibility.check']],
+        ];
+        self::$defaultGovernmentUrl = $servers->serve('government', self::$governmentCredentials, self::$governmentEnv, $governmentAddress);
+        self::$servers = $servers;
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::$servers?->stop();
+        self::$servers = null;
+        parent::tearDownAfterClass();
+    }
+
     public function test_actual_login_relay_exact_durable_snapshot_and_atomic_documentary_approval(): void
     {
         $pair = $this->identity('issue');
         $s = CallContext::uuid();
         $this->assertSame('absent', $this->send($pair, $s, true)['body']['data']['result']['state']);
-        $browser = new Client(['http_errors' => false, 'cookies' => new CookieJar]);
-        $csrf = json_decode((string) $browser->get($this->identityUrl.'/identity/csrf')->getBody(), true)['csrf_token'];
-        $this->assertSame(200, $browser->post($this->identityUrl.'/identity/login', ['headers' => ['X-CSRF-TOKEN' => $csrf],
+        $browser = new Client(self::HTTP_OPTIONS + ['cookies' => new CookieJar]);
+        $csrf = json_decode((string) $browser->get(self::$identityUrl.'/identity/csrf')->getBody(), true)['csrf_token'];
+        $this->assertSame(200, $browser->post(self::$identityUrl.'/identity/login', ['headers' => ['X-CSRF-TOKEN' => $csrf],
             'json' => ['email' => $this->login['email'], 'password' => $this->login['password']]])->getStatusCode());
-        $csrf = json_decode((string) $browser->get($this->identityUrl.'/identity/csrf')->getBody(), true)['csrf_token'];
+        $csrf = json_decode((string) $browser->get(self::$identityUrl.'/identity/csrf')->getBody(), true)['csrf_token'];
         $body = ['operation_id' => $s, 'verification_id' => $this->v->id, 'ministry_id' => $this->v->ministry_id,
             'expected_revision' => 0, 'basis_verified' => true, 'review_notes' => 'reviewed exact documentary basis'];
-        $reply = $browser->post($this->identityUrl.'/identity/government/vetting/approve',
+        $reply = $browser->post(self::$identityUrl.'/identity/government/vetting/approve',
             ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $body]);
         $diagnostic = ['reply' => json_decode((string) $reply->getBody(), true),
             'intents' => VettingApprovalIntent::query()->get()->map->attributesToArray()->all(), 'files' => $this->files('inspect')];
@@ -208,10 +237,10 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(1, DB::table('gov_vetting_commands')->count());
         $this->assertGreaterThan($this->before['outbox'], $approvedCounts['outbox']);
         $statusBody = array_intersect_key($body, array_flip(['operation_id', 'verification_id', 'ministry_id']));
-        $status = $browser->post($this->identityUrl.'/identity/government/vetting/approval-status', ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $statusBody]);
+        $status = $browser->post(self::$identityUrl.'/identity/government/vetting/approval-status', ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $statusBody]);
         $this->assertSame(200, $status->getStatusCode());
         $this->assertSame('approved', json_decode((string) $status->getBody(), true)['data']['result']['state']);
-        $this->assertSame(200, $browser->post($this->identityUrl.'/identity/government/vetting/approve', ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $body])->getStatusCode());
+        $this->assertSame(200, $browser->post(self::$identityUrl.'/identity/government/vetting/approve', ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $body])->getStatusCode());
         $this->assertSame($approvedCounts, $this->counts());
         $this->assertNoSecrets([$pair['g'], $pair['f'], $this->login['password'], $csrf, ...array_map(fn ($cookie) => $cookie['Value'], $browser->getConfig('cookies')->toArray())]);
         $this->record('T08', ['operation' => $s, 'prepared' => $intent->prepared_operation_id, 'exact_receipt' => $receipt,
@@ -220,8 +249,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     public function test_clock_sampling_pause_inside_the_window_preserves_actual_http_approval(): void
     {
-        $this->governmentUrl = $this->owners->serve('government', $this->governmentCredentials,
-            $this->governmentEnv + ['EDUFY_TEST_PROVIDERS' => dirname(__DIR__, 2).'/Fixtures/reviewer-clock-sampling.php']);
+        $this->governmentUrl = $this->owners->serve('government', self::$governmentCredentials,
+            self::$governmentEnv + ['EDUFY_TEST_PROVIDERS' => dirname(__DIR__, 2).'/Fixtures/reviewer-clock-sampling.php']);
         $pair = $this->identity('issue');
         $operation = CallContext::uuid();
         $reply = $this->send($pair, $operation);
@@ -260,7 +289,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     {
         $pair = $this->identity('issue');
         $s = CallContext::uuid();
-        $client = new Client(['http_errors' => false]);
+        $client = new Client(self::HTTP_OPTIONS);
         $options = ['headers' => $this->headers($pair), 'json' => $this->envelope($pair, $s)];
         $responses = Utils::unwrap([$client->postAsync($this->governmentUrl.'/internal/v1/vetting/approve', $options),
             $client->postAsync($this->governmentUrl.'/internal/v1/vetting/approve', $options)]);
@@ -334,6 +363,52 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame($before, $this->counts());
     }
 
+    public function test_retained_approval_observes_without_files_io_and_fast_fails_under_the_command_lock(): void
+    {
+        $pair = $this->identity('issue');
+        $operation = CallContext::uuid();
+        // The holder represents another worker. Its transaction must be outside the contender's Wire I/O guard.
+        $probe = app('db.factory')->make(config('database.connections.pgsql'), 'approval_holder');
+        $lockKey = hash('sha256', "government\0identity\0".$operation);
+        $probe->beginTransaction();
+        try {
+            $this->assertTrue($probe->selectOne('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS acquired', [$lockKey])->acquired);
+            $fresh = $this->local($pair, $operation);
+            $this->assertStatus(409, $fresh);
+            $this->assertSame('command_in_progress', $fresh['body']['code']);
+            $this->assertSame('1', $fresh['retry_after']);
+            $this->assertTrue($fresh['body']['retryable']);
+            $this->assertSame('unknown', $fresh['body']['outcome']);
+            $this->assertSame(0, VettingApprovalIntent::query()->count());
+            $this->assertSame($this->before, $this->counts());
+        } finally {
+            $probe->rollBack();
+        }
+        $this->assertStatus(200, $this->local($pair, $operation));
+        $approved = $this->counts();
+        $fileCalls = 0;
+        $this->filesTransport(before: function () use (&$fileCalls): void {
+            $fileCalls++;
+        });
+        $probe->beginTransaction();
+        try {
+            $this->assertTrue($probe->selectOne('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS acquired', [$lockKey])->acquired);
+            $busy = $this->local($pair, $operation);
+            $this->assertStatus(409, $busy);
+            $this->assertSame('command_in_progress', $busy['body']['code']);
+            $this->assertSame('1', $busy['retry_after']);
+            $this->assertTrue($busy['body']['retryable']);
+            $this->assertSame('unknown', $busy['body']['outcome']);
+        } finally {
+            $probe->rollBack();
+        }
+        $replay = $this->local($pair, $operation);
+        $this->assertStatus(200, $replay);
+        $this->assertSame('true', $replay['replayed']);
+        $this->assertSame(0, $fileCalls);
+        $this->assertSame($approved, $this->counts());
+    }
+
     public function test_lost_real_prepare_reply_requires_status_and_exact_p_retry_and_crash_preserves_unknown_custody(): void
     {
         $pair = $this->identity('issue');
@@ -378,8 +453,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->completedPrescreenFixture();
         $crashS = CallContext::uuid();
         $worker = $this->worker('government', 'modules/government/Government/tests/Fixtures/reviewer-prepare-worker.php', [
-            'envelope' => $this->envelope($pair, $crashS), 'bearer' => $this->governmentBearer, 'f' => $pair['f'],
-        ], $this->governmentEnv + ['EDUFY_TEST_WIRE_CREDENTIALS' => json_encode($this->governmentCredentials)]);
+            'envelope' => $this->envelope($pair, $crashS), 'bearer' => self::$governmentBearer, 'f' => $pair['f'],
+        ], self::$governmentEnv + ['EDUFY_TEST_WIRE_CREDENTIALS' => json_encode(self::$governmentCredentials)]);
         try {
             $worker->run();
         } catch (ProcessSignaledException) {
@@ -406,8 +481,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $prepare = (new CallContext($p, CallContext::uuid(), ReviewerPrepareClient::scope($this->v->ministry_id), $pair['f'], expectedRevision: 0))
             ->envelope(ReviewerPrepareClient::payload([$this->v->basis_file_id], $this->v->id), true);
         $worker = $this->worker('files', 'modules/files/Files/tests/Fixtures/reviewer-prepare.php', [
-            'action' => 'wire', 'barrier' => $barrier, 'envelope' => $prepare, 'bearer' => $this->filesBearer,
-        ], $this->filesEnv + ['EDUFY_TEST_WIRE_CREDENTIALS' => json_encode($this->filesCredentials)]);
+            'action' => 'wire', 'barrier' => $barrier, 'envelope' => $prepare, 'bearer' => self::$filesBearer,
+        ], self::$filesEnv + ['EDUFY_TEST_WIRE_CREDENTIALS' => json_encode(self::$filesCredentials)]);
         $worker->start();
         try {
             $deadline = microtime(true) + 10;
@@ -548,7 +623,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->filesTransport(before: function () use ($pair): void {
             $new = VettingApprovalIntent::query()->orderByDesc('created_at')->firstOrFail();
             $client = new WireClient(new ContractCatalog(dirname(base_path(), 2).'/contracts'),
-                new OwnerEndpoint('government', 'files', $this->filesUrl, $this->filesBearer, true));
+                new OwnerEndpoint('government', 'files', self::$filesUrl, self::$filesBearer, true));
             // Another actual command claims P with a different set; Government must compare its captured input hash.
             $result = $client->call('files.attachments.prepare', ReviewerPrepareClient::payload([], $this->v->id),
                 new CallContext($new->prepared_operation_id, CallContext::uuid(), ReviewerPrepareClient::scope($this->v->ministry_id), $pair['f'], expectedRevision: 0));
@@ -579,7 +654,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $basis['requested_until'] = today()->addDays(10)->toDateString();
             $actual = $this->owners->run('government', 'modules/government/Government/tests/Fixtures/reviewer-prepare-worker.php', [
                 'action' => 'resubmit', 'verification' => $this->v->id, 'reviewer' => $this->reviewer, 'candidate' => $this->candidate, 'basis' => $basis,
-            ], $this->governmentEnv);
+            ], self::$governmentEnv);
             $this->assertSame('government_runtime', $actual['login']);
             $this->assertSame(['in_review', 1, $newFile], [$actual['subject']['status'], $actual['subject']['basis_revision'], $actual['subject']['basis_file_id']]);
             $after = $this->counts();
@@ -876,7 +951,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             };
         });
         try {
-            (new Client(['handler' => $stack, 'http_errors' => false]))->post($this->governmentUrl.'/internal/v1/vetting/approve',
+            (new Client(self::HTTP_OPTIONS + ['handler' => $stack]))->post($this->governmentUrl.'/internal/v1/vetting/approve',
                 ['headers' => $this->headers($pair), 'json' => $this->envelope($pair, $s)]);
             $this->fail('Named reply loss did not occur.');
         } catch (RequestException $error) {
@@ -1007,7 +1082,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
                 $surfaces[] = file_get_contents($log);
             }
         }
-        $secrets = [...$secrets, $this->governmentBearer, $this->filesBearer, $this->identityBearer, $this->login['password']];
+        $secrets = [...$secrets, self::$governmentBearer, self::$filesBearer, self::$identityBearer, $this->login['password']];
         foreach ($secrets as $secret) {
             foreach ($surfaces as $surface) {
                 $this->assertFalse(str_contains($surface, $secret), 'Secret reached a durable surface.');
@@ -1032,7 +1107,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             });
         });
         $wire = new WireClient(new ContractCatalog(dirname(base_path(), 2).'/contracts'),
-            new OwnerEndpoint('government', 'identity', $this->identityUrl, $this->identityBearer, true), http: new Client(['handler' => $stack]));
+            new OwnerEndpoint('government', 'identity', self::$identityUrl, self::$identityBearer, true), http: new Client(['handler' => $stack]));
         app()->instance(ReviewerPrincipalValidator::class, new ReviewerPrincipalValidator($wire));
         app()->instance(AccountReader::class, new HttpIdentityAccountReader($wire, fn ($purpose) => new CallContext(CallContext::uuid(), CallContext::uuid(),
             ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
@@ -1051,7 +1126,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             });
         });
         app()->instance(ReviewerPrepareClient::class, new ReviewerPrepareClient(new WireClient(new ContractCatalog(dirname(base_path(), 2).'/contracts'),
-            new OwnerEndpoint('government', 'files', $this->filesUrl, $this->filesBearer, true), http: new Client(['handler' => $stack]))));
+            new OwnerEndpoint('government', 'files', self::$filesUrl, self::$filesBearer, true), http: new Client(['handler' => $stack]))));
     }
 
     private function envelope(array $pair, string $s, bool $status = false, ?string $notes = null): array
@@ -1063,7 +1138,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     private function headers(array $pair): array
     {
-        return ['Authorization' => 'Bearer '.$this->governmentBearer, 'X-Edufy-Files-Actor-Credential' => $pair['f']];
+        return ['Authorization' => 'Bearer '.self::$governmentBearer, 'X-Edufy-Files-Actor-Credential' => $pair['f']];
     }
 
     /**
@@ -1082,7 +1157,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $envelope = $this->envelope($pair, $s, $status, $notes);
         $envelope['payload'] = (array) $envelope['payload'];
         $started = hrtime(true);
-        $response = (new Client(['http_errors' => false]))->post($this->governmentUrl.'/internal/v1/vetting/'.($status ? 'approval-status' : 'approve'),
+        $response = (new Client(self::HTTP_OPTIONS))->post($this->governmentUrl.'/internal/v1/vetting/'.($status ? 'approval-status' : 'approve'),
             ['headers' => $this->headers($pair), 'json' => array_replace_recursive($envelope, $change)]);
         $body = json_decode((string) $response->getBody(), true);
 
@@ -1099,7 +1174,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $response = app(ReviewerAdmissionController::class)($request);
         $body = json_decode($response->getContent(), true);
 
-        return ['status' => $response->getStatusCode(), 'body' => $body, 'trace' => $this->trace($s, $status, $started, $body)];
+        return ['status' => $response->getStatusCode(), 'body' => $body, 'retry_after' => $response->headers->get('Retry-After'),
+            'replayed' => $response->headers->get('Edufy-Idempotent-Replay'), 'trace' => $this->trace($s, $status, $started, $body)];
     }
 
     /** Failure context only (never asserted on): fence, operation id, elapsed time and the shape of the reply. */
@@ -1113,8 +1189,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     {
         $envelope = (new CallContext(CallContext::uuid(), CallContext::uuid(), ReviewerPrepareClient::scope($this->v->ministry_id), $pair['f']))
             ->envelope(['prepared_operation_id' => $p, 'target_type' => 'ministry_staff_verification', 'target_id' => $this->v->id], false);
-        $response = (new Client(['http_errors' => false]))->post($this->filesUrl.'/internal/v1/attachments/status',
-            ['headers' => ['Authorization' => 'Bearer '.$this->filesBearer], 'json' => $envelope]);
+        $response = (new Client(self::HTTP_OPTIONS))->post(self::$filesUrl.'/internal/v1/attachments/status',
+            ['headers' => ['Authorization' => 'Bearer '.self::$filesBearer], 'json' => $envelope]);
 
         return ['status' => $response->getStatusCode(), 'body' => json_decode((string) $response->getBody(), true)];
     }

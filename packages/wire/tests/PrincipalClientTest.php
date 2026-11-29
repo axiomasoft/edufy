@@ -10,6 +10,8 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\PrincipalClient;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Outcome;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -62,7 +64,40 @@ final class PrincipalClientTest extends TestCase
         self::assertSame(2, $calls);
     }
 
+    public function test_busy_command_signals_reconciliation_without_an_automatic_retry(): void
+    {
+        $calls = 0;
+        $mock = new MockHandler([new Response(409, ['Retry-After' => '1'], $this->error('command_in_progress', 'unknown', true))]);
+        $wire = $this->wire($mock, $calls, 'commerce');
+        $context = new CallContext(self::id(1), self::id(2), ['type' => 'platform', 'owner' => 'commerce',
+            'id' => null, 'purpose' => 'reservations.release']);
+        $result = $wire->call('commerce.reservations.release', ['reservation_id' => self::id(4)], $context);
+        self::assertSame(ErrorCode::CommandInProgress, $result->error);
+        self::assertTrue($result->retryable);
+        self::assertSame(Outcome::Unknown, $result->outcome);
+        self::assertTrue($result->mustReconcile());
+        self::assertSame(1, $result->retryAfterSeconds);
+        self::assertSame(1, $calls);
+    }
+
+    public function test_rate_limit_exposes_only_positive_representable_delay_seconds(): void
+    {
+        foreach (['0012', '0', '-1', '+1', '1.5', '1, 2', 'Wed, 21 Oct 2015 07:28:00 GMT', str_repeat('9', 32), ''] as $header) {
+            $calls = 0;
+            $mock = new MockHandler([new Response(429, ['Retry-After' => $header], $this->error('rate_limited', retryable: true))]);
+            $result = $this->wire($mock, $calls, 'identity')->call('identity.principals.validate', ['audience' => 'school'], $this->context('cred'));
+            self::assertSame(ErrorCode::RateLimited, $result->error);
+            self::assertSame($header === '0012' ? 12 : null, $result->retryAfterSeconds);
+            self::assertSame(1, $calls);
+        }
+    }
+
     private function client(MockHandler $mock, int &$calls): PrincipalClient
+    {
+        return new PrincipalClient($this->wire($mock, $calls, 'identity'));
+    }
+
+    private function wire(MockHandler $mock, int &$calls, string $owner): WireClient
     {
         $stack = HandlerStack::create(function ($request, array $options) use ($mock, &$calls) {
             $calls++;
@@ -72,7 +107,7 @@ final class PrincipalClientTest extends TestCase
 
         $catalog = new ContractCatalog(dirname(__DIR__, 3).'/contracts');
 
-        return new PrincipalClient(new WireClient($catalog, new OwnerEndpoint('caller', 'identity', 'http://identity.test', str_repeat('k', 32), true), WireClient::BUDGETS, new Client(['handler' => $stack, 'http_errors' => false])));
+        return new WireClient($catalog, new OwnerEndpoint('caller', $owner, 'http://'.$owner.'.test', str_repeat('k', 32), true), WireClient::BUDGETS, new Client(['handler' => $stack, 'http_errors' => false]));
     }
 
     private function context(string $credential): CallContext

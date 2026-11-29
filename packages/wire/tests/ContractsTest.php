@@ -119,6 +119,13 @@ final class ContractsTest extends WireTestCase
         self::assertEqualsCanonicalizing(array_map(static fn (ErrorCode $c): string => $c->value, ErrorCode::cases()), $codes);
     }
 
+    public function test_command_in_progress_envelope_validates(): void
+    {
+        $error = (object) ['code' => 'command_in_progress', 'operation_id' => self::uuid(1), 'correlation_id' => self::uuid(2),
+            'retryable' => true, 'outcome' => 'unknown', 'details' => []];
+        self::assertSame([], self::catalog()->validator()->validate($error, SchemaValidator::BASE.'_shared/error.schema.json'));
+    }
+
     public function test_event_examples_validate(): void
     {
         $v = new SchemaValidator(self::contractsDir());
