@@ -21,6 +21,8 @@ foreach (['DB_CONNECTION' => 'pgsql', 'DB_SCHEMA' => 'platform', 'DB_DATABASE' =
 }
 $app = require $root.'/apps/platform/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// Let an uncaught exception fail this standalone CLI probe, including its child process.
+restore_exception_handler();
 config()->set('database.connections.pgsql.search_path', 'platform');
 DB::purge('pgsql');
 $pdo = DB::connection()->getPdo();
@@ -126,11 +128,27 @@ $relay->deliver($id, $token, $key);
 $check($effects($id) === 1, 'duplicate delivery does not repeat the effect');
 [$id] = $create();
 $registry->fail = true;
-$relay->deliver($id, $claim($id), $key);
+$old = $claim($id);
+$relay->deliver($id, $old, $key);
 $check($effects($id) === 0 && $inbox($id) === 0 && $state($id) === 'pending', 'handler rollback leaves one integration retry owner');
+$counters = $admin->prepare('SELECT attempts, out_of_order_deferrals FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = ?');
+$counters->execute([$id, $key]);
+$retry = $counters->fetch(PDO::FETCH_OBJ);
+$check((int) $retry->attempts === 1 && (int) $retry->out_of_order_deferrals === 0, 'handler rollback consumes one attempt and zero deferrals');
 $registry->fail = false;
 $admin->prepare("UPDATE integration.deliveries SET available_at=clock_timestamp()-interval '1 second' WHERE event_id=?::uuid")->execute([$id]);
-$relay->deliver($id, $claim($id), $key);
+$current = $claim($id);
+$releaseState = null;
+try {
+    $pdo->prepare('SELECT integration.releasedelivery(?::uuid, ?, ?::uuid)')->execute([$id, $key, $old]);
+} catch (PDOException $error) {
+    $releaseState = $error->getCode();
+}
+$pdo->prepare('SELECT integration.retrydelivery(?::uuid, ?, ?::uuid)')->execute([$id, $key, $old]);
+$counters->execute([$id, $key]);
+$leased = $counters->fetch(PDO::FETCH_OBJ);
+$check($releaseState === '40001' && $state($id) === 'leased' && (int) $leased->attempts === 2 && (int) $leased->out_of_order_deferrals === 0, 'stale release and retry preserve the new lease and counters');
+$relay->deliver($id, $current, $key);
 $check($effects($id) === 1 && $state($id) === 'completed', 'integration retry applies the rolled-back effect once');
 [$id] = $create();
 $old = $claim($id);

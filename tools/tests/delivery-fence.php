@@ -232,7 +232,7 @@ $publish($school, $orderHigh, ['notify.route_event'], '{"n":5}', 'agg-order', 2)
 $publish($school, $orderLow, ['notify.route_event'], '{"n":6}', 'agg-order', 1);
 $ready($admin, $orderHigh, 'notify.route_event');
 $gap = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
-$gapRow = $bind($admin, "SELECT state, disposition FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'", [$orderHigh])[0];
+$gapRow = $bind($admin, "SELECT state, disposition, attempts, out_of_order_deferrals FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'", [$orderHigh])[0];
 $ready($admin, $orderLow, 'notify.route_event');
 $low = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $ready($admin, $orderHigh, 'notify.route_event');
@@ -240,7 +240,7 @@ $high = $notifyConsumer->consume('notify.route_event', $known, $effect($notifica
 $publish($school, $orderOld, ['notify.route_event'], '{"n":7}', 'agg-order', 1);
 $old = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $orderCount = $countOf($notifications, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id IN (?::uuid, ?::uuid, ?::uuid)', [$orderHigh, $orderLow, $orderOld]);
-$check($gap === 'gap' && $gapRow->state === 'pending' && $gapRow->disposition === 'out_of_order' && $low === 'applied' && $high === 'applied' && $old === 'stale' && $orderCount === 2, 'out-of-order and stale revisions get an explicit disposition and one mutation each');
+$check($gap === 'gap' && $gapRow->state === 'pending' && $gapRow->disposition === 'out_of_order' && (int) $gapRow->attempts === 0 && (int) $gapRow->out_of_order_deferrals === 1 && $low === 'applied' && $high === 'applied' && $old === 'stale' && $orderCount === 2, 'out-of-order and stale revisions get an explicit disposition and one mutation each');
 
 $unknown = $uuid();
 $publish($school, $unknown, ['notify.route_event'], '{"kept":true}', 'agg-unknown', 1, 99);
@@ -254,7 +254,7 @@ $check($unknownOutcome === 'quarantine' && $unknownRow->state === 'dead' && $unk
 $dead = $uuid();
 $publish($school, $dead, ['files.delivery_fixture'], '{"n":8}', 'agg-dead', 1);
 $failures = 0;
-for ($attempt = 0; $attempt < 8; $attempt++) {
+for ($attempt = 0; $attempt < 12; $attempt++) {
     $ready($admin, $dead, 'files.delivery_fixture');
     $outcome = $filesConsumer->consume('files.delivery_fixture', $known, static function () use (&$failures): never {
         $failures++;
@@ -268,7 +268,7 @@ $deadRow = $bind($admin, "SELECT state, attempts, last_error FROM integration.de
 $deadPayload = $bind($admin, 'SELECT payload::text AS payload FROM integration.publications WHERE event_id = ?::uuid', [$dead])[0];
 $bind($files, "SELECT integration.replaydelivery(?::uuid, 'files.delivery_fixture')", [$dead]);
 $restored = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'delivery_fixture_effect', 'files.delivery_fixture'));
-$check($failures === 8 && $deadRow->state === 'dead' && (int) $deadRow->attempts === 8 && str_contains((string) $deadPayload->payload, '8') && $restored === 'applied' && $countOf($files, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$dead]) === 1, 'eight failures reach a recoverable dead letter and replay applies once');
+$check($failures === 12 && $deadRow->state === 'dead' && (int) $deadRow->attempts === 12 && str_contains((string) $deadPayload->payload, '8') && $restored === 'applied' && $countOf($files, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$dead]) === 1, '12 failures reach a recoverable dead letter and replay applies once');
 
 $intentEvent = $uuid();
 $external = 0;

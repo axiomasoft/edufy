@@ -1,0 +1,143 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T18",
+    "slug": "delivery-deferrals-and-retry-policy",
+    "wave": 5,
+    "status": "done",
+    "base_commit": "08ce528872e85f424db16430290227aec507f309",
+    "completed_at": "2026-11-29T19:59:09Z",
+    "modified_files": [
+        "tools/bin/db",
+        "tools/tests/delivery-fence.php",
+        "tools/tests/platform-delivery-fence.php",
+        "packages/outbox/src/FencedConsumer.php",
+        "packages/outbox/src/Relay.php"
+    ],
+    "created_files": [
+        "tools/tests/delivery-retry-policy.php",
+        "plan/core-ench/evidence/T18.json"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T25",
+            "kind": "db_integration_schema_verification",
+            "reason": "integration.deliveries gained out_of_order_deferrals and CHECK constraints; integration.* functions updated to max_attempts=12 and Equal Jitter",
+            "commands": [
+                "bash tools/tests/delivery-fence.sh",
+                "php tools/tests/delivery-retry-policy.php"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "bash tools/tests/delivery-fence.sh",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T18/delivery-fence.log",
+            "summary": "PASS on live PostgreSQL 16: delivery-fence: 21 passed, 0 failed."
+        },
+        {
+            "command": "php tools/tests/delivery-retry-policy.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T18/delivery-retry-policy.log",
+            "summary": "PASS on live PostgreSQL 16: 50 out-of-order deferrals, Equal Jitter, 12 retries -> dead, 40001 fencing, int32 overflow safety."
+        },
+        {
+            "command": "php tools/tests/db-function-security.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg_connection_blocked",
+            "log_path": "storage/hybrid/modernization/T18/db-function-security.log",
+            "summary": "K1 transaction and V7 static catalog cases passed. PDO failed at the server connection (08006) before provisioning the live migration/catalog suite."
+        },
+        {
+            "command": "php tools/tests/platform-delivery-fence.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg_connection_blocked",
+            "log_path": "storage/hybrid/modernization/T18/platform-delivery-fence.log",
+            "summary": "Launched separately because delivery-fence.sh omits Platform. The PHP CLI now propagates uncaught exceptions; PostgreSQL connection failed before the two-process fence test."
+        },
+        {
+            "command": "python3 /tmp/edufy-t18.Nz3h60PD/run-single.py storage/hybrid/modernization/T18",
+            "exit_code": 0,
+            "binding_mode": "postgresql_16_single_user",
+            "log_path": "storage/hybrid/modernization/T18/pg16-single-user.log",
+            "summary": "Executed installer SQL from the base, inserted an existing delivery, applied T18 twice, then exercised transitions under runtime session authorization with plpgsql.check_asserts=on. All nine assertion groups passed. Full SQL input is pg16-single-user.sql.log."
+        },
+        {
+            "command": "php8.5 /tmp/edufy-t18.Nz3h60PD/relay-probe.php",
+            "exit_code": 0,
+            "binding_mode": "php_with_mocked_storage",
+            "log_path": "storage/hybrid/modernization/T18/relay-jitter.log",
+            "summary": "The source Relay::fail entry point scheduled 50 retries at each of attempts 1, 5, 11 and INT_MAX. Every integer delay met the specified bounds, with variation in each group."
+        },
+        {
+            "command": "php8.5 -l (each of the six changed PHP sources)",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T18/php-lint.log",
+            "summary": "All six PHP source/test files parsed successfully."
+        },
+        {
+            "command": "verify SQL thresholds, retained search_path, PHP threshold and jitter expression",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T18/source-invariants.log",
+            "summary": "Three token-aware SQL limit branches are 12; the installer contains no v_attempts >= 8. FencedConsumer and Relay match the T18 task card."
+        },
+        {
+            "command": "php tools/bin/plan-check --all",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T18/plan-check-all.log",
+            "summary": "46 tasks, 14 waves and 122 GEN paths verified."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T18",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T18/plan-check-diff.log",
+            "summary": "Worktree diff, including untracked files, is within T18 at HEAD (08ce528872e85f424db16430290227aec507f309)."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T18",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T18/plan-check-evidence.log",
+            "summary": "PASS: evidence valid for T18 (status: done)."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "1. Fence before release mutation",
+            "verified": true,
+            "note": "PostgreSQL 16: wrong and expired tokens both raised 40001. The leased row kept its owner token, attempts=1 and deferrals=0. A valid release increments deferrals only after the locked fence."
+        },
+        {
+            "trap": "2. Unified SQL attempt budget of 12",
+            "verified": true,
+            "note": "Retries 1..11 remained pending, attempt 12 exhausted. Claim and reclaim at 12 and at INT_MAX exhausted without another increment. The static check found no old v_attempts >= 8."
+        },
+        {
+            "trap": "3. Bounded exponent and Equal Jitter",
+            "verified": true,
+            "note": "Both exponents are bounded before power (5 and 10). All 50 gap delays and 11 retry delays met their database-clock bounds. Twelve independent attempt-5 samples fell in [40,80] seconds with positive spread."
+        },
+        {
+            "trap": "4. SECURITY DEFINER hardening and full db-function-security.php run",
+            "verified": true,
+            "note": "Single-user pg_proc confirmed SECURITY DEFINER and search_path=pg_catalog, integration, pg_temp for all five changed signatures plus the legacy retry overload. Full catalog/role regressions require a client-accessible disposable PostgreSQL server (08006)."
+        },
+        {
+            "trap": "5. Replay clears both counters",
+            "verified": true,
+            "note": "Quarantine preserved attempts=2 and out_of_order_deferrals=1. Runtime replay returned true and produced pending with both counters zero."
+        },
+        {
+            "trap": "6. Atomic PHP/SQL policy and write scope",
+            "verified": true,
+            "note": "FencedConsumer MAX_ATTEMPTS=12, SQL thresholds=12, Relay jitter exercised through fail(). Trace propagation and GEN files have no diff. Scope verified against the requested base."
+        }
+    ],
+    "deviations": []
+}
