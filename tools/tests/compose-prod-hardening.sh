@@ -27,7 +27,7 @@ if grep -Eq 'COMPOSE_PARALLEL_LIMIT[[:space:]]*:?=[[:space:]]*1([[:space:]]|$)' 
   exit 1
 fi
 
-unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE SESSION_SECURE_COOKIE
+unset COMPOSE_PROFILES ADMIN_CACHE_STORE ADMIN_SESSION_DRIVER STUDENT_CACHE_STORE STUDENT_SESSION_DRIVER REDIS_MAXMEMORY SESSION_SECURE_COOKIE
 export DB_DATABASE=edufy_hardening DB_USERNAME=bootstrap DB_PASSWORD=bootstrap-probe
 for manifest in apps/*/service.json; do
   id="${manifest#apps/}"
@@ -67,30 +67,27 @@ for profile in default realtime; do
   options=()
   if [ "$profile" = realtime ]; then options+=(--profile realtime); fi
   docker compose --env-file /dev/null -f "$files_compose_file" "${options[@]}" config --format json >"$tmp/$profile-files.json"
+  "$php_bin" tools/bin/lib/secret-mount-check.php --compose-json="$tmp/$profile-files.json"
 done
-python3 - "$tmp" <<'PYTHON'
-import json, pathlib, sys
+python3 - "$tmp" "$php_bin" <<'PYTHON'
+import copy, json, pathlib, subprocess, sys
 root = pathlib.Path(sys.argv[1])
 for profile in ['default', 'realtime']:
     traditional = json.loads((root / (profile + '.json')).read_bytes())
     mounted = json.loads((root / (profile + '-files.json')).read_bytes())
-    sources = mounted.pop('secrets')
     for role, app in mounted['services'].items():
-        mounts = app.pop('secrets', [])
+        mounts = [mount for mount in app['volumes'] if mount['type'] == 'bind']
         env = app['environment'] if 'environment' in app else {}
         other = traditional['services'][role].get('environment', {})
         if role == 'redis':
             assert not mounts
             continue
+        service = role.split('-')[0]
         if role == 'pgsql':
-            assert env.pop('POSTGRES_PASSWORD_FILE') == '/run/secrets/postgres_password'
+            assert env.pop('POSTGRES_PASSWORD_FILE') == '/run/secrets/pgsql/POSTGRES_PASSWORD'
             del other['POSTGRES_PASSWORD']
-            want = {'postgres_password': 'pgsql/POSTGRES_PASSWORD'}
         else:
-            owner = role.split('-')[0]
-            want = {'app_key': owner+'/APP_KEY', 'wire.json': owner+'/wire.json'}
             if 'DB_PASSWORD' in other:
-                want['db_password'] = owner+'/DB_PASSWORD'
                 del other['DB_PASSWORD']
             del other['APP_KEY']
             credentials = {key for key in other if key.endswith('_CREDENTIAL')}
@@ -98,14 +95,40 @@ for profile in ['default', 'realtime']:
                 del other[key]
             assert set(filter(None, env.pop('EDUFY_WIRE_CREDENTIAL_NAMES', '').split(','))) == credentials, role
             assert env.pop('EDUFY_RUNTIME_SECRET_FILES') == '1'
-        assert {m['target']: sources[m['source']]['file'] for m in mounts} == {
-            key: str(root/'secrets'/path) for key, path in want.items()}, role
+            assert env.pop('EDUFY_RUNTIME_SECRETS_DIR') == '/run/secrets/' + service
+        assert len(mounts) == 1, role
+        app['volumes'].remove(mounts[0])
     # Compose preserves x-* generator anchors as informational metadata.
     for model in (mounted, traditional):
         for key in list(model):
             if key.startswith('x-'):
                 del model[key]
     assert mounted == traditional, [k for k in mounted if mounted[k] != traditional.get(k)]
+
+model = json.loads((root / 'default-files.json').read_bytes())
+fixture = root / 'invalid-files.json'
+for case in ('legacy', 'writable', 'missing', 'create', 'file', 'root', 'release', 'foreign'):
+    mutated = copy.deepcopy(model)
+    volumes = mutated['services']['school-http']['volumes']
+    mount = next(mount for mount in volumes if mount['type'] == 'bind')
+    if case == 'legacy':
+        mutated['secrets'] = {'app_key': {'file': mount['source'] + '/APP_KEY'}}
+    elif case == 'writable':
+        mount['read_only'] = False
+    elif case == 'missing':
+        volumes.remove(mount)
+    elif case == 'create':
+        mount['bind']['create_host_path'] = True
+    elif case == 'file':
+        volumes.append({**mount, 'target': '/run/secrets/school/APP_KEY', 'source': mount['source'] + '/APP_KEY'})
+    else:
+        source = root / 'secrets' / {'root': '', 'release': 'release', 'foreign': 'student'}[case]
+        volumes.append({**mount, 'target': '/other', 'source': str(source)})
+    fixture.write_text(json.dumps(mutated))
+    argv = [sys.argv[2], 'tools/bin/lib/secret-mount-check.php', f'--compose-json={fixture}']
+    result = subprocess.run(argv, capture_output=True)
+    assert result.returncode == 1 and b'secret mount drift' in result.stderr, case
+print('compose-prod-hardening: rejected eight invalid secret mount models')
 PYTHON
 
 "$php_bin" /dev/stdin "$ROOT" "$tmp" <<'PHP'
@@ -208,10 +231,8 @@ function violations(array $config, array $expected): array
         if ($manifest['kind'] === 'bff') {
             $check(array_filter(array_keys($env), static fn ($key) => str_starts_with($key, 'DB_')) === [], "$name.DB");
             $check(($env['CACHE_STORE'] ?? null) === 'redis', "$name.CACHE_STORE");
-            $check(($env['SESSION_DRIVER'] ?? null) === ($id === 'student' ? 'file' : 'redis'), "$name.SESSION_DRIVER");
-            if ($id === 'student') {
-                $check(($env['SESSION_FILES'] ?? null) === '/var/www/html/storage/framework/sessions', "$name.SESSION_FILES");
-            }
+            $check(($env['SESSION_DRIVER'] ?? null) === 'redis', "$name.SESSION_DRIVER");
+            $check(! array_key_exists('SESSION_FILES', $env), "$name.SESSION_FILES");
         } else {
             $deps[] = 'pgsql';
             foreach (['DB_CONNECTION' => 'pgsql', 'DB_HOST' => 'pgsql', 'DB_PORT' => '5432', 'DB_DATABASE' => getenv('DB_DATABASE'),
@@ -272,6 +293,8 @@ function violations(array $config, array $expected): array
         $check(mountedVolume($app, $name.'_data', $target), "$name.volumes");
         $check(empty($app['tmpfs']), "$name.tmpfs");
     }
+    $check(($actual['redis']['command'] ?? null) === ['redis-server', '--appendonly', 'yes', '--appendfsync',
+        'everysec', '--maxmemory', '512mb', '--maxmemory-policy', 'noeviction'], 'redis.command');
     foreach (['ai', 'school', 'government', 'notifications', 'community'] as $caller) {
         $credential = strtoupper($caller).'_PLATFORM_ACK_DIRECTORY_CREDENTIAL';
         $hash = 'PLATFORM_'.strtoupper($caller).'_ACK_DIRECTORY_CREDENTIAL_SHA256';
@@ -335,6 +358,7 @@ $negative = [
     'school-worker.stop_signal' => static function (array &$s): void { $s['school-worker']['stop_signal'] = 'SIGQUIT'; },
     'school-scheduler.volumes.storage' => static function (array &$s): void { unset($s['school-scheduler']['volumes'][0]['volume']['nocopy']); },
     'redis.volumes' => static function (array &$s): void { $s['redis']['volumes'][0]['volume']['nocopy'] = true; },
+    'redis.command' => static function (array &$s): void { $s['redis']['command'][8] = 'allkeys-lru'; },
     'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql/data']; },
 ];
 foreach ($negative as $property => $mutate) {

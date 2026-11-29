@@ -11,19 +11,24 @@ use stdClass;
 /** Read the secrets mounted for this application before Laravel reads its configuration. */
 final class FileSecrets
 {
-    public static function load(string $directory = '/run/secrets'): void
+    public static function load(?string $directory = null): void
     {
         if (getenv('EDUFY_RUNTIME_SECRET_FILES') !== '1') {
             return;
         }
 
-        $key = self::read($directory.'/app_key');
+        if ($directory === null || $directory === '') {
+            $configured = getenv('EDUFY_RUNTIME_SECRETS_DIR');
+            $directory = $configured === false || $configured === '' ? '/run/secrets' : $configured;
+        }
+
+        $key = self::resolveSecretFile($directory, 'APP_KEY', 'app_key');
         if (! str_starts_with($key, 'base64:') || strlen((string) base64_decode(substr($key, 7), true)) !== 32) {
             throw new RuntimeException('Invalid mounted application key.');
         }
         $secrets = ['APP_KEY' => $key];
         if (getenv('DB_CONNECTION') === 'pgsql') {
-            $password = self::read($directory.'/db_password');
+            $password = self::resolveSecretFile($directory, 'DB_PASSWORD', 'db_password');
             if (strpbrk($password, "\r\n") !== false) {
                 throw new RuntimeException('Invalid mounted database password.');
             }
@@ -52,13 +57,40 @@ final class FileSecrets
         }
     }
 
-    private static function read(string $path): string
+    private static function resolveSecretFile(string $directory, string $canonicalName, string $legacyName): string
     {
-        $value = @file_get_contents($path);
-        if ($value === false || trim($value) === '' || str_contains($value, "\0")) {
+        $canonical = $directory.'/'.$canonicalName;
+        $legacy = $directory.'/'.$legacyName;
+        if (file_exists($canonical) || is_link($canonical)) {
+            return self::read($canonical, file_exists($legacy) || is_link($legacy) ? $legacy : null);
+        }
+
+        return self::read(file_exists($legacy) || is_link($legacy) ? $legacy : $canonical);
+    }
+
+    private static function read(string $path, ?string $duplicate = null): string
+    {
+        $value = self::readBytes($path);
+        if ($duplicate !== null) {
+            $other = self::readBytes($duplicate);
+            if (trim($value) !== trim($other)) {
+                throw new RuntimeException('Ambiguous duplicate secret file: '.basename($path).'/'.basename($duplicate).'.');
+            }
+        }
+        if (trim($value) === '') {
             throw new RuntimeException('Missing or invalid mounted secret: '.basename($path));
         }
 
         return rtrim($value, "\r\n");
+    }
+
+    private static function readBytes(string $path): string
+    {
+        $value = is_file($path) ? @file_get_contents($path) : false;
+        if ($value === false || str_contains($value, "\0")) {
+            throw new RuntimeException('Missing or invalid mounted secret: '.basename($path));
+        }
+
+        return $value;
     }
 }

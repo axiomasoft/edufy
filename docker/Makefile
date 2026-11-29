@@ -324,6 +324,9 @@ PROD_HEALTH_SCRIPT = \
 prod-doctor:
 	@set -eu; \
 	config="$$( $(COMPOSE_PROD) config --format json )"; \
+	if [ "$$EDUFY_SECRET_MODE" = files ]; then \
+		printf '%s\n' "$$config" | $(PROD_PHP) tools/bin/lib/secret-mount-check.php --compose-json=-; \
+	fi; \
 	roles="$$(printf '%s\n' "$$config" | $(PROD_PHP) -r '$(PROD_HEALTH_SCRIPT)')"; \
 	if [ -n "$(SERVICE)" ]; then \
 		if ! roles="$$(printf '%s\n' "$$roles" | grep -Fx -e "$(SERVICE)=required" -e "$(SERVICE)=optional")"; then \
@@ -349,6 +352,12 @@ prod-doctor:
 				running:required) echo "FAIL: $$service ($$container) missing health status"; status=1; continue ;; \
 				*) echo "FAIL: $$service ($$container) $$state"; status=1; continue ;; \
 			esac; \
+			if [ "$$EDUFY_SECRET_MODE" = files ] && [ "$$service" != redis ]; then \
+				if ! EDUFY_DOCKER_BIN="$(PROD_DOCKER)" $(PROD_PHP) tools/bin/lib/secret-mount-check.php \
+					--container="$$container" --service="$${service%%-*}" --secrets-dir="$$EDUFY_SECRETS_DIR"; then \
+					status=1; continue; \
+				fi; \
+			fi; \
 			case "$$service" in \
 				*-http) if ! "$(PROD_DOCKER)" exec "$$container" curl -fsS http://127.0.0.1:8080/up >/dev/null; then \
 					echo "FAIL: $$service ($$container) /up"; status=1; continue; \

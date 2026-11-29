@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Component;
 
+use App\StudentServiceProvider;
 use App\Workspace\HttpStudentWorkspaceRelay;
 use App\Workspace\StudentWorkspaceRelayPort;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\SyntheticStudentWorkspaceRelay;
 
 require_once dirname(__DIR__).'/Fixtures/SyntheticStudentWorkspaceRelay.php';
@@ -416,6 +419,50 @@ final class StudentSessionContinuationTest extends ServiceTestCase
             ->assertStatus(503)
             ->assertExactJson(['state' => 'unavailable']);
         self::assertCount(0, $this->witness->calls);
+    }
+
+    public static function secureCookiePolicies(): array
+    {
+        return [
+            'secure' => ['true', true],
+            'insecure' => ['false', false],
+            'request-aware' => ['null', null],
+            'secure default' => [null, true],
+        ];
+    }
+
+    #[DataProvider('secureCookiePolicies')]
+    public function test_production_provider_keeps_redis_and_applies_the_cookie_policy(?string $setting, ?bool $expected): void
+    {
+        $server = $_SERVER;
+        $env = $_ENV;
+        $previous = getenv('SESSION_SECURE_COOKIE');
+        $environment = $this->app->environment();
+        $session = config('session');
+        try {
+            $_SERVER['APP_ENV'] = 'production';
+            $_SERVER['SESSION_DRIVER'] = 'redis';
+            if ($setting === null) {
+                unset($_SERVER['SESSION_SECURE_COOKIE'], $_ENV['SESSION_SECURE_COOKIE']);
+                putenv('SESSION_SECURE_COOKIE');
+            } else {
+                $_SERVER['SESSION_SECURE_COOKIE'] = $setting;
+            }
+            $this->app->detectEnvironment(static fn (): string => Env::get('APP_ENV'));
+            // Laravel sets the driver from SESSION_DRIVER before providers boot.
+            config(['session.driver' => Env::get('SESSION_DRIVER')]);
+            (new StudentServiceProvider($this->app))->boot();
+
+            self::assertTrue($this->app->environment('production'));
+            self::assertSame('redis', config('session.driver'));
+            self::assertSame($expected, config('session.secure'));
+        } finally {
+            $_SERVER = $server;
+            $_ENV = $env;
+            putenv($previous === false ? 'SESSION_SECURE_COOKIE' : 'SESSION_SECURE_COOKIE='.$previous);
+            $this->app->detectEnvironment(static fn (): string => $environment);
+            config(['session' => $session]);
+        }
     }
 
     private function withAiSession(): self

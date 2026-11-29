@@ -36,9 +36,10 @@ final class FileSecretsTest extends TestCase
         (new Filesystem)->deleteDirectory($this->directory);
     }
 
-    public function test_owner_loads_its_mounted_values_before_config_boots(): void
+    public function test_owner_loads_legacy_files_from_an_explicit_directory_before_config_boots(): void
     {
         putenv('DB_CONNECTION=pgsql');
+        putenv('EDUFY_RUNTIME_SECRETS_DIR='.$this->directory.'/absent');
         $token = str_repeat('t', 32);
         file_put_contents($this->directory.'/db_password', "owner-fixture\n");
         file_put_contents($this->directory.'/wire.json', json_encode(['SCHOOL_GOVERNMENT_CREDENTIAL' => $token]));
@@ -51,11 +52,50 @@ final class FileSecretsTest extends TestCase
         }
     }
 
+    public function test_owner_loads_canonical_files_from_the_environment_directory(): void
+    {
+        rename($this->directory.'/app_key', $this->directory.'/APP_KEY');
+        file_put_contents($this->directory.'/DB_PASSWORD', "canonical-fixture\n");
+        putenv('DB_CONNECTION=pgsql');
+        putenv('EDUFY_RUNTIME_SECRETS_DIR='.$this->directory);
+
+        FileSecrets::load('');
+
+        self::assertSame($this->appKey, getenv('APP_KEY'));
+        self::assertSame('canonical-fixture', getenv('DB_PASSWORD'));
+    }
+
+    public function test_equal_trimmed_duplicates_use_the_canonical_file(): void
+    {
+        file_put_contents($this->directory.'/APP_KEY', $this->appKey."\r\n");
+        file_put_contents($this->directory.'/app_key', ' '.$this->appKey."\n");
+        putenv('DB_CONNECTION');
+
+        FileSecrets::load($this->directory);
+
+        self::assertSame($this->appKey, getenv('APP_KEY'));
+    }
+
+    public function test_conflicting_duplicate_keys_fail_before_exporting_secrets(): void
+    {
+        file_put_contents($this->directory.'/APP_KEY', 'base64:'.base64_encode(random_bytes(32)));
+        putenv('APP_KEY=original');
+        try {
+            FileSecrets::load($this->directory);
+            self::fail('Accepted conflicting keys');
+        } catch (RuntimeException $error) {
+            self::assertSame('Ambiguous duplicate secret file: APP_KEY/app_key.', $error->getMessage());
+        }
+        self::assertSame('original', getenv('APP_KEY'));
+    }
+
     public function test_bff_loads_without_a_database_file(): void
     {
+        rename($this->directory.'/app_key', $this->directory.'/APP_KEY');
+        putenv('EDUFY_RUNTIME_SECRETS_DIR='.$this->directory);
         putenv('DB_CONNECTION');
         putenv('DB_PASSWORD');
-        FileSecrets::load($this->directory);
+        FileSecrets::load();
         self::assertSame($this->appKey, getenv('APP_KEY'));
         self::assertFalse(getenv('DB_PASSWORD'));
     }
