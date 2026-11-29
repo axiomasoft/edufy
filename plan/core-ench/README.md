@@ -20,7 +20,7 @@ plan/core-ench/
     baseline.json           # Версии стека, 14 сервисов, 21 модуль, ложные находки аудитов, trigger-gated отложенное
     hash-stores.json        # Все 14 миграций с wire/input/actor/request hash-хранилищами
     sql-functions.json      # Все 148 объявлений SQL-функций (вкл. SECURITY DEFINER и search_path)
-    generated-files.json    # Полный раскрытый список GEN-файлов (без wildcard) для интеграционных барьеров
+    generated-files.json    # 122 точных GEN-пути для интеграционных барьеров, включая 14 файлов AST facts
     agent-drift.json        # Все 54 подтверждённых вхождения legacy-дрейфа в .claude/
   specs/                    # Библиотека переиспользуемых спецификаций с готовыми примерами кода/SQL/YAML/JSON
     S00-execution-contract.md
@@ -57,6 +57,8 @@ plan/core-ench/
 4. **Не переоткрывай закрытые решения:** все архитектурные развилки закрыты в `plan/core-ench/decisions.md`. Если ты нашёл противоречие с живым кодом — остановись, запиши `status: "blocked"` в `plan/core-ench/evidence/TXX.json` и укажи точный файл/строку.
 5. **Никаких «и связанных файлов» и `artisan test` из корня:** все тесты запускаются через `tools/bin/suite`, `php tools/bin/test`, `php tools/tests/...` или `bash tools/tests/...`. Живые логи пиши в `storage/hybrid/modernization/TXX/` (вне пакетных деревьев).
 6. **Обязательная квитанция доказательств:** задача считается выполненной ТОЛЬКО после создания валидного `plan/core-ench/evidence/TXX.json` со всеми выполненными командами, exit-кодами и пройденным чеклистом ловушек ревьюера.
+
+При `uses_gen_set: true` разрешённые GEN-пути берутся из `inventory/generated-files.json`. Действующий инвентарь содержит 122 пути, из них 14 — файлы `architecture/generated/ast-facts/<service>.json`. В карточках `T08`, `T25`, `T33` и `T45` встречается устаревшее число 108.
 
 ## 3. Железные правила для Единого Ревьюера
 

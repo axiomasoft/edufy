@@ -1,0 +1,83 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T01",
+  "slug": "freeze-plan-contract",
+  "wave": 0,
+  "status": "done",
+  "base_commit": "bf43f9909c62b80d1dda6c37d9e6906a70a26cd3",
+  "completed_at": "2026-11-29T17:09:58Z",
+  "modified_files": [
+    "plan/core-ench/README.md"
+  ],
+  "created_files": [
+    "tools/bin/plan-check",
+    "tools/tests/plan-check.php",
+    "plan/core-ench/evidence/T01.json"
+  ],
+  "canonical_metadata_deltas": [],
+  "checks": [
+    {
+      "command": "php tools/bin/plan-check --all",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T01/plan-check-all.log",
+      "summary": "Проверены 46 задач, 14 волн и 122 GEN-пути. DAG, области записи, ссылки на спецификации, front matter и ростер согласованы."
+    },
+    {
+      "command": "php tools/tests/plan-check.php",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T01/plan-check-tests.log",
+      "summary": "Прошли группы N1–N7. В N5 обе новые фикстуры отклонены с указанием tools/bin/*.php: нумерованный пункт под меткой create и строка продолжения маркированного пункта."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T01 --base=bf43f9909c62b80d1dda6c37d9e6906a70a26cd3",
+      "exit_code": 0,
+      "binding_mode": "git_worktree",
+      "log_path": "storage/hybrid/modernization/T01/verify-diff.log",
+      "summary": "Все пути в Git-дельте, включая новые файлы, входят в write_scope T01. Матрица областей записи и GEN-инвентарь прочитаны из базового коммита."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T01",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T01/verify-evidence.log",
+      "summary": "Обновлённая квитанция T01 прошла проверку схемы и инвариантов."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Автономный исполняемый PHP CLI",
+      "verified": true,
+      "note": "Прямой запуск tools/bin/plan-check --all прошёл. Self-test вызывает валидатор через PHP с -n без загрузки приложения, Composer и БД."
+    },
+    {
+      "trap": "Нормализация путей до проверки коллизий и запрет traversal и wildcard",
+      "verified": true,
+      "note": "N1 выявляет коллизии путей с ./, // и обратной косой чертой. N4 отклоняет .., абсолютные пути, *, ? и [. N5 отклоняет wildcard в секции 3 после метки create, внутри пути с повторяющимися **, в нумерованном пункте и на строке продолжения. Все 46 исходных карточек проходят проверку."
+    },
+    {
+      "trap": "Изоляция всех 122 GEN-путей от source-задач",
+      "verified": true,
+      "note": "Инвентарь включает 14 канонических AST-файлов. N3 отклоняет AGENTS.md и AST-файл в source scope, uses_gen_set у source-задачи и усечённый инвентарь."
+    },
+    {
+      "trap": "Квитанция проверяет результаты, расположение логов и ближайший барьер",
+      "verified": true,
+      "note": "N7 проверяет требования к результатам и ловушкам при done, отклоняет лог вне каталога задачи при done и blocked, принимает дельту T03 для T08 и отклоняет её для T17."
+    },
+    {
+      "trap": "N1–N7 запускают CLI на изолированных фикстурах",
+      "verified": true,
+      "note": "Тест вызывает настоящий tools/bin/plan-check в дочерних процессах. Временные фикстуры удаляются в finally."
+    },
+    {
+      "trap": "Git-дельта T01 в пределах write_scope",
+      "verified": true,
+      "note": "Дельта, включая новые файлы и квитанцию, проверена относительно bf43f9909c62b80d1dda6c37d9e6906a70a26cd3. N6 подтверждает, что изменения матрицы и GEN-инвентаря не расширяют полномочия в проверяемой Git-дельте."
+    }
+  ],
+  "deviations": [
+    "Карточки T08, T25, T33 и T45 содержат устаревшее число 108 для GEN. Правило для действующего инвентаря из 122 путей уточнено в README. Полномочия задач заданы write-scopes.json и inventory/generated-files.json."
+  ]
+}
