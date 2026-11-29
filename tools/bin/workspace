@@ -97,7 +97,7 @@ if ($command === 'manifest' && ($flags === ['--write'] || $flags === ['--check']
 fwrite(STDERR, "Usage: tools/bin/workspace check [--json] | manifest --write|--check\n");
 exit(64);
 
-/** @return list<string> W10: drift between tools/bin/new-service output and the committed apps (P13). */
+/** @return list<string> W10: generated app drift and legacy entries in local Compose. */
 function generatorDrift(string $root): array
 {
     exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($root.'/tools/bin/new-service').' --check 2>&1', $output, $status);

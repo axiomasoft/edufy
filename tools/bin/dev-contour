@@ -1,0 +1,443 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+write_routers() {
+    mkdir -p .contour/web
+    cat > .contour/app.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Showcase\Application\Enrollment\ActivateRequest;
+use Showcase\Domain\Models\EnrollmentRequest;
+
+require getcwd().'/vendor/autoload.php';
+$app = require getcwd().'/bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
+$kernel->bootstrap();
+
+if (getenv('DB_SCHEMA') === 'school') {
+    // The actual owner handles authentication, policy and idempotency.
+    config(['school.wire.credentials' => [[
+        'caller' => 'public',
+        'sha256' => hash('sha256', (string) getenv('SCENARIO_SCHOOL_CREDENTIAL')),
+        'operations' => ['school.enrollment.activate'],
+        'testing' => true,
+    ]]]);
+} else {
+    // Scenario-only HTTP ingress for the existing Showcase action.
+    Route::post('/_contour/enrollment/activate', static function (Request $request) {
+        $input = $request->validate([
+            'school_id' => 'required|uuid',
+            'request_id' => 'required|uuid',
+            'student_id' => 'required|uuid',
+            'actor_id' => 'required|uuid',
+            'order_id' => 'required|uuid',
+            'enrolled_at' => 'required|date_format:Y-m-d',
+        ]);
+
+        return app(TenantContext::class)->runFor(new TenantKey('school', $input['school_id']), static function () use ($input) {
+            app(ActivateRequest::class)->execute(
+                requestId: $input['request_id'],
+                studentId: $input['student_id'],
+                educationForm: 'distance',
+                enrolledAt: $input['enrolled_at'],
+                actorId: $input['actor_id'],
+                entryOrderId: $input['order_id'],
+            );
+            $enrollment = EnrollmentRequest::query()->findOrFail($input['request_id']);
+
+            return response()->json([
+                'operation_id' => $enrollment->activation_operation_id,
+                'enrollment_id' => $enrollment->enrollment_id,
+            ]);
+        });
+    });
+}
+
+$request = Request::capture();
+$response = $kernel->handle($request);
+if ($request->is('internal/v1/enrollment/activate') && $response->getStatusCode() === 200) {
+    $operation = $request->input('operation_id');
+    $replay = $response->headers->get('Edufy-Idempotent-Replay') === 'true' ? 'true' : 'false';
+    error_log("enrollment wire 200 operation=$operation replay=$replay");
+}
+$response->send();
+$kernel->terminate($request, $response);
+PHP
+
+    cat > .contour/identity.php <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if ($path === '/ready') {
+    http_response_code(200);
+    return;
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ! hash_equals(
+    'Bearer '.getenv('SCENARIO_IDENTITY_CREDENTIAL'),
+    $_SERVER['HTTP_AUTHORIZATION'] ?? '',
+)) {
+    http_response_code(401);
+    return;
+}
+
+$envelope = json_decode(file_get_contents('php://input'), true) ?? [];
+$operation = $envelope['operation_id'] ?? '';
+$payload = $envelope['payload'] ?? [];
+if (! is_string($operation) || ! preg_match('/^[0-9a-f-]{36}$/D', $operation)) {
+    http_response_code(400);
+    return;
+}
+$expires = gmdate(DATE_ATOM, time() + 300);
+$result = match ($path) {
+    '/internal/v1/guardianship/read' => ['links' => []],
+    '/internal/v1/principals/exchange' => ['actor_credential' => 'contour-fixture-'.$operation, 'expires_at' => $expires],
+    '/internal/v1/principals/validate' => [
+        'account_id' => '01920000-0000-7000-8000-000000000001',
+        'session_revision' => 1,
+        'principal_revision' => 1,
+        'expires_at' => $expires,
+    ],
+    '/internal/v1/consent/read' => ['consents' => [], 'revocations' => []],
+    '/internal/v1/consent/grant', '/internal/v1/consent/revoke' => [
+        'id' => $operation,
+        'actor_id' => $payload['actor_id'] ?? '',
+        'student_id' => $payload['student_id'] ?? '',
+        'type' => $payload['type'] ?? '',
+        'school_id' => $payload['school_id'] ?? null,
+        'policy_version' => $payload['policy_version'] ?? '',
+        'granted' => $path === '/internal/v1/consent/grant',
+        'granted_at' => gmdate(DATE_ATOM),
+    ],
+    default => null,
+};
+if ($result === null) {
+    http_response_code(404);
+    return;
+}
+header('Content-Type: application/json');
+echo json_encode([
+    'operation_id' => $operation,
+    'status' => 'done',
+    'revision' => null,
+    'data' => ['result' => $result],
+], JSON_THROW_ON_ERROR);
+PHP
+}
+
+setup() {
+    if [[ ! -f .contour/dependencies-ready ]]; then
+        # Stage source only. Composer installs locked dependencies into this project's volume.
+        tar -C /checkout --exclude=vendor --exclude=node_modules --exclude=.env --exclude='.env.*' \
+            --exclude=auth.json --exclude='apps/*/storage/*' --exclude='apps/*/bootstrap/cache/*.php' \
+            -cf - architecture/manifests contracts tools/bin packages apps/{school,public} modules/{school,public} \
+            | tar -xf -
+        for manifest in /checkout/apps/*/service.json; do
+            app_dir="apps/$(basename "$(dirname "$manifest")")"
+            mkdir -p "$app_dir"
+            cp "$manifest" "$app_dir/service.json"
+        done
+        mkdir -p .private/azguard-private/packages/core
+        tar -C /azguard --exclude=vendor --exclude=node_modules --exclude=.git -cf - . \
+            | tar -xf - -C .private/azguard-private/packages/core
+
+        for service in public school; do
+            for attempt in 1 2 3; do
+                if composer -d "apps/$service" install --no-dev --no-interaction --no-scripts --no-progress --prefer-dist; then
+                    break
+                fi
+                [[ $attempt != 3 ]] || fail "Composer could not install $service's locked dependencies"
+            done
+            mkdir -p "apps/$service/"{storage/framework/cache/data,storage/framework/sessions,storage/framework/views,storage/logs,bootstrap/cache}
+            chown -R www-data:www-data "apps/$service/"{bootstrap/cache,storage}
+        done
+        write_routers
+        touch .contour/dependencies-ready
+    fi
+
+    while IFS= read -r role; do
+        export "EDUFY_DB_PASSWORD_${role^^}=$DB_PASSWORD"
+    done < <(php tools/bin/db roles | php -r '
+        $plan = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($plan["roles"] as $entry) {
+            if ($entry["login"]) {
+                echo $entry["role"], PHP_EOL;
+            }
+        }
+    ')
+    php tools/bin/db provision
+    php tools/bin/db migrate public
+    php tools/bin/db migrate school
+}
+
+worker() {
+    rm -f /tmp/contour-worker-ready
+    while true; do
+        php artisan queue:work --queue=school --sleep=1 --max-time=5 --stop-when-empty --no-interaction
+        php artisan edufy:outbox:sweep --no-interaction
+        touch /tmp/contour-worker-ready
+        sleep 2
+    done
+}
+
+usage() {
+    cat <<'USAGE'
+Usage:
+  tools/bin/dev-contour list
+  tools/bin/dev-contour up enrollment [--run-id=<id>] [--keep]
+  tools/bin/dev-contour verify enrollment [--run-id=<id>] [--out=<receipt.json>] [--keep]
+  tools/bin/dev-contour down enrollment [--run-id=<id>]
+USAGE
+}
+
+fail() {
+    printf 'dev-contour: %s\n' "$*" >&2
+    exit 1
+}
+
+compose() {
+    docker compose --project-name "$project" -f docker/compose.scenarios.yaml --profile enrollment "$@"
+}
+
+pg() {
+    compose exec -T scenario-pgsql psql -XqAt -v ON_ERROR_STOP=1 \
+        -U contour_admin -d contour "$@"
+}
+
+cleanup() {
+    local status=$?
+    trap - EXIT
+    if [[ $status != 0 ]]; then
+        compose logs --no-color >&2 || true
+    fi
+    if [[ $keep == false ]]; then
+        compose down -v --remove-orphans || status=1
+    fi
+    exit "$status"
+}
+
+start() {
+    compose up -d --wait --wait-timeout 90 scenario-pgsql
+    if [[ $(pg -c "SELECT to_regclass('identity.users') IS NOT NULL") != t ]]; then
+        local pin cache
+        local -a setup_args=()
+        pin=$(python3 -c 'import json; print(next(r["commit"] for r in json.load(open("architecture/manifests/private-packages.json"))["repositories"] if r["id"] == "azguard-private"))')
+        export EDUFY_CONTOUR_AZGUARD
+        EDUFY_CONTOUR_AZGUARD=$(realpath "${EDUFY_CONTOUR_AZGUARD:-.private/azguard-private}")
+        [[ $(git -C "$EDUFY_CONTOUR_AZGUARD" rev-parse HEAD) == "$pin" ]] \
+            || fail "AzGuard checkout must be at $pin. Run php tools/bin/fetch-private --only=azguard-private or set EDUFY_CONTOUR_AZGUARD."
+        if [[ -n ${EDUFY_CONTOUR_COMPOSER_CACHE:-} ]]; then
+            cache=$(realpath -e "$EDUFY_CONTOUR_COMPOSER_CACHE")
+            [[ -d $cache ]] || fail 'EDUFY_CONTOUR_COMPOSER_CACHE must be a cache directory'
+            setup_args+=(--volume "$cache:/composer-cache:ro" -e COMPOSER_CACHE_DIR=/composer-cache -e COMPOSER_CACHE_READ_ONLY=1)
+        fi
+        compose build scenario-setup
+        compose run --rm -T --no-deps "${setup_args[@]}" scenario-setup
+        pg <<'SQL'
+BEGIN;
+-- Only the two columns K1 reads. The identity-fixture does not boot the Identity owner.
+CREATE TABLE identity.users (id uuid PRIMARY KEY, merged_into_id uuid);
+ALTER TABLE identity.users OWNER TO identity_owner;
+GRANT SELECT (id, merged_into_id), UPDATE (id) ON identity.users TO identity_k1;
+COMMIT;
+SQL
+    fi
+    compose up -d --wait --wait-timeout 90 identity-fixture school-http school-worker public-http
+    for service in school-http public-http; do
+        compose exec -T "$service" curl -fsS --max-time 5 http://127.0.0.1:8080/ready
+        printf '\n'
+    done
+}
+
+activate() {
+    compose exec -T public-http curl -sS --max-time 20 --write-out '\n%{http_code}\n' \
+        -H 'Accept: application/json' -H 'Content-Type: application/json' --data-binary "$1" \
+        http://127.0.0.1:8080/_contour/enrollment/activate
+}
+
+verify() {
+    local school actor student site request order date failure_check body first custody replay wire result attempt
+    read -r school actor student site request order <<< "$(python3 -c 'import uuid; print(*(uuid.uuid4() for _ in range(6)))')"
+    date=$(date -u +%F)
+    failure_check="contour_rolling_back_${request//-/}"
+    pg -v school="$school" -v actor="$actor" -v student="$student" -v site="$site" \
+        -v request="$request" -v order="$order" -v failure_check="$failure_check" -v date="$date" <<'SQL'
+BEGIN;
+-- The school census trigger resolves its tables using the caller's search path.
+SET LOCAL search_path TO school, public;
+INSERT INTO identity.users (id) VALUES (:'actor'), (:'student');
+INSERT INTO school.org_schools (id, name) VALUES (:'school', 'Enrollment contour');
+-- K1 authorizes the session user, so seed canonical references as their owning runtime.
+SET LOCAL SESSION AUTHORIZATION school_runtime;
+INSERT INTO school.idt_school_staff (id, user_id, school_id, position) VALUES (gen_random_uuid(), :'actor', :'school', 'admin');
+INSERT INTO school.idt_enrollment_orders (id, school_id, order_no, issued_on, order_type, signed_by)
+    VALUES (:'order', :'school', 'contour-1', :'date', 'admission', :'actor');
+SET LOCAL SESSION AUTHORIZATION public_portal_runtime;
+SET LOCAL search_path TO public_portal, public;
+INSERT INTO public_portal.pub_sites (id, school_id, slug, title) VALUES (:'site', :'school', :'site', 'Enrollment contour');
+INSERT INTO public_portal.pub_enrollment_requests (id, site_id, school_id, parent_name, phone, status, student_user_id)
+    VALUES (:'request', :'site', :'school', 'Scenario parent', '000', 'approved', :'student');
+SET LOCAL SESSION AUTHORIZATION DEFAULT;
+
+-- Interrupt only TX2 for this request. TX1 retains custody and the remote command can commit.
+ALTER TABLE public_portal.pub_enrollment_requests ADD CONSTRAINT :"failure_check"
+    CHECK (id <> :'request' OR status <> 'enrolled');
+COMMIT;
+SQL
+    body=$(printf '{"school_id":"%s","actor_id":"%s","student_id":"%s","request_id":"%s","order_id":"%s","enrolled_at":"%s"}' \
+        "$school" "$actor" "$student" "$request" "$order" "$date")
+    first=$(activate "$body")
+    [[ ${first##*$'\n'} == 500 ]] || fail "expected interrupted public finalization (500), got $first"
+    custody=$(pg -v request="$request" <<'SQL'
+SELECT activation_operation_id FROM public_portal.pub_enrollment_requests
+WHERE id = :'request' AND status = 'approved' AND activation_input_digest IS NOT NULL AND enrollment_id IS NULL;
+SQL
+)
+    [[ $custody =~ ^[0-9a-f-]{36}$ ]] || fail 'TX1 did not retain an approved request and operation ID'
+    pg -v failure_check="$failure_check" <<'SQL'
+ALTER TABLE public_portal.pub_enrollment_requests DROP CONSTRAINT :"failure_check";
+SQL
+
+    replay=$(activate "$body")
+    [[ ${replay##*$'\n'} == 200 ]] || fail "expected public replay HTTP 200, got $replay"
+    enrollment=$(python3 -c '
+import json, sys, uuid
+response = json.load(sys.stdin)
+if response["operation_id"] != sys.argv[1]:
+    sys.exit("operation ID changed across replay")
+print(uuid.UUID(response["enrollment_id"]))
+' "$custody" <<< "${replay%$'\n'*}")
+    wire=$(compose logs --no-color --no-log-prefix school-http)
+    [[ $(grep -Fc "enrollment wire 200 operation=$custody replay=false" <<< "$wire") == 1
+        && $(grep -Fc "enrollment wire 200 operation=$custody replay=true" <<< "$wire") == 1 ]] \
+        || fail 'school-http did not observe one fresh 200 and one idempotent 200 for the same operation'
+    echo "Public replay and both owner responses verified for operation $custody"
+
+    for ((attempt=0; attempt<30; attempt++)); do
+        result=$(pg -v school="$school" -v student="$student" -v enrollment="$enrollment" -v request="$request" <<'SQL'
+WITH e1_deliveries AS (
+    SELECT d.consumer_key FROM integration.deliveries d
+    JOIN integration.publications p USING (producer, event_id)
+    WHERE p.producer = 'contingent' AND p.name = 'contingent.enrollment.activated'
+      AND p.school_id = :'school' AND p.payload->>'enrollment_id' = :'enrollment'
+      AND p.payload->>'student_id' = :'student' AND p.publisher_role = 'school_runtime'
+)
+SELECT
+    (SELECT count(*) FROM school.idt_school_enrollments WHERE school_id = :'school' AND student_id = :'student'),
+    (SELECT count(*) FROM public_portal.pub_enrollment_requests WHERE id = :'request'
+        AND status = 'enrolled' AND enrollment_id = :'enrollment'),
+    (SELECT count(*) FROM integration.publications WHERE producer = 'contingent'
+        AND name = 'contingent.enrollment.activated' AND school_id = :'school'),
+    count(*),
+    coalesce(bool_and(consumer_key = 'notify.route_event'), false)
+FROM e1_deliveries;
+SQL
+)
+        [[ $result != '1|1|1|1|t' ]] || break
+        sleep 1
+    done
+    [[ $result == '1|1|1|1|t' ]] || fail "expected one enrollment, one finalized request, one E1 publication and one E1 delivery to notify.route_event (1|1|1|1|t), got $result"
+    echo "K1 enrollment and E1 publication verified for enrollment $enrollment"
+}
+
+receipt() {
+    python3 - "$project" "$enrollment" "$cleaned" "$out" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+project, enrollment, cleaned, out = sys.argv[1:]
+receipt = {
+    "schema_version": "edufy.dev-contour.v1",
+    "scenario": "enrollment",
+    "project": project,
+    "status": "passed",
+    "binding_mode": "mixed",
+    "live_edges": ["public->school:school.enrollment.activate"],
+    "synthetic_edges": ["identity-fixture"],
+    "checks": {
+        "ready": ["school-http", "public-http"],
+        "canonical_reference": "K1",
+        "idempotent_replay_http": 200,
+        "enrollment_id": enrollment,
+        "enrollments": 1,
+        "publications": 1,
+        "e1_deliveries": 1,
+        "cleaned": cleaned == "true",
+    },
+}
+if out:
+    Path(out).write_text(json.dumps(receipt, indent=2) + "\n")
+PY
+}
+
+case "${1:-}" in
+    _setup) setup; exit ;;
+    _http) exec php -S 0.0.0.0:8080 -t public /scenario/.contour/app.php ;;
+    _worker) worker; exit ;;
+    list) [[ $# == 1 ]] || { usage >&2; exit 2; }
+        echo 'enrollment  public -> school (Wire), school -> E1 (outbox), Identity fixture'
+        exit ;;
+    --help|-h) usage; exit ;;
+    _docker) shift ;;
+    *) EDUFY_WORKSPACE_REQUIRE_COMPOSE=1 exec "$(dirname "$0")/workspace-env" run "$0" _docker "$@" ;;
+esac
+
+command=${1:-}
+if [[ ! $command =~ ^(up|verify|down)$ || ${2:-} != enrollment ]]; then
+    usage >&2
+    exit 2
+fi
+shift 2
+run_id=local
+if [[ $command == verify ]]; then
+    run_id=$(python3 -c 'import secrets; print(secrets.token_hex(6))')
+fi
+keep=false
+out=
+for arg in "$@"; do
+    case "$arg" in
+        --run-id=*) run_id=${arg#*=} ;;
+        --keep) [[ $command != down ]] || fail '--keep applies to up and verify'; keep=true ;;
+        --out=*) [[ $command == verify && -n ${arg#*=} ]] || fail '--out requires a path and applies to verify'
+            out=$(realpath -m -- "${arg#*=}") ;;
+        *) fail "unexpected argument $arg" ;;
+    esac
+done
+[[ $run_id =~ ^[a-z0-9][a-z0-9_-]{0,31}$ ]] || fail 'run ID must contain 1–32 lowercase letters, digits, hyphens or underscores and start with a letter or digit'
+project="edufy-contour-enrollment-$run_id"
+cd "$(dirname "$0")/../.."
+if [[ $command == down ]]; then
+    compose down -v --remove-orphans
+    exit
+fi
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+echo "Scenario project $project"
+start
+if [[ $command == up ]]; then
+    # An explicit up retains the running project after successful readiness.
+    trap - EXIT
+    exit
+fi
+
+verify
+cleaned=false
+if [[ $keep == false ]]; then
+    compose down -v --remove-orphans
+    cleaned=true
+fi
+trap - EXIT
+receipt
+echo "Enrollment scenario passed ($project)"

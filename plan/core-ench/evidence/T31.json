@@ -1,0 +1,130 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T31",
+  "slug": "scenario-development-contour",
+  "wave": 7,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+  "completed_at": "2026-11-29T21:30:26Z",
+  "modified_files": [
+    "compose.yaml",
+    "docker/Makefile",
+    "docker/README.md",
+    "tools/bin/new-service",
+    "tools/bin/workspace",
+    "tools/bin/workspace-env",
+    "tools/tests/new-service-check-readonly.php",
+    "tools/tests/workspace-negatives.sh"
+  ],
+  "created_files": [
+    "docker/compose.scenarios.yaml",
+    "plan/core-ench/evidence/T31.json",
+    "tools/bin/dev-contour",
+    "tools/tests/dev-contour.sh"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T33",
+      "kind": "workspace_validation",
+      "reason": "Перепроверить W10 в корневом Compose после интеграции исходных изменений.",
+      "commands": [
+        "php tools/bin/workspace check"
+      ]
+    },
+    {
+      "target_barrier": "T33",
+      "kind": "dev_contour_evidence",
+      "reason": "Перепроверить квитанцию enrollment с живым HTTP-ребром Public → School, фикстурой Identity, K1, HTTP replay, доставкой E1 и полной уборкой проекта.",
+      "commands": [
+        "bash tools/tests/dev-contour.sh"
+      ],
+      "receipt_path": "storage/hybrid/modernization/T31/enrollment-receipt.json"
+    }
+  ],
+  "checks": [
+    {
+      "command": "bash tools/tests/dev-contour.sh",
+      "exit_code": 0,
+      "binding_mode": "mixed",
+      "log_path": "storage/hybrid/modernization/T31/clean-dev-contour.log",
+      "summary": "В проекте edufy-contour-enrollment-8d8f9b42c51d проверены K1, HTTP replay 200 с тем же operation ID, одно зачисление, одна публикация и одна доставка E1. После down удалены контейнеры, сеть и том."
+    },
+    {
+      "command": "php tools/tests/new-service-check-readonly.php",
+      "exit_code": 0,
+      "binding_mode": "fixture",
+      "log_path": "storage/hybrid/modernization/T31/clean-new-service-check-readonly.log",
+      "summary": "146 утверждений и 43 запуска генератора подтвердили read-only поведение и отказ при legacy Compose."
+    },
+    {
+      "command": "bash tools/tests/workspace-negatives.sh",
+      "exit_code": 0,
+      "binding_mode": "fixture",
+      "log_path": "storage/hybrid/modernization/T31/ready-workspace-negatives.log",
+      "summary": "35 проверок прошли, включая негативные сценарии W10."
+    },
+    {
+      "command": "tools/bin/workspace-env check",
+      "exit_code": 0,
+      "binding_mode": "live_docker",
+      "log_path": "storage/hybrid/modernization/T31/clean-workspace-env-check.log",
+      "summary": "Rootless Docker доступен, конфигурация Tools Compose валидна."
+    },
+    {
+      "command": "php tools/bin/new-service --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T31/ready-new-service-check.log",
+      "summary": "Проверка генератора подтверждает чистоту корневого Compose."
+    },
+    {
+      "command": "php tools/bin/workspace check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T31/ready-workspace-check.log",
+      "summary": "Правила workspace, включая W10, прошли с метаданными локальных зависимостей."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T31 --base=4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T31/clean-plan-check-diff.log",
+      "summary": "Изменения входят в write_scope T31 относительно указанной базы."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Корневой Compose",
+      "verified": true,
+      "note": "В списке сервисов только pgsql и redis. Оба образа закреплены по digest, пути /home/ отсутствуют."
+    },
+    {
+      "trap": "Генератор и W10",
+      "verified": true,
+      "note": "Генерация svc-* удалена. Проверки отклоняют legacy Compose, включая хостовые пути."
+    },
+    {
+      "trap": "Приоритет Docker endpoint и версия Compose",
+      "verified": true,
+      "note": "Проверены явный DOCKER_HOST, выбранный контекст, rootless fallback и отказ с кодом 2 при версии ниже 2.24.4 до запуска Compose."
+    },
+    {
+      "trap": "Живой enrollment и уборка",
+      "verified": true,
+      "note": "На PostgreSQL 16 tmpfs проверены K1, повтор Wire HTTP 200, одно зачисление и доставка E1. Docker подтвердил отсутствие контейнеров, сети и тома после down."
+    },
+    {
+      "trap": "Binding mode",
+      "verified": true,
+      "note": "Квитанция содержит mixed, живое ребро public->school:school.enrollment.activate и synthetic_edges с identity-fixture."
+    },
+    {
+      "trap": "Write scope",
+      "verified": true,
+      "note": "Изменения ограничены областью T31. Production Compose и GEN-файлы сохранены."
+    }
+  ],
+  "deviations": [],
+  "blocked_by": null
+}

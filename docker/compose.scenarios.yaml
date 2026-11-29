@@ -1,0 +1,146 @@
+# Disposable enrollment project. Start with tools/bin/dev-contour.
+x-postgres-image: &postgres-image pgvector/pgvector:pg16@sha256:a36250871de0833b8757561c72f2477ef1ddd1101afa4e617fb552e0de514c6b
+x-runtime: &runtime
+  image: edufy-contour-php:local
+  pull_policy: never
+  profiles: [enrollment]
+  init: true
+  entrypoint: [bash, /scenario/tools/bin/dev-contour]
+  volumes:
+    - type: volume
+      source: workspace
+      target: /scenario
+      volume: { nocopy: true }
+x-app-env: &app-env
+  APP_ENV: local
+  APP_DEBUG: 'false'
+  APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: pgsql
+  DB_HOST: scenario-pgsql
+  DB_PORT: '5432'
+  DB_DATABASE: contour
+  DB_PASSWORD: disposable-contour-runtime
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  SESSION_DRIVER: array
+  EDUFY_WIRE_CONTRACTS: /scenario/contracts
+x-health-http: &health-http
+  test: [CMD, curl, --fail, --silent, http://127.0.0.1:8080/ready]
+  interval: 2s
+  timeout: 3s
+  retries: 30
+x-identity-credential: &identity-credential test-contour-identity-credential-local-only
+x-school-credential: &school-credential test-contour-public-to-school-credential-local-only
+
+services:
+  scenario-pgsql:
+    profiles: [enrollment]
+    image: *postgres-image
+    environment:
+      POSTGRES_DB: contour
+      POSTGRES_USER: contour_admin
+      POSTGRES_PASSWORD: disposable-contour-admin
+    ports: ["127.0.0.1::5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      # The initdb-only postmaster listens on the Unix socket, so probe TCP.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, contour_admin, -d, contour]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  scenario-setup:
+    <<: *runtime
+    build:
+      context: ..
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+    user: '0:0'
+    working_dir: /scenario
+    entrypoint: [bash, /checkout/tools/bin/dev-contour]
+    command: [_setup]
+    healthcheck: { disable: true }
+    environment:
+      <<: *app-env
+      EDUFY_DB_HOST: scenario-pgsql
+      EDUFY_DB_DATABASE: contour
+      EDUFY_DB_ADMIN_USER: contour_admin
+      EDUFY_DB_ADMIN_PASSWORD: disposable-contour-admin
+      COMPOSER_ALLOW_SUPERUSER: '1'
+      COMPOSER_HOME: /scenario/.composer
+    volumes:
+      - type: volume
+        source: workspace
+        target: /scenario
+        volume: { nocopy: true }
+      - type: bind
+        source: ..
+        target: /checkout
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${EDUFY_CONTOUR_AZGUARD:-../.private/azguard-private}/packages/core
+        target: /azguard
+        read_only: true
+        bind: { create_host_path: false }
+
+  identity-fixture:
+    <<: *runtime
+    image: serversideup/php:8.5-fpm-nginx@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295
+    pull_policy: missing
+    entrypoint: [php]
+    command: [-S, '0.0.0.0:8080', -t, /scenario/.contour/web, /scenario/.contour/identity.php]
+    environment:
+      SCENARIO_IDENTITY_CREDENTIAL: *identity-credential
+    healthcheck: *health-http
+
+  school-http:
+    <<: *runtime
+    working_dir: /scenario/apps/school
+    command: [_http]
+    environment: &school-env
+      <<: *app-env
+      DB_SCHEMA: school
+      DB_USERNAME: school_runtime
+      SCHOOL_IDENTITY_URL: http://identity-fixture:8080
+      SCHOOL_IDENTITY_CREDENTIAL: *identity-credential
+      SCENARIO_SCHOOL_CREDENTIAL: *school-credential
+    depends_on:
+      scenario-pgsql: { condition: service_healthy }
+      identity-fixture: { condition: service_healthy }
+    ports: ["127.0.0.1::8080"]
+    healthcheck: *health-http
+
+  school-worker:
+    <<: *runtime
+    working_dir: /scenario/apps/school
+    command: [_worker]
+    environment: *school-env
+    healthcheck:
+      test: [CMD, test, -f, /tmp/contour-worker-ready]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      school-http: { condition: service_healthy }
+
+  public-http:
+    <<: *runtime
+    working_dir: /scenario/apps/public
+    command: [_http]
+    environment:
+      <<: *app-env
+      DB_SCHEMA: public_portal
+      DB_USERNAME: public_portal_runtime
+      PUBLIC_IDENTITY_URL: http://identity-fixture:8080
+      PUBLIC_IDENTITY_CREDENTIAL: *identity-credential
+      PUBLIC_SCHOOL_URL: http://school-http:8080
+      PUBLIC_SCHOOL_CREDENTIAL: *school-credential
+    depends_on:
+      school-http: { condition: service_healthy }
+    ports: ["127.0.0.1::8080"]
+    healthcheck: *health-http
+
+volumes:
+  workspace:

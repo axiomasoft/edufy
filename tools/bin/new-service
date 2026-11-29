@@ -16,8 +16,8 @@ declare(strict_types=1);
  * Source of the service metadata: an existing apps/<id>/service.json (the only manual manifest);
  * otherwise the boundary entry in architecture/manifests/profiles.json (bootstrap); otherwise defaults.
  * Without --force existing generated files are left untouched; service.json is never overwritten.
- * --check (P13): generates every service in memory and compares with the tree (generated files and the compose.yaml
- * block); writes nothing, exit 1 on drift. Run by tools/bin/workspace check, hence by gate and CI.
+ * --check (P13): generates every service in memory and compares its generated files with the tree and checks local Compose
+ * for legacy entries; writes nothing, exit 1 on drift. Run by tools/bin/workspace check, hence by gate and CI.
  * require is sorted like `composer require` with sort-packages (php, ext-*, lib-*, then packages), so a later
  * composer require/update keeps the generated order.
  * Exit: 0 ok, 1 error or drift, 64 usage.
@@ -40,6 +40,7 @@ if (isset($opts['help']) || (! isset($opts['all']) && count($args) !== 1)) {
     exit(isset($opts['help']) ? 0 : 64);
 }
 $force = isset($opts['force']);
+checkComposeClean();
 
 $profiles = [];
 $profilesFile = root().'/architecture/manifests/profiles.json';
@@ -59,10 +60,10 @@ foreach ($ids as $id) {
     }
     generate($id, $profiles[$id] ?? null, $opts['kind'] ?? null, $force, $modules, $chassis, $private, $profilesDoc);
 }
-writeComposeProfiles(services());
 if (isset($GLOBALS['newServiceCheck'])) {
     foreach ($GLOBALS['newServiceCheck'] as $drift) {
-        fwrite(STDERR, "new-service --check: {$drift} differs from the generator (run tools/bin/new-service --all --force)\n");
+        $hint = str_starts_with($drift, 'compose.yaml') ? '' : ' differs from the generator (run tools/bin/new-service --all --force)';
+        fwrite(STDERR, "new-service --check: {$drift}{$hint}\n");
     }
     $n = count($GLOBALS['newServiceCheck']);
     fwrite(STDOUT, 'new-service check: '.($n === 0 ? 'OK' : "{$n} drifted file(s)")."\n");
@@ -70,58 +71,95 @@ if (isset($GLOBALS['newServiceCheck'])) {
 }
 exit(0);
 
-/**
- * Regenerates the marked block of compose.yaml: one dev profile per apps/<id>/service.json
- * (http role -> svc-<id>, worker role -> svc-<id>-worker on queue(s) from service.json).
- * Local dev: the repository is mounted at /repo, path packages stay symlinked (standard §4).
- */
-function writeComposeProfiles(array $services): void
+function checkComposeClean(): void
 {
     $file = root().'/compose.yaml';
-    $begin = "  # BEGIN generated service profiles (tools/bin/new-service; do not edit by hand)\n";
-    $end = "  # END generated service profiles\n";
-    $yaml = (string) file_get_contents($file);
-    $block = $begin."  # Run one service: docker compose --profile <id> up (needs pgsql/redis; vendor via\n"
-        ."  # composer -d apps/<id> install). Host port is ephemeral: docker compose port svc-<id> 8080.\n";
-    foreach ($services as $id => $service) {
-        $roles = array_keys((array) $service['processes']);
-        $common = "    profiles: [\"{$id}\", \"services\"]\n"
-            ."    build:\n      context: .\n      dockerfile: docker/php/Dockerfile\n      target: development\n"
-            ."    volumes:\n      - ./:/repo\n"
-            ."    depends_on:\n      pgsql: { condition: service_healthy }\n      redis: { condition: service_healthy }\n"
-            ."    networks:\n      - edufy_network\n";
-        if (in_array('http', $roles, true)) {
-            $block .= "  svc-{$id}:\n    working_dir: /repo/apps/{$id}\n    ports:\n      - \"127.0.0.1::8080\"\n".$common;
-        }
-        if (in_array('worker', $roles, true)) {
-            $queues = implode(',', (array) ($service['processes']['worker']['queues'] ?? [$id]));
-            $block .= "  svc-{$id}-worker:\n    working_dir: /repo/apps/{$id}\n    healthcheck:\n      disable: true\n"
-                ."    command: [\"php\", \"artisan\", \"queue:work\", \"--queue={$queues}\", \"--sleep=3\", \"--tries=3\"]\n".$common;
-        }
-    }
-    $block .= $end;
-    $start = strpos($yaml, $begin);
-    if ($start !== false) {
-        $stop = strpos($yaml, $end, $start);
-        if ($stop === false) {
-            fail('new-service: compose.yaml has BEGIN marker without END marker');
-        }
-        $yaml = substr($yaml, 0, $start).$block.substr($yaml, $stop + strlen($end));
-    } else {
-        $anchor = "  pgsql:\n";
-        if (substr_count($yaml, $anchor) !== 1) {
-            fail('new-service: cannot place service profiles in compose.yaml (no unique pgsql service)');
-        }
-        $yaml = str_replace($anchor, $block."\n".$anchor, $yaml);
+    $yaml = is_file($file) && is_readable($file) ? file_get_contents($file) : false;
+    $problem = match (true) {
+        $yaml === false => 'compose.yaml (missing or unreadable)',
+        preg_match('~BEGIN generated service profiles|/home/|/Users/[A-Za-z0-9_.-]+/~', $yaml) === 1
+            => 'compose.yaml (forbidden legacy app/svc-* or host path)',
+        default => checkComposeServiceNames($yaml),
+    };
+    if ($problem === null) {
+        return;
     }
     if (isset($GLOBALS['newServiceCheck'])) {
-        if ($yaml !== (string) file_get_contents($file)) {
-            $GLOBALS['newServiceCheck'][] = 'compose.yaml (generated service profiles)';
-        }
+        $GLOBALS['newServiceCheck'][] = $problem;
 
         return;
     }
-    file_put_contents($file, $yaml);
+    fail('new-service: '.$problem);
+}
+
+function checkComposeServiceNames(string $yaml): ?string
+{
+    if (! preg_match('/^(["\']?)services\1[ \t]*:[ \t]*(?:&[\w.-]+[ \t]*)?/m', $yaml, $header, PREG_OFFSET_CAPTURE)) {
+        return 'compose.yaml (expected a services mapping)';
+    }
+    [$prefix, $offset] = $header[0];
+    $body = substr($yaml, $offset + strlen($prefix));
+    $namePattern = '(["\']?)([A-Za-z0-9_.-]+)\1[ \t]*:';
+    if (preg_match('/\A(?:\s|#[^\r\n]*)*\{/', $body, $flow)) {
+        $names = composeFlowServiceNames($body, strlen($flow[0]), $namePattern);
+    } else {
+        $names = [];
+        $serviceIndent = null;
+        foreach (explode("\n", $body) as $line) {
+            if (trim($line) === '' || str_starts_with(ltrim($line), '#')) {
+                continue;
+            }
+            $indent = strspn($line, ' ');
+            if ($indent === 0) {
+                break;
+            }
+            $serviceIndent ??= $indent;
+            if ($indent === $serviceIndent && preg_match('/^'.$namePattern.'(?:\s|$)/', ltrim($line), $key)) {
+                $names[] = $key[2];
+            }
+        }
+        if ($names === []) {
+            return 'compose.yaml (expected a services mapping)';
+        }
+    }
+
+    foreach ($names as $name) {
+        if (in_array($name, ['app', 'vite', 'queue', 'scheduler'], true) || str_starts_with((string) $name, 'svc-')) {
+            return 'compose.yaml (forbidden legacy app/svc-* or host path)';
+        }
+    }
+
+    return null;
+}
+
+/** @return list<string> */
+function composeFlowServiceNames(string $body, int $offset, string $namePattern): array
+{
+    // Only commas at the outer mapping level introduce another service key.
+    $tokens = <<<'REGEX'
+~"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|(?<!\S)#[^\r\n]*|[{}\[\],]~s
+REGEX;
+    $names = [];
+    $depth = 1;
+    $keyPattern = '/\G(?:\s|#[^\r\n]*)*'.$namePattern.'/';
+    if (preg_match($keyPattern, $body, $key, 0, $offset)) {
+        $names[] = $key[2];
+    }
+    while (preg_match($tokens, $body, $match, PREG_OFFSET_CAPTURE, $offset)) {
+        [$token, $position] = $match[0];
+        $offset = $position + strlen($token);
+        if ($token === '{' || $token === '[') {
+            $depth++;
+        } elseif ($token === '}' || $token === ']') {
+            if (--$depth === 0) {
+                break;
+            }
+        } elseif ($token === ',' && $depth === 1 && preg_match($keyPattern, $body, $key, 0, $offset)) {
+            $names[] = $key[2];
+        }
+    }
+
+    return $names;
 }
 
 function generate(string $id, ?array $profile, ?string $kind, bool $force, array $modules, array $chassis, array $private, array $profilesDoc): void
