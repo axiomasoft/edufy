@@ -6,6 +6,7 @@ namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Interactive\Consent\ApplyBiometricConsentRevocations;
 use Illuminate\Console\Command;
+use RuntimeException;
 
 final class ApplyConsentRevocationsCommand extends Command
 {
@@ -15,7 +16,14 @@ final class ApplyConsentRevocationsCommand extends Command
 
     public function handle(ApplyBiometricConsentRevocations $worker): int
     {
-        $result = $worker->execute();
+        try {
+            $result = $worker->execute(ownerLabel: 'apply:console');
+        } catch (RuntimeException $error) {
+            $this->error($error->getMessage());
+
+            return self::FAILURE;
+        }
+
         $this->info("Applied {$result['applied']}; unresolved {$result['unresolved']}.");
 
         return $result['unresolved'] === 0 ? self::SUCCESS : self::FAILURE;

@@ -8,7 +8,6 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -20,14 +19,13 @@ use Throwable;
 
 /**
  * Bounded execution and explicit operator reconciliation of biometric consent revocations.
- *
- * Uses one pinned PostgreSQL session advisory lock across owner IO and guarded carrier updates so
- * scheduled workers and operators cannot race on the same student's active interactive sessions.
  */
 final readonly class ApplyBiometricConsentRevocations
 {
+    /** @deprecated Legacy worker identifiers. Current workers coordinate through ConsentRevocationLease. */
     public const int LOCK_CLASS_ID = 0x4149_434F;
 
+    /** @deprecated */
     public const int LOCK_OBJ_ID = 0x4E53_454E;
 
     private const int MAX_BATCH = 20;
@@ -40,16 +38,17 @@ final readonly class ApplyBiometricConsentRevocations
         private InteractiveConsentGate $gate,
         private TenantContext $tenant,
         private AuditPort $audit,
+        private ConsentRevocationLease $lease = new ConsentRevocationLease(),
     ) {}
 
     /** @return array{applied: int, unresolved: int} */
-    public function execute(): array
+    public function execute(string $ownerLabel = 'apply'): array
     {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Consent owner reads run after delivery commit, outside SQL locks.');
         }
 
-        return $this->withAdvisoryLock(function (Connection $connection, int $pinnedPid): array {
+        return $this->withLease($ownerLabel, function (string $token): array {
             $applied = 0;
             $rows = $this->intents()
                 ->where('state', 'pending')
@@ -59,70 +58,26 @@ final readonly class ApplyBiometricConsentRevocations
                 ->get();
 
             foreach ($rows as $row) {
-                $this->assertPinnedSession($connection, $pinnedPid);
-
-                $claim = $this->applyLockGuard(
-                    $this->intents()
-                        ->where('id', $row->id)
-                        ->where('state', 'pending'),
-                    $pinnedPid,
-                )->update(['state' => 'submitting']);
-                if ($claim !== 1) {
-                    $this->assertPinnedSession(
-                        $connection,
-                        $pinnedPid,
-                        'Biometric consent advisory lock session was lost before claiming row.',
-                    );
-
-                    continue;
+                $this->renewOrFail($token);
+                if (! $this->transition($row->id, 'pending', 'submitting', $token)) {
+                    throw new RuntimeException("Carrier intent {$row->id} could not be claimed under the current lease.");
                 }
 
                 try {
                     $this->tenant->runFor(TenantKey::platform(), fn () => $this->gate->enforceActive($row->idempotency_key));
-                    $this->assertPinnedSession($connection, $pinnedPid);
-
-                    $confirmed = $this->applyLockGuard(
-                        $this->intents()
-                            ->where('id', $row->id)
-                            ->where('state', 'submitting'),
-                        $pinnedPid,
-                    )->update(['state' => 'confirmed']);
-                    if ($confirmed !== 1) {
-                        $this->assertPinnedSession(
-                            $connection,
-                            $pinnedPid,
-                            'Biometric consent advisory lock session was lost before confirming row.',
-                        );
-
-                        throw new LogicException("Carrier intent {$row->id} state changed before confirmation.");
-                    }
-
-                    $applied++;
+                    $this->renewOrFail($token);
+                    $confirmed = $this->transition($row->id, 'submitting', 'confirmed', $token);
                 } catch (Throwable $error) {
-                    if (! $this->isPinnedSessionAlive($connection, $pinnedPid)) {
-                        throw $error instanceof RuntimeException
-                            ? $error
-                            : new RuntimeException('Biometric consent advisory lock session was lost before guarded update.', 0, $error);
-                    }
-
-                    // As in IntentWorker: one automatic attempt; a crash/submission failure is durable operator work.
-                    $uncertain = $this->applyLockGuard(
-                        $this->intents()
-                            ->where('id', $row->id)
-                            ->where('state', 'submitting'),
-                        $pinnedPid,
-                    )->update(['state' => 'uncertain']);
-                    if ($uncertain !== 1) {
-                        $this->assertPinnedSession(
-                            $connection,
-                            $pinnedPid,
-                            'Biometric consent advisory lock session was lost before marking row uncertain.',
-                        );
-
-                        throw new LogicException("Carrier intent {$row->id} state changed before marking uncertain.");
-                    }
+                    $this->markUncertain($row->id, 'submitting', $token, $error);
                     Log::warning('ai.biometric_consent.unresolved', ['event_id' => $row->event_id, 'exception' => $error::class]);
+
+                    continue;
                 }
+
+                if (! $confirmed) {
+                    throw new RuntimeException("Carrier intent {$row->id} could not be confirmed under the current lease.");
+                }
+                $applied++;
             }
 
             return ['applied' => $applied, 'unresolved' => $this->unresolvedCount()];
@@ -135,8 +90,12 @@ final readonly class ApplyBiometricConsentRevocations
      * @param  array<int, string>  $intentIds
      * @return array{reconciled: int, failed: int, unresolved: int, failed_rows: int}
      */
-    public function reconcile(array $intentIds, string $reason, ?string $operatorId = null): array
-    {
+    public function reconcile(
+        array $intentIds,
+        string $reason,
+        ?string $operatorId = null,
+        string $ownerLabel = 'reconcile',
+    ): array {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Consent owner reads run after delivery commit, outside SQL locks.');
         }
@@ -166,16 +125,16 @@ final readonly class ApplyBiometricConsentRevocations
         }
         $normalizedIds = array_values(array_unique($normalizedIds));
 
-        // Pre-validate the whole explicit batch before taking any lock or mutating any row.
+        // Pre-validate the whole explicit batch before acquiring the lease or mutating any row.
         $this->loadValidatableBatch($normalizedIds);
 
-        return $this->withAdvisoryLock(function (Connection $connection, int $pinnedPid) use ($normalizedIds, $trimmedReason, $normalizedOperator): array {
+        return $this->withLease($ownerLabel, function (string $token) use ($normalizedIds, $trimmedReason, $normalizedOperator): array {
             $rows = $this->loadValidatableBatch($normalizedIds);
             $reconciled = 0;
             $failed = 0;
 
             foreach ($rows as $row) {
-                $this->assertPinnedSession($connection, $pinnedPid);
+                $this->renewOrFail($token);
 
                 $current = $this->intents()->where('id', $row->id)->first();
                 if ($current === null || ! in_array($current->state, ['submitting', 'uncertain'], true)) {
@@ -184,25 +143,11 @@ final readonly class ApplyBiometricConsentRevocations
 
                 try {
                     $this->tenant->runFor(TenantKey::platform(), fn () => $this->gate->enforceActive($current->idempotency_key));
-                    $this->assertPinnedSession($connection, $pinnedPid);
+                    $this->renewOrFail($token);
 
-                    DB::transaction(function () use ($connection, $pinnedPid, $current, $trimmedReason, $normalizedOperator): void {
-                        $this->assertPinnedSession($connection, $pinnedPid);
-
-                        $affected = $this->applyLockGuard(
-                            $this->intents()
-                                ->where('id', $current->id)
-                                ->where('state', $current->state),
-                            $pinnedPid,
-                        )->update(['state' => 'confirmed']);
-                        if ($affected !== 1) {
-                            $this->assertPinnedSession(
-                                $connection,
-                                $pinnedPid,
-                                'Biometric consent advisory lock session was lost before reconciliation commit.',
-                            );
-
-                            throw new LogicException("Carrier intent {$current->id} state changed before reconciliation commit.");
+                    $confirmed = DB::transaction(function () use ($token, $current, $trimmedReason, $normalizedOperator): bool {
+                        if (! $this->transition($current->id, $current->state, 'confirmed', $token)) {
+                            return false;
                         }
 
                         $this->tenant->runFor(TenantKey::platform(), function () use ($current, $trimmedReason, $normalizedOperator): void {
@@ -226,38 +171,25 @@ final readonly class ApplyBiometricConsentRevocations
                                 ],
                             ));
                         });
+
+                        return true;
                     });
-
-                    $reconciled++;
                 } catch (Throwable $error) {
-                    if (! $this->isPinnedSessionAlive($connection, $pinnedPid)) {
-                        throw $error instanceof RuntimeException
-                            ? $error
-                            : new RuntimeException('Biometric consent advisory lock session was lost before guarded update.', 0, $error);
-                    }
-
-                    $uncertain = $this->applyLockGuard(
-                        $this->intents()
-                            ->where('id', $current->id)
-                            ->whereIn('state', ['submitting', 'uncertain']),
-                        $pinnedPid,
-                    )->update(['state' => 'uncertain']);
-                    if ($uncertain !== 1) {
-                        $this->assertPinnedSession(
-                            $connection,
-                            $pinnedPid,
-                            'Biometric consent advisory lock session was lost before marking row uncertain.',
-                        );
-
-                        throw new LogicException("Carrier intent {$current->id} state changed before marking uncertain.");
-                    }
+                    $this->markUncertain($current->id, $current->state, $token, $error);
                     Log::warning('ai.biometric_consent.reconcile_failed', [
                         'intent_id' => $current->id,
                         'event_id' => $current->event_id,
                         'exception' => $error::class,
                     ]);
                     $failed++;
+
+                    continue;
                 }
+
+                if (! $confirmed) {
+                    throw new RuntimeException("Carrier intent {$current->id} could not be reconciled under the current lease.");
+                }
+                $reconciled++;
             }
 
             return [
@@ -296,92 +228,49 @@ final readonly class ApplyBiometricConsentRevocations
     }
 
     /**
-     * Acquire the shared PostgreSQL session advisory lock on the pinned writer connection and release it in finally.
-     *
      * @template T
      *
-     * @param  callable(Connection, int): T  $operation
+     * @param  callable(string): T  $operation
      * @return T
      */
-    private function withAdvisoryLock(callable $operation): mixed
+    private function withLease(string $ownerLabel, callable $operation): mixed
     {
-        $connection = DB::connection();
-        $row = $connection->selectOne(
-            'SELECT pg_try_advisory_lock(?, ?) AS acquired, pg_backend_pid() AS pid',
-            [self::LOCK_CLASS_ID, self::LOCK_OBJ_ID],
-            false,
-        );
-
-        if (! is_object($row) || ! $this->asBool($row->acquired ?? false) || ! is_numeric($row->pid ?? null)) {
-            throw new RuntimeException('Biometric consent worker lock is already held by another session.');
-        }
-
-        $pid = (int) $row->pid;
+        $token = $this->lease->acquire(ownerLabel: $ownerLabel);
 
         try {
-            return $operation($connection, $pid);
+            return $operation($token);
         } finally {
-            if ($this->isPinnedSessionAlive($connection, $pid)) {
-                try {
-                    $connection->selectOne(
-                        'SELECT pg_advisory_unlock(?, ?)',
-                        [self::LOCK_CLASS_ID, self::LOCK_OBJ_ID],
-                        false,
-                    );
-                } catch (Throwable) {
-                    // Disconnected sessions drop session advisory locks automatically.
-                }
+            try {
+                $this->lease->release($token);
+            } catch (Throwable) {
+                // A failed release expires by TTL. Preserve the operation's outcome.
             }
         }
     }
 
-    private function assertPinnedSession(
-        Connection $connection,
-        int $pinnedPid,
-        string $message = 'Biometric consent advisory lock session was lost or reconnected.',
-    ): void {
-        if (! $this->isPinnedSessionAlive($connection, $pinnedPid)) {
-            throw new RuntimeException($message);
+    private function renewOrFail(string $token): void
+    {
+        if (! $this->lease->renew($token)) {
+            throw new RuntimeException('Biometric consent worker lease expired or was taken over.');
         }
     }
 
-    private function applyLockGuard(Builder $query, int $pinnedPid): Builder
+    private function transition(string $id, string $from, string $to, string $token): bool
     {
-        return $query
-            ->where(DB::raw('pg_backend_pid()'), $pinnedPid)
-            ->whereExists(function (Builder $sub): void {
-                $sub->select(DB::raw('1'))
-                    ->from('pg_locks')
-                    ->where('locktype', 'advisory')
-                    ->where('objsubid', 2)
-                    ->where('granted', true)
-                    ->whereColumn('pid', DB::raw('pg_backend_pid()'))
-                    ->where('classid', DB::raw(self::LOCK_CLASS_ID.'::int4'))
-                    ->where('objid', DB::raw(self::LOCK_OBJ_ID.'::int4'));
-            });
+        $intent = $this->intents()->where('id', $id)->where('state', $from);
+
+        return $this->lease->applyFence($intent, $token)->update(['state' => $to]) === 1;
     }
 
-    private function isPinnedSessionAlive(Connection $connection, int $pinnedPid): bool
+    private function markUncertain(string $id, string $from, string $token, Throwable $error): void
     {
-        try {
-            $row = $connection->selectOne(
-                "SELECT pg_backend_pid() AS pid, EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objsubid = 2 AND granted AND pid = pg_backend_pid() AND classid = ?::int4 AND objid = ?::int4) AS held",
-                [self::LOCK_CLASS_ID, self::LOCK_OBJ_ID],
-                false,
-            );
-
-            return is_object($row)
-                && is_numeric($row->pid ?? null)
-                && (int) $row->pid === $pinnedPid
-                && $this->asBool($row->held ?? false);
-        } catch (Throwable) {
-            return false;
+        if (! $this->lease->isHeldBy($token)) {
+            throw new RuntimeException('Biometric consent worker lease expired or was taken over.', 0, $error);
         }
-    }
 
-    private function asBool(mixed $value): bool
-    {
-        return $value === true || $value === 1 || $value === '1' || $value === 't' || $value === 'true';
+        if (! $this->transition($id, $from, 'uncertain', $token)) {
+            throw new RuntimeException("Carrier intent {$id} could not be marked uncertain under the current lease.", 0, $error);
+        }
     }
 
     private function intents(): Builder

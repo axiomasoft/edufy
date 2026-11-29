@@ -1,0 +1,137 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T15",
+  "slug": "ai-consent-durable-lease",
+  "wave": 3,
+  "status": "blocked",
+  "base_commit": "e096d6d0aa990642d043ea3f4af1aab1a7777ae4",
+  "completed_at": "2026-11-29T19:00:38Z",
+  "modified_files": [
+    "modules/ai/AiCore/src/Application/Interactive/Consent/ApplyBiometricConsentRevocations.php",
+    "modules/ai/AiCore/src/Presentation/Console/ApplyConsentRevocationsCommand.php",
+    "modules/ai/AiCore/src/Presentation/Console/ReconcileConsentRevocationsCommand.php"
+  ],
+  "created_files": [
+    "modules/ai/AiCore/src/Application/Interactive/Consent/ConsentRevocationLease.php",
+    "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+    "modules/ai/AiCore/tests/Feature/Interactive/ConsentWorkerRecoveryTest.php",
+    "plan/core-ench/evidence/T15.json"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T17",
+      "kind": "migration_added",
+      "reason": "Added ai.ai_consent_worker_leases table via 2026_11_30_000600_add_consent_worker_lease.php",
+      "commands": [
+        "php tools/bin/workspace manifest --write",
+        "php tools/bin/workspace check"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "tools/bin/suite ai AiCore integration --filter='ConsentWorkerRecoveryTest|ConsentCascadeDeliveryTest'",
+      "exit_code": 2,
+      "binding_mode": "docker_preflight",
+      "log_path": "storage/hybrid/modernization/T15/ai-consent-integration.log",
+      "summary": "Docker preflight could not inspect edufy/tools:local. The Docker socket denied access. No Pest cases executed in this command."
+    },
+    {
+      "command": "decodeTestLedger(architecture/ledger/test-migration.json, [ConsentWorkerRecoveryTest.php])",
+      "exit_code": 2,
+      "binding_mode": "runner_discovery",
+      "log_path": "storage/hybrid/modernization/T15/ledger-admission.log",
+      "summary": "The real discovery decoder rejects the newly created file with \"no ledger status\". The ledger is outside T15 write_scope."
+    },
+    {
+      "command": "/tmp/tariffler-e71-php85.VIrGOsTp/bin/php /home/vostrikov/projects/edufy/apps/ai/vendor/bin/pest --no-configuration --do-not-record-test-run-history --list-tests modules/ai/AiCore/tests/Feature/Interactive/ConsentWorkerRecoveryTest.php modules/ai/AiCore/tests/Feature/ConsentCascadeDeliveryTest.php",
+      "exit_code": 0,
+      "binding_mode": "pest_discovery_only",
+      "log_path": "storage/hybrid/modernization/T15/pest-discovery.log",
+      "summary": "Pest enumerated eight recovery cases and three existing cascade cases. Discovery only."
+    },
+    {
+      "command": "bash storage/hybrid/modernization/T15/worker-probe-input.log",
+      "exit_code": 0,
+      "binding_mode": "live_pg16_single_user",
+      "log_path": "storage/hybrid/modernization/T15/worker-probe.log",
+      "summary": "24 assertions on a disposable PostgreSQL 16 standalone backend using PHP 8.5, the worktree migration, lease and worker, Laravel SQL builder, real gate, fixture carrier/audit tables and owner/audit doubles. Covers takeover in both IO branches in both methods, atomic audit rollback, active/stale token handling, fenced row counts and migration reversal. Standard input/output transport, one backend and sequential owners."
+    },
+    {
+      "command": "jq -r '.scopes.T15 | (.modify + .create)[]' plan/core-ench/write-scopes.json | xargs -n1 /tmp/tariffler-e71-php85.VIrGOsTp/bin/php -l",
+      "exit_code": 0,
+      "binding_mode": "php_lint",
+      "log_path": "storage/hybrid/modernization/T15/php-lint.log",
+      "summary": "All six PHP files pass PHP 8.5 syntax validation."
+    },
+    {
+      "command": "Review T15 section 8 SQL, DDL and source assertions against e096d6d0aa990642d043ea3f4af1aab1a7777ae4",
+      "exit_code": 0,
+      "binding_mode": "static_source_and_git",
+      "log_path": "storage/hybrid/modernization/T15/reviewer-traps.log",
+      "summary": "Checked advisory SQL absence, clock source and takeover predicate, the single fenced carrier write, both admission calls, expiry constraint and byte equality of the existing cascade test."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T15",
+      "exit_code": 0,
+      "binding_mode": "static_plan",
+      "log_path": "storage/hybrid/modernization/T15/plan-check-diff.log",
+      "summary": "The explicit base and default comparison both passed. All changes fall in T15 scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T15",
+      "exit_code": 0,
+      "binding_mode": "static_plan",
+      "log_path": "storage/hybrid/modernization/T15/plan-check-evidence.log",
+      "summary": "Receipt validates with status blocked and the mandatory suite result preserved."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Absence of session advisory SQL in ApplyBiometricConsentRevocations",
+      "verified": true,
+      "note": "Source scan covers the entire application consent directory. The two legacy integer constants are unused by the worker."
+    },
+    {
+      "trap": "All lease expiry and heartbeat comparisons use clock_timestamp()",
+      "verified": true,
+      "note": "Reviewed acquire, renew, isHeldBy and applyFence. The lease contains neither now() nor CURRENT_TIMESTAMP."
+    },
+    {
+      "trap": "Acquire takes over only when lease_expires_at <= clock_timestamp()",
+      "verified": true,
+      "note": "Reviewed the ON CONFLICT predicate and ran live PG16 cases for active contention and expiry takeover."
+    },
+    {
+      "trap": "No SQL transaction or advisory lock across external IO",
+      "verified": true,
+      "note": "The supplemental PG16 probe checked Laravel transactionLevel() and pg_locks from inside the real gate owner callback in apply and reconcile. The committed test has the same assertions."
+    },
+    {
+      "trap": "Every carrier UPDATE is fenced in the same SQL statement and stale workers cannot confirm or mark uncertain",
+      "verified": true,
+      "note": "The only carrier UPDATE goes through transition() and applyFence(), with EXISTS on key/token/expiry and a shared row lock through commit. The PG16 probe checked stale UPDATE row count zero and both successful and failing owner IO after takeover in execute/reconcile."
+    },
+    {
+      "trap": "Stale release cannot delete the active successor",
+      "verified": true,
+      "note": "PG16 probe checked release(tokenA) === false after takeover and isHeldBy(tokenB) === true, including release from the old worker finally block."
+    },
+    {
+      "trap": "Migration admission guards and lease expiry CHECK",
+      "verified": true,
+      "note": "Both directions call OwnerAdmission::require('ai.migrations.execute'); DDL contains CHECK (lease_expires_at > heartbeat_at). The live probe exercised up/down/up in the ai search_path and checked the expiry index."
+    },
+    {
+      "trap": "ConsentCascadeDeliveryTest remains unchanged and green; verify-diff succeeds",
+      "verified": false,
+      "note": "The existing feature file is byte-identical to base and Pest discovered all three cases. The canonical suite stopped at preflight. The green regression result is unverified. See the scope check for the independent diff result."
+    }
+  ],
+  "deviations": [
+    "T08 acceptance and merge at the requested base were supplied by the user; its existing historical receipt was left intact.",
+    "The existing AiCore feature test is tests/Feature/ConsentCascadeDeliveryTest.php. The card names tests/Feature/Interactive/ConsentCascadeDeliveryTest.php, which does not exist at base.",
+    "Read-only BiometricConsentEventTest.php references both historical public lock constants, which were retained. Two of its cases outside the requested filter still expect contention on a session advisory lock and rejection on reconnect with a valid token. Those expectations conflict with the new lease contract; that file was not changed.",
+    "The canonical suite is blocked at Docker preflight. Even with Docker available, its discovery ledger needs a separately authorized disposition for the new recovery test. The independent single-user PG16 probe and Pest discovery are recorded separately; neither certifies the canonical suite."
+  ]
+}
