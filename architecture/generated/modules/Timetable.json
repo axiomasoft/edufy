@@ -11,7 +11,12 @@
   "handlers": [],
   "module": "Timetable",
   "namespace": "Timetable\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "sch_bell_schedules",
+    "sch_lesson_changes",
+    "sch_periods",
+    "sch_timetable_entries"
+  ],
   "passport": "modules/school/Timetable/CONTEXT.md",
   "path": "modules/school/Timetable/src/",
   "provider": {

@@ -1,0 +1,220 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T08",
+  "slug": "integrate-foundations",
+  "wave": 2,
+  "status": "blocked",
+  "base_commit": "c17ab669e0fc618b8e13379f114d67f13695e368",
+  "completed_at": "2026-11-29T18:40:01Z",
+  "modified_files": [
+    "apps/ai/bootstrap/catalog/data-ownership.json",
+    "apps/commerce/bootstrap/catalog/data-ownership.json",
+    "apps/community/bootstrap/catalog/data-ownership.json",
+    "apps/content/bootstrap/catalog/data-ownership.json",
+    "apps/files/bootstrap/catalog/data-ownership.json",
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "apps/identity/bootstrap/catalog/data-ownership.json",
+    "apps/moderation/bootstrap/catalog/data-ownership.json",
+    "apps/notifications/bootstrap/catalog/data-ownership.json",
+    "apps/platform/bootstrap/catalog/data-ownership.json",
+    "apps/public/bootstrap/catalog/data-ownership.json",
+    "apps/school/bootstrap/catalog/data-ownership.json",
+    "architecture/generated/modules/AiCore.json",
+    "architecture/generated/modules/Billing.json",
+    "architecture/generated/modules/ContentStudio.json",
+    "architecture/generated/modules/Files.json",
+    "architecture/generated/modules/Government.json",
+    "architecture/generated/modules/Journal.json",
+    "architecture/generated/modules/Marketplace.json",
+    "architecture/generated/modules/Messenger.json",
+    "architecture/generated/modules/Moderation.json",
+    "architecture/generated/modules/Notifications.json",
+    "architecture/generated/modules/Platform.json",
+    "architecture/generated/modules/SchoolOrg.json",
+    "architecture/generated/modules/Showcase.json",
+    "architecture/generated/modules/Timetable.json"
+  ],
+  "created_files": [
+    "plan/core-ench/evidence/T08.json"
+  ],
+  "canonical_metadata_deltas": [],
+  "checks": [
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T02",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/precheck-T02.log",
+      "summary": "Валидатор принял квитанцию. Статус в JSON — done."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T03",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/precheck-T03.log",
+      "summary": "Валидатор принял квитанцию. Статус в JSON — done."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T04",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/precheck-T04.log",
+      "summary": "Валидатор принял квитанцию. Статус в JSON — done."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T05",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/precheck-T05.log",
+      "summary": "Валидатор принял квитанцию. Статус в JSON — blocked."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T06",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/precheck-T06.log",
+      "summary": "Валидатор принял квитанцию. Статус в JSON — blocked."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T07",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/precheck-T07.log",
+      "summary": "Валидатор принял квитанцию. Статус в JSON — done."
+    },
+    {
+      "command": "php tools/bin/workspace manifest --write",
+      "exit_code": 0,
+      "binding_mode": "php_8_3_cli",
+      "log_path": "storage/hybrid/modernization/T08/workspace-manifest-write.log",
+      "summary": "Обновлены 14 карточек модулей и 12 каталогов владения."
+    },
+    {
+      "command": "php tools/bin/workspace check",
+      "exit_code": 0,
+      "binding_mode": "php_8_3_cli",
+      "log_path": "storage/hybrid/modernization/T08/workspace-check.log",
+      "summary": "workspace check: OK"
+    },
+    {
+      "command": "php tools/bin/contracts check",
+      "exit_code": 0,
+      "binding_mode": "php_8_4_cli",
+      "log_path": "storage/hybrid/modernization/T08/contracts-check.log",
+      "summary": "103 операции, 12 владельцев, 58 событий, 0 ошибок. Экспорт не потребовал регенерации."
+    },
+    {
+      "command": "Проверка карточки Journal и 12 каталогов владения (python3)",
+      "exit_code": 0,
+      "binding_mode": "generated_files",
+      "log_path": "storage/hybrid/modernization/T08/generated-ownership.log",
+      "summary": "В карточке Journal есть jrn_marks и все 19 принадлежащих Journal таблиц jrn_*. Во всех 12 каталогах ноль путей Modules/."
+    },
+    {
+      "command": "php tools/bin/context-pack Journal --out=storage/hybrid/modernization/T08/context-pack-Journal",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/context-pack-journal.log",
+      "summary": "Контекстный пакет собран. jq подтвердил наличие jrn_marks в owned-tables.json."
+    },
+    {
+      "command": "php tools/tests/ownership-context-coverage.php",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/ownership-context-coverage.log",
+      "summary": "Проверено покрытие 21 модуля и 257 записей о таблицах, исключение 36 технических носителей, 2013 хешей и сценарии N1–N5."
+    },
+    {
+      "command": "php tools/tests/workspace-context.php",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/workspace-context.log",
+      "summary": "102 проверки прошли, включая контекстные пакеты всех 21 модулей."
+    },
+    {
+      "command": "docker info --format '{{.ServerVersion}}'",
+      "exit_code": 1,
+      "binding_mode": "docker_preflight",
+      "log_path": "storage/hybrid/modernization/T08/docker-preflight.log",
+      "summary": "Текущая среда отказала в доступе к Docker API (/run/user/1000/docker.sock)."
+    },
+    {
+      "command": "TEST_RUN_ID=t08_ledger php tools/bin/test module Files --suite integration --filter='FileLifecycleTest|CanonicalBytePurgeTest'",
+      "exit_code": 2,
+      "binding_mode": "test_runner_preflight",
+      "log_path": "storage/hybrid/modernization/T08/files-integration-ledger.log",
+      "summary": "Раннер остановился до PHPUnit: modules/files/Files/tests/Feature/CanonicalBytePurgeTest.php: no ledger status."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T08 --base=c17ab669e0fc618b8e13379f114d67f13695e368",
+      "exit_code": 0,
+      "binding_mode": "git_worktree",
+      "log_path": "storage/hybrid/modernization/T08/verify-diff.log",
+      "summary": "Git-дельта относительно base_commit целиком входит в write_scope T08."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T08",
+      "exit_code": 0,
+      "binding_mode": "php_cli",
+      "log_path": "storage/hybrid/modernization/T08/verify-evidence.log",
+      "summary": "Валидатор принял квитанцию T08 со статусом blocked."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Все 6 квитанций Wave 1 валидны и имеют status=done",
+      "verified": false,
+      "note": "Все 6 прошли валидацию. T02, T03, T04, T07 имеют status=done, T05 и T06 имеют status=blocked."
+    },
+    {
+      "trap": "Обработаны все накопленные canonical_metadata_deltas для T08",
+      "verified": true,
+      "note": "Четыре дельты T02, T03, T04 и T07 покрыты выполненными workspace manifest --write, workspace check и contracts check. Список и команды в wave1-metadata.log."
+    },
+    {
+      "trap": "Карточка Journal содержит jrn_marks, 12 каталогов не содержат Modules/",
+      "verified": true,
+      "note": "generated-ownership.log подтверждает наличие всех 19 jrn_* таблиц владельца Journal и ноль вхождений Modules/ в каждом каталоге."
+    },
+    {
+      "trap": "workspace check и contracts check завершились с exit 0",
+      "verified": true,
+      "note": "workspace check: OK. contracts check под PHP 8.4.28 вернул errors=0."
+    },
+    {
+      "trap": "Git-дельта T08 ограничена GEN и квитанцией",
+      "verified": true,
+      "note": "plan-check --verify-diff T08 подтвердил write_scope относительно base_commit. 26 изменённых GEN-файлов и новая квитанция."
+    },
+    {
+      "trap": "Все логи T08 в каталоге задачи и все обязательные проверки выполнены",
+      "verified": false,
+      "note": "Логи выполненных проверок в storage/hybrid/modernization/T08/. Повторный интеграционный прогон Wave 1 не завершён."
+    }
+  ],
+  "deviations": [
+    {
+      "task_id": "T05",
+      "reason": "Профильные тесты прошли (44/44, 193 assertions), независимый ревьюер выдал APPROVED. В T05.json остался status=blocked. В полном component suite прошли 92/94 тестов, два упали из-за отсутствующего apps/student/public/build/manifest.json. Vite-манифест вне write_scope T08.",
+      "review_log_path": "storage/hybrid/modernization/T05/review-neon.log",
+      "log_path": "storage/hybrid/modernization/T05/student-component.log"
+    },
+    {
+      "task_id": "T06",
+      "reason": "По вводным T08 профильные тесты прошли, независимый ревьюер выдал APPROVED. Ревью подтверждает 75/75 unit-тестов. В T06.json остался status=blocked. Штатный интеграционный раннер T08 подтвердил отсутствие записи для CanonicalBytePurgeTest.php в architecture/ledger/test-migration.json и завершился до запуска тестов (exit 2). Ledger вне write_scope T08.",
+      "review_log_path": "storage/hybrid/modernization/T06/review-neon.log",
+      "log_path": "storage/hybrid/modernization/T08/files-integration-ledger.log"
+    },
+    {
+      "reason": "Пять запрошенных команд выполнены при исходных status=blocked у T05 и T06. Жёсткое условие карточки T08 о шести квитанциях со status=done остаётся невыполненным, поэтому барьер blocked. Интеграционные suites Wave 1 повторно не пройдены. Docker API недоступен. Прямой запуск Files integration остановился на отсутствующей записи ledger. Проверки контекста и владения прошли локально.",
+      "log_path": "storage/hybrid/modernization/T08/docker-preflight.log"
+    },
+    {
+      "reason": "Первый contracts check завершился с exit 255 на системном PHP 8.3.37, поскольку Composer требует PHP >= 8.4.1. Повтор через установленный PHP 8.4.28 завершился с exit 0.",
+      "log_path": "storage/hybrid/modernization/T08/contracts-check-php83.log"
+    },
+    {
+      "reason": "Формулировка карточки про все jrn_* применена к таблицам с каноническим owner_module=Journal. Три jrn_* таблицы с владельцем Analytics исключены из Journal. Вывод context-pack направлен в каталог логов T08.",
+      "log_path": "storage/hybrid/modernization/T08/generated-ownership.log"
+    }
+  ]
+}

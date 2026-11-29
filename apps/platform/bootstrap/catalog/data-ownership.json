@@ -40,13 +40,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
         "line": 31,
         "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
           "line": 31,
           "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
         }
@@ -77,13 +77,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
         "line": 13,
         "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "line": 13,
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
@@ -114,13 +114,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
         "line": 14,
         "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "line": 14,
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
@@ -151,13 +151,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
         "line": 15,
         "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "line": 15,
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
@@ -188,13 +188,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 37,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 37,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
@@ -225,13 +225,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 36,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 36,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
@@ -262,13 +262,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 40,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 40,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
@@ -299,13 +299,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 38,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 38,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
@@ -336,13 +336,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
         "line": 16,
         "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "line": 16,
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
@@ -373,13 +373,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 35,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 35,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
@@ -410,13 +410,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 39,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 39,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
@@ -447,13 +447,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
         "line": 29,
         "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
           "line": 29,
           "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
         }
@@ -484,13 +484,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
         "line": 30,
         "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
           "line": 30,
           "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
         }
@@ -521,13 +521,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
         "line": 28,
         "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
           "line": 28,
           "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
         }
@@ -558,13 +558,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
         "line": 27,
         "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
           "line": 27,
           "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
         }
@@ -595,13 +595,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
         "line": 30,
         "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
           "line": 30,
           "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
         }
@@ -632,13 +632,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
         "line": 27,
         "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
           "line": 27,
           "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
         }
@@ -669,13 +669,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
         "line": 26,
         "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
           "line": 26,
           "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
         }
@@ -706,13 +706,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
         "line": 25,
         "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
           "line": 25,
           "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
         }
@@ -743,13 +743,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
         "line": 31,
         "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
           "line": 31,
           "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
         }
@@ -780,13 +780,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
         "line": 28,
         "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
           "line": 28,
           "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
         }
@@ -817,13 +817,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
         "line": 29,
         "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
           "line": 29,
           "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
         }
@@ -854,13 +854,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
         "line": 30,
         "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
           "line": 30,
           "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
         }
@@ -891,13 +891,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
         "line": 12,
         "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "line": 12,
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
@@ -938,13 +938,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
         "line": 46,
         "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
           "line": 46,
           "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
         }
@@ -979,13 +979,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
         "line": 16,
         "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
           "line": 16,
           "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
         }
@@ -1279,13 +1279,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
         "line": 16,
         "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
           "line": 16,
           "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
         }
@@ -1354,13 +1354,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
         "line": 16,
         "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
           "line": 16,
           "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
         }
@@ -1389,27 +1389,27 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
         "line": 15,
         "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
           "line": 15,
           "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\AuditLog",
-          "path": "Modules/Platform/src/Domain/Models/AuditLog.php",
+          "path": "modules/platform/Platform/src/Domain/Models/AuditLog.php",
           "line": 32,
           "sha256": "c569080c0c5a0c15a3e7d68dae7bc957bd922be596245f1cf0448b9e64dc05b5"
         }
@@ -1825,13 +1825,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
         "line": 13,
         "sha256": "b3652311c0841986fc6f2af564b1e097da4055ccb6f0c994f09d04ac5108dbc0"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
           "line": 13,
           "sha256": "b3652311c0841986fc6f2af564b1e097da4055ccb6f0c994f09d04ac5108dbc0"
         }
@@ -1840,7 +1840,7 @@
       "models": [
         {
           "class": "Platform\\Domain\\Models\\DomainEventInbox",
-          "path": "Modules/Platform/src/Domain/Models/DomainEventInbox.php",
+          "path": "modules/platform/Platform/src/Domain/Models/DomainEventInbox.php",
           "line": 13,
           "sha256": "c477d69003bfdd92b3d1f5a39fa92c249735ce321c7b5dd84e5437deaa5441de"
         }
@@ -2002,31 +2002,31 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
         "line": 15,
         "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "line": 15,
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
           "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383"
         },
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\DomainEventOutbox",
-          "path": "Modules/Platform/src/Domain/Models/DomainEventOutbox.php",
+          "path": "modules/platform/Platform/src/Domain/Models/DomainEventOutbox.php",
           "line": 25,
           "sha256": "8245a306a36981273d86388c81c493bf1731c269196b594bb5bd1ab26d15d758"
         }
@@ -2188,27 +2188,27 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
         "line": 14,
         "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
           "line": 14,
           "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
           "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\ErasureRequest",
-          "path": "Modules/Platform/src/Domain/Models/ErasureRequest.php",
+          "path": "modules/platform/Platform/src/Domain/Models/ErasureRequest.php",
           "line": 27,
           "sha256": "7b5d1ab879d352b0101182a0feb18155cd248b77656fa89f309a0de84568e35a"
         }
@@ -2412,27 +2412,27 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
         "line": 15,
         "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
           "line": 15,
           "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
           "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\RetentionPartitionStep",
-          "path": "Modules/Platform/src/Domain/Models/RetentionPartitionStep.php",
+          "path": "modules/platform/Platform/src/Domain/Models/RetentionPartitionStep.php",
           "line": 21,
           "sha256": "3aff18dad6d4fea04faedf92671ae3a5199f97ccf164199bcd6db8ea55590db0"
         }
@@ -2542,31 +2542,31 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
         "line": 14,
         "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
           "line": 14,
           "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
           "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393"
         },
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
           "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\SetDefinition",
-          "path": "Modules/Platform/src/Domain/Models/SetDefinition.php",
+          "path": "modules/platform/Platform/src/Domain/Models/SetDefinition.php",
           "line": 27,
           "sha256": "d4466d4d169954453745cd91de77fee3b4cd0da76d4b1334dad6a2a040f0dcb1"
         }
@@ -2593,27 +2593,27 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
         "line": 14,
         "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
           "line": 14,
           "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
           "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\SetScopeLevel",
-          "path": "Modules/Platform/src/Domain/Models/SetScopeLevel.php",
+          "path": "modules/platform/Platform/src/Domain/Models/SetScopeLevel.php",
           "line": 19,
           "sha256": "ffba91c46839379c36e61c2fdbdd99b7cca416ff32c9a2e1cdf325bcbef54bd3"
         }
@@ -2640,35 +2640,35 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+        "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
         "line": 14,
         "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
       },
       "creation_sources": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
           "line": 14,
           "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
           "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298"
         },
         {
-          "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
           "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0"
         },
         {
-          "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
           "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55"
         }
       ],
       "models": [
         {
           "class": "Platform\\Domain\\Models\\SetValue",
-          "path": "Modules/Platform/src/Domain/Models/SetValue.php",
+          "path": "modules/platform/Platform/src/Domain/Models/SetValue.php",
           "line": 31,
           "sha256": "5d0bb22f3d39a44efd8738d3eed0f4c5ccc5298738907deac06a455d97c2855d"
         }
@@ -2695,13 +2695,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2735,13 +2735,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2775,13 +2775,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2815,13 +2815,13 @@
         "target_role": "platform_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -3767,7 +3767,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
       "sha256": "c77a7bb80eb8acb8add363235faae4e16140a50083e2695cf4a38b011e1e2390",
       "module": "Platform",
       "service": "platform",
@@ -3790,7 +3790,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
       "sha256": "8f75dffa6fcdcb996d39e32ab9103db4f39fe08fb896a33fd718e7a6dc548393",
       "module": "Platform",
       "service": "platform",
@@ -3815,7 +3815,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
       "sha256": "3c459a66feb77ac6e47ca8b1c1dcc3892960863c73965c8a172346ee78c3f298",
       "module": "Platform",
       "service": "platform",
@@ -3842,7 +3842,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
       "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291",
       "module": "Platform",
       "service": "platform",
@@ -3861,9 +3861,9 @@
       ],
       "candidates": [
         {
-          "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+          "path": "modules/platform/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
           "line": 47,
-          "sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3"
+          "sha256": "e39844d3e34c9b5b4768c8ba41663e4d9d545dea9f604f0fe88b0b1cf4824291"
         }
       ],
       "up_reachable_methods": [
@@ -3872,7 +3872,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
       "sha256": "56182abcfc038364adab212e73a5d7e6a5b78c2de99a5b4a610a6512ce61b383",
       "module": "Platform",
       "service": "platform",
@@ -3900,7 +3900,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
       "sha256": "b3652311c0841986fc6f2af564b1e097da4055ccb6f0c994f09d04ac5108dbc0",
       "module": "Platform",
       "service": "platform",
@@ -3918,7 +3918,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
       "sha256": "7061de476c28b4b22126e81cae16e0eca6a56b22c88d4a065c2a26e04dc5b7f0",
       "module": "Platform",
       "service": "platform",
@@ -3950,7 +3950,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
       "sha256": "b78c8ddb7fb06f9eac8662a63331abe20a8de27fb901c5772dafcbfb11929c55",
       "module": "Platform",
       "service": "platform",
@@ -3977,7 +3977,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
       "sha256": "a77603fb3fa18cdca674a170f2030722f639ac7e32cdffc2e49f3d4584995c91",
       "module": "Platform",
       "service": "platform",
@@ -4002,7 +4002,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
       "sha256": "6a8b4d655538ecbaf6f581b30facf70c805584f7e375acfdba895e6595ccd6ee",
       "module": "Platform",
       "service": "platform",
@@ -4028,7 +4028,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Platform/database/migrations/2026_09_19_130180_register_region_resolution_level.php",
+      "path": "modules/platform/Platform/database/migrations/2026_09_19_130180_register_region_resolution_level.php",
       "sha256": "1f59b1f34a3831721ce64ce32fc34eab5271eb0636bc96b9895ba88525615b6f",
       "module": "Platform",
       "service": "platform",
@@ -4373,7 +4373,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {

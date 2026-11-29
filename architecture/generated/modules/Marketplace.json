@@ -100,7 +100,17 @@
   "handlers": [],
   "module": "Marketplace",
   "namespace": "Marketplace\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "mkt_author_ledger",
+    "mkt_author_profiles",
+    "mkt_commission_schedule",
+    "mkt_listings",
+    "mkt_live_sessions",
+    "mkt_partner_agreements",
+    "mkt_purchases",
+    "mkt_recording_destructions",
+    "mkt_submissions"
+  ],
   "passport": "modules/commerce/Marketplace/CONTEXT.md",
   "path": "modules/commerce/Marketplace/src/",
   "provider": {

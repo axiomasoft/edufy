@@ -40,13 +40,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
         "line": 29,
         "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
           "line": 29,
           "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
         }
@@ -77,13 +77,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
         "line": 40,
         "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
           "line": 40,
           "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
         }
@@ -114,13 +114,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
         "line": 42,
         "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
           "line": 42,
           "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
         }
@@ -151,13 +151,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
         "line": 38,
         "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
           "line": 38,
           "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
         }
@@ -188,13 +188,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
         "line": 37,
         "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
           "line": 37,
           "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
         }
@@ -225,13 +225,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
         "line": 36,
         "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
           "line": 36,
           "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
         }
@@ -262,13 +262,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
         "line": 37,
         "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
           "line": 37,
           "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
         }
@@ -299,13 +299,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
         "line": 31,
         "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
           "line": 31,
           "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
         }
@@ -336,13 +336,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
         "line": 38,
         "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
           "line": 38,
           "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
         }
@@ -373,13 +373,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
         "line": 39,
         "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
           "line": 39,
           "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
         }
@@ -410,13 +410,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
         "line": 44,
         "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
           "line": 44,
           "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
         }
@@ -447,13 +447,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
         "line": 47,
         "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
           "line": 47,
           "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
         }
@@ -484,13 +484,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
         "line": 27,
         "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
           "line": 27,
           "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
         }
@@ -521,13 +521,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
         "line": 52,
         "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
           "line": 52,
           "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
         }
@@ -558,13 +558,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
         "line": 28,
         "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
           "line": 28,
           "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
         }
@@ -595,13 +595,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
         "line": 51,
         "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
           "line": 51,
           "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
         }
@@ -632,18 +632,18 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
         "line": 32,
         "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
           "line": 32,
           "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
           "line": 20,
           "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
         }
@@ -674,13 +674,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
         "line": 37,
         "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
           "line": 37,
           "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
         }
@@ -711,13 +711,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
         "line": 38,
         "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
           "line": 38,
           "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
         }
@@ -748,13 +748,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
         "line": 39,
         "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
           "line": 39,
           "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
         }
@@ -785,13 +785,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
         "line": 32,
         "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
           "line": 32,
           "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
         }
@@ -830,13 +830,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
         "line": 32,
         "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
           "line": 32,
           "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
         }
@@ -870,27 +870,27 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
         "line": 16,
         "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
           "line": 16,
           "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
           "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiAgent",
-          "path": "Modules/AiCore/src/Domain/Models/AiAgent.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiAgent.php",
           "line": 28,
           "sha256": "b158996f70dd380a3dbdee11c6f94de27c47872ce23dcd5680aba7666a168544"
         }
@@ -917,31 +917,31 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
         "line": 17,
         "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
           "line": 17,
           "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
           "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
           "sha256": "a45547f41a8eacf5db9c2cf2de2f6cbcc7afbec5e4abe719aee082f3bdc7522d"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiCrisisEvent",
-          "path": "Modules/AiCore/src/Domain/Models/AiCrisisEvent.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiCrisisEvent.php",
           "line": 39,
           "sha256": "21101cd1c2549fed5c406feec3c54206546ba5cffa773225ddce9e578d3a007e"
         }
@@ -968,27 +968,27 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
         "line": 19,
         "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
           "line": 19,
           "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
           "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Compliance\\Models\\AiCrossBorderNotification",
-          "path": "Modules/AiCore/src/Domain/Compliance/Models/AiCrossBorderNotification.php",
+          "path": "modules/ai/AiCore/src/Domain/Compliance/Models/AiCrossBorderNotification.php",
           "line": 32,
           "sha256": "2d53e3e25627c89ef188be15d1c7a4dbb4ce67d876ef4b3df96829c28270abc3"
         }
@@ -1015,27 +1015,27 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
         "line": 18,
         "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
           "line": 18,
           "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
           "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Compliance\\Models\\AiCrossBorderRecipient",
-          "path": "Modules/AiCore/src/Domain/Compliance/Models/AiCrossBorderRecipient.php",
+          "path": "modules/ai/AiCore/src/Domain/Compliance/Models/AiCrossBorderRecipient.php",
           "line": 33,
           "sha256": "85b6d637a5a621b2e0f8a5fb2fbf1b7571938ee953878b4ae0d7dc7241d9489d"
         }
@@ -1062,31 +1062,31 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
         "line": 18,
         "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
           "line": 18,
           "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
           "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
           "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiLessonSummary",
-          "path": "Modules/AiCore/src/Domain/Models/AiLessonSummary.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiLessonSummary.php",
           "line": 38,
           "sha256": "e69269dfd164009a2b37f0d79be113d28c6e68b89b4a6e113aec2535d8df3ffb"
         }
@@ -1113,27 +1113,27 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
         "line": 19,
         "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
           "line": 19,
           "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
           "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiPrimaryCollection",
-          "path": "Modules/AiCore/src/Domain/Models/AiPrimaryCollection.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiPrimaryCollection.php",
           "line": 28,
           "sha256": "c7c7e5cea3786df61f4afb3fceea2e375bc00f345f88e75250161015097744d4"
         }
@@ -1160,13 +1160,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
         "line": 17,
         "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
           "line": 17,
           "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
         }
@@ -1175,7 +1175,7 @@
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\PrivacyReviewResolution",
-          "path": "Modules/AiCore/src/Domain/Models/PrivacyReviewResolution.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/PrivacyReviewResolution.php",
           "line": 19,
           "sha256": "af482c6164e2c87229e5e603767515f58d652c4655a5ee31bb2df7cb6508ff78"
         }
@@ -1202,31 +1202,31 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
         "line": 18,
         "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
           "line": 18,
           "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
           "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
           "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiRecommendation",
-          "path": "Modules/AiCore/src/Domain/Models/AiRecommendation.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiRecommendation.php",
           "line": 40,
           "sha256": "b5b5d2f18492355cf41f2845d7a11e761c1e6752f5662c36fa819eb5e8f4fdf5"
         }
@@ -1253,24 +1253,24 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
         "line": 14,
         "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
           "line": 14,
           "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
           "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
           "sha256": "176c6b070cbcb66a515b661bc4b69c39c8249c9a1e135435b11f8a368e2313f3"
         },
         {
@@ -1281,7 +1281,7 @@
       "models": [
         {
           "class": "AiCore\\Domain\\Sessions\\Models\\AiSession",
-          "path": "Modules/AiCore/src/Domain/Sessions/Models/AiSession.php",
+          "path": "modules/ai/AiCore/src/Domain/Sessions/Models/AiSession.php",
           "line": 45,
           "sha256": "e9b6ec0fb3717d943ed5ba89cd312ed6d8871bc48e3dc86ecf23ffd5b3748f45"
         }
@@ -1308,27 +1308,27 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
         "line": 19,
         "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
           "line": 19,
           "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
           "sha256": "ebf72b0e46d7c6b1ad843faa4c5e4c74b15e1e9338194b6f8b9223ef8f729f60"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiTaskPayload",
-          "path": "Modules/AiCore/src/Domain/Models/AiTaskPayload.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiTaskPayload.php",
           "line": 25,
           "sha256": "569953dd3adf00e4094818f570d741ce74ab3bb283f412be00347cf9668ebb73"
         }
@@ -1355,13 +1355,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
         "line": 15,
         "sha256": "76e07cabc30a61819ea10822624216894e39845306d4ee18edbc7a74ac01a5d1"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
           "line": 15,
           "sha256": "76e07cabc30a61819ea10822624216894e39845306d4ee18edbc7a74ac01a5d1"
         }
@@ -1370,7 +1370,7 @@
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiTaskSlot",
-          "path": "Modules/AiCore/src/Domain/Models/AiTaskSlot.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiTaskSlot.php",
           "line": 23,
           "sha256": "cdcbb43c6ffe771b1c28d833cebe102ae92033f6471029d97d83b47c9c12c05e"
         }
@@ -1397,28 +1397,28 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
         "line": 18,
         "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
           "line": 18,
           "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
           "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
           "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
           "sha256": "3c487a71e458e7747607b27935d1ee91908891b0792afa4d120b9762cec8d7fa"
         },
         {
@@ -1429,7 +1429,7 @@
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\AiTask",
-          "path": "Modules/AiCore/src/Domain/Models/AiTask.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/AiTask.php",
           "line": 46,
           "sha256": "8fe1410c52c52823a3cd83dec7adebc635396ec09a7d7bc65ca2875b0ed8932a"
         }
@@ -1456,13 +1456,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
         "line": 13,
         "sha256": "53e9c274de8e93024ceb8238bf54d9652c4ec6d54211e660d9608a2211aa4fda"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
           "line": 13,
           "sha256": "53e9c274de8e93024ceb8238bf54d9652c4ec6d54211e660d9608a2211aa4fda"
         }
@@ -1471,7 +1471,7 @@
       "models": [
         {
           "class": "AiCore\\Domain\\Sessions\\Models\\AiVlmResult",
-          "path": "Modules/AiCore/src/Domain/Sessions/Models/AiVlmResult.php",
+          "path": "modules/ai/AiCore/src/Domain/Sessions/Models/AiVlmResult.php",
           "line": 32,
           "sha256": "78e8c66afd48a9da07f86107a93551ddfa137a0d864ab3d7f44bf5fa5120b080"
         }
@@ -1498,35 +1498,35 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
         "line": 16,
         "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
           "line": 16,
           "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
           "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
           "sha256": "2bf341fd77d64f2c19455a86dad18f6192d3e3e37ca5ac03548c7e541ed7af52"
         },
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
           "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\KnowledgeMapEntry",
-          "path": "Modules/AiCore/src/Domain/Models/KnowledgeMapEntry.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/KnowledgeMapEntry.php",
           "line": 36,
           "sha256": "0a9a1e101891610e2d007e6eee7a64d8c1d4fb51a2a40df11abc98aed382c06b"
         }
@@ -1553,27 +1553,27 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
         "line": 18,
         "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
           "line": 18,
           "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
           "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b"
         }
       ],
       "models": [
         {
           "class": "AiCore\\Domain\\Models\\TchReport",
-          "path": "Modules/AiCore/src/Domain/Models/TchReport.php",
+          "path": "modules/ai/AiCore/src/Domain/Models/TchReport.php",
           "line": 35,
           "sha256": "d8d2b22a0eb9c79b862cce623cb14a8bedabe54bfe389b97af0421ce54245ef7"
         }
@@ -1600,13 +1600,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1640,13 +1640,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1680,13 +1680,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1720,13 +1720,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1760,13 +1760,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1800,13 +1800,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+        "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
         "line": 33,
         "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
       },
       "creation_sources": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
           "line": 33,
           "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16"
         }
@@ -1836,13 +1836,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1876,13 +1876,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1916,13 +1916,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1956,13 +1956,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1996,13 +1996,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2036,13 +2036,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2076,13 +2076,13 @@
         "target_role": "ai_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2432,7 +2432,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
       "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b",
       "module": "AiCore",
       "service": "ai",
@@ -2457,7 +2457,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
       "sha256": "b792d1096eb8647bfab31f559483706129ebef5e8ec8d5d3d9217dce207d3e89",
       "module": "AiCore",
       "service": "ai",
@@ -2486,7 +2486,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
       "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154",
       "module": "AiCore",
       "service": "ai",
@@ -2504,9 +2504,9 @@
       ],
       "candidates": [
         {
-          "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+          "path": "modules/ai/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
           "line": 35,
-          "sha256": "2e51cbe5db747ce6ad42b2fb03c426765602b43edbdd064099e235b9677240e1"
+          "sha256": "c42c18d25d8c973d997def061941ec011e2fe138e5c3848de05a09a9dfdcb154"
         }
       ],
       "up_reachable_methods": [
@@ -2515,7 +2515,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
       "sha256": "b6b8d07966aeb1400510d686a95f1d1070722c021fcc2031c870d133f4f0f6d9",
       "module": "AiCore",
       "service": "ai",
@@ -2545,7 +2545,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
       "sha256": "6456a04bbae2b24308d4b8e12567cce377d4ecb6c875fdb6981483e9a4f888ea",
       "module": "AiCore",
       "service": "ai",
@@ -2574,7 +2574,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
       "sha256": "8e78a8ea085e11d5dec368dc3aef77f801580ad0631f39dde2c7efc64efe778b",
       "module": "AiCore",
       "service": "ai",
@@ -2606,7 +2606,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
       "sha256": "e34251a30ec09ea866cf7c60f79793874ca698c63484ea41b9ecd2dae3b59a34",
       "module": "AiCore",
       "service": "ai",
@@ -2634,7 +2634,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
       "sha256": "d7751bab171aa8566cf8cea2ec2966a1134487cce9b7bf09ee09a57e8b288838",
       "module": "AiCore",
       "service": "ai",
@@ -2660,7 +2660,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
       "sha256": "ebf72b0e46d7c6b1ad843faa4c5e4c74b15e1e9338194b6f8b9223ef8f729f60",
       "module": "AiCore",
       "service": "ai",
@@ -2682,7 +2682,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
       "sha256": "76e07cabc30a61819ea10822624216894e39845306d4ee18edbc7a74ac01a5d1",
       "module": "AiCore",
       "service": "ai",
@@ -2704,7 +2704,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
       "sha256": "c4342621582c172e7efb00f5988204a0565f45881af77b0babc82cb153ae481e",
       "module": "AiCore",
       "service": "ai",
@@ -2729,7 +2729,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
       "sha256": "2bf341fd77d64f2c19455a86dad18f6192d3e3e37ca5ac03548c7e541ed7af52",
       "module": "AiCore",
       "service": "ai",
@@ -2751,7 +2751,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
       "sha256": "c7cd911bf572e526d25e6031fe12f83e17598a799b6b54b33f5152f9453838d3",
       "module": "AiCore",
       "service": "ai",
@@ -2784,7 +2784,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
       "sha256": "53e9c274de8e93024ceb8238bf54d9652c4ec6d54211e660d9608a2211aa4fda",
       "module": "AiCore",
       "service": "ai",
@@ -2805,7 +2805,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
       "sha256": "a45547f41a8eacf5db9c2cf2de2f6cbcc7afbec5e4abe719aee082f3bdc7522d",
       "module": "AiCore",
       "service": "ai",
@@ -2826,7 +2826,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php",
       "sha256": "b899ae186ee82c03a975e5f8bfe78ec5770670f31ea1e060b043fb3b5ee79784",
       "module": "AiCore",
       "service": "ai",
@@ -2855,7 +2855,7 @@
       "effect": "data_registration_or_seed"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
       "sha256": "176c6b070cbcb66a515b661bc4b69c39c8249c9a1e135435b11f8a368e2313f3",
       "module": "AiCore",
       "service": "ai",
@@ -2875,7 +2875,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
       "sha256": "83b2f06afd3d2e8c261f43b8a9dd625701d110fefdbebf0d893041771982711d",
       "module": "AiCore",
       "service": "ai",
@@ -2899,7 +2899,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
       "sha256": "a46894d6f7b0982c1e3f1486b2767adb8ba128b8e4f096b6572634bf468133d7",
       "module": "AiCore",
       "service": "ai",
@@ -2924,7 +2924,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
       "sha256": "112758f9810bec2cb13fe36d0ff09145a90ce1a75a7c31625ca3a38bb88e4373",
       "module": "AiCore",
       "service": "ai",
@@ -2949,7 +2949,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
       "sha256": "569bfe5c8b2eb5c294ad9cf8600ae00e2bef9d0fbd3f65ce1e317061b0315d16",
       "module": "AiCore",
       "service": "ai",
@@ -2972,7 +2972,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
       "sha256": "a8c0ca13175973c62faacb5be5e3ef961e22f5b89bffee63e96eda81f3bbec6e",
       "module": "AiCore",
       "service": "ai",
@@ -2998,7 +2998,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
+      "path": "modules/ai/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
       "sha256": "3c487a71e458e7747607b27935d1ee91908891b0792afa4d120b9762cec8d7fa",
       "module": "AiCore",
       "service": "ai",
@@ -3150,7 +3150,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {

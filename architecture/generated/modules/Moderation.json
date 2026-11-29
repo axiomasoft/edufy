@@ -128,11 +128,21 @@
   "module": "Moderation",
   "namespace": "Moderation\\",
   "owns_tables": [
+    "mod_appeals",
+    "mod_held_content",
     "mod_held_review_admissions",
     "mod_held_review_decisions",
+    "mod_manual_crisis_signals",
+    "mod_prescreen_verdicts",
+    "mod_report_preparations",
+    "mod_reportable_types",
+    "mod_reports",
     "mod_sanction_changes",
     "mod_sanction_snapshots",
-    "mod_sanction_source"
+    "mod_sanction_source",
+    "mod_sanctions",
+    "mod_wire_admissions",
+    "mod_wire_commands"
   ],
   "passport": "modules/moderation/Moderation/CONTEXT.md",
   "path": "modules/moderation/Moderation/src/",

@@ -167,7 +167,8 @@
     "ai_tasks",
     "ai_vlm_results",
     "ai_wire_commands",
-    "idt_knowledge_map"
+    "idt_knowledge_map",
+    "tch_reports"
   ],
   "passport": "modules/ai/AiCore/CONTEXT.md",
   "path": "modules/ai/AiCore/src/",

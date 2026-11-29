@@ -45,9 +45,12 @@
   "module": "Showcase",
   "namespace": "Showcase\\",
   "owns_tables": [
+    "pub_enrollment_requests",
+    "pub_pages",
     "pub_school_card_inbox",
     "pub_school_card_rebuilds",
-    "pub_school_cards"
+    "pub_school_cards",
+    "pub_sites"
   ],
   "passport": "modules/public/Showcase/CONTEXT.md",
   "path": "modules/public/Showcase/src/",

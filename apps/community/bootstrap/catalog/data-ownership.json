@@ -40,13 +40,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
         "line": 30,
         "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
           "line": 30,
           "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
         }
@@ -77,13 +77,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
         "line": 35,
         "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
           "line": 35,
           "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
         }
@@ -114,13 +114,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
         "line": 37,
         "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "line": 37,
           "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
@@ -151,13 +151,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
         "line": 38,
         "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "line": 38,
           "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
@@ -188,13 +188,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
         "line": 35,
         "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "line": 35,
           "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
@@ -225,13 +225,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
         "line": 36,
         "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "line": 36,
           "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
@@ -262,13 +262,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
         "line": 30,
         "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
           "line": 30,
           "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
         }
@@ -299,13 +299,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
         "line": 32,
         "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
           "line": 32,
           "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
         }
@@ -336,13 +336,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
         "line": 32,
         "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "line": 32,
           "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
@@ -383,13 +383,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
         "line": 32,
         "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
           "line": 32,
           "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
         }
@@ -860,27 +860,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
         "line": 16,
         "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
           "line": 16,
           "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
           "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
         }
       ],
       "models": [
         {
           "class": "Messenger\\Domain\\Models\\BridgeEvent",
-          "path": "Modules/Messenger/src/Domain/Models/BridgeEvent.php",
+          "path": "modules/community/Messenger/src/Domain/Models/BridgeEvent.php",
           "line": 26,
           "sha256": "4d9ffa9563f951f0e44e8a4f8e16eb29fec1566501f8a7de014aab40f1af971e"
         }
@@ -907,27 +907,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
         "line": 20,
         "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
           "line": 20,
           "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
           "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52"
         }
       ],
       "models": [
         {
           "class": "Messenger\\Domain\\Models\\ChannelMeta",
-          "path": "Modules/Messenger/src/Domain/Models/ChannelMeta.php",
+          "path": "modules/community/Messenger/src/Domain/Models/ChannelMeta.php",
           "line": 30,
           "sha256": "7306f3f47c457ef2ae623f06c924b9666264ecaddee4d0cca7cc9c5adb3cbe42"
         }
@@ -954,27 +954,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
         "line": 18,
         "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "line": 18,
           "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
           "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04"
         }
       ],
       "models": [
         {
           "class": "Messenger\\Domain\\Models\\HeldMessage",
-          "path": "Modules/Messenger/src/Domain/Models/HeldMessage.php",
+          "path": "modules/community/Messenger/src/Domain/Models/HeldMessage.php",
           "line": 33,
           "sha256": "8db2795d21f675f25ce47a639ee2231d91ad86f39abb72571bc080cc96f28719"
         }
@@ -1001,27 +1001,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
         "line": 19,
         "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "line": 19,
           "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
           "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372"
         }
       ],
       "models": [
         {
           "class": "Messenger\\Domain\\Models\\ModerationRecord",
-          "path": "Modules/Messenger/src/Domain/Models/ModerationRecord.php",
+          "path": "modules/community/Messenger/src/Domain/Models/ModerationRecord.php",
           "line": 32,
           "sha256": "a77b8a12468e314475ef072c104df8abba27de67c0feecbc4b0bea6bcab68d3c"
         }
@@ -1048,27 +1048,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+        "path": "modules/community/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
         "line": 17,
         "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
       },
       "creation_sources": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
           "line": 17,
           "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+          "path": "modules/community/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
           "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9"
         }
       ],
       "models": [
         {
           "class": "Messenger\\Domain\\Models\\MessagePolicy",
-          "path": "Modules/Messenger/src/Domain/Models/MessagePolicy.php",
+          "path": "modules/community/Messenger/src/Domain/Models/MessagePolicy.php",
           "line": 27,
           "sha256": "588dccc0dd06075f25bb0cf4a1c1f20cee2629202a6757cb3fcfe6df0e49d131"
         }
@@ -1095,13 +1095,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
         "line": 16,
         "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
           "line": 16,
           "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d"
         }
@@ -1110,7 +1110,7 @@
       "models": [
         {
           "class": "Social\\Domain\\Models\\ClassSurface",
-          "path": "Modules/Social/src/Domain/Models/ClassSurface.php",
+          "path": "modules/community/Social/src/Domain/Models/ClassSurface.php",
           "line": 26,
           "sha256": "3c93906434a950a1e33843ec59d8f432396d250aea77ddbb4f76e46abc6af492"
         }
@@ -1137,13 +1137,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
         "line": 17,
         "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
           "line": 17,
           "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
         }
@@ -1152,7 +1152,7 @@
       "models": [
         {
           "class": "Social\\Domain\\Models\\ConsentReviewResolution",
-          "path": "Modules/Social/src/Domain/Models/ConsentReviewResolution.php",
+          "path": "modules/community/Social/src/Domain/Models/ConsentReviewResolution.php",
           "line": 19,
           "sha256": "b771e4fa06b88b879faca42b391eba28c3708bb365574514569dcc830a108499"
         }
@@ -1179,13 +1179,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
         "line": 15,
         "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
           "line": 15,
           "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e"
         }
@@ -1194,7 +1194,7 @@
       "models": [
         {
           "class": "Social\\Domain\\Models\\PollVote",
-          "path": "Modules/Social/src/Domain/Models/PollVote.php",
+          "path": "modules/community/Social/src/Domain/Models/PollVote.php",
           "line": 22,
           "sha256": "29ee78cb0ebc50f79de0a92da0455c4e72e3fa40427c5394fe91f0d56024421f"
         }
@@ -1221,13 +1221,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
         "line": 14,
         "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
           "line": 14,
           "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828"
         }
@@ -1236,7 +1236,7 @@
       "models": [
         {
           "class": "Social\\Domain\\Models\\Poll",
-          "path": "Modules/Social/src/Domain/Models/Poll.php",
+          "path": "modules/community/Social/src/Domain/Models/Poll.php",
           "line": 26,
           "sha256": "94f134e247b89e7ffb190e5a5ff57951f61b1c8c0b13906e41cb840863301890"
         }
@@ -1263,27 +1263,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
         "line": 17,
         "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
           "line": 17,
           "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
           "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89"
         }
       ],
       "models": [
         {
           "class": "Social\\Domain\\Models\\PostMeta",
-          "path": "Modules/Social/src/Domain/Models/PostMeta.php",
+          "path": "modules/community/Social/src/Domain/Models/PostMeta.php",
           "line": 30,
           "sha256": "7e2486e23e10ffc0bbc0e032c335b7dbda1c16f3f2ee5296432448852da68337"
         }
@@ -1310,27 +1310,27 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
         "line": 18,
         "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "line": 18,
           "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
       ],
       "models": [
         {
           "class": "Social\\Domain\\Models\\PostPromotion",
-          "path": "Modules/Social/src/Domain/Models/PostPromotion.php",
+          "path": "modules/community/Social/src/Domain/Models/PostPromotion.php",
           "line": 27,
           "sha256": "710ab9a70291899b775b1bf967ecf54d9ca858d92c8aedd2678ac2135f6953e6"
         }
@@ -1357,13 +1357,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1397,13 +1397,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1437,13 +1437,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1477,13 +1477,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1517,13 +1517,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
         "line": 33,
         "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
           "line": 33,
           "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3"
         }
@@ -1553,13 +1553,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1593,13 +1593,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1633,13 +1633,13 @@
         "target_role": "community_migrator"
       },
       "source": {
-        "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+        "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
         "line": 33,
         "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+          "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
           "line": 33,
           "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2"
         }
@@ -1681,7 +1681,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+      "path": "modules/community/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
       "sha256": "f164acb843e0ad04647a3c3f40db3dcd8c980fb210306a1571b1158b49adc3f9",
       "module": "Messenger",
       "service": "community",
@@ -1708,7 +1708,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+      "path": "modules/community/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
       "sha256": "08f69b85575fab168550b4e0b6209b83f27549c3bc9760817cb1a5a1fdf70d52",
       "module": "Messenger",
       "service": "community",
@@ -1738,7 +1738,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+      "path": "modules/community/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
       "sha256": "985f4483bdef97bb142fed78fd986b138ec2e49579d4e63cca9e4da86bf9a372",
       "module": "Messenger",
       "service": "community",
@@ -1768,7 +1768,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+      "path": "modules/community/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
       "sha256": "728f18037340146cff2880d868a6cfe4855a2c5122ceed3ad30d504db6494a04",
       "module": "Messenger",
       "service": "community",
@@ -1797,7 +1797,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+      "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
       "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a",
       "module": "Messenger",
       "service": "community",
@@ -1822,7 +1822,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+      "path": "modules/community/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
       "sha256": "b66383f278c7ae693eb979a537ace7877d42f21f73199ed305e97dbfb13afe89",
       "module": "Social",
       "service": "community",
@@ -1850,7 +1850,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+      "path": "modules/community/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
       "sha256": "8753536348c0ac2864346e99004f619aa0434dfeba05ec9d6c2d219dbf6d0828",
       "module": "Social",
       "service": "community",
@@ -1871,7 +1871,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+      "path": "modules/community/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
       "sha256": "f5a70d7d033c3a1adb5d3fab6aa82fb2a208aee39159d2c8d83e613bacf6ef3e",
       "module": "Social",
       "service": "community",
@@ -1894,7 +1894,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+      "path": "modules/community/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
       "sha256": "5ceade6bb1b12bc5a6a7b59d098435903a2d229c0bc0f537325a750b425655e3",
       "module": "Social",
       "service": "community",
@@ -1917,7 +1917,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+      "path": "modules/community/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
       "sha256": "a45e8f1fca5c5c485d692762b5c8ad657137623a5259d922a804ff9e57235ad2",
       "module": "Social",
       "service": "community",
@@ -1944,7 +1944,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+      "path": "modules/community/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
       "sha256": "6d7aa72efef7c882b5ea52cf52f32a670c0178be966085e7e9e2ff9e1e2ba45d",
       "module": "Social",
       "service": "community",
@@ -2278,7 +2278,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {

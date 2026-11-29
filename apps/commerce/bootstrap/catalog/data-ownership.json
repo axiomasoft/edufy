@@ -40,13 +40,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
         "line": 44,
         "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
           "line": 44,
           "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
         }
@@ -77,13 +77,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 36,
         "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 36,
           "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
@@ -114,13 +114,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 35,
         "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 35,
           "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
@@ -151,13 +151,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 32,
         "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 32,
           "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
@@ -188,13 +188,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 36,
         "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 36,
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
@@ -225,13 +225,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 35,
         "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 35,
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
@@ -262,18 +262,18 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
         "line": 29,
         "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
           "line": 29,
           "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
         },
         {
-          "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
           "line": 54,
           "sha256": "fd8620f6938af7a35c70ac31fe253113fb10254d42cc23129b9cdae49aba026d"
         }
@@ -304,13 +304,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 37,
         "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 37,
           "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
@@ -341,13 +341,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 38,
         "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 38,
           "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
@@ -378,13 +378,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 35,
         "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 35,
           "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
@@ -415,13 +415,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 36,
         "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 36,
           "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
@@ -452,13 +452,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 38,
         "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 38,
           "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
@@ -489,13 +489,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 37,
         "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 37,
           "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
@@ -526,13 +526,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 39,
         "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 39,
           "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
@@ -563,13 +563,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 34,
         "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 34,
           "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
@@ -600,13 +600,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
         "line": 31,
         "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
           "line": 31,
           "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
         }
@@ -637,13 +637,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
         "line": 22,
         "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
           "line": 22,
           "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39"
         }
@@ -674,13 +674,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
         "line": 24,
         "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
           "line": 24,
           "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
         }
@@ -711,13 +711,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 37,
         "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 37,
           "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
@@ -748,13 +748,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 36,
         "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 36,
           "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
@@ -785,13 +785,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 35,
         "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 35,
           "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
@@ -822,13 +822,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 34,
         "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 34,
           "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
@@ -859,13 +859,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
         "line": 35,
         "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
           "line": 35,
           "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
         }
@@ -896,13 +896,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
         "line": 30,
         "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
           "line": 30,
           "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
         }
@@ -933,13 +933,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
         "line": 39,
         "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "line": 39,
           "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         }
@@ -970,13 +970,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
         "line": 38,
         "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "line": 38,
           "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         }
@@ -1007,13 +1007,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
         "line": 34,
         "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
           "line": 34,
           "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
         }
@@ -1044,13 +1044,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
         "line": 15,
         "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
           "line": 15,
           "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
         }
@@ -1079,13 +1079,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 38,
         "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 38,
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
@@ -1124,13 +1124,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
         "line": 19,
         "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
           "line": 19,
           "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
         }
@@ -1159,13 +1159,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 16,
         "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 16,
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
@@ -1194,27 +1194,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
         "line": 15,
         "sha256": "a703ddbc93eef3d8304d5202360f0680a3cd457411c33ed9ceee896aa5f43eea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
           "line": 15,
           "sha256": "a703ddbc93eef3d8304d5202360f0680a3cd457411c33ed9ceee896aa5f43eea"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
           "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
         }
       ],
       "models": [
         {
           "class": "Billing\\Domain\\Models\\BalanceCheckpoint",
-          "path": "Modules/Billing/src/Domain/Models/BalanceCheckpoint.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/BalanceCheckpoint.php",
           "line": 25,
           "sha256": "f5196d6830818a9589619df9f4186fbaee41bb5f0094fb263b7dc636ec09611c"
         }
@@ -1241,13 +1241,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
         "line": 14,
         "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
           "line": 14,
           "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9"
         }
@@ -1256,7 +1256,7 @@
       "models": [
         {
           "class": "Billing\\Domain\\Models\\CreditAccount",
-          "path": "Modules/Billing/src/Domain/Models/CreditAccount.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/CreditAccount.php",
           "line": 26,
           "sha256": "9aaf9eba533cf4bed4da62e699ab36a381df61498c608edf6897713bc1c4a08b"
         }
@@ -1283,31 +1283,31 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
         "line": 17,
         "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "line": 17,
           "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
           "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798"
         },
         {
-          "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
           "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7"
         }
       ],
       "models": [
         {
           "class": "Billing\\Domain\\Models\\CreditEntry",
-          "path": "Modules/Billing/src/Domain/Models/CreditEntry.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/CreditEntry.php",
           "line": 31,
           "sha256": "21b60bbdb5dec3b9864d867dd1ee45e2b1e26866c8392a93f734b7dbe8511e25"
         }
@@ -1334,13 +1334,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
         "line": 15,
         "sha256": "2e28bc14fb45611f9907debbc215e6f91c67a9ce35c88aebf69beeebcf146b26"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
           "line": 15,
           "sha256": "2e28bc14fb45611f9907debbc215e6f91c67a9ce35c88aebf69beeebcf146b26"
         }
@@ -1349,7 +1349,7 @@
       "models": [
         {
           "class": "Billing\\Domain\\Models\\Entitlement",
-          "path": "Modules/Billing/src/Domain/Models/Entitlement.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/Entitlement.php",
           "line": 24,
           "sha256": "87667e969b0380d45d502d375e7b5c8d9b49076c6c549b6569efc11ad9c15f2f"
         }
@@ -1376,27 +1376,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 18,
         "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 18,
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
       ],
       "models": [
         {
           "class": "Billing\\Domain\\Models\\Invoice",
-          "path": "Modules/Billing/src/Domain/Models/Invoice.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/Invoice.php",
           "line": 33,
           "sha256": "a8996ae06aaab406d6112953f55dd97835a5603d977dd3123ac3e637480d4183"
         }
@@ -1423,31 +1423,31 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
         "line": 16,
         "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
           "line": 16,
           "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
           "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2"
         },
         {
-          "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
           "sha256": "fd8620f6938af7a35c70ac31fe253113fb10254d42cc23129b9cdae49aba026d"
         }
       ],
       "models": [
         {
           "class": "Billing\\Domain\\Models\\PaymentWebhook",
-          "path": "Modules/Billing/src/Domain/Models/PaymentWebhook.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/PaymentWebhook.php",
           "line": 27,
           "sha256": "07924f89c7be351b62a0d84bbdf0eda52b07c1be96887974fa516829a7d7f233"
         }
@@ -1474,27 +1474,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
         "line": 18,
         "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "line": 18,
           "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
           "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4"
         }
       ],
       "models": [
         {
           "class": "Billing\\Domain\\Models\\Payment",
-          "path": "Modules/Billing/src/Domain/Models/Payment.php",
+          "path": "modules/commerce/Billing/src/Domain/Models/Payment.php",
           "line": 35,
           "sha256": "c479cd9bee1d7a7398b5b34783d4b8c78c67322492de0cf32c904a93bcfa67aa"
         }
@@ -1521,27 +1521,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
         "line": 18,
         "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "line": 18,
           "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
           "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorLedgerEntry",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktAuthorLedgerEntry.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktAuthorLedgerEntry.php",
           "line": 33,
           "sha256": "d1a224bd62a71f0b15656612810678271c589608b3eece7654a6dfb22158446c"
         }
@@ -1568,31 +1568,31 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
         "line": 16,
         "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
           "line": 16,
           "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
           "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c"
         },
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
           "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktAuthorProfile.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktAuthorProfile.php",
           "line": 41,
           "sha256": "6646f4f817c987a5553558d8445d53d0c38b885f3e08aca262227de96e8fc38b"
         }
@@ -1619,27 +1619,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
         "line": 15,
         "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
           "line": 15,
           "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
           "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktCommissionScheduleEntry",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktCommissionScheduleEntry.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktCommissionScheduleEntry.php",
           "line": 19,
           "sha256": "12728334ba2746fd9ca1c5c4f3022f7b12f9be75e74323dd754aba7595841b22"
         }
@@ -1666,31 +1666,31 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
         "line": 17,
         "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "line": 17,
           "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
           "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb"
         },
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
           "sha256": "d01178083f30b990d57c14065fb5769ad671aec33e7a70ac1f3b716d82586c4c"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktListing",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktListing.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktListing.php",
           "line": 37,
           "sha256": "a631658f25f9707bf736b850d094ee3b38e49f90d3244ec96e40b87a968de9ff"
         }
@@ -1717,27 +1717,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
         "line": 18,
         "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
           "line": 18,
           "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
           "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktLiveSession",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktLiveSession.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktLiveSession.php",
           "line": 36,
           "sha256": "2d7e37bd14f095c7093e234fec9005aa67ae42ab1fb709a74eec6de5d091bf0e"
         }
@@ -1764,27 +1764,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
         "line": 16,
         "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
           "line": 16,
           "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
           "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktPartnerAgreement",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktPartnerAgreement.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktPartnerAgreement.php",
           "line": 25,
           "sha256": "771be8aa4cb811e5257572b507e52c56bd838d2c419b3960c3800a8c7122c79c"
         }
@@ -1811,31 +1811,31 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
         "line": 17,
         "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "line": 17,
           "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
           "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63"
         },
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
           "sha256": "36d0513b706c5089428d6302a9148dfdbeb85ba138b8f3938ecf84d7d882a9a8"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktPurchase.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktPurchase.php",
           "line": 41,
           "sha256": "f99405313aae71773eee94e93796c5afc520ae41162cfac91d2ce2846bf22a4d"
         }
@@ -1862,13 +1862,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
         "line": 15,
         "sha256": "605849ffa89e3e82a763f1e05f7f167ae142a46a3e6d9f55ca1247cfc77207b6"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
           "line": 15,
           "sha256": "605849ffa89e3e82a763f1e05f7f167ae142a46a3e6d9f55ca1247cfc77207b6"
         }
@@ -1877,7 +1877,7 @@
       "models": [
         {
           "class": "Marketplace\\Domain\\Live\\Models\\MktRecordingDestruction",
-          "path": "Modules/Marketplace/src/Domain/Live/Models/MktRecordingDestruction.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Live/Models/MktRecordingDestruction.php",
           "line": 22,
           "sha256": "ac07769645c76f6f4a5c6630b2c07f60457696f0811437dab88d2b8eba1990fb"
         }
@@ -1904,27 +1904,27 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
         "line": 18,
         "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
           "line": 18,
           "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
           "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09"
         }
       ],
       "models": [
         {
           "class": "Marketplace\\Domain\\Market\\Models\\MktSubmission",
-          "path": "Modules/Marketplace/src/Domain/Market/Models/MktSubmission.php",
+          "path": "modules/commerce/Marketplace/src/Domain/Market/Models/MktSubmission.php",
           "line": 35,
           "sha256": "3ff38b25028060228face9556de9d6b2ca13e1b54b8455d8d36ea8a81297c257"
         }
@@ -1951,13 +1951,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
         "line": 26,
         "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
           "line": 26,
           "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae"
         }
@@ -1987,13 +1987,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
         "line": 51,
         "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
       },
       "creation_sources": [
         {
-          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
           "line": 51,
           "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea"
         }
@@ -2023,13 +2023,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
         "line": 30,
         "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
       },
       "creation_sources": [
         {
-          "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+          "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
           "line": 30,
           "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66"
         }
@@ -2059,13 +2059,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2099,13 +2099,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2139,13 +2139,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2179,13 +2179,13 @@
         "target_role": "commerce_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2255,7 +2255,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
       "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9",
       "module": "Billing",
       "service": "commerce",
@@ -2276,7 +2276,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
       "sha256": "bc17b9f3197ed0608b2b83ec12fec07e9ca72789cf3057c1af240d32bbcf8798",
       "module": "Billing",
       "service": "commerce",
@@ -2304,7 +2304,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
       "sha256": "9b571486760008178eb0b1192e4b66f1e2bd24f60c23af34a485246c595b79ea",
       "module": "Billing",
       "service": "commerce",
@@ -2335,7 +2335,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
       "sha256": "db36999538e72c16e4f5e5e4693d4fe951b401ddb1fefcf2b4f6bdc0841629c4",
       "module": "Billing",
       "service": "commerce",
@@ -2364,7 +2364,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
       "sha256": "2e28bc14fb45611f9907debbc215e6f91c67a9ce35c88aebf69beeebcf146b26",
       "module": "Billing",
       "service": "commerce",
@@ -2386,7 +2386,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
       "sha256": "a703ddbc93eef3d8304d5202360f0680a3cd457411c33ed9ceee896aa5f43eea",
       "module": "Billing",
       "service": "commerce",
@@ -2408,7 +2408,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
       "sha256": "d117314a05604aba749428d514937f7a8d8580fa57d940a56bc56216aa3afbf2",
       "module": "Billing",
       "service": "commerce",
@@ -2433,7 +2433,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
       "sha256": "a68177c7a200ddd92e0b7caf2e7fb29908173ecb5434cc5c23f9fa01a32c3bae",
       "module": "Billing",
       "service": "commerce",
@@ -2455,7 +2455,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
       "sha256": "cddcd8cce93677263fc40ddda22ea0426b5b29baf5ec89fbd8cf38aa3ccb8dc7",
       "module": "Billing",
       "service": "commerce",
@@ -2481,7 +2481,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+      "path": "modules/commerce/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
       "sha256": "fd8620f6938af7a35c70ac31fe253113fb10254d42cc23129b9cdae49aba026d",
       "module": "Billing",
       "service": "commerce",
@@ -2506,7 +2506,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
       "sha256": "7fc835ac18d95405bfbacb775f037c15ff0e19ac016724f87d39d82a8b49783c",
       "module": "Marketplace",
       "service": "commerce",
@@ -2532,7 +2532,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
       "sha256": "c5ffcc7128cce3a4ea55570c49b671c883642468ae3ddf7887a212aab2862eeb",
       "module": "Marketplace",
       "service": "commerce",
@@ -2561,7 +2561,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
       "sha256": "18a36764e36c332f86d134976ba52269c981a465c5382ed0a1b5d18f08c15b09",
       "module": "Marketplace",
       "service": "commerce",
@@ -2589,7 +2589,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
       "sha256": "d5d5e81bc91ba4f7650ec662d84b02fbcdee0bf16a278fcc63cf0d0bfe759e63",
       "module": "Marketplace",
       "service": "commerce",
@@ -2617,7 +2617,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
       "sha256": "83436b364050c521b91120a8e481712cd86d5bd2a40649a149a80f6fc1fe34a9",
       "module": "Marketplace",
       "service": "commerce",
@@ -2645,7 +2645,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
       "sha256": "57d7a9ecde118ed7370650baf2aa51e3328e09a5cdee8bbb03dcb951191b9d03",
       "module": "Marketplace",
       "service": "commerce",
@@ -2675,7 +2675,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
       "sha256": "36d0513b706c5089428d6302a9148dfdbeb85ba138b8f3938ecf84d7d882a9a8",
       "module": "Marketplace",
       "service": "commerce",
@@ -2697,7 +2697,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
       "sha256": "e542a0672be949b445a69397fcfdb2c8df62d1bdb4c5e22bed86fff1e39161e2",
       "module": "Marketplace",
       "service": "commerce",
@@ -2723,7 +2723,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
       "sha256": "082679a503548fe177008cef771939dd4477299aef7389a11cf196d6d15754c8",
       "module": "Marketplace",
       "service": "commerce",
@@ -2747,7 +2747,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
       "sha256": "cfe459584e728fb02fc2da41734674d2f5287f9bf75fea2a71b10bebfb14bd39",
       "module": "Marketplace",
       "service": "commerce",
@@ -2770,7 +2770,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
       "sha256": "d01178083f30b990d57c14065fb5769ad671aec33e7a70ac1f3b716d82586c4c",
       "module": "Marketplace",
       "service": "commerce",
@@ -2791,7 +2791,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150130_seed_marketplace_settings.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150130_seed_marketplace_settings.php",
       "sha256": "e2853ec4a545b32b7689d9e18c14f4858222ef112f214bbde51cedb53ee24901",
       "module": "Marketplace",
       "service": "commerce",
@@ -2820,7 +2820,7 @@
       "effect": "data_registration_or_seed"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
       "sha256": "a78e02e62d91f7cb289fe4865d3b6b9d2de4d051212a998efae81833fed3ad66",
       "module": "Marketplace",
       "service": "commerce",
@@ -2842,7 +2842,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
       "sha256": "605849ffa89e3e82a763f1e05f7f167ae142a46a3e6d9f55ca1247cfc77207b6",
       "module": "Marketplace",
       "service": "commerce",
@@ -2865,7 +2865,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_160020_seed_marketplace_privacy_settings.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_160020_seed_marketplace_privacy_settings.php",
       "sha256": "399ed83072f02cebe59be82c3ee54c5929e2c41e952368661fff4addcec66805",
       "module": "Marketplace",
       "service": "commerce",
@@ -2894,7 +2894,7 @@
       "effect": "data_registration_or_seed"
     },
     {
-      "path": "Modules/Marketplace/database/migrations/2026_09_21_160030_seed_marketplace_retention_settings.php",
+      "path": "modules/commerce/Marketplace/database/migrations/2026_09_21_160030_seed_marketplace_retention_settings.php",
       "sha256": "399ed83072f02cebe59be82c3ee54c5929e2c41e952368661fff4addcec66805",
       "module": "Marketplace",
       "service": "commerce",
@@ -2954,7 +2954,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {

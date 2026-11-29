@@ -40,13 +40,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
         "line": 23,
         "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
           "line": 23,
           "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
         }
@@ -77,13 +77,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
         "line": 24,
         "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
           "line": 24,
           "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
         }
@@ -114,13 +114,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
         "line": 26,
         "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
           "line": 26,
           "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
         }
@@ -151,13 +151,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
         "line": 25,
         "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
           "line": 25,
           "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
         }
@@ -188,13 +188,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 59,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 59,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -225,13 +225,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
         "line": 33,
         "sha256": "27b5dc3125dd85cb43ad2455e1fa6c36ab808c1493265226f9d8fc54ab269dfd"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
           "line": 33,
           "sha256": "27b5dc3125dd85cb43ad2455e1fa6c36ab808c1493265226f9d8fc54ab269dfd"
         }
@@ -262,13 +262,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 48,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 48,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -299,13 +299,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 47,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 47,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -336,13 +336,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 46,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 46,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -373,13 +373,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
         "line": 30,
         "sha256": "6feb78284936d54432fb36e45d51f74fe2c272e2961695d64a6280fc8861a3d2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
           "line": 30,
           "sha256": "6feb78284936d54432fb36e45d51f74fe2c272e2961695d64a6280fc8861a3d2"
         }
@@ -410,13 +410,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
         "line": 34,
         "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
           "line": 34,
           "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
         }
@@ -447,13 +447,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
         "line": 33,
         "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
           "line": 33,
           "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
         }
@@ -484,13 +484,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 61,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 61,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -519,13 +519,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 70,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 70,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -554,13 +554,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 80,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 80,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -599,31 +599,31 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
         "line": 17,
         "sha256": "27b5dc3125dd85cb43ad2455e1fa6c36ab808c1493265226f9d8fc54ab269dfd"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
           "line": 17,
           "sha256": "27b5dc3125dd85cb43ad2455e1fa6c36ab808c1493265226f9d8fc54ab269dfd"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
           "sha256": "27b5dc3125dd85cb43ad2455e1fa6c36ab808c1493265226f9d8fc54ab269dfd"
         },
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
           "sha256": "a7f0202ac35d0ddb770feae6a078a8fb480d277e1ad9eb8a3e8c3df6e7848b3c"
         }
       ],
       "models": [
         {
           "class": "Government\\Domain\\Models\\GovMinistrySchoolStatsDaily",
-          "path": "Modules/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php",
+          "path": "modules/government/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php",
           "line": 28,
           "sha256": "754eafcf0a84f9fab1cd28dea027eef4f3a4268e55e926b487954efc19bda7b6"
         }
@@ -650,31 +650,31 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
         "line": 17,
         "sha256": "f6c54f49c13788a416545249c8bed1dcec8db7595a0cc305092f3a64aee812a8"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
           "line": 17,
           "sha256": "f6c54f49c13788a416545249c8bed1dcec8db7595a0cc305092f3a64aee812a8"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
           "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
         },
         {
-          "path": "Modules/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php",
+          "path": "modules/government/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php",
           "sha256": "2fa4edf0d5150bb626686cb65c48ddf922282100796010d3bf2b30eb911bf7d2"
         }
       ],
       "models": [
         {
           "class": "Government\\Domain\\Models\\GovSchoolContingentSnapshot",
-          "path": "Modules/Government/src/Domain/Models/GovSchoolContingentSnapshot.php",
+          "path": "modules/government/Government/src/Domain/Models/GovSchoolContingentSnapshot.php",
           "line": 41,
           "sha256": "d6f9bb38c655ef5b79b8a57a5d9433cdb6fc10aee49d8cf5bf993526e575031d"
         }
@@ -701,31 +701,31 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
         "line": 17,
         "sha256": "6feb78284936d54432fb36e45d51f74fe2c272e2961695d64a6280fc8861a3d2"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
           "line": 17,
           "sha256": "6feb78284936d54432fb36e45d51f74fe2c272e2961695d64a6280fc8861a3d2"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
           "sha256": "6feb78284936d54432fb36e45d51f74fe2c272e2961695d64a6280fc8861a3d2"
         },
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
       ],
       "models": [
         {
           "class": "Government\\Domain\\Models\\MinistryStaff",
-          "path": "Modules/Government/src/Domain/Models/MinistryStaff.php",
+          "path": "modules/government/Government/src/Domain/Models/MinistryStaff.php",
           "line": 30,
           "sha256": "14a2bff719d5557aa5dc68782f23fd79bb6dc567abfe0a2e8963906e9049bf74"
         }
@@ -752,27 +752,27 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 21,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 21,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
       ],
       "models": [
         {
           "class": "Government\\Domain\\Models\\MinistryStaffVerification",
-          "path": "Modules/Government/src/Domain/Models/MinistryStaffVerification.php",
+          "path": "modules/government/Government/src/Domain/Models/MinistryStaffVerification.php",
           "line": 38,
           "sha256": "5c9caff36d383760a745e4e2f3078254dc7c70e0090be2c54a54b2bcb419efe6"
         }
@@ -799,13 +799,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+        "path": "modules/government/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
         "line": 19,
         "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+          "path": "modules/government/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
           "line": 19,
           "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
         }
@@ -814,7 +814,7 @@
       "models": [
         {
           "class": "Government\\Domain\\Models\\Country",
-          "path": "Modules/Government/src/Domain/Models/Country.php",
+          "path": "modules/government/Government/src/Domain/Models/Country.php",
           "line": 22,
           "sha256": "14260d66b2ce7c38512ba4282510c1570f9484aa0181e687b4bc79a00a76de8f"
         }
@@ -841,13 +841,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
         "line": 15,
         "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
           "line": 15,
           "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86"
         }
@@ -856,7 +856,7 @@
       "models": [
         {
           "class": "Government\\Domain\\Models\\Ministry",
-          "path": "Modules/Government/src/Domain/Models/Ministry.php",
+          "path": "modules/government/Government/src/Domain/Models/Ministry.php",
           "line": 24,
           "sha256": "98aaa8fcd8b8d977bc3087a8d2a43060254422a17951e378903cc24efd1dde26"
         }
@@ -883,27 +883,27 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+        "path": "modules/government/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
         "line": 26,
         "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+          "path": "modules/government/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
           "line": 26,
           "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
           "sha256": "88df4fb9a5bfa6d82737a94386e9af6dbad9bb1757809f297fef80ba2ea97b81"
         }
       ],
       "models": [
         {
           "class": "Government\\Domain\\Models\\Region",
-          "path": "Modules/Government/src/Domain/Models/Region.php",
+          "path": "modules/government/Government/src/Domain/Models/Region.php",
           "line": 26,
           "sha256": "6d08b4cb68dfccf50dd33fa41537ba9c20045ada991cdef74d517b528de4645b"
         }
@@ -930,27 +930,27 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
         "line": 20,
         "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
           "line": 20,
           "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
           "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c"
         }
       ],
       "models": [
         {
           "class": "Government\\Domain\\Models\\SchoolMinistryHistory",
-          "path": "Modules/Government/src/Domain/Models/SchoolMinistryHistory.php",
+          "path": "modules/government/Government/src/Domain/Models/SchoolMinistryHistory.php",
           "line": 26,
           "sha256": "eb0a8df8700a62c5d208900acda233ce68918212455c7a38e72c9ead5a895f93"
         }
@@ -977,13 +977,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 76,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 76,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -1013,13 +1013,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 67,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 67,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -1049,13 +1049,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1089,13 +1089,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 78,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 78,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -1125,13 +1125,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
         "line": 90,
         "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
       },
       "creation_sources": [
         {
-          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
           "line": 90,
           "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85"
         }
@@ -1161,13 +1161,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1201,13 +1201,13 @@
         "target_role": "government_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -2698,7 +2698,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+      "path": "modules/government/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
       "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee",
       "module": "Government",
       "service": "government",
@@ -2720,7 +2720,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
       "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86",
       "module": "Government",
       "service": "government",
@@ -2741,7 +2741,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
       "sha256": "88df4fb9a5bfa6d82737a94386e9af6dbad9bb1757809f297fef80ba2ea97b81",
       "module": "Government",
       "service": "government",
@@ -2762,7 +2762,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
       "sha256": "969733a6fe86cb41669fc859021fdfb562c113cab8a5f35d2dcf122c65dcbb0c",
       "module": "Government",
       "service": "government",
@@ -2790,7 +2790,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
       "sha256": "6feb78284936d54432fb36e45d51f74fe2c272e2961695d64a6280fc8861a3d2",
       "module": "Government",
       "service": "government",
@@ -2815,7 +2815,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
       "sha256": "27b5dc3125dd85cb43ad2455e1fa6c36ab808c1493265226f9d8fc54ab269dfd",
       "module": "Government",
       "service": "government",
@@ -2840,7 +2840,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
       "sha256": "f6c54f49c13788a416545249c8bed1dcec8db7595a0cc305092f3a64aee812a8",
       "module": "Government",
       "service": "government",
@@ -2863,7 +2863,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
       "sha256": "a7f0202ac35d0ddb770feae6a078a8fb480d277e1ad9eb8a3e8c3df6e7848b3c",
       "module": "Government",
       "service": "government",
@@ -2883,7 +2883,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_19_130200_seed_gov_settings.php",
+      "path": "modules/government/Government/database/migrations/2026_09_19_130200_seed_gov_settings.php",
       "sha256": "42051e3252c96d2faa6e92c918ede6ddc8c6da4e1ff31c019a6e990c4116c2a2",
       "module": "Government",
       "service": "government",
@@ -2898,13 +2898,13 @@
       ],
       "effect": "explicit_noop_marker",
       "noop_evidence": {
-        "path": "Modules/Government/database/migrations/2026_09_19_130200_seed_gov_settings.php",
+        "path": "modules/government/Government/database/migrations/2026_09_19_130200_seed_gov_settings.php",
         "line": 13,
         "sha256": "42051e3252c96d2faa6e92c918ede6ddc8c6da4e1ff31c019a6e990c4116c2a2"
       }
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+      "path": "modules/government/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
       "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f",
       "module": "Government",
       "service": "government",
@@ -2929,7 +2929,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_21_100020_seed_gov_reporting_settings.php",
+      "path": "modules/government/Government/database/migrations/2026_09_21_100020_seed_gov_reporting_settings.php",
       "sha256": "b8e94e278d92df4adc6742979ce6fd7d2e67eb2ce7533186723c3e8e62da1587",
       "module": "Government",
       "service": "government",
@@ -2944,13 +2944,13 @@
       ],
       "effect": "explicit_noop_marker",
       "noop_evidence": {
-        "path": "Modules/Government/database/migrations/2026_09_21_100020_seed_gov_reporting_settings.php",
+        "path": "modules/government/Government/database/migrations/2026_09_21_100020_seed_gov_reporting_settings.php",
         "line": 13,
         "sha256": "b8e94e278d92df4adc6742979ce6fd7d2e67eb2ce7533186723c3e8e62da1587"
       }
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_21_100030_seed_gov_retention_settings.php",
+      "path": "modules/government/Government/database/migrations/2026_09_21_100030_seed_gov_retention_settings.php",
       "sha256": "c33d9590a08fbf37fa67d232491f33477d03b2ad539509f426c0b4c5b93e0335",
       "module": "Government",
       "service": "government",
@@ -2965,13 +2965,13 @@
       ],
       "effect": "explicit_noop_marker",
       "noop_evidence": {
-        "path": "Modules/Government/database/migrations/2026_09_21_100030_seed_gov_retention_settings.php",
+        "path": "modules/government/Government/database/migrations/2026_09_21_100030_seed_gov_retention_settings.php",
         "line": 13,
         "sha256": "c33d9590a08fbf37fa67d232491f33477d03b2ad539509f426c0b4c5b93e0335"
       }
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+      "path": "modules/government/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
       "sha256": "d577510fc3d13066363aceb1ab60910594bb3d3769a5c9c245dc73eeacc6ee85",
       "module": "Government",
       "service": "government",
@@ -3012,7 +3012,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php",
+      "path": "modules/government/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php",
       "sha256": "2fa4edf0d5150bb626686cb65c48ddf922282100796010d3bf2b30eb911bf7d2",
       "module": "Government",
       "service": "government",
@@ -3286,7 +3286,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {

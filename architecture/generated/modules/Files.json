@@ -31,7 +31,15 @@
   ],
   "module": "Files",
   "namespace": "Files\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "att_bindings",
+    "att_download_receipts",
+    "att_files",
+    "att_prepared_attachment_files",
+    "att_prepared_attachments",
+    "att_uploads",
+    "att_wire_commands"
+  ],
   "passport": "modules/files/Files/CONTEXT.md",
   "path": "modules/files/Files/src/",
   "provider": {
@@ -40,7 +48,7 @@
   },
   "service": "files",
   "tests": {
-    "Feature": 16,
+    "Feature": 17,
     "Integration": 0,
     "Unit": 10
   }

@@ -40,13 +40,13 @@
         "target_role": "files_migrator"
       },
       "source": {
-        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
         "line": 43,
         "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
       },
       "creation_sources": [
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
           "line": 43,
           "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
         }
@@ -77,13 +77,13 @@
         "target_role": "files_migrator"
       },
       "source": {
-        "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+        "path": "modules/files/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
         "line": 18,
         "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
       },
       "creation_sources": [
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
           "line": 18,
           "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
         }
@@ -114,13 +114,13 @@
         "target_role": "files_migrator"
       },
       "source": {
-        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
         "line": 46,
         "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
       },
       "creation_sources": [
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
           "line": 46,
           "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
         }
@@ -151,13 +151,13 @@
         "target_role": "files_migrator"
       },
       "source": {
-        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
         "line": 45,
         "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
       },
       "creation_sources": [
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
           "line": 45,
           "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
         }
@@ -308,31 +308,31 @@
         "target_role": "files_migrator"
       },
       "source": {
-        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
         "line": 17,
         "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
       },
       "creation_sources": [
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
           "line": 17,
           "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
           "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37"
         },
         {
-          "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+          "path": "modules/files/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
           "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
         }
       ],
       "models": [
         {
           "class": "Files\\Domain\\Models\\File",
-          "path": "Modules/Files/src/Domain/Models/File.php",
+          "path": "modules/files/Files/src/Domain/Models/File.php",
           "line": 43,
           "sha256": "9055eaffcce89c86c53c5426c530926d529b640865e28168dc7ac55ecc0fe122"
         }
@@ -359,13 +359,13 @@
         "target_role": "files_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -556,7 +556,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+      "path": "modules/files/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
       "sha256": "3b475c8de3196da1f8151d2f96832db5a5be0a7257cbdf7bf9ae12987d65ff37",
       "module": "Files",
       "service": "files",
@@ -583,7 +583,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+      "path": "modules/files/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
       "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef",
       "module": "Files",
       "service": "files",
@@ -706,7 +706,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {

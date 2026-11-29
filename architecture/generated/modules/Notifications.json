@@ -91,7 +91,10 @@
     "notification_external_authorizations",
     "notification_external_intents",
     "notification_partition_steps",
-    "notifications"
+    "notifications",
+    "ntf_categories",
+    "ntf_preferences",
+    "ntf_wire_commands"
   ],
   "passport": "modules/notifications/Notifications/CONTEXT.md",
   "path": "modules/notifications/Notifications/src/",

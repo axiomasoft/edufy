@@ -25,7 +25,17 @@
   ],
   "module": "Billing",
   "namespace": "Billing\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "bil_balance_checkpoints",
+    "bil_credit_accounts",
+    "bil_credit_entries",
+    "bil_entitlements",
+    "bil_invoices",
+    "bil_payment_webhooks",
+    "bil_payments",
+    "bil_reservations",
+    "bil_wire_commands"
+  ],
   "passport": "modules/commerce/Billing/CONTEXT.md",
   "path": "modules/commerce/Billing/src/",
   "provider": {

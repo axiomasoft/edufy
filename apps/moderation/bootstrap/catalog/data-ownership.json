@@ -40,13 +40,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
         "line": 30,
         "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
           "line": 30,
           "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
         }
@@ -77,13 +77,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
         "line": 35,
         "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
           "line": 35,
           "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
         }
@@ -114,13 +114,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
         "line": 28,
         "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "line": 28,
           "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
@@ -151,13 +151,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
         "line": 29,
         "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "line": 29,
           "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
@@ -188,13 +188,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 43,
         "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 43,
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
@@ -225,13 +225,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 45,
         "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 45,
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
@@ -262,13 +262,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 44,
         "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 44,
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
@@ -299,13 +299,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 46,
         "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 46,
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
@@ -336,13 +336,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 48,
         "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 48,
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
@@ -373,13 +373,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
         "line": 41,
         "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "line": 41,
           "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
@@ -410,13 +410,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
         "line": 42,
         "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "line": 42,
           "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
@@ -457,27 +457,27 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
         "line": 17,
         "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
           "line": 17,
           "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
           "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98"
         }
       ],
       "models": [
         {
           "class": "Moderation\\Domain\\Models\\Appeal",
-          "path": "Modules/Moderation/src/Domain/Models/Appeal.php",
+          "path": "modules/moderation/Moderation/src/Domain/Models/Appeal.php",
           "line": 29,
           "sha256": "a0b36833f41d8b10d1837b6dbd3e465c676e1ee22f6c4abb1651db77140a8349"
         }
@@ -504,27 +504,27 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
         "line": 17,
         "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
           "line": 17,
           "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
           "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd"
         }
       ],
       "models": [
         {
           "class": "Moderation\\Domain\\Models\\HeldContent",
-          "path": "Modules/Moderation/src/Domain/Models/HeldContent.php",
+          "path": "modules/moderation/Moderation/src/Domain/Models/HeldContent.php",
           "line": 30,
           "sha256": "1aeb4574cdf4feaf2f16c971a084aae411690e03a8c814f3b47aef6b62da7945"
         }
@@ -551,27 +551,27 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
         "line": 16,
         "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "line": 16,
           "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
           "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b"
         }
       ],
       "models": [
         {
           "class": "Moderation\\Domain\\Models\\ReportableType",
-          "path": "Modules/Moderation/src/Domain/Models/ReportableType.php",
+          "path": "modules/moderation/Moderation/src/Domain/Models/ReportableType.php",
           "line": 24,
           "sha256": "edd7ca224ceceaa5e8b033ca07fbc7f87a7dfc943edeb5ab07e055f283e21918"
         }
@@ -598,27 +598,27 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
         "line": 20,
         "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "line": 20,
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
           "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb"
         }
       ],
       "models": [
         {
           "class": "Moderation\\Domain\\Models\\Report",
-          "path": "Modules/Moderation/src/Domain/Models/Report.php",
+          "path": "modules/moderation/Moderation/src/Domain/Models/Report.php",
           "line": 38,
           "sha256": "a6da4dc4c20bf9ede0e5f8c3a8146378775724f6283b5fe897b47478cf01b1a3"
         }
@@ -645,27 +645,27 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+        "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
         "line": 19,
         "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
       },
       "creation_sources": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "line": 19,
           "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
       ],
       "altering_migrations": [
         {
-          "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+          "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
           "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf"
         }
       ],
       "models": [
         {
           "class": "Moderation\\Domain\\Models\\Sanction",
-          "path": "Modules/Moderation/src/Domain/Models/Sanction.php",
+          "path": "modules/moderation/Moderation/src/Domain/Models/Sanction.php",
           "line": 37,
           "sha256": "457cbc3f417643d2f0c9fa32e643e6b9528fef62baf02fd6df7ab2f54f66ee11"
         }
@@ -692,13 +692,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -732,13 +732,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -772,13 +772,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -812,13 +812,13 @@
         "target_role": "moderation_migrator"
       },
       "source": {
-        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
         "line": 78,
         "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
       },
       "creation_sources": [
         {
-          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "path": "modules/identity/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
           "line": 78,
           "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
         }
@@ -1458,7 +1458,7 @@
   ],
   "migrations": [
     {
-      "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+      "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
       "sha256": "20e8eac2ed98ad0c1cb48555bfdca101013f679535fcb44e8a36e363ef85a61b",
       "module": "Moderation",
       "service": "moderation",
@@ -1485,7 +1485,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+      "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
       "sha256": "4415be1b3da22104d29781e3888151c1d6630560fe3ef927f4937faa00d59acb",
       "module": "Moderation",
       "service": "moderation",
@@ -1518,7 +1518,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+      "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
       "sha256": "e6bcb0f998ac0dcd9a4b9d8fe2b2833e60d9551eb55c1b102f7b558483092bcf",
       "module": "Moderation",
       "service": "moderation",
@@ -1547,7 +1547,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+      "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
       "sha256": "78503f27dba781bfc503f08e5eb554547ba98ae865e6f27c5c70ce414b5d1d98",
       "module": "Moderation",
       "service": "moderation",
@@ -1574,7 +1574,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+      "path": "modules/moderation/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
       "sha256": "117166a53c795971d924cbb9b343cd28bed290097b0cceb2de0abc3d994e47cd",
       "module": "Moderation",
       "service": "moderation",
@@ -1600,7 +1600,7 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/Moderation/database/migrations/2026_09_21_150080_register_marketplace_enum_deltas.php",
+      "path": "modules/moderation/Moderation/database/migrations/2026_09_21_150080_register_marketplace_enum_deltas.php",
       "sha256": "96efe5b58dd4dad9a07d31765ce2268f450fcb05306e469e892e797fff504354",
       "module": "Moderation",
       "service": "moderation",
@@ -1747,7 +1747,7 @@
   },
   "a4_2": {
     "iteration": "A4.2",
-    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths use the modules/<service>/<Module>/ layout."
   },
   "blocked_foreign_sql": [
     {
