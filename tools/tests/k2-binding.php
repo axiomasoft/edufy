@@ -116,13 +116,13 @@ $check($marker === 'edufy-test-run:'.$guardRun, 'TestResourceGuard database mark
 $source = (string) $one($admin, "SELECT prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1'");
 preg_match("/set_config\\('lock_timeout', '(\\d+)ms'/", $source, $timeout);
 $owner = (string) $one($admin, "SELECT pg_get_userbyid(p.proowner) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1'");
-$config = (string) $one($admin, "SELECT proconfig::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1'");
+$config = (string) $one($admin, "SELECT array_to_json(p.proconfig)::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1'");
 $returns = (string) $one($admin, "SELECT pg_get_function_result(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1'");
 $definer = (string) $one($admin, "SELECT prosecdef::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1'");
 $login = (string) $one($admin, "SELECT rolcanlogin::text FROM pg_roles WHERE rolname = 'files_k2'");
 $publicExec = (int) $one($admin, "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND a.grantee = 0");
 $check($budgetLock === 1000 && (int) ($timeout[1] ?? 0) === $budgetLock, 'function lock_timeout and deadlines_ms.runtime_lock are the same number');
-$check($owner === 'files_k2' && str_contains($config, 'search_path=pg_catalog') && ! str_contains($config, 'pg_temp') && $returns === 'void' && ($definer === 't' || $definer === 'true' || $definer === '1'), 'definer function owner, search_path and void result');
+$check($owner === 'files_k2' && json_decode($config, true) === ['search_path=pg_catalog, pg_temp'] && $returns === 'void' && ($definer === 't' || $definer === 'true' || $definer === '1'), 'definer function owner, search_path and void result');
 $check(($login === 'f' || $login === 'false' || $login === '0') && $publicExec === 0, 'files_k2 is NOLOGIN and PUBLIC EXECUTE is revoked');
 $check(str_contains($source, 'FOR UPDATE') && ! str_contains($source, 'KEY SHARE') && str_contains($source, 'identity.assert_canonical_reference_v1'), 'locks are FOR UPDATE and the actor is checked with K1 before them');
 

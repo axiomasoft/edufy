@@ -301,7 +301,7 @@ $check($keys(4) === ['legacy.receiver'], 'future jurisdiction events keep old re
 $config = $admin->query("SELECT pg_get_userbyid(proowner) AS owner, prosecdef, array_to_json(proconfig)::text AS config,
     pg_get_function_result(oid) AS result, pronargdefaults AS defaults, pg_get_expr(proargdefaults, 0) AS default_expr
     FROM pg_proc WHERE oid = 'integration.reconcilerecipients(text,text,integer,text[],boolean)'::regprocedure")->fetch(PDO::FETCH_ASSOC);
-$check($config['owner'] === 'integration_owner' && $truth($config['prosecdef']) && json_decode($config['config'], true) === ['search_path=pg_catalog']
+$check($config['owner'] === 'integration_owner' && $truth($config['prosecdef']) && json_decode($config['config'], true) === ['search_path=pg_catalog, pg_temp']
     && $config['result'] === 'jsonb' && (int) $config['defaults'] === 1 && $config['default_expr'] === 'false',
     'reconciliation retains a dedicated definer owner and trusted search path');
 $refuse(fn () => $school->query('SELECT * FROM integration.catalog'), '42501', 'runtime still cannot access catalog tables');

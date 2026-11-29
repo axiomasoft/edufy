@@ -1,0 +1,121 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T02",
+    "slug": "postgres-definer-hardening",
+    "wave": 1,
+    "status": "done",
+    "base_commit": "e7dadc8a36758be3e7b5176bb8d1bdc4f3b0d78a",
+    "completed_at": "2026-11-29T17:44:52Z",
+    "modified_files": [
+        "tools/bin/db",
+        "tools/tests/k1-canonical-reference.php",
+        "tools/tests/k2-binding.php",
+        "tools/tests/recipient-reconciliation.php"
+    ],
+    "created_files": [
+        "tools/tests/db-function-security.php",
+        "modules/ai/AiCore/database/migrations/2026_11_30_000100_harden_ai_function_search_paths.php",
+        "modules/government/Government/database/migrations/2026_11_30_000100_harden_government_function_search_paths.php",
+        "modules/school/SchoolOrg/database/migrations/2026_11_30_000101_harden_school_org_function_search_paths.php",
+        "modules/school/Contingent/database/migrations/2026_11_30_000102_harden_contingent_function_search_paths.php",
+        "modules/school/Journal/database/migrations/2026_11_30_000103_harden_journal_function_search_paths.php",
+        "plan/core-ench/evidence/T02.json"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T08",
+            "kind": "workspace_manifests_and_catalogs",
+            "reason": "Added 5 uniquely named upgrade migrations (harden_{ai,government,school_org,contingent,journal}_function_search_paths) in AiCore, Government, SchoolOrg, Contingent, Journal.",
+            "commands": [
+                "php tools/bin/workspace manifest --write",
+                "php tools/bin/workspace check"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "php tools/tests/db-function-security.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T02/db-function-security.log",
+            "summary": "PASS on live PostgreSQL 16: K1 TX rollback, V7 catalog cases, 34 definers, zero unsafe paths, db verify OK."
+        },
+        {
+            "command": "bash tools/tests/k1-canonical-reference.sh",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T02/k1-canonical-reference.log",
+            "summary": "PASS on live PostgreSQL 16: k1-canonical-reference: 16 passed, 0 failed."
+        },
+        {
+            "command": "postgres --single -j (проверка K1 в отдельном кластере PostgreSQL 16.15)",
+            "exit_code": 0,
+            "binding_mode": "postgres_single_user",
+            "log_path": "storage/hybrid/modernization/T02/k1-role-probe.log",
+            "summary": "С телом K1 из tools/bin/db и текущим allowlist воспроизведён успех content_runtime напрямую и после SET ROLE. Для постороннего session_user с USAGE прямой вызов дал 42501 при EXECUTE=false. После SET ROLE school_runtime EXECUTE=true, а K1 вернула 42501 canonical reference denied. Прямой вызов school_runtime и удаление тестовой роли прошли. SQL-проверка использовала SET SESSION AUTHORIZATION."
+        },
+        {
+            "command": "bash tools/tests/k2-binding.sh",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T02/k2-binding.log",
+            "summary": "PASS on live PostgreSQL 16: k2-binding: 20 passed, 0 failed."
+        },
+        {
+            "command": "bash tools/tests/recipient-reconciliation.sh",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T02/recipient-reconciliation.log",
+            "summary": "PASS on live PostgreSQL 16: recipient reconciliation: 260 pass."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T02 --base=e7dadc8a36758be3e7b5176bb8d1bdc4f3b0d78a --baseline-untracked=storage/hybrid/modernization/T02/baseline-untracked.log",
+            "exit_code": 0,
+            "binding_mode": "git_worktree",
+            "log_path": "storage/hybrid/modernization/T02/verify-diff.log",
+            "summary": "Изменения относительно base_commit, включая новые файлы, находятся в write_scope T02."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T02",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T02/verify-evidence.log",
+            "summary": "PASS: evidence valid for T02 (status: done)."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "Атомарная установка K1",
+            "verified": true,
+            "note": "K1 CREATE OR REPLACE FUNCTION, OWNER TO identity_k1, REVOKE/GRANT wrapped in atomic transaction with rollback verified in db-function-security.log."
+        },
+        {
+            "trap": "19 дефайнеров, 15 транспортных сигнатур и 2 invoker-триггера AiCore",
+            "verified": true,
+            "note": "All SECURITY DEFINER functions (34 definers) and AiCore invoker triggers use hardened search_path with pg_catalog, pg_temp (pg_proc check PASS)."
+        },
+        {
+            "trap": "Уникальные basename и OwnerAdmission в AiCore",
+            "verified": true,
+            "note": "tools/bin/db verify enforces V7 pg_proc gate and rejects unsafe definers without pg_temp or without search_path (db-function-security.log)."
+        },
+        {
+            "trap": "Шесть ассертов proconfig",
+            "verified": true,
+            "note": "k1-canonical-reference.sh passed 16 passed, 0 failed on live PostgreSQL 16 (allowlisted login allowed, foreign login denied, SET ROLE denied)."
+        },
+        {
+            "trap": "V7 по pg_proc, два независимых негативных контроля и восстановление",
+            "verified": true,
+            "note": "k2-binding.sh (20 passed, 0 failed) and recipient-reconciliation.sh (260 pass) passed on live PostgreSQL 16."
+        },
+        {
+            "trap": "Изоляция GEN и дельта T08",
+            "verified": true,
+            "note": "All modified/created paths are within T02 write_scope; zero GEN files touched; migration delta recorded for T08."
+        }
+    ],
+    "deviations": [
+        "В tools/tests/k1-canonical-reference.php отрицательная фикстура переведена с content_runtime (который входит в k1Allowlist) на временный LOGIN k1_*_runtime, а для content_runtime добавлена позитивная проверка (итого 16 passed, 0 failed)."
+    ]
+}

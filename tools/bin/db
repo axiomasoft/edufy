@@ -40,7 +40,7 @@ declare(strict_types=1);
  *                                foreign keys, V4 every owner schema installed, V5 every installable data-ownership
  *                                object installed, V6 schema and every relation/function owned by <s>_owner
  *                                (identity.assert_canonical_reference_v1 is owned by identity_k1;
- *                                files.commit_binding_v1 is owned by files_k2)
+ *                                files.commit_binding_v1 is owned by files_k2), V7 every SECURITY DEFINER has an explicit trusted search_path
  *   db matrix [--out=<file>]     privilege matrix under the real LOGIN roles (allowed own CRUD; denied foreign
  *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes); exit 1 on any miss
  *   db roles                     planned roles and connection caps (no DB access)
@@ -370,7 +370,7 @@ DO $do$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $do$;
 CREATE OR REPLACE FUNCTION integration.regconsumer(p_key text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_key, '.', 1) AND role_name = session_user) THEN
         RAISE EXCEPTION 'regconsumer denied' USING ERRCODE = '42501';
@@ -387,7 +387,7 @@ CREATE OR REPLACE FUNCTION integration.appendevt(
     p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
     p_actor_type text, p_actor_id uuid, p_school_id uuid
 ) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     pinned text[];
 BEGIN
@@ -418,7 +418,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.appendevt(p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[]) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 BEGIN
     IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
         RAISE EXCEPTION 'appendevt denied' USING ERRCODE = '42501';
@@ -431,7 +431,7 @@ CREATE OR REPLACE FUNCTION integration.appendevt(
     p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
     p_actor_type text, p_actor_id uuid, p_school_id uuid, p_explicit_platform boolean
 ) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE created boolean;
 BEGIN
     IF p_explicit_platform IS NULL OR (p_school_id IS NULL) IS DISTINCT FROM p_explicit_platform THEN
@@ -449,7 +449,7 @@ $body$;
 DROP FUNCTION IF EXISTS integration.claimdelivery(text);
 CREATE FUNCTION integration.claimdelivery(p_key text)
 RETURNS TABLE (event_id uuid, producer text, lease_token uuid)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_event uuid;
     v_producer text;
@@ -489,7 +489,7 @@ END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.lockdelivery(p_event_id uuid, p_key text, p_token uuid)
 RETURNS TABLE (event_id uuid, name text, version integer, payload jsonb, aggregate_id text, aggregate_revision bigint, cursor_revision bigint, occurred_at timestamptz, actor_type text, actor_id uuid, school_id uuid)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_delivery integration.deliveries%ROWTYPE;
     v_publication integration.publications%ROWTYPE;
@@ -540,7 +540,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'ackdelivery denied' USING ERRCODE = '42501';
@@ -548,7 +548,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text, p_token uuid, p_disposition text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_state text;
     v_token uuid;
@@ -596,7 +596,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.releasedelivery(p_event_id uuid, p_key text, p_token uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_state text;
     v_token uuid;
@@ -617,7 +617,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
@@ -625,7 +625,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text, p_token uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_state text;
     v_token uuid;
@@ -653,7 +653,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.quarantine(p_event_id uuid, p_key text, p_token uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_state text;
     v_token uuid;
@@ -673,7 +673,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.replaydelivery(p_event_id uuid, p_key text) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_count integer;
 BEGIN
@@ -690,7 +690,7 @@ END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.reclaimdelivery(p_event_id uuid, p_key text)
 RETURNS TABLE (lease_token uuid)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 DECLARE
     v_state text;
     v_expires timestamptz;
@@ -720,7 +720,7 @@ BEGIN
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.retirerecipient(p_producer text, p_name text, p_version integer, p_key text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = p_producer AND role_name = session_user)
         OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_name, '.', 1) AND role_name = session_user) THEN
@@ -734,7 +734,7 @@ $body$;
 CREATE OR REPLACE FUNCTION integration.reconcilerecipients(
     p_producer text, p_name text, p_version integer, p_recipients text[], p_apply boolean DEFAULT false
 ) RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $body$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $body$
 DECLARE
     authorized text[];
     requested text[];
@@ -862,13 +862,15 @@ function installCanonicalReference(\PDO $db): void
         fail('db: deadlines_ms.runtime_lock is missing');
     }
     $allow = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
-    $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
-    $db->exec(<<<SQL
+    $db->beginTransaction();
+    try {
+        $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
+        $db->exec(<<<SQL
 CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog
+SET search_path = pg_catalog, pg_temp
 AS \$body\$
 DECLARE
     alias uuid;
@@ -891,16 +893,23 @@ BEGIN
 END;
 \$body\$;
 SQL);
-    $db->exec('ALTER FUNCTION identity.assert_canonical_reference_v1(uuid) OWNER TO identity_k1');
-    $db->exec('REVOKE ALL ON FUNCTION identity.assert_canonical_reference_v1(uuid) FROM PUBLIC');
-    foreach (k1Allowlist() as $runtime) {
-        $db->exec('GRANT USAGE ON SCHEMA identity TO '.ident($runtime));
-        $db->exec('GRANT EXECUTE ON FUNCTION identity.assert_canonical_reference_v1(uuid) TO '.ident($runtime));
-    }
-    $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
-    $members->execute(['identity_k1']);
-    foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
-        $db->exec('REVOKE '.ident((string) $granted).' FROM identity_k1');
+        $db->exec('ALTER FUNCTION identity.assert_canonical_reference_v1(uuid) OWNER TO identity_k1');
+        $db->exec('REVOKE ALL ON FUNCTION identity.assert_canonical_reference_v1(uuid) FROM PUBLIC');
+        foreach (k1Allowlist() as $runtime) {
+            $db->exec('GRANT USAGE ON SCHEMA identity TO '.ident($runtime));
+            $db->exec('GRANT EXECUTE ON FUNCTION identity.assert_canonical_reference_v1(uuid) TO '.ident($runtime));
+        }
+        $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+        $members->execute(['identity_k1']);
+        foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+            $db->exec('REVOKE '.ident((string) $granted).' FROM identity_k1');
+        }
+        $db->commit();
+    } catch (\Throwable $error) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $error;
     }
     echo "db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout {$lockMs}ms, execute ".implode(',', k1Allowlist())."\n";
 }
@@ -925,7 +934,7 @@ CREATE OR REPLACE FUNCTION files.commit_binding_v1(prepared_operation_id uuid, e
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog
+SET search_path = pg_catalog, pg_temp
 AS \$body\$
 DECLARE
     v_caller text;
@@ -1356,8 +1365,11 @@ function catalog(\PDO $db): array
             pg_get_userbyid(c.relowner) AS owner
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE {$system} AND c.relkind IN ('r','p','v','m','S','f') AND ".sprintf($notExtension, 'c.oid').' ORDER BY 1, 2');
-    $out['functions'] = $q("SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_userbyid(p.proowner) AS owner
-        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE {$system} AND ".sprintf($notExtension, 'p.oid').' ORDER BY 1, 2, 3');
+    $out['functions'] = $q("SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_userbyid(p.proowner) AS owner,
+            p.prosecdef AS security_definer, COALESCE(array_to_json(p.proconfig)::text, '[]') AS config
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema','pg_toast') AND n.nspname !~ '^pg_(toast_)?temp_[0-9]+$'
+        AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
+        ORDER BY 1, 2, 3");
     $out['triggers'] = $q("SELECT n.nspname AS schema, c.relname AS table, t.tgname AS name, pn.nspname AS function_schema, p.proname AS function
         FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
         JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_namespace pn ON pn.oid = p.pronamespace
@@ -1373,6 +1385,45 @@ function catalog(\PDO $db): array
         WHERE k.contype = 'f' AND {$system} ORDER BY 1, 2, 3");
 
     return $out;
+}
+
+/** Return the V7 violation, or null if this catalog entry satisfies the policy. */
+function functionSecurityViolation(array $function): ?string
+{
+    $definer = $function['security_definer'] ?? null;
+    if (in_array($definer, [false, 'f', 0, '0'], true)) {
+        return null;
+    }
+    if (! in_array($definer, [true, 't', 1, '1'], true)) {
+        return 'missing or invalid security_definer flag; regenerate the catalog';
+    }
+
+    $config = is_string($function['config'] ?? null) ? json_decode($function['config']) : null;
+    if (! is_array($config)) {
+        return 'SECURITY DEFINER function has invalid catalog config';
+    }
+    $paths = [];
+    foreach ($config as $setting) {
+        if (is_string($setting) && str_starts_with($setting, 'search_path=')) {
+            $paths[] = substr($setting, strlen('search_path='));
+        }
+    }
+    if ($paths === []) {
+        return 'SECURITY DEFINER function missing explicit search_path';
+    }
+
+    // Strip quotes only from complete identifiers, never from halves of a quoted comma.
+    $schemas = array_map(
+        static fn (string $part): string => preg_replace('/^"([a-z_]+)"$/D', '$1', trim($part)),
+        explode(',', $paths[0]),
+    );
+    $trusted = $schemas === ['pg_catalog', 'pg_temp']
+        || ($function['schema'] === 'integration' && $schemas === ['pg_catalog', 'integration', 'pg_temp']);
+    if (count($paths) !== 1 || ! $trusted) {
+        return 'SECURITY DEFINER function has an untrusted search_path: '.implode(', ', $paths);
+    }
+
+    return null;
 }
 
 /** @return array<string, mixed> */
@@ -1467,6 +1518,10 @@ function verify(array $catalog): array
     }
     foreach ($catalog['functions'] as $f) {
         $counts['functions']++;
+        $violation = functionSecurityViolation($f);
+        if ($violation !== null) {
+            $add('V7', "{$f['schema']}.{$f['name']}({$f['args']})", $violation);
+        }
         $service = $serviceOf[$f['schema']] ?? null;
         $owners = $expect('function', $f['name']);
         $k1Function = $f['schema'] === 'identity' && $f['name'] === 'assert_canonical_reference_v1' && ($f['owner'] ?? null) === 'identity_k1';
@@ -1696,7 +1751,7 @@ function matrix(): array
     $record('reconciliation', RECONCILIATION_FUNCTION.' exists with its isolated definer contract',
         count($reconciliationProc) === 1 && ($proc['owner'] ?? '') === 'integration_owner'
         && ($proc['result'] ?? '') === 'jsonb' && $truth($proc['prosecdef'] ?? false)
-        && json_decode($proc['config'] ?? 'null', true) === ['search_path=pg_catalog']
+        && json_decode($proc['config'] ?? 'null', true) === ['search_path=pg_catalog, pg_temp']
         && (int) ($proc['defaults'] ?? 0) === 1 && ($proc['default_expr'] ?? '') === 'false',
         json_encode($reconciliationProc) ?: '');
     if (count($reconciliationProc) === 1) {
@@ -1713,10 +1768,10 @@ function matrix(): array
     }
 
     $k1Allow = array_fill_keys(k1Allowlist(), true);
-    $k1Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.proconfig FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND pg_get_function_identity_arguments(p.oid) = 'account_id uuid'");
+    $k1Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, array_to_json(p.proconfig)::text AS config FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND pg_get_function_identity_arguments(p.oid) = 'account_id uuid'");
     $record('k1', 'identity.assert_canonical_reference_v1 exists and is owned by identity_k1', count($k1Proc) === 1 && ($k1Proc[0]['owner'] ?? '') === 'identity_k1', json_encode($k1Proc) ?: '');
-    $k1Config = $k1Proc[0]['proconfig'] ?? '';
-    $record('k1', 'function search_path is pg_catalog only', is_string($k1Config) ? (str_contains($k1Config, 'search_path=pg_catalog') && ! str_contains($k1Config, 'pg_temp')) : (is_array($k1Config) && in_array('search_path=pg_catalog', $k1Config, true)), json_encode($k1Config) ?: '');
+    $k1Config = json_decode($k1Proc[0]['config'] ?? 'null', true);
+    $record('k1', 'function search_path is pg_catalog, pg_temp', $k1Config === ['search_path=pg_catalog, pg_temp'], json_encode($k1Config) ?: '');
     if (count($k1Proc) === 1) {
         foreach ($plan['roles'] as $r) {
             if (! $r['login'] || $r['kind'] !== 'runtime') {
@@ -1751,12 +1806,12 @@ function matrix(): array
     }
 
     $k2Allow = array_fill_keys(k2Allowlist(), true);
-    $k2Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.proconfig, p.prosecdef, pg_get_function_result(p.oid) AS result FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND pg_get_function_identity_arguments(p.oid) = 'prepared_operation_id uuid, expected_revision integer'");
+    $k2Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, array_to_json(p.proconfig)::text AS config, p.prosecdef, pg_get_function_result(p.oid) AS result FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND pg_get_function_identity_arguments(p.oid) = 'prepared_operation_id uuid, expected_revision integer'");
     $record('k2', 'files.commit_binding_v1 exists, returns void and is owned by files_k2', count($k2Proc) === 1 && ($k2Proc[0]['owner'] ?? '') === 'files_k2' && ($k2Proc[0]['result'] ?? '') === 'void', json_encode($k2Proc) ?: '');
-    $k2Config = $k2Proc[0]['proconfig'] ?? '';
+    $k2Config = json_decode($k2Proc[0]['config'] ?? 'null', true);
     $k2Definer = $k2Proc[0]['prosecdef'] ?? false;
     $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
-    $record('k2', 'function search_path is pg_catalog only and SECURITY DEFINER', (is_string($k2Config) ? (str_contains($k2Config, 'search_path=pg_catalog') && ! str_contains($k2Config, 'pg_temp')) : (is_array($k2Config) && in_array('search_path=pg_catalog', $k2Config, true))) && $truth($k2Definer), json_encode($k2Config) ?: '');
+    $record('k2', 'function search_path is pg_catalog, pg_temp and SECURITY DEFINER', $k2Config === ['search_path=pg_catalog, pg_temp'] && $truth($k2Definer), json_encode($k2Config) ?: '');
     $k2Login = $q("SELECT rolcanlogin FROM pg_roles WHERE rolname = 'files_k2'")[0]['rolcanlogin'] ?? true;
     $record('k2', 'files_k2 is NOLOGIN', ! $truth($k2Login));
     if (count($k2Proc) === 1) {
@@ -1912,6 +1967,10 @@ function digest(\PDO $db, string $schema): string
     $parts['schema_owner'] = $catalog['schemas'][$schema] ?? null;
 
     return hash('sha256', json_encode($parts, JSON_THROW_ON_ERROR));
+}
+
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+    return;
 }
 
 [$args, $opts] = parseArgs($argv);
