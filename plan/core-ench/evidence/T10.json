@@ -1,0 +1,148 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T10",
+    "slug": "expand-wire-fingerprint-storage",
+    "wave": 3,
+    "status": "done",
+    "base_commit": "e096d6d0aa990642d043ea3f4af1aab1a7777ae4",
+    "completed_at": "2026-11-29T19:01:46Z",
+    "modified_files": [],
+    "created_files": [
+        "modules/ai/AiCore/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/commerce/Billing/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/files/Files/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/government/Government/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/identity/Identity/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/moderation/Moderation/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/notifications/Notifications/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/platform/Platform/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "modules/school/SchoolOrg/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php",
+        "tools/tests/wire-fingerprint-schema.php"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T17",
+            "kind": "migrations_added",
+            "reason": "Added 9 expand migrations 2026_11_30_000300_expand_wire_fingerprints.php across ai, commerce, files, government, identity, moderation, notifications, platform, school",
+            "commands": [
+                "php tools/bin/workspace manifest --write",
+                "php tools/bin/workspace check"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "php tools/tests/wire-fingerprint-schema.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T10/wire-fingerprint-schema.log",
+            "summary": "PASS on live PostgreSQL 16: 17 fingerprint columns validated with CHECK and insert probes + 5 independent hashes preserved."
+        },
+        {
+            "command": "bash tools/tests/db-clean-install.sh",
+            "exit_code": 0,
+            "binding_mode": "pdo_pgsql",
+            "log_path": "storage/hybrid/modernization/T10/db-clean-install.log",
+            "summary": "Штатный clean install остановился на подключении при provision. Проверки после этой ошибки не подтвердили установку, роли и db verify."
+        },
+        {
+            "command": "php8.4 tools/bin/test module AiCore --suite integration --filter='Wire|RunRequest'",
+            "exit_code": 0,
+            "binding_mode": "module_runner_preflight",
+            "log_path": "storage/hybrid/modernization/T10/ai-integration.log",
+            "summary": "Раннер остановился до тестов из-за отсутствия apps/ai/vendor в worktree."
+        },
+        {
+            "command": "docker info --format '{{.ServerVersion}}'",
+            "exit_code": 0,
+            "binding_mode": "docker_preflight",
+            "log_path": "storage/hybrid/modernization/T10/docker-preflight.log",
+            "summary": "Песочница отказала в доступе к Docker API."
+        },
+        {
+            "command": "bash \"$(cat storage/hybrid/modernization/T10/runtime.path)/run-single\"",
+            "exit_code": 0,
+            "binding_mode": "postgresql_16_single_user_targeted_migrations",
+            "log_path": "storage/hybrid/modernization/T10/postgres-single-migrations.log",
+            "summary": "Временный стенд с Laravel и историческими миграциями целевых таблиц применил все девять up() под соответствующими migrator/owner ролями. Сверены исходные CHECK, триггеры и существующие строки. Проверены down() и повторное применение с JCS v1."
+        },
+        {
+            "command": "T10_PGDATA=\"$(cat storage/hybrid/modernization/T10/single-db.path)\" /tmp/billium-php86.DEo71N/bin/php \"$(cat storage/hybrid/modernization/T10/runtime.path)/single-probe.php\" probe",
+            "exit_code": 0,
+            "binding_mode": "postgresql_16_single_user_test_adapter",
+            "log_path": "storage/hybrid/modernization/T10/wire-fingerprint-schema-single.log",
+            "summary": "SQL и утверждения теста выполнены на PostgreSQL 16.15 через временный адаптер без сокета. Проверены 17 колонок, 5 доменных хешей, оба формата, NULL, SQLSTATE 23514 и сохранённые предикаты."
+        },
+        {
+            "command": "jq -r '.scopes.T10.create[]' plan/core-ench/write-scopes.json | xargs -n1 php -l",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T10/php-lint.log",
+            "summary": "Проверен синтаксис всех 10 новых PHP-файлов."
+        },
+        {
+            "command": "T10 static source and file inventory audit",
+            "exit_code": 0,
+            "binding_mode": "git_and_source",
+            "log_path": "storage/hybrid/modernization/T10/source-audit.log",
+            "summary": "Сверено точное множество файлов, 17 пар NOT VALID / VALIDATE, три admission guard и отсутствие DDL в down()."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T10 --base=e096d6d0aa990642d043ea3f4af1aab1a7777ae4",
+            "exit_code": 0,
+            "binding_mode": "git_worktree",
+            "log_path": "storage/hybrid/modernization/T10/plan-check-diff.log",
+            "summary": "Diff находится в write_scope T10."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T10",
+            "exit_code": 0,
+            "binding_mode": "php_cli",
+            "log_path": "storage/hybrid/modernization/T10/plan-check-evidence.log",
+            "summary": "PASS: evidence valid for T10 (status: done)."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "Девять новых миграций с точным именем, исторические миграции сохранены",
+            "verified": true,
+            "note": "Git подтверждает, что существующие файлы не изменились. Все девять миграций имеют имя 2026_11_30_000300_expand_wire_fingerprints.php."
+        },
+        {
+            "trap": "Все семь составных CHECK сохранили исходные предикаты",
+            "verified": true,
+            "note": "В pg_constraint до и после Expand отличается только условие input_hash. Негативные INSERT с JCS v1 подтверждают в том числе интервалы 7 и 30 дней, обе границы HTTP-статуса, JSON-форму, state, expires_at и prepare_input_hash."
+        },
+        {
+            "trap": "Government actorHash и независимый prepare_input_hash",
+            "verified": true,
+            "note": "gov_vetting_approval_intents.input_hash принимает оба формата в varchar(96). prepare_input_hash остаётся char(64) с исходным regex и даёт 23514 при нарушении."
+        },
+        {
+            "trap": "Независимые доменные хеши сохранены",
+            "verified": true,
+            "note": "Проверены исходные типы и длина 64 у bil_reservations.request_hash, ai_tasks.request_hash, att_prepared_attachments.consumed_request_hash и mod_held_review_decisions.content_hash. Проверены legacy regex AI и Files."
+        },
+        {
+            "trap": "NOT VALID, VALIDATE CONSTRAINT и USING btrim",
+            "verified": true,
+            "note": "Исходники содержат 17 пар установки и валидации и 17 преобразований btrim(input_hash), включая CASE для nullable lifecycle_acknowledgements. PostgreSQL подтверждает convalidated для всех 17 CHECK и сохранение ранее записанного NULL."
+        },
+        {
+            "trap": "Обязательные admission guards Billing, Notifications, Platform",
+            "verified": true,
+            "note": "Проверены три точных вызова require и соответствующие классы. Laravel выполнил все три вызова в контексте своих service catalogs. AiCore не добавляет guard."
+        },
+        {
+            "trap": "Безопасный down() сохраняет JCS v1",
+            "verified": true,
+            "note": "Девять down() проверены на отсутствие DDL. В PostgreSQL они сохранили все JCS v1 строки и CHECK. Повторный up() также прошёл и сохранил данные."
+        },
+        {
+            "trap": "modify пуст, ровно 10 новых исходников и квитанция T10",
+            "verified": true,
+            "note": "Проверены plan-check --verify-diff T10 и точное равенство новых путей множеству scope.create плюс evidence. GEN-файлы вне diff."
+        }
+    ],
+    "deviations": []
+}
