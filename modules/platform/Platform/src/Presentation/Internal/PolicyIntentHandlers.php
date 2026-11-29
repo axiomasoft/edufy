@@ -41,8 +41,11 @@ final readonly class PolicyIntentHandlers
     {
         // Do not create custody when this transport id already belongs to a different command.
         $stored = $this->registry->find($request->caller->service, $request->operationId);
-        if ($stored !== null && (! hash_equals($stored->inputHash, $hash) || $stored->authorizationBinding !== $binding)) {
-            throw new WireException(ErrorCode::IdempotencyConflict);
+        if ($stored !== null) {
+            $matches = $request->fingerprint?->matchesStored($stored->inputHash) ?? hash_equals($stored->inputHash, $hash);
+            if (! $matches || $stored->authorizationBinding !== $binding) {
+                throw new WireException(ErrorCode::IdempotencyConflict);
+            }
         }
         try {
             $this->tenant->runFor(new TenantKey('school', $request->scope['id']), fn () => $this->intents->acquireForCaller(

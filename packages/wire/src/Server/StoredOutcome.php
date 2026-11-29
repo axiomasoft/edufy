@@ -9,4 +9,9 @@ final readonly class StoredOutcome
 {
     /** @param array<string, mixed> $body */
     public function __construct(public string $inputHash, public int $status, public array $body, public ?string $authorizationBinding = null) {}
+
+    public function matchesFingerprint(InputFingerprint $fingerprint): bool
+    {
+        return $fingerprint->matchesStored($this->inputHash);
+    }
 }

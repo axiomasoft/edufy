@@ -7,6 +7,7 @@ namespace Government\Application\Vetting;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\InputFingerprint;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\WireException;
@@ -69,7 +70,7 @@ final readonly class ReviewerPreparation
                 'caller_service' => 'identity', 'operation_id' => $request->operationId,
                 'actor_account_id' => $initial['actor']['account_id'], 'verification_id' => $v->id, 'ministry_id' => $v->ministry_id,
                 'basis_revision' => $v->basis_revision, 'snapshot' => $snapshot, 'approval' => $request->payload,
-                'file_version_ids' => $versions, 'input_hash' => $this->actorHash($initial, $hash),
+                'file_version_ids' => $versions, 'input_hash' => InputFingerprint::actorHash($initial['actor']['account_id'], $hash),
                 'prepared_operation_id' => CallContext::uuid(),
                 'prepare_input_hash' => PreparedAttachmentInput::hash($versions, $v->id, $v->ministry_id, $v->basis_revision),
                 'state' => 'prepare_unknown', 'retain_until' => now()->addDays(30),
@@ -144,7 +145,10 @@ final readonly class ReviewerPreparation
     private function assertReplayIntent(VettingApprovalIntent $intent, OperationRequest $request, array $initial, string $hash): void
     {
         $this->binding($intent, $request, $initial);
-        if (! hash_equals($intent->input_hash, $this->actorHash($initial, $hash))) {
+        $accountId = $initial['actor']['account_id'];
+        $matches = $request->fingerprint?->forActor($accountId)->matchesStored($intent->input_hash)
+            ?? hash_equals($intent->input_hash, InputFingerprint::actorHash($accountId, $hash));
+        if (! $matches) {
             throw new WireException(ErrorCode::IdempotencyConflict);
         }
         if (! ReviewerAdmission::matchesSnapshot($intent->snapshot, $initial['snapshot'], $intent->state === 'approved')) {
@@ -318,10 +322,5 @@ final readonly class ReviewerPreparation
         ksort($b);
 
         return $a === $b;
-    }
-
-    private function actorHash(array $observation, string $wireHash): string
-    {
-        return hash('sha256', $observation['actor']['account_id']."\0".$wireHash);
     }
 }

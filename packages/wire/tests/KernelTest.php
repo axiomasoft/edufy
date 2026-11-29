@@ -31,7 +31,7 @@ final class KernelTest extends WireTestCase
     /** @var list<string> */
     private array $reports = [];
 
-    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve', ?callable $authorize = null, bool $guarded = true): WireKernel
+    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve', ?callable $authorize = null, bool $guarded = true, ?InMemoryIdempotencyRegistry $registry = null): WireKernel
     {
         $catalog = self::catalog();
         $creds = new CredentialStore('commerce', [
@@ -45,7 +45,7 @@ final class KernelTest extends WireTestCase
             return new HandlerResult(['result' => ['reservation_id' => self::uuid(77), 'lease_expires_at' => '2026-10-09T00:10:00Z']], revision: 1);
         }, $guarded ? ($authorize ?? static fn (): string => 'actor:'.self::uuid(30)) : null);
 
-        return new WireKernel($catalog, 'commerce', $creds, $handlers, new InMemoryIdempotencyRegistry, function (string $e, array $ctx): void {
+        return new WireKernel($catalog, 'commerce', $creds, $handlers, $registry ?? new InMemoryIdempotencyRegistry, function (string $e, array $ctx): void {
             $this->reports[] = $e.' '.json_encode($ctx);
         });
     }
@@ -65,10 +65,12 @@ final class KernelTest extends WireTestCase
 
     public function test_success_replay_and_idempotency_conflict(): void
     {
-        $k = $this->kernel();
+        $registry = new InMemoryIdempotencyRegistry;
+        $k = $this->kernel(registry: $registry);
         $first = $this->post($k, $this->envelope());
         self::assertSame(200, $first->status);
         self::assertSame('done', $first->body['status']);
+        self::assertMatchesRegularExpression('/^jcs-sha256-v1:[0-9a-f]{64}$/D', $registry->find('ai', self::uuid(1))->inputHash);
         $replay = $this->post($k, ['correlation_id' => self::uuid(901), 'actor_credential' => 'another-short-lived'] + $this->envelope());
         self::assertSame(200, $replay->status);
         self::assertSame('true', $replay->headers['Edufy-Idempotent-Replay'] ?? null);
@@ -77,6 +79,39 @@ final class KernelTest extends WireTestCase
         $conflict = $this->post($k, $this->envelope(1, 2000));
         self::assertSame([409, 'idempotency_conflict', 'not_applied'], [$conflict->status, $conflict->body['code'], $conflict->body['outcome']]);
         self::assertSame(1, $this->calls);
+    }
+
+    public function test_a_retained_legacy_outcome_replays_without_rewriting_or_repeating_the_effect(): void
+    {
+        $registry = new InMemoryIdempotencyRegistry;
+        $kernel = $this->kernel(registry: $registry);
+        $hash = WireKernel::inputHash(self::catalog()->operation('commerce.reservations.reserve'), $this->envelope());
+        $stored = new StoredOutcome($hash, 200, ['revision' => 42], 'actor:'.self::uuid(30));
+        $registry->remember('ai', self::uuid(1), $stored, 30);
+
+        $reply = $this->post($kernel, $this->envelope());
+        self::assertSame(200, $reply->status);
+        self::assertSame('true', $reply->headers['Edufy-Idempotent-Replay']);
+        self::assertSame($stored->body, $reply->body);
+        $conflict = $this->post($kernel, $this->envelope(amount: 1001));
+        self::assertSame([409, 'idempotency_conflict'], [$conflict->status, $conflict->body['code']]);
+        self::assertSame(0, $this->calls);
+        self::assertSame($stored, $registry->find('ai', self::uuid(1)));
+    }
+
+    public function test_duplicate_members_are_refused_before_the_handler(): void
+    {
+        $kernel = $this->kernel();
+        $body = json_encode($this->envelope(), JSON_THROW_ON_ERROR);
+        foreach (['"unit"', '"\u0075nit"'] as $key) {
+            $duplicate = str_replace('"unit":', $key.':"wrong","unit":', $body);
+            $reply = $kernel->handle('POST', '/internal/v1/reservations/reserve', ['authorization' => 'Bearer '.self::SECRET], $duplicate);
+            self::assertSame([422, 'invalid'], [$reply->status, $reply->body['code']]);
+            self::assertSame([['pointer' => '/payload/amount/unit', 'reason' => 'json.duplicate_key']], $reply->body['details']);
+            self::assertSame(self::uuid(1), $reply->body['operation_id']);
+            self::assertSame(self::uuid(900), $reply->body['correlation_id']);
+        }
+        self::assertSame(0, $this->calls);
     }
 
     public function test_previous_rotation_slot_is_accepted_and_unknown_or_short_credentials_are_refused(): void

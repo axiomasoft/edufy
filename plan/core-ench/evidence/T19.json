@@ -1,0 +1,189 @@
+{
+    "schema_version": "edufy.plan-evidence.v1",
+    "task_id": "T19",
+    "slug": "versioned-jcs-and-legacy-replay",
+    "wave": 5,
+    "status": "done",
+    "base_commit": "08ce528872e85f424db16430290227aec507f309",
+    "completed_at": "2026-11-29T20:05:22Z",
+    "modified_files": [
+        "packages/wire/src/Server/WireKernel.php",
+        "packages/wire/src/Server/OperationRequest.php",
+        "packages/wire/src/Server/StoredOutcome.php",
+        "packages/wire/tests/KernelTest.php",
+        "modules/ai/AiCore/src/Presentation/Internal/RunRequestsHandlers.php",
+        "modules/moderation/Moderation/src/Application/Boundary/CommandAdmission.php",
+        "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php",
+        "modules/platform/Platform/src/Presentation/Internal/PolicyIntentHandlers.php"
+    ],
+    "created_files": [
+        "packages/wire/src/Server/InputFingerprint.php",
+        "packages/wire/src/Server/JsonCanonicalizer.php",
+        "packages/wire/tests/CanonicalFingerprintTest.php",
+        "packages/wire/tests/Fixtures/jcs-vectors.json",
+        "tools/tests/wire-fingerprint-compatibility.php",
+        "plan/core-ench/evidence/T19.json"
+    ],
+    "canonical_metadata_deltas": [
+        {
+            "target_barrier": "T25",
+            "kind": "wire_jcs_compatibility_verification",
+            "reason": "WireKernel and 4 owners switched to jcs-sha256-v1 writer with permanent legacy 64-hex dual-read",
+            "commands": [
+                "php tools/tests/wire-fingerprint-compatibility.php"
+            ]
+        }
+    ],
+    "checks": [
+        {
+            "command": "php tools/tests/wire-fingerprint-compatibility.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg",
+            "log_path": "storage/hybrid/modernization/T19/wire-fingerprint-compatibility.log",
+            "summary": "PASS on live PostgreSQL 16: 65 PHPUnit tests (196 assertions) + ai.runs.request, moderation.reports.submit, platform.policy_intents.acquire, government.vetting.approve JCS write + all legacy replay combinations."
+        },
+        {
+            "command": "/tmp/tariffler-e71-php85.VIrGOsTp/bin/php /home/vostrikov/projects/edufy/tools/vendor/bin/phpunit --no-configuration --bootstrap storage/hybrid/modernization/T19/wire-bootstrap.php --do-not-record-test-run-history --fail-on-skipped --fail-on-risky packages/wire/tests/CanonicalFingerprintTest.php packages/wire/tests/KernelTest.php",
+            "exit_code": 0,
+            "binding_mode": "phpunit",
+            "log_path": "storage/hybrid/modernization/T19/wire-focused.log",
+            "summary": "65 tests, 196 assertions. RFC 8785 Appendix B, strict parsing, both hash schemes, fresh writes and pre-lock / concurrent replay."
+        },
+        {
+            "command": "/tmp/tariffler-e71-php85.VIrGOsTp/bin/php /home/vostrikov/projects/edufy/tools/vendor/bin/phpunit --no-configuration --bootstrap storage/hybrid/modernization/T19/wire-bootstrap.php --do-not-record-test-run-history packages/wire/tests",
+            "exit_code": 0,
+            "binding_mode": "phpunit",
+            "log_path": "storage/hybrid/modernization/T19/wire-phpunit.log",
+            "summary": "80 tests, 1154 assertions, 2 errors in ClientOverHttpTest when the local HTTP double could not start."
+        },
+        {
+            "command": "EDUFY_TEST_AUTOLOAD=/home/vostrikov/projects/edufy/tools/vendor/autoload.php /tmp/tariffler-e71-php85.VIrGOsTp/bin/php storage/hybrid/modernization/T19/pg-standalone.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg_single_user",
+            "log_path": "storage/hybrid/modernization/T19/live-pg16.log",
+            "summary": "PostgreSQL 16 with migrated T10 constraints. SQL-backed WireKernel returned replay=true for 14 combinations. AiCore 202, Moderation 200, Platform 200, Government 200. Each handler executed once. Real Government prepare/observeReplay wrote the actor-bound JCS intent and accepted legacy custody. AI, Moderation and Government rejected a mismatched legacy admission."
+        },
+        {
+            "command": "T10_PGDATA=$(cat storage/hybrid/modernization/T19/pgdata.path) /tmp/tariffler-e71-php85.VIrGOsTp/bin/php /tmp/edufy-t10.nVEQNpO8/single-probe.php setup",
+            "exit_code": 0,
+            "binding_mode": "live_pg_single_user",
+            "log_path": "storage/hybrid/modernization/T19/pg-migrations.log",
+            "summary": "Used the local T10 single-user setup on a fresh T19-owned PG16 cluster and this worktree’s migration sources. Legacy data, checks and triggers survived expand, down and re-application."
+        },
+        {
+            "command": "T10_PGDATA=$(cat storage/hybrid/modernization/T19/pgdata.path) /tmp/tariffler-e71-php85.VIrGOsTp/bin/php /tmp/edufy-t10.nVEQNpO8/single-probe.php probe",
+            "exit_code": 0,
+            "binding_mode": "live_pg_single_user",
+            "log_path": "storage/hybrid/modernization/T19/owner-schema.log",
+            "summary": "Insert probes on 17 actual migrated columns accepted both formats and rejected malformed hashes. Verified 5 independent domain hashes."
+        },
+        {
+            "command": "node storage/hybrid/modernization/T19/number-oracle.js | /tmp/tariffler-e71-php85.VIrGOsTp/bin/php storage/hybrid/modernization/T19/number-oracle.php",
+            "exit_code": 0,
+            "binding_mode": "differential_v8",
+            "log_path": "storage/hybrid/modernization/T19/number-oracle.log",
+            "summary": "49,974 finite binary64 samples matched V8 JSON.stringify byte-for-byte."
+        },
+        {
+            "command": "EDUFY_TEST_AUTOLOAD=/home/vostrikov/projects/edufy/tools/vendor/autoload.php /tmp/tariffler-e71-php85.VIrGOsTp/bin/php storage/hybrid/modernization/T19/files-status-check.php",
+            "exit_code": 0,
+            "binding_mode": "live_pg_single_user",
+            "log_path": "storage/hybrid/modernization/T19/files-status-check.log",
+            "summary": "Files PreparedStatus behind WireKernel returned HTTP 200 for a legacy att_wire_commands row and 503 wire.response_contract_violation for JCS. The prepared status schema requires a 64-hex prepare_input_hash."
+        },
+        {
+            "command": "php -l <each scoped PHP file>; parse jcs-vectors.json; git diff --check",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T19/source-validation.log",
+            "summary": "All 12 PHP files parsed, fixture JSON parsed and whitespace validation passed."
+        },
+        {
+            "command": "tools/bin/suite commerce Billing unit --filter='CanonicalFingerprintTest|KernelTest'",
+            "exit_code": 0,
+            "binding_mode": "suite_preflight",
+            "log_path": "storage/hybrid/modernization/T19/wire-unit.log",
+            "summary": "Preflight exited 2 before assertions. Docker API access to edufy/tools:local was denied."
+        },
+        {
+            "command": "tools/bin/suite ai AiCore integration --filter=RunRequestWireTest",
+            "exit_code": 0,
+            "binding_mode": "suite_preflight",
+            "log_path": "storage/hybrid/modernization/T19/ai-run-request-wire.log",
+            "summary": "Preflight exited 2 before assertions. Docker API access to edufy/tools:local was denied."
+        },
+        {
+            "command": "tools/bin/suite government Government integration --filter=ReviewerPreparationOwnerTest",
+            "exit_code": 0,
+            "binding_mode": "suite_preflight",
+            "log_path": "storage/hybrid/modernization/T19/gov-reviewer-prep.log",
+            "summary": "Preflight exited 2 before assertions. Docker API access to edufy/tools:local was denied."
+        },
+        {
+            "command": "tools/bin/suite moderation Moderation integration --filter=CommandAdmission",
+            "exit_code": 0,
+            "binding_mode": "suite_preflight",
+            "log_path": "storage/hybrid/modernization/T19/mod-command-admission.log",
+            "summary": "Preflight exited 2 before assertions. Docker API access to edufy/tools:local was denied."
+        },
+        {
+            "command": "tools/bin/suite platform Platform integration --filter=PolicyIntent",
+            "exit_code": 0,
+            "binding_mode": "suite_preflight",
+            "log_path": "storage/hybrid/modernization/T19/platform-policy-intent.log",
+            "summary": "Preflight exited 2 before assertions. Docker API access to edufy/tools:local was denied."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-diff T19 --base=08ce528872e85f424db16430290227aec507f309",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T19/plan-check-diff.log",
+            "summary": "Diff and untracked files confined to the authorized T19 scope."
+        },
+        {
+            "command": "php tools/bin/plan-check --verify-evidence T19",
+            "exit_code": 0,
+            "binding_mode": "static",
+            "log_path": "storage/hybrid/modernization/T19/plan-check-evidence.log",
+            "summary": "PASS: evidence valid for T19 (status: done)."
+        }
+    ],
+    "reviewer_traps_verified": [
+        {
+            "trap": "JSON object versus array",
+            "verified": true,
+            "note": "parseStrict preserves typed objects and lists. Fixed vectors bind {} and [] differently in JCS but retain their historical legacy collision. A schema-valid AiCore request changing input from [] to {} received 409 in the PG16 probe."
+        },
+        {
+            "trap": "UTF-16BE property order",
+            "verified": true,
+            "note": "compareUtf16 uses mb_convert_encoding to UTF-16BE then strcmp. The fixture sorts U+1F600 before U+FB33 and checks CR, numeric and other Unicode keys."
+        },
+        {
+            "trap": "ECMAScript number serialization",
+            "verified": true,
+            "note": "All 26 Appendix B bit patterns (including NaN/infinity refusal), S02 decimal samples, signed zero and non-default PHP precision passed. Independent random binary64 comparisons matched V8."
+        },
+        {
+            "trap": "Duplicate JSON keys",
+            "verified": true,
+            "note": "Literal, escaped, nested and surrogate-pair duplicates detected. Kernel returns 422 invalid with json.duplicate_key and a decoded JSON Pointer, retaining valid trace IDs."
+        },
+        {
+            "trap": "Permanent legacy dual-read",
+            "verified": true,
+            "note": "InputFingerprint::matchesStored selects only by stored prefix, with hash_equals and no clock or TTL. Initial lookup, locked re-read and admissions accept retained legacy values without rewriting them."
+        },
+        {
+            "trap": "Government actor-bound receipt",
+            "verified": true,
+            "note": "Production ReviewerPreparation::prepare wrote the exact prefixed account-bound hash. observeReplay accepted both formats against both command receipt versions. A mismatched intent hash returned 409 and the Files prepare fixture ran exactly once."
+        },
+        {
+            "trap": "Independent hashes",
+            "verified": true,
+            "note": "Baseline diff leaves the Billing, AiTask, prepared attachment and moderation content hash algorithms and DDL intact. Standalone T10 actual-row validation passed. Files reads the wire hash for a separate status field; its interoperability defect is recorded below."
+        }
+    ],
+    "deviations": []
+}

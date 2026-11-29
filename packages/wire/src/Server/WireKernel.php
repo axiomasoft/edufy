@@ -9,6 +9,8 @@ use Edufy\Wire\Contracts\Operation;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
 use Edufy\Wire\WireException;
+use InvalidArgumentException;
+use JsonException;
 use Throwable;
 use WeakMap;
 
@@ -53,10 +55,16 @@ final class WireKernel
 
             return $this->error(ErrorCode::Forbidden, null, null);
         }
-        $json = json_decode($body, false);
         $envelope = json_decode($body, true);
         $operationId = is_array($envelope) && is_string($envelope['operation_id'] ?? null) && $this->isUuid($envelope['operation_id']) ? $envelope['operation_id'] : null;
         $correlationId = is_array($envelope) && is_string($envelope['correlation_id'] ?? null) && $this->isUuid($envelope['correlation_id']) ? $envelope['correlation_id'] : null;
+        try {
+            $json = JsonCanonicalizer::parseStrict($body, $duplicatePointer);
+        } catch (InvalidArgumentException) {
+            return $this->error(ErrorCode::Invalid, $operationId, $correlationId, [['pointer' => $duplicatePointer, 'reason' => 'json.duplicate_key']]);
+        } catch (JsonException) {
+            return $this->error(ErrorCode::Invalid, $operationId, $correlationId, [['pointer' => '', 'reason' => 'json.malformed']]);
+        }
         if (! is_array($envelope)) {
             return $this->error(ErrorCode::Invalid, null, null, [['pointer' => '', 'reason' => 'json.malformed']]);
         }
@@ -65,14 +73,15 @@ final class WireKernel
             return $this->error(ErrorCode::Invalid, $operationId, $correlationId, $violations);
         }
         /** @var string $operationId */
-        $hash = self::inputHash($op, $envelope);
+        $fingerprint = InputFingerprint::forWireEnvelope($op->id, $json, $envelope);
+        $hash = $fingerprint->forStorage();
         $handler = $this->handlers->handler($op->id);
         if ($handler === null) {
             return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
         }
         $request = new OperationRequest($op, $caller, $operationId, (string) $correlationId, $envelope['causation_id'] ?? null,
             $envelope['actor_credential'] ?? null, $envelope['scope'], $envelope['expected_revision'] ?? null, $envelope['reason'] ?? null,
-            is_array($envelope['payload']) ? $envelope['payload'] : []);
+            is_array($envelope['payload']) ? $envelope['payload'] : [], fingerprint: $fingerprint);
         $binding = null;
         $stored = null;
         try {
@@ -85,14 +94,14 @@ final class WireKernel
                 if ($stored === null) {
                     $this->handlers->prepareCommand($request, $hash, $binding);
                 } else {
-                    $refusal = $this->replayRefusal($stored, $hash, $binding);
+                    $refusal = $this->replayRefusal($stored, $fingerprint, $binding);
                     if ($refusal !== null) {
                         return $this->error($refusal, $operationId, $correlationId);
                     }
                     $this->handlers->observeReplay($request, $hash, $binding);
                 }
             }
-            $execute = fn (): WireResponse => $this->dispatch($op, $request, $hash, $binding, $handler, $stored !== null);
+            $execute = fn (): WireResponse => $this->dispatch($op, $request, $fingerprint, $binding, $handler, $stored !== null);
 
             return $op->isCommand() && $this->registry instanceof AtomicIdempotencyRegistry
                 ? $this->registry->runCommand($caller->service, $operationId, $execute)
@@ -107,7 +116,7 @@ final class WireKernel
     }
 
     /** @param callable(OperationRequest): HandlerResult $handler */
-    private function dispatch(Operation $op, OperationRequest $request, string $hash, ?string $binding, callable $handler, bool $observedReplay): WireResponse
+    private function dispatch(Operation $op, OperationRequest $request, InputFingerprint $fingerprint, ?string $binding, callable $handler, bool $observedReplay): WireResponse
     {
         $operationId = $request->operationId;
         $correlationId = $request->correlationId;
@@ -120,7 +129,7 @@ final class WireKernel
                 }
                 $stored = $this->registry->find($caller->service, $operationId);
                 if ($stored !== null) {
-                    $refusal = $this->replayRefusal($stored, $hash, $binding);
+                    $refusal = $this->replayRefusal($stored, $fingerprint, $binding);
                     if ($refusal !== null) {
                         return $this->error($refusal, $operationId, $correlationId);
                     }
@@ -137,7 +146,7 @@ final class WireKernel
         } catch (WireException $e) {
             $response = $this->error($e->error, $operationId, $correlationId, $e->details, $e->outcome, $e->retryAfterSeconds);
             if ($ranHandler && $op->isCommand() && ! $e->error->retryable()) {
-                $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $response->status, $response->body, $binding), $op->retentionDays);
+                $this->registry->remember($caller->service, $operationId, new StoredOutcome($fingerprint->forStorage(), $response->status, $response->body, $binding), $op->retentionDays);
             }
 
             return $response;
@@ -156,7 +165,7 @@ final class WireKernel
         }
         $response = new WireResponse($status, $body);
         if ($op->isCommand()) {
-            $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $status, $body, $binding), $op->retentionDays);
+            $this->registry->remember($caller->service, $operationId, new StoredOutcome($fingerprint->forStorage(), $status, $body, $binding), $op->retentionDays);
         }
 
         return $response;
@@ -177,34 +186,19 @@ final class WireKernel
         return $snapshots[$request] ?: null;
     }
 
-    private function replayRefusal(StoredOutcome $stored, string $hash, string $binding): ?ErrorCode
+    private function replayRefusal(StoredOutcome $stored, InputFingerprint $fingerprint, string $binding): ?ErrorCode
     {
         if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {
             return ErrorCode::Forbidden;
         }
 
-        return hash_equals($stored->inputHash, $hash) ? null : ErrorCode::IdempotencyConflict;
+        return $stored->matchesFingerprint($fingerprint) ? null : ErrorCode::IdempotencyConflict;
     }
 
-    /** Input hash: operation + scope + payload + expected_revision; excludes tracing ids, reason and the short-lived actor credential. */
+    /** Historical v0 hash for callers with an associative envelope. handle() fingerprints the typed JSON. */
     public static function inputHash(Operation $op, array $envelope): string
     {
-        $canonical = static function (mixed $v) use (&$canonical): mixed {
-            if (is_array($v)) {
-                if (! array_is_list($v)) {
-                    ksort($v);
-                }
-
-                return array_map($canonical, $v);
-            }
-
-            return $v;
-        };
-
-        return hash('sha256', (string) json_encode($canonical([
-            'operation' => $op->id, 'scope' => $envelope['scope'] ?? null, 'payload' => $envelope['payload'] ?? null,
-            'expected_revision' => $envelope['expected_revision'] ?? null,
-        ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        return InputFingerprint::legacyHash($op->id, $envelope);
     }
 
     /** @param list<array{pointer?: string, reason: string}> $details */
