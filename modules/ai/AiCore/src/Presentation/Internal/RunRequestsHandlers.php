@@ -23,6 +23,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\IdempotencyRegistry;
+use Edufy\Wire\Server\InputFingerprint;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
@@ -94,9 +95,9 @@ final readonly class RunRequestsHandlers
         // receipt here so its current authority is available before the local transaction.
         $stored = WireKernel::initialOutcome($this->outcomes, $request);
         if ($stored !== null && $stored->authorizationBinding === $binding) {
-            $hash = WireKernel::inputHash($request->operation, ['scope' => $request->scope,
+            $hash = $request->fingerprint?->forStorage() ?? WireKernel::inputHash($request->operation, ['scope' => $request->scope,
                 'payload' => $request->payload, 'expected_revision' => $request->expectedRevision]);
-            if (hash_equals($stored->inputHash, $hash)) {
+            if ($request->fingerprint?->matchesStored($stored->inputHash) ?? hash_equals($stored->inputHash, $hash)) {
                 $this->observeReplay($request, $hash, $binding);
             }
         }
@@ -110,7 +111,7 @@ final readonly class RunRequestsHandlers
         $context = $this->prepared[$request] ?? throw new WireException(ErrorCode::Forbidden);
         $stored = $this->outcomes->find($request->caller->service, $request->operationId);
         if ($stored !== null) {
-            $this->assertBinding($stored->inputHash, $stored->authorizationBinding, $hash, $binding);
+            $this->assertBinding($stored->inputHash, $stored->authorizationBinding, $hash, $binding, $request->fingerprint);
             $this->observeReplay($request, $hash, $binding);
 
             return;
@@ -129,7 +130,7 @@ final readonly class RunRequestsHandlers
                 ]);
                 $row = $query->firstOrFail();
             }
-            $this->assertBinding($row->input_hash, $row->authorization_binding, $hash, $binding);
+            $this->assertBinding($row->input_hash, $row->authorization_binding, $hash, $binding, $request->fingerprint);
 
             return $row;
         });
@@ -160,7 +161,7 @@ final readonly class RunRequestsHandlers
         }
         $admission = RunRequestAdmission::query()->where('caller_service', $request->caller->service)
             ->where('operation_id', $request->operationId)->first() ?? throw new WireException(ErrorCode::NotFound);
-        $this->assertBinding($admission->input_hash, $admission->authorization_binding, $hash, $binding);
+        $this->assertBinding($admission->input_hash, $admission->authorization_binding, $hash, $binding, $request->fingerprint);
         $run = $this->admittedRun($context['run'], $admission->run_operation_id);
         $handle = $this->tenant->runFor(RunScope::key($request), function () use ($run): AgentRunHandle {
             $task = AiTask::query()->where('ai_tasks.school_id', $run->schoolId)->where('operation_id', $run->operationId)
@@ -217,12 +218,12 @@ final readonly class RunRequestsHandlers
         return new HandlerResult(['result' => ['task_id' => $handle->taskId, 'status' => $handle->status, 'reused' => $handle->reused]], status: 'pending');
     }
 
-    private function assertBinding(string $storedHash, ?string $storedBinding, string $hash, string $binding): void
+    private function assertBinding(string $storedHash, ?string $storedBinding, string $hash, string $binding, ?InputFingerprint $fingerprint = null): void
     {
         if ($storedBinding === null || ! hash_equals($storedBinding, $binding)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        if (! hash_equals($storedHash, $hash)) {
+        if (! ($fingerprint?->matchesStored($storedHash) ?? hash_equals($storedHash, $hash))) {
             throw new WireException(ErrorCode::IdempotencyConflict);
         }
     }

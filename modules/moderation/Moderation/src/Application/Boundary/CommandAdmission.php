@@ -26,7 +26,7 @@ final class CommandAdmission
             $table = (new WireAdmission)->getTable();
             $existing = DB::table($table)->where('caller_service', $request->caller->service)->where('operation_id', $request->operationId)->first();
             if ($existing !== null) {
-                if (! hash_equals($existing->input_hash, $hash)) {
+                if (! ($request->fingerprint?->matchesStored($existing->input_hash) ?? hash_equals($existing->input_hash, $hash))) {
                     throw new WireException(ErrorCode::IdempotencyConflict);
                 }
                 if (! hash_equals($existing->authorization_binding, $binding)) {

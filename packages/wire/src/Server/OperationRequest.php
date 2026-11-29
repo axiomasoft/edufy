@@ -25,6 +25,7 @@ final readonly class OperationRequest
         public ?int $expectedRevision,
         public ?string $reason,
         public array $payload,
+        public ?InputFingerprint $fingerprint = null,
     ) {}
 
     /** @return array<string, mixed> */
