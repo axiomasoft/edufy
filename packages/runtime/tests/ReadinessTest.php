@@ -112,12 +112,120 @@ final class ReadinessTest extends TestCase
         self::assertSame(['status' => 'fail', 'count' => 2, 'max' => 1], $this->ready($app, 503)['checks']['outbox_dead']);
     }
 
-    public function test_service_without_an_outbox_table_is_checked_on_the_database_only(): void
+    public function test_service_without_an_outbox_or_diagnostics_function_reports_database_readiness(): void
     {
         $body = $this->ready($this->schemaApp(), 200);
 
         self::assertSame(['process' => ['status' => 'ok'], 'database' => ['status' => 'ok']], $body['checks']);
-        self::assertSame([], $this->db->queries);
+        self::assertCount(1, $this->db->queries);
+        self::assertStringContainsString('integration.consumer_diagnostics_v1()', $this->db->queries[0]);
+    }
+
+    public function test_ready_reports_healthy_consumer_checks(): void
+    {
+        $app = $this->schemaApp(age: 12);
+        $this->db->withConsumerDeliveries(pendingReady: 2, oldestPendingAgeSeconds: 10);
+
+        $body = $this->ready($app, 200);
+
+        self::assertSame('ready', $body['status']);
+        self::assertSame([
+            'process' => ['status' => 'ok'],
+            'database' => ['status' => 'ok'],
+            'outbox_age' => ['status' => 'ok', 'seconds' => 12, 'max' => 300],
+            'outbox_dead' => ['status' => 'ok', 'count' => 0, 'max' => 0],
+            'consumer_lag' => ['status' => 'ok', 'seconds' => 10, 'max' => 300],
+            'consumer_dead' => ['status' => 'ok', 'count' => 0, 'max' => 0],
+            'consumer_quarantined' => ['status' => 'ok', 'count' => 0],
+            'consumer_gap' => ['status' => 'ok', 'count' => 0],
+        ], $body['checks']);
+    }
+
+    public function test_consumer_lag_fails_independently_of_outbox_age(): void
+    {
+        $app = $this->schemaApp(age: 12);
+        $this->db->withConsumerDeliveries(pendingReady: 1, oldestPendingAgeSeconds: 301);
+
+        $body = $this->ready($app, 503);
+        self::assertSame('not_ready', $body['status']);
+        self::assertSame(['status' => 'fail', 'seconds' => 301, 'max' => 300], $body['checks']['consumer_lag']);
+        self::assertSame('ok', $body['checks']['outbox_age']['status']);
+
+        $app['config']->set('runtime.readiness.consumer_max_age_seconds', 301);
+        self::assertSame('ok', $this->ready($app, 200)['checks']['consumer_lag']['status']);
+    }
+
+    public function test_exhausted_consumer_deliveries_fail_even_without_an_outbox(): void
+    {
+        $app = $this->schemaApp();
+        $this->db->withConsumerDeliveries(deadExhausted: 1);
+
+        $checks = $this->ready($app, 503)['checks'];
+        self::assertSame(['status' => 'fail', 'count' => 1, 'max' => 0], $checks['consumer_dead']);
+        self::assertArrayNotHasKey('outbox_age', $checks);
+        self::assertArrayNotHasKey('outbox_dead', $checks);
+
+        $app['config']->set('runtime.readiness.consumer_dead_max', 1);
+        self::assertSame(['status' => 'ok', 'count' => 1, 'max' => 1], $this->ready($app, 200)['checks']['consumer_dead']);
+    }
+
+    public function test_quarantine_has_its_own_optional_threshold(): void
+    {
+        $app = $this->schemaApp(age: 12);
+        $this->db->withConsumerDeliveries(deadQuarantined: 3);
+
+        $checks = $this->ready($app, 200)['checks'];
+        self::assertSame(['status' => 'ok', 'count' => 3], $checks['consumer_quarantined']);
+        self::assertSame(['status' => 'ok', 'count' => 0, 'max' => 0], $checks['consumer_dead']);
+
+        $app['config']->set('runtime.readiness.consumer_quarantined_max', 0);
+        self::assertSame(['status' => 'fail', 'count' => 3, 'max' => 0], $this->ready($app, 503)['checks']['consumer_quarantined']);
+    }
+
+    public function test_out_of_order_gap_does_not_fail_readiness(): void
+    {
+        $app = $this->schemaApp();
+        $this->db->withConsumerDeliveries(pendingOutOfOrder: 50);
+
+        self::assertSame(['status' => 'ok', 'count' => 50], $this->ready($app, 200)['checks']['consumer_gap']);
+    }
+
+    public function test_missing_integration_schema_preserves_producer_readiness(): void
+    {
+        $app = $this->schemaApp(age: 12);
+        $this->db->failConsumerSqlState = '3F000';
+
+        $checks = $this->ready($app, 200)['checks'];
+        self::assertSame('ok', $checks['outbox_age']['status']);
+        self::assertArrayNotHasKey('consumer_lag', $checks);
+        self::assertArrayNotHasKey('consumer_deliveries', $checks);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function consumerQueryFailures(): iterable
+    {
+        yield 'insufficient privilege' => ['42501'];
+        yield 'connection failure' => ['08006'];
+    }
+
+    #[DataProvider('consumerQueryFailures')]
+    public function test_consumer_query_errors_fail_without_leaking_driver_details(string $sqlState): void
+    {
+        $app = $this->schemaApp(age: 12);
+        $this->db->failConsumerSqlState = $sqlState;
+
+        $body = $this->ready($app, 503);
+        self::assertSame([
+            'status' => 'not_ready',
+            'service' => 'school',
+            'checks' => [
+                'process' => ['status' => 'ok'],
+                'database' => ['status' => 'ok'],
+                'outbox_age' => ['status' => 'ok', 'seconds' => 12, 'max' => 300],
+                'outbox_dead' => ['status' => 'ok', 'count' => 0, 'max' => 0],
+                'consumer_deliveries' => ['status' => 'fail'],
+            ],
+        ], $body);
     }
 
     public function test_unreachable_database_is_503_without_leaking_the_driver_error(): void
@@ -148,6 +256,19 @@ final class ReadinessTest extends TestCase
         self::assertSame(['status' => 'fail'], $body['checks']['outbox']);
         self::assertStringNotContainsString('hunter2', (string) $response->getContent());
         self::assertStringNotContainsString('db.internal', (string) $response->getContent());
+    }
+
+    public function test_failing_outbox_query_preserves_consumer_checks(): void
+    {
+        $app = $this->schemaApp(age: 1);
+        $this->db->failMetrics = true;
+        $this->db->withConsumerDeliveries(pendingReady: 1, deadExhausted: 2, oldestPendingAgeSeconds: 301);
+
+        $checks = $this->ready($app, 503)['checks'];
+
+        self::assertSame(['status' => 'fail'], $checks['outbox']);
+        self::assertSame(['status' => 'fail', 'seconds' => 301, 'max' => 300], $checks['consumer_lag']);
+        self::assertSame(['status' => 'fail', 'count' => 2, 'max' => 0], $checks['consumer_dead']);
     }
 
     public function test_service_without_a_schema_reports_the_process_only(): void
@@ -204,7 +325,7 @@ final class ReadinessTest extends TestCase
         $app = $this->schemaApp(age: 12, inbox: true);
         $this->ready($app, 200);
         $app->make(Kernel::class)->call('runtime:metrics');
-        self::assertCount(3, $this->db->queries);
+        self::assertCount(4, $this->db->queries);
 
         $guard = $app->make(TenantSqlGuard::class);
         $schoolA = '01920000-0000-7000-8000-00000000000a';

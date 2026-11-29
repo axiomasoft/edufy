@@ -15,7 +15,22 @@ make prod-artisan SERVICE=school ARGS="about"
 
 The doctor checks that a service has a running long-lived container and passes its configured health check. It also requests `/up` inside each HTTP container. Workers and schedulers have heartbeat checks. Individual scheduled commands and durable delivery outcomes require separate inspection.
 
-Use `/ready` to check whether a service can use its own resources. For a schema owner this checks database connectivity and, where available, the oldest unsent outbox item and dead-item count. Failures produce HTTP 503 with the failed check. Schema-free services report process readiness. The endpoint makes no calls to neighboring services.
+Use `/ready` to check whether a service can use its own resources. Services with a schema check database connectivity and the transport signals below. Failures produce HTTP 503 with the failed check. Schema-free services report process readiness. The endpoint makes no calls to neighboring services.
+
+## Transport readiness
+
+Producer checks `outbox_age` and `outbox_dead` come from the local `carrier_outbox`. Check the relay worker when unsent events age or reach the dead state.
+
+Consumer checks come from `integration.consumer_diagnostics_v1()` and cover deliveries assigned to the service's database login. They also apply to services without a local outbox.
+
+| Check | Configuration | Default | Operator response |
+| --- | --- | --- | --- |
+| `consumer_lag` | `runtime.readiness.consumer_max_age_seconds` | 300 seconds | Check consumer worker health and throughput. The age starts at the oldest eligible delivery's `available_at`. |
+| `consumer_dead` | `runtime.readiness.consumer_dead_max` | 0 | Investigate the handler or dependency failure behind exhausted retries. Correct the cause before replaying. |
+| `consumer_quarantined` | `runtime.readiness.consumer_quarantined_max` | Unset | Check the deployed consumer's event-version support and the quarantine reason. Replay after the consumer can handle the event. The count is informational until a numeric limit is set. |
+| `consumer_gap` | — | Informational | Check for a missing predecessor or stalled replay if the count persists. This check always reports `ok` so a temporary ordering gap keeps the service available while waiting for the predecessor. |
+
+A value above its configured limit produces HTTP 503. A failed `consumer_deliveries` check means the diagnostic query itself failed. Check database access, the deployed function and the runtime role grants in the affected release. During a rollout, an absent function or schema leaves the producer checks available.
 
 ## Crisis inbox backlog
 

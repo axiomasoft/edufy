@@ -1,0 +1,124 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T26",
+  "slug": "transport-aware-readiness",
+  "wave": 7,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+  "completed_at": "2026-11-29T21:19:12Z",
+  "modified_files": [
+    "tools/bin/db",
+    "packages/runtime/src/Observability/CarrierMetrics.php",
+    "packages/runtime/src/Http/ReadinessController.php",
+    "packages/runtime/tests/ReadinessTest.php",
+    "packages/runtime/tests/CarrierFixtureConnection.php",
+    "docs/operations/runbooks/health-and-recovery.md"
+  ],
+  "created_files": [
+    "tools/tests/delivery-diagnostics.php",
+    "plan/core-ench/evidence/T26.json"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T33",
+      "kind": "db_integration_schema_verification",
+      "reason": "Verify the new built-in diagnostic function and its runtime grants in the Wave 7 catalog. The pending canonical data-ownership record is {\"id\":\"function:consumer_diagnostics_v1\",\"name\":\"consumer_diagnostics_v1\",\"kind\":\"function\",\"owner_module\":null,\"owner_service\":\"integration\",\"schema\":\"integration\",\"status\":\"installed\"}. The manifest is outside the T26 and T33 write scopes.",
+      "commands": [
+        "php tools/tests/delivery-diagnostics.php",
+        "php tools/bin/db matrix"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/tests/delivery-diagnostics.php",
+      "exit_code": 0,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T26/delivery-diagnostics.log",
+      "summary": "PostgreSQL 16.16 verified six bigint outputs, role isolation, age filters and three 42501 denials. A normal retry moved the previously out-of-order delivery into pending_ready and included it in the oldest pending age once due. The matrix passed 905 checks and catalog verification found zero violations."
+    },
+    {
+      "command": "php /runtime-vendor/bin/phpunit --bootstrap /tmp/t26-runtime-bootstrap.php --do-not-record-test-run-history --display-phpunit-deprecations tests/ReadinessTest.php",
+      "exit_code": 0,
+      "binding_mode": "docker_phpunit",
+      "log_path": "storage/hybrid/modernization/T26/readiness-test.log",
+      "summary": "All 29 tests and 114 assertions passed. A failed outbox query returned HTTP 503 with outbox.status=fail and preserved consumer_lag and consumer_dead."
+    },
+    {
+      "command": "php /runtime-vendor/bin/phpunit --bootstrap /tmp/t26-runtime-bootstrap.php --do-not-record-test-run-history --display-phpunit-deprecations",
+      "exit_code": 0,
+      "binding_mode": "docker_phpunit",
+      "log_path": "storage/hybrid/modernization/T26/package-runtime.log",
+      "summary": "The runtime package passed 124 tests and 376 assertions."
+    },
+    {
+      "command": "bash tools/tests/delivery-fence.sh",
+      "exit_code": 0,
+      "binding_mode": "live_pg",
+      "log_path": "storage/hybrid/modernization/T26/delivery-fence.log",
+      "summary": "PostgreSQL 16 delivery-fence regression: 21 passed, zero failures."
+    },
+    {
+      "command": "php -l on all changed PHP files and git diff --check",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T26/static.log",
+      "summary": "Six PHP files parsed successfully and git diff passed its whitespace check."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T26 --base=4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T26/plan-check-diff.log",
+      "summary": "Tracked and untracked changes are within T26 scope relative to the requested base."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T26",
+      "exit_code": 0,
+      "binding_mode": "static",
+      "log_path": "storage/hybrid/modernization/T26/plan-check-evidence.log",
+      "summary": "The validator accepted the T26 evidence with status done."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Function ownership and definer search_path",
+      "verified": true,
+      "note": "pg_proc confirmed integration_owner, SECURITY DEFINER, and search_path=pg_catalog, integration, pg_temp. Aggregate and clock functions use explicit pg_catalog qualification."
+    },
+    {
+      "trap": "Authentication by session_user",
+      "verified": true,
+      "note": "Different runtime logins returned distinct counts. The bootstrap session received 42501 even after SET ROLE school_runtime, and school_migrator also received 42501."
+    },
+    {
+      "trap": "Aggregate-only projection",
+      "verified": true,
+      "note": "pg_proc verified six named bigint outputs. Each runtime returned exactly those fields in one row. Lag excluded out-of-order and future pending rows. After a normal retry, a formerly out-of-order delivery counted toward the lag once due."
+    },
+    {
+      "trap": "Table isolation and runtime EXECUTE",
+      "verified": true,
+      "note": "Direct delivery SELECT failed with 42501. The live matrix passed 905 checks including diagnostic calls under every planned runtime login."
+    },
+    {
+      "trap": "SQLSTATE fallback and fail-closed behavior",
+      "verified": true,
+      "note": "Runtime tests verified absent-function and absent-schema fallback. Permission and connection failures returned consumer_deliveries fail and HTTP 503 with a sanitized body."
+    },
+    {
+      "trap": "Independent readiness checks",
+      "verified": true,
+      "note": "Runtime tests retained producer results and covered consumer-only services, age and exhausted thresholds, independent quarantine, and HTTP 200 for an out-of-order gap of 50. An outbox query failure preserved the consumer lag and dead checks in the HTTP 503 response."
+    },
+    {
+      "trap": "Write scope and GEN boundary",
+      "verified": true,
+      "note": "plan-check validated all changed paths against the explicit base. Catalog verification passed with the built-in classification while preserving V6 ownership and V7 definer checks."
+    }
+  ],
+  "deviations": [
+    "The runtime package suite ran in agelto_dev-app:latest with existing dependencies mounted read-only and autoload mapped to this worktree. This replaced the Compose invocation and required no vendor copy."
+  ]
+}

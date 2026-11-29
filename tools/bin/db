@@ -736,6 +736,7 @@ BEGIN
     v_delay := (v_base / 2.0) + (pg_catalog.random() * (v_base / 2.0));
     UPDATE integration.deliveries
     SET state = 'pending',
+        disposition = NULL,
         available_at = clock_timestamp() + pg_catalog.make_interval(secs => v_delay),
         lease_token = NULL,
         lease_expires_at = NULL
@@ -881,6 +882,51 @@ BEGIN
         'added', CASE WHEN p_apply THEN missing ELSE ARRAY[]::text[] END);
 END;
 $body$;
+CREATE OR REPLACE FUNCTION integration.consumer_diagnostics_v1()
+RETURNS TABLE (
+    pending_ready bigint,
+    pending_out_of_order bigint,
+    leased bigint,
+    dead_exhausted bigint,
+    dead_quarantined bigint,
+    oldest_pending_age_seconds bigint
+)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, integration, pg_temp AS $body$
+BEGIN
+    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+        RAISE EXCEPTION 'consumer_diagnostics_v1 denied' USING ERRCODE = '42501';
+    END IF;
+
+    RETURN QUERY
+    SELECT
+        pg_catalog.count(*) FILTER (
+            WHERE d.state = 'pending' AND COALESCE(d.disposition, '') <> 'out_of_order'
+        ),
+        pg_catalog.count(*) FILTER (
+            WHERE d.state = 'pending' AND d.disposition = 'out_of_order'
+        ),
+        pg_catalog.count(*) FILTER (WHERE d.state = 'leased'),
+        pg_catalog.count(*) FILTER (
+            WHERE d.state = 'dead' AND COALESCE(d.disposition, 'exhausted') = 'exhausted'
+        ),
+        pg_catalog.count(*) FILTER (
+            WHERE d.state = 'dead' AND d.disposition IN ('unknown_version', 'quarantined')
+        ),
+        COALESCE(
+            pg_catalog.floor(EXTRACT(
+                EPOCH FROM pg_catalog.clock_timestamp() - pg_catalog.min(d.available_at) FILTER (
+                    WHERE d.state = 'pending'
+                      AND d.available_at <= pg_catalog.clock_timestamp()
+                      AND COALESCE(d.disposition, '') <> 'out_of_order'
+                )
+            )),
+            0
+        )::bigint
+    FROM integration.consumers AS c
+    LEFT JOIN integration.deliveries AS d ON d.consumer_key = c.consumer_key
+    WHERE c.role_name = session_user;
+END;
+$body$;
 SQL);
     $db->exec('RESET ROLE');
     $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA integration FROM PUBLIC');
@@ -901,6 +947,7 @@ SQL);
         'replaydelivery(uuid, text)',
         'reclaimdelivery(uuid, text)',
         'retirerecipient(text, text, integer, text)',
+        'consumer_diagnostics_v1()',
     ];
     foreach (array_values(schemas()) as $schema) {
         $runtime = ident(role($schema, 'runtime'));
@@ -1612,7 +1659,11 @@ function verify(array $catalog): array
     }
     foreach ($catalog['functions'] as $f) {
         $counts['functions']++;
+        $consumerDiagnostics = $f['schema'] === 'integration' && $f['name'] === 'consumer_diagnostics_v1' && $f['args'] === '';
         $violation = functionSecurityViolation($f);
+        if ($consumerDiagnostics && in_array($f['security_definer'] ?? null, [false, 'f', 0, '0'], true)) {
+            $violation = 'consumer diagnostics must be SECURITY DEFINER';
+        }
         if ($violation !== null) {
             $add('V7', "{$f['schema']}.{$f['name']}({$f['args']})", $violation);
         }
@@ -1627,7 +1678,8 @@ function verify(array $catalog): array
             if (($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
                 $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
             }
-            if ($owners === null || ! in_array('integration', $owners, true)) {
+            // The built-in diagnostics function can ship before its manifest entry.
+            if (($owners === null && ! $consumerDiagnostics) || ($owners !== null && ! in_array('integration', $owners, true))) {
                 $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'technical function is not classified as integration');
             }
         } elseif ($service === null) {
@@ -1825,6 +1877,8 @@ function matrix(): array
             UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
                 AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','lockdelivery','ackdelivery','releasedelivery','retrydelivery','quarantine','replaydelivery','reclaimdelivery','retirerecipient'))
+                AND NOT (n.nspname = 'integration' AND p.proname = 'consumer_diagnostics_v1'
+                    AND p.pronargs = 0 AND CAST(:r AS text) ~ '^[a-z0-9_]+_runtime$')
                 AND NOT (n.nspname = 'integration' AND COALESCE(p.oid = to_regprocedure({$reconciliationFunction}), false)
                     AND CAST(:r AS text) = ANY (ARRAY[{$reconciliationList}]::text[]))
                 AND NOT (n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k1List}]::text[]))
@@ -1967,6 +2021,7 @@ function matrix(): array
         $denied($runtime, 'CREATE TEMP TABLE cache (key text)', $g, 'temp spoof: shadow own table');
         $denied($runtime, "CREATE SCHEMA {$tag}", $g, 'CREATE SCHEMA');
         $denied($runtime, 'SELECT 1 FROM integration.catalog', $g, 'technical schema integration');
+        $allowed($runtime, 'SELECT * FROM integration.consumer_diagnostics_v1()', $g, 'own consumer diagnostics');
         $denied($runtime, 'SET ROLE '.role($s, 'owner'), $g, 'SET ROLE own owner');
         $denied($runtime, 'SET ROLE '.role($f, 'runtime'), $g, 'SET ROLE foreign runtime');
         $denied($runtime, 'SET SESSION AUTHORIZATION '.role($f, 'runtime'), $g, 'SET SESSION AUTHORIZATION');

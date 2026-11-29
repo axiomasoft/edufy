@@ -43,17 +43,48 @@ final class ReadinessController
         try {
             $outbox = $metrics->outbox();
         } catch (Throwable) {
-            return $checks + ['outbox' => ['status' => 'fail']];
+            $checks['outbox'] = ['status' => 'fail'];
+            $outbox = null;
         }
-        if ($outbox === null) {
+        if ($outbox !== null) {
+            $maxAge = (int) $config->get('runtime.readiness.outbox_max_age_seconds', 300);
+            $maxDead = (int) $config->get('runtime.readiness.dead_max', 0);
+            $checks += [
+                'outbox_age' => ['status' => $outbox['oldest_unsent_age_seconds'] > $maxAge ? 'fail' : 'ok', 'seconds' => $outbox['oldest_unsent_age_seconds'], 'max' => $maxAge],
+                'outbox_dead' => ['status' => $outbox['dead'] > $maxDead ? 'fail' : 'ok', 'count' => $outbox['dead'], 'max' => $maxDead],
+            ];
+        }
+
+        try {
+            $consumer = $metrics->consumerDeliveries();
+        } catch (Throwable) {
+            return $checks + ['consumer_deliveries' => ['status' => 'fail']];
+        }
+        if ($consumer === null) {
             return $checks;
         }
-        $maxAge = (int) $config->get('runtime.readiness.outbox_max_age_seconds', 300);
-        $maxDead = (int) $config->get('runtime.readiness.dead_max', 0);
+
+        $consumerMaxAge = (int) $config->get('runtime.readiness.consumer_max_age_seconds', 300);
+        $consumerDeadMax = (int) $config->get('runtime.readiness.consumer_dead_max', 0);
+        $quarantinedMax = $config->get('runtime.readiness.consumer_quarantined_max');
+        $quarantinedFailed = is_numeric($quarantinedMax) && $consumer['dead_quarantined'] > (int) $quarantinedMax;
 
         return $checks + [
-            'outbox_age' => ['status' => $outbox['oldest_unsent_age_seconds'] > $maxAge ? 'fail' : 'ok', 'seconds' => $outbox['oldest_unsent_age_seconds'], 'max' => $maxAge],
-            'outbox_dead' => ['status' => $outbox['dead'] > $maxDead ? 'fail' : 'ok', 'count' => $outbox['dead'], 'max' => $maxDead],
+            'consumer_lag' => [
+                'status' => $consumer['oldest_pending_age_seconds'] > $consumerMaxAge ? 'fail' : 'ok',
+                'seconds' => $consumer['oldest_pending_age_seconds'],
+                'max' => $consumerMaxAge,
+            ],
+            'consumer_dead' => [
+                'status' => $consumer['dead_exhausted'] > $consumerDeadMax ? 'fail' : 'ok',
+                'count' => $consumer['dead_exhausted'],
+                'max' => $consumerDeadMax,
+            ],
+            'consumer_quarantined' => [
+                'status' => $quarantinedFailed ? 'fail' : 'ok',
+                'count' => $consumer['dead_quarantined'],
+            ] + (is_numeric($quarantinedMax) ? ['max' => (int) $quarantinedMax] : []),
+            'consumer_gap' => ['status' => 'ok', 'count' => $consumer['pending_out_of_order']],
         ];
     }
 }
