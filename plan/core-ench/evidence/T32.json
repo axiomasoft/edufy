@@ -1,0 +1,85 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T32",
+  "slug": "operation-level-impact",
+  "wave": 7,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+  "completed_at": "2026-11-29T21:25:13Z",
+  "modified_files": [
+    "tools/bin/impact",
+    "tools/bin/lib/impact-shadow.php",
+    "tools/tests/impact-native-ledger.sh",
+    "tools/tests/impact-shadow.php"
+  ],
+  "created_files": [
+    "tools/tests/impact-operation-selection.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T33",
+      "kind": "impact_operation_selection_verification",
+      "reason": "Verify operation-level impact selection and conservative fallbacks on the integrated Wave 7 snapshot.",
+      "commands": [
+        "php tools/tests/impact-operation-selection.php"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "php tools/tests/impact-operation-selection.php",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T32/impact-operation-selection.log",
+      "summary": "Nine scenario groups passed, including malformed call-edge fallback, mixed-case WireClient method lookup, and full selection for cross-owner schema references in either snapshot."
+    },
+    {
+      "command": "php tools/tests/impact-shadow.php",
+      "exit_code": 0,
+      "binding_mode": "offline_php",
+      "log_path": "storage/hybrid/modernization/T32/impact-shadow.log",
+      "summary": "All 33 checks passed, including the missing graph diagnostic and preservation of declared shadow contract edges."
+    },
+    {
+      "command": "bash tools/tests/impact-native-ledger.sh",
+      "exit_code": 0,
+      "binding_mode": "offline_cli",
+      "log_path": "storage/hybrid/modernization/T32/impact-native-ledger.log",
+      "summary": "All 73 CLI cases passed, covering native ledger selection, default selection parity, global fallbacks, and documentation image selection."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Operation-level selection with fresh and complete AST facts",
+      "verified": true,
+      "note": "The single-operation fixture asserts the exact module set ai:AiCore and school:Journal."
+    },
+    {
+      "trap": "Safe expansion when AST facts are missing, stale, or partial",
+      "verified": true,
+      "note": "Fixtures assert broad service selection and exact fallback diagnostics for missing, stale, partial, and gapped facts. A malformed consumer call edge selects the entire consumer service even when an explicit port already selects one of its modules."
+    },
+    {
+      "trap": "Global triggers and catalog fallback",
+      "verified": true,
+      "note": "Fixtures assert full selection for shared contracts, cross-owner schema references in either snapshot, and global paths. Top-level catalog changes and file lists without a base assert broad service selection and fallback diagnostics."
+    },
+    {
+      "trap": "Identity documentation image selection",
+      "verified": true,
+      "note": "Operation selection and native ledger fixtures assert identity in image_services for an operations catalog change."
+    },
+    {
+      "trap": "Shadow and native ledger regression coverage",
+      "verified": true,
+      "note": "The existing suites passed. Their changes add checks for the new diagnostics while retaining assertions for existing selection behavior."
+    },
+    {
+      "trap": "T32 write scope",
+      "verified": true,
+      "note": "The diff check against the recorded base reports that all changes are within T32 write_scope."
+    }
+  ],
+  "deviations": []
+}

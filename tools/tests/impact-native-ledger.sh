@@ -112,6 +112,9 @@ foreach ($paths as $path) {
 }
 rename($seed.'/tools/bin/impact', $seed.'/tools/bin/impact-before');
 put($seed.'/tools/bin/impact', file_get_contents($root.'/tools/bin/impact'));
+foreach (['tools/bin/lib/impact-shadow.php', 'tools/bin/lib/ast-facts.php'] as $path) {
+    put($seed.'/'.$path, file_get_contents($root.'/'.$path));
+}
 $candidateHash = hash_file('sha256', $seed.'/tools/bin/impact');
 $original = fixtureValue(json_decode(file_get_contents($seed.'/'.$ledger), false, 512, JSON_THROW_ON_ERROR));
 // One synthetic baseline file without a disposition proves that "new row" is not "new test".
@@ -169,6 +172,10 @@ function verify(array $fixture, ?array $modules, array $options = [], int $exit 
         sort($expectedServices);
         ensure($summary['full'] === ($modules === null) && $summary['services'] === $expectedServices && $summary['modules'] === $expectedModules,
             $name.' selection: '.json_encode($summary));
+        $shared = array_values(array_filter($fixture[2], static fn (string $path): bool => str_starts_with($path, 'contracts/_shared/')));
+        ensure($summary['narrowed_operations'] === [] && $summary['fallbacks'] === array_map(
+            static fn (string $path): string => 'contract-fallback-shared-path:'.$path, $shared
+        ), $name.' diagnostic fields');
         if ($modules === null && in_array($ledger, $fixture[2], true) && ! str_starts_with($name, 'global-')) {
             ensure(in_array($ledger, $summary['global_paths'], true), $name.' unsafe ledger was narrowed');
         }
@@ -179,7 +186,9 @@ function verify(array $fixture, ?array $modules, array $options = [], int $exit 
         ensure($old['exit'] === 0 && $default['exit'] === 0, $name.' default CLI failed');
         $oldSummary = json_decode($old['stdout'], true, 512, JSON_THROW_ON_ERROR);
         $currentSummary = json_decode($default['stdout'], true, 512, JSON_THROW_ON_ERROR);
-        unset($oldSummary['image_services'], $currentSummary['image_services']);
+        foreach (['image_services', 'narrowed_operations', 'fallbacks'] as $field) {
+            unset($oldSummary[$field], $currentSummary[$field]);
+        }
         ensure($oldSummary === $currentSummary, $name.' default suite selection changed');
         $measurements[$name] = ['fixture_sha256' => hash('sha256', json_encode($beforeInventory)),
             'before' => array_intersect_key($old, array_flip(['command', 'cwd', 'exit', 'elapsed_ms', 'start', 'finish', 'log']))
@@ -313,6 +322,8 @@ foreach (['contracts/content/http/v1/operations.json', 'contracts/content/events
     $expected = array_unique([...$summary['services'], 'identity']);
     sort($expected);
     ensure($result['exit'] === 0 && $summary['image_services'] === $expected, 'catalog image selection for '.$path);
+    $reason = $i === 0 ? 'contract-fallback-no-base-diff:content' : 'contract-fallback-unsupported-path:'.$path;
+    ensure($summary['narrowed_operations'] === [] && $summary['fallbacks'] === [$reason], 'catalog fallback for '.$path);
 }
 $badRef = run(['php', 'tools/bin/impact', str_repeat('0', 40)], $safe[1]);
 ensure($badRef['exit'] === 2 && preg_match('/impact: (ref .* is not a commit|git is not available)/', $badRef['stderr']) === 1, 'original unresolved-base assertion');
