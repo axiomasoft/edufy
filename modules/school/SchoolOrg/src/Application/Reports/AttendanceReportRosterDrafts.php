@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Application\Reports;
 
-use Contingent\Contracts\ClassRosterIntervalsReader;
+use SchoolOrg\Contracts\ClassRosterIntervalsReader;
 use SchoolOrg\Contracts\ClassTermContext;
 use SchoolOrg\Contracts\ClassTermContextReader;
 use SchoolOrg\Contracts\ClassTermSelection;

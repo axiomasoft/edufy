@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Tests\Unit\Reports;
 
-use Contingent\Contracts\ClassRosterIntervals;
-use Contingent\Contracts\ClassRosterIntervalsReader;
 use DateTimeImmutable;
 use Edufy\Testing\ServiceTestCase;
 use SchoolOrg\Application\Reports\AttendanceReportDrafts;
 use SchoolOrg\Application\Reports\AttendanceReportRosterDrafts;
 use SchoolOrg\Application\Reports\InvalidAttendanceReport;
 use SchoolOrg\Contracts\AttendanceRosterReadAdmission;
+use SchoolOrg\Contracts\ClassRosterIntervals;
+use SchoolOrg\Contracts\ClassRosterIntervalsReader;
 use SchoolOrg\Contracts\ClassTermContext;
 use SchoolOrg\Contracts\ClassTermContextReader;
 use SchoolOrg\Contracts\ClassTermSelection;

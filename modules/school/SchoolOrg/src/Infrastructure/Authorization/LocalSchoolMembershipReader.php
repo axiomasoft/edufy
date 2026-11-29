@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Authorization;
 
-use Contingent\Contracts\SchoolMembershipReader as ContingentMemberships;
 use SchoolOrg\Application\Ports\School\SchoolMembershipData;
 use SchoolOrg\Application\Ports\School\SchoolMembershipReader;
+use SchoolOrg\Contracts\SchoolMembershipReader as SchoolOrgMemberships;
 
 /** School membership is read from school tables (Contingent), not from Identity. */
 final readonly class LocalSchoolMembershipReader implements SchoolMembershipReader
 {
-    public function __construct(private ContingentMemberships $memberships) {}
+    public function __construct(private SchoolOrgMemberships $memberships) {}
 
     public function schoolIds(string $userId): array
     {
