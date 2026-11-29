@@ -6,6 +6,7 @@ namespace Files;
 
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\Tenancy\OwnerFrameSqlExemption;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -17,6 +18,7 @@ use Edufy\Wire\Server\WireKernel;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Ports\Platform\DataLifecycleRegistry;
+use Files\Application\Recovery\VerifyFileRecovery;
 use Files\Contracts\ArchiveAttachments;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\AttachFile;
@@ -39,6 +41,7 @@ use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Files\Infrastructure\Vaulter\VaulterFileCustody;
+use Files\Presentation\Console\VerifyRecoveryCommand;
 use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +59,7 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
         $this->app->singleton(Infrastructure\Storage\FilesDisk::class);
         $this->app->alias(Contracts\FileBytes::class, Contracts\ReadableFileBytes::class);
+        $this->app->bind(Contracts\ConditionalFileWrite::class, Infrastructure\Storage\FilesDisk::class);
         $this->app->bind(FileBytePurge::class);
         $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
             $config = new MediaConfig($this->app['config']);
@@ -153,6 +157,24 @@ final class FilesServiceProvider extends ServiceProvider
         );
         $this->app->make(LifecycleRegistrar::class)->register(model: File::class, policy: FileRetentionPolicy::class);
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new FilesTenantSqlExemption);
+        if ($this->app->runningInConsole()) {
+            $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new class extends OwnerFrameSqlExemption
+            {
+                protected function selectFramePrefixes(): array
+                {
+                    return [VerifyFileRecovery::class];
+                }
+
+                public function bypassesSelect(string $table, array $frames): bool
+                {
+                    return $table === 'att_files' && parent::bypassesSelect($table, array_filter(
+                        $frames,
+                        static fn (array $frame): bool => ($frame['function'] ?? null) === 'schoolIds',
+                    ));
+                }
+            });
+            $this->commands([VerifyRecoveryCommand::class]);
+        }
         $this->app['events']->listen(ConnectionEstablished::class, Infrastructure\Composition\RegisterFileSqlGuard::class);
 
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'att_files', handler: FileErasureHandler::class, models: [File::class]);

@@ -1,0 +1,132 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T29",
+  "slug": "files-recovery-window-and-storage-contract",
+  "wave": 7,
+  "status": "done",
+  "result": "pass",
+  "base_commit": "4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+  "completed_at": "2026-11-29T21:29:37Z",
+  "modified_files": [
+    "modules/files/Files/config/storage.php",
+    "modules/files/Files/src/FilesServiceProvider.php",
+    "modules/files/Files/src/Infrastructure/Lifecycle/FileBytePurge.php",
+    "modules/files/Files/src/Infrastructure/Storage/FilesDisk.php"
+  ],
+  "created_files": [
+    "docs/operations/runbooks/files-recovery.md",
+    "modules/files/Files/src/Application/Recovery/VerifyFileRecovery.php",
+    "modules/files/Files/src/Contracts/ConditionalFileWrite.php",
+    "modules/files/Files/src/Contracts/ConditionalWriteResult.php",
+    "modules/files/Files/src/Presentation/Console/VerifyRecoveryCommand.php",
+    "modules/files/Files/tests/Feature/FileRecoveryVerificationTest.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T33",
+      "kind": "workspace_manifest",
+      "reason": "Refresh Files module metadata and app catalogs for ConditionalFileWrite, ConditionalWriteResult, and files:verify-recovery. The Files AST facts also need refreshing at T33.",
+      "commands": [
+        "php tools/bin/workspace manifest --write",
+        "php tools/bin/workspace check"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "tools/bin/suite files Files integration --filter=FileRecoveryVerificationTest",
+      "exit_code": 0,
+      "binding_mode": "docker_live_pg",
+      "log_path": "storage/hybrid/modernization/T29/final-file-recovery-verification.log",
+      "summary": "PostgreSQL 16 passed all 15 recovery tests and 91 assertions, including empty local root rejection and the strict expiry boundary.",
+      "executed_command": "WORKTREE=/tmp/edufy-wt-T29 bash storage/hybrid/modernization/T29/docker-selection.sh file-recovery-verification",
+      "harness_log_path": "storage/hybrid/modernization/T29/test-harness.log"
+    },
+    {
+      "command": "tools/bin/suite files Files unit",
+      "exit_code": 0,
+      "binding_mode": "docker_no_db",
+      "log_path": "storage/hybrid/modernization/T29/final-files-unit.log",
+      "summary": "Direct Pest/PHPUnit run passed all 75 Files unit tests and 575 assertions.",
+      "executed_command": "WORKTREE=/tmp/edufy-wt-T29 bash storage/hybrid/modernization/T29/docker-selection.sh files-unit",
+      "harness_log_path": "storage/hybrid/modernization/T29/test-harness.log"
+    },
+    {
+      "command": "tools/bin/suite files Files integration --filter='FileLifecycleTest|CanonicalBytePurgeTest|DownloadStreamingTest|UploadProtocolTest'",
+      "exit_code": 0,
+      "binding_mode": "docker_live_pg",
+      "log_path": "storage/hybrid/modernization/T29/final-files-regression.log",
+      "summary": "PostgreSQL 16 passed all 40 existing Files regression tests and 415 assertions, including first-pass purge, storage failure, hold and download cases.",
+      "executed_command": "WORKTREE=/tmp/edufy-wt-T29 bash storage/hybrid/modernization/T29/docker-selection.sh files-regression",
+      "harness_log_path": "storage/hybrid/modernization/T29/test-harness.log"
+    },
+    {
+      "command": "php tools/vendor/bin/pint --test --config=pint.json <T29 PHP paths>",
+      "exit_code": 0,
+      "binding_mode": "docker_static",
+      "log_path": "storage/hybrid/modernization/T29/final-pint.log",
+      "summary": "All nine T29 PHP files passed the repository formatter."
+    },
+    {
+      "command": "git diff --check 4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+      "exit_code": 0,
+      "binding_mode": "local_static",
+      "log_path": "storage/hybrid/modernization/T29/final-git-diff-check.log",
+      "summary": "Tracked changes passed Git whitespace validation."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T29 --base=4c2feddc7f96dd79c6061ed33f03f4dc5d07222f",
+      "exit_code": 0,
+      "binding_mode": "local_static",
+      "log_path": "storage/hybrid/modernization/T29/final-plan-check-diff.log",
+      "summary": "The worktree diff is within the T29 write scope and excludes GEN files."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T29",
+      "exit_code": 0,
+      "binding_mode": "local_static",
+      "log_path": "storage/hybrid/modernization/T29/final-plan-check-evidence.log",
+      "summary": "The T29 evidence schema and done-status invariants passed."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "Local remains the production default under D01",
+      "verified": true,
+      "note": "Storage defaults to the local driver and the runbook identifies the files_storage volume. S3 activation requires the D01 trigger and adapter. An empty local root raises before filesystem access. The S3 config maps its prefix to root and removes prefix before building the disk so both access paths apply it once."
+    },
+    {
+      "trap": "Atomic immutable conditional write",
+      "verified": true,
+      "note": "A synced temporary object is published by hard link. The tests verify all three outcomes, immutable original bytes, temporary file cleanup, and symlink and digest rejection."
+    },
+    {
+      "trap": "GC fails closed and keeps the stricter cutoff",
+      "verified": true,
+      "note": "Four invalid windows fail before file queries. GC persists the original retention deadline when expires_at is absent and preserves an existing expiry across runs. Tests retain bytes exactly at the 240-hour expiry boundary and delete beyond it, including on the first pass for overdue files."
+    },
+    {
+      "trap": "Recovery verification is streaming and read-only",
+      "verified": true,
+      "note": "The verifier reads size and digest in one stream pass from the disk recorded in att_files. Tests cover local legacy bytes, an absent legacy root that is not recreated, and unchanged file contents and metadata."
+    },
+    {
+      "trap": "CLI exit code and tombstones",
+      "verified": true,
+      "note": "The command checks school and platform records. Tests cover success, missing bytes, independent size and digest mismatches, an invalid window, and exclusion of tombstones. An SQL COUNT(*) preserves the informational orphan count across tenants."
+    },
+    {
+      "trap": "T29 scope and GEN isolation",
+      "verified": true,
+      "note": "The diff against the requested base passed plan-check. The existing config/storage.php is recorded as modified because the baseline already contains the acceleration setting."
+    }
+  ],
+  "deviations": [
+    {
+      "reason": "The stock integration selector stops on a baseline ledger gap for CanonicalBytePurgeTest.php. All T29 selections ran from explicit test files in the project PHPUnit harness through the supplied run-in-docker.sh. Read-only binds resolved local path packages from this worktree.",
+      "log_path": "storage/hybrid/modernization/T29/canonical-integration.log",
+      "harness_log_path": "storage/hybrid/modernization/T29/test-harness.log"
+    },
+    "Live S3 is outside this verification run. The current image uses local storage and has no S3 adapter."
+  ]
+}
