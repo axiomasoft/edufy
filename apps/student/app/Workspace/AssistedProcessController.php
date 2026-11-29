@@ -10,7 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use stdClass;
 use Throwable;
+
+require_once __DIR__.'/AssistedProcessPayloadPolicy.php';
 
 /**
  * Student BFF controller for package-assisted parent and school process proposals, explanations,
@@ -18,30 +21,12 @@ use Throwable;
  */
 final class AssistedProcessController
 {
-    private const FORBIDDEN_AUTHORITY_KEYS = [
-        'actor_id',
-        'parent_id',
-        'teacher_id',
-        'role',
-        'roles',
-        'permissions',
-        'grants',
-        'acting_as',
-        'actor_credential',
-        'service_credential',
-        'policy_approved',
-        'official_mark_id',
-        'official_mark_value',
-        'infer_official_grade',
-        'internal_teacher_note',
-        'peer_comparison_ranking',
-    ];
-
     private const ALLOWED_AUDIENCES = ['parent', 'school_staff', 'student'];
 
     public function __construct(
         private readonly StudentAssistedProcessRelayPort $relay,
         private readonly IdentityRelay $identity,
+        private readonly AssistedProcessPayloadPolicy $payloadPolicy = new AssistedProcessPayloadPolicy,
     ) {}
 
     public function showView(Request $request, string $processId): JsonResponse
@@ -89,7 +74,7 @@ final class AssistedProcessController
             $factRevision,
         );
 
-        return $this->finalizeRelayResult($request, $result);
+        return $this->finalizeRelayResult($request, $result, $processKind);
     }
 
     public function confirmAction(Request $request, string $processId): JsonResponse
@@ -125,24 +110,33 @@ final class AssistedProcessController
         $factRevision = $request->input('fact_revision');
         $proposalDigest = $request->input('proposal_digest');
         $actionPayload = $request->input('action_payload', []);
+        $rawActionPayload = $this->rawActionPayload($request, $actionPayload);
 
         if (! is_string($operationId) || ! Str::isUuid($operationId)
             || ! is_string($schoolId) || ! Str::isUuid($schoolId)
             || ! is_string($processKind) || trim($processKind) === '' || strlen($processKind) > 64
-            || ! is_string($audience) || ! in_array($audience, self::ALLOWED_AUDIENCES, true)
+            || ! is_string($audience)
             || ! is_string($actionId) || trim($actionId) === '' || strlen($actionId) > 128
             || ! is_string($factRevision) || trim($factRevision) === '' || strlen($factRevision) > 128
             || ! is_string($proposalDigest) || trim($proposalDigest) === '' || strlen($proposalDigest) > 128
-            || ! is_array($actionPayload)) {
+            || ! is_array($actionPayload) || ! is_array($rawActionPayload)) {
             return $this->reply('invalid_input', 422, ['reason' => 'invalid_assisted_action_envelope']);
         }
+        $validation = $this->payloadPolicy->validateActionPayload($processKind, $audience, $rawActionPayload);
+        // Use the normalized values for the relay and replay digest after validating the original input.
+        if ($validation['ok'] && $rawActionPayload !== $actionPayload) {
+            $validation = $this->payloadPolicy->validateActionPayload($processKind, $audience, $actionPayload);
+        }
+        if (! $validation['ok']) {
+            return $this->reply($validation['state'], $validation['status'], ['reason' => $validation['reason']]);
+        }
+        $sanitizedPayload = $validation['payload'];
+
         if ($audience === 'parent' && (! is_string($studentId) || ! Str::isUuid($studentId))) {
             return $this->reply('invalid_input', 422, ['reason' => 'parent_audience_requires_student_id']);
         }
-        foreach (array_keys($actionPayload) as $nestedKey) {
-            if (in_array((string) $nestedKey, self::FORBIDDEN_AUTHORITY_KEYS, true)) {
-                return $this->reply('denied', 422, ['reason' => 'forged_authority_or_grade_inference_rejected']);
-            }
+        if ($studentId !== null && (! is_string($studentId) || ! Str::isUuid($studentId))) {
+            return $this->reply('invalid_input', 422, ['reason' => 'invalid_student_id']);
         }
 
         $digest = hash('sha256', json_encode([
@@ -154,7 +148,7 @@ final class AssistedProcessController
             'action_id' => $actionId,
             'fact_revision' => $factRevision,
             'proposal_digest' => $proposalDigest,
-            'action_payload' => $actionPayload,
+            'action_payload' => $sanitizedPayload,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
         $result = $this->relay->confirmAssistedProcessAction($proof, $processId, $operationId, [
@@ -165,10 +159,33 @@ final class AssistedProcessController
             'action_id' => $actionId,
             'fact_revision' => $factRevision,
             'proposal_digest' => $proposalDigest,
-            'action_payload' => $actionPayload,
+            'action_payload' => $sanitizedPayload,
         ], $digest);
 
-        return $this->finalizeRelayResult($request, $result);
+        return $this->finalizeRelayResult($request, $result, $processKind);
+    }
+
+    private function rawActionPayload(Request $request, mixed $actionPayload): mixed
+    {
+        if (! $request->isJson()) {
+            $mediaType = trim(Str::before($request->header('Content-Type', ''), ';'));
+            if (strcasecmp($mediaType, 'application/x-www-form-urlencoded') === 0) {
+                parse_str($request->getContent(), $rawForm);
+
+                return $rawForm['action_payload'] ?? $actionPayload;
+            }
+
+            return $actionPayload;
+        }
+
+        $body = json_decode($request->getContent());
+        if (! $body instanceof stdClass) {
+            return null;
+        }
+
+        $payload = property_exists($body, 'action_payload') ? $body->action_payload : [];
+
+        return $payload instanceof stdClass ? (array) $payload : $payload;
     }
 
     public function reconcileAction(Request $request, string $processId, string $operationId): JsonResponse
@@ -202,12 +219,21 @@ final class AssistedProcessController
             return $this->reply('unavailable', 503, ['reason' => 'enclosing_transaction_refused']);
         }
 
-        $queryKeys = array_keys($request->query->all());
+        $queryPayload = $request->query->all();
         $bodyPayload = $request->isJson() ? $request->json()->all() : $request->request->all();
-        $bodyKeys = array_keys(is_array($bodyPayload) ? $bodyPayload : []);
+        $queryKeys = array_keys($queryPayload);
+        $bodyKeys = array_keys($bodyPayload);
         foreach ([...$queryKeys, ...$bodyKeys] as $key) {
-            if (in_array((string) $key, self::FORBIDDEN_AUTHORITY_KEYS, true)) {
+            if (in_array($key, AssistedProcessPayloadPolicy::FORBIDDEN_KEYS, true)) {
                 return $this->reply('denied', 422, ['reason' => 'forged_authority_rejected']);
+            }
+        }
+        $envelopeBody = $allowBody ? array_diff_key($bodyPayload, ['action_payload' => true]) : $bodyPayload;
+        foreach ([...array_values($queryPayload), ...array_values($envelopeBody)] as $value) {
+            if (is_array($value) && ($failure = $this->payloadPolicy->validateTree($value)) !== null) {
+                $reason = $failure['state'] === 'denied' ? 'forged_authority_rejected' : $failure['reason'];
+
+                return $this->reply($failure['state'], $failure['status'], ['reason' => $reason]);
             }
         }
         if (array_diff($queryKeys, $allowedQueryKeys) !== []) {
@@ -231,16 +257,25 @@ final class AssistedProcessController
 
         if (! is_array($proof) || ($proof['audience'] ?? null) !== 'ai' || $cookie === null
             || ! is_string($proof['credential'] ?? null) || $proof['credential'] === ''
-            || ! hash_equals($proof['cookie_hash'] ?? '', hash('sha256', $cookie))
-            || ! $this->future($proof['expires_at'] ?? null)) {
+            || ! is_string($proof['cookie_hash'] ?? null) || ! hash_equals($proof['cookie_hash'], hash('sha256', $cookie))
+            || ! $this->future($proof['expires_at'] ?? null)
+            || (array_key_exists('account_id', $proof)
+                && (! is_string($proof['account_id']) || ! Str::isUuid($proof['account_id'])))) {
             $request->session()->forget(['identity_proof', 'workspace_custody']);
 
             return $this->reply('expired', 401);
         }
 
-        $accountId = is_string($proof['account_id'] ?? null) && Str::isUuid($proof['account_id']) ? $proof['account_id'] : null;
+        $accountId = $proof['account_id'] ?? null;
 
-        if (config('student.workspace_validate_identity', false)) {
+        $validateIdentity = (bool) config('student.workspace_validate_identity', true);
+        if (! $validateIdentity && ! app()->environment('testing')) {
+            $request->session()->forget(['identity_proof', 'workspace_custody']);
+
+            return $this->reply('unavailable', 503, ['reason' => 'identity_validation_required']);
+        }
+
+        if ($validateIdentity) {
             $reply = $this->identity->validate('ai', $proof['credential']);
             $facts = $reply?->json('data.result');
             if ($reply?->status() !== 200 || $reply->json('status') !== 'done'
@@ -249,7 +284,8 @@ final class AssistedProcessController
                 || ! is_int($facts['session_revision'] ?? null) || $facts['session_revision'] < 1
                 || ! is_int($facts['principal_revision'] ?? null) || $facts['principal_revision'] < 1
                 || ! $this->future($facts['expires_at'] ?? null)
-                || ($facts['expires_at'] ?? null) !== $proof['expires_at']) {
+                || $facts['expires_at'] !== $proof['expires_at']
+                || ($accountId !== null && ! hash_equals($accountId, $facts['account_id']))) {
                 $request->session()->forget(['identity_proof', 'workspace_custody']);
                 $status = $reply?->status();
                 if (in_array($status, [401, 403, 419, 422], true)) {
@@ -270,11 +306,11 @@ final class AssistedProcessController
         );
     }
 
-    private function finalizeRelayResult(Request $request, array $result): JsonResponse
+    private function finalizeRelayResult(Request $request, array $result, ?string $processKind = null): JsonResponse
     {
         $status = (int) ($result['status'] ?? 503);
-        $body = is_array($result['body'] ?? null) ? $result['body'] : ['state' => 'unavailable'];
-        $state = $body['state'] ?? 'unavailable';
+        $body = is_array($result['body'] ?? null) ? $result['body'] : [];
+        $state = $body['state'] ?? null;
 
         if (in_array($state, ['expired', 'consent_revoked'], true) || $status === 401) {
             if ($state === 'expired' || $status === 401) {
@@ -283,9 +319,12 @@ final class AssistedProcessController
             $request->session()->forget('workspace_custody');
         }
 
-        unset($body['actor_credential'], $body['service_credential'], $body['private_text'], $body['internal_teacher_note']);
+        $projected = $this->payloadPolicy->projectResponseBody($body, $processKind);
+        if ($projected['state'] !== $state && $status >= 200 && $status < 300) {
+            $status = 503;
+        }
 
-        return new JsonResponse($body, $status);
+        return new JsonResponse($projected, $status);
     }
 
     private function hasEnclosingTransaction(): bool
