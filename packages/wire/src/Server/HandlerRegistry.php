@@ -25,6 +25,9 @@ final class HandlerRegistry
     /** @var array<string, callable(OperationRequest): string> Local state only, under the command transaction, including replay. */
     private array $revalidators = [];
 
+    /** @var array<string, callable(OperationRequest, string, string): void> Read-only observation before the replay transaction. */
+    private array $replayObservers = [];
+
     public function __construct(private readonly ContractCatalog $catalog, public readonly string $owner) {}
 
     /**
@@ -33,9 +36,16 @@ final class HandlerRegistry
      *                                                                Commands without an authorizer remain unavailable; queries authorize in their handler.
      * @param  (callable(OperationRequest, string, string): void)|null  $prepare  Owns durable admission before IO; receives input hash and current authority binding.
      * @param  (callable(OperationRequest): string)|null  $revalidate  Local authority only; no IO, called inside the atomic phase even on replay.
+     * @param  (callable(OperationRequest, string, string): void)|null  $observeReplay  Current read-only state for revalidation.
      */
-    public function bind(string $operationId, callable $handler, ?callable $authorize = null, ?callable $prepare = null, ?callable $revalidate = null): void
-    {
+    public function bind(
+        string $operationId,
+        callable $handler,
+        ?callable $authorize = null,
+        ?callable $prepare = null,
+        ?callable $revalidate = null,
+        ?callable $observeReplay = null,
+    ): void {
         if (! isset($this->catalog->operations($this->owner)[$operationId])) {
             throw new InvalidArgumentException("{$operationId} is not declared by {$this->owner}");
         }
@@ -52,6 +62,9 @@ final class HandlerRegistry
         unset($this->preparers[$operationId], $this->revalidators[$operationId]);
         if ($prepare !== null) {
             $this->preparers[$operationId] = $prepare;
+        }
+        if ($observeReplay !== null) {
+            $this->replayObservers[$operationId] = $observeReplay;
         }
         if ($revalidate !== null) {
             $this->revalidators[$operationId] = $revalidate;
@@ -76,6 +89,19 @@ final class HandlerRegistry
         $prepare = $this->preparers[$request->operation->id] ?? null;
         if ($prepare !== null) {
             $prepare($request, $hash, $binding);
+        }
+    }
+
+    public function hasReplayObserver(string $operationId): bool
+    {
+        return isset($this->replayObservers[$operationId]);
+    }
+
+    public function observeReplay(OperationRequest $request, string $hash, string $binding): void
+    {
+        $observe = $this->replayObservers[$request->operation->id] ?? null;
+        if ($observe !== null) {
+            $observe($request, $hash, $binding);
         }
     }
 

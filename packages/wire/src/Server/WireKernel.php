@@ -10,6 +10,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
 use Edufy\Wire\WireException;
 use Throwable;
+use WeakMap;
 
 /**
  * Owner side of the wire, framework-agnostic: route by declared path → authenticate caller (401) → allowlist (403) → JSON +
@@ -64,7 +65,7 @@ final class WireKernel
             return $this->error(ErrorCode::Invalid, $operationId, $correlationId, $violations);
         }
         /** @var string $operationId */
-        $hash = $this->inputHash($op, $envelope);
+        $hash = self::inputHash($op, $envelope);
         $handler = $this->handlers->handler($op->id);
         if ($handler === null) {
             return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
@@ -73,23 +74,31 @@ final class WireKernel
             $envelope['actor_credential'] ?? null, $envelope['scope'], $envelope['expected_revision'] ?? null, $envelope['reason'] ?? null,
             is_array($envelope['payload']) ? $envelope['payload'] : []);
         $binding = null;
+        $stored = null;
         try {
             if ($op->isCommand()) {
                 $binding = $this->handlers->authorizationBinding($request);
                 if ($binding === null || $binding === '') {
                     return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
                 }
-                // The owner durably admits the exact operation before remote IO,
-                // skipping IO for a retained outcome. Dispatch rechecks under lock.
-                $this->handlers->prepareCommand($request, $hash, $binding);
+                $stored = self::initialOutcome($this->registry, $request);
+                if ($stored === null) {
+                    $this->handlers->prepareCommand($request, $hash, $binding);
+                } else {
+                    $refusal = $this->replayRefusal($stored, $hash, $binding);
+                    if ($refusal !== null) {
+                        return $this->error($refusal, $operationId, $correlationId);
+                    }
+                    $this->handlers->observeReplay($request, $hash, $binding);
+                }
             }
-            $execute = fn (): WireResponse => $this->dispatch($op, $request, $hash, $binding, $handler);
+            $execute = fn (): WireResponse => $this->dispatch($op, $request, $hash, $binding, $handler, $stored !== null);
 
             return $op->isCommand() && $this->registry instanceof AtomicIdempotencyRegistry
                 ? $this->registry->runCommand($caller->service, $operationId, $execute)
                 : $execute();
         } catch (WireException $error) {
-            return $this->error($error->error, $operationId, $correlationId, $error->details, $error->outcome);
+            return $this->error($error->error, $operationId, $correlationId, $error->details, $error->outcome, $error->retryAfterSeconds);
         } catch (Throwable $error) {
             $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service, 'exception' => $error::class]);
 
@@ -98,7 +107,7 @@ final class WireKernel
     }
 
     /** @param callable(OperationRequest): HandlerResult $handler */
-    private function dispatch(Operation $op, OperationRequest $request, string $hash, ?string $binding, callable $handler): WireResponse
+    private function dispatch(Operation $op, OperationRequest $request, string $hash, ?string $binding, callable $handler, bool $observedReplay): WireResponse
     {
         $operationId = $request->operationId;
         $correlationId = $request->correlationId;
@@ -111,20 +120,22 @@ final class WireKernel
                 }
                 $stored = $this->registry->find($caller->service, $operationId);
                 if ($stored !== null) {
-                    if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {
-                        return $this->error(ErrorCode::Forbidden, $operationId, $correlationId);
-                    }
-                    if (! hash_equals($stored->inputHash, $hash)) {
-                        return $this->error(ErrorCode::IdempotencyConflict, $operationId, $correlationId);
+                    $refusal = $this->replayRefusal($stored, $hash, $binding);
+                    if ($refusal !== null) {
+                        return $this->error($refusal, $operationId, $correlationId);
                     }
 
                     return new WireResponse($stored->status, $stored->body, ['Edufy-Idempotent-Replay' => 'true']);
+                }
+                if ($observedReplay) {
+                    // Retention changed after observation. This request never prepared a fresh effect.
+                    return $this->error(ErrorCode::NotFound, $operationId, $correlationId);
                 }
             }
             $ranHandler = true;
             $result = $handler($request);
         } catch (WireException $e) {
-            $response = $this->error($e->error, $operationId, $correlationId, $e->details, $e->outcome);
+            $response = $this->error($e->error, $operationId, $correlationId, $e->details, $e->outcome, $e->retryAfterSeconds);
             if ($ranHandler && $op->isCommand() && ! $e->error->retryable()) {
                 $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $response->status, $response->body, $binding), $op->retentionDays);
             }
@@ -151,8 +162,32 @@ final class WireKernel
         return $response;
     }
 
+    /**
+     * Share the initial receipt lookup with owners that observe replay during authorization.
+     * Dispatch always reads the registry again under the command lock.
+     */
+    public static function initialOutcome(IdempotencyRegistry $registry, OperationRequest $request): ?StoredOutcome
+    {
+        /** @var WeakMap<OperationRequest, StoredOutcome|false> $snapshots */
+        static $snapshots = new WeakMap;
+        if (! isset($snapshots[$request])) {
+            $snapshots[$request] = $registry->find($request->caller->service, $request->operationId) ?? false;
+        }
+
+        return $snapshots[$request] ?: null;
+    }
+
+    private function replayRefusal(StoredOutcome $stored, string $hash, string $binding): ?ErrorCode
+    {
+        if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {
+            return ErrorCode::Forbidden;
+        }
+
+        return hash_equals($stored->inputHash, $hash) ? null : ErrorCode::IdempotencyConflict;
+    }
+
     /** Input hash: operation + scope + payload + expected_revision; excludes tracing ids, reason and the short-lived actor credential. */
-    public function inputHash(Operation $op, array $envelope): string
+    public static function inputHash(Operation $op, array $envelope): string
     {
         $canonical = static function (mixed $v) use (&$canonical): mixed {
             if (is_array($v)) {
@@ -173,12 +208,16 @@ final class WireKernel
     }
 
     /** @param list<array{pointer?: string, reason: string}> $details */
-    private function error(ErrorCode $code, ?string $operationId, ?string $correlationId, array $details = [], ?Outcome $outcome = null): WireResponse
+    private function error(ErrorCode $code, ?string $operationId, ?string $correlationId, array $details = [], ?Outcome $outcome = null, ?int $retryAfterSeconds = null): WireResponse
     {
+        if ($code === ErrorCode::CommandInProgress) {
+            $retryAfterSeconds ??= 1;
+        }
+
         return new WireResponse((int) $code->http(), [
             'code' => $code->value, 'operation_id' => $operationId, 'correlation_id' => $correlationId,
             'retryable' => $code->retryable(), 'outcome' => ($outcome ?? $code->defaultOutcome())->value, 'details' => array_slice($details, 0, 50),
-        ]);
+        ], $retryAfterSeconds === null ? [] : ['Retry-After' => (string) max(1, $retryAfterSeconds)]);
     }
 
     private function isUuid(string $v): bool

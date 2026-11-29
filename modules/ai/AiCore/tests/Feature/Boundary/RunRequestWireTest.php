@@ -74,10 +74,18 @@ final class RunRequestWireTest extends ServiceTestCase
         $operation = (string) Str::uuid7();
         $request = $this->body();
         $this->assertAuthorityOutsideTransactions();
+        $admissionLocks = 0;
+        DB::listen(static function ($query) use (&$admissionLocks): void {
+            if (str_contains($query->sql, 'hashtextextended(?, 6052)')) {
+                $admissionLocks++;
+            }
+        });
         $first = $this->wire('runs.request', ['request' => $request], $operation)->assertAccepted()
             ->assertJsonPath('status', 'pending')->assertJsonPath('data.result.status', 'queued')->assertJsonPath('data.result.reused', false);
+        self::assertSame(1, $admissionLocks);
         $this->wire('runs.request', ['request' => $request], $operation, 'actor-renewed')->assertAccepted()
             ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+        self::assertSame(1, $admissionLocks, 'Replay entered the fresh admission transaction.');
         $this->scope(function () use ($first, $operation): void {
             self::assertSame(1, AiTask::query()->count());
             $task = AiTask::query()->sole();
@@ -90,6 +98,28 @@ final class RunRequestWireTest extends ServiceTestCase
         self::assertSame(1, DB::table('ai_run_request_admissions')->count());
         self::assertSame(1, DB::table('ai_wire_commands')->count());
         self::assertStringNotContainsString('actor-v1', DB::table('ai_wire_commands')->sole()->authorization_binding);
+    }
+
+    public function test_contended_replay_preserves_the_committed_task_and_receipt(): void
+    {
+        $operation = (string) Str::uuid7();
+        $payload = ['request' => $this->body()];
+        $first = $this->wire('runs.request', $payload, $operation)->assertAccepted();
+        config()->set('database.connections.run_replay_probe', DB::connection()->getConfig());
+        $probe = DB::connection('run_replay_probe');
+        $probe->beginTransaction();
+        try {
+            $probe->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [hash('sha256', "ai\0content\0".$operation)]);
+            $this->wire('runs.request', $payload, $operation)->assertConflict()
+                ->assertJsonPath('code', 'command_in_progress')->assertHeader('Retry-After', '1');
+        } finally {
+            $probe->rollBack();
+            DB::purge('run_replay_probe');
+        }
+        $this->wire('runs.request', $payload, $operation)->assertAccepted()
+            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+        self::assertSame(1, DB::table('ai_wire_commands')->count());
+        $this->scope(fn () => self::assertSame(1, AiTask::query()->count()));
     }
 
     #[DataProvider('callerEstimates')]

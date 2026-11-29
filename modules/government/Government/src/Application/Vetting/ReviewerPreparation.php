@@ -8,6 +8,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\WireException;
 use Government\Application\Ports\Files\PreparedAttachments;
 use Government\Application\Ports\Moderation\CurrentPrescreen;
@@ -30,7 +31,7 @@ final readonly class ReviewerPreparation
         if ($try) {
             return DB::selectOne('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS locked', [$key])->locked;
         }
-        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [$key]);
+        PostgresIdempotencyRegistry::acquireCommandLock(static fn (string $sql, array $bindings): array => DB::select($sql, $bindings), $key);
 
         return true;
     }
@@ -53,13 +54,7 @@ final readonly class ReviewerPreparation
             $this->admission->fresh($initial);
             $existing = $this->find($request->operationId);
             if ($existing !== null) {
-                $this->binding($existing, $request, $initial);
-                if (! hash_equals($existing->input_hash, $this->actorHash($initial, $hash))) {
-                    throw new WireException(ErrorCode::IdempotencyConflict);
-                }
-                if (! ReviewerAdmission::matchesSnapshot($existing->snapshot, $initial['snapshot'], $existing->state === 'approved')) {
-                    throw new WireException(ErrorCode::StaleRevision);
-                }
+                $this->assertReplayIntent($existing, $request, $initial, $hash);
 
                 return [$existing, false];
             }
@@ -135,6 +130,26 @@ final readonly class ReviewerPreparation
         $intent->expires_at = $expiry;
 
         return $this->refresh($request, $context, $initial, $intent);
+    }
+
+    public function observeReplay(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context, array $initial, string $hash): array
+    {
+        VettingOwnerReads::outsideTransaction();
+        $intent = $this->find($request->operationId) ?? throw new WireException(ErrorCode::NotFound);
+        $this->assertReplayIntent($intent, $request, $initial, $hash);
+
+        return $this->refresh($request, $context, $initial, $intent);
+    }
+
+    private function assertReplayIntent(VettingApprovalIntent $intent, OperationRequest $request, array $initial, string $hash): void
+    {
+        $this->binding($intent, $request, $initial);
+        if (! hash_equals($intent->input_hash, $this->actorHash($initial, $hash))) {
+            throw new WireException(ErrorCode::IdempotencyConflict);
+        }
+        if (! ReviewerAdmission::matchesSnapshot($intent->snapshot, $initial['snapshot'], $intent->state === 'approved')) {
+            throw new WireException(ErrorCode::StaleRevision);
+        }
     }
 
     public function revalidate(OperationRequest $request, array $final): string

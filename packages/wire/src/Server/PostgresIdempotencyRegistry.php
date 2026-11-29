@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Edufy\Wire\Server;
 
 use Closure;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\WireException;
 use InvalidArgumentException;
 use LogicException;
 use Throwable;
@@ -24,7 +26,7 @@ final class PostgresIdempotencyRegistry implements AtomicIdempotencyRegistry
      * @param  Closure(callable): WireResponse  $transaction
      */
     public function __construct(private readonly Closure $query, private readonly Closure $inTransaction, private readonly Closure $transaction,
-        private readonly string $table, private readonly string $owner)
+        private readonly string $table, private readonly string $owner, private readonly ?bool $failFastOnContention = null)
     {
         if (preg_match('/^[a-z][a-z0-9_]*$/D', $table) !== 1 || preg_match('/^[a-z][a-z0-9_]*$/D', $owner) !== 1) {
             throw new InvalidArgumentException('Command registry must use a local owner table.');
@@ -43,7 +45,8 @@ final class PostgresIdempotencyRegistry implements AtomicIdempotencyRegistry
                 if (! ($this->inTransaction)()) {
                     throw new LogicException('Command outcome and local effect require one transaction.');
                 }
-                ($this->query)('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [hash('sha256', $this->owner."\0".$this->activeKey)]);
+                $lockKey = hash('sha256', $this->owner."\0".$this->activeKey);
+                self::acquireCommandLock($this->query, $lockKey, $this->failFastOnContention);
                 $response = $operation();
                 if ($response->status >= 500 || ($response->body['outcome'] ?? null) === 'unknown') {
                     $rollbackResponse = $response;
@@ -59,6 +62,24 @@ final class PostgresIdempotencyRegistry implements AtomicIdempotencyRegistry
             throw $error;
         } finally {
             $this->activeKey = null;
+        }
+    }
+
+    /**
+     * Owner preparation can hold the same lock before its final command transaction.
+     *
+     * @param Closure(string, array): array $query
+     */
+    public static function acquireCommandLock(Closure $query, string $lockKey, ?bool $failFastOnContention = null): void
+    {
+        $failFast = $failFastOnContention ?? ! in_array(strtolower((string) getenv('WIRE_IDEMPOTENCY_FAIL_FAST')), ['0', 'false', 'off'], true);
+        if ($failFast) {
+            $rows = $query('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS acquired', [$lockKey]);
+            if (! in_array($rows[0]->acquired ?? false, [true, 't', 1, '1'], true)) {
+                throw new WireException(ErrorCode::CommandInProgress, retryAfterSeconds: 1);
+            }
+        } else {
+            $query('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [$lockKey]);
         }
     }
 
@@ -83,6 +104,9 @@ final class PostgresIdempotencyRegistry implements AtomicIdempotencyRegistry
         if ($this->activeKey !== $caller."\0".$operationId || ! ($this->inTransaction)()
             || $outcome->authorizationBinding === null || $retentionDays < 1) {
             throw new LogicException('Command outcome requires the active atomic command and retained authority binding.');
+        }
+        if (($outcome->body['code'] ?? null) === ErrorCode::CommandInProgress->value) {
+            throw new LogicException('A command in progress has no terminal outcome.');
         }
         $written = ($this->query)('INSERT INTO "'.$this->table.'" (caller_service, operation_id, input_hash, authorization_binding, http_status, response_body, retain_until, created_at)
             VALUES (?, ?::uuid, ?, ?, ?, ?::jsonb, statement_timestamp() + CAST(? AS integer) * interval \'1 day\', statement_timestamp()) RETURNING operation_id', [$caller, $operationId, $outcome->inputHash, $outcome->authorizationBinding, $outcome->status,

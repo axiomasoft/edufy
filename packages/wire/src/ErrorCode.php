@@ -13,6 +13,7 @@ enum ErrorCode: string
     case Conflict = 'conflict';
     case StaleRevision = 'stale_revision';
     case IdempotencyConflict = 'idempotency_conflict';
+    case CommandInProgress = 'command_in_progress';
     case Invalid = 'invalid';
     case RateLimited = 'rate_limited';
     case Unavailable = 'unavailable';
@@ -26,7 +27,7 @@ enum ErrorCode: string
             self::Unauthenticated => 401,
             self::Forbidden => 403,
             self::NotFound => 404,
-            self::Conflict, self::StaleRevision, self::IdempotencyConflict => 409,
+            self::Conflict, self::StaleRevision, self::IdempotencyConflict, self::CommandInProgress => 409,
             self::Invalid => 422,
             self::RateLimited => 429,
             self::Unavailable => 503,
@@ -37,12 +38,12 @@ enum ErrorCode: string
 
     public function retryable(): bool
     {
-        return in_array($this, [self::RateLimited, self::Unavailable, self::Timeout], true);
+        return in_array($this, [self::CommandInProgress, self::RateLimited, self::Unavailable, self::Timeout], true);
     }
 
     public function defaultOutcome(): Outcome
     {
-        return in_array($this, [self::Timeout, self::ContractViolation], true) ? Outcome::Unknown : Outcome::NotApplied;
+        return in_array($this, [self::CommandInProgress, self::Timeout, self::ContractViolation], true) ? Outcome::Unknown : Outcome::NotApplied;
     }
 
     public function clientOnly(): bool

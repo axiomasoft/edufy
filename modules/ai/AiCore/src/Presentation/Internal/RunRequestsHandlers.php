@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Presentation\Internal;
 
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
+use AiCore\Application\Run\ResolveSubjectScope;
+use AiCore\Application\Run\RunDataAdmission;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunHandle;
 use AiCore\Contracts\AgentRunner;
@@ -13,6 +16,7 @@ use AiCore\Contracts\AgentRunRequest;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\RunRequestAdmission;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\ErrorCode;
@@ -20,6 +24,7 @@ use Edufy\Wire\Outcome;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -85,6 +90,17 @@ final readonly class RunRequestsHandlers
         $binding = 'ai.run.request:'.$request->caller->service.':'.$actor;
         $this->prepared[$request] = ['actor' => $actor, 'binding' => $binding, 'run' => $run, 'handle' => null];
 
+        // The service provider binds authorize, prepare and revalidate. Observe a retained
+        // receipt here so its current authority is available before the local transaction.
+        $stored = WireKernel::initialOutcome($this->outcomes, $request);
+        if ($stored !== null && $stored->authorizationBinding === $binding) {
+            $hash = WireKernel::inputHash($request->operation, ['scope' => $request->scope,
+                'payload' => $request->payload, 'expected_revision' => $request->expectedRevision]);
+            if (hash_equals($stored->inputHash, $hash)) {
+                $this->observeReplay($request, $hash, $binding);
+            }
+        }
+
         return $binding;
     }
 
@@ -95,6 +111,9 @@ final readonly class RunRequestsHandlers
         $stored = $this->outcomes->find($request->caller->service, $request->operationId);
         if ($stored !== null) {
             $this->assertBinding($stored->inputHash, $stored->authorizationBinding, $hash, $binding);
+            $this->observeReplay($request, $hash, $binding);
+
+            return;
         }
         $admission = DB::transaction(function () use ($request, $hash, $binding) {
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 6052))', [
@@ -114,15 +133,8 @@ final readonly class RunRequestsHandlers
 
             return $row;
         });
-        $run = $context['run'];
-        $run = new AgentRunRequest($run->agentCode, $run->schoolId, $run->input, $run->subjectType, $run->subjectId,
-            $run->studentId, $run->initiatedBy, externalSessionId: $run->externalSessionId, estimate: $run->estimate,
-            operationId: $admission->run_operation_id);
-        $this->tenant->runFor(RunScope::key($request), function () use ($request, $context, $run, $stored): void {
-            // A retained HTTP receipt never authorizes recreating a task removed by retention/erasure.
-            if ($stored !== null && ! AiTask::query()->where('operation_id', $run->operationId)->exists()) {
-                throw new WireException(ErrorCode::NotFound);
-            }
+        $run = $this->admittedRun($context['run'], $admission->run_operation_id);
+        $this->tenant->runFor(RunScope::key($request), function () use ($request, $context, $run): void {
             try {
                 // This also re-observes entitlement and consent before returning an existing operation's task.
                 $handle = $this->runner->run($run);
@@ -138,6 +150,47 @@ final readonly class RunRequestsHandlers
             }
             $this->prepared[$request] = [...$context, 'run' => $run, 'handle' => $handle];
         });
+    }
+
+    public function observeReplay(OperationRequest $request, string $hash, string $binding): void
+    {
+        $context = $this->prepared[$request] ?? throw new WireException(ErrorCode::Forbidden);
+        if ($context['handle'] !== null) {
+            return;
+        }
+        $admission = RunRequestAdmission::query()->where('caller_service', $request->caller->service)
+            ->where('operation_id', $request->operationId)->first() ?? throw new WireException(ErrorCode::NotFound);
+        $this->assertBinding($admission->input_hash, $admission->authorization_binding, $hash, $binding);
+        $run = $this->admittedRun($context['run'], $admission->run_operation_id);
+        $handle = $this->tenant->runFor(RunScope::key($request), function () use ($run): AgentRunHandle {
+            $task = AiTask::query()->where('ai_tasks.school_id', $run->schoolId)->where('operation_id', $run->operationId)
+                ->first() ?? throw new WireException(ErrorCode::NotFound);
+            if (! hash_equals((string) $task->request_hash, $run->requestHash())) {
+                throw new WireException(ErrorCode::IdempotencyConflict);
+            }
+            // Use the runner's read-side authorities directly. Erasure during a remote
+            // observation must never turn a replay into a new reservation or task.
+            OwnerAdmission::require('ai.application.run.startagentrun.run');
+            if (! app(EntitlementPort::class)->isAgentEnabled(schoolId: $run->schoolId, agentCode: $run->agentCode)) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+            try {
+                $scope = app(ResolveSubjectScope::class)->resolve($run, $this->agents->get(code: $run->agentCode));
+                app(RunDataAdmission::class)->observe($scope->schoolId, $scope->studentId, $run->agentCode);
+            } catch (ValidationException $error) {
+                throw new WireException(isset($error->errors()['consent']) ? ErrorCode::Forbidden : ErrorCode::Invalid);
+            }
+
+            return new AgentRunHandle(taskId: $task->id, status: $task->status->value, reused: true);
+        });
+        $this->prepared[$request] = [...$context, 'run' => $run, 'handle' => $handle];
+    }
+
+    private function admittedRun(AgentRunRequest $run, string $operationId): AgentRunRequest
+    {
+        return new AgentRunRequest($run->agentCode, $run->schoolId, $run->input, $run->subjectType, $run->subjectId,
+            $run->studentId, $run->initiatedBy, externalSessionId: $run->externalSessionId,
+            estimate: $run->estimate, operationId: $operationId);
     }
 
     public function revalidate(OperationRequest $request): string

@@ -11,6 +11,7 @@ use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\StoredOutcome;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Server\WireResponse;
@@ -192,6 +193,64 @@ final class KernelTest extends WireTestCase
         self::assertSame([503, 'unknown'], [$r->status, $r->body['outcome']], 'owner cannot answer outside its own response schema');
     }
 
+    public function test_busy_handler_reply_is_retryable_and_never_retained(): void
+    {
+        $calls = 0;
+        $kernel = $this->kernel(function () use (&$calls): never {
+            $calls++;
+            throw new WireException(ErrorCode::CommandInProgress);
+        });
+        foreach ([1, 2] as $attempt) {
+            $response = $this->post($kernel, $this->envelope());
+            self::assertSame(409, $response->status);
+            self::assertSame(['code' => 'command_in_progress', 'operation_id' => self::uuid(1),
+                'correlation_id' => self::uuid(900), 'retryable' => true, 'outcome' => 'unknown', 'details' => []], $response->body);
+            self::assertSame(['Retry-After' => '1'], $response->headers);
+            self::assertSame($attempt, $calls);
+        }
+    }
+
+    public function test_postgres_contention_releases_registry_state_and_cannot_store_a_busy_response(): void
+    {
+        $acquired = 'f';
+        $inside = false;
+        $registry = new PostgresIdempotencyRegistry(
+            query: static function (string $sql, array $bindings) use (&$acquired): array {
+                self::assertSame('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS acquired', $sql);
+                self::assertSame([hash('sha256', "files\0government\0".self::uuid(1))], $bindings);
+
+                return [(object) ['acquired' => $acquired]];
+            },
+            inTransaction: static function () use (&$inside): bool {
+                return $inside;
+            },
+            transaction: static function (callable $operation) use (&$inside): WireResponse {
+                $inside = true;
+                try {
+                    return $operation();
+                } finally {
+                    $inside = false;
+                }
+            },
+            table: 'wire_commands', owner: 'files', failFastOnContention: true,
+        );
+        try {
+            $registry->runCommand('government', self::uuid(1), static fn () => self::fail('Contender entered the handler'));
+            self::fail('Busy command accepted');
+        } catch (WireException $error) {
+            self::assertSame(ErrorCode::CommandInProgress, $error->error);
+            self::assertSame(1, $error->retryAfterSeconds);
+        }
+        self::assertFalse($inside);
+        $acquired = 't';
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('A command in progress has no terminal outcome.');
+        $registry->runCommand('government', self::uuid(1), static function () use ($registry): void {
+            $registry->remember('government', self::uuid(1), new StoredOutcome('hash', 409,
+                ['code' => 'command_in_progress'], 'actor:owner'), 1);
+        });
+    }
+
     public function test_handlers_can_only_be_bound_to_declared_operations(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -202,8 +261,7 @@ final class KernelTest extends WireTestCase
     {
         $registry = new PhaseRegistry;
         $localBinding = 'actor:owner';
-        $remoteCalls = 0;
-        $admitted = [];
+        $preparations = $observations = 0;
         $handlers = new HandlerRegistry(self::catalog(), 'commerce');
         $handlers->bind('commerce.reservations.reserve', function () use ($registry): HandlerResult {
             self::assertTrue($registry->active);
@@ -214,20 +272,17 @@ final class KernelTest extends WireTestCase
             self::assertFalse($registry->active, 'current remote authority must precede SQL');
 
             return 'actor:owner';
-        }, function (OperationRequest $request, string $hash, string $binding) use ($registry, &$remoteCalls, &$admitted): void {
+        }, function (OperationRequest $request, string $hash, string $binding) use ($registry, &$preparations): void {
             self::assertFalse($registry->active, 'owner admission/IO must precede the final SQL transaction');
             self::assertSame('actor:owner', $binding);
-            if (isset($admitted[$request->operationId]) && $admitted[$request->operationId] !== $hash) {
-                throw new WireException(ErrorCode::IdempotencyConflict);
-            }
-            $admitted[$request->operationId] = $hash;
-            if ($registry->find($request->caller->service, $request->operationId) === null) {
-                $remoteCalls++;
-            }
+            $preparations++;
         }, function () use ($registry, &$localBinding): string {
             self::assertTrue($registry->active, 'local state must be rechecked under the final SQL transaction');
 
             return $localBinding;
+        }, observeReplay: function () use ($registry, &$observations): void {
+            self::assertFalse($registry->active);
+            $observations++;
         });
         $kernel = new WireKernel(self::catalog(), 'commerce', new CredentialStore('commerce', [
             ['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => ['commerce.reservations.reserve']],
@@ -236,9 +291,10 @@ final class KernelTest extends WireTestCase
         self::assertSame(200, $first->status);
         self::assertSame($first->body, $this->post($kernel, $this->envelope())->body);
         self::assertSame('idempotency_conflict', $this->post($kernel, $this->envelope(1, 999))->body['code']);
+        self::assertSame([1, 1], [$preparations, $observations]);
         $localBinding = 'actor:changed-local-revision';
         self::assertSame(403, $this->post($kernel, $this->envelope())->status);
-        self::assertSame([1, 1], [$remoteCalls, $this->calls]);
+        self::assertSame([1, 2, 1], [$preparations, $observations, $this->calls]);
         try {
             $handlers->bind('commerce.reservations.reserve', static fn () => throw new RuntimeException, static fn () => 'actor:owner');
             self::fail('Duplicate bind was accepted.');
@@ -246,6 +302,40 @@ final class KernelTest extends WireTestCase
             self::assertSame('commerce.reservations.reserve is already bound on commerce', $e->getMessage());
         }
         self::assertSame(403, $this->post($kernel, $this->envelope())->status);
+    }
+
+    public function test_receipt_committed_after_the_initial_lookup_is_replayed_under_lock(): void
+    {
+        $catalog = self::catalog();
+        $registry = new PhaseRegistry;
+        $handlers = new HandlerRegistry($catalog, 'commerce');
+        $prepared = 0;
+        $handlers->bind('commerce.reservations.reserve', static fn () => self::fail('Concurrent winner ran twice'),
+            static function (OperationRequest $request) use ($registry): string {
+                self::assertNull(WireKernel::initialOutcome($registry, $request));
+
+                // Another transaction commits after owner authorization has read the initial snapshot.
+                $body = ['operation_id' => $request->operationId, 'status' => 'done', 'revision' => 2, 'data' => (object) []];
+                $hash = WireKernel::inputHash($request->operation, ['scope' => $request->scope, 'payload' => $request->payload,
+                    'expected_revision' => $request->expectedRevision]);
+                $registry->runCommand('ai', $request->operationId, static function () use ($registry, $request, $hash, $body): WireResponse {
+                    $registry->remember('ai', $request->operationId, new StoredOutcome($hash, 200, $body, 'service:ai'), 30);
+
+                    return new WireResponse(200, $body);
+                });
+
+                return 'service:ai';
+            }, prepare: static function () use (&$prepared): void {
+                $prepared++;
+            });
+        $kernel = new WireKernel($catalog, 'commerce', new CredentialStore('commerce', [
+            ['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => ['commerce.reservations.reserve']],
+        ], production: true), $handlers, $registry);
+        $reply = $this->post($kernel, $this->envelope());
+        self::assertSame(1, $prepared);
+        self::assertSame(200, $reply->status);
+        self::assertSame('true', $reply->headers['Edufy-Idempotent-Replay'] ?? null);
+        self::assertSame(2, $reply->body['revision']);
     }
 
     public function test_rejected_duplicate_bind_preserves_all_original_callbacks(): void

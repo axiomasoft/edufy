@@ -44,6 +44,13 @@
       "client_only": false
     },
     {
+      "code": "command_in_progress",
+      "http": 409,
+      "retryable": true,
+      "outcome": "unknown",
+      "client_only": false
+    },
+    {
       "code": "invalid",
       "http": 422,
       "retryable": false,

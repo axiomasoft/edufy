@@ -34,16 +34,19 @@ final readonly class ReviewerAdmissionHandlers
             return $this->preparation->approve($request, $final);
         }, $authorize,
             function (OperationRequest $request, string $hash) use (&$pending): void {
-                $pending = [$request, $hash];
+                $pending = ['mode' => 'prepare', 'request' => $request, 'hash' => $hash];
             }, function (OperationRequest $request) use (&$final): string {
                 return $this->preparation->revalidate($request, $final);
+            }, observeReplay: function (OperationRequest $request, string $hash) use (&$pending): void {
+                $pending = ['mode' => 'replay', 'request' => $request, 'hash' => $hash];
             });
         $handlers->bind('government.vetting.approval_status', fn (OperationRequest $request) => $this->preparation->status($request, $context));
 
         $registry = new ReviewerCommandRegistry(function (callable $run) use ($context, &$initial, &$final, &$pending) {
             return app(VettingOwnerReads::class)->run(function () use ($context, &$initial, &$final, &$pending): void {
-                [$request, $hash] = $pending;
-                $final = $this->preparation->prepare($request, $context, $initial, $hash);
+                $final = $pending['mode'] === 'replay'
+                    ? $this->preparation->observeReplay($pending['request'], $context, $initial, $pending['hash'])
+                    : $this->preparation->prepare($pending['request'], $context, $initial, $pending['hash']);
             }, fn () => $run(), function () use (&$final): void {
                 $this->admission->fresh($final);
             });
