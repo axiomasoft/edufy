@@ -152,6 +152,16 @@ function renderProductionCompose(array $manifests, bool $files): string
           redis:
             image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
             restart: unless-stopped
+            command:
+              - redis-server
+              - --appendonly
+              - "yes"
+              - --appendfsync
+              - everysec
+              - --maxmemory
+              - ${REDIS_MAXMEMORY:-512mb}
+              - --maxmemory-policy
+              - noeviction
             volumes:
               - redis_data:/data
             healthcheck:
@@ -170,25 +180,29 @@ function renderProductionCompose(array $manifests, bool $files): string
           redis_data:
         YAML;
 
-    $secretSources = [];
     if ($files) {
-        foreach ($manifests as $id => $manifest) {
-            foreach (productionSecretFiles($manifest) as $target => $filename) {
-                $source = $id.'_'.str_replace('.', '_', $target);
-                $secretSources[] = "  {$source}:".PHP_EOL.'    file: '.productionEnv('EDUFY_SECRETS_DIR')."/{$id}/{$filename}";
-            }
-        }
-        $secretSources[] = '  pgsql_password:'.PHP_EOL.'    file: '.productionEnv('EDUFY_SECRETS_DIR').'/pgsql/POSTGRES_PASSWORD';
+        $pgsqlVolume = '      - pgsql_data:/var/lib/postgresql/data';
         $infrastructure = str_replace(
-            '      POSTGRES_PASSWORD: '.productionEnv('DB_PASSWORD'),
-            "      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password\n    secrets:\n      - source: pgsql_password\n        target: postgres_password",
+            [$pgsqlVolume, '      POSTGRES_PASSWORD: '.productionEnv('DB_PASSWORD')],
+            [$pgsqlVolume."\n".productionSecretMount('pgsql', '    '), '      POSTGRES_PASSWORD_FILE: /run/secrets/pgsql/POSTGRES_PASSWORD'],
             $infrastructure,
         );
     }
 
     return $common."\n".implode("\n\n", $cells)."\n\nservices:\n"
-        .implode("\n\n", $roles)."\n\n".$infrastructure."\n".implode("\n", $volumes)."\n"
-        .($files ? "\nsecrets:\n".implode("\n", $secretSources)."\n" : '');
+        .implode("\n\n", $roles)."\n\n".$infrastructure."\n".implode("\n", $volumes)."\n";
+}
+
+function productionSecretMount(string $id, string $indent): string
+{
+    $source = productionEnv('EDUFY_SECRETS_DIR').'/'.$id;
+
+    return "{$indent}  - type: bind\n"
+        ."{$indent}    source: {$source}\n"
+        ."{$indent}    target: /run/secrets/{$id}\n"
+        ."{$indent}    read_only: true\n"
+        ."{$indent}    bind:\n"
+        ."{$indent}      create_host_path: false";
 }
 
 function renderProductionCell(string $id, array $manifest, bool $files): string
@@ -209,15 +223,15 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
         '        nocopy: true',
     ];
     if ($files) {
-        $lines[] = '  secrets:';
-        foreach (array_keys(productionSecretFiles($manifest)) as $target) {
-            $lines[] = '    - source: '.$id.'_'.str_replace('.', '_', $target);
-            $lines[] = '      target: '.$target;
-        }
+        $lines[] = productionSecretMount($id, '  ');
     }
     $lines[] = "  environment: &{$id}-env";
     $lines[] = '    <<: *runtime-env';
-    $lines[] = $files ? "    EDUFY_RUNTIME_SECRET_FILES: '1'" : '    APP_KEY: '.productionEnv($prefix.'_APP_KEY');
+    if ($files) {
+        array_push($lines, "    EDUFY_RUNTIME_SECRET_FILES: '1'", "    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/{$id}");
+    } else {
+        $lines[] = '    APP_KEY: '.productionEnv($prefix.'_APP_KEY');
+    }
     if ($owner) {
         $schema = $manifest['db']['schema'];
         $lines = [...$lines,
@@ -235,8 +249,7 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
     } elseif ($id === 'student') {
         array_push($lines,
             '    CACHE_STORE: '.productionEnv('STUDENT_CACHE_STORE', 'redis'),
-            '    SESSION_DRIVER: file',
-            '    SESSION_FILES: /var/www/html/storage/framework/sessions',
+            '    SESSION_DRIVER: '.productionEnv('STUDENT_SESSION_DRIVER', 'redis'),
         );
     } elseif ($id === 'admin') {
         array_push($lines,

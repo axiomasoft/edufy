@@ -1,0 +1,185 @@
+{
+  "schema_version": "edufy.plan-evidence.v1",
+  "task_id": "T21",
+  "slug": "production-secrets-and-redis-sessions",
+  "wave": 5,
+  "status": "blocked",
+  "base_commit": "08ce528872e85f424db16430290227aec507f309",
+  "completed_at": "2026-11-29T20:02:00Z",
+  "modified_files": [
+    "tools/bin/compose-prod",
+    "docker/Makefile",
+    "tools/bin/lib/production-secrets.php",
+    "packages/runtime/src/FileSecrets.php",
+    "packages/runtime/tests/FileSecretsTest.php",
+    "apps/student/src/StudentServiceProvider.php",
+    "apps/student/tests/Component/StudentSessionContinuationTest.php",
+    "tools/tests/production-secrets.sh",
+    "tools/tests/compose-session-cookie.sh",
+    "tools/tests/compose-prod-hardening.sh",
+    "docker/production.env.example"
+  ],
+  "created_files": [
+    "tools/bin/lib/secret-mount-check.php"
+  ],
+  "canonical_metadata_deltas": [
+    {
+      "target_barrier": "T25",
+      "kind": "compose_prod_regenerate",
+      "reason": "tools/bin/compose-prod updated for dir-mount secrets (/run/secrets/<service>:ro), student SESSION_DRIVER=redis, and Redis 7 AOF + noeviction",
+      "commands": [
+        "php tools/bin/compose-prod --write",
+        "php tools/bin/compose-prod --write --files"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "bash tools/tests/production-secrets.sh",
+      "exit_code": 1,
+      "binding_mode": "host_files_docker_unavailable",
+      "log_path": "storage/hybrid/modernization/T21/production-secrets.log",
+      "summary": "Host checks passed for all 65 files, including layout, permissions, concurrent init, migration of legacy directory modes, replay, input validation and symlinks. Docker daemon access was denied before the UID 33 mount, live file rotation and Redis restart checks."
+    },
+    {
+      "command": "bash tools/tests/compose-session-cookie.sh",
+      "exit_code": 0,
+      "binding_mode": "compose_render_laravel",
+      "log_path": "storage/hybrid/modernization/T21/compose-session-cookie.log",
+      "summary": "With COMPOSE_PROD_TEST_RENDER=1, null/true/false decoded consistently for all 37 roles and Identity/Student cookies on HTTP and HTTPS."
+    },
+    {
+      "command": "bash tools/tests/compose-prod-hardening.sh",
+      "exit_code": 0,
+      "binding_mode": "compose_render",
+      "log_path": "storage/hybrid/modernization/T21/compose-prod-hardening.log",
+      "summary": "With COMPOSE_PROD_TEST_RENDER=1, both credential modes and realtime profiles passed, including Redis defaults, both BFFs, eight invalid secret mount models and 19 role hardening fixtures."
+    },
+    {
+      "command": "php tools/bin/test service student --suite component",
+      "exit_code": 255,
+      "binding_mode": "pgsql_unavailable",
+      "log_path": "storage/hybrid/modernization/T21/student-component.log",
+      "summary": "The runner reached the companion Identity fixture setup and stopped when the required disposable pgsql host could not resolve."
+    },
+    {
+      "command": "php apps/student/vendor/bin/phpunit -c apps/student/phpunit.xml --filter '^(?!.*StudentAuthHostTest)' --testsuite Component",
+      "exit_code": 0,
+      "binding_mode": "laravel_local_no_database",
+      "log_path": "storage/hybrid/modernization/T21/student-component-no-database.log",
+      "summary": "85 tests and 512 assertions passed, including the four production Redis/cookie cases. The subset excluded StudentAuthHostTest, which requires PostgreSQL and HTTP fixture processes. Blade tests used a temporary Vite development URL fixture."
+    },
+    {
+      "command": "php apps/student/vendor/bin/phpunit -c apps/student/phpunit.xml apps/student/tests/Component/StudentSessionContinuationTest.php",
+      "exit_code": 0,
+      "binding_mode": "laravel_local_no_database",
+      "log_path": "storage/hybrid/modernization/T21/student-session-continuation.log",
+      "summary": "9 tests and 64 assertions passed in the modified component test."
+    },
+    {
+      "command": "php apps/school/vendor/bin/phpunit packages/runtime/tests/FileSecretsTest.php",
+      "exit_code": 0,
+      "binding_mode": "phpunit_local",
+      "log_path": "storage/hybrid/modernization/T21/file-secrets-unit.log",
+      "summary": "15 tests and 40 assertions passed under PHP 8.5 with an explicit bootstrap for the worktree version of FileSecrets."
+    },
+    {
+      "command": "bash tools/tests/compose-prod-hardening.sh && bash tools/tests/compose-session-cookie.sh",
+      "exit_code": 0,
+      "binding_mode": "temporary_compose_snapshot",
+      "log_path": "storage/hybrid/modernization/T21/compose-simulated-t25.log",
+      "summary": "Both suites passed against the standard Compose filenames in a disposable snapshot rendered from the T21 generator."
+    },
+    {
+      "command": "docker compose config --format json with STUDENT_SESSION_DRIVER=file and REDIS_MAXMEMORY=768mb",
+      "exit_code": 0,
+      "binding_mode": "compose_render",
+      "log_path": "storage/hybrid/modernization/T21/compose-env-overrides.log",
+      "summary": "Normalized Compose honored both overrides."
+    },
+    {
+      "command": "secret-mount-check.php and make prod-doctor with fixture Docker inspect/exec responses",
+      "exit_code": 0,
+      "binding_mode": "docker_cli_fixture",
+      "log_path": "storage/hybrid/modernization/T21/mount-probe-and-admission.log",
+      "summary": "Owner, BFF and PostgreSQL verification passed. File binds, writable binds, root/release exposure, inode and hash mismatches were rejected. Injected secret data stayed out of diagnostics. A drifted second replica failed prod-doctor."
+    },
+    {
+      "command": "php tools/bin/release-admit --verify-compose against freshly rendered --files configuration",
+      "exit_code": 1,
+      "binding_mode": "compose_render_admission_fixture",
+      "log_path": "storage/hybrid/modernization/T21/mount-probe-and-admission.log",
+      "summary": "The existing release admission gate rejects the directory-mount config with pgsql: unexpected Compose secret mounts."
+    },
+    {
+      "command": "git diff --check, bash -n and php -l on edited sources",
+      "exit_code": 0,
+      "binding_mode": "syntax",
+      "log_path": "storage/hybrid/modernization/T21/syntax.log",
+      "summary": "Whitespace and shell/PHP syntax checks passed."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-diff T21 --base=08ce528872e85f424db16430290227aec507f309",
+      "exit_code": 0,
+      "binding_mode": "git_worktree",
+      "log_path": "storage/hybrid/modernization/T21/plan-check-diff.log",
+      "summary": "Changes are within the T21 write scope."
+    },
+    {
+      "command": "php tools/bin/plan-check --verify-evidence T21",
+      "exit_code": 0,
+      "binding_mode": "git_worktree",
+      "log_path": "storage/hybrid/modernization/T21/plan-check-evidence.log",
+      "summary": "The blocked receipt conforms to the plan evidence schema."
+    }
+  ],
+  "reviewer_traps_verified": [
+    {
+      "trap": "UID 33 reads only its directory mount without EACCES",
+      "verified": false,
+      "note": "Host modes are 0700 on the root and release directories, 0755 on mounted directories and 0444 on mounted files. Normalized Compose passed isolation checks. Docker daemon permission denied prevented the real UID 33 read and isolation proof."
+    },
+    {
+      "trap": "FileSecrets rejects conflicting canonical and legacy copies",
+      "verified": true,
+      "note": "PHPUnit checked the exact APP_KEY/app_key ambiguity diagnostic and preservation of the previous environment. Matching trimmed duplicates use the canonical file."
+    },
+    {
+      "trap": "prod-doctor checks read-only mounts and inodes without printing secrets",
+      "verified": true,
+      "note": "The Docker CLI fixture validated mount shape, RW, inode and SHA-256 comparisons, output redaction and failure propagation across replicas. Real daemon behavior remains unverified."
+    },
+    {
+      "trap": "Student retains SESSION_DRIVER=redis and respects SESSION_SECURE_COOKIE",
+      "verified": true,
+      "note": "The production provider cases preserved Redis and verified true, false, null and the secure default. The Compose cookie test covered HTTP and HTTPS with Symfony response preparation."
+    },
+    {
+      "trap": "Redis 7 has Multi-Part AOF, configurable maxmemory and noeviction",
+      "verified": true,
+      "note": "Normalized Compose contains appendonly yes, appendfsync everysec, maxmemory 512mb by default and maxmemory-policy noeviction. The daemon restriction prevented the real Redis restart and AOF manifest probe."
+    },
+    {
+      "trap": "GEN isolation and T25 Compose regeneration delta",
+      "verified": true,
+      "note": "The tracked Compose documents match the requested base in the worktree. T25 regeneration is declared in canonical_metadata_deltas."
+    }
+  ],
+  "deviations": [
+    {
+      "reason": "Executed T21 on the user-approved T17 merge at the requested base. Earlier evidence retains its historical status."
+    },
+    {
+      "reason": "Docker API access is denied. The wired live checks for UID 33, file/directory rotation and Redis restart could not complete.",
+      "log_path": "storage/hybrid/modernization/T21/docker-daemon.log"
+    },
+    {
+      "reason": "The full Student component runner needs a disposable PostgreSQL host and the Identity HTTP fixture. Ran the unaffected no-database subset in a disposable snapshot. Dependencies came from the Composer cache and existing read-only links. The Vite build dependencies were unavailable offline, so the snapshot used the Vite development URL fixture for Blade renders."
+    },
+    {
+      "reason": "File-mode production admission still validates the previous service.secrets layout and PostgreSQL password-file path. The current Make release flow invokes this gate and rejects the new model. Updating it requires permission outside the T21 scope before rolling out the T25 files-mode render.",
+      "source": "tools/bin/release-admit:376",
+      "log_path": "storage/hybrid/modernization/T21/mount-probe-and-admission.log"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Support\Env;
 use Illuminate\Support\ServiceProvider;
 
 final class StudentServiceProvider extends ServiceProvider
@@ -13,12 +14,22 @@ final class StudentServiceProvider extends ServiceProvider
     {
         // Identity encrypts this cookie with its own key. Student never decrypts or re-encrypts it.
         EncryptCookies::except(['identity_session']);
-        config(['session.cookie' => 'student_session', 'session.secure' => true,
-            'session.http_only' => true, 'session.same_site' => 'lax', 'session.path' => '/',
-            'session.domain' => null, 'session.encrypt' => true]);
-        if (! $this->app->environment('testing')) {
-            config(['session.driver' => 'file']);
-        }
+
+        $secure = match (Env::get('SESSION_SECURE_COOKIE', true)) {
+            true, 'true', '1', 1 => true,
+            false, 'false', '0', 0 => false,
+            null, 'null', '' => null,
+            default => true,
+        };
+        config([
+            'session.cookie' => 'student_session',
+            'session.secure' => $secure,
+            'session.http_only' => true,
+            'session.same_site' => 'lax',
+            'session.path' => '/',
+            'session.domain' => null,
+            'session.encrypt' => true,
+        ]);
         $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'student');
         $this->loadRoutesFrom(dirname(__DIR__).'/routes/web.php');
     }
