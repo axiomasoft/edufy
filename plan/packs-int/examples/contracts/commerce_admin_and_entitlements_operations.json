@@ -1,0 +1,743 @@
+{
+  "$comment": "Эталон ContractCatalog-совместимых операций владельца `commerce` для Admin BFF, Student BFF, Files и Community (v3.0; Audit B #15, #43, #48; Audit B2 #24, #41; A2 #35). Включает единую схему балансов двух кошельков (`unit`, `scale`, `available_credits_minor`, `reserved_credits_minor`, `included_remaining_minor`, `topup_remaining_minor`), валидные hex UUID и полный набор request+response JSON Schema.",
+  "owner": "commerce",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "commerce.entitlements.check_many",
+      "method": "POST",
+      "path": "/internal/v1/entitlements/check-many",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "entitlements.check-many.request.schema.json",
+      "responses": {
+        "200": "entitlements.check-many.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.entitlements.check_many",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Commerce\\CommunityEntitlementReader",
+          "method": "checkMany",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\CommerceCommunityEntitlementReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Commerce\\MessengerEntitlementReader",
+          "method": "checkMany",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\CommerceMessengerEntitlementReader"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Commerce\\FilesEntitlementReader",
+          "method": "checkMany",
+          "unavailable_adapter": "Files\\Infrastructure\\Unavailable\\CommerceFilesEntitlementReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000e101",
+          "correlation_id": "01940000-0000-7000-8000-00000000c201",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "entitlements.check_many"
+          },
+          "reason": null,
+          "payload": {
+            "actor_ref": "user:01920000-0000-7000-8000-000000000055",
+            "beneficiary_ref": "student:01920000-0000-7000-8000-000000000055",
+            "service_contexts": [
+              "school_lesson",
+              "home_homework"
+            ],
+            "feature_keys": [
+              "ai.credits",
+              "community.social",
+              "community.messenger",
+              "vaulter.ai.documents"
+            ],
+            "include_wallets": true
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000e101",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "evaluated_at": "2026-12-01T12:00:00Z",
+              "features": {
+                "ai.credits": {
+                  "outcome": "allow",
+                  "reason": "delegated_and_self_pay_active",
+                  "evaluated_attributes": {
+                    "allowed_models": [
+                      "gpt-4.1-mini",
+                      "gemini-2.5-flash"
+                    ],
+                    "rate_card_slug": "ru-school-standard-2026",
+                    "overage_ux_mode": "prompt_topup"
+                  }
+                },
+                "community.social": {
+                  "outcome": "allow",
+                  "reason": "plan_entitled",
+                  "evaluated_attributes": {
+                    "clubs_enabled": true,
+                    "showcase_promote_enabled": true
+                  }
+                },
+                "community.messenger": {
+                  "outcome": "allow",
+                  "reason": "plan_entitled",
+                  "evaluated_attributes": {
+                    "max_roster": 250,
+                    "voice_enabled": true,
+                    "polls_enabled": true
+                  }
+                },
+                "vaulter.ai.documents": {
+                  "outcome": "allow",
+                  "reason": "plan_entitled",
+                  "evaluated_attributes": {
+                    "rate_card_slug": "ru-school-standard-2026"
+                  }
+                }
+              },
+              "wallets": {
+                "school_lesson": {
+                  "unit": "credit",
+                  "scale": 4,
+                  "available_credits_minor": "125000",
+                  "reserved_credits_minor": "15000",
+                  "included_remaining_minor": "100000",
+                  "topup_remaining_minor": "25000",
+                  "overage_ux_mode": "request_ministry_quota"
+                },
+                "home_homework": {
+                  "unit": "credit",
+                  "scale": 4,
+                  "available_credits_minor": "450000",
+                  "reserved_credits_minor": "0",
+                  "included_remaining_minor": "200000",
+                  "topup_remaining_minor": "250000",
+                  "overage_ux_mode": "prompt_topup"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.overage_consents.manage",
+      "method": "POST",
+      "path": "/internal/v1/overage-consents/manage",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "overage-consents.manage.request.schema.json",
+      "responses": {
+        "200": "overage-consents.manage.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.overage_consents.manage",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000e102",
+          "correlation_id": "01940000-0000-7000-8000-00000000c202",
+          "causation_id": null,
+          "actor_credential": "staff-audience-token-redacted",
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "overage_consents.manage"
+          },
+          "reason": "director_approved_monthly_overage_cap",
+          "expected_revision": 0,
+          "payload": {
+            "action": "upsert",
+            "payer_ref": "school:01920000-0000-7000-8000-000000000001",
+            "feature_key": "ai.credits",
+            "billing_profile_id": "01920000-0000-7000-8000-00000000ab01",
+            "cap_minor": "500000",
+            "overage_ux_mode": "postpaid",
+            "valid_from": "2026-12-01T00:00:00Z",
+            "valid_to": "2027-01-01T00:00:00Z"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000e102",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "consent_id": "01940000-0000-7000-8000-00000000ac01",
+              "status": "active",
+              "cap_minor": "500000",
+              "overage_ux_mode": "postpaid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.documents.list",
+      "method": "POST",
+      "path": "/internal/v1/documents/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "documents.list.request.schema.json",
+      "responses": {
+        "200": "documents.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.documents.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000e103",
+          "correlation_id": "01940000-0000-7000-8000-00000000c203",
+          "causation_id": null,
+          "actor_credential": "staff-audience-token-redacted",
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "documents.list"
+          },
+          "reason": null,
+          "payload": {
+            "billing_account_ref": "acct:school:01920000-0000-7000-8000-000000000001",
+            "document_types": [
+              "invoice",
+              "act",
+              "upd",
+              "credit_note"
+            ],
+            "period_from": "2026-01-01",
+            "period_to": "2026-12-31",
+            "cursor": null,
+            "limit": 50
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000e103",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "items": [
+                {
+                  "legal_document_ref": "doc:inv:2026-000001",
+                  "legal_number": "СЧ-2026-000001",
+                  "document_type": "invoice",
+                  "status": "issued",
+                  "currency": "RUB",
+                  "subtotal_minor": 100000,
+                  "tax_minor": 22000,
+                  "total_minor": 122000,
+                  "issued_at": "2026-12-01T10:00:00Z",
+                  "node_id": "01940000-0000-7000-8000-00000000f001",
+                  "revision_id": "01940000-0000-7000-8000-00000000f002",
+                  "blob_ref": "vaulter:01940000-0000-7000-8000-00000000f001:01940000-0000-7000-8000-00000000f002:blob:01940000-0000-7000-8000-00000000f003"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.payments.reconcile",
+      "method": "POST",
+      "path": "/internal/v1/payments/reconcile",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "payments.reconcile.request.schema.json",
+      "responses": {
+        "200": "payments.reconcile.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.payments.reconcile",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000e104",
+          "correlation_id": "01940000-0000-7000-8000-00000000c204",
+          "causation_id": null,
+          "actor_credential": "staff-audience-token-redacted",
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "payments.reconcile"
+          },
+          "reason": "1c_bank_statement_import",
+          "expected_revision": null,
+          "payload": {
+            "mode": "bank_transfer_confirm",
+            "invoice_ref": "inv:2026-000001",
+            "bank_statement_doc_id": "stmt-2026-12-01-42",
+            "payer_inn": "7707083893",
+            "amount_minor": 122000,
+            "currency": "RUB",
+            "value_date": "2026-12-01"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000e104",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "payment_operation_ref": "payop:01940000-0000-7000-8000-00000000f901",
+              "outcome": "succeeded",
+              "allocated_invoice_ref": "inv:2026-000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.credit_policies.manage",
+      "method": "POST",
+      "path": "/internal/v1/credit-policies/manage",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "credit-policies.manage.request.schema.json",
+      "responses": {
+        "200": "credit-policies.manage.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.credit_policies.manage",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000e105",
+          "correlation_id": "01940000-0000-7000-8000-00000000c205",
+          "causation_id": null,
+          "actor_credential": "staff-audience-token-redacted",
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "credit_policies.manage"
+          },
+          "reason": "configure_daily_student_sublimit",
+          "expected_revision": 0,
+          "payload": {
+            "action": "set_sublimit",
+            "subject_ref": "school:01920000-0000-7000-8000-000000000001",
+            "target_level": "student",
+            "feature_key": "ai.credits",
+            "calendar_period": "daily",
+            "timezone": "Europe/Moscow",
+            "sublimit_minor": "50000",
+            "hard_stop": true
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000e105",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "binding_id": "01940000-0000-7000-8000-00000000db01",
+              "sublimit_minor": "50000",
+              "calendar_period": "daily",
+              "timezone": "Europe/Moscow"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "schemas": {
+    "entitlements.check-many.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/entitlements.check-many.request.schema.json",
+      "title": "commerce.entitlements.check_many request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["actor_ref", "beneficiary_ref", "service_contexts", "feature_keys", "include_wallets"],
+          "additionalProperties": false,
+          "properties": {
+            "actor_ref": { "type": "string", "pattern": "^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "beneficiary_ref": { "type": "string", "pattern": "^(school|student|parent|tutor|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "service_contexts": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": { "enum": ["school_lesson", "home_homework", "tutor_workspace"] }
+            },
+            "feature_keys": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+            },
+            "include_wallets": { "type": "boolean" }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "entitlements.check-many.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/entitlements.check-many.response.schema.json",
+      "title": "commerce.entitlements.check_many response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["evaluated_at", "features", "wallets"],
+              "additionalProperties": false,
+              "properties": {
+                "evaluated_at": { "type": "string", "format": "date-time" },
+                "features": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["outcome", "reason", "evaluated_attributes"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "outcome": { "enum": ["allow", "deny"] },
+                      "reason": { "type": "string", "minLength": 1, "maxLength": 120 },
+                      "evaluated_attributes": { "type": "object" }
+                    }
+                  }
+                },
+                "wallets": {
+                  "type": "object",
+                  "$comment": "Unified dual-wallet balance contract (B2 #41): available_credits_minor = included_remaining_minor + topup_remaining_minor (spendable unreserved balance); reserved_credits_minor = currently held in active reservations.",
+                  "additionalProperties": false,
+                  "properties": {
+                    "school_lesson": { "$ref": "#/$defs/wallet_balance" },
+                    "home_homework": { "$ref": "#/$defs/wallet_balance" },
+                    "tutor_workspace": { "$ref": "#/$defs/wallet_balance" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "wallet_balance": {
+          "type": "object",
+          "required": [
+            "unit",
+            "scale",
+            "available_credits_minor",
+            "reserved_credits_minor",
+            "included_remaining_minor",
+            "topup_remaining_minor",
+            "overage_ux_mode"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": { "const": "credit" },
+            "scale": { "const": 4 },
+            "available_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "reserved_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "included_remaining_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "topup_remaining_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "overage_ux_mode": { "enum": ["hard_stop", "prompt_topup", "postpaid", "request_ministry_quota"] }
+          }
+        }
+      }
+    },
+    "overage-consents.manage.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/overage-consents.manage.request.schema.json",
+      "title": "commerce.overage_consents.manage request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["action", "payer_ref", "feature_key", "billing_profile_id", "cap_minor", "overage_ux_mode", "valid_from", "valid_to"],
+          "additionalProperties": false,
+          "properties": {
+            "action": { "enum": ["upsert", "revoke"] },
+            "payer_ref": { "type": "string", "pattern": "^(school|ministry|parent|tutor):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "feature_key": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "billing_profile_id": { "type": "string", "format": "uuid" },
+            "cap_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "overage_ux_mode": { "enum": ["hard_stop", "prompt_topup", "postpaid", "request_ministry_quota"] },
+            "valid_from": { "type": "string", "format": "date-time" },
+            "valid_to": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "overage-consents.manage.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/overage-consents.manage.response.schema.json",
+      "title": "commerce.overage_consents.manage response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["consent_id", "status", "cap_minor", "overage_ux_mode"],
+              "additionalProperties": false,
+              "properties": {
+                "consent_id": { "type": "string", "format": "uuid" },
+                "status": { "enum": ["active", "revoked"] },
+                "cap_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "overage_ux_mode": { "enum": ["hard_stop", "prompt_topup", "postpaid", "request_ministry_quota"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "documents.list.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/documents.list.request.schema.json",
+      "title": "commerce.documents.list request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["billing_account_ref", "document_types", "period_from", "period_to", "cursor", "limit"],
+          "additionalProperties": false,
+          "properties": {
+            "billing_account_ref": { "type": "string", "minLength": 1, "maxLength": 255 },
+            "document_types": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "enum": ["invoice", "act", "upd", "credit_note", "correction"] }
+            },
+            "period_from": { "type": "string", "format": "date" },
+            "period_to": { "type": "string", "format": "date" },
+            "cursor": { "type": ["string", "null"] },
+            "limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "documents.list.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/documents.list.response.schema.json",
+      "title": "commerce.documents.list response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["items", "next_cursor"],
+              "additionalProperties": false,
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "legal_document_ref",
+                      "legal_number",
+                      "document_type",
+                      "status",
+                      "currency",
+                      "subtotal_minor",
+                      "tax_minor",
+                      "total_minor",
+                      "issued_at",
+                      "node_id",
+                      "revision_id",
+                      "blob_ref"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "legal_document_ref": { "type": "string", "minLength": 1 },
+                      "legal_number": { "type": "string", "minLength": 1 },
+                      "document_type": { "enum": ["invoice", "act", "upd", "credit_note", "correction"] },
+                      "status": { "enum": ["issued", "corrected", "voided"] },
+                      "currency": { "const": "RUB" },
+                      "subtotal_minor": { "type": "integer", "minimum": 0 },
+                      "tax_minor": { "type": "integer", "minimum": 0 },
+                      "total_minor": { "type": "integer", "minimum": 0 },
+                      "issued_at": { "type": "string", "format": "date-time" },
+                      "node_id": { "type": "string", "format": "uuid" },
+                      "revision_id": { "type": "string", "format": "uuid" },
+                      "blob_ref": { "type": "string", "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:.+$" }
+                    }
+                  }
+                },
+                "next_cursor": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "payments.reconcile.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/payments.reconcile.request.schema.json",
+      "title": "commerce.payments.reconcile request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["mode", "invoice_ref", "bank_statement_doc_id", "payer_inn", "amount_minor", "currency", "value_date"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "enum": ["bank_transfer_confirm", "acquiring_reconcile"] },
+            "invoice_ref": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "bank_statement_doc_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "payer_inn": { "type": "string", "pattern": "^([0-9]{10}|[0-9]{12})$" },
+            "amount_minor": { "type": "integer", "minimum": 1 },
+            "currency": { "const": "RUB" },
+            "value_date": { "type": "string", "format": "date" }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "payments.reconcile.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/payments.reconcile.response.schema.json",
+      "title": "commerce.payments.reconcile response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["payment_operation_ref", "outcome", "allocated_invoice_ref"],
+              "additionalProperties": false,
+              "properties": {
+                "payment_operation_ref": { "type": "string", "minLength": 1, "maxLength": 128 },
+                "outcome": { "enum": ["succeeded", "pending", "failed"] },
+                "allocated_invoice_ref": { "type": "string", "minLength": 1, "maxLength": 120 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "credit-policies.manage.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-policies.manage.request.schema.json",
+      "title": "commerce.credit_policies.manage request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["action", "subject_ref", "target_level", "feature_key", "calendar_period", "timezone", "sublimit_minor", "hard_stop"],
+          "additionalProperties": false,
+          "properties": {
+            "action": { "enum": ["set_sublimit", "clear_sublimit"] },
+            "subject_ref": { "type": "string", "pattern": "^(school|ministry|parent|tutor):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "target_level": { "enum": ["school", "class", "teacher", "student", "child"] },
+            "feature_key": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "calendar_period": { "enum": ["daily", "weekly", "monthly", "academic_year"] },
+            "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "sublimit_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "hard_stop": { "type": "boolean" }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "credit-policies.manage.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-policies.manage.response.schema.json",
+      "title": "commerce.credit_policies.manage response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["binding_id", "sublimit_minor", "calendar_period", "timezone"],
+              "additionalProperties": false,
+              "properties": {
+                "binding_id": { "type": "string", "format": "uuid" },
+                "sublimit_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "calendar_period": { "enum": ["daily", "weekly", "monthly", "academic_year"] },
+                "timezone": { "type": "string", "minLength": 1, "maxLength": 64 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

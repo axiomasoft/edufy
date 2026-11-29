@@ -1,0 +1,111 @@
+{
+  "_comment": "Целевые дополнения к apps/commerce/service.json после Фаз 1, 5, 6, 7 и 9. Существующие v1-операции commerce.reservations.{reserve,capture,release,renew,status} остаются 100% неизменными ради N-1 совместимости; расширенный протокол вынесен в commerce.reservations.{budget_preview,reserve_v2,authorize_dispatch,capture_v2,release_v2,renew_v2,status_v2}. НЕ включает school.tenants.read (platform-only 403) и НЕ включает community-only files.references.visibility — для активов витрины используется files.commerce_assets.issue_read_grant. События billing.balance.low и billing.burn.threshold расширяются версией v2 (v1 сохраняется без ломки additionalProperties:false).",
+  "id": "commerce",
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "commerce"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides_add": {
+    "http": [
+      "commerce.b2b.quotes.approve",
+      "commerce.b2b.quotes.convert",
+      "commerce.b2b.quotes.request",
+      "commerce.billing_profiles.read",
+      "commerce.billing_profiles.upsert",
+      "commerce.billing_profiles.verify",
+      "commerce.credit_policies.manage",
+      "commerce.crm.draft_order.create",
+      "commerce.documents.list",
+      "commerce.entitlements.check_many",
+      "commerce.overage_consents.manage",
+      "commerce.payments.reconcile",
+      "commerce.quota.delegations.assign",
+      "commerce.quota.delegations.sublimit",
+      "commerce.quota.delegations.transfer",
+      "commerce.reservations.authorize_dispatch",
+      "commerce.reservations.budget_preview",
+      "commerce.reservations.capture_v2",
+      "commerce.reservations.release_v2",
+      "commerce.reservations.renew_v2",
+      "commerce.reservations.reserve_v2",
+      "commerce.reservations.status_v2",
+      "commerce.storefront.cart",
+      "commerce.storefront.catalog",
+      "commerce.storefront.checkout",
+      "commerce.storefront.orders",
+      "commerce.tariffs.manage"
+    ],
+    "events": [
+      "billing.discrepancy.recorded",
+      "billing.invoice.issued",
+      "billing.overage.billed",
+      "billing.payment.outcome",
+      "commerce.order.paid",
+      "commerce.subscription.changed"
+    ],
+    "events_version_additions": {
+      "billing.balance.low": {
+        "keep_v1": true,
+        "add_v2": {
+          "new_fields": [
+            "overage_ux_mode",
+            "billing_mode",
+            "account_ref"
+          ],
+          "overage_ux_mode_enum": [
+            "hard_stop",
+            "prompt_topup",
+            "postpaid",
+            "request_ministry_quota"
+          ]
+        }
+      },
+      "billing.burn.threshold": {
+        "keep_v1": true,
+        "add_v2": {
+          "new_fields": [
+            "overage_ux_mode",
+            "billing_mode",
+            "account_ref"
+          ],
+          "overage_ux_mode_enum": [
+            "hard_stop",
+            "prompt_topup",
+            "postpaid",
+            "request_ministry_quota"
+          ]
+        }
+      }
+    }
+  },
+  "consumes_add": {
+    "http": [
+      "files.commerce_assets.issue_read_grant",
+      "files.documents.apply_legal_hold",
+      "files.documents.issue_read_grant",
+      "files.documents.store_immutable",
+      "files.documents.uploads.init",
+      "files.documents.verify_integrity",
+      "government.jurisdictions.read",
+      "government.territories.read",
+      "school.actor_context.resolve",
+      "school.billing_profile.read",
+      "school.enrollment.verify",
+      "school.structure.read"
+    ],
+    "events": [
+      "ai.usage.window_closed",
+      "contingent.school_enrollment.closed",
+      "gov.school.jurisdiction_changed",
+      "identity.guardianship.revoked",
+      "school.billing_profile.changed",
+      "showcase.enrollment.activated"
+    ]
+  }
+}

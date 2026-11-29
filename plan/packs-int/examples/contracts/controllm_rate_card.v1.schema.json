@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:axiomasoft:controllm:rate_card:v1",
+  "title": "ControLLM Signed Immutable RateCardSnapshot v1",
+  "description": "Подписанная иммутабельная rate-карта и политика конвертации ControLLM (Canonical v3.0: markup_bps аддитивный в 0..100000 с множителем (10000 + markup_bps), pre-flight cap <= 10^15 micros / <= 10^28 credits minor, опциональный cost_multiplier_fallback для usage=null в explicit_per_model_weights).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "slug",
+    "version",
+    "issuer_key_id",
+    "signature",
+    "currency",
+    "valid_from",
+    "valid_until",
+    "bound_evidence",
+    "entry",
+    "credit_policy"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "slug": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "version": { "type": "integer", "minimum": 1 },
+    "issuer_key_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "signature": { "type": "string", "minLength": 32, "maxLength": 512 },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "valid_from": { "type": "string", "format": "date-time" },
+    "valid_until": { "type": "string", "format": "date-time" },
+    "bound_evidence": { "type": "string", "minLength": 1, "maxLength": 255 },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "model",
+        "billing_mode",
+        "thinking_included_in_output",
+        "supports_max_output_tokens",
+        "supports_max_reasoning_tokens",
+        "input_per_million_micros",
+        "output_per_million_micros",
+        "reasoning_per_million_micros",
+        "embedding_per_million_micros",
+        "audio_input_per_minute_micros",
+        "audio_output_per_minute_micros",
+        "per_image_micros",
+        "per_ocr_page_micros",
+        "storage_per_token_hour_micros",
+        "fixed_call_micros",
+        "cache_create_micros"
+      ],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "billing_mode": { "enum": ["metered_api", "subscription_quota", "byok"] },
+        "thinking_included_in_output": { "type": "boolean" },
+        "supports_max_output_tokens": { "type": "boolean" },
+        "supports_max_reasoning_tokens": { "type": "boolean" },
+        "input_per_million_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "cached_input_per_million_micros": { "type": ["integer", "null"], "minimum": 0, "maximum": 1000000000000 },
+        "cache_write_per_million_micros": { "type": ["integer", "null"], "minimum": 0, "maximum": 1000000000000 },
+        "output_per_million_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "reasoning_per_million_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "embedding_per_million_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "audio_input_per_minute_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "audio_output_per_minute_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "per_image_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "per_ocr_page_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "storage_per_token_hour_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "fixed_call_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+        "cache_create_micros": { "type": "integer", "minimum": 0, "maximum": 1000000000000 }
+      }
+    },
+    "credit_policy": {
+      "oneOf": [
+        {
+          "title": "ReferenceModelAnchorPolicy",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "conversion_mode",
+            "credit_scale",
+            "reference_cost_micros_per_credit",
+            "margin_bps"
+          ],
+          "properties": {
+            "version": { "type": "integer", "minimum": 1 },
+            "conversion_mode": { "const": "reference_model_anchor" },
+            "credit_scale": { "type": "integer", "minimum": 0, "maximum": 6 },
+            "reference_cost_micros_per_credit": { "type": "integer", "minimum": 1, "maximum": 1000000000000 },
+            "margin_bps": { "type": "integer", "minimum": 10000, "maximum": 1000000 }
+          }
+        },
+        {
+          "title": "CostMultiplierPolicy",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "conversion_mode",
+            "credit_scale",
+            "credit_price_micros",
+            "markup_bps"
+          ],
+          "properties": {
+            "version": { "type": "integer", "minimum": 1 },
+            "conversion_mode": { "const": "cost_multiplier" },
+            "credit_scale": { "type": "integer", "minimum": 0, "maximum": 6 },
+            "credit_price_micros": { "type": "integer", "minimum": 1, "maximum": 1000000000000 },
+            "markup_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "description": "Аддитивная наценка в базисных пунктах (0..100000): множитель = (10000 + markup_bps) / 10000 (0 => 1.0000x, 1 => 1.0001x, 10000 => 2.0000x)."
+            }
+          }
+        },
+        {
+          "title": "ExplicitPerModelWeightsPolicy",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "conversion_mode",
+            "credit_scale",
+            "explicit_weights"
+          ],
+          "properties": {
+            "version": { "type": "integer", "minimum": 1 },
+            "conversion_mode": { "const": "explicit_per_model_weights" },
+            "credit_scale": { "type": "integer", "minimum": 0, "maximum": 6 },
+            "explicit_weights": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input_per_million_minor",
+                "cached_input_per_million_minor",
+                "cache_write_per_million_minor",
+                "output_per_million_minor",
+                "reasoning_per_million_minor",
+                "embedding_per_million_minor",
+                "audio_input_per_minute_minor",
+                "audio_output_per_minute_minor",
+                "per_image_minor",
+                "per_ocr_page_minor",
+                "storage_per_token_hour_minor",
+                "fixed_call_minor",
+                "cache_create_minor"
+              ],
+              "properties": {
+                "input_per_million_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "cached_input_per_million_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "cache_write_per_million_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "output_per_million_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "reasoning_per_million_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "embedding_per_million_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "audio_input_per_minute_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "audio_output_per_minute_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "per_image_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "per_ocr_page_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "storage_per_token_hour_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "fixed_call_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "cache_create_minor": { "type": "integer", "minimum": 0, "maximum": 1000000000000 }
+              }
+            },
+            "cost_multiplier_fallback": {
+              "description": "Опциональный fallback при usage=null с подтверждённой суммой confirmed_amount: если задан — пересчитывает confirmed_amount без выдумывания токенов; если null — запись помечается reconciliation_required=true.",
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["credit_price_micros", "markup_bps"],
+                  "properties": {
+                    "credit_price_micros": { "type": "integer", "minimum": 1, "maximum": 1000000000000 },
+                    "markup_bps": { "type": "integer", "minimum": 0, "maximum": 100000 }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

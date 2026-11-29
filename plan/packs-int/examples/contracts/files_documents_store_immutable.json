@@ -1,0 +1,345 @@
+{
+  "$comment": "Эталон полного пакета артефактов Edufy ContractCatalog для операции files.documents.store_immutable (v3.0, закрывает Audit A2 #30-#32 и Audit B2 #12): (1) catalog_entry для contracts/files/http/v1/operations.json, (2) закрытая request_schema для contracts/files/http/v1/documents.store-immutable.request.schema.json (drive_profile, folder_path, filename, content_type, document_category, reporting_year, legal_hold, string-only properties, oneOf content_base64 vs staged_upload_id — БЕЗ byte_size и БЕЗ upload_key!), (3) response_schema для contracts/files/http/v1/documents.store-immutable.response.schema.json с исключительной верхней границей 402-ФЗ ст. 29 `(reportingYear + minYears + 1)-01-01T00:00:00Z`.",
+  "catalog_entry": {
+    "id": "files.documents.store_immutable",
+    "method": "POST",
+    "path": "/internal/v1/documents/store-immutable",
+    "kind": "command",
+    "idempotent": true,
+    "idempotency_retention_days": 30,
+    "timeout_class": "sensitive",
+    "request": "documents.store-immutable.request.schema.json",
+    "responses": {
+      "200": "documents.store-immutable.response.schema.json",
+      "error": "../../../_shared/error.schema.json"
+    },
+    "source": "owner_protocol",
+    "status": "active",
+    "implemented_in": "contract:files.documents.store_immutable",
+    "ports": [
+      {
+        "consumer_service": "commerce",
+        "consumer_module": "Billing",
+        "port": "Billing\\Application\\Ports\\Files\\StoreLegalDocument",
+        "method": "storeImmutable",
+        "adapter": "Billing\\Infrastructure\\Billium\\VaulterDocumentStorage"
+      },
+      {
+        "consumer_service": "school",
+        "consumer_module": "SchoolOrg",
+        "port": "SchoolOrg\\Application\\Ports\\Files\\StoreCrmDocument",
+        "method": "storeImmutable",
+        "adapter": "SchoolOrg\\Infrastructure\\Clients\\Files\\HttpStoreCrmDocument"
+      }
+    ],
+    "examples": {
+      "request": {
+        "operation_id": "01950000-0000-7000-8000-00000000a101",
+        "correlation_id": "01950000-0000-7000-8000-00000000c101",
+        "causation_id": null,
+        "actor_credential": "opaque-ephemeral-service-or-actor-credential",
+        "scope": {
+          "type": "school",
+          "owner": "files",
+          "id": "01950000-0000-7000-8000-000000000001",
+          "purpose": "documents.store_immutable"
+        },
+        "reason": "billium_legal_document_issue",
+        "expected_revision": null,
+        "payload": {
+          "drive_profile": "billing_legal_docs",
+          "folder_path": "/live/invoice/2026/11",
+          "filename": "INV-2026-000042.pdf",
+          "content_type": "application/pdf",
+          "document_category": "invoice",
+          "reporting_year": 2026,
+          "content_base64": "JVBERi0xLjcKJSBtaW5pbWFsIHBkZiBleGFtcGxlCg==",
+          "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+          "legal_hold": {
+            "reason": "statutory_accounting_402fz",
+            "requested_until": "2032-01-01T00:00:00Z"
+          },
+          "properties": {
+            "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+            "environment": "live",
+            "seller_ref": "seller:edufy-ru-01",
+            "legal_document_ref": "ldoc:live:INV-2026-000042",
+            "document_number": "INV-2026-000042",
+            "upload_key": "render:live:01950000-0000-7000-8000-000000000222"
+          }
+        }
+      },
+      "response": {
+        "operation_id": "01950000-0000-7000-8000-00000000a101",
+        "status": "done",
+        "revision": 1,
+        "data": {
+          "result": {
+            "drive_id": "01950000-0000-7000-8000-00000000d001",
+            "node_id": "01950000-0000-7000-8000-000000001001",
+            "file_id": "01950000-0000-7000-8000-00000000f001",
+            "revision_id": "01950000-0000-7000-8000-000000002001",
+            "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+            "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+            "size_bytes": 31,
+            "encrypted": true,
+            "scan_status": "clean",
+            "legal_hold_id": "01950000-0000-7000-8000-000000003001",
+            "effective_hold_until": "2032-01-01T00:00:00Z",
+            "statutory_floor_until": "2032-01-01T00:00:00Z"
+          }
+        }
+      },
+      "error": {
+        "code": "invalid",
+        "operation_id": "01950000-0000-7000-8000-00000000a101",
+        "correlation_id": "01950000-0000-7000-8000-00000000c101",
+        "retryable": false,
+        "outcome": "not_applied",
+        "details": [
+          {
+            "pointer": "/payload/expected_sha256",
+            "reason": "files.scan.infected"
+          }
+        ]
+      }
+    }
+  },
+  "request_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.edufy.internal/files/http/v1/documents.store-immutable.request.schema.json",
+    "title": "files.documents.store_immutable request",
+    "allOf": [
+      {
+        "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+      }
+    ],
+    "properties": {
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "drive_profile",
+          "folder_path",
+          "filename",
+          "content_type",
+          "document_category",
+          "reporting_year",
+          "legal_hold",
+          "properties",
+          "expected_sha256"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "content_base64",
+              "expected_sha256"
+            ],
+            "not": {
+              "required": [
+                "staged_upload_id"
+              ]
+            }
+          },
+          {
+            "required": [
+              "staged_upload_id",
+              "expected_sha256"
+            ],
+            "not": {
+              "required": [
+                "content_base64"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "drive_profile": {
+            "enum": [
+              "billing_legal_docs",
+              "crm_school_vault",
+              "school_materials"
+            ]
+          },
+          "folder_path": {
+            "type": "string",
+            "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "content_type": {
+            "enum": [
+              "application/pdf",
+              "application/xml",
+              "text/xml",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "image/png",
+              "image/jpeg"
+            ]
+          },
+          "document_category": {
+            "enum": [
+              "invoice",
+              "act",
+              "upd",
+              "credit_note",
+              "correction",
+              "crm_contract"
+            ],
+            "$comment": "Сервер отображает invoice|act|upd|credit_note|correction -> accounting_primary (ст. 29 402-ФЗ, пол >= 5 лет после отчётного года, исключительная граница (reporting_year + minYears + 1)-01-01T00:00:00Z)."
+          },
+          "reporting_year": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2100
+          },
+          "content_base64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 20971520,
+            "$comment": "Inline Base64 <= 15 MiB decoded (15_728_640 raw bytes = 20_971_520 Base64 chars). Для файлов > 15 MiB обязателен staged_upload_id."
+          },
+          "staged_upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "$comment": "UUID сессии в v_upload_sessions (upload_id): сервер проверяет tenant_id, drive_id, created_by, status='assembled', неистёкший срок и серверно вычисленный sha256 на собранных байтах против expected_sha256."
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "legal_hold": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "enum": [
+                  "statutory_accounting_402fz",
+                  "litigation_hold",
+                  "regulatory_audit"
+                ]
+              },
+              "requested_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "$comment": "Опциональная исключительная верхняя граница UTC; null или пропуск при litigation_hold означает бессрочный hold; для 402-ФЗ сервер гарантирует >= (reporting_year + minYears + 1)-01-01T00:00:00Z."
+              }
+            }
+          },
+          "properties": {
+            "type": "object",
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "$comment": "Плоская map<string, string> — ТОЛЬКО строковые значения (никаких вложенных объектов или чисел!)."
+          }
+        }
+      }
+    },
+    "unevaluatedProperties": false
+  },
+  "response_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.edufy.internal/files/http/v1/documents.store-immutable.response.schema.json",
+    "title": "files.documents.store_immutable response",
+    "allOf": [
+      {
+        "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+      }
+    ],
+    "properties": {
+      "data": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result"
+        ],
+        "properties": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "drive_id",
+              "node_id",
+              "file_id",
+              "revision_id",
+              "blob_ref",
+              "sha256",
+              "size_bytes",
+              "encrypted",
+              "scan_status",
+              "legal_hold_id",
+              "effective_hold_until",
+              "statutory_floor_until"
+            ],
+            "properties": {
+              "drive_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "node_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "file_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "blob_ref": {
+                "type": "string",
+                "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "encrypted": {
+                "type": "boolean"
+              },
+              "scan_status": {
+                "enum": [
+                  "clean"
+                ]
+              },
+              "legal_hold_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "effective_hold_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "statutory_floor_until": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

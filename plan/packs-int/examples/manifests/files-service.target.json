@@ -1,0 +1,40 @@
+{
+  "_comment": "Целевые дополнения к apps/files/service.json (финальная цель после Фаз 3, 6 и 9): все 8 канонических операций Document/CRM Vault и Marketplace Assets (documents.uploads.init, documents.store_immutable, documents.issue_read_grant, documents.apply_legal_hold, documents.verify_integrity, drive.nodes.list, crm_vault.ensure_folder, commerce_assets.issue_read_grant), операции vaulter-ai, очереди сателлитов (sheets-exchange, vaulter-exchange, office-agent) и потребители Wire. ПОЭТАПНАЯ РАСКАТКА consumes.http (Audit A3 #18, B3 #20): в P3.5 в apps/files/service.json добавляется ТОЛЬКО уже существующая `ai.runs.request` (чтобы `php tools/bin/contracts check` оставался 100% GREEN в Фазе 3!); `commerce.entitlements.check_many` добавляется в P6.1 (когда commerce публикует её в provides.http); `ai.runs.events.read` добавляется в P6.3 (когда ai публикует её в provides.http).",
+  "id": "files",
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "files",
+        "sheets-exchange",
+        "vaulter-exchange",
+        "office-agent"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides_add": {
+    "http": [
+      "files.commerce_assets.issue_read_grant",
+      "files.crm_vault.ensure_folder",
+      "files.documents.apply_legal_hold",
+      "files.documents.issue_read_grant",
+      "files.documents.store_immutable",
+      "files.documents.uploads.init",
+      "files.documents.verify_integrity",
+      "files.drive.nodes.list",
+      "files.vaulter_ai.extract_document",
+      "files.vaulter_ai.index_status"
+    ],
+    "events": []
+  },
+  "consumes_add": {
+    "http": [
+      "ai.runs.events.read",
+      "ai.runs.request",
+      "commerce.entitlements.check_many"
+    ],
+    "events": []
+  }
+}

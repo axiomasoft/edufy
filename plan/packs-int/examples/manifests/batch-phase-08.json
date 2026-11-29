@@ -1,0 +1,22 @@
+[
+  {
+    "service": "community",
+    "module": "Messenger",
+    "suite": "unit"
+  },
+  {
+    "service": "community",
+    "module": "Messenger",
+    "suite": "integration"
+  },
+  {
+    "service": "community",
+    "module": "Social",
+    "suite": "unit"
+  },
+  {
+    "service": "community",
+    "module": "Social",
+    "suite": "integration"
+  }
+]

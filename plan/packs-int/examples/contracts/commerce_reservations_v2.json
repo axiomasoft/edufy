@@ -1,0 +1,1079 @@
+{
+  "$comment": "Эталон ContractCatalog-совместимого расширения contracts/commerce/http/v1/operations.json и полных схем для P6.3 (v3.0; Audit B2 #2, #6, #21, #24). КРИТИЧНО ДЛЯ N-1: существующие v1-операции commerce.reservations.{reserve,capture,release,renew,status} и их закрытые схемы ОСТАЮТСЯ 100% НЕИЗМЕННЫМИ, чтобы старые клиенты AiCore v1 / ContentStudio и `tools/bin/contracts compat` проходили с 0 breaking. Вместо изменения v1 вводятся выделенные v2-операции commerce.reservations.{budget_preview,reserve_v2,authorize_dispatch,capture_v2,release_v2,renew_v2,status_v2} с полным набором request+response JSON Schema, валидными hex UUID и криптографически проверяемым Ed25519 тестовым вектором.",
+  "owner": "commerce",
+  "version": "v1",
+  "v1_compatibility_guarantee": {
+    "unchanged_v1_operations": [
+      "commerce.reservations.reserve",
+      "commerce.reservations.capture",
+      "commerce.reservations.release",
+      "commerce.reservations.renew",
+      "commerce.reservations.status"
+    ],
+    "rule": "Existing v1 request and response schemas remain byte-identical so unmodified N-1 AiCore/ContentStudio clients and `tools/bin/contracts compat` (`superset(new, old)`) succeed with breaking=0."
+  },
+  "test_verification_keys": {
+    "edufy-rate-issuer-test-v1": {
+      "algorithm": "Ed25519",
+      "issuer_id": "edufy-ai-core",
+      "issuer_key_id": "edufy-rate-issuer-test-v1",
+      "test_ed25519_public_key_base64": "nHaI4eqexxK1gTzYPKcZIrkqC8BPm5fcfyF05wyMpyg=",
+      "public_key_base64": "nHaI4eqexxK1gTzYPKcZIrkqC8BPm5fcfyF05wyMpyg=",
+      "public_key_hex": "9c7688e1ea9ec712b5813cd83ca71922b92a0bc04f9b97dc7f2174e70c8ca728",
+      "signing_transcript_template": "controllm.rate_card_snapshot.v1\n{issuer_id}\n{issuer_key_id}\n{issued_at}\n{valid_until}\n{snapshot_sha256}\n{canonical_snapshot_json}",
+      "canonical_credit_policy_json": "{\"conversion_mode\":\"cost_multiplier\",\"credit_price_micros\":1000,\"credit_scale\":4,\"markup_bps\":2500,\"version\":1}",
+      "credit_policy_digest": "554046245bc14f6fe36cab66c8cbb7c3828a0df2b5c7c26d82cd4bdfff4d5c95",
+      "note": "Real verifiable Ed25519 test keypair generated from deterministic seed for CI/contract test vectors only (NEVER use in production). Canonical snapshot JSON passes controllm_rate_card.v1.schema.json with 0 errors and signature_base64 verifies over the exact signing_transcript_template."
+    }
+  },
+  "operations": [
+    {
+      "id": "commerce.reservations.budget_preview",
+      "method": "POST",
+      "path": "/internal/v1/reservations/budget-preview",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "reservations.budget-preview.request.schema.json",
+      "responses": {
+        "200": "reservations.budget-preview.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.budget_preview",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "budgetPreview",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b101",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.budget_preview"
+          },
+          "reason": null,
+          "payload": {
+            "account_ref": "school:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "feature_key": "ai.credits",
+            "beneficiary_ref": "student:01920000-0000-7000-8000-000000000055",
+            "actor_ref": "user:01920000-0000-7000-8000-000000000055"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b101",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "max_allowed_credits_minor": "2500",
+              "hard_stop": true,
+              "overage_ux_mode": "request_ministry_quota",
+              "remaining_included_minor": "2500",
+              "remaining_topup_minor": "0",
+              "remaining_overage_minor": "0",
+              "allowed_models": [
+                "gpt-4.1-mini",
+                "gemini-2.5-flash"
+              ],
+              "rate_card_slug": "ru-school-standard-2026"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.reserve_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/reserve-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.reserve-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.reserve-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.reserve_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "reserveV2",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b102",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.reserve_v2"
+          },
+          "reason": null,
+          "expected_revision": null,
+          "payload": {
+            "account_ref": "school:01920000-0000-7000-8000-000000000001",
+            "amount": {
+              "minor_units": "2500",
+              "unit": "credit"
+            },
+            "purpose": "ai.run.execution",
+            "lease_seconds": 30,
+            "service_context": "school_lesson",
+            "feature_key": "ai.credits",
+            "beneficiary_ref": "student:01920000-0000-7000-8000-000000000055",
+            "actor_ref": "user:01920000-0000-7000-8000-000000000055",
+            "credit_policy_digest": "554046245bc14f6fe36cab66c8cbb7c3828a0df2b5c7c26d82cd4bdfff4d5c95",
+            "rate_card_snapshot_signed": {
+              "issuer_id": "edufy-ai-core",
+              "issuer_key_id": "edufy-rate-issuer-test-v1",
+              "issued_at": "2026-01-01T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z",
+              "snapshot_sha256": "fc4d1cfd38606caf2490c4441a396866995cf2303801d1e92bd018729904cef3",
+              "canonical_snapshot_json": "{\"bound_evidence\":\"edufy:rate_card:ru-school-standard-2026:v1\",\"credit_policy\":{\"conversion_mode\":\"cost_multiplier\",\"credit_price_micros\":1000,\"credit_scale\":4,\"markup_bps\":2500,\"version\":1},\"currency\":\"RUB\",\"entry\":{\"audio_input_per_minute_micros\":0,\"audio_output_per_minute_micros\":0,\"billing_mode\":\"metered_api\",\"cache_create_micros\":0,\"cache_write_per_million_micros\":50000000,\"cached_input_per_million_micros\":10000000,\"embedding_per_million_micros\":0,\"fixed_call_micros\":0,\"input_per_million_micros\":40000000,\"model\":\"gpt-4.1-mini\",\"output_per_million_micros\":160000000,\"per_image_micros\":0,\"per_ocr_page_micros\":0,\"provider\":\"openai\",\"reasoning_per_million_micros\":160000000,\"storage_per_token_hour_micros\":0,\"supports_max_output_tokens\":true,\"supports_max_reasoning_tokens\":true,\"thinking_included_in_output\":false},\"issuer_key_id\":\"edufy-rate-issuer-test-v1\",\"schema_version\":1,\"signature\":\"ed25519:edufy-rate-issuer-test-v1:zS9k5S4ibN43wmu04IrqnP4+5I7BYzzzX+VLLW6bwEPBo5nuvKb/MwOhGZHycoJTiYYkuIIuxJ5VIz4cYPJZBA==\",\"slug\":\"ru-school-standard-2026\",\"valid_from\":\"2026-01-01T00:00:00Z\",\"valid_until\":\"2027-01-01T00:00:00Z\",\"version\":1}",
+              "signature_base64": "2wSa9GfxlD0Ke+vB+lEqr2cV+0gwtrXQumqDGPxpyXeehSK537eX53WwAuc7wMrJXkcps4luoOJX3RS2yFmgDQ=="
+            },
+            "upper_bounds": {
+              "uncached_input_tokens": 1200,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 512,
+              "reasoning_tokens": 256,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b102",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "lease_expires_at": "2026-12-01T12:00:30Z",
+              "state": "held",
+              "snapshot_id": "01940000-0000-7000-8000-00000000d001",
+              "state_version": 1,
+              "fence": 1,
+              "granted_credits_minor": "2500",
+              "max_allowed_credits_minor": "2500",
+              "included_max_minor": "2000",
+              "billable_max_minor": "500",
+              "hard_stop": true,
+              "overage_ux_mode": "prompt_topup",
+              "financial_owner": "tariffler",
+              "funding_sources": [
+                {
+                  "pool_id": "01940000-0000-7000-8000-00000000f001",
+                  "role": "primary_included",
+                  "reserved_minor": "2000"
+                },
+                {
+                  "pool_id": "01940000-0000-7000-8000-00000000f002",
+                  "role": "secondary_topup",
+                  "reserved_minor": "500"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.authorize_dispatch",
+      "method": "POST",
+      "path": "/internal/v1/reservations/authorize-dispatch",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.authorize-dispatch.request.schema.json",
+      "responses": {
+        "200": "reservations.authorize-dispatch.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.authorize_dispatch",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "authorizeDispatch",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b103",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": "01940000-0000-7000-8000-00000000b102",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.authorize_dispatch"
+          },
+          "reason": null,
+          "expected_revision": 1,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "state_version": 1,
+            "fence": 1,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e001:1"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b103",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "dispatch_authorized": true,
+              "state": "dispatching",
+              "state_version": 2,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e001:1",
+              "lease_expires_at": "2026-12-01T12:01:05Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.capture_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/capture-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.capture-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.capture-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.capture_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "captureV2",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b104",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": "01940000-0000-7000-8000-00000000b103",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.capture_v2"
+          },
+          "reason": null,
+          "expected_revision": 2,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "state_version": 2,
+            "fence": 2,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e001:1",
+            "actual_credits_minor": "1840",
+            "provider_receipt_ref": "provider:openai:chatcmpl-98765",
+            "evidence_hash": "f0a6fbf05f111d36928a82451e4de544b82fdd39594695ff5a581c90867c0894",
+            "usage_digest": "1911023e31f2ce6a77eb04653e8bb2dded83fc740547130c08192cd082fb43d4",
+            "overdraft_allowed": false,
+            "confirmed_breakdown": {
+              "uncached_input_tokens": 1100,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 310,
+              "reasoning_tokens": 120,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b104",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "state": "settled",
+              "state_version": 3,
+              "settled_credits_minor": "1840",
+              "released_credits_minor": "660",
+              "overdraft_credits_minor": "0",
+              "allocation_id": "01940000-0000-7000-8000-00000000a901"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.release_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/release-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.release-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.release-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.release_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "releaseV2",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b105",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.release_v2"
+          },
+          "reason": "hard_stop_unclampable",
+          "expected_revision": 1,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "state_version": 1,
+            "fence": 1,
+            "attempt": null,
+            "no_effect_ref": "edufy:pre_dispatch_cancel:01940000-0000-7000-8000-00000000a001"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b105",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "state": "released",
+              "state_version": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.renew_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/renew-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.renew-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.renew-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.renew_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "renewV2",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b106",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.renew_v2"
+          },
+          "reason": null,
+          "expected_revision": 2,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "lease_seconds": 60,
+            "state_version": 2,
+            "fence": 2
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b106",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "lease_expires_at": "2026-12-01T12:02:05Z",
+              "state_version": 3,
+              "fence": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.status_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/status-v2",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "reservations.status-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.status-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.status_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "statusV2",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b107",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.status_v2"
+          },
+          "reason": null,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b107",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "state": "dispatching",
+              "lease_expires_at": "2026-12-01T12:01:05Z",
+              "state_version": 2,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e001:1",
+              "financial_owner": "tariffler"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "schemas": {
+    "reservations.budget-preview.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.budget-preview.request.schema.json",
+      "title": "commerce.reservations.budget_preview request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["account_ref", "service_context", "feature_key"],
+          "additionalProperties": false,
+          "properties": {
+            "account_ref": { "type": "string", "maxLength": 255 },
+            "service_context": { "enum": ["school_lesson", "home_homework", "tutor_workspace"] },
+            "feature_key": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "beneficiary_ref": { "type": "string", "pattern": "^(school|student|parent|tutor|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "actor_ref": { "type": "string", "pattern": "^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.budget-preview.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.budget-preview.response.schema.json",
+      "title": "commerce.reservations.budget_preview response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": [
+                "max_allowed_credits_minor",
+                "hard_stop",
+                "overage_ux_mode",
+                "remaining_included_minor",
+                "remaining_topup_minor",
+                "remaining_overage_minor",
+                "allowed_models",
+                "rate_card_slug"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "max_allowed_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "hard_stop": { "type": "boolean" },
+                "overage_ux_mode": { "enum": ["hard_stop", "prompt_topup", "postpaid", "request_ministry_quota"] },
+                "remaining_included_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "remaining_topup_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "remaining_overage_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "allowed_models": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                "rate_card_slug": { "type": "string", "minLength": 1, "maxLength": 120 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservations.reserve-v2.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.reserve-v2.request.schema.json",
+      "title": "commerce.reservations.reserve_v2 request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": [
+            "account_ref",
+            "amount",
+            "purpose",
+            "lease_seconds",
+            "service_context",
+            "feature_key",
+            "beneficiary_ref",
+            "actor_ref",
+            "credit_policy_digest",
+            "rate_card_snapshot_signed",
+            "upper_bounds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "account_ref": { "type": "string", "maxLength": 255 },
+            "amount": {
+              "type": "object",
+              "required": ["minor_units", "unit"],
+              "additionalProperties": false,
+              "properties": {
+                "minor_units": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "unit": { "enum": ["credit", "XCR"] }
+              }
+            },
+            "purpose": { "type": "string", "maxLength": 255 },
+            "lease_seconds": { "type": "integer", "minimum": 0 },
+            "service_context": { "enum": ["school_lesson", "home_homework", "tutor_workspace"] },
+            "feature_key": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "beneficiary_ref": { "type": "string", "pattern": "^(school|student|parent|tutor|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "actor_ref": { "type": "string", "pattern": "^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "credit_policy_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "rate_card_snapshot_signed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuer_id",
+                "issuer_key_id",
+                "issued_at",
+                "valid_until",
+                "snapshot_sha256",
+                "canonical_snapshot_json",
+                "signature_base64"
+              ],
+              "properties": {
+                "issuer_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "issuer_key_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "issued_at": { "type": "string", "format": "date-time" },
+                "valid_until": { "type": "string", "format": "date-time" },
+                "snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "canonical_snapshot_json": { "type": "string", "minLength": 2, "maxLength": 65536 },
+                "signature_base64": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$" }
+              }
+            },
+            "upper_bounds": {
+              "type": "object",
+              "required": [
+                "uncached_input_tokens",
+                "cached_input_tokens",
+                "cache_write_tokens",
+                "output_tokens",
+                "reasoning_tokens",
+                "audio_input_ms",
+                "audio_output_ms",
+                "image_units",
+                "embedding_tokens",
+                "ocr_pages",
+                "cache_storage_token_hours"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "uncached_input_tokens": { "type": "integer", "minimum": 0 },
+                "cached_input_tokens": { "type": "integer", "minimum": 0 },
+                "cache_write_tokens": { "type": "integer", "minimum": 0 },
+                "output_tokens": { "type": "integer", "minimum": 0 },
+                "reasoning_tokens": { "type": "integer", "minimum": 0 },
+                "audio_input_ms": { "type": "integer", "minimum": 0 },
+                "audio_output_ms": { "type": "integer", "minimum": 0 },
+                "image_units": { "type": "integer", "minimum": 0 },
+                "embedding_tokens": { "type": "integer", "minimum": 0 },
+                "ocr_pages": { "type": "integer", "minimum": 0 },
+                "cache_storage_token_hours": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.reserve-v2.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.reserve-v2.response.schema.json",
+      "title": "commerce.reservations.reserve_v2 response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": [
+                "reservation_id",
+                "lease_expires_at",
+                "state",
+                "snapshot_id",
+                "state_version",
+                "fence",
+                "granted_credits_minor",
+                "max_allowed_credits_minor",
+                "included_max_minor",
+                "billable_max_minor",
+                "hard_stop",
+                "overage_ux_mode",
+                "financial_owner",
+                "funding_sources"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reservation_id": { "type": "string", "format": "uuid" },
+                "lease_expires_at": { "type": "string", "format": "date-time" },
+                "state": { "enum": ["held", "dispatching", "pending_reconciliation", "settled", "released", "expired"] },
+                "snapshot_id": { "type": "string", "format": "uuid" },
+                "state_version": { "type": "integer", "minimum": 1 },
+                "fence": { "type": "integer", "minimum": 1 },
+                "granted_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "max_allowed_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "included_max_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "billable_max_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "hard_stop": { "type": "boolean" },
+                "overage_ux_mode": { "enum": ["hard_stop", "prompt_topup", "postpaid", "request_ministry_quota"] },
+                "financial_owner": { "enum": ["legacy", "tariffler"] },
+                "funding_sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["pool_id", "role", "reserved_minor"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "pool_id": { "type": "string", "format": "uuid" },
+                      "role": { "enum": ["primary_included", "secondary_topup", "postpaid_overage"] },
+                      "reserved_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservations.authorize-dispatch.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.authorize-dispatch.request.schema.json",
+      "title": "commerce.reservations.authorize_dispatch request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["reservation_id", "state_version", "fence", "attempt"],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": { "type": "string", "format": "uuid" },
+            "state_version": { "type": "integer", "minimum": 1 },
+            "fence": { "type": "integer", "minimum": 1 },
+            "attempt": { "type": "string", "minLength": 1, "maxLength": 128 }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.authorize-dispatch.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.authorize-dispatch.response.schema.json",
+      "title": "commerce.reservations.authorize_dispatch response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["reservation_id", "dispatch_authorized", "state", "state_version", "fence", "attempt", "lease_expires_at"],
+              "additionalProperties": false,
+              "properties": {
+                "reservation_id": { "type": "string", "format": "uuid" },
+                "dispatch_authorized": { "type": "boolean" },
+                "state": { "enum": ["held", "dispatching", "pending_reconciliation", "settled", "released", "expired"] },
+                "state_version": { "type": "integer", "minimum": 1 },
+                "fence": { "type": "integer", "minimum": 1 },
+                "attempt": { "type": "string", "minLength": 1, "maxLength": 128 },
+                "lease_expires_at": { "type": "string", "format": "date-time" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservations.capture-v2.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.capture-v2.request.schema.json",
+      "title": "commerce.reservations.capture_v2 request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": [
+            "reservation_id",
+            "state_version",
+            "fence",
+            "attempt",
+            "actual_credits_minor",
+            "provider_receipt_ref",
+            "evidence_hash",
+            "usage_digest",
+            "overdraft_allowed",
+            "confirmed_breakdown"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": { "type": "string", "format": "uuid" },
+            "state_version": { "type": "integer", "minimum": 1 },
+            "fence": { "type": "integer", "minimum": 1 },
+            "attempt": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "actual_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+            "provider_receipt_ref": { "type": "string", "minLength": 1, "maxLength": 255 },
+            "evidence_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "usage_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "overdraft_allowed": { "type": "boolean" },
+            "confirmed_breakdown": {
+              "type": "object",
+              "required": [
+                "uncached_input_tokens",
+                "cached_input_tokens",
+                "cache_write_tokens",
+                "output_tokens",
+                "reasoning_tokens",
+                "audio_input_ms",
+                "audio_output_ms",
+                "image_units",
+                "embedding_tokens",
+                "ocr_pages",
+                "cache_storage_token_hours"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "uncached_input_tokens": { "type": "integer", "minimum": 0 },
+                "cached_input_tokens": { "type": "integer", "minimum": 0 },
+                "cache_write_tokens": { "type": "integer", "minimum": 0 },
+                "output_tokens": { "type": "integer", "minimum": 0 },
+                "reasoning_tokens": { "type": "integer", "minimum": 0 },
+                "audio_input_ms": { "type": "integer", "minimum": 0 },
+                "audio_output_ms": { "type": "integer", "minimum": 0 },
+                "image_units": { "type": "integer", "minimum": 0 },
+                "embedding_tokens": { "type": "integer", "minimum": 0 },
+                "ocr_pages": { "type": "integer", "minimum": 0 },
+                "cache_storage_token_hours": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.capture-v2.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.capture-v2.response.schema.json",
+      "title": "commerce.reservations.capture_v2 response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": [
+                "reservation_id",
+                "state",
+                "state_version",
+                "settled_credits_minor",
+                "released_credits_minor",
+                "overdraft_credits_minor",
+                "allocation_id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reservation_id": { "type": "string", "format": "uuid" },
+                "state": { "enum": ["settled", "conservatively_settled", "reconciled_overdraft"] },
+                "state_version": { "type": "integer", "minimum": 1 },
+                "settled_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "released_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "overdraft_credits_minor": { "type": "string", "pattern": "^[0-9]{1,38}$" },
+                "allocation_id": { "type": "string", "format": "uuid" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservations.release-v2.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.release-v2.request.schema.json",
+      "title": "commerce.reservations.release_v2 request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["reservation_id", "state_version", "fence", "attempt", "no_effect_ref"],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": { "type": "string", "format": "uuid" },
+            "state_version": { "type": "integer", "minimum": 1 },
+            "fence": { "type": "integer", "minimum": 1 },
+            "attempt": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+            "no_effect_ref": { "type": "string", "minLength": 1, "maxLength": 255 }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.release-v2.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.release-v2.response.schema.json",
+      "title": "commerce.reservations.release_v2 response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["reservation_id", "state", "state_version"],
+              "additionalProperties": false,
+              "properties": {
+                "reservation_id": { "type": "string", "format": "uuid" },
+                "state": { "enum": ["released"] },
+                "state_version": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservations.renew-v2.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.renew-v2.request.schema.json",
+      "title": "commerce.reservations.renew_v2 request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["reservation_id", "lease_seconds", "state_version", "fence"],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": { "type": "string", "format": "uuid" },
+            "lease_seconds": { "type": "integer", "minimum": 1 },
+            "state_version": { "type": "integer", "minimum": 1 },
+            "fence": { "type": "integer", "minimum": 1 }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.renew-v2.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.renew-v2.response.schema.json",
+      "title": "commerce.reservations.renew_v2 response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["reservation_id", "lease_expires_at", "state_version", "fence"],
+              "additionalProperties": false,
+              "properties": {
+                "reservation_id": { "type": "string", "format": "uuid" },
+                "lease_expires_at": { "type": "string", "format": "date-time" },
+                "state_version": { "type": "integer", "minimum": 1 },
+                "fence": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservations.status-v2.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.status-v2.request.schema.json",
+      "title": "commerce.reservations.status_v2 request",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/command.schema.json" }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["reservation_id"],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": { "type": "string", "format": "uuid" }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reservations.status-v2.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.status-v2.response.schema.json",
+      "title": "commerce.reservations.status_v2 response",
+      "allOf": [
+        { "$ref": "https://contracts.edufy.internal/_shared/success.schema.json" }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": ["result"],
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "type": "object",
+              "required": ["reservation_id", "state", "lease_expires_at", "state_version", "fence", "attempt", "financial_owner"],
+              "additionalProperties": false,
+              "properties": {
+                "reservation_id": { "type": "string", "format": "uuid" },
+                "state": { "enum": ["held", "dispatching", "pending_reconciliation", "settled", "conservatively_settled", "reconciled_overdraft", "released", "expired"] },
+                "lease_expires_at": { "type": "string", "format": "date-time" },
+                "state_version": { "type": "integer", "minimum": 1 },
+                "fence": { "type": "integer", "minimum": 1 },
+                "attempt": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+                "financial_owner": { "enum": ["legacy", "tariffler"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

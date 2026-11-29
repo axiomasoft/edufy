@@ -1,0 +1,17 @@
+[
+  {
+    "service": "commerce",
+    "module": "Marketplace",
+    "suite": "unit"
+  },
+  {
+    "service": "commerce",
+    "module": "Marketplace",
+    "suite": "integration"
+  },
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "integration"
+  }
+]

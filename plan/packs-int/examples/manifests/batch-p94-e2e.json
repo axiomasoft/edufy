@@ -1,0 +1,74 @@
+[
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "integration",
+    "filter": "E2E_(01|02|03|04|05|10|13|14|19)"
+  },
+  {
+    "service": "commerce",
+    "module": "Marketplace",
+    "suite": "integration",
+    "filter": "E2E_(07|08|09|10|14|17)"
+  },
+  {
+    "service": "ai",
+    "module": "AiCore",
+    "suite": "integration",
+    "filter": "E2E_(03|04|06|11|12|18|24)"
+  },
+  {
+    "service": "files",
+    "module": "Files",
+    "suite": "integration",
+    "filter": "E2E_(04|09|15|17|21|22|23|24)"
+  },
+  {
+    "service": "community",
+    "module": "Messenger",
+    "suite": "integration",
+    "filter": "E2E_(15|16)"
+  },
+  {
+    "service": "community",
+    "module": "Social",
+    "suite": "integration",
+    "filter": "E2E_(09|16)"
+  },
+  {
+    "service": "public",
+    "module": "Showcase",
+    "suite": "integration",
+    "filter": "E2E_(09|17|20)"
+  },
+  {
+    "service": "school",
+    "module": "SchoolOrg",
+    "suite": "integration",
+    "filter": "E2E_(01|02|05|17|23)"
+  },
+  {
+    "service": "government",
+    "module": "Government",
+    "suite": "integration",
+    "filter": "E2E_(01|02)"
+  },
+  {
+    "service": "identity",
+    "module": "Identity",
+    "suite": "integration",
+    "filter": "E2E_(06|20)"
+  },
+  {
+    "service": "notifications",
+    "module": "Notifications",
+    "suite": "integration",
+    "filter": "E2E_15"
+  },
+  {
+    "service": "moderation",
+    "module": "Moderation",
+    "suite": "integration",
+    "filter": "E2E_16"
+  }
+]

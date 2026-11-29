@@ -1,0 +1,17 @@
+[
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "unit"
+  },
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "application"
+  },
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "integration"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "unit"
+  },
+  {
+    "service": "commerce",
+    "module": "Billing",
+    "suite": "integration"
+  },
+  {
+    "service": "ai",
+    "module": "AiCore",
+    "suite": "unit"
+  },
+  {
+    "service": "ai",
+    "module": "AiCore",
+    "suite": "integration"
+  }
+]

@@ -1,0 +1,633 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "manifest_version": "4.0",
+  "description": "Canonical 50-scenario qualification manifest (24 E2E + 26 Security) copied to tools/tests/packs-int-scenario-manifest.json in P9.4 and verified by tools/tests/verify-packs-int-matrix.php against current-run JUnit XML evidence (Audit B3 #26).",
+  "totals": {
+    "scenarios": 50,
+    "e2e": 24,
+    "security": 26
+  },
+  "scenarios": [
+    {
+      "id": "E2E-01",
+      "kind": "e2e",
+      "title": "Ministry annual budget to 12 monthly grants and delegated school sublimits without PII",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_01",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_01"},
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "E2E_01"},
+        {"service": "government", "module": "Government", "suite": "integration", "filter": "E2E_01"}
+      ]
+    },
+    {
+      "id": "E2E-02",
+      "kind": "e2e",
+      "title": "State school jurisdiction transfer (gov.school.jurisdiction_changed) and out-of-order revision handling",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_02",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_02"},
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "E2E_02"},
+        {"service": "government", "module": "Government", "suite": "integration", "filter": "E2E_02"}
+      ]
+    },
+    {
+      "id": "E2E-03",
+      "kind": "e2e",
+      "title": "Delegated plus topup spillover across rank=1 ministry and rank=2 school topup pools with reverse release",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_03",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_03"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_03"}
+      ]
+    },
+    {
+      "id": "E2E-04",
+      "kind": "e2e",
+      "title": "Overage signed ai.usage.window_closed to Billium invoice/act (22% VAT) and Vaulter 402-FZ legal hold",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_04",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_04"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_04"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_04"}
+      ]
+    },
+    {
+      "id": "E2E-05",
+      "kind": "e2e",
+      "title": "Private self_pay school cascading class-to-student daily sublimit with IANA timezone reset",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_05",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_05"},
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "E2E_05"}
+      ]
+    },
+    {
+      "id": "E2E-06",
+      "kind": "e2e",
+      "title": "Parent home_homework vs school_lesson pool isolation across GPT, Gemini and Loqum voice in scale-4 credits",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_06",
+      "min_tests": 1,
+      "targets": [
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_06"},
+        {"service": "identity", "module": "Identity", "suite": "integration", "filter": "E2E_06"}
+      ]
+    },
+    {
+      "id": "E2E-07",
+      "kind": "e2e",
+      "title": "Private tutor course listing and tutor_pack sale with 54-FZ fiscal receipt and tutor.seconds@v1 grant",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_07",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "E2E_07"}
+      ]
+    },
+    {
+      "id": "E2E-08",
+      "kind": "e2e",
+      "title": "Multi-seller cart placement coordinator (1 order_group + 3 orders) with PG cart exclusivity and line fulfillments",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_08",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "E2E_08"}
+      ]
+    },
+    {
+      "id": "E2E-09",
+      "kind": "e2e",
+      "title": "School public portal combining Showcase, isolated Commerz storefront, SocKit Posts::readMany and Vaulter",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_09",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "E2E_09"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_09"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "E2E_09"},
+        {"service": "public", "module": "Showcase", "suite": "integration", "filter": "E2E_09"}
+      ]
+    },
+    {
+      "id": "E2E-10",
+      "kind": "e2e",
+      "title": "B2B/B2G procurement QuoteRequest -> ApprovalFlow -> BilliumB2bInvoiceGateway -> bank statement reconcile",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_10",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_10"},
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "E2E_10"}
+      ]
+    },
+    {
+      "id": "E2E-11",
+      "kind": "e2e",
+      "title": "Hard-stop budget_preview and 11-modality OutputClampingCalculator combined output+reasoning cap enforcement",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_11",
+      "min_tests": 1,
+      "targets": [
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_11"}
+      ]
+    },
+    {
+      "id": "E2E-12",
+      "kind": "e2e",
+      "title": "authorize_dispatch WireResult::$replayed + local CAS, worker crash recovery and late verified receipt overdraft/refund",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_12",
+      "min_tests": 1,
+      "targets": [
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_12"}
+      ]
+    },
+    {
+      "id": "E2E-13",
+      "kind": "e2e",
+      "title": "YooKassa unknown payment recovery via CallbackCustody, inventory and UTC-microsecond HMAC AbsenceCertificate",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_13",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_13"}
+      ]
+    },
+    {
+      "id": "E2E-14",
+      "kind": "e2e",
+      "title": "Pre-PSP AI credit-pack refund freeze binding, partial/full voidGrant, findRefund recovery and CreditNote/54-FZ",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_14",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_14"},
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "E2E_14"}
+      ]
+    },
+    {
+      "id": "E2E-15",
+      "kind": "e2e",
+      "title": "Chatom + Reverb: edufy.file-ref, messenger.hide, subject erasure orchestrator, multi-recipient durable push",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_15",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_15"},
+        {"service": "community", "module": "Messenger", "suite": "integration", "filter": "E2E_15"},
+        {"service": "notifications", "module": "Notifications", "suite": "integration", "filter": "E2E_15"}
+      ]
+    },
+    {
+      "id": "E2E-16",
+      "kind": "e2e",
+      "title": "SocKit post -> Moderation prescreen -> posts.published -> BridgeEventIngestor (UUIDv7) -> chatom-forum visibility sync",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_16",
+      "min_tests": 1,
+      "targets": [
+        {"service": "community", "module": "Messenger", "suite": "integration", "filter": "E2E_16"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "E2E_16"},
+        {"service": "moderation", "module": "Moderation", "suite": "integration", "filter": "E2E_16"}
+      ]
+    },
+    {
+      "id": "E2E-17",
+      "kind": "e2e",
+      "title": "CRM enrollment saga: ApproveRequest -> shw_enrollment_order_sagas -> crm_school_vault -> ActivateRequest -> Marketplace/Billium",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_17",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "E2E_17"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_17"},
+        {"service": "public", "module": "Showcase", "suite": "integration", "filter": "E2E_17"},
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "E2E_17"}
+      ]
+    },
+    {
+      "id": "E2E-18",
+      "kind": "e2e",
+      "title": "ControLLM bit-exact parity against real Agelto PricingSnapshot, ProviderUsage and AgentHubReceiptPolicy fixtures",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_18",
+      "min_tests": 1,
+      "targets": [
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_18"}
+      ]
+    },
+    {
+      "id": "E2E-19",
+      "kind": "e2e",
+      "title": "8-wave credit-account cutover to Tariffler with N-1 in-flight settlement and exact grant_void-aware rollback",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_19",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "E2E_19"}
+      ]
+    },
+    {
+      "id": "E2E-20",
+      "kind": "e2e",
+      "title": "Admin BFF (scoped staff exchange, --no-dev), Student BFF (4 live relays + schema-valid submitTurn) and Public BFF",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_20",
+      "min_tests": 1,
+      "targets": [
+        {"service": "public", "module": "Showcase", "suite": "integration", "filter": "E2E_20"},
+        {"service": "identity", "module": "Identity", "suite": "integration", "filter": "E2E_20"}
+      ],
+      "additional_suites": [
+        {"service": "admin", "suite": "component"},
+        {"service": "student", "suite": "component"}
+      ]
+    },
+    {
+      "id": "E2E-21",
+      "kind": "e2e",
+      "title": "Vaulter Editor-Pro DOCX redline/comment in crm_school_vault -> pinned revision -> PDF under 402-FZ legal hold",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_21",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_21"}
+      ]
+    },
+    {
+      "id": "E2E-22",
+      "kind": "e2e",
+      "title": "Vaulter Sheets budget/quota formulas (runtime :3100 + public WSS realtime) with CSV formula-injection defense",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_22",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_22"}
+      ]
+    },
+    {
+      "id": "E2E-23",
+      "kind": "e2e",
+      "title": "Vaulter Collaboration (Hocuspocus) co-editing and immediate session revocation on enrollment close / ACL revoke",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_23",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_23"},
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "E2E_23"}
+      ]
+    },
+    {
+      "id": "E2E-24",
+      "kind": "e2e",
+      "title": "LIVE Vaulter AI assistant in crm_school_vault through live AiCore (ControLLM) and live Commerce (check_many + reserve_v2)",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-e2e.json",
+      "junit_pattern": "E2E_24",
+      "min_tests": 1,
+      "targets": [
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "E2E_24"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "E2E_24"}
+      ]
+    },
+    {
+      "id": "S1",
+      "kind": "security",
+      "title": "No axiomasoft/tenant-postgres or laravel-pg-database and tenant.facilities.database === false",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S01",
+      "min_tests": 1,
+      "targets": [
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "S01"},
+        {"service": "platform", "module": "Platform", "suite": "integration", "filter": "S01"}
+      ]
+    },
+    {
+      "id": "S2",
+      "kind": "security",
+      "title": "SafeTenantRuntime poison-on-restore-failure blocks subsequent request in process",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S02",
+      "min_tests": 1,
+      "targets": [
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "S02"},
+        {"service": "platform", "module": "Platform", "suite": "integration", "filter": "S02"}
+      ]
+    },
+    {
+      "id": "S3",
+      "kind": "security",
+      "title": "PG19 K1/K2 and shared RuntimeGrants ACL declaration after 2x db grants commerce + db matrix",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S03",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S03"},
+        {"service": "platform", "module": "Platform", "suite": "integration", "filter": "S03"}
+      ]
+    },
+    {
+      "id": "S4",
+      "kind": "security",
+      "title": "Cross-tenant and cross-seller isolation across TenantSqlGuard, Vaulter, Commerz and 4-group Billium RLS",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S04",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S04"},
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "S04"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S04"},
+        {"service": "community", "module": "Messenger", "suite": "integration", "filter": "S04"},
+        {"service": "public", "module": "Showcase", "suite": "integration", "filter": "S04"}
+      ]
+    },
+    {
+      "id": "S5",
+      "kind": "security",
+      "title": "RF requisites validator and SQL CHECK reject malformed INN/BIK/EKS/treasury/NULL account_kind and accept regional+Moscow UFK",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S05",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "unit", "filter": "S05"},
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S05"}
+      ]
+    },
+    {
+      "id": "S6",
+      "kind": "security",
+      "title": "15-cell school ownership/funding matrix rejects private+ministry_delegated, public+self_pay and pending_classification spend",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S06",
+      "min_tests": 1,
+      "targets": [
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "S06"}
+      ]
+    },
+    {
+      "id": "S7",
+      "kind": "security",
+      "title": "Ed25519 RateCardSnapshot signature, valid_until and allowed_models tamper rejection",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S07",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S07"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S07"}
+      ]
+    },
+    {
+      "id": "S8",
+      "kind": "security",
+      "title": "Zero float arithmetic and 10^12 token precision / 16-digit Agelto FinancialAmount parity",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S08",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "unit", "filter": "S08"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S08"}
+      ]
+    },
+    {
+      "id": "S9",
+      "kind": "security",
+      "title": "Overdraft rejection without verified evidence_hash bound to (reservation, attempt, fence)",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S09",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S09"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S09"}
+      ]
+    },
+    {
+      "id": "S10",
+      "kind": "security",
+      "title": "SweepReservations keeps dispatching hold deducted in pending_reconciliation on timeout",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S10",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S10"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S10"}
+      ]
+    },
+    {
+      "id": "S11",
+      "kind": "security",
+      "title": "402-FZ legal hold blocks trash/purge/delete/deleteDrive/purgeDriveFinish (423 Locked) including concurrent hold-vs-purge race",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S11",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S11"}
+      ]
+    },
+    {
+      "id": "S12",
+      "kind": "security",
+      "title": "ClamAvContentScanner blocks pending/infected files and enforces decrypting stream_url (no direct S3 URL)",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S12",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S12"}
+      ]
+    },
+    {
+      "id": "S13",
+      "kind": "security",
+      "title": "Split Wire-in-TX guard: (a) adapter pre-TX LogicException with 0 HTTP calls AND (b) direct WireClient::call() wire.in_transaction with 0 HTTP calls",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S13",
+      "min_tests": 2,
+      "required_checks": [
+        "adapter_pre_tx_logic_exception_zero_http",
+        "direct_wire_client_in_transaction_zero_http"
+      ],
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S13"},
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "S13"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S13"},
+        {"service": "community", "module": "Messenger", "suite": "integration", "filter": "S13"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S13"},
+        {"service": "public", "module": "Showcase", "suite": "integration", "filter": "S13"}
+      ]
+    },
+    {
+      "id": "S14",
+      "kind": "security",
+      "title": "20-connection concurrent PostgreSQL barrier stress on shared Ministry pool and nested sublimits (0 deadlocks, exact balance)",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S14",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S14"}
+      ]
+    },
+    {
+      "id": "S15",
+      "kind": "security",
+      "title": "Commerz SchoolChannelIsolationGuard blocks cross-school reads/writes on products, prices, orders and B2B quotes",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S15",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "S15"}
+      ]
+    },
+    {
+      "id": "S16",
+      "kind": "security",
+      "title": "Minor without parental consent denied by PurchaseAdmissionPort::admit() across Marketplace and Commerz checkout",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S16",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "S16"}
+      ]
+    },
+    {
+      "id": "S17",
+      "kind": "security",
+      "title": "Paid tariff never relaxes 7-row social.php PrivacyFloor; production container denies minor on school_public/platform_announcements and foreign contours",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S17",
+      "min_tests": 1,
+      "targets": [
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S17"}
+      ]
+    },
+    {
+      "id": "S18",
+      "kind": "security",
+      "title": "Crisis events (ai_crisis_events), moderation and reads stay 100% operational at zero balance or Commerce 503 while paid add-ons fail closed",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S18",
+      "min_tests": 1,
+      "targets": [
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S18"},
+        {"service": "community", "module": "Messenger", "suite": "integration", "filter": "S18"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S18"}
+      ]
+    },
+    {
+      "id": "S19",
+      "kind": "security",
+      "title": "ai_agent publishing to SocKit strictly rejected by EdufySocKitActorResolver and EdufySocKitRoleAuthorizer",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S19",
+      "min_tests": 1,
+      "targets": [
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S19"}
+      ]
+    },
+    {
+      "id": "S20",
+      "kind": "security",
+      "title": "FakeProviderGuard and FakeDriverGuard fail boot under APP_ENV=production with production_fake_forbidden",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S20",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S20"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S20"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S20"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S20"}
+      ]
+    },
+    {
+      "id": "S21",
+      "kind": "security",
+      "title": "packman.schema.auto_load_migrations === false and zero vendor/axiomasoft/* paths in Migrator::paths() across all 12 owner services",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S21",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S21"},
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "S21"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S21"},
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S21"},
+        {"service": "community", "module": "Messenger", "suite": "integration", "filter": "S21"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S21"},
+        {"service": "school", "module": "SchoolOrg", "suite": "integration", "filter": "S21"},
+        {"service": "public", "module": "Showcase", "suite": "integration", "filter": "S21"},
+        {"service": "government", "module": "Government", "suite": "integration", "filter": "S21"}
+      ]
+    },
+    {
+      "id": "S22",
+      "kind": "security",
+      "title": "Strict isolation of school_lesson, home_homework and tutor_workspace service_context with 403 on unauthorized spoof",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S22",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S22"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S22"}
+      ]
+    },
+    {
+      "id": "S23",
+      "kind": "security",
+      "title": "Zero student PII in Ministry SpendAnalytics and ExplainAccess aggregates",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S23",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Billing", "suite": "integration", "filter": "S23"},
+        {"service": "ai", "module": "AiCore", "suite": "integration", "filter": "S23"},
+        {"service": "government", "module": "Government", "suite": "integration", "filter": "S23"}
+      ]
+    },
+    {
+      "id": "S24",
+      "kind": "security",
+      "title": "14-service isolation (including admin.phpstan.scanned_php_files > 0), package allowlist and Deptrac clean",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S24",
+      "min_tests": 1,
+      "targets": [
+        {"service": "commerce", "module": "Marketplace", "suite": "integration", "filter": "S24"},
+        {"service": "community", "module": "Social", "suite": "integration", "filter": "S24"},
+        {"service": "platform", "module": "Platform", "suite": "integration", "filter": "S24"}
+      ]
+    },
+    {
+      "id": "S25",
+      "kind": "security",
+      "title": "Vaulter Collaboration/Sheets: (a) 100% UUID host-key safety & room isolation AND (b) CSV formula injection neutralization (=, +, -, @)",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S25",
+      "min_tests": 2,
+      "required_checks": [
+        "uuid_host_key_safety_and_room_isolation",
+        "csv_formula_injection_neutralization"
+      ],
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S25"}
+      ]
+    },
+    {
+      "id": "S26",
+      "kind": "security",
+      "title": "Vaulter AI denies unentitled/zero-credit/revoked calls before LLM egress and blocks cross-school document context",
+      "batch": "plan/packs-int/examples/manifests/batch-p94-stress.json",
+      "junit_pattern": "S26",
+      "min_tests": 1,
+      "targets": [
+        {"service": "files", "module": "Files", "suite": "integration", "filter": "S26"}
+      ]
+    }
+  ]
+}

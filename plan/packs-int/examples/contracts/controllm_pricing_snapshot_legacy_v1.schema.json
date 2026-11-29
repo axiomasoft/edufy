@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:axiomasoft:controllm:pricing_snapshot_legacy:v1",
+  "title": "Agelto Legacy App\\Dto\\Llm\\Requests\\PricingSnapshot v1 Compatibility Codec Schema",
+  "description": "1:1 схема сериализованного JSON из реального Agelto App\\Dto\\Llm\\Requests\\PricingSnapshot (включая обязательное поле units='microcurrency_per_million_tokens', точные границы 0..10^12 для всех 11 целых полей, строку valid_until совместимую со strtotime(), и upper_bound <= 10^15 micros в формате scale-8). При восстановлении сохраняются исходные байты и канонический SHA-256.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "currency",
+    "purpose",
+    "units",
+    "input_max_tokens",
+    "output_max_tokens",
+    "thinking_max_tokens",
+    "thinking_included_in_output",
+    "input_per_million",
+    "output_per_million",
+    "thinking_per_million",
+    "fixed_charge",
+    "cache_create_charge",
+    "storage_token_hours_max",
+    "storage_per_token_hour",
+    "bound_evidence",
+    "valid_until",
+    "upper_bound"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "generate",
+        "cache_create",
+        "cache_refresh",
+        "cache_storage",
+        "file_upload",
+        "lookup"
+      ]
+    },
+    "units": {
+      "const": "microcurrency_per_million_tokens"
+    },
+    "input_max_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "output_max_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "thinking_max_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "thinking_included_in_output": {
+      "type": "boolean"
+    },
+    "input_per_million": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "cached_input_per_million": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "output_per_million": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "thinking_per_million": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "fixed_charge": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "cache_create_charge": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "storage_token_hours_max": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "storage_per_token_hour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "bound_evidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valid_until": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Непустая строка даты/времени, разбираемая PHP strtotime() (соответствует Agelto PricingSnapshot::__construct)."
+    },
+    "upper_bound": {
+      "type": "string",
+      "pattern": "^[0-9]{1,16}\\.[0-9]{8}$",
+      "description": "Вычисленная верхняя граница стоимости scale-8 (в Agelto micros <= 1_000_000_000_000_000)."
+    }
+  }
+}

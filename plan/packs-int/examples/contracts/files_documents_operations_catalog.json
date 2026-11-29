@@ -1,0 +1,1939 @@
+{
+  "$comment": "Полный фрагмент contracts/files/http/v1/operations.json (v4.0, совместим с Edufy\\Wire\\Contracts\\ContractCatalog и tools/bin/contracts check) для ВСЕХ 8 операций документного хранилища и витрины: 7 операций vault (`files.documents.uploads.init`, `files.documents.store_immutable`, `files.documents.issue_read_grant`, `files.documents.apply_legal_hold`, `files.documents.verify_integrity`, `files.drive.nodes.list`, `files.crm_vault.ensure_folder`) + `files.commerce_assets.issue_read_grant` для Commerz (Audit A2 #31-#32; Audit B2 #12, #13, #34, #42; Audit A3 #16, #17; Audit B3 #8). Ключ URL выдачи гранта единый везде: `stream_url`. Для крупных документов > 15 MiB используется выделенная Vaulter-операция `files.documents.uploads.init` (`v_upload_sessions`, до 500 MiB) — никогда legacy `files.uploads.create` (`att_uploads`, 32 MiB)! Секция `schemas` содержит полные JSON Schema 2020-12 всех 16 файлов для прямой валидации через ContractCatalog + SchemaValidator.",
+  "owner": "files",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "files.documents.store_immutable",
+      "method": "POST",
+      "path": "/internal/v1/documents/store-immutable",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "documents.store-immutable.request.schema.json",
+      "responses": {
+        "200": "documents.store-immutable.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.store_immutable",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Files\\StoreLegalDocument",
+          "method": "storeImmutable",
+          "adapter": "Billing\\Infrastructure\\Billium\\Documents\\VaulterDocumentStorageAdapter"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Files\\StoreCrmDocument",
+          "method": "storeImmutable",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Files\\HttpStoreCrmDocument"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a101",
+          "correlation_id": "01950000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.store_immutable"
+          },
+          "reason": "billium_legal_document_issue",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "billing_legal_docs",
+            "folder_path": "/live/invoice/2026/11",
+            "filename": "INV-2026-000042.pdf",
+            "content_type": "application/pdf",
+            "document_category": "invoice",
+            "reporting_year": 2026,
+            "content_base64": "JVBERi0xLjcKJSBtaW5pbWFsIHBkZiBleGFtcGxlCg==",
+            "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+            "legal_hold": {
+              "reason": "statutory_accounting_402fz",
+              "requested_until": "2032-01-01T00:00:00Z"
+            },
+            "properties": {
+              "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+              "environment": "live",
+              "seller_ref": "seller:edufy-ru-01",
+              "legal_document_ref": "ldoc:live:INV-2026-000042",
+              "document_number": "INV-2026-000042",
+              "upload_key": "render:live:01950000-0000-7000-8000-000000000222"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a101",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "node_id": "01950000-0000-7000-8000-000000001001",
+              "file_id": "01950000-0000-7000-8000-00000000f001",
+              "revision_id": "01950000-0000-7000-8000-000000002001",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+              "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "size_bytes": 31,
+              "encrypted": true,
+              "scan_status": "clean",
+              "legal_hold_id": "01950000-0000-7000-8000-000000003001",
+              "effective_hold_until": "2032-01-01T00:00:00Z",
+              "statutory_floor_until": "2032-01-01T00:00:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "unavailable",
+          "operation_id": "01950000-0000-7000-8000-00000000a101",
+          "correlation_id": "01950000-0000-7000-8000-00000000c101",
+          "retryable": true,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload",
+              "reason": "files.scan.scanner_unavailable"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.issue_read_grant",
+      "method": "POST",
+      "path": "/internal/v1/documents/issue-read-grant",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "documents.issue-read-grant.request.schema.json",
+      "responses": {
+        "200": "documents.issue-read-grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.issue_read_grant",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Files\\IssueDocumentReadGrant",
+          "method": "issueReadGrant",
+          "adapter": "Billing\\Infrastructure\\Billium\\Documents\\VaulterDocumentStorageAdapter"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Files\\IssueCrmDocumentReadGrant",
+          "method": "issueReadGrant",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Files\\HttpIssueCrmDocumentReadGrant"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a102",
+          "correlation_id": "01950000-0000-7000-8000-00000000c102",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.issue_read_grant"
+          },
+          "reason": "download_invoice_pdf",
+          "expected_revision": null,
+          "payload": {
+            "node_id": "01950000-0000-7000-8000-000000001001",
+            "revision_id": "01950000-0000-7000-8000-000000002001",
+            "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+            "actor_id": "01950000-0000-7000-8000-000000004001",
+            "ttl_seconds": 120,
+            "purpose": "download_invoice_pdf"
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a102",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "grant_id": "01950000-0000-7000-8000-000000005001",
+              "delivery_mode": "stream_grant",
+              "stream_url": "https://files.edufy.internal/internal/v1/documents/grants/01950000-0000-7000-8000-000000005001/stream",
+              "expires_at": "2026-11-29T12:02:00Z",
+              "node_id": "01950000-0000-7000-8000-000000001001",
+              "revision_id": "01950000-0000-7000-8000-000000002001",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+              "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "content_type": "application/pdf",
+              "size_bytes": 31,
+              "encrypted": true
+            }
+          }
+        },
+        "error": {
+          "code": "invalid",
+          "operation_id": "01950000-0000-7000-8000-00000000a102",
+          "correlation_id": "01950000-0000-7000-8000-00000000c102",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/ttl_seconds",
+              "reason": "files.grants.ttl_exceeds_300s"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.apply_legal_hold",
+      "method": "POST",
+      "path": "/internal/v1/documents/apply-legal-hold",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "documents.apply-legal-hold.request.schema.json",
+      "responses": {
+        "200": "documents.apply-legal-hold.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.apply_legal_hold",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Files\\ApplyLegalHold",
+          "method": "apply",
+          "adapter": "Billing\\Infrastructure\\Clients\\Files\\HttpApplyLegalHold"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a103",
+          "correlation_id": "01950000-0000-7000-8000-00000000c103",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.apply_legal_hold"
+          },
+          "reason": "tax_audit_hold_extension",
+          "expected_revision": null,
+          "payload": {
+            "drive_id": "01950000-0000-7000-8000-00000000d001",
+            "target_kind": "subtree",
+            "target_id": "01950000-0000-7000-8000-000000001010",
+            "reason": "regulatory_audit",
+            "requested_until": null,
+            "document_category": "invoice",
+            "reporting_year": 2026
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a103",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "legal_hold_id": "01950000-0000-7000-8000-000000003002",
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "target_kind": "subtree",
+              "target_id": "01950000-0000-7000-8000-000000001010",
+              "reason": "regulatory_audit",
+              "effective_hold_until": null,
+              "statutory_floor_until": "2032-01-01T00:00:00Z",
+              "created_at": "2026-11-29T12:00:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "conflict",
+          "operation_id": "01950000-0000-7000-8000-00000000a103",
+          "correlation_id": "01950000-0000-7000-8000-00000000c103",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/requested_until",
+              "reason": "files.legal_hold.below_statutory_floor"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.verify_integrity",
+      "method": "POST",
+      "path": "/internal/v1/documents/verify-integrity",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "documents.verify-integrity.request.schema.json",
+      "responses": {
+        "200": "documents.verify-integrity.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.verify_integrity",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Files\\VerifyDocumentIntegrity",
+          "method": "verify",
+          "adapter": "Billing\\Infrastructure\\Clients\\Files\\HttpVerifyDocumentIntegrity"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a106",
+          "correlation_id": "01950000-0000-7000-8000-00000000c106",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.verify_integrity"
+          },
+          "reason": "audit_integrity_verification",
+          "expected_revision": null,
+          "payload": {
+            "node_id": "01950000-0000-7000-8000-000000001001",
+            "revision_id": "01950000-0000-7000-8000-000000002001",
+            "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23"
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a106",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "node_id": "01950000-0000-7000-8000-000000001001",
+              "revision_id": "01950000-0000-7000-8000-000000002001",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+              "verified": true,
+              "actual_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "size_bytes": 31,
+              "encrypted": true,
+              "scan_status": "clean",
+              "has_active_legal_hold": true,
+              "effective_hold_until": "2032-01-01T00:00:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "not_found",
+          "operation_id": "01950000-0000-7000-8000-00000000a106",
+          "correlation_id": "01950000-0000-7000-8000-00000000c106",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/node_id",
+              "reason": "files.documents.node_not_found"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.drive.nodes.list",
+      "method": "POST",
+      "path": "/internal/v1/drive-nodes/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "drive.nodes.list.request.schema.json",
+      "responses": {
+        "200": "drive.nodes.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.drive.nodes.list",
+      "ports": [
+        {
+          "consumer_service": "admin",
+          "consumer_module": "AdminBff",
+          "port": "App\\Ports\\Files\\ListDriveNodes",
+          "method": "listNodes",
+          "adapter": "App\\Clients\\Files\\HttpListDriveNodes"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a105",
+          "correlation_id": "01950000-0000-7000-8000-00000000c105",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-admin-credential",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "drive.nodes.list"
+          },
+          "reason": "admin_vault_browser",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "billing_legal_docs",
+            "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+            "parent_node_id": null,
+            "include_trashed": false,
+            "limit": 50,
+            "cursor": null
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a105",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "items": [
+                {
+                  "node_id": "01950000-0000-7000-8000-000000001001",
+                  "parent_node_id": "01950000-0000-7000-8000-000000001010",
+                  "kind": "file",
+                  "name": "INV-2026-000042.pdf",
+                  "content_type": "application/pdf",
+                  "size_bytes": 31,
+                  "revision_id": "01950000-0000-7000-8000-000000002001",
+                  "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+                  "encrypted": true,
+                  "scan_status": "clean",
+                  "active_legal_hold_until": "2032-01-01T00:00:00Z",
+                  "updated_at": "2026-11-29T12:00:00Z"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01950000-0000-7000-8000-00000000a105",
+          "correlation_id": "01950000-0000-7000-8000-00000000c105",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/scope",
+              "reason": "files.drive.actor_unauthorized"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.crm_vault.ensure_folder",
+      "method": "POST",
+      "path": "/internal/v1/crm-vault/ensure-folder",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "crm-vault.ensure-folder.request.schema.json",
+      "responses": {
+        "200": "crm-vault.ensure-folder.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.crm_vault.ensure_folder",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Files\\EnsureCrmVaultFolder",
+          "method": "ensureFolder",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Files\\HttpEnsureCrmVaultFolder"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a104",
+          "correlation_id": "01950000-0000-7000-8000-00000000c104",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "crm_vault.ensure_folder"
+          },
+          "reason": "enrollment_request_activated",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "crm_school_vault",
+            "owner_ref": "school_crm:01950000-0000-7000-8000-000000000001",
+            "folder_path": "/leads/01950000-0000-7000-8000-00000000e001",
+            "properties": {
+              "crm_entity_type": "enrollment_request",
+              "crm_entity_id": "01950000-0000-7000-8000-00000000e001"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a104",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "drive_id": "01950000-0000-7000-8000-00000000d002",
+              "node_id": "01950000-0000-7000-8000-000000001020",
+              "folder_path": "/leads/01950000-0000-7000-8000-00000000e001",
+              "created": true
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01950000-0000-7000-8000-00000000a104",
+          "correlation_id": "01950000-0000-7000-8000-00000000c104",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/owner_ref",
+              "reason": "files.scope.tenant_mismatch"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.commerce_assets.issue_read_grant",
+      "method": "POST",
+      "path": "/internal/v1/commerce-assets/issue-read-grant",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "commerce-assets.issue-read-grant.request.schema.json",
+      "responses": {
+        "200": "commerce-assets.issue-read-grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.commerce_assets.issue_read_grant",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Files\\IssueCommerceAssetReadGrant",
+          "method": "issueReadGrant",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Files\\HttpIssueCommerceAssetReadGrant"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a107",
+          "correlation_id": "01950000-0000-7000-8000-00000000c107",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "commerce_assets.issue_read_grant"
+          },
+          "reason": "purchased_digital_asset_download",
+          "expected_revision": null,
+          "payload": {
+            "node_id": "01950000-0000-7000-8000-000000001099",
+            "revision_id": "01950000-0000-7000-8000-000000002099",
+            "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b099",
+            "actor_id": "01950000-0000-7000-8000-000000004099",
+            "order_id": "01950000-0000-7000-8000-000000008099",
+            "ttl_seconds": 120,
+            "purpose": "marketplace_order_asset_download"
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a107",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "grant_id": "01950000-0000-7000-8000-000000005099",
+              "delivery_mode": "stream_grant",
+              "stream_url": "https://files.edufy.internal/internal/v1/documents/grants/01950000-0000-7000-8000-000000005099/stream",
+              "expires_at": "2026-11-29T12:02:00Z",
+              "node_id": "01950000-0000-7000-8000-000000001099",
+              "revision_id": "01950000-0000-7000-8000-000000002099",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b099",
+              "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "content_type": "application/pdf",
+              "size_bytes": 31,
+              "encrypted": true
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01950000-0000-7000-8000-00000000a107",
+          "correlation_id": "01950000-0000-7000-8000-00000000c107",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/scope",
+              "reason": "files.commerce_assets.caller_not_commerce"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.uploads.init",
+      "method": "POST",
+      "path": "/internal/v1/document-uploads/init",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "documents.uploads.init.request.schema.json",
+      "responses": {
+        "200": "documents.uploads.init.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.uploads.init",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Files\\InitDocumentUpload",
+          "method": "initUpload",
+          "adapter": "Billing\\Infrastructure\\Billium\\Documents\\VaulterDocumentStorageAdapter"
+        },
+        {
+          "consumer_service": "admin",
+          "consumer_module": "AdminBff",
+          "port": "App\\Ports\\Files\\InitDocumentUpload",
+          "method": "initUpload",
+          "adapter": "App\\Clients\\Files\\HttpInitDocumentUpload"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a108",
+          "correlation_id": "01950000-0000-7000-8000-00000000c108",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.uploads.init"
+          },
+          "reason": "billium_large_legal_document_stage",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "billing_legal_docs",
+            "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+            "filename": "INV-2026-LARGE-PACKAGE.pdf",
+            "content_type": "application/pdf",
+            "total_size_bytes": 26214400,
+            "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+            "chunk_size_bytes": 4194304
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a108",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "staged_upload_id": "01950000-0000-7000-8000-000000009001",
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "upload_chunk_url": "https://files.edufy.internal/internal/v1/document-uploads/01950000-0000-7000-8000-000000009001/chunks",
+              "complete_url": "https://files.edufy.internal/internal/v1/document-uploads/01950000-0000-7000-8000-000000009001/complete",
+              "expires_at": "2026-11-29T13:00:00Z",
+              "max_bytes": 524288000
+            }
+          }
+        },
+        "error": {
+          "code": "invalid",
+          "operation_id": "01950000-0000-7000-8000-00000000a108",
+          "correlation_id": "01950000-0000-7000-8000-00000000c108",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/total_size_bytes",
+              "reason": "files.document_uploads.exceeds_500mib_limit"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "schemas": {
+    "documents.store-immutable.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.store-immutable.request.schema.json",
+      "title": "files.documents.store_immutable request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_profile",
+            "folder_path",
+            "filename",
+            "content_type",
+            "document_category",
+            "reporting_year",
+            "legal_hold",
+            "properties",
+            "expected_sha256"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "content_base64",
+                "expected_sha256"
+              ],
+              "not": {
+                "required": [
+                  "staged_upload_id"
+                ]
+              }
+            },
+            {
+              "required": [
+                "staged_upload_id",
+                "expected_sha256"
+              ],
+              "not": {
+                "required": [
+                  "content_base64"
+                ]
+              }
+            }
+          ],
+          "properties": {
+            "drive_profile": {
+              "enum": [
+                "billing_legal_docs",
+                "crm_school_vault",
+                "school_materials"
+              ]
+            },
+            "folder_path": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+            },
+            "filename": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "content_type": {
+              "enum": [
+                "application/pdf",
+                "application/xml",
+                "text/xml",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "image/png",
+                "image/jpeg"
+              ]
+            },
+            "document_category": {
+              "enum": [
+                "invoice",
+                "act",
+                "upd",
+                "credit_note",
+                "correction",
+                "crm_contract"
+              ]
+            },
+            "reporting_year": {
+              "type": "integer",
+              "minimum": 2020,
+              "maximum": 2100
+            },
+            "content_base64": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 20971520
+            },
+            "staged_upload_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "expected_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "legal_hold": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "statutory_accounting_402fz",
+                    "litigation_hold",
+                    "regulatory_audit"
+                  ]
+                },
+                "requested_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            },
+            "properties": {
+              "type": "object",
+              "maxProperties": 32,
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "documents.store-immutable.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.store-immutable.response.schema.json",
+      "title": "files.documents.store_immutable response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "drive_id",
+                "node_id",
+                "file_id",
+                "revision_id",
+                "blob_ref",
+                "sha256",
+                "size_bytes",
+                "encrypted",
+                "scan_status",
+                "legal_hold_id",
+                "effective_hold_until",
+                "statutory_floor_until"
+              ],
+              "properties": {
+                "drive_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "node_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "file_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "encrypted": {
+                  "type": "boolean"
+                },
+                "scan_status": {
+                  "enum": [
+                    "clean"
+                  ]
+                },
+                "legal_hold_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "effective_hold_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "statutory_floor_until": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "documents.issue-read-grant.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.issue-read-grant.request.schema.json",
+      "title": "files.documents.issue_read_grant request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_id",
+            "revision_id",
+            "blob_ref",
+            "actor_id",
+            "ttl_seconds",
+            "purpose"
+          ],
+          "properties": {
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "blob_ref": {
+              "type": "string",
+              "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "actor_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "ttl_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "disposition": {
+              "enum": [
+                "inline",
+                "attachment"
+              ]
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "documents.issue-read-grant.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.issue-read-grant.response.schema.json",
+      "title": "files.documents.issue_read_grant response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "grant_id",
+                "delivery_mode",
+                "stream_url",
+                "expires_at",
+                "node_id",
+                "revision_id",
+                "blob_ref",
+                "sha256",
+                "content_type",
+                "size_bytes",
+                "encrypted"
+              ],
+              "properties": {
+                "grant_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "delivery_mode": {
+                  "enum": [
+                    "stream_grant",
+                    "direct_signed"
+                  ]
+                },
+                "stream_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "node_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "content_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "encrypted": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "documents.apply-legal-hold.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.apply-legal-hold.request.schema.json",
+      "title": "files.documents.apply_legal_hold request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_id",
+            "target_kind",
+            "target_id",
+            "reason",
+            "document_category"
+          ],
+          "properties": {
+            "drive_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "target_kind": {
+              "enum": [
+                "drive",
+                "subtree",
+                "node",
+                "file",
+                "revision"
+              ]
+            },
+            "target_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "reason": {
+              "enum": [
+                "statutory_accounting_402fz",
+                "litigation_hold",
+                "regulatory_audit"
+              ]
+            },
+            "requested_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "document_category": {
+              "enum": [
+                "invoice",
+                "act",
+                "upd",
+                "credit_note",
+                "correction",
+                "crm_contract"
+              ]
+            },
+            "reporting_year": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 2020,
+              "maximum": 2100
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "documents.apply-legal-hold.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.apply-legal-hold.response.schema.json",
+      "title": "files.documents.apply_legal_hold response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "legal_hold_id",
+                "drive_id",
+                "target_kind",
+                "target_id",
+                "reason",
+                "effective_hold_until",
+                "statutory_floor_until",
+                "created_at"
+              ],
+              "properties": {
+                "legal_hold_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "drive_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "target_kind": {
+                  "enum": [
+                    "drive",
+                    "subtree",
+                    "node",
+                    "file",
+                    "revision"
+                  ]
+                },
+                "target_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "enum": [
+                    "statutory_accounting_402fz",
+                    "litigation_hold",
+                    "regulatory_audit"
+                  ]
+                },
+                "effective_hold_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "statutory_floor_until": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "documents.verify-integrity.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.verify-integrity.request.schema.json",
+      "title": "files.documents.verify_integrity request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_id"
+          ],
+          "properties": {
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "expected_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "documents.verify-integrity.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.verify-integrity.response.schema.json",
+      "title": "files.documents.verify_integrity response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node_id",
+                "revision_id",
+                "blob_ref",
+                "verified",
+                "actual_sha256",
+                "expected_sha256",
+                "size_bytes",
+                "encrypted",
+                "scan_status",
+                "has_active_legal_hold",
+                "effective_hold_until"
+              ],
+              "properties": {
+                "node_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "verified": {
+                  "type": "boolean"
+                },
+                "actual_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "expected_sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "encrypted": {
+                  "type": "boolean"
+                },
+                "scan_status": {
+                  "enum": [
+                    "clean",
+                    "pending",
+                    "infected",
+                    "failed",
+                    "legacy_unscanned"
+                  ]
+                },
+                "has_active_legal_hold": {
+                  "type": "boolean"
+                },
+                "effective_hold_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "drive.nodes.list.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/drive.nodes.list.request.schema.json",
+      "title": "files.drive.nodes.list request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_profile",
+            "owner_ref",
+            "limit"
+          ],
+          "properties": {
+            "drive_profile": {
+              "enum": [
+                "billing_legal_docs",
+                "crm_school_vault",
+                "school_materials"
+              ]
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(billing_account|school_crm|school|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "parent_node_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "include_trashed": {
+              "type": "boolean"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "cursor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "drive.nodes.list.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/drive.nodes.list.response.schema.json",
+      "title": "files.drive.nodes.list response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "drive_id",
+                "items",
+                "next_cursor"
+              ],
+              "properties": {
+                "drive_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "node_id",
+                      "parent_node_id",
+                      "kind",
+                      "name",
+                      "content_type",
+                      "size_bytes",
+                      "revision_id",
+                      "blob_ref",
+                      "encrypted",
+                      "scan_status",
+                      "active_legal_hold_until",
+                      "updated_at"
+                    ],
+                    "properties": {
+                      "node_id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "parent_node_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "enum": [
+                          "folder",
+                          "file",
+                          "document"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      },
+                      "content_type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 128
+                      },
+                      "size_bytes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "revision_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "uuid"
+                      },
+                      "blob_ref": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "encrypted": {
+                        "type": "boolean"
+                      },
+                      "scan_status": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "clean",
+                          "pending",
+                          "infected",
+                          "failed",
+                          "legacy_unscanned",
+                          null
+                        ]
+                      },
+                      "active_legal_hold_until": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                },
+                "next_cursor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 256
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "crm-vault.ensure-folder.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/crm-vault.ensure-folder.request.schema.json",
+      "title": "files.crm_vault.ensure_folder request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_profile",
+            "owner_ref",
+            "folder_path",
+            "properties"
+          ],
+          "properties": {
+            "drive_profile": {
+              "const": "crm_school_vault"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^school_crm:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "folder_path": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+            },
+            "properties": {
+              "type": "object",
+              "maxProperties": 32,
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "crm-vault.ensure-folder.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/crm-vault.ensure-folder.response.schema.json",
+      "title": "files.crm_vault.ensure_folder response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "drive_id",
+                "node_id",
+                "folder_path",
+                "created"
+              ],
+              "properties": {
+                "drive_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "node_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "folder_path": {
+                  "type": "string",
+                  "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+                },
+                "created": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "commerce-assets.issue-read-grant.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/commerce-assets.issue-read-grant.request.schema.json",
+      "title": "files.commerce_assets.issue_read_grant request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_id",
+            "revision_id",
+            "blob_ref",
+            "actor_id",
+            "order_id",
+            "ttl_seconds",
+            "purpose"
+          ],
+          "properties": {
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "blob_ref": {
+              "type": "string",
+              "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "actor_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "order_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "ttl_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "disposition": {
+              "enum": [
+                "inline",
+                "attachment"
+              ]
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "commerce-assets.issue-read-grant.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/commerce-assets.issue-read-grant.response.schema.json",
+      "title": "files.commerce_assets.issue_read_grant response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "grant_id",
+                "delivery_mode",
+                "stream_url",
+                "expires_at",
+                "node_id",
+                "revision_id",
+                "blob_ref",
+                "sha256",
+                "content_type",
+                "size_bytes",
+                "encrypted"
+              ],
+              "properties": {
+                "grant_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "delivery_mode": {
+                  "enum": [
+                    "stream_grant",
+                    "direct_signed"
+                  ]
+                },
+                "stream_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "node_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "blob_ref": {
+                  "type": "string",
+                  "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "content_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "encrypted": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "documents.uploads.init.request.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.uploads.init.request.schema.json",
+      "title": "files.documents.uploads.init request",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+        }
+      ],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_profile",
+            "owner_ref",
+            "filename",
+            "content_type",
+            "total_size_bytes",
+            "expected_sha256"
+          ],
+          "properties": {
+            "drive_profile": {
+              "enum": [
+                "billing_legal_docs",
+                "crm_school_vault",
+                "school_materials"
+              ]
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(billing_account|school_crm|school|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "filename": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "content_type": {
+              "enum": [
+                "application/pdf",
+                "application/xml",
+                "text/xml",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "image/png",
+                "image/jpeg"
+              ]
+            },
+            "total_size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 524288000
+            },
+            "expected_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "chunk_size_bytes": {
+              "type": "integer",
+              "minimum": 262144,
+              "maximum": 16777216
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "documents.uploads.init.response.schema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.edufy.internal/files/http/v1/documents.uploads.init.response.schema.json",
+      "title": "files.documents.uploads.init response",
+      "allOf": [
+        {
+          "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "staged_upload_id",
+                "drive_id",
+                "upload_chunk_url",
+                "complete_url",
+                "expires_at",
+                "max_bytes"
+              ],
+              "properties": {
+                "staged_upload_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "drive_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "upload_chunk_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "complete_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "max_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 524288000
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

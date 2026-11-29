@@ -1,0 +1,31 @@
+{
+  "_comment": "Целевые дополнения к apps/community/service.json после Фаз 8 и 9. Поле processes строго соответствует объектному формату живого apps/community/service.json (НЕ массив строк!). Операции moderation.prescreen.request и files.references.visibility уже присутствуют в apps/community/service.json.",
+  "id": "community",
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "community"
+      ]
+    },
+    "realtime": {},
+    "scheduler": {},
+    "console": {}
+  },
+  "provides_add": {
+    "http": [
+      "community.admin.channels.list",
+      "community.admin.surfaces.list",
+      "community.realtime.authorize_channel",
+      "community.realtime.publish_alert"
+    ],
+    "events": []
+  },
+  "consumes_add": {
+    "http": [
+      "commerce.entitlements.check",
+      "commerce.entitlements.check_many"
+    ],
+    "events": []
+  }
+}
