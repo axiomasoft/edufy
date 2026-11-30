@@ -1,4 +1,4 @@
-# Ростер исполнителей, протокол ревью и `/goal`-промпт для Gemini 4 Hydrogen
+# Ростер исполнителей, протокол ревью и `/goal`-промпт для Gemini 4 Hydrogen (`plan/packs-int/`)
 
 ---
 
@@ -6,7 +6,7 @@
 
 | Роль | Модель | Количество задач | Профиль задач |
 |---|---|---:|---|
-| **Супервизор-оркестратор** | **Gemini 4 Hydrogen** | 42 (оркестрация) | Запуск по DAG, контроль гейтов, подготовка read-only container/mount snapshots, ведение `PROGRESS.md`, эскалации |
+| **Супервизор-оркестратор** | **Gemini 4 Hydrogen Low** *(или **Gemini 4 Neon**)* | 42 (оркестрация) | Запуск по DAG, параллельный fan-out до 4 воркеров по независимым внешним package-репозиториям, 3-уровневая верификация (длинные прогоны вынесены в конец), подготовка read-only container/mount snapshots, ведение `PROGRESS.md`, эскалации |
 | **Старший исполнитель** | **`gpt-6.2-astra`** | **23** | PG19, `Packman`/`new-service`, `Tenant` chassis, `ControLLM` математика/ledger/Agelto, upstream-PR всех 5 `vaulter*` + `tariffler`/`billium`/`commerz`/`sockit`, `Vaulter` CAS & satellites, `Billium` wiring/payment/cutover, `Tariffler` concurrency/Wire v2/cutover, `Commerz` pre-PSP refund & split fulfillment, `SocKit` panel |
 | **Линейный исполнитель** | **`gpt-6.2-sol`** | **19** | PHP 8.6 alignment, `SchoolOrg`/`Billing` CRUD & валидаторы, `ControLLM` scaffold & `P4.6` bridge, `Vaulter Drive` профили & Wire contracts, `Billium` налоги/документы, `Tariffler` seeds, `Commerz` wiring/sellables, `Chatom`/`Reverb`/gating, `Admin`/`Student`/`Public` BFF, CRM pack, `P9.4` acceptance harness |
 | **Независимый ревьюер** | **`Gemini 4 Neon`** *(когда автор `gpt-6.2-astra`)* / **`GPT-6.2-Astra`** *(когда автор `gpt-6.2-sol`)* | **42** (+ Double Review на `P9.4`) | **Строгий инвариант `executor != reviewer` на КАЖДОЙ задаче!** |
@@ -16,7 +16,11 @@
 ## 2. Полная матрица назначений и граф зависимостей (42 задачи)
 
 > [!IMPORTANT]
-> **Ограничение параллелизма по репозиториям:** внутри `/home/vostrikov/projects/edufy` всегда **`parallel = 1`** (строго последовательная запись). Параллельное выполнение допускается **только** между разными внешними репозиториями пакетов при отсутствии зависимостей по графу.
+> **Параллелизм по репозиториям (до 4 воркеров одновременно):**
+> - Внутри `/home/vostrikov/projects/edufy` всегда **`parallel = 1`** (строго последовательная запись).
+> - Между **разными внешними репозиториями пакетов** при отсутствии зависимостей по DAG допускается параллельный запуск (`max_parallel_workers = 4`):
+>   - **После `P0.4`:** цепочка `P2.1 → P2.2 → P2.3 → P2.4` (`controllm`) может идти параллельно с `P1.1 → P1.2 → P1.3 → P1.4` (`edufy`).
+>   - **После `P0.4` (4-way fan-out):** `P4.1` (`tariffler`), `P4.3` (`billium`), `P4.4` (`commerz`), `P4.5` (`sockit`) не зависят друг от друга и работают в 4 разных git-репозиториях — их можно запускать **параллельно**.
 
 | ID | Файл задачи | Репозиторий(и) | Зависимости | Исполнитель | Ревьюер |
 |---|---|---|---|---|---|
@@ -113,27 +117,42 @@ bwrap --ro-bind /tmp/review-export-<TaskId> /review --ro-bind /usr /usr --ro-bin
     "<Промпт ревьюера с путями к карточке PX.Y, /review/changed_files.json и /review/logs/>" < /dev/null
 ```
 
-### 3.3 Жизненный цикл, безамендная схема коммита `CANDIDATE_SHA` и эскалация (Audit B2 #46; Audit B3 #30)
-1. **Исполнение → предварительная проверка → окончательный кандидатный коммит `CANDIDATE_SHA` → финальный прогон доказательств НА `CANDIDATE_SHA`:**
+### 3.3 Оптимальная 3-уровневая верификация (длинные прогоны вынесены в конец)
+Чтобы не тратить часы на повторные тяжёлые прогоны на каждой из 42 задач, супервизор применяет 3-уровневую стратегию верификации (приоритетнее повторяющихся тяжёлых блоков в промежуточных карточках `P0.1`..`P9.3` и `PHASE.md`):
+
+| Уровень | Когда запускается | Что ОБЯЗАТЕЛЬНО прогонять | Что ОТКЛАДЫВАЕТСЯ на конец (`P9.4`) |
+|---|---|---|---|
+| **Tier 1 (Per-task)** | Каждая задача `P0.1`..`P9.3` | Только быстрые scoped-тесты затронутого модуля/пакета (`tools/bin/suite <svc> <Mod> <unit\|application\|integration> --filter=...` или `vendor/bin/phpunit --filter=...`) + быстрые проверки `workspace check` / `contracts check` / `fetch-private --check` (по затронутой области). **Исключения:** в `P0.1` выполняется первичный `docker build` (образы далее переиспользуются); в `P0.2` выполняется первичный PG 19 `db-clean-install.sh`. | `db-clean-install.sh`, полный `suite --batch`, `tools/bin/isolation`, полный `deptrac`, `contracts compat --base-dir`, повторные `docker build` без правок Dockerfile |
+| **Tier 2 (Phase exit)** | Выход фаз `0, 3, 5, 6, 7, 8` | `php tools/bin/workspace check` + `php tools/bin/contracts check` + фазовый `tools/bin/suite --batch plan/packs-int/examples/manifests/batch-phase-0X.json`. **Единственный промежуточный `db-clean-install.sh`** — на выходе Фазы 5 (`P5.4`, после посадки 152 таблиц и RLS `Billium`). | Повторные `db-clean-install.sh` (кроме `P0.2` и `P5.4`), полный `deptrac`, `tools/bin/isolation`, `contracts compat --base-dir` |
+| **Tier 3 (Final `P9.4`)** | Финальная `P9.4` на неизменяемом `CANDIDATE_SHA` | **ВСЕ отложенные длинные и тяжёлые прогоны единожды и полностью:** 6 блоков `EDUFY_BASE_SHA=<sha> AGELTO_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh` (clean-install `.private` + `W1–W11`, `db-clean-install.sh` + `db catalog/verify` + `K1/K2`, `contracts compat --base-dir`, полный `deptrac` + `isolation`, `batch-p94-e2e.json` + `batch-p94-stress.json`, 50 сценариев `E2E-01..24` + `S1..26`, 3 сквозных свидетельства) + Double Review. | — (ничего не откладывается, 100% full gate) |
+
+### 3.4 Жизненный цикл, безамендная схема коммита `CANDIDATE_SHA` и эскалация (Audit B2 #46; Audit B3 #30)
+1. **Исполнение → предварительная проверка → окончательный кандидатный коммит `CANDIDATE_SHA` → прогон доказательств НА `CANDIDATE_SHA`:**
    - Предварительные задачи (`P0.1`..`P9.3`) финализируются и коммитятся на рабочей ветке до старта `P9.4`.
    - Исполнитель реализует `PX.Y`; после готовности всех файлов задачи создаётся **окончательный неизменяемый кандидатный коммит** `CANDIDATE_SHA` на кандидатной ветке (например, `packs-int/candidate-<TaskId>`), содержащий все новые файлы задачи (внешние логи, `summary.json` и `PROGRESS.md` лежат в gitignored `storage/hybrid/packs-int/`).
-   - **ОБЯЗАТЕЛЬНЫЙ ПОРЯДОК (Audit B3 #30):** Hydrogen запускает ВСЕ команды приёмки карточки (а на `P9.4` — `EDUFY_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh`) **НА УЖЕ СОЗДАННОМ `CANDIDATE_SHA`**, так чтобы `git rev-parse HEAD === CANDIDATE_SHA` совпадал с `summary.json.candidate_sha` и всеми логами в `storage/hybrid/packs-int/<TaskId>/`! Если гейт выявил проблему и потребовалась правка кода — создаётся новый `CANDIDATE_SHA` и гейт перезапускается целиком на новом `CANDIDATE_SHA`.
+   - **ОБЯЗАТЕЛЬНЫЙ ПОРЯДОК (Audit B3 #30):** Hydrogen запускает проверки соответствующего уровня (**Tier 1** для `P0.1`..`P9.3`, **Tier 2** на выходе фаз, **Tier 3** `EDUFY_BASE_SHA=<sha> AGELTO_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh` на `P9.4`) **НА УЖЕ СОЗДАННОМ `CANDIDATE_SHA`**, так чтобы `git rev-parse HEAD === CANDIDATE_SHA` совпадал с логами в `storage/hybrid/packs-int/<TaskId>/` (и `summary.json.candidate_sha` в `P9.4`)! Если гейт выявил проблему и потребовалась правка кода — создаётся новый `CANDIDATE_SHA` и гейт перезапускается на новом `CANDIDATE_SHA`.
    - Независимый ревьюер (а для `P9.4` — **ОБА** независимых ревьюера: в штатном потоке `Gemini 4 Neon` + `GPT-6.2-Astra`) инспектирует экспортированные `:ro` артефакты и подписывает **именно этот неизменяемый `CANDIDATE_SHA`**.
    - После получения `APPROVED` целевая ветка продвигается через **`git merge --ff-only <CANDIDATE_SHA>`** — **НИКАКОГО `git commit --amend` или нового коммита после подписей!** Затем внешняя квитанция подписей записывается в gitignored `storage/hybrid/packs-int/PROGRESS.md` с точным `verified_commit_sha === CANDIDATE_SHA`, и проверяется `git status --porcelain` (пусто!).
 2. **Эскалация:**
-   - При `NEEDS_FIXES` любая правка создаёт новый `CANDIDATE_SHA`, перезапускает гейты на новом `CANDIDATE_SHA` и аннулирует все предыдущие подписи.
+   - При `NEEDS_FIXES` любая правка создаёт новый `CANDIDATE_SHA`, перезапускает проверки на новом `CANDIDATE_SHA` и аннулирует все предыдущие подписи.
    - После 2 неудачных попыток `gpt-6.2-sol` Hydrogen эскалирует исполнение на `gpt-6.2-astra` с автоматическим переключением ревьюера на `Gemini 4 Neon`.
    - Для `P9.4` нет single-signer waiver: если `P9.4` эскалирована на `gpt-6.2-astra`, требуется подпись `Gemini 4 Neon` + остановка для независимой второй подписи пользователя (или третьей не-авторской модели) до закрытия `/goal` (саморевью `gpt-6.2-astra` строго запрещено!).
 
+### 3.5 Возобновление после обрыва сессии (Resume Protocol)
+Если сессия оркестратора прервалась в любой момент:
+1. Прочитай `storage/hybrid/packs-int/PROGRESS.md` и `storage/hybrid/packs-int/preflight-baseline.json` (восстанови `EDUFY_BASE_SHA` и `AGELTO_BASE_SHA` — **НИКОГДА** не пересчитывай их заново!).
+2. Проверь `git status --short` и `git branch --list 'packs-int/*'` во всех затронутых репозиториях — уже влитые задачи со статусом `DONE` + `APPROVED` не перезапускай; незавершённые кандидатные ветки без `APPROVED` допроверь или пересобери.
+3. Продолжи строго с первой незавершённой задачи по DAG.
+
 ---
 
-## 4. Готовый `/goal`-промпт для запуска через Gemini 4 Hydrogen
+## 4. Готовый `/goal`-промпт для запуска через Gemini 4 Hydrogen Low / Neon
 
 ```markdown
-/goal Выполни полностью и последовательно план интеграции пакетов Axioma и standalone-пакета ControLLM из `plan/packs-int/` в репозитории `/home/vostrikov/projects/edufy` (и локальных репозиториях `/home/vostrikov/projects/packages/{packman,tenant,tariffler,tariffler-E3.1,billium,commerz,chatom,sockit,vaulter,vaulter-ai,vaulter-collaboration,vaulter-editor-pro,vaulter-sheets,controllm}` + read-only паритетный контроль `/home/vostrikov/projects/agelto/agelto`).
+/goal Выполни полностью и по DAG план интеграции пакетов Axioma и standalone-пакета ControLLM из `plan/packs-int/` в репозитории `/home/vostrikov/projects/edufy` (и локальных репозиториях `/home/vostrikov/projects/packages/{packman,tenant,tariffler,tariffler-E3.1,billium,commerz,chatom,sockit,vaulter,vaulter-ai,vaulter-collaboration,vaulter-editor-pro,vaulter-sheets,controllm}` + read-only паритетный контроль `/home/vostrikov/projects/agelto/agelto`).
 
 ### Твоя роль
-Ты — главный супервизор-оркестратор **Gemini 4 Hydrogen**. Ты НЕ пишешь продакшен-код задач руками вместо назначенных исполнителей: ты управляешь графом 42 задач (`P0.1`..`P9.4`), вызываешь назначенных исполнителей (`gpt-6.2-sol` / `gpt-6.2-astra`), независимо проверяешь ВСЕ гейты с `set -euo pipefail`, организуешь независимое read-only ревью (`Gemini 4 Neon` / `GPT-6.2-Astra` строго по правилу `executor != reviewer`), ведёшь `storage/hybrid/packs-int/PROGRESS.md` и доводишь программу до зелёного 6-блочного релиза (`P9.4`).
+Ты — главный супервизор-оркестратор (**Gemini 4 Hydrogen Low** / **Gemini 4 Neon**). Ты НЕ пишешь продакшен-код задач руками вместо назначенных исполнителей: ты управляешь графом 42 задач (`P0.1`..`P9.4`), вызываешь назначенных исполнителей (`gpt-6.2-astra` — 23 сложные задачи, `gpt-6.2-sol` — 19 линейных задач), распараллеливаешь независимые внешние package-репозитории (до 4 воркеров одновременно), применяешь 3-уровневую верификацию (быстрые scoped-проверки на задачах, длинные прогоны вынесены в `P9.4`), организуешь строго независимое read-only ревью (`Gemini 4 Neon` / `GPT-6.2-Astra`, инвариант `executor != reviewer`), ведёшь `storage/hybrid/packs-int/PROGRESS.md` и доводишь программу до зелёного 6-блочного релиза (`P9.4`).
 
 ### Стартовые документы (прочитай сразу)
 1. `plan/packs-int/README.md`
@@ -142,24 +161,25 @@ bwrap --ro-bind /tmp/review-export-<TaskId> /review --ro-bind /usr /usr --ro-bin
 4. `plan/packs-int/AUDIT-CLOSURE-LEDGER.md`
 
 ### Обязательный предполётный протокол (до P0.1)
-1. Проверь доступность всех трёх моделей (`gpt-6.2-sol`, `gpt-6.2-astra`, `gemini-4-neon`). Если любая недоступна — ОСТАНОВИСЬ и сообщи пользователю; автоматический fallback на модель-автора СТРОГО ЗАПРЕЩЁН.
-2. Зафиксируй baseline плана в git и запиши **неизменяемые на всю программу** обязательные переменные **`EDUFY_BASE_SHA`** (НИКОГДА не переопределяй её на промежуточный `HEAD` в `P0.3`/`Phase 1` и не подставляй исторический pre-plan SHA!) и **`AGELTO_BASE_SHA`** + `base_shas` всех **14 предсуществующих локальных репозиториев** (`edufy`, `agelto` [`/home/vostrikov/projects/agelto/agelto`, read-only], `packman`, `tenant`, `tariffler` [единый git-репозиторий, с записью `tariffler_worktree_e31_base_sha` для linked worktree `tariffler-E3.1` `work/E4.2`], `billium`, `commerz`, `chatom`, `sockit`, `vaulter`, `vaulter-ai`, `vaulter-collaboration`, `vaulter-editor-pro`, `vaulter-sheets`), а новый `controllm` явно запиши как `{"status": "created_in_P2.1", "base_sha": null}` в `storage/hybrid/packs-int/preflight-baseline.json` и `storage/hybrid/packs-int/PROGRESS.md` (дополнив `created_sha` после `P2.1`; итого **15 репозиториев**).
-3. Соблюдай `parallel = 1` внутри `/home/vostrikov/projects/edufy`. Параллельный запуск разрешён только между разными внешними package-репозиториями без зависимостей по DAG.
+1. Проверь доступность `codex`, `agy`, `bwrap` и всех трёх моделей (`gpt-6.2-sol`, `gpt-6.2-astra`, `gemini-4-neon`). Если любая недоступна — ОСТАНОВИСЬ и сообщи пользователю; автоматический fallback на модель-автора СТРОГО ЗАПРЕЩЁН.
+2. Зафиксируй `plan/packs-int/` в git-коммите (если есть незакоммиченные правки) и запиши **неизменяемые на всю программу** переменные **`EDUFY_BASE_SHA`** (`git rev-parse HEAD` — НИКОГДА не переопределяй её в `P0.3`/`Phase 1`/`P9.4`!) и **`AGELTO_BASE_SHA`** + `base_shas` всех **14 предсуществующих локальных репозиториев** (`edufy`, `agelto` [read-only], `packman`, `tenant`, `tariffler` [+ `tariffler_worktree_e31_base_sha`], `billium`, `commerz`, `chatom`, `sockit`, `vaulter`, `vaulter-ai`, `vaulter-collaboration`, `vaulter-editor-pro`, `vaulter-sheets`), а новый `controllm` запиши как `{"status": "created_in_P2.1", "base_sha": null}` в `storage/hybrid/packs-int/preflight-baseline.json` и `storage/hybrid/packs-int/PROGRESS.md`.
+3. **Параллелизм:** внутри `/home/vostrikov/projects/edufy` всегда `parallel = 1`. Между независимыми внешними package-репозиториями запускай до 4 воркеров параллельно (`P2.1..P2.4` в `controllm` параллельно с `P1.1..P1.4` в `edufy`; `P4.1`/`P4.3`/`P4.4`/`P4.5` в `tariffler`/`billium`/`commerz`/`sockit` — 4-way параллельно после `P0.4`).
 
-### Обязательный цикл для каждой задачи `P0.1`..`P9.4`
+### Оптимальный цикл исполнения и 3-уровневая верификация (`P0.1`..`P9.4`)
 1. Прочитай карточку `plan/packs-int/phases/<phase>/<PX.Y>.md` и связанные спецификации/примеры.
-2. Запусти назначенного исполнителя через `codex -a never exec -s workspace-write -m <model> -c 'model_reasoning_effort="high"' --ephemeral ...`, передав точный путь к карточке, строгое ограничение `Write Set` и пояснение, что `Reads` — минимальный стартовый набор (чтение вызываемых SPI, entry points и гейтов разрешено).
-3. Создай окончательный неизменяемый кандидатный коммит `CANDIDATE_SHA` на кандидатной ветке (убедившись, что рабочее дерево чистое) **ДО финального сбора доказательств** (Audit B3 #30).
-4. Лично прогони ВСЕ команды приёмки из карточки (а для `P9.4` — `EDUFY_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh`) **непосредственно на `CANDIDATE_SHA`** с `set -euo pipefail`:
-   - `tools/bin/suite --batch plan/packs-int/examples/manifests/batch-phase-0X.json` (или `batch-p94-*.json`);
-   - `php tools/bin/contracts compat --base-dir=<N-1-dir>` с проверкой `jq -e '(has("base") | not) and (.note == null) and (.base_operations > 0) and (.compared_operations > 0) and (.base_events > 0) and (.compared_events > 0) and (.breaking == 0) and (.errors == 0)'` (записывая `EDUFY_BASE_SHA` в sidecar `compat-meta.json`);
-   - `php tools/bin/db catalog --out=...` + `php tools/bin/db verify --catalog=...` (НИКОГДА `db verify` без `--catalog` и НИКОГДА `db grants --check`!).
-   Сохрани `stdout`, `stderr`, exit-коды и `git rev-parse HEAD === CANDIDATE_SHA` в gitignored `storage/hybrid/packs-int/<TaskId>/`. При падении гейта верни задачу исполнителю, создай новый `CANDIDATE_SHA` и повтори шаг 4.
-5. Сформируй `changed_files.json` по всем затронутым репо и запусти назначенного независимого ревьюера на `CANDIDATE_SHA`:
+2. Запусти назначенного исполнителя через `codex -a never exec -s workspace-write -m <model> -c 'model_reasoning_effort="high"' --ephemeral -C /home/vostrikov/projects/edufy --add-dir /home/vostrikov/projects/packages ...`, передав путь к карточке, строгое ограничение `Write Set`, пояснение что `Reads` — минимальный стартовый набор (плюс `tools/bin/ctx locate/slice` и `context-pack --compact`), и указание запускать только **Tier 1** scoped-проверки.
+3. Создай неизменяемый кандидатный коммит `CANDIDATE_SHA` на кандидатной ветке **ДО прогона верификации** (Audit B3 #30).
+4. **3-уровневая верификация (длинные прогоны вынесены в конец!):**
+   - **Tier 1 (каждая задача `P0.1`..`P9.3`):** лично прогони на `CANDIDATE_SHA` с `set -euo pipefail` **ТОЛЬКО быстрые scoped-тесты** затронутого модуля/пакета (`tools/bin/suite <svc> <Mod> <unit|application|integration> --filter=...` или `vendor/bin/phpunit --filter=...`) + быстрые `workspace check` / `contracts check` / `fetch-private --check`. **НЕ запускай** на каждой задаче повторные `db-clean-install.sh`, полный `suite --batch`, `tools/bin/isolation`, полный `deptrac`, `contracts compat --base-dir` и повторные `docker build` (исключения: первичный `docker build` в `P0.1` и первичный PG 19 `db-clean-install.sh` в `P0.2`).
+   - **Tier 2 (выход фаз `0, 3, 5, 6, 7, 8`):** `php tools/bin/workspace check` + `php tools/bin/contracts check` + фазовый `tools/bin/suite --batch plan/packs-int/examples/manifests/batch-phase-0X.json`. **Единственный промежуточный `db-clean-install.sh`** — на выходе Фазы 5 (`P5.4`).
+   - **Tier 3 (финальная `P9.4`):** на неизменяемом `CANDIDATE_SHA` прогони **ВСЕ отложенные тяжёлые и длинные прогоны единожды и полностью** через `EDUFY_BASE_SHA=<sha> AGELTO_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh` (все 6 блоков, включая `db-clean-install.sh`, `db catalog/verify`, `contracts compat --base-dir`, `deptrac`, `isolation`, `batch-p94-e2e.json` + `batch-p94-stress.json`, все 50 сценариев `E2E-01..24` + `S1..26`).
+   Сохрани логи и `git rev-parse HEAD === CANDIDATE_SHA` в `storage/hybrid/packs-int/<TaskId>/`.
+5. Сформируй `changed_files.json` по затронутым репо и запусти назначенного независимого ревьюера (`executor != reviewer`):
    - `GPT-6.2-Astra` — через `codex -s read-only`;
-   - `Gemini 4 Neon` — ТОЛЬКО внутри изолированного read-only bind-mount / container (`:ro`, экспортированный `git archive` без доступа к живым деревьям и `.git`!).
-6. При `NEEDS_FIXES` верни замечания исполнителю, создай новый `CANDIDATE_SHA`, заново прогони ВСЕ гейты на новом `CANDIDATE_SHA` и получи новое ревью (прежние подписи аннулированы). После 2 неудач `gpt-6.2-sol` эскалируй на `gpt-6.2-astra` с ревьюером `Gemini 4 Neon`.
-7. После `APPROVED` продвинь рабочую ветку через `git merge --ff-only <CANDIDATE_SHA>` (БЕЗ amend!), проверь `git status --porcelain` (пусто!) и запиши внешнюю квитанцию подписей на `verified_commit_sha === CANDIDATE_SHA` в gitignored `storage/hybrid/packs-int/PROGRESS.md`.
+   - `Gemini 4 Neon` — ТОЛЬКО через `git archive` + `bwrap --ro-bind ... /review` + `agy -p --model gemini-4-neon --mode plan`.
+6. При `NEEDS_FIXES` верни замечания исполнителю, создай новый `CANDIDATE_SHA`, перезапусти проверки и ревью. После 2 неудач `gpt-6.2-sol` эскалируй на `gpt-6.2-astra` с ревьюером `Gemini 4 Neon`.
+7. После `APPROVED` продвинь рабочую ветку через `git merge --ff-only <CANDIDATE_SHA>` (БЕЗ amend!), проверь `git status --porcelain` (пусто!) и запиши `verified_commit_sha === CANDIDATE_SHA` в `storage/hybrid/packs-int/PROGRESS.md`.
+8. При возобновлении после обрыва сессии читай `storage/hybrid/packs-int/PROGRESS.md` и `preflight-baseline.json` — уже принятые `DONE` задачи не перезапускай.
 
 ### Незыблемые архитектурные инварианты
 - PHP 8.6 + `ext-sodium`, PG 19 (mount `/var/lib/postgresql`, `data_directory /var/lib/postgresql/19/*`), Node `>=26.13.1` + `libatomic1`, Packman `0.1.2` (`packages/core`), `brick/math ^1.0`, NO `CoreX`, NO `tenant-postgres`, `dont-discover: ["*"]`, `packman.schema.auto_load_migrations = false` (проверено по `Migrator::paths()`).
@@ -168,7 +188,7 @@ bwrap --ro-bind /tmp/review-export-<TaskId> /review --ro-bind /usr /usr --ro-bin
 
 ### Критерий завершения (НЕ завершай `/goal`, пока не выполнены все 4 условия!)
 1. Все 42 задачи (`P0.1`..`P9.4`) имеют статус `DONE` в `storage/hybrid/packs-int/PROGRESS.md` с валидными подписями на финальные `verified_commit_shas`.
-2. На финальном неизменяемом `CANDIDATE_SHA` задачи `P9.4` единый скрипт `EDUFY_BASE_SHA=<sha> AGELTO_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh` (с обязательными `EDUFY_BASE_SHA` и `AGELTO_BASE_SHA`, уникальным fresh `TEST_RUN_ID` + pre-install проверкой отсутствия БД и квитанцией K2 из реального соединения `k2-binding.php`) прошёл все 6 независимых блоков (`block-<1..6>.exit === 0`, динамический `summary.json` с `candidate_sha === CANDIDATE_SHA`, оба run-owned имени БД `db_clean_install_database` и `db_proofs_database`, верификация точных директорий `batch.json` + SHA-256 `receipt.json` JUnit, все 50 сценариев `E2E-01..24` + `S1..26` с `zero_test_scenarios == 0` и `missing_scenarios == 0`, строгая `all(...)` `\A[0-9a-f]{40}\z` привязка `edufy.final_sha == CANDIDATE_SHA`, `edufy.base_sha == EDUFY_BASE_SHA` и `agelto == AGELTO_BASE_SHA` по всем 15 репозиториям).
-3. Подтверждены и сохранены все 3 сквозных свидетельства: (a) чистая установка по пинам в изолированном каталоге + `W1–W11` + `db catalog/verify`; (b) финансовый crash-recovery replay на реальных форматах `Agelto`, `Tariffler` и `Billium` с обрывом между внешним эффектом и локальным commit (вкл. `capture_v2` conservative → `refund_v2` `100 → 60`, `capture_v2` + `record_overdraft_v2` и `settled_conservative → settled` при `actual === reserved`); (c) файловый цикл `store → read → legal_hold → delete/purge` на зашифрованных байтах под реальными ролями `files_runtime`.
-4. На финальный неизменяемый `CANDIDATE_SHA` задачи `P9.4` получены ОБЕ независимые подписи Double Review (**штатно:** `Gemini 4 Neon` + `GPT-6.2-Astra`; **при эскалации `P9.4` на `gpt-6.2-astra`:** `Gemini 4 Neon` + независимая вторая не-авторская подпись пользователя/третьей модели — без single-signer waiver и без саморевью!), выполнен `git merge --ff-only <CANDIDATE_SHA>` без amend, и все **14 предсуществующих** (вкл. read-only `agelto` с `base_sha == final_sha == AGELTO_BASE_SHA` и `packman`) **+ новый `controllm` (итого 15 репозиториев)** имеют чистое рабочее дерево.
+2. На финальном неизменяемом `CANDIDATE_SHA` задачи `P9.4` единый скрипт `EDUFY_BASE_SHA=<sha> AGELTO_BASE_SHA=<sha> bash tools/tests/packs-int-acceptance.sh` прошёл все 6 независимых блоков (`block-<1..6>.exit === 0`, динамический `summary.json` с `candidate_sha === CANDIDATE_SHA`, все 50 сценариев `E2E-01..24` + `S1..26` с `zero_test_scenarios == 0` и `missing_scenarios == 0`, строгая привязка всех 15 репозиториев).
+3. Подтверждены и сохранены все 3 сквозных свидетельства: (a) чистая установка по пинам в изолированном каталоге + `W1–W11` + `db catalog/verify`; (b) финансовый crash-recovery replay на реальных форматах `Agelto`, `Tariffler` и `Billium`; (c) файловый цикл `store → read → legal_hold → delete/purge` на зашифрованных байтах под реальными ролями `files_runtime`.
+4. На финальный неизменяемый `CANDIDATE_SHA` задачи `P9.4` получены ОБЕ независимые подписи Double Review (`Gemini 4 Neon` + `GPT-6.2-Astra`), выполнен `git merge --ff-only <CANDIDATE_SHA>` без amend, и все 15 репозиториев имеют чистое рабочее дерево.
 ```
