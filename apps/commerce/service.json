@@ -38,14 +38,20 @@
       "commerce.billing_profiles.read",
       "commerce.billing_profiles.upsert",
       "commerce.credit_accounts.resolve",
+      "commerce.credit_policies.manage",
+      "commerce.documents.list",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
+      "commerce.entitlements.check_many",
       "commerce.ledger.read",
+      "commerce.overage_consents.manage",
+      "commerce.payments.reconcile",
       "commerce.reservations.capture",
       "commerce.reservations.release",
       "commerce.reservations.renew",
       "commerce.reservations.reserve",
-      "commerce.reservations.status"
+      "commerce.reservations.status",
+      "commerce.tariffs.manage"
     ],
     "events": [
       "billing.balance.low",
@@ -85,7 +91,10 @@
     ],
     "events": [
       "aicore.credit.bijection_repair",
-      "platform.settings.snapshot_changed"
+      "contingent.school_enrollment.closed",
+      "gov.school.jurisdiction_changed",
+      "platform.settings.snapshot_changed",
+      "school.billing_profile.changed"
     ]
   }
 }

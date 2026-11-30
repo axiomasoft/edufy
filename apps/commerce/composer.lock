@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4e690f8922fcdcbc1375af8afea45055",
+    "content-hash": "0722c6af3989c49cd68b771e7d2e506e",
     "packages": [
         {
             "name": "axiomasoft/billium-contracts",
@@ -130,6 +130,138 @@
                 "proprietary"
             ],
             "description": "Billium core: Laravel 13 platform and ledger modules.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/controllm",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/controllm/packages/core",
+                "reference": "204a5529de11b2a85ba8af3cd27ff5820dd48cef"
+            },
+            "require": {
+                "axiomasoft/controllm-contracts": "^0.1.0",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^1.0",
+                "ext-bcmath": "*",
+                "ext-pdo": "*",
+                "ext-pdo_pgsql": "*",
+                "ext-sodium": "*",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.6",
+                "ramsey/uuid": "^4.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "ControLLM\\ControLLMServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "ControLLM\\": "src/"
+                },
+                "classmap": [
+                    "src/Ledger/ReservationCoordinator.php",
+                    "src/Ledger/NullQuotaDebitPort.php",
+                    "src/Ledger/UnknownPolicyGuard.php"
+                ]
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "ControLLM\\Core\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "ControLLM core domain — Ed25519 signed rate cards, 15-state PG FSM, Tx0 receipt store, reservation coordinator, and spend analytics.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/controllm-contracts",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/controllm/packages/contracts",
+                "reference": "f2426d520488d113a7c09b2b3e93d1d6f153ca03"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "brick/math": "^1.0",
+                "ext-bcmath": "*",
+                "ext-sodium": "*",
+                "php": ">=8.5 <8.7"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ControLLM\\Contracts\\": "src/"
+                },
+                "classmap": [
+                    "src/Contracts/QuotaDebitPort.php",
+                    "src/Contracts/RateCardRepository.php",
+                    "src/Contracts/UsageNormalizer.php"
+                ]
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "ControLLM\\Contracts\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Zero-float AI usage normalization, canonical JSON, dual valuation, output clamping, and SPI contracts for ControLLM.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/controllm-tariffler",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/controllm/packages/tariffler",
+                "reference": "8df9dab52d328b887d6c6d962fb5b48c5c73228a"
+            },
+            "require": {
+                "axiomasoft/controllm": "^0.1.0",
+                "axiomasoft/controllm-contracts": "^0.1.0",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/tariffler-quotas": "^0.1.0 || dev-main",
+                "ext-bcmath": "*",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "ControLLM\\Tariffler\\ControLLMTarifflerServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "ControLLM\\Tariffler\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "ControLLM AI credit metering for Tariffler quotas.",
             "transport-options": {
                 "relative": true
             }
@@ -344,6 +476,130 @@
                 "source": "https://github.com/axiomasoft/packman",
                 "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
             },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/tariffler",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/tariffler/packages/core",
+                "reference": "25609ac2cb7405f074a18eca830594783ea54bc2"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "ext-pdo": "*",
+                "ext-pdo_pgsql": "*",
+                "illuminate/contracts": "^12.0 || ^13.0",
+                "illuminate/database": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional Packman schema set governance (^0.1.2).",
+                "ext-sodium": "Required for Ed25519 snapshot signing in SignedSnapshotExporter."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Tariffler\\Core\\TarifflerServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tariffler\\Core\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Tariffler catalogue and access policies for Laravel.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/tariffler-quotas",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/tariffler/packages/quotas",
+                "reference": "53cd9d1accdb4b059fdadee7bffad74f98f22aae"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/tariffler": "^0.1.0 || dev-main",
+                "ext-bcmath": "*",
+                "illuminate/database": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional Packman schema set governance (^0.1.2)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Tariffler\\Quotas\\QuotasServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tariffler\\Quotas\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Meter definitions, funding pools and quota accounting for Tariffler.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/tariffler-sponsorship",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/tariffler/packages/sponsorship",
+                "reference": "f6cfbe589d6cd400a839ffbe666c4ad189e32992"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/tariffler": "^0.1.0",
+                "illuminate/database": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional Packman schema set governance (^0.1.2)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Tariffler\\Sponsorship\\SponsorshipServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tariffler\\Sponsorship\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Delegated Tariffler coverage policies for Laravel.",
             "transport-options": {
                 "relative": true
             }
@@ -1140,14 +1396,19 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Billing",
-                "reference": "b1849a5aadae1b8f215b225b8dbe2499aaf65c4b"
+                "reference": "a09bae8f3b9ca246c10ecbb33ee1b1349604d339"
             },
             "require": {
                 "axiomasoft/billium-contracts": "0.1.0",
                 "axiomasoft/billium-core": "0.1.0",
+                "axiomasoft/controllm-contracts": "0.1.0",
+                "axiomasoft/controllm-tariffler": "0.1.0",
                 "axiomasoft/packman": "0.1.2",
                 "axiomasoft/packman-plugins": "0.1.2",
                 "axiomasoft/packman-schema": "0.1.2",
+                "axiomasoft/tariffler": "0.1.0",
+                "axiomasoft/tariffler-quotas": "0.1.0",
+                "axiomasoft/tariffler-sponsorship": "0.1.0",
                 "axiomasoft/tenant": "^1.0",
                 "chillerlan/php-qrcode": "^5.0",
                 "edufy/kernel": "dev-main",

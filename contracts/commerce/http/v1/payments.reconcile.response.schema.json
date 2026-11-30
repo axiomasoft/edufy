@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/payments.reconcile.response.schema.json",
+  "title": "commerce.payments.reconcile response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "payment_operation_ref",
+            "outcome",
+            "allocated_invoice_ref"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "payment_operation_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "outcome": {
+              "enum": [
+                "succeeded",
+                "pending",
+                "failed"
+              ]
+            },
+            "allocated_invoice_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        }
+      }
+    }
+  }
+}

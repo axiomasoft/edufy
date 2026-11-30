@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/tariffs.manage.request.schema.json",
+  "title": "commerce.tariffs.manage request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "list",
+            "publish",
+            "assign",
+            "revoke"
+          ]
+        },
+        "plan_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "subject_ref": {
+          "type": "string",
+          "pattern": "^(school|ministry|parent|tutor):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+        },
+        "assignment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "service_context": {
+          "enum": [
+            "school_lesson",
+            "home_homework",
+            "tutor_workspace"
+          ]
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effective_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "publish"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plan_version_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "assign"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plan_version_id",
+              "subject_ref",
+              "service_context",
+              "effective_from"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "revoke"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "assignment_id",
+              "effective_from"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -978,14 +978,14 @@
       "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "commerce.package.tariffler": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Pinned Tariffler providers, catalog and commerce-owned schema."
     },
     "commerce.package_usage.settlement": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "Package usage settlement awaits P6.1."
+      "reason": "Commerce package usage admission and settlement bound to the account writer."
     },
     "commerce.queue.delivery": {
       "available": false,

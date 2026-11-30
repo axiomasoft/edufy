@@ -412,15 +412,68 @@
     {
       "id": "controllm",
       "url": "https://github.com/axiomasoft/controllm.git",
-      "commit": "8c8f47c989de18ab7355773912cf5a579032d829",
+      "commit": "bce644ce2494cb0b8224c4bb2a0dfd7e779afcbd",
       "token_env": "CONTROLLM_TOKEN",
       "consumers": [
+        "commerce",
         "files"
       ],
       "packages": [
         {
+          "name": "axiomasoft/controllm",
+          "subdir": "packages/core",
+          "version": "0.1.0",
+          "branch_alias": null,
+          "consumers": [
+            "commerce"
+          ],
+          "providers_deferred": {
+            "commerce": "ControLLM core is a library dependency of the Tariffler bridge in commerce. Its Laravel runtime is owned by the AI service."
+          }
+        },
+        {
           "name": "axiomasoft/controllm-contracts",
           "subdir": "packages/contracts",
+          "version": "0.1.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/controllm-tariffler",
+          "subdir": "packages/tariffler",
+          "version": "0.1.0",
+          "branch_alias": null,
+          "consumers": [
+            "commerce"
+          ]
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "tariffler",
+      "url": "https://github.com/axiomasoft/tariffler.git",
+      "commit": "1242ef21d1a1e68bd027cb3c4171982f086dd2ce",
+      "token_env": "TARIFFLER_TOKEN",
+      "consumers": [
+        "commerce"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/tariffler",
+          "subdir": "packages/core",
+          "version": "0.1.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/tariffler-sponsorship",
+          "subdir": "packages/sponsorship",
+          "version": "0.1.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/tariffler-quotas",
+          "subdir": "packages/quotas",
           "version": "0.1.0",
           "branch_alias": null
         }

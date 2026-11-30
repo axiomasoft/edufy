@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/payments.reconcile.request.schema.json",
+  "title": "commerce.payments.reconcile request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "mode",
+        "invoice_ref",
+        "bank_statement_doc_id",
+        "payer_inn",
+        "amount_minor",
+        "currency",
+        "value_date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "bank_transfer_confirm",
+            "acquiring_reconcile"
+          ]
+        },
+        "invoice_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "bank_statement_doc_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "payer_inn": {
+          "type": "string",
+          "pattern": "^([0-9]{10}|[0-9]{12})$"
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "currency": {
+          "const": "RUB"
+        },
+        "value_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

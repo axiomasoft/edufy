@@ -250,6 +250,7 @@
                 }
             },
             "x-edufy-consumers": [
+                "commerce",
                 "notifications"
             ]
         },
@@ -467,6 +468,24 @@
             },
             "x-edufy-consumers": [
                 "notifications"
+            ]
+        },
+        "school.billing_profile.changed.v1": {
+            "address": "school.billing_profile.changed",
+            "messages": {
+                "school.billing_profile.changed.v1": {
+                    "contentType": "application/json",
+                    "name": "school.billing_profile.changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "school.billing_profile.changed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "commerce"
             ]
         },
         "schoolorg.school.creation_audited.v1": {
@@ -776,6 +795,17 @@
             "messages": [
                 {
                     "$ref": "#/channels/journal.mark.published.v1/messages/journal.mark.published.v1"
+                }
+            ]
+        },
+        "school.billing_profile.changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/school.billing_profile.changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/school.billing_profile.changed.v1/messages/school.billing_profile.changed.v1"
                 }
             ]
         },

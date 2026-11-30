@@ -69,6 +69,12 @@
     {
       "count": 1,
       "from": "commerce",
+      "kind": "event",
+      "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
       "kind": "http",
       "to": "government"
     },
@@ -101,6 +107,12 @@
       "from": "commerce",
       "kind": "http",
       "to": "platform"
+    },
+    {
+      "count": 2,
+      "from": "commerce",
+      "kind": "event",
+      "to": "school"
     },
     {
       "count": 4,
@@ -209,6 +221,12 @@
       "from": "files",
       "kind": "http",
       "to": "ai"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
+      "to": "commerce"
     },
     {
       "count": 1,
@@ -1971,8 +1989,15 @@
           "ai": [
             "aicore.credit.bijection_repair"
           ],
+          "government": [
+            "gov.school.jurisdiction_changed"
+          ],
           "platform": [
             "platform.settings.snapshot_changed"
+          ],
+          "school": [
+            "contingent.school_enrollment.closed",
+            "school.billing_profile.changed"
           ]
         },
         "http": {
@@ -2033,14 +2058,20 @@
           "commerce.billing_profiles.read",
           "commerce.billing_profiles.upsert",
           "commerce.credit_accounts.resolve",
+          "commerce.credit_policies.manage",
+          "commerce.documents.list",
           "commerce.entitlement_port.credit_grant",
           "commerce.entitlements.check",
+          "commerce.entitlements.check_many",
           "commerce.ledger.read",
+          "commerce.overage_consents.manage",
+          "commerce.payments.reconcile",
           "commerce.reservations.capture",
           "commerce.reservations.release",
           "commerce.reservations.renew",
           "commerce.reservations.reserve",
-          "commerce.reservations.status"
+          "commerce.reservations.status",
+          "commerce.tariffs.manage"
         ]
       }
     },
@@ -2167,6 +2198,9 @@
         "http": {
           "ai": [
             "ai.runs.request"
+          ],
+          "commerce": [
+            "commerce.entitlements.check_many"
           ],
           "community": [
             "community.visibility.check"

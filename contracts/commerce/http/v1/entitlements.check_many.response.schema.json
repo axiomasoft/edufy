@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/entitlements.check_many.response.schema.json",
+  "title": "commerce.entitlements.check_many response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "evaluated_at",
+            "features",
+            "wallets"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "evaluated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "features": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "outcome",
+                  "reason",
+                  "evaluated_attributes",
+                  "meter_policy_ref"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "allow",
+                      "deny"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "evaluated_attributes": {
+                    "type": "object"
+                  },
+                  "meter_policy_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "wallets": {
+              "type": "object",
+              "$comment": "Unified dual-wallet balance contract (B2 #41): available_credits_minor = included_remaining_minor + topup_remaining_minor (spendable unreserved balance); reserved_credits_minor = currently held in active reservations.",
+              "additionalProperties": false,
+              "properties": {
+                "school_lesson": {
+                  "$ref": "#/$defs/wallet_balance"
+                },
+                "home_homework": {
+                  "$ref": "#/$defs/wallet_balance"
+                },
+                "tutor_workspace": {
+                  "$ref": "#/$defs/wallet_balance"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "wallet_balance": {
+      "type": "object",
+      "required": [
+        "unit",
+        "scale",
+        "available_credits_minor",
+        "reserved_credits_minor",
+        "included_remaining_minor",
+        "topup_remaining_minor",
+        "overage_ux_mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "const": "credit"
+        },
+        "scale": {
+          "const": 4
+        },
+        "available_credits_minor": {
+          "type": "string",
+          "pattern": "^[0-9]{1,38}$"
+        },
+        "reserved_credits_minor": {
+          "type": "string",
+          "pattern": "^[0-9]{1,38}$"
+        },
+        "included_remaining_minor": {
+          "type": "string",
+          "pattern": "^[0-9]{1,38}$"
+        },
+        "topup_remaining_minor": {
+          "type": "string",
+          "pattern": "^[0-9]{1,38}$"
+        },
+        "overage_ux_mode": {
+          "enum": [
+            "hard_stop",
+            "prompt_topup",
+            "postpaid",
+            "request_ministry_quota"
+          ]
+        }
+      }
+    }
+  }
+}

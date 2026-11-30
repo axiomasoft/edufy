@@ -11,9 +11,14 @@
         "ext-mbstring": "*",
         "axiomasoft/billium-contracts": "0.1.0",
         "axiomasoft/billium-core": "0.1.0",
+        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/controllm-tariffler": "0.1.0",
         "axiomasoft/packman": "0.1.2",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/packman-schema": "0.1.2",
+        "axiomasoft/tariffler": "0.1.0",
+        "axiomasoft/tariffler-quotas": "0.1.0",
+        "axiomasoft/tariffler-sponsorship": "0.1.0",
         "axiomasoft/tenant": "^1.0",
         "chillerlan/php-qrcode": "^5.0",
         "edufy/billing": "dev-main",
@@ -86,6 +91,36 @@
         },
         {
             "type": "path",
+            "url": "../../.private/controllm/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/controllm": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/controllm/packages/contracts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/controllm-contracts": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/controllm/packages/tariffler",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/controllm-tariffler": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../../.private/packman/packages/core",
             "options": {
                 "reference": "config",
@@ -111,6 +146,36 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman-schema": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tariffler/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tariffler": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tariffler/packages/quotas",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tariffler-quotas": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tariffler/packages/sponsorship",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tariffler-sponsorship": "0.1.0"
                 }
             }
         },

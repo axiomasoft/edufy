@@ -71,6 +71,14 @@ use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Billing\Infrastructure\Segments\EdufyActorSegmentResolver;
 use Billing\Infrastructure\Segments\UnavailableVerifiedAuthorPort;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
+use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
+use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
+use Billing\Infrastructure\Tariffler\EdufyQualifiedBillingRoute;
+use Billing\Infrastructure\Tariffler\Evaluators\EdufyAiCreditsPolicyEvaluator;
+use Billing\Infrastructure\Tariffler\Evaluators\EdufyMessengerPolicyEvaluator;
+use Billing\Infrastructure\Tariffler\Evaluators\EdufySocialPolicyEvaluator;
+use Billing\Infrastructure\Tariffler\TarifflerBilliumUsageSettlement;
+use Billing\Infrastructure\Tariffler\TutorSecondsMeterDefinition;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Tenancy\BillingBilliumCarrierRule;
 use Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery;
@@ -103,7 +111,13 @@ use Billing\Presentation\Console\ResetGrantsCommand;
 use Billing\Presentation\Console\RunBillingDetectorsCommand;
 use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
+use Billing\Presentation\Internal\BatchEntitlementHandlers;
 use Billing\Presentation\Internal\BillingProfileHandlers;
+use Billing\Presentation\Internal\CreditPolicyHandlers;
+use Billing\Presentation\Internal\DocumentListHandlers;
+use Billing\Presentation\Internal\OverageConsentHandlers;
+use Billing\Presentation\Internal\PaymentReconcileHandlers;
+use Billing\Presentation\Internal\TariffManageHandlers;
 use Billing\Presentation\Internal\EntitlementHandlers;
 use Billing\Presentation\Internal\ReservationHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
@@ -125,6 +139,13 @@ use Edufy\Wire\WireException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
+use Packman\Plugins\Laravel\PluginRegistrar;
+use Tariffler\Core\Contracts\FeatureEvaluator;
+use Tariffler\Quotas\Contracts\BillingRouteSupport;
+use Tariffler\Quotas\Contracts\MeterDefinition;
 use Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver;
 use Billing\Infrastructure\Billium\Payments\{EdufyDispatchEgress, EdufyExecutionReadiness, EdufyMerchantCredentials, YooKassaPaymentDriver};
 use Billium\Execution\Contracts\{AdapterQualification, DispatchEgress, ExecutionOriginResolver, ExecutionReadiness, MerchantCredentials, MerchantRegistry, PaymentDriver, PaymentDrivers, ProviderAbsenceVerifier, WriterAdmission};
@@ -155,6 +176,7 @@ final class BillingServiceProvider extends ServiceProvider
             fn () => $this->segmentOwnerClient(...),
         );
         $this->registerBillium();
+        $this->registerTariffler();
         $this->registerUnavailableAdapters();
         $this->registerWire();
         $modulePath = dirname(__DIR__);
@@ -317,9 +339,25 @@ final class BillingServiceProvider extends ServiceProvider
     {
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
-        $this->app->bindIf(Contracts\PackageUsageSettlementPort::class, Infrastructure\Unavailable\Domain\UnavailablePackageUsageSettlement::class);
+        $this->app->bindIf(Contracts\PackageUsageSettlementPort::class, TarifflerBilliumUsageSettlement::class);
         $this->app->scoped(Application\Reservations\SettlePackageUsage::class, Application\Reservations\SettlePackageUsage::class);
         $this->app->scoped(Application\Cutover\QualifyBilliumMoneyCutover::class, Application\Cutover\QualifyBilliumMoneyCutover::class);
+    }
+
+    private function registerTariffler(): void
+    {
+        // ControLLM's provider contributes the package's ai.credits meter under its canonical slot key.
+        ExtensionRegistrar::builtInFor($this->app, EdufyTarifflerPlugin::class);
+        $this->app->scoped(EdufyAuthorityVerifier::class);
+        $this->app->when(EdufyAuthorityVerifier::class)->needs(\Closure::class)->give(
+            fn () => $this->billingProfileOwnerClient(...),
+        );
+        $this->app->bind(BillingRouteSupport::class, EdufyQualifiedBillingRoute::class);
+        $this->app->scoped(AuthorityRevocationConsumer::class);
+        AuthorityRevocationConsumer::register($this->app);
+        foreach ([OverageConsentHandlers::class, CreditPolicyHandlers::class, TariffManageHandlers::class] as $handler) {
+            $this->app->scoped($handler);
+        }
     }
 
     /** the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */
@@ -356,6 +394,19 @@ final class BillingServiceProvider extends ServiceProvider
             $handlers->bind('commerce.entitlements.check', fn ($r) => $this->app->make(EntitlementHandlers::class)->check($r));
             $handlers->bind('commerce.credit_accounts.resolve', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->resolve($r));
             $handlers->bind('commerce.ledger.read', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->read($r));
+            $handlers->bind('commerce.entitlements.check_many', fn ($r) => $this->app->make(BatchEntitlementHandlers::class)->check($r));
+            $handlers->bind('commerce.documents.list', fn ($r) => $this->app->make(DocumentListHandlers::class)->handle($r));
+            $handlers->bind('commerce.payments.reconcile', fn ($r) => $this->app->make(PaymentReconcileHandlers::class)->handle($r),
+                fn ($r) => $this->app->make(PaymentReconcileHandlers::class)->authorize($r));
+            foreach ([
+                'commerce.overage_consents.manage' => OverageConsentHandlers::class,
+                'commerce.credit_policies.manage' => CreditPolicyHandlers::class,
+                'commerce.tariffs.manage' => TariffManageHandlers::class,
+            ] as $operation => $handler) {
+                $handlers->bind($operation,
+                    fn ($r) => TariffManageHandlers::inCommand(fn () => $this->app->make($handler)->handle($r)),
+                    fn ($r) => $this->app->make($handler)->authorize($r));
+            }
             $entries = config('commerce.wire.credentials');
 
             return new WireKernel(
@@ -608,6 +659,27 @@ final class BillingServiceProvider extends ServiceProvider
         $candidate = dirname(base_path(), 2).'/contracts';
 
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
+    }
+}
+
+final class EdufyTarifflerPlugin implements ExtensionPlugin
+{
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: 'edufy.tariffler', requires: ['tariffler.quotas', 'controllm.tariffler'], databases: ['pgsql']);
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar->contributeSlot(MeterDefinition::class, 'tutor.seconds', TutorSecondsMeterDefinition::class,
+            priority: 0, key: 'tutor.seconds@v1');
+        foreach ([
+            'edufy.messenger_policy' => EdufyMessengerPolicyEvaluator::class,
+            'edufy.social_policy' => EdufySocialPolicyEvaluator::class,
+            'edufy.ai_credits_policy' => EdufyAiCreditsPolicyEvaluator::class,
+        ] as $id => $class) {
+            $registrar->contributeSlot(FeatureEvaluator::class, $id, $class, priority: 0, key: $id.'@1');
+        }
     }
 }
 

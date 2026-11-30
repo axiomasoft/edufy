@@ -9147,6 +9147,1194 @@
       "runtime_privileges": [],
       "identity_arguments": "",
       "status": "installed"
+    },
+    {
+      "id": "table:trf_assignment_revisions",
+      "name": "trf_assignment_revisions",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_assignments",
+      "name": "trf_assignments",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_authority_heads",
+      "name": "trf_authority_heads",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_binding_windows",
+      "name": "trf_binding_windows",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_capacity_holds",
+      "name": "trf_capacity_holds",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_commands",
+      "name": "trf_commands",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_consent_windows",
+      "name": "trf_consent_windows",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_consents",
+      "name": "trf_consents",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_coverages",
+      "name": "trf_coverages",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_cutover_journal",
+      "name": "trf_cutover_journal",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_decision_snapshots",
+      "name": "trf_decision_snapshots",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_delivery_receipts",
+      "name": "trf_delivery_receipts",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_evidence_heads",
+      "name": "trf_evidence_heads",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_features",
+      "name": "trf_features",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_feed_cursors",
+      "name": "trf_feed_cursors",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_gauge_samples",
+      "name": "trf_gauge_samples",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_grant_freezes",
+      "name": "trf_grant_freezes",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_grants",
+      "name": "trf_grants",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_manifest_deliveries",
+      "name": "trf_manifest_deliveries",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_meters",
+      "name": "trf_meters",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_movements",
+      "name": "trf_movements",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_outbox",
+      "name": "trf_outbox",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_outbox_sequences",
+      "name": "trf_outbox_sequences",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_overrides",
+      "name": "trf_overrides",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_plan_terms",
+      "name": "trf_plan_terms",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_plan_versions",
+      "name": "trf_plan_versions",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_plans",
+      "name": "trf_plans",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_pool_balances",
+      "name": "trf_pool_balances",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_pool_binding_pools",
+      "name": "trf_pool_binding_pools",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_pool_bindings",
+      "name": "trf_pool_bindings",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_pools",
+      "name": "trf_pools",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_reservation_parts",
+      "name": "trf_reservation_parts",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_reservations",
+      "name": "trf_reservations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_resolutions",
+      "name": "trf_resolutions",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_seat_allocations",
+      "name": "trf_seat_allocations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_source_attestations",
+      "name": "trf_source_attestations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_source_inputs",
+      "name": "trf_source_inputs",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_spaces",
+      "name": "trf_spaces",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_stream_windows",
+      "name": "trf_stream_windows",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_usage_allocations",
+      "name": "trf_usage_allocations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_usage_revisions",
+      "name": "trf_usage_revisions",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_window_manifests",
+      "name": "trf_window_manifests",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_window_series",
+      "name": "trf_window_series",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_window_sources",
+      "name": "trf_window_sources",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:trf_window_work",
+      "name": "trf_window_work",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_chain_fill_meter",
+      "name": "trf_chain_fill_meter",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_check_binding_primary",
+      "name": "trf_check_binding_primary",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_check_chain_primary",
+      "name": "trf_check_chain_primary",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_check_usage_split",
+      "name": "trf_check_usage_split",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_guard_feature_definition",
+      "name": "trf_guard_feature_definition",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_guard_plan_term",
+      "name": "trf_guard_plan_term",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_guard_plan_truncate",
+      "name": "trf_guard_plan_truncate",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_guard_plan_version",
+      "name": "trf_guard_plan_version",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_guard_source_attestation_update",
+      "name": "trf_guard_source_attestation_update",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_keep_scope_mode",
+      "name": "trf_keep_scope_mode",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_lock_override_feature",
+      "name": "trf_lock_override_feature",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_movements_append_only",
+      "name": "trf_movements_append_only",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_movements_check_transfer",
+      "name": "trf_movements_check_transfer",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_ref_key",
+      "name": "trf_ref_key",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "ref_value jsonb",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_require_primary",
+      "name": "trf_require_primary",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "s uuid, b uuid",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_usage_append_only",
+      "name": "trf_usage_append_only",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
     }
   ],
   "migrations": [
@@ -10291,6 +11479,89 @@
       ],
       "effect": "schema",
       "catalog_evidence": "PostgreSQL 16 pg_catalog, commerce schema, DDL from billium@39cf0ef4ef564e80561c64ed8672a4d4ce89efd5"
+    },
+    {
+      "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
+      "sha256": "a4726e16996ffd3e8dfd3df4957264d8cf751a8b62e09982a5248e217e7d6d1f",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:trf_assignment_revisions",
+        "table:trf_assignments",
+        "table:trf_authority_heads",
+        "table:trf_binding_windows",
+        "table:trf_capacity_holds",
+        "table:trf_commands",
+        "table:trf_consent_windows",
+        "table:trf_consents",
+        "table:trf_coverages",
+        "table:trf_cutover_journal",
+        "table:trf_decision_snapshots",
+        "table:trf_delivery_receipts",
+        "table:trf_evidence_heads",
+        "table:trf_features",
+        "table:trf_feed_cursors",
+        "table:trf_gauge_samples",
+        "table:trf_grant_freezes",
+        "table:trf_grants",
+        "table:trf_manifest_deliveries",
+        "table:trf_meters",
+        "table:trf_movements",
+        "table:trf_outbox",
+        "table:trf_outbox_sequences",
+        "table:trf_overrides",
+        "table:trf_plan_terms",
+        "table:trf_plan_versions",
+        "table:trf_plans",
+        "table:trf_pool_balances",
+        "table:trf_pool_binding_pools",
+        "table:trf_pool_bindings",
+        "table:trf_pools",
+        "table:trf_reservation_parts",
+        "table:trf_reservations",
+        "table:trf_resolutions",
+        "table:trf_seat_allocations",
+        "table:trf_source_attestations",
+        "table:trf_source_inputs",
+        "table:trf_spaces",
+        "table:trf_stream_windows",
+        "table:trf_usage_allocations",
+        "table:trf_usage_revisions",
+        "table:trf_window_manifests",
+        "table:trf_window_series",
+        "table:trf_window_sources",
+        "table:trf_window_work",
+        "function:trf_chain_fill_meter",
+        "function:trf_check_binding_primary",
+        "function:trf_check_chain_primary",
+        "function:trf_check_usage_split",
+        "function:trf_guard_feature_definition",
+        "function:trf_guard_plan_term",
+        "function:trf_guard_plan_truncate",
+        "function:trf_guard_plan_version",
+        "function:trf_guard_source_attestation_update",
+        "function:trf_keep_scope_mode",
+        "function:trf_lock_override_feature",
+        "function:trf_movements_append_only",
+        "function:trf_movements_check_transfer",
+        "function:trf_ref_key",
+        "function:trf_require_primary",
+        "function:trf_usage_append_only"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_credit_accounts"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "installPackageMigrations",
+        "packageMigrations"
+      ],
+      "effect": "schema",
+      "catalog_evidence": "DDL inventory from host migration and Tariffler 1242ef21d1a1e68bd027cb3c4171982f086dd2ce"
     }
   ],
   "limitations": [

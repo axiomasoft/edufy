@@ -66,6 +66,7 @@
   "consumes": {
     "http": [
       "ai.runs.request",
+      "commerce.entitlements.check_many",
       "community.visibility.check",
       "content.visibility.check",
       "government.visibility.check",

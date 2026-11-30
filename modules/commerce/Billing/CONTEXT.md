@@ -74,6 +74,7 @@ Owns `bil_*` tables.
 ## Public commands
 
 - `commerce.billing_profiles.upsert`
+- `commerce.payments.reconcile`
 - `commerce.reservations.capture`
 - `commerce.reservations.release`
 - `commerce.reservations.renew`
@@ -83,7 +84,9 @@ Owns `bil_*` tables.
 
 - `commerce.billing_profiles.read`
 - `commerce.credit_accounts.resolve`
+- `commerce.documents.list`
 - `commerce.entitlements.check`
+- `commerce.entitlements.check_many`
 - `commerce.ledger.read`
 - `commerce.reservations.status`
 

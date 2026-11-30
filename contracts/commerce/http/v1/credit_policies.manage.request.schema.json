@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit_policies.manage.request.schema.json",
+  "title": "commerce.credit_policies.manage request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "action",
+        "subject_ref",
+        "feature_key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "set_sublimit",
+            "clear_sublimit",
+            "set_rate_card"
+          ]
+        },
+        "subject_ref": {
+          "type": "string",
+          "pattern": "^(school|ministry|parent|tutor):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "target_level": {
+          "enum": [
+            "school",
+            "class",
+            "teacher",
+            "student",
+            "child"
+          ]
+        },
+        "feature_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "calendar_period": {
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "academic_year"
+          ]
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "sublimit_minor": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "hard_stop": {
+          "type": "boolean"
+        },
+        "binding_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rate_card_slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,119}$"
+        },
+        "plan_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "target_ref": {
+          "type": "string",
+          "pattern": "^(school|class|teacher|student|child):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "set_rate_card"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rate_card_slug",
+              "plan_version_id"
+            ]
+          },
+          "else": {
+            "required": [
+              "binding_id",
+              "target_level",
+              "calendar_period",
+              "timezone",
+              "sublimit_minor",
+              "hard_stop"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

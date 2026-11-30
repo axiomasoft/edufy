@@ -1687,9 +1687,9 @@
       "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "commerce.package.tariffler": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Pinned Tariffler providers, catalog and commerce-owned schema."
     },
     "commerce.billing.billium_cutover_qualification": {
       "available": false,
@@ -1702,9 +1702,9 @@
       "reason": "P5.4 production adapter pending integration acceptance."
     },
     "commerce.package_usage.settlement": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "Package usage settlement awaits P6.1."
+      "reason": "Commerce package usage admission and settlement bound to the account writer."
     },
     "commerce.business": {
       "available": false,
