@@ -26,6 +26,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\ProfileRef;
@@ -188,7 +189,8 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
 
 final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCase
 {
-    private const string CALLER_TOKEN = 'files-p33-caller-credential';
+    private const string CALLER_TOKEN = 'files-p33-test-caller-credential-v1';
+    private const string RESTRICTED_CALLER_TOKEN = 'files-p33-restricted-caller-credential';
 
     public function test_provider_registry_ownership_and_real_sql_tenant_boundaries(): void
     {
@@ -256,7 +258,11 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
         $deadline = new DateTimeImmutable('2032-01-01T00:00:00Z');
         $hold = $this->apply($fixture, $kind, $operation, $deadline);
         self::assertSame('2032-01-01T00:00:00.000000Z', $hold['statutory_floor_until']);
-        self::assertSame($hold, $this->apply($fixture, $kind, $operation, $deadline));
+        self::assertSame($hold, $this->apply($fixture, $kind, $operation, new DateTimeImmutable('2032-01-01T04:00:00+04:00')));
+        $this->assertThrows(
+            fn () => $this->apply($fixture, $kind, $operation, $deadline->modify('+1 day')),
+            fn (ConflictHttpException $error): bool => $error->getMessage() === 'files.legal_hold.operation_id_conflict',
+        );
         $this->within(function () use ($hold): void {
             $row = DB::table('att_legal_holds')->where('id', $hold['legal_hold_id'])->first();
             self::assertSame('invoice', $row->document_category);
@@ -330,10 +336,16 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
     {
         $fixture = $this->fixture();
         $this->app->instance(CanonicalActor::class, new FixedActor);
-        config(['files.wire.credentials' => [[
-            'caller' => 'school', 'sha256' => hash('sha256', self::CALLER_TOKEN),
-            'operations' => ['files.documents.issue_read_grant'], 'testing' => true,
-        ]]]);
+        config(['files.wire.credentials' => [
+            [
+                'caller' => 'school', 'sha256' => hash('sha256', self::CALLER_TOKEN),
+                'operations' => ['files.documents.issue_read_grant'], 'testing' => true,
+            ],
+            [
+                'caller' => 'school', 'sha256' => hash('sha256', self::RESTRICTED_CALLER_TOKEN),
+                'operations' => ['files.downloads.authorize'], 'testing' => true,
+            ],
+        ]]);
         $this->within(function () use ($fixture): void {
             $context = DriveContext::for(Drive::findOrFail($fixture['drive']), Actor::user(self::user()), (string) Str::ulid());
             $node = Node::findOrFail($fixture['node']);
@@ -353,6 +365,7 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
         self::assertSame($fixture['revision'], $grant['revision_id']);
         self::assertSame($fixture['blob'], $grant['blob_ref']);
         $credential = ['Authorization' => 'Bearer '.self::CALLER_TOKEN, 'X-Actor-Credential' => FixedActor::SECRET];
+        $this->get($grant['stream_url'], ['Authorization' => 'Bearer '.self::RESTRICTED_CALLER_TOKEN] + $credential)->assertForbidden();
         $this->get($grant['stream_url'], $credential)->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')->assertStreamedContent(self::PDF);
         $this->get($grant['stream_url'], ['Authorization' => $credential['Authorization']])->assertForbidden();

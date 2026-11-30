@@ -5,15 +5,23 @@ declare(strict_types=1);
 namespace Files\Tests\Unit;
 
 use DomainException;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Files\Contracts\ExactVersion\ExactVersionBindingPort;
 use Files\Contracts\FileBytes;
 use Files\Infrastructure\Unavailable\Domain\UnavailableExactVersionBinding;
 use Files\Infrastructure\Vaulter\VaulterFileBytes;
 use Files\Infrastructure\Vaulter\VaulterFileCustody;
+use Files\Infrastructure\Vaulter\VaulterQueueHandler;
+use Illuminate\Queue\CallQueuedHandler;
+use Illuminate\Queue\Queue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tenant\Laravel\Queue\QueueRegistry;
+use Vaulter\Drive\Jobs\PurgeDriveJob;
+use Vaulter\Drive\Jobs\Uploads\ScanFileRevision;
 use Vaulter\Media\Content\ImmutableContentIdentity;
 use Vaulter\Media\Contracts\Cas\ContentStore;
 use Vaulter\Media\ValueObjects\Cas\BlobScope;
@@ -143,6 +151,26 @@ final class VaulterFileCustodyTest extends ServiceTestCase
         self::assertInstanceOf(UnavailableExactVersionBinding::class, app(ExactVersionBindingPort::class));
         self::assertNotNull(app()->getProvider(VaulterServiceProvider::class));
         self::assertNotNull(app()->getProvider(VaulterMediaServiceProvider::class));
+
+        $tenantId = '01920000-0000-7000-8000-0000000000a1';
+        $driveId = '01920000-0000-7000-8000-0000000000a2';
+        /** @var Queue $queue */
+        $queue = app('queue')->connection('database');
+        $payload = new \ReflectionMethod(Queue::class, 'createPayload');
+        $centralJobs = app(QueueRegistry::class)->centralJobs;
+        app(TenantContext::class)->runFor(new TenantKey('school', $tenantId), function () use ($queue, $payload, $centralJobs, $tenantId, $driveId): void {
+            $jobs = [new ScanFileRevision('01920000-0000-7000-8000-0000000000a3', 1, $driveId, $tenantId), new PurgeDriveJob($driveId, $tenantId)];
+            foreach ($jobs as $job) {
+                $data = json_decode($payload->invoke($queue, $job, 'default'), true, flags: JSON_THROW_ON_ERROR);
+                self::assertSame(VaulterQueueHandler::class.'@call', $data['job']);
+                self::assertContains($data['job'], $centralJobs);
+                self::assertSame($job::class, $data['data']['commandName']);
+                self::assertSame('school', $data['data']['tenant_type']);
+            }
+        });
+        $unrelated = json_decode($payload->invoke($queue, static fn () => null, 'default'), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(CallQueuedHandler::class.'@call', $unrelated['job']);
+        self::assertNotContains($unrelated['job'], $centralJobs);
     }
 
     private function key(string $scopeId, string $sha256): string

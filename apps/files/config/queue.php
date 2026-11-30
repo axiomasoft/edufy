@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Files\Infrastructure\Vaulter\VaulterQueueHandler;
+
 return [
+    'central_jobs' => [VaulterQueueHandler::class.'@call'],
     'connections' => [
         'database' => [
             'driver' => 'database',

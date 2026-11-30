@@ -70,6 +70,7 @@ final readonly class LegalHoldLockService
             'reason' => $reason,
             'document_category' => $documentCategory,
             'reporting_year' => $reportingYear,
+            'requested_until' => $requestedUntil === null ? null : self::timestamp($requestedUntil),
             'applied_by' => $appliedBy,
         ];
 
@@ -187,7 +188,14 @@ final readonly class LegalHoldLockService
             return null;
         }
         foreach ($binding as $column => $value) {
-            if ($row->$column !== $value) {
+            $stored = $row->$column;
+            if ($column === 'requested_until') {
+                if ($stored === '-infinity') {
+                    $stored = $row->hold_until ?? throw new ConflictHttpException('files.legal_hold.operation_id_conflict');
+                }
+                $stored = $stored === null ? null : self::timestamp(new DateTimeImmutable($stored));
+            }
+            if ($stored !== $value) {
                 throw new ConflictHttpException('files.legal_hold.operation_id_conflict');
             }
         }

@@ -58,6 +58,8 @@ use Files\Infrastructure\Vaulter\EdufyKeyManagementPort;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
 use Files\Infrastructure\Vaulter\S3DirectContentUrlSigner;
 use Files\Infrastructure\Vaulter\VaulterFileBytes;
+use Files\Infrastructure\Vaulter\VaulterQueueHandler;
+use Illuminate\Queue\Queue;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar;
@@ -204,6 +206,7 @@ final class FilesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Queue::createPayloadUsing(VaulterQueueHandler::payload(...));
         $this->app->make(RetentionReaderRegistrar::class)->register(
             id: 'files.retention.attachment-holds',
             readerClass: AttachmentRetentionHoldReader::class,

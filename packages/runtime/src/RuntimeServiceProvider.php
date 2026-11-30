@@ -297,6 +297,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             handlers: $this->app->bound('edufy.queue.handlers') ? $this->app->make('edufy.queue.handlers') : [],
             key: $key,
             centralProfile: new ProfileRef('laravel-scoped', 1),
+            centralJobs: $this->app['config']->get('queue.central_jobs', []),
         );
     }
 
