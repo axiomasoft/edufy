@@ -13172,6 +13172,66 @@
       "function_owner": "Marketplace",
       "function_object": "function:cmz_stored_value_ledger_immutable_fn",
       "status": "installed"
+    },
+    {
+      "id": "table:mkt_payment_group_allocations",
+      "name": "mkt_payment_group_allocations",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000200_create_mkt_payment_group_allocations_and_fulfillment_tables.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:mkt_payment_refund_bindings",
+      "name": "mkt_payment_refund_bindings",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000200_create_mkt_payment_group_allocations_and_fulfillment_tables.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:mkt_order_line_fulfillments",
+      "name": "mkt_order_line_fulfillments",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000200_create_mkt_payment_group_allocations_and_fulfillment_tables.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
     }
   ],
   "migrations": [
@@ -14603,6 +14663,32 @@
       ],
       "effect": "schema",
       "catalog_evidence": "DDL inventory from the host migration and Commerz d8bd9409f29ae8834b01b40c7345c638744b43f9; PostgreSQL catalog parity covered by CommerzWiringAndSchoolIsolationTest."
+    },
+    {
+      "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000200_create_mkt_payment_group_allocations_and_fulfillment_tables.php",
+      "sha256": "e919d6253bc01fa19c86360445a14055453fbfea9c51dc8153127ba13429074b",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:mkt_payment_group_allocations",
+        "table:mkt_payment_refund_bindings",
+        "table:mkt_order_line_fulfillments"
+      ],
+      "alters": [],
+      "references": [
+        "table:cmz_orders",
+        "table:cmz_order_lines",
+        "table:cmz_returns",
+        "table:cmz_order_groups"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "getConnection"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

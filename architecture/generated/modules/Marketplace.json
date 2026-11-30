@@ -223,7 +223,10 @@
     "mkt_commission_schedule",
     "mkt_listings",
     "mkt_live_sessions",
+    "mkt_order_line_fulfillments",
     "mkt_partner_agreements",
+    "mkt_payment_group_allocations",
+    "mkt_payment_refund_bindings",
     "mkt_purchases",
     "mkt_recording_destructions",
     "mkt_school_portals",
@@ -238,7 +241,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 31,
+    "Feature": 32,
     "Integration": 0,
     "Unit": 4
   }

@@ -35,6 +35,9 @@
   },
   "provides": {
     "http": [
+      "commerce.b2b.quotes.approve",
+      "commerce.b2b.quotes.convert",
+      "commerce.b2b.quotes.request",
       "commerce.billing_profiles.read",
       "commerce.billing_profiles.upsert",
       "commerce.credit_accounts.resolve",
@@ -63,6 +66,10 @@
       "commerce.reservations.reserve_v2",
       "commerce.reservations.status",
       "commerce.reservations.status_v2",
+      "commerce.storefront.cart",
+      "commerce.storefront.catalog",
+      "commerce.storefront.checkout",
+      "commerce.storefront.orders",
       "commerce.tariffs.manage"
     ],
     "events": [
@@ -71,6 +78,8 @@
       "billing.chain.break",
       "billing.overage.billed",
       "billing.reservation.expired",
+      "commerce.order.paid",
+      "commerce.subscription.changed",
       "marketplace.author.suspended",
       "marketplace.author.verified",
       "marketplace.listing.published",

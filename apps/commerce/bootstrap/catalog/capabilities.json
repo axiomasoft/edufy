@@ -975,7 +975,7 @@
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce owner migrations install Billing and Marketplace objects, including the host-managed Commerz schema, as commerce_migrator."
+      "reason": "Commerce owner migrations install Billing and Marketplace objects, including Commerz, mkt_payment_group_allocations, mkt_payment_refund_bindings and mkt_order_line_fulfillments, as commerce_migrator."
     },
     "commerce.package.tariffler": {
       "available": true,

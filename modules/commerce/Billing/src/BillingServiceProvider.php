@@ -191,6 +191,11 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->when(EdufyActorSegmentResolver::class)->needs(\Closure::class)->give(
             fn () => $this->segmentOwnerClient(...),
         );
+        $this->app->scoped(Contracts\Payments\BillingPaymentPort::class, Infrastructure\Contracts\BilliumPaymentAdapter::class);
+        $this->app->scoped(Contracts\CommerceFulfillmentPort::class, Infrastructure\Contracts\BillingCommerceFulfillmentAdapter::class);
+        $this->app->scoped(Contracts\RefundAuthorizationPort::class, Infrastructure\Contracts\BillingRefundAuthorizationAdapter::class);
+        $this->app['config']->set('edufy-billing-host.execution.checkout_merchant_revision',
+            env('EDUFY_CHECKOUT_MERCHANT_REVISION', config('edufy-billing-host.execution.checkout_merchant_revision')));
         $this->registerBillium();
         $this->registerTariffler();
         $this->app->bind(\Tariffler\Quotas\Contracts\DeliveryEvidence::class, Infrastructure\Billium\Relay\DeliveryStore::class);
@@ -443,6 +448,9 @@ final class BillingServiceProvider extends ServiceProvider
                     authorize: fn ($r) => $this->app->make(QuotaDelegationHandlers::class)->authorize($r),
                     prepare: fn ($r, $hash, $actor) => $this->app->make(QuotaDelegationHandlers::class)->prepare($r, $hash, $actor));
             }
+            foreach ($this->app->tagged('commerce.wire.handlers') as $contributor) {
+                $contributor->bind($handlers);
+            }
             $entries = config('commerce.wire.credentials');
 
             return new WireKernel(
@@ -560,8 +568,10 @@ final class BillingServiceProvider extends ServiceProvider
             return;
         }
         $this->registerBilliumExecution($bindings);
+        $this->app->scoped($bindings['caller_context']);
+        $this->app->scoped(CallerContext::class, static fn ($app) =>
+            Infrastructure\Contracts\BilliumPaymentAdapter::checkoutCaller($app->make($bindings['caller_context']), $app->make(TenantRuntime::class)));
         foreach ([
-            'caller_context' => CallerContext::class,
             'financial_session_admission' => FinancialSessionAdmission::class,
             'financial_session_authority_client' => FinancialSessionAuthorityClient::class,
             'financial_authority_evidence' => FinancialAuthorityEvidence::class,

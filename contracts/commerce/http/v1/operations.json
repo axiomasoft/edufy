@@ -2311,6 +2311,351 @@
           }
         }
       }
+    },
+    {
+      "id": "commerce.storefront.catalog",
+      "method": "POST",
+      "path": "/internal/v1/storefront/catalog",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "storefront.catalog.request.schema.json",
+      "responses": {
+        "200": "storefront.catalog.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.catalog",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.catalog"
+          },
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "channel_id": "01920000-0000-7000-8000-000000000001",
+              "items": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.cart",
+      "method": "POST",
+      "path": "/internal/v1/storefront/cart",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "storefront.cart.request.schema.json",
+      "responses": {
+        "200": "storefront.cart.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.cart",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.cart"
+          },
+          "payload": {
+            "lines": [
+              {
+                "sellable_ref": "edufy.listing:01920000-0000-7000-8000-000000000001",
+                "quantity": 1
+              }
+            ]
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "cart_id": "01920000-0000-7000-8000-000000000001",
+              "version": 1,
+              "lines": [
+                {
+                  "sellable_ref": "edufy.listing:01920000-0000-7000-8000-000000000001",
+                  "quantity": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.checkout",
+      "method": "POST",
+      "path": "/internal/v1/storefront/checkout",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "storefront.checkout.request.schema.json",
+      "responses": {
+        "200": "storefront.checkout.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.checkout",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.checkout"
+          },
+          "payload": {
+            "cart_id": "01920000-0000-7000-8000-000000000001",
+            "expected_total_minor": 500
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "order_group_id": "01920000-0000-7000-8000-000000000001",
+              "order_ids": [
+                "01920000-0000-7000-8000-000000000001"
+              ],
+              "total_minor": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.orders",
+      "method": "POST",
+      "path": "/internal/v1/storefront/orders",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "storefront.orders.request.schema.json",
+      "responses": {
+        "200": "storefront.orders.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.orders",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.orders"
+          },
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "orders": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.b2b.quotes.request",
+      "method": "POST",
+      "path": "/internal/v1/b2b-quotes/request",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "b2b.quotes.request.request.schema.json",
+      "responses": {
+        "200": "b2b.quotes.request.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.b2b.quotes.request",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "b2b.quotes.request"
+          },
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "lines": [
+              {
+                "line_id": "01920000-0000-7000-8000-000000000001",
+                "sellable_ref": "edufy.listing:01920000-0000-7000-8000-000000000001",
+                "quantity": 1
+              }
+            ]
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "quote_request_id": "01920000-0000-7000-8000-000000000001",
+              "quote_id": "01920000-0000-7000-8000-000000000001",
+              "flow_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.b2b.quotes.approve",
+      "method": "POST",
+      "path": "/internal/v1/b2b-quotes/approve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "b2b.quotes.approve.request.schema.json",
+      "responses": {
+        "200": "b2b.quotes.approve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.b2b.quotes.approve",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "ministry",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "b2b.quotes.approve"
+          },
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "quote_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "flow_id": "01920000-0000-7000-8000-000000000001",
+              "status": "approved"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.b2b.quotes.convert",
+      "method": "POST",
+      "path": "/internal/v1/b2b-quotes/convert",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "b2b.quotes.convert.request.schema.json",
+      "responses": {
+        "200": "b2b.quotes.convert.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.b2b.quotes.convert",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "ministry",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "b2b.quotes.convert"
+          },
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "quote_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "order_ref": "order:01920000-0000-7000-8000-000000000001",
+              "order_number": "1001"
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

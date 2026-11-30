@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/b2b.quotes.request.response.schema.json",
+  "title": "commerce.b2b.quotes.request response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quote_request_id",
+            "quote_id",
+            "flow_id"
+          ],
+          "properties": {
+            "quote_request_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "quote_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "flow_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    }
+  }
+}

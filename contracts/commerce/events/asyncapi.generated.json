@@ -125,6 +125,38 @@
                 "notifications"
             ]
         },
+        "commerce.order.paid.v1": {
+            "address": "commerce.order.paid",
+            "messages": {
+                "commerce.order.paid.v1": {
+                    "contentType": "application/json",
+                    "name": "commerce.order.paid",
+                    "payload": {
+                        "schema": {
+                            "$ref": "commerce.order.paid/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": []
+        },
+        "commerce.subscription.changed.v1": {
+            "address": "commerce.subscription.changed",
+            "messages": {
+                "commerce.subscription.changed.v1": {
+                    "contentType": "application/json",
+                    "name": "commerce.subscription.changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "commerce.subscription.changed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": []
+        },
         "marketplace.author.suspended.v1": {
             "address": "marketplace.author.suspended",
             "messages": {
@@ -277,6 +309,28 @@
             "messages": [
                 {
                     "$ref": "#/channels/billing.reservation.expired.v1/messages/billing.reservation.expired.v1"
+                }
+            ]
+        },
+        "commerce.order.paid.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/commerce.order.paid.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/commerce.order.paid.v1/messages/commerce.order.paid.v1"
+                }
+            ]
+        },
+        "commerce.subscription.changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/commerce.subscription.changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/commerce.subscription.changed.v1/messages/commerce.subscription.changed.v1"
                 }
             ]
         },

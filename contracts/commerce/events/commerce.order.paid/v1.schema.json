@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/commerce.order.paid/v1.schema.json",
+  "title": "commerce.order.paid",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "commerce.order.paid"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "order_number",
+        "customer_ref",
+        "total_minor",
+        "currency",
+        "paid_at"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "order_number": {
+          "type": "string",
+          "minLength": 1
+        },
+        "customer_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paid_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "commerce.order.paid",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "order_id": "01920000-0000-7000-8000-000000000001",
+        "order_number": "1001",
+        "customer_ref": "customer:user:01920000-0000-7000-8000-000000000001",
+        "total_minor": 500,
+        "currency": "RUB",
+        "paid_at": "2026-12-05T00:00:00Z"
+      }
+    }
+  ]
+}

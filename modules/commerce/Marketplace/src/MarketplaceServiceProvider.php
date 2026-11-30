@@ -134,6 +134,42 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
     private function registerCommerceAdapters(): void
     {
+        // Packman reads keys before Billium boots. Resolve the configured ports on first use.
+        foreach ([
+            Infrastructure\Commerz\Gateways\BilliumPaymentGateway::class,
+            Infrastructure\Commerz\Gateways\BilliumB2bInvoiceGateway::class,
+            Infrastructure\Commerz\Outbox\EdufyCommerceOutboxConsumer::class,
+        ] as $contribution) {
+            $this->app->bind($contribution, static fn ($app) => (new \ReflectionClass($contribution))
+                ->newLazyProxy(static fn () => $app->build($contribution)));
+        }
+        $this->app->scoped(Infrastructure\Commerz\Refunds\PaymentOrderTargetResolver::class,
+            Infrastructure\Commerz\Refunds\DatabasePaymentOrderTargetResolver::class);
+        $this->app->singleton(\Commerz\Sales\Checkout\Contracts\OrderSplitterPort::class, Infrastructure\Commerz\Checkout\EdufySellerOrderSplitter::class);
+        $this->app->bind(\Commerz\B2b\Quotes\Contracts\OrderPlacementPort::class, Infrastructure\Commerz\B2b\EdufyB2bOrderPlacement::class);
+        $this->app->scoped(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class);
+        $this->app->alias(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class, \Commerz\Subscriptions\Renewals\Contracts\RenewalOrderCreator::class);
+        $this->app->extend(\Commerz\Subscriptions\Billing\Contracts\BillingSchedule::class,
+            static fn ($schedule, $app) => $app->make(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class));
+        $this->app->scoped(Presentation\Internal\StorefrontHandlers::class, fn () => new Presentation\Internal\StorefrontHandlers(
+            new \Edufy\Wire\Client\PrincipalClient($this->ownerClient('identity'))));
+        $this->app->scoped(Presentation\Internal\B2bQuotesHandlers::class);
+        $this->app->tag([Presentation\Internal\StorefrontHandlers::class, Presentation\Internal\B2bQuotesHandlers::class], 'commerce.wire.handlers');
+        $this->app->extend(\Commerz\Ports\Sellables\Contracts\Sellables::class,
+            static fn ($inner) => Infrastructure\Commerz\Checkout\EdufySellerOrderSplitter::withFrozenPackTerms($inner));
+        $this->app->extend(\Commerz\Catalog\Variants\Internal\VariantSellables::class,
+            static fn ($variants) => Infrastructure\Commerz\Checkout\EdufySellerOrderSplitter::withVariantSellers($variants));
+        $this->app->bind(Infrastructure\Commerz\Fulfillment\PhysicalShipmentFulfillmentPort::class,
+            static fn () => new class implements Infrastructure\Commerz\Fulfillment\PhysicalShipmentFulfillmentPort {
+                public function enqueueShipment(string $effectKey, string $orderId, string $lineId, int $quantity): Infrastructure\Commerz\Fulfillment\PhysicalShipmentDispatchReceipt
+                {
+                    $dispatch = app(\Commerz\Sales\Fulfillments\Contracts\FulfillmentOrders::class)->create(new \Commerz\Sales\Fulfillments\Data\CreateFulfillmentOrder(
+                        new \Commerz\Sales\Orders\Data\OrderId($orderId), config('commerce.shipment_location', 'default'),
+                        [new \Commerz\Sales\Common\Data\LineQuantity(new \Commerz\Sales\Orders\Data\OrderLineId($lineId), $quantity)],
+                        idempotencyKey: new \Commerz\Identity\IdempotencyKey($effectKey)));
+                    return new Infrastructure\Commerz\Fulfillment\PhysicalShipmentDispatchReceipt($dispatch->id->value);
+                }
+            });
         ExtensionRegistrar::builtInFor($this->app, EdufySellablesPlugin::class);
         $this->app->bind(AiCreditPackSellableProvider::class, static fn ($app): AiCreditPackSellableProvider => new AiCreditPackSellableProvider(
             $app->make(PurchaseAdmissionPort::class),
@@ -148,7 +184,8 @@ final class MarketplaceServiceProvider extends ServiceProvider
             $app->make(TariffCatalogPort::class),
         ));
         $this->app->scoped(PurchaseGuard::class);
-        $this->app->scoped(PurchaseAdmissionPort::class, PurchaseAdmissionService::class);
+        $this->app->scoped(PurchaseAdmissionPort::class, static fn ($app) => Presentation\Internal\StorefrontHandlers::admissionPort(
+            $app->make(PurchaseAdmissionService::class)));
         $this->app->bind(PurchaseAdmissionService::class, fn ($app): PurchaseAdmissionService => new PurchaseAdmissionService(
             isBuyerAdult: fn (string $buyer): bool => $app->make(PurchaseGuard::class)->isBuyerAdult($buyer),
             ageYears: fn (string $student): ?int => $app->make(StudentAgeReader::class)->ageYears($student),
@@ -235,6 +272,12 @@ final class MarketplaceServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->call(static fn () => app(Infrastructure\Commerz\Outbox\BilliumPaymentOutcomeToCommerzBridge::class)
+                ->reconcilePending(app(\Commerz\Sales\Payments\Contracts\Payments::class)))
+                ->name('commerce.billium.reconcile')->everyMinute()->withoutOverlapping();
+            $schedule->call(static fn () => app(Infrastructure\Commerz\Outbox\BilliumPaymentOutcomeToCommerzBridge::class)
+                ->reconcileRefunds(app(\Commerz\Sales\Refunds\Contracts\Refunds::class)))
+                ->name('commerce.billium.reconcile-refunds')->everyMinute()->withoutOverlapping();
             $schedule->command('commerz:outbox:relay')->everyMinute()->withoutOverlapping();
             $schedule->command('commerz:sales:expire-orders')->everyMinute()->withoutOverlapping();
             $schedule->command('commerz:subscriptions:bill')->everyMinute()->withoutOverlapping();
@@ -379,11 +422,14 @@ final class EdufySellablesPlugin implements ExtensionPlugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: 'edufy.marketplace', version: '0.1.0', requires: [CorePlugin::ID]);
+        return new PluginManifest(id: 'edufy.marketplace', version: '0.1.0', requires: [CorePlugin::ID, 'commerz.sales']);
     }
 
     public function register(PluginRegistrar $registrar): void
     {
+        $registrar->contribute(\Commerz\Sales\Gateways\Contracts\PaymentGateway::KIND, Infrastructure\Commerz\Gateways\BilliumPaymentGateway::class);
+        $registrar->contribute(\Commerz\Sales\Gateways\Contracts\PaymentGateway::KIND, Infrastructure\Commerz\Gateways\BilliumB2bInvoiceGateway::class);
+        $registrar->contribute(\Commerz\Outbox\Contracts\OutboxConsumer::KIND, Infrastructure\Commerz\Outbox\EdufyCommerceOutboxConsumer::class);
         foreach ([
             AiCreditPackSellableProvider::class,
             EdufyMarketplaceSellableProvider::class,
