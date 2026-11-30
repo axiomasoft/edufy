@@ -9,6 +9,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Outbox\LocalEventRegistry;
+use Edufy\Outbox\ObservesEmptyPoll;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -20,7 +21,7 @@ use Tariffler\Core\Enums\AuthorityHeadKind;
 use Tariffler\Core\Enums\CommandResultCode;
 use Tariffler\Core\Storage\CatalogStore;
 
-final readonly class AuthorityRevocationConsumer
+final readonly class AuthorityRevocationConsumer implements ObservesEmptyPoll
 {
     public const string KEY = 'commerce.tariffler_authority';
 
@@ -139,6 +140,24 @@ final readonly class AuthorityRevocationConsumer
 
             return $applied ? 'applied' : 'stale';
         });
+    }
+
+    public function afterEmptyPoll(): void
+    {
+        $db = $this->catalog->connection();
+        // An empty claim can also mean a retry, lease, or dead letter is still outstanding.
+        $db->statement(<<<'SQL'
+            INSERT INTO commerce.trf_feed_cursors (space_id, feed_key, observed_through, observed_at)
+            SELECT id, ?, 0, statement_timestamp()
+            FROM commerce.trf_spaces
+            WHERE id = ? AND EXISTS (
+                SELECT 1 FROM integration.consumer_diagnostics_v1()
+                WHERE pending_ready = 0 AND pending_out_of_order = 0 AND leased = 0
+                    AND dead_exhausted = 0 AND dead_quarantined = 0
+            )
+            ON CONFLICT (space_id, feed_key) DO UPDATE SET
+                observed_at = GREATEST(trf_feed_cursors.observed_at, EXCLUDED.observed_at)
+            SQL, [self::KEY, config('tariffler.space_id')]);
     }
 
     public static function authority(string $kind): Ref

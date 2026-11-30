@@ -101,7 +101,8 @@ final class TarifflerCatalogSeeder extends Seeder
                 }
                 $terms = $this->terms($family, $overage, $specific, $features, $meters);
                 $id = $version->id ?? $catalog->createDraft(self::SPACE, $planId, 1, terms: $terms);
-                $revision = $version->draft_revision ?? 1;
+                $revision = ($catalog->version($db, self::SPACE, $id)
+                    ?? throw new LogicException('Missing draft for tariff family '.$family))->draft_revision;
                 $key = 'edufy:catalog:v1:publish:'.$family;
                 $reply = $publish->publish(self::SPACE, $id, $revision, $key,
                     $this->proof(PublishPlanVersion::ACTION, $id, $key, $revision, $publish->input(self::SPACE, $id)));

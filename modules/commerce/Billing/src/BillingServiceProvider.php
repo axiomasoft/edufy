@@ -298,6 +298,7 @@ final class BillingServiceProvider extends ServiceProvider
             ]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('edufy:outbox:sweep')->everyThirtySeconds()->withoutOverlapping();
             foreach (['billium:outbox:relay', 'billium:outbox:relay --commands'] as $command) {
                 $schedule->command($command)->everyMinute()->withoutOverlapping()
                     ->before(static fn () => ConnectionHygiene::resetAll(app('db')))

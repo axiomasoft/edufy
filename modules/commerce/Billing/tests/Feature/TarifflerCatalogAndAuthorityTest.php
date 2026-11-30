@@ -15,6 +15,7 @@ use ControLLM\Tariffler\ControLLMTarifflerServiceProvider;
 use DateTimeImmutable;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Outbox\Relay;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -127,10 +128,10 @@ final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
         $fixture = new TarifflerP61Fixture;
         $fixture->install();
         $receiver = app(EventRegistry::class)->subscriber(AuthorityRevocationConsumer::KEY);
+        self::assertSame(0, app(Relay::class)->consumeLocal(AuthorityRevocationConsumer::KEY));
         foreach (AuthorityRevocationConsumer::EVENTS as $name => $kind) {
             $case = new TarifflerP61Fixture;
             $case->bindOwners();
-            $case->heartbeat(array_values(AuthorityRevocationConsumer::EVENTS));
             $query = $case->query($kind === 'guardianship' ? 'home_homework' : 'school_lesson', 'student', $case->student);
             $payload = match ($kind) {
                 'jurisdiction' => ['school_id' => $case->school, 'revision' => 5, 'ministry_id' => $case->ministry],
@@ -149,6 +150,9 @@ final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
                 $payload['revision'] = 4;
                 self::assertSame('stale', $receiver($case->event($name, $payload)));
             }
+            if ($kind === 'enrollment') {
+                $case->enrolled = false;
+            }
             self::assertSame('authority_revoked', $case->reserve($query)->reason);
             foreach (['authorize_dispatch', 'settle_usage'] as $action) {
                 $proof = app(EdufyAuthorityVerifier::class)->verify($query, $action);
@@ -156,14 +160,23 @@ final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
                     DB::connection(), $query->space->externalId, $proof->evidences, $action, new DateTimeImmutable,
                 ));
             }
+            if ($kind === 'enrollment') {
+                $case->enrolled = true;
+                $proof = app(EdufyAuthorityVerifier::class)->verify($query, 'authorize_dispatch');
+                self::assertNull(app(AuthorityHeads::class)->check(DB::connection(), $query->space->externalId,
+                    $proof->evidences, 'authorize_dispatch', new DateTimeImmutable));
+                self::assertSame('stale', $receiver($case->event($name, $payload, $event->occurredAt)));
+                self::assertNull(app(AuthorityHeads::class)->check(DB::connection(), $query->space->externalId,
+                    $proof->evidences, 'authorize_dispatch', new DateTimeImmutable));
+            }
         }
 
         $isolated = new TarifflerP61Fixture;
         $isolated->bindOwners();
-        // Live enrollment remains positive. Only the carrier observation is past the spend-time limit.
-        $isolated->heartbeat(['billing_profile', 'jurisdiction']);
-        $isolated->heartbeat(['enrollment'], new DateTimeImmutable('-61 seconds'));
         $query = $isolated->query('school_lesson', 'student', $isolated->student);
+        $heartbeat = DB::table('trf_feed_cursors')->where('space_id', $query->space->externalId)
+            ->where('feed_key', AuthorityRevocationConsumer::KEY);
+        self::assertSame(1, $heartbeat->update(['observed_at' => (new DateTimeImmutable('-61 seconds'))->format('Y-m-d H:i:s.uP')]));
         self::assertTrue(array_all(app(EdufyAuthorityVerifier::class)->verify($query, DecideAccess::ACTION)->evidences,
             static fn ($evidence): bool => $evidence->outcome === EvidenceOutcome::Allow));
         self::assertSame('authority_revoked', $isolated->reserve($query)->reason);
@@ -171,6 +184,10 @@ final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
         self::assertSame(DecisionReason::AuthorityRevoked, app(AuthorityHeads::class)->check(
             DB::connection(), $query->space->externalId, $proof->evidences, 'authorize_dispatch', new DateTimeImmutable,
         ));
+        self::assertSame(0, app(Relay::class)->consumeLocal(AuthorityRevocationConsumer::KEY));
+        $proof = app(EdufyAuthorityVerifier::class)->verify($query, 'authorize_dispatch');
+        self::assertNull(app(AuthorityHeads::class)->check(DB::connection(), $query->space->externalId,
+            $proof->evidences, 'authorize_dispatch', new DateTimeImmutable));
     }
 
     public function test_tutor_principal_requires_an_active_verified_adult_and_ministry_explanation_hides_student_refs(): void
@@ -219,6 +236,7 @@ final class TarifflerP61Fixture
     public bool $classified = true;
     public bool $delegated = true;
     public bool $active = true;
+    public bool $enrolled = true;
     public bool $tutorVerified = true;
     public int $revision = 2;
 
@@ -260,19 +278,10 @@ final class TarifflerP61Fixture
             seller: $context === 'school_lesson' && $type === 'student' ? new Ref('edufy', 'school', $this->school) : null);
     }
 
-    public function event(string $name, array $payload): EventEnvelopeData
+    public function event(string $name, array $payload, ?DateTimeImmutable $occurredAt = null): EventEnvelopeData
     {
-        return new EventEnvelopeData((string) Str::uuid7(), $name, 1, new DateTimeImmutable,
+        return new EventEnvelopeData((string) Str::uuid7(), $name, 1, $occurredAt ?? new DateTimeImmutable,
             str_starts_with($name, 'identity.') ? null : $this->school, ['type' => 'system', 'id' => null], $payload);
-    }
-
-    public function heartbeat(array $kinds, ?DateTimeImmutable $time = null): void
-    {
-        foreach ($kinds as $kind) {
-            DB::table('trf_feed_cursors')->updateOrInsert(['space_id' => config('tariffler.space_id'), 'feed_key' => $kind], [
-                'observed_through' => 1, 'observed_at' => ($time ?? new DateTimeImmutable)->format('Y-m-d H:i:s.uP'),
-            ]);
-        }
     }
 
     public function reserve(AccessQuery $query): \Tariffler\Quotas\Data\ReservationReceipt
@@ -336,7 +345,7 @@ final class TarifflerP61Fixture
                     'school_id' => $school, 'student' => false, 'parent' => false, 'staff' => true, 'staff_verified' => true,
                     'positions' => [], 'homeroom_class_ids' => [], 'teaching_class_ids' => [],
                 ]], 'roles' => [['permission' => 'app.ai.lesson.use', 'role' => $this->role]], 'decision_version' => 'v1:'.str_repeat('a', 64)],
-                '/internal/v1/enrollment/verify' => ['students' => [['student_id' => $this->student, 'enrolled' => true, 'class_ids' => []]]],
+                '/internal/v1/enrollment/verify' => ['students' => [['student_id' => $this->student, 'enrolled' => $this->enrolled, 'class_ids' => []]]],
                 '/internal/v1/billing-profile/read' => ['school_id' => $school,
                     'billing_classification_status' => $this->classified ? 'classified' : 'pending_classification',
                     'ownership_kind' => $this->delegated ? 'public_regional' : 'private',

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
+use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billium\Core\Database\RlsSessionContext;
 use DateTimeImmutable;
+use Edufy\Outbox\Relay;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
@@ -58,7 +60,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         $window = (string) Str::uuid7();
         app(RecordSourceInput::class)->registerWindow($space, $window, 'home-'.$window, 'home-'.$window, $from,
             new DateTimeImmutable('+1 hour'), [$homeBasis], ['ai-'.$window => new Ref('edufy', 'service', 'ai')]);
-        $fixture->heartbeat(['guardianship']);
+        self::assertSame(0, app(Relay::class)->consumeLocal(AuthorityRevocationConsumer::KEY));
         $hold = $fixture->reserve($fixture->query('home_homework', 'student', $fixture->student));
         self::assertSame(CommandResultCode::Succeeded, $hold->command->resultCode, $hold->reason ?? '');
 

@@ -73,6 +73,7 @@ class Relay
         if ($limit < 1) {
             throw new LogicException('Некорректный размер доставки.');
         }
+        $carrierAvailable = true;
         try {
             DB::select('SELECT integration.regconsumer(?)', [$consumerKey]);
         } catch (QueryException $error) {
@@ -84,6 +85,7 @@ class Relay
             if ($state !== '42883' && $state !== '3F000') {
                 throw $error;
             }
+            $carrierAvailable = false;
         }
         $done = 0;
         $consumer = $this->fenced();
@@ -94,12 +96,28 @@ class Relay
                 handler: fn (object $row): mixed => $this->runHandler($consumerKey, $row),
             );
             if ($outcome === 'empty') {
+                if ($carrierAvailable) {
+                    $this->notifyEmptyPoll($consumerKey);
+                }
                 break;
             }
             $done++;
         }
 
         return $done;
+    }
+
+    private function notifyEmptyPoll(string $consumerKey): void
+    {
+        try {
+            $subscriber = $this->registry->subscriber($consumerKey);
+        } catch (CapabilityUnavailable) {
+            return;
+        }
+        $handler = is_array($subscriber) ? $subscriber[0] : $subscriber;
+        if ($handler instanceof ObservesEmptyPoll) {
+            $handler->afterEmptyPoll();
+        }
     }
 
     /**

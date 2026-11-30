@@ -126,8 +126,10 @@ final class CreditPolicyHandlers
             'overridePolicy' => $term->overridePolicy, 'meterPolicyRef' => $term->meterPolicyRef,
             'schemaVersion' => $term->schemaVersion, 'params' => array_replace($term->params, ['rate_card_slug' => $slug]),
         ]]);
-        $proof = TariffManageHandlers::proof($request, $actor, PublishPlanVersion::ACTION, $id, 1, $this->publish->input($space, $id));
-        $reply = $this->publish->publish($space, $id, 1, $request->operationId, $proof);
+        $draft = $this->catalog->version($db, $space, $id) ?? throw new WireException(ErrorCode::Unavailable);
+        $revision = $draft->draft_revision;
+        $proof = TariffManageHandlers::proof($request, $actor, PublishPlanVersion::ACTION, $id, $revision, $this->publish->input($space, $id));
+        $reply = $this->publish->publish($space, $id, $revision, $request->operationId, $proof);
         if ($reply->rejection !== null) {
             // WireKernel rolls back 5xx owner responses, including the draft made above.
             throw new WireException(ErrorCode::Unavailable);
