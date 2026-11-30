@@ -9,6 +9,7 @@ use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
 use Files\Infrastructure\Composition\FilesRunDatabase;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
 use Files\Infrastructure\Vaulter\VaulterFileBytes;
+use Files\Infrastructure\Vaulter\VaulterQueueHandler;
 use Illuminate\Database\Connection;
 use LogicException;
 use Vaulter\Events\Outbox\OutboxStore;
@@ -53,9 +54,12 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         $resolver = app(EdufyVaulterTenantResolver::class);
         $runtimeLogin = $connection->getConfig('username') === 'files_runtime'
             || (app()->environment('testing') && FilesRunDatabase::admits($connection));
-        if (!$runtimeLogin || $connection->transactionLevel() === 0
+        $scoped = $connection->transactionLevel() > 0
+            || (preg_match('/^\s*select\b/i', $sql) === 1 && array_any($frames, static fn (array $frame): bool =>
+                ($frame['class'] ?? null) === VaulterQueueHandler::class && $frame['function'] === 'dispatchScan'));
+        if (!$runtimeLogin || !$scoped
             || $connection->scalar("SELECT current_setting('vaulter.tenant_id', true)") !== $resolver->current()) {
-            throw new LogicException('Files Vaulter SQL requires the active Files tenant transaction.');
+            throw new LogicException('Files Vaulter SQL requires the active Files tenant scope.');
         }
         $callers = array_column($frames, 'class');
         $allowed = match ($table) {

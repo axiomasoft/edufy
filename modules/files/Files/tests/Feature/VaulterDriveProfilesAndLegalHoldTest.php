@@ -19,10 +19,12 @@ use Files\Tests\Support\FixedActor;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -56,7 +58,6 @@ use Vaulter\Drive\Data\UploadSource;
 use Vaulter\Drive\Exceptions\Profiles\ProfileRestrictionException;
 use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
 use Vaulter\Drive\Jobs\PurgeDriveJob;
-use Vaulter\Drive\Jobs\Uploads\ScanFileRevision;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Models\FileRevision;
 use Vaulter\Drive\Models\Node;
@@ -66,6 +67,9 @@ use Vaulter\Drive\Vaulter;
 use Vaulter\Drive\VaulterDriveServiceProvider;
 use Vaulter\Events\EventCatalog;
 use Vaulter\Media\Content\ImmutableContentIdentity;
+use Vaulter\Media\Content\ScanInput;
+use Vaulter\Media\Content\ScanResult;
+use Vaulter\Media\Contracts\Cas\ContentScanner;
 use Vaulter\ValueObjects\Access\Actor;
 
 /** Shared fixtures keep the guard and the concurrency tests on the same real entry points. */
@@ -83,7 +87,7 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
             $this->artisan('migrate', ['--force' => true])->assertSuccessful();
         }
         Storage::fake('files');
-        Bus::fake([ScanFileRevision::class, PurgeDriveJob::class]);
+        Bus::fake([PurgeDriveJob::class]);
     }
 
     protected function database(): VaulterDatabase
@@ -129,10 +133,12 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
                 'blob' => (string) $revision->blob_id,
             ];
         }, $tenant);
-        foreach (Bus::dispatched(ScanFileRevision::class) as $job) {
-            if ($job->driveId === $fixture['drive']) {
-                $this->within(fn () => app()->call($job->handle(...)), $tenant);
-            }
+        // Upload and addRevision each publish one scan after commit.
+        for ($revision = 0; $revision < 2; $revision++) {
+            $job = Queue::connection('database')->pop('files');
+            self::assertNotNull($job);
+            $job->fire();
+            self::assertFalse($job->hasFailed());
         }
 
         return $fixture;
@@ -191,6 +197,29 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
 {
     private const string CALLER_TOKEN = 'files-p33-test-caller-credential-v1';
     private const string RESTRICTED_CALLER_TOKEN = 'files-p33-restricted-caller-credential';
+
+    public function test_scanner_sees_committed_lease_inside_its_tenant_context(): void
+    {
+        $delegate = app(ContentScanner::class);
+        $scanner = Mockery::mock(ContentScanner::class);
+        $this->app->bind(ContentScanner::class, static fn () => $scanner);
+        $scanner->allows('key')->andReturn($delegate->key());
+        $scanner->allows('version')->andReturn($delegate->version());
+        $observations = [];
+        $scanner->expects('scan')->twice()->andReturnUsing(function (ScanInput $input) use (&$observations, $delegate): ScanResult {
+            $level = $this->database()->connection()->transactionLevel();
+            $key = app(TenantContext::class)->key();
+            $work = $this->database()->transaction(fn () => DB::table('v_scan_obligations')
+                ->where('revision_id', $input->revisionId)->firstOrFail());
+            $observations[] = [$level, $key->type, $key->id, $work->state, (int) $work->attempt, $work->lease_token !== null];
+
+            return $delegate->scan($input);
+        });
+
+        $this->fixture();
+        self::assertSame(array_fill(0, 2, [0, 'school', self::SCHOOL, 'leased', 1, true]), $observations);
+        self::assertEmpty(DB::scalar("SELECT current_setting('vaulter.tenant_id', true)"));
+    }
 
     public function test_provider_registry_ownership_and_real_sql_tenant_boundaries(): void
     {

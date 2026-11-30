@@ -7,6 +7,7 @@ namespace Files\Infrastructure\Vaulter;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\CallQueuedHandler;
+use LogicException;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\IsolationIdentity;
 use Tenant\Data\Context\ProfileRef;
@@ -65,12 +66,9 @@ final class VaulterQueueHandler extends CallQueuedHandler
                 throw new TenantFailure('denied');
             }
 
-            $dispatch = fn () => parent::dispatchThroughMiddleware($job, $command);
-
-            // Vaulter's scan middleware and snapshot reads need the Files transaction's RLS scope.
             return $command instanceof ScanFileRevision
-                ? app(VaulterDatabase::class)->transaction($dispatch, attempts: 1)
-                : $dispatch();
+                ? $this->dispatchScan($job, $command)
+                : parent::dispatchThroughMiddleware($job, $command);
         };
 
         if ($key->isPlatform()) {
@@ -82,5 +80,21 @@ final class VaulterQueueHandler extends CallQueuedHandler
             new Purpose('files:vaulter-queue'),
             $dispatch,
         );
+    }
+
+    private function dispatchScan(Job $job, ScanFileRevision $command): mixed
+    {
+        $connection = app(VaulterDatabase::class)->connection();
+        if ($connection->transactionLevel() !== 0) {
+            throw new LogicException('Scan work must claim its lease outside any existing transaction.');
+        }
+
+        // Middleware and snapshot reads need RLS between the claim and settlement transactions.
+        $connection->statement("SELECT set_config('vaulter.tenant_id', ?, false)", [$command->tenantId]);
+        try {
+            return parent::dispatchThroughMiddleware($job, $command);
+        } finally {
+            $connection->statement('RESET vaulter.tenant_id');
+        }
     }
 }

@@ -17,11 +17,14 @@ use Files\Infrastructure\Vaulter\VaulterQueueHandler;
 use Illuminate\Queue\CallQueuedHandler;
 use Illuminate\Queue\Queue;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue as QueueFacade;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tenant\Laravel\Queue\QueueRegistry;
+use Vaulter\Drive\Content\ScanWorkReconciler;
 use Vaulter\Drive\Jobs\PurgeDriveJob;
 use Vaulter\Drive\Jobs\Uploads\ScanFileRevision;
+use Vaulter\Drive\Models\Content\ScanObligation;
 use Vaulter\Media\Content\ImmutableContentIdentity;
 use Vaulter\Media\Contracts\Cas\ContentStore;
 use Vaulter\Media\ValueObjects\Cas\BlobScope;
@@ -171,6 +174,20 @@ final class VaulterFileCustodyTest extends ServiceTestCase
         $unrelated = json_decode($payload->invoke($queue, static fn () => null, 'default'), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(CallQueuedHandler::class.'@call', $unrelated['job']);
         self::assertNotContains($unrelated['job'], $centralJobs);
+    }
+
+    public function test_scan_work_is_published_to_the_files_queue(): void
+    {
+        QueueFacade::fake();
+        $work = (new ScanObligation)->forceFill([
+            'id' => '01920000-0000-7000-8000-0000000000a3',
+            'drive_id' => '01920000-0000-7000-8000-0000000000a2',
+            'tenant_id' => '01920000-0000-7000-8000-0000000000a1',
+            'generation' => 1,
+        ]);
+
+        self::assertTrue(app(ScanWorkReconciler::class)->publish($work));
+        QueueFacade::assertPushedOn('files', ScanFileRevision::class);
     }
 
     private function key(string $scopeId, string $sha256): string

@@ -12,7 +12,7 @@ return new class extends Migration
     {
         OwnerAdmission::require('files.migrations.execute');
         // A legacy open-ended hold may have originated from a finite request.
-        DB::statement("ALTER TABLE files.att_legal_holds ADD COLUMN requested_until timestamptz DEFAULT '-infinity'");
+        DB::statement("ALTER TABLE files.att_legal_holds ADD COLUMN IF NOT EXISTS requested_until timestamptz DEFAULT '-infinity'");
         DB::statement('ALTER TABLE files.att_legal_holds ALTER COLUMN requested_until DROP DEFAULT');
     }
 

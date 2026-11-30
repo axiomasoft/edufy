@@ -11,6 +11,9 @@ use Files\Infrastructure\Vaulter\Profiles\CrmSchoolVaultProfileProvider;
 use Files\Infrastructure\Vaulter\Profiles\SchoolMaterialsProfileProvider;
 
 return [
+    'uploads' => [
+        'scan' => ['queue' => 'files'],
+    ],
     'scan' => [
         'scanner_key' => 'clamav',
         'scanner_version' => env('VAULTER_SCANNER_VERSION', '1.5.5'),
