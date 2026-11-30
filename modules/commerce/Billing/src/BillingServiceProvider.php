@@ -373,7 +373,7 @@ final class BillingServiceProvider extends ServiceProvider
         // ControLLM's provider contributes the package's ai.credits meter under its canonical slot key.
         ExtensionRegistrar::builtInFor($this->app, EdufyTarifflerPlugin::class);
         $this->app->scoped(EdufyAuthorityVerifier::class);
-        $this->app->when(EdufyAuthorityVerifier::class)->needs(\Closure::class)->give(
+        $this->app->when([EdufyAuthorityVerifier::class, Application\Cutover\EntitlementBridge::class])->needs(\Closure::class)->give(
             fn () => $this->billingProfileOwnerClient(...),
         );
         $this->app->bind(PreparedTarifflerReservePort::class, TarifflerReserveAdapter::class);

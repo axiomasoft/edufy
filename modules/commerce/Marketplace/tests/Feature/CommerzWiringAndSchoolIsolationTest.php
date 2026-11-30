@@ -6,6 +6,7 @@ namespace Marketplace\Tests\Feature;
 
 use Billing\Contracts\SchoolPortalEntitlementPort;
 use Billing\Database\Seeders\TarifflerCatalogSeeder;
+use Billing\Tests\Unit\Cutover\SchoolPortalAuthorityFixture;
 use Closure;
 use Commerz\Catalog\Products\Contracts\Products;
 use Commerz\Catalog\Products\Data\CreateProduct;
@@ -144,6 +145,7 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
         DB::setDefaultConnection('commerce');
         self::assertSame('commerce_runtime', DB::scalar('SELECT session_user'));
         $this->app->call([new TarifflerCatalogSeeder, 'run']);
+        SchoolPortalAuthorityFixture::bind(self::SCHOOL_A, self::SCHOOL_B, self::SCHOOL_WITHOUT_ENTITLEMENT);
         $this->grantSchoolPortal(self::SCHOOL_A);
         $this->grantSchoolPortal(self::SCHOOL_B);
         $a = $this->school(self::SCHOOL_A, function (): SchoolPortal {

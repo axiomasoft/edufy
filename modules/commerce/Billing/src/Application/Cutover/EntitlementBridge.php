@@ -6,39 +6,58 @@ namespace Billing\Application\Cutover;
 
 use Billing\Contracts\SchoolPortalEntitlementPort;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
+use Closure;
 use DomainException;
-use Illuminate\Database\PostgresConnection;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\PrincipalClient;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tariffler\Core\Access\DecideAccess;
-use Tariffler\Core\Access\PolicyView;
 use Tariffler\Core\Data\AccessQuery;
-use Tariffler\Core\Data\AuthorityProof;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\DecisionOutcome;
-use Tariffler\Core\Storage\CatalogStore;
 
 final readonly class EntitlementBridge implements SchoolPortalEntitlementPort
 {
+    /** @param Closure(string): WireClient $ownerClient */
     public function __construct(
         private TarifflerPoolRefRepository $pools,
-        private CatalogStore $catalog,
+        private Closure $ownerClient,
         private DecideAccess $access,
     ) {}
 
     public function allowsSchoolPortal(string $schoolId): bool
     {
-        $query = new AccessQuery(
-            new Ref('edufy', 'space', config('tariffler.space_id')),
-            new Ref('edufy', 'service', 'commerce'),
-            new Ref('edufy', 'school', $schoolId),
-            'platform.school_portal',
-            'school_lesson', // The tariff catalog assigns school plans in this context.
-        );
-        // Marketplace checks the active tenant. This internal read evaluates the school's tariff as Commerce.
-        $proof = new AuthorityProof(DecideAccess::ACTION, $query->actor, $query->beneficiary, $query->serviceContext, null, []);
+        $credential = request()->header('X-Actor-Credential');
+        if (! is_string($credential) || $credential === '') {
+            return false;
+        }
 
-        return PolicyView::snapshot($this->catalog, fn (PostgresConnection $db): bool =>
-            $this->access->onSnapshot($db, $query, $proof, DecideAccess::ACTION, required: false)->outcome === DecisionOutcome::Allow);
+        try {
+            $id = CallContext::uuid();
+            $principal = (new PrincipalClient(($this->ownerClient)('identity')))->validate('commerce', new CallContext(
+                $id, $id, ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principals.validate'],
+                actorCredential: $credential,
+            ));
+            $actor = $principal->facts['account_id'] ?? null;
+            if ($principal->denied() || ! is_string($actor) || ! Str::isUuid($actor)) {
+                return false;
+            }
+
+            $decision = $this->access->decide(new AccessQuery(
+                new Ref('edufy', 'space', config('tariffler.space_id')),
+                new Ref('edufy', 'user', $actor),
+                new Ref('edufy', 'school', $schoolId),
+                'platform.school_portal',
+                'school_lesson', // The tariff catalog assigns school plans in this context.
+            ));
+        } catch (WireException) {
+            return false;
+        }
+
+        return $decision->outcome === DecisionOutcome::Allow;
     }
 
     public function funding(Ref $holder): array
