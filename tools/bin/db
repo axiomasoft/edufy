@@ -1581,7 +1581,8 @@ function functionSecurityViolation(array $function): ?string
         static fn (string $part): string => preg_replace('/^"([a-z_]+)"$/D', '$1', trim($part)),
         explode(',', $paths[0]),
     );
-    $trusted = $schemas === ['pg_catalog', 'pg_temp']
+    $trusted = $schemas === ['pg_catalog']
+        || $schemas === ['pg_catalog', 'pg_temp']
         || ($function['schema'] === 'integration' && $schemas === ['pg_catalog', 'integration', 'pg_temp']);
     if (count($paths) !== 1 || ! $trusted) {
         return 'SECURITY DEFINER function has an untrusted search_path: '.implode(', ', $paths);
