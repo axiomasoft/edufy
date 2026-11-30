@@ -151,6 +151,11 @@
       "owner": "admin",
       "reason": "compiled_view_seal_pending"
     },
+    "school.migrations.execute": {
+      "available": true,
+      "owner": "school",
+      "reason": "Owner schema installed by tools/bin/db migrate as school_migrator (search_path = own schema)"
+    },
     "school.business": {
       "available": false,
       "owner": "school",

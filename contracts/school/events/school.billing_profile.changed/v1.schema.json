@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/events/school.billing_profile.changed/v1.schema.json",
+  "title": "school.billing_profile.changed",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "description": "The commerce service subscribes in P6.1 and ignores events when incoming.billing_profile_revision <= stored.billing_profile_revision.",
+  "properties": {
+    "name": {
+      "const": "school.billing_profile.changed"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "school"
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "billing_classification_status",
+        "ownership_kind",
+        "billing_mode",
+        "previous_ownership_kind",
+        "previous_billing_mode",
+        "billing_profile_revision",
+        "changed_by",
+        "occurred_at"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "billing_classification_status": {
+          "const": "classified"
+        },
+        "ownership_kind": {
+          "enum": [
+            "public_municipal",
+            "public_regional",
+            "public_federal",
+            "autonomous",
+            "private"
+          ]
+        },
+        "billing_mode": {
+          "enum": [
+            "ministry_delegated",
+            "delegated_plus_topup",
+            "self_pay"
+          ]
+        },
+        "previous_ownership_kind": {
+          "enum": [
+            "public_municipal",
+            "public_regional",
+            "public_federal",
+            "autonomous",
+            "private",
+            null
+          ]
+        },
+        "previous_billing_mode": {
+          "enum": [
+            "ministry_delegated",
+            "delegated_plus_topup",
+            "self_pay",
+            null
+          ]
+        },
+        "billing_profile_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changed_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "event_id": {},
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlation_id": {},
+    "causation_id": {},
+    "scope": {}
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "school.billing_profile.changed",
+      "version": 1,
+      "producer": "school",
+      "occurred_at": "2026-11-30T10:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "school",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "event.delivery"
+      },
+      "aggregate_id": "01920000-0000-7000-8000-000000000001",
+      "revision": 2,
+      "payload": {
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "billing_classification_status": "classified",
+        "ownership_kind": "private",
+        "billing_mode": "self_pay",
+        "previous_ownership_kind": null,
+        "previous_billing_mode": null,
+        "billing_profile_revision": 2,
+        "changed_by": "01920000-0000-7000-8000-000000000002",
+        "occurred_at": "2026-11-30T10:00:00Z"
+      }
+    }
+  ]
+}

@@ -1,6 +1,28 @@
 {
     "events": [
         {
+            "name": "school.billing_profile.changed",
+            "schema_version": 1,
+            "owner_module": "SchoolOrg",
+            "class": "SchoolOrg\\Domain\\Events\\SchoolBillingProfileChanged",
+            "payload_fields": [
+                {"name": "school_id", "type": "uuid", "required": true},
+                {"name": "billing_classification_status", "type": "enum", "values": ["classified"], "required": true},
+                {"name": "ownership_kind", "type": "enum", "values": ["public_municipal", "public_regional", "public_federal", "autonomous", "private"], "required": true},
+                {"name": "billing_mode", "type": "enum", "values": ["ministry_delegated", "delegated_plus_topup", "self_pay"], "required": true},
+                {"name": "previous_ownership_kind", "type": "enum", "values": ["public_municipal", "public_regional", "public_federal", "autonomous", "private"], "required": true, "nullable": true},
+                {"name": "previous_billing_mode", "type": "enum", "values": ["ministry_delegated", "delegated_plus_topup", "self_pay"], "required": true, "nullable": true},
+                {"name": "billing_profile_revision", "type": "integer", "required": true},
+                {"name": "changed_by", "type": "uuid", "required": true},
+                {"name": "occurred_at", "type": "datetime", "required": true}
+            ],
+            "emitters": ["SchoolOrg"],
+            "subscribers": [],
+            "scope": "school",
+            "cancellable": false,
+            "status": "active"
+        },
+        {
             "name": "schoolorg.school.creation_audited",
             "schema_version": 1,
             "owner_module": "SchoolOrg",

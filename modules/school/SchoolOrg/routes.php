@@ -26,6 +26,7 @@ foreach ([
     '/internal/v1/audience/resolve',
     '/internal/v1/enrollment/verify',
     '/internal/v1/structure/read',
+    '/internal/v1/billing-profile/read',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

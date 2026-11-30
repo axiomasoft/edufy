@@ -12,5 +12,10 @@ final readonly class SchoolData
         public bool $isActive,
         public ?string $countryId = null,
         public ?string $regionId = null,
+        public string $billingClassificationStatus = 'pending_classification',
+        public ?string $ownershipKind = null,
+        public ?string $billingMode = null,
+        public int $billingProfileRevision = 1,
+        public ?string $billingProfileClassifiedAt = null,
     ) {}
 }

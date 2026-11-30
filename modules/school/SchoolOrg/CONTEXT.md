@@ -79,6 +79,7 @@ installation or grant clients direct SQL access.
 
 ## Public queries
 
+- `school.billing_profile.read`
 - `school.structure.read`
 - `school.tenants.census`
 - `school.tenants.read`
@@ -132,6 +133,12 @@ intervals stay out of the draft. `AttendanceRosterReadAdmission` defaults unavai
 Contingent roles/body refs do not authorize this sensitive source read.
 The owner HTTP query `school.tenants.census` pages the school directory with a
 generation-bound proof. A census proof does not authorize lifecycle effects.
+
+`school:classify-billing-profiles <mapping>` classifies pending schools from an
+explicit CSV or JSON mapping. Profile changes publish `school.billing_profile.changed`
+v1 with the committed revision. Commerce applies events with a revision greater
+than its stored revision. `school.structure.read` includes the billing fields when
+the caller requests scope purpose `structure.read.billing_profile`.
 
 **Точки входа.** `modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php`, school onboarding,
 calendar/schedule sources and organization readers.

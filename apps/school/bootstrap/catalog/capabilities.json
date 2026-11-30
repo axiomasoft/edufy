@@ -297,6 +297,11 @@
       "owner": "school",
       "reason": "Clubs settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
     },
+    "school.migrations.execute": {
+      "available": true,
+      "owner": "school",
+      "reason": "Owner schema installed by tools/bin/db migrate as school_migrator (search_path = own schema)"
+    },
     "school.onboarding.create": {
       "available": true,
       "owner": "school",

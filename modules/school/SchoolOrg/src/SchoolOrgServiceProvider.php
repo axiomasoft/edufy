@@ -46,6 +46,7 @@ use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
+use SchoolOrg\Contracts\SchoolData;
 use SchoolOrg\Contracts\SchoolLifecycleContexts;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 use SchoolOrg\Contracts\SchoolOnboarder;
@@ -76,7 +77,6 @@ use SchoolOrg\Infrastructure\Identity\CanonicalAccountGrants;
 use SchoolOrg\Infrastructure\Messaging\JurisdictionChangedConsumer;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
-use SchoolOrg\Infrastructure\SchoolEloquentReader;
 use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
@@ -123,7 +123,26 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: HomeroomClassRevisionReader::class, concrete: HomeroomClassEloquentReader::class);
         $this->app->bind(abstract: ClassTeachingReader::class, concrete: ClassTeachingEloquentReader::class);
         $this->app->bind(abstract: ClassTeachingEnumerator::class, concrete: ClassTeachingEloquentReader::class);
-        $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+        $this->app->bind(SchoolReader::class, static fn (): SchoolReader => new class implements SchoolReader
+        {
+            public function get(string $schoolId): ?SchoolData
+            {
+                $school = School::query()->find($schoolId);
+
+                return $school === null ? null : new SchoolData(
+                    id: $school->id,
+                    timezone: $school->timezone,
+                    isActive: $school->is_active,
+                    countryId: $school->country_id,
+                    regionId: $school->region_id,
+                    billingClassificationStatus: $school->billing_classification_status ?? 'pending_classification',
+                    ownershipKind: $school->ownership_kind?->value,
+                    billingMode: $school->billing_mode?->value,
+                    billingProfileRevision: $school->billing_profile_revision ?? 1,
+                    billingProfileClassifiedAt: $school->billing_profile_classified_at?->toISOString(),
+                );
+            }
+        });
         $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
         $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
         // The integration transport authenticates Government and restores the school tenant before dispatch.
@@ -158,7 +177,11 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new SchoolOrgTenantSqlCarrierRule);
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_schools', 'school', ['country_id', 'region_id', 'network_id', 'type_id']);
         if ($this->app->runningInConsole()) {
-            $this->commands([Presentation\Console\OnboardSchoolCommand::class, Presentation\Console\ReconcileOrphansCommand::class]);
+            $this->commands([
+                Presentation\Console\OnboardSchoolCommand::class,
+                Presentation\Console\ReconcileOrphansCommand::class,
+                Console\ClassifySchoolBillingProfilesCommand::class,
+            ]);
         }
         // daily report-only reconcile of K1 orphans (no CASCADE).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
@@ -231,6 +254,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             $handlers->bind('school.tenants.census', fn ($request) => $this->app->make(Presentation\Internal\TenantCensusHandlers::class)->read($request));
             $handlers->bind('school.visibility.check', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityDispatcher::class)->check($r));
             $handlers->bind('school.structure.read', fn ($request) => $this->app->make(Presentation\Internal\StructureHandlers::class)->read($request));
+            $handlers->bind('school.billing_profile.read', fn ($request) => $this->app->make(Presentation\Internal\BillingProfileHandlers::class)->read($request));
 
             return $handlers;
         });

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/billing-profile.read.response.schema.json",
+  "title": "school.billing_profile.read response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "school_id",
+            "billing_classification_status",
+            "ownership_kind",
+            "billing_mode",
+            "billing_profile_revision",
+            "billing_profile_classified_at",
+            "is_active",
+            "ministry_id",
+            "region_id",
+            "network_id"
+          ],
+          "properties": {
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "billing_classification_status": {
+              "enum": [
+                "pending_classification",
+                "classified"
+              ]
+            },
+            "ownership_kind": {
+              "enum": [
+                "public_municipal",
+                "public_regional",
+                "public_federal",
+                "autonomous",
+                "private",
+                null
+              ]
+            },
+            "billing_mode": {
+              "enum": [
+                "ministry_delegated",
+                "delegated_plus_topup",
+                "self_pay",
+                null
+              ]
+            },
+            "billing_profile_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "billing_profile_classified_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "is_active": {
+              "type": "boolean"
+            },
+            "ministry_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "region_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "network_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

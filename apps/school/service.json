@@ -47,6 +47,7 @@
       "school.actor_context.resolve",
       "school.aggregates.read",
       "school.audience.resolve",
+      "school.billing_profile.read",
       "school.club_membership.change",
       "school.club_membership.read",
       "school.enrollment.activate",
@@ -85,6 +86,7 @@
       "journal.lesson.cancelled",
       "journal.mark.corrected",
       "journal.mark.published",
+      "school.billing_profile.changed",
       "schoolorg.school.creation_audited"
     ]
   },

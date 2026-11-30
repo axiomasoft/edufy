@@ -11,6 +11,6 @@ final class MethodistRole extends BaseRole
     /** Каталог permissions добавляют доменные волны; wildcard запрещён. */
     public function permissions(): array
     {
-        return [];
+        return ['app.ai.lesson.use', 'app.vaulter.ai.use'];
     }
 }
