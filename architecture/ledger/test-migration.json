@@ -27951,6 +27951,13 @@
         "runner_results": []
       },
       {
+        "file": "modules/files/Files/tests/Feature/VaulterSatellitesIntegrationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/files/Files/tests/Feature/DocumentVaultWireContractFixtureTest.php",
         "status": "moved",
         "original_sha256": null,

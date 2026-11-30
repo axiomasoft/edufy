@@ -4,8 +4,47 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "df19afc53b0d88472363d64f698d7a67",
+    "content-hash": "d032878c1ce492ab1dc1603551ab565b",
     "packages": [
+        {
+            "name": "axiomasoft/controllm-contracts",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/controllm/packages/contracts",
+                "reference": "f2426d520488d113a7c09b2b3e93d1d6f153ca03"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "brick/math": "^1.0",
+                "ext-bcmath": "*",
+                "ext-sodium": "*",
+                "php": ">=8.5 <8.7"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ControLLM\\Contracts\\": "src/"
+                },
+                "classmap": [
+                    "src/Contracts/QuotaDebitPort.php",
+                    "src/Contracts/RateCardRepository.php",
+                    "src/Contracts/UsageNormalizer.php"
+                ]
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "ControLLM\\Contracts\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Zero-float AI usage normalization, canonical JSON, dual valuation, output clamping, and SPI contracts for ControLLM.",
+            "transport-options": {
+                "relative": true
+            }
+        },
         {
             "name": "axiomasoft/packman",
             "version": "0.1.2",
@@ -336,6 +375,340 @@
                 "MIT"
             ],
             "description": "Guarded Laravel facilities for the Tenant runtime.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-ai-collaboration",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-ai/packages/collaboration",
+                "reference": "3510609f6ffd6b37f12f254e764e228b254d4391"
+            },
+            "require": {
+                "axiomasoft/vaulter-ai-core": "self.version",
+                "axiomasoft/vaulter-ai-documents": "self.version",
+                "axiomasoft/vaulter-collaboration": "self.version",
+                "axiomasoft/vaulter-core": "self.version",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Ai\\Collaboration\\CollaborationAiServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Collaboration\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Collaboration\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter AI adapter for strict live-text commands and read markers over Vaulter Collaboration.",
+            "homepage": "https://github.com/axiomasoft/vaulter-ai",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-ai-core",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-ai/packages/core",
+                "reference": "ef6e0c3ac831b4e8f7e391ae2b97e7619a081788"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "illuminate/bus": "^13.0",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/queue": "^13.0",
+                "illuminate/routing": "^13.0",
+                "illuminate/support": "^13.0",
+                "illuminate/validation": "^13.0",
+                "opis/json-schema": "^2.4",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Ai\\Core\\OfficeServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Core\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Core\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter AI Office SDK core: wire protocol v1, JCS proposal digest, registry, search/read/describe operations and HTTP controller.",
+            "homepage": "https://github.com/axiomasoft/vaulter-ai",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-ai-documents",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-ai/packages/documents",
+                "reference": "98ceeb87c61a11ddc4e5b685b909865a879b7698"
+            },
+            "require": {
+                "axiomasoft/vaulter-ai-core": "self.version",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-documents": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Ai\\Documents\\DocumentsAiServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Documents\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Documents\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter AI Documents adapter: addressable rich-text projection and authorized block reading over Vaulter Documents.",
+            "homepage": "https://github.com/axiomasoft/vaulter-ai",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-ai-sheets",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-ai/packages/sheets",
+                "reference": "9833437aa22714d7783d0fe3b9d9a1b174afc0b0"
+            },
+            "require": {
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/vaulter-ai-core": "self.version",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-documents": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "axiomasoft/vaulter-sheets": "self.version",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Ai\\Sheets\\SheetsAiServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Sheets\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Ai\\Sheets\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter AI Sheets adapter: spreadsheet catalog, table slicing, formula preparation, and verification over Vaulter Sheets.",
+            "homepage": "https://github.com/axiomasoft/vaulter-ai",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-collaboration",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-collaboration/packages/collaboration",
+                "reference": "6ea572916c305805d823350f01a5e859f498ff1b"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-documents": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "firebase/php-jwt": "^7.0",
+                "open-telemetry/sdk": "^1.16.1",
+                "php": ">=8.4 <8.7"
+            },
+            "require-dev": {
+                "axiomasoft/vaulter-media": "self.version",
+                "larastan/larastan": "^3.15.0",
+                "laravel/pint": "^1.32",
+                "laravel/sanctum": "^4.0",
+                "opis/json-schema": "^2.4",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "pestphp/pest-plugin-type-coverage": "^5.1",
+                "phpstan/phpstan": "^2.3",
+                "spaze/phpstan-disallowed-calls": "^4.15.1",
+                "symfony/yaml": "^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Collaboration\\VaulterCollaborationServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "owns": [
+                        "Configuration",
+                        "Console",
+                        "Contracts",
+                        "Data",
+                        "Doctor",
+                        "Drain",
+                        "Errors",
+                        "Exceptions",
+                        "Http",
+                        "Operations",
+                        "Persistence",
+                        "Providers",
+                        "Revocation",
+                        "Schema",
+                        "Security",
+                        "Testing"
+                    ],
+                    "error-prefix": "collaboration"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Collaboration\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Collaboration\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@composer --working-dir=../.. test"
+                ],
+                "test:types": [
+                    "vendor/bin/pest --type-coverage --min=100"
+                ],
+                "lint": [
+                    "vendor/bin/pint"
+                ],
+                "lint:check": [
+                    "vendor/bin/pint --test"
+                ],
+                "analyse": [
+                    "vendor/bin/phpstan analyse --memory-limit=512M"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Real-time collaboration for Vaulter — Hocuspocus/Yjs document rooms, signed room tokens and the hub endpoints over the vaulter-documents module.",
+            "homepage": "https://github.com/axiomasoft/vaulter-collaboration",
+            "keywords": [
+                "collaboration",
+                "hocuspocus",
+                "laravel",
+                "real-time",
+                "vaulter",
+                "yjs"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter-collaboration/issues",
+                "source": "https://github.com/axiomasoft/vaulter-collaboration"
+            },
             "transport-options": {
                 "relative": true
             }
@@ -747,6 +1120,160 @@
             }
         },
         {
+            "name": "axiomasoft/vaulter-editor-pro-exchange",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-editor-pro/packages/exchange",
+                "reference": "2fc5509cb4fe1ed0c3a909da49b8af72bf153b3d"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-documents": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "axiomasoft/vaulter-media": "self.version",
+                "ext-libxml": "*",
+                "ext-mbstring": "*",
+                "ext-xmlreader": "*",
+                "ext-zip": "*",
+                "illuminate/bus": "^13.0",
+                "illuminate/queue": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7",
+                "symfony/process": "^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "axiomasoft/packman-testkit": "^0.1",
+                "axiomasoft/vaulter-collaboration": "self.version",
+                "larastan/larastan": "^3.15",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "phpstan/phpstan": "^2.3"
+            },
+            "suggest": {
+                "axiomasoft/vaulter-collaboration": "Required for applying DOCX imports when documents use collaboration journal write mode.",
+                "axiomasoft/vaulter-editor-pro-review": "Registers revision pins, anchored discussions and tracked suggestions for import and export."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "exchange"
+                },
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\EditorPro\\Exchange\\EditorProExchangeServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\EditorPro\\Contracts\\": "src/PublicContracts/",
+                    "Vaulter\\EditorPro\\Exchange\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\EditorPro\\Exchange\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter Editor Pro — server-side DOCX exchange jobs, ZIP/XML security guards, Media blob retention and atomic import application.",
+            "homepage": "https://github.com/axiomasoft/vaulter-editor-pro",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-editor-pro-review",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-editor-pro/packages/review",
+                "reference": "00e5e8088aa3d64688d879d2bc69a094d0abe2b3"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-documents": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "ext-mbstring": "*",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "require-dev": {
+                "axiomasoft/packman-testkit": "^0.1",
+                "axiomasoft/vaulter-collaboration": "self.version",
+                "axiomasoft/vaulter-media": "self.version",
+                "larastan/larastan": "^3.15",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "phpstan/phpstan": "^2.3"
+            },
+            "suggest": {
+                "axiomasoft/vaulter-collaboration": "Required for accepting or rejecting suggestions on documents in collaboration journal mode."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "review"
+                },
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\EditorPro\\Review\\EditorProReviewServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\EditorPro\\Review\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\EditorPro\\Review\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter Editor Pro — revision pinning, preview/compare and generation-scoped range comment anchors. PHP 8.2 and 8.3 are not supported.",
+            "homepage": "https://github.com/axiomasoft/vaulter-editor-pro",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "axiomasoft/vaulter-media",
             "version": "dev-main",
             "dist": {
@@ -860,6 +1387,75 @@
                 "issues": "https://github.com/axiomasoft/vaulter/issues",
                 "source": "https://github.com/axiomasoft/vaulter"
             },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-sheets",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter-sheets/packages/sheets",
+                "reference": "33d91e5fec5685f81ba3d6542006552007a84514"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-documents": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "axiomasoft/vaulter-media": "self.version",
+                "ext-libxml": "*",
+                "ext-mbstring": "*",
+                "ext-xmlreader": "*",
+                "ext-zip": "*",
+                "ext-zlib": "*",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7",
+                "symfony/process": "^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "phpstan/phpstan": "^2.3"
+            },
+            "suggest": {
+                "axiomasoft/vaulter-collaboration": "Required when enabling the optional sheets-realtime module."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Sheets\\VaulterSheetsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Sheets\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Sheets\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter Sheets — spreadsheet document type and workbook engine integration for Vaulter.",
+            "homepage": "https://github.com/axiomasoft/vaulter-sheets",
             "transport-options": {
                 "relative": true
             }
@@ -999,6 +1595,84 @@
             ],
             "time": "2026-09-06T14:11:38+00:00",
             "published-time": "2026-09-06T14:15:00+00:00"
+        },
+        {
+            "name": "composer/semver",
+            "version": "3.6.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/composer/semver.git",
+                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^5.3.2 || ^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.11",
+                "symfony/phpunit-bridge": "^3 || ^7"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Composer\\Semver\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nils Adermann",
+                    "email": "naderman@naderman.de",
+                    "homepage": "http://www.naderman.de"
+                },
+                {
+                    "name": "Jordi Boggiano",
+                    "email": "j.boggiano@seld.be",
+                    "homepage": "http://seld.be"
+                },
+                {
+                    "name": "Rob Bast",
+                    "email": "rob.bast@gmail.com",
+                    "homepage": "http://robbast.nl"
+                }
+            ],
+            "description": "Version comparison library that offers utilities, version constraint parsing and validation.",
+            "keywords": [
+                "semantic",
+                "semver",
+                "validation",
+                "versioning"
+            ],
+            "support": {
+                "irc": "ircs://irc.libera.chat:6697/composer",
+                "issues": "https://github.com/composer/semver/issues",
+                "source": "https://github.com/composer/semver/tree/3.6.0"
+            },
+            "funding": [
+                {
+                    "url": "https://packagist.com",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/composer",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-10-29T09:13:34+00:00",
+            "published-time": "2026-10-29T09:14:11+00:00"
         },
         {
             "name": "dflydev/dot-access-data",
@@ -1314,13 +1988,22 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/files/Files",
-                "reference": "2a355fb9a02edd60037475d0a44bb35cab18dccf"
+                "reference": "87bdfb5f3b2ffd8d554574872fde426e8b7d6248"
             },
             "require": {
+                "axiomasoft/controllm-contracts": "0.1.0",
+                "axiomasoft/vaulter-ai-collaboration": "dev-main",
+                "axiomasoft/vaulter-ai-core": "dev-main",
+                "axiomasoft/vaulter-ai-documents": "dev-main",
+                "axiomasoft/vaulter-ai-sheets": "dev-main",
+                "axiomasoft/vaulter-collaboration": "dev-main",
                 "axiomasoft/vaulter-core": "dev-main",
                 "axiomasoft/vaulter-documents": "dev-main",
                 "axiomasoft/vaulter-drive": "dev-main",
+                "axiomasoft/vaulter-editor-pro-exchange": "dev-main",
+                "axiomasoft/vaulter-editor-pro-review": "dev-main",
                 "axiomasoft/vaulter-media": "dev-main",
+                "axiomasoft/vaulter-sheets": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
@@ -1357,7 +2040,11 @@
                 "psr-4": {
                     "Files\\": "src/",
                     "Files\\Database\\Factories\\": "database/factories/"
-                }
+                },
+                "classmap": [
+                    "src/Infrastructure/Vaulter/Ai/",
+                    "src/Infrastructure/Vaulter/Gating/"
+                ]
             },
             "autoload-dev": {
                 "psr-4": {
@@ -1593,6 +2280,81 @@
             ],
             "time": "2026-11-22T16:52:20+00:00",
             "published-time": "2026-11-22T22:05:57+00:00"
+        },
+        {
+            "name": "firebase/php-jwt",
+            "version": "v7.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/googleapis/php-jwt.git",
+                "reference": "99efeb17d6def8c0295777f2d45b07ff4fdb4e40"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/99efeb17d6def8c0295777f2d45b07ff4fdb4e40",
+                "reference": "99efeb17d6def8c0295777f2d45b07ff4fdb4e40",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.0"
+            },
+            "require-dev": {
+                "guzzlehttp/guzzle": "^7.4||^8.0",
+                "phpfastcache/phpfastcache": "^9.2",
+                "phpseclib/phpseclib": "~3.0",
+                "phpspec/prophecy-phpunit": "^2.2",
+                "phpunit/phpunit": "^9.5",
+                "psr/cache": "^2.0||^3.0",
+                "psr/http-client": "^1.0",
+                "psr/http-factory": "^1.0"
+            },
+            "suggest": {
+                "ext-sodium": "Support EdDSA (Ed25519) signatures",
+                "paragonie/sodium_compat": "Support EdDSA (Ed25519) signatures when libsodium is not present",
+                "phpseclib/phpseclib": "Support PS256 (RSASSA-PSS) signatures"
+            },
+            "type": "library",
+            "extra": {
+                "component": {
+                    "id": "jwt",
+                    "path": "Jwt",
+                    "entry": "README.md",
+                    "target": "googleapis/php-jwt.git"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Firebase\\JWT\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Neuman Vong",
+                    "email": "neuman+pear@twilio.com",
+                    "role": "Developer"
+                },
+                {
+                    "name": "Anant Narayanan",
+                    "email": "anant@php.net",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A simple library to encode and decode JSON Web Tokens (JWT) in PHP. Should conform to the current spec.",
+            "homepage": "https://github.com/googleapis/php-jwt",
+            "keywords": [
+                "jwt",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/googleapis/php-jwt/issues",
+                "source": "https://github.com/googleapis/php-jwt/tree/v7.2.2"
+            },
+            "time": "2026-11-17T00:25:19+00:00",
+            "published-time": "2026-11-17T19:16:00+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -3535,6 +4297,370 @@
             "published-time": "2026-11-07T04:01:24+00:00"
         },
         {
+            "name": "nyholm/psr7-server",
+            "version": "1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Nyholm/psr7-server.git",
+                "reference": "4335801d851f554ca43fa6e7d2602141538854dc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Nyholm/psr7-server/zipball/4335801d851f554ca43fa6e7d2602141538854dc",
+                "reference": "4335801d851f554ca43fa6e7d2602141538854dc",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.1 || ^8.0",
+                "psr/http-factory": "^1.0",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "require-dev": {
+                "nyholm/nsa": "^1.1",
+                "nyholm/psr7": "^1.3",
+                "phpunit/phpunit": "^7.0 || ^8.5 || ^9.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Nyholm\\Psr7Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Tobias Nyholm",
+                    "email": "tobias.nyholm@gmail.com"
+                },
+                {
+                    "name": "Martijn van der Ven",
+                    "email": "martijn@vanderven.se"
+                }
+            ],
+            "description": "Helper classes to handle PSR-7 server requests",
+            "homepage": "http://tnyholm.se",
+            "keywords": [
+                "psr-17",
+                "psr-7"
+            ],
+            "support": {
+                "issues": "https://github.com/Nyholm/psr7-server/issues",
+                "source": "https://github.com/Nyholm/psr7-server/tree/1.1.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/Zegnat",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nyholm",
+                    "type": "github"
+                }
+            ],
+            "time": "2023-11-08T09:30:43+00:00",
+            "published-time": "2023-11-08T09:33:01+00:00"
+        },
+        {
+            "name": "open-telemetry/api",
+            "version": "1.13.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/opentelemetry-php/api.git",
+                "reference": "2dace793114f43ce879c15cbbd34411add11272d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/opentelemetry-php/api/zipball/2dace793114f43ce879c15cbbd34411add11272d",
+                "reference": "2dace793114f43ce879c15cbbd34411add11272d",
+                "shasum": ""
+            },
+            "require": {
+                "open-telemetry/context": "^1.4",
+                "php": "^8.2",
+                "psr/log": "^1.1|^2.0|^3.0"
+            },
+            "conflict": {
+                "open-telemetry/sdk": "<=1.11",
+                "open-telemetry/sdk-configuration": "<0.10"
+            },
+            "suggest": {
+                "symfony/config": "To implement a ComponentProvider for declarative configuration"
+            },
+            "type": "library",
+            "extra": {
+                "spi": {
+                    "OpenTelemetry\\API\\Configuration\\Config\\ComponentProvider": [
+                        "OpenTelemetry\\API\\Baggage\\Propagation\\Config\\TextMapPropagatorBaggage",
+                        "OpenTelemetry\\API\\Trace\\Propagation\\Config\\TextMapPropagatorTraceContext"
+                    ],
+                    "OpenTelemetry\\API\\Instrumentation\\AutoInstrumentation\\HookManagerInterface": [
+                        "OpenTelemetry\\API\\Instrumentation\\AutoInstrumentation\\ExtensionHookManager"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.13.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "Trace/functions.php"
+                ],
+                "psr-4": {
+                    "OpenTelemetry\\API\\": "."
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "opentelemetry-php contributors",
+                    "homepage": "https://github.com/open-telemetry/opentelemetry-php/graphs/contributors"
+                }
+            ],
+            "description": "API for OpenTelemetry PHP.",
+            "keywords": [
+                "Metrics",
+                "api",
+                "apm",
+                "logging",
+                "opentelemetry",
+                "otel",
+                "tracing"
+            ],
+            "support": {
+                "chat": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
+                "docs": "https://opentelemetry.io/docs/languages/php",
+                "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
+                "source": "https://github.com/open-telemetry/opentelemetry-php"
+            },
+            "time": "2026-11-26T01:07:02+00:00",
+            "published-time": "2026-11-26T01:12:13+00:00"
+        },
+        {
+            "name": "open-telemetry/context",
+            "version": "1.6.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/opentelemetry-php/context.git",
+                "reference": "711e7291d9cf8a984c059c5afd926e45ab444b7f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/711e7291d9cf8a984c059c5afd926e45ab444b7f",
+                "reference": "711e7291d9cf8a984c059c5afd926e45ab444b7f",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.2"
+            },
+            "suggest": {
+                "ext-ffi": "To allow context switching in Fibers"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.6.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "fiber/initialize_fiber_handler.php"
+                ],
+                "psr-4": {
+                    "OpenTelemetry\\Context\\": "."
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "opentelemetry-php contributors",
+                    "homepage": "https://github.com/open-telemetry/opentelemetry-php/graphs/contributors"
+                }
+            ],
+            "description": "Context implementation for OpenTelemetry PHP.",
+            "keywords": [
+                "Context",
+                "opentelemetry",
+                "otel"
+            ],
+            "support": {
+                "chat": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
+                "docs": "https://opentelemetry.io/docs/languages/php",
+                "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
+                "source": "https://github.com/open-telemetry/opentelemetry-php"
+            },
+            "time": "2026-11-05T11:54:49+00:00",
+            "published-time": "2026-11-05T12:00:45+00:00"
+        },
+        {
+            "name": "open-telemetry/sdk",
+            "version": "1.18.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/opentelemetry-php/sdk.git",
+                "reference": "d6a4c614f217f8492ab2e15f6ec00021c9b026ea"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/opentelemetry-php/sdk/zipball/d6a4c614f217f8492ab2e15f6ec00021c9b026ea",
+                "reference": "d6a4c614f217f8492ab2e15f6ec00021c9b026ea",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "nyholm/psr7-server": "^1.1",
+                "open-telemetry/api": "^1.11",
+                "open-telemetry/context": "^1.4",
+                "open-telemetry/sem-conv": "^1.45.0",
+                "php": "^8.2",
+                "php-http/discovery": "^1.14",
+                "psr/http-client": "^1.0",
+                "psr/http-client-implementation": "^1.0",
+                "psr/http-factory-implementation": "^1.0",
+                "psr/http-message": "^1.0.1|^2.0",
+                "psr/log": "^1.1|^2.0|^3.0",
+                "ramsey/uuid": "^3.0 || ^4.0",
+                "symfony/polyfill-mbstring": "^1.23",
+                "tbachert/spi": "^1.0.5"
+            },
+            "suggest": {
+                "ext-gmp": "To support unlimited number of synchronous metric readers",
+                "ext-mbstring": "To increase performance of string operations",
+                "open-telemetry/sdk-configuration": "File-based OpenTelemetry SDK configuration"
+            },
+            "type": "library",
+            "extra": {
+                "spi": {
+                    "OpenTelemetry\\API\\Configuration\\ConfigEnv\\EnvComponentLoader": [
+                        "OpenTelemetry\\API\\Instrumentation\\Configuration\\General\\ConfigEnv\\EnvComponentLoaderHttpConfig",
+                        "OpenTelemetry\\API\\Instrumentation\\Configuration\\General\\ConfigEnv\\EnvComponentLoaderPeerConfig",
+                        "OpenTelemetry\\SDK\\ConfigEnv\\Trace\\SpanSuppressionStrategySemConv",
+                        "OpenTelemetry\\SDK\\ConfigEnv\\Trace\\SpanSuppressionStrategySpanKind",
+                        "OpenTelemetry\\SDK\\ConfigEnv\\Distribution\\DistributionConfigurationSdk"
+                    ],
+                    "OpenTelemetry\\SDK\\Common\\Configuration\\Resolver\\ResolverInterface": [
+                        "OpenTelemetry\\SDK\\Common\\Configuration\\Resolver\\SdkConfigurationResolver"
+                    ],
+                    "OpenTelemetry\\API\\Instrumentation\\AutoInstrumentation\\HookManagerInterface": [
+                        "OpenTelemetry\\API\\Instrumentation\\AutoInstrumentation\\ExtensionHookManager"
+                    ]
+                },
+                "spi-config": {
+                    "autoload-files": [
+                        "_register.php"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.18.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "Common/Util/functions.php",
+                    "_register.php",
+                    "Common/Dev/Compatibility/_load.php",
+                    "_autoload.php"
+                ],
+                "psr-4": {
+                    "OpenTelemetry\\SDK\\": "."
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "opentelemetry-php contributors",
+                    "homepage": "https://github.com/open-telemetry/opentelemetry-php/graphs/contributors"
+                }
+            ],
+            "description": "SDK for OpenTelemetry PHP.",
+            "keywords": [
+                "Metrics",
+                "apm",
+                "logging",
+                "opentelemetry",
+                "otel",
+                "sdk",
+                "tracing"
+            ],
+            "support": {
+                "chat": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
+                "docs": "https://opentelemetry.io/docs/languages/php",
+                "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
+                "source": "https://github.com/open-telemetry/opentelemetry-php"
+            },
+            "time": "2026-11-26T01:07:02+00:00",
+            "published-time": "2026-11-26T01:12:08+00:00"
+        },
+        {
+            "name": "open-telemetry/sem-conv",
+            "version": "1.45.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/opentelemetry-php/sem-conv.git",
+                "reference": "3d11ab7259c04b3622be7b3d17b15f6ce8f8956d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/opentelemetry-php/sem-conv/zipball/3d11ab7259c04b3622be7b3d17b15f6ce8f8956d",
+                "reference": "3d11ab7259c04b3622be7b3d17b15f6ce8f8956d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "OpenTelemetry\\SemConv\\": "."
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "opentelemetry-php contributors",
+                    "homepage": "https://github.com/open-telemetry/opentelemetry-php/graphs/contributors"
+                }
+            ],
+            "description": "Semantic conventions for OpenTelemetry PHP.",
+            "keywords": [
+                "Metrics",
+                "apm",
+                "logging",
+                "opentelemetry",
+                "otel",
+                "semantic conventions",
+                "semconv",
+                "tracing"
+            ],
+            "support": {
+                "chat": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
+                "docs": "https://opentelemetry.io/docs/languages/php",
+                "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
+                "source": "https://github.com/open-telemetry/opentelemetry-php"
+            },
+            "time": "2026-11-26T01:07:02+00:00",
+            "published-time": "2026-11-26T01:12:12+00:00"
+        },
+        {
             "name": "opis/json-schema",
             "version": "2.6.3",
             "source": {
@@ -3726,6 +4852,85 @@
             },
             "time": "2026-11-24T20:01:02+00:00",
             "published-time": "2026-11-24T20:08:31+00:00"
+        },
+        {
+            "name": "php-http/discovery",
+            "version": "1.21.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-http/discovery.git",
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^1.0|^2.0",
+                "php": "^7.1 || ^8.0"
+            },
+            "conflict": {
+                "nyholm/psr7": "<1.0",
+                "zendframework/zend-diactoros": "*"
+            },
+            "provide": {
+                "php-http/async-client-implementation": "*",
+                "php-http/client-implementation": "*",
+                "psr/http-client-implementation": "*",
+                "psr/http-factory-implementation": "*",
+                "psr/http-message-implementation": "*"
+            },
+            "require-dev": {
+                "composer/composer": "^1.0.2|^2.0",
+                "php-http/httplug": "^1.0 || ^2.0",
+                "php-http/message-factory": "^1.0",
+                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3 || ^8.0",
+                "sebastian/comparator": "^3.0.5 || ^4.0.8",
+                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1 || ^8.0"
+            },
+            "type": "composer-plugin",
+            "extra": {
+                "class": "Http\\Discovery\\Composer\\Plugin",
+                "plugin-optional": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "Http\\Discovery\\": "src/"
+                },
+                "exclude-from-classmap": [
+                    "src/Composer/Plugin.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Márk Sági-Kazár",
+                    "email": "mark.sagikazar@gmail.com"
+                }
+            ],
+            "description": "Finds and installs PSR-7, PSR-17, PSR-18 and HTTPlug implementations",
+            "homepage": "http://php-http.org",
+            "keywords": [
+                "adapter",
+                "client",
+                "discovery",
+                "factory",
+                "http",
+                "message",
+                "psr17",
+                "psr7"
+            ],
+            "support": {
+                "issues": "https://github.com/php-http/discovery/issues",
+                "source": "https://github.com/php-http/discovery/tree/1.21.0"
+            },
+            "time": "2026-11-29T13:21:59+00:00",
+            "published-time": "2026-11-29T13:22:22+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -7371,6 +8576,59 @@
             "published-time": "2026-11-28T12:12:43+00:00"
         },
         {
+            "name": "tbachert/spi",
+            "version": "v1.0.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Nevay/spi.git",
+                "reference": "e7078767866d0a9e0f91d3f9d42a832df5e39002"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Nevay/spi/zipball/e7078767866d0a9e0f91d3f9d42a832df5e39002",
+                "reference": "e7078767866d0a9e0f91d3f9d42a832df5e39002",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^2.0",
+                "composer/semver": "^1.0 || ^2.0 || ^3.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "composer/composer": "^2.0",
+                "infection/infection": "^0.27.9",
+                "phpunit/phpunit": "^10.5",
+                "psalm/phar": "^5.18"
+            },
+            "type": "composer-plugin",
+            "extra": {
+                "class": "Nevay\\SPI\\Composer\\Plugin",
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                },
+                "plugin-optional": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "Nevay\\SPI\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "description": "Service provider loading facility",
+            "keywords": [
+                "service provider"
+            ],
+            "support": {
+                "issues": "https://github.com/Nevay/spi/issues",
+                "source": "https://github.com/Nevay/spi/tree/v1.0.5"
+            },
+            "time": "2025-06-29T15:42:06+00:00",
+            "published-time": "2025-06-30T18:37:38+00:00"
+        },
+        {
             "name": "tijsverkoyen/css-to-inline-styles",
             "version": "v2.4.0",
             "source": {
@@ -7681,84 +8939,6 @@
             ],
             "time": "2026-11-14T20:49:33+00:00",
             "published-time": "2026-11-14T20:50:36+00:00"
-        },
-        {
-            "name": "composer/semver",
-            "version": "3.6.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/composer/semver.git",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^5.3.2 || ^7.0 || ^8.0"
-            },
-            "require-dev": {
-                "phpstan/phpstan": "^1.11",
-                "symfony/phpunit-bridge": "^3 || ^7"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-main": "3.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Composer\\Semver\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Nils Adermann",
-                    "email": "naderman@naderman.de",
-                    "homepage": "http://www.naderman.de"
-                },
-                {
-                    "name": "Jordi Boggiano",
-                    "email": "j.boggiano@seld.be",
-                    "homepage": "http://seld.be"
-                },
-                {
-                    "name": "Rob Bast",
-                    "email": "rob.bast@gmail.com",
-                    "homepage": "http://robbast.nl"
-                }
-            ],
-            "description": "Version comparison library that offers utilities, version constraint parsing and validation.",
-            "keywords": [
-                "semantic",
-                "semver",
-                "validation",
-                "versioning"
-            ],
-            "support": {
-                "irc": "ircs://irc.libera.chat:6697/composer",
-                "issues": "https://github.com/composer/semver/issues",
-                "source": "https://github.com/composer/semver/tree/3.6.0"
-            },
-            "funding": [
-                {
-                    "url": "https://packagist.com",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/composer",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-10-29T09:13:34+00:00",
-            "published-time": "2026-10-29T09:14:11+00:00"
         },
         {
             "name": "doctrine/deprecations",
@@ -11246,10 +12426,18 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "axiomasoft/vaulter-ai-collaboration": 20,
+        "axiomasoft/vaulter-ai-core": 20,
+        "axiomasoft/vaulter-ai-documents": 20,
+        "axiomasoft/vaulter-ai-sheets": 20,
+        "axiomasoft/vaulter-collaboration": 20,
         "axiomasoft/vaulter-core": 20,
         "axiomasoft/vaulter-documents": 20,
         "axiomasoft/vaulter-drive": 20,
+        "axiomasoft/vaulter-editor-pro-exchange": 20,
+        "axiomasoft/vaulter-editor-pro-review": 20,
         "axiomasoft/vaulter-media": 20,
+        "axiomasoft/vaulter-sheets": 20,
         "edufy/files": 20,
         "edufy/kernel": 20,
         "edufy/outbox": 20,

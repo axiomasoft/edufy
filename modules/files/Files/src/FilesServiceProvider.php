@@ -43,6 +43,15 @@ use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Files\Infrastructure\Vaulter\VaulterFileCustody;
 use Files\Infrastructure\Vaulter\LegalHoldLockService;
+use Files\Infrastructure\Clients\WireCaller;
+use Files\Infrastructure\Vaulter\Ai;
+use Files\Infrastructure\Vaulter\Gating;
+use Vaulter\Ai\Core\Contracts\HostPolicy;
+use Vaulter\Ai\Core\Contracts\LlmPort;
+use Vaulter\Ai\Core\Registry\OfficeRegistry;
+use Vaulter\Ai\Core\Exceptions\OfficeException;
+use Vaulter\Collaboration\HocuspocusCollaborationDriver;
+use Vaulter\Sheets\Realtime\WorkbookRoomDriver;
 use Files\Presentation\Console\VerifyRecoveryCommand;
 use Files\Presentation\Internal\DocumentVaultHandlers;
 use Files\Presentation\Internal\FilesHandlers;
@@ -90,6 +99,7 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerSatellites();
         $this->app->scoped(Contracts\FileBytes::class, VaulterFileBytes::class);
         $this->app->singleton(Infrastructure\Storage\FilesDisk::class);
         $this->app->alias(Contracts\FileBytes::class, Contracts\ReadableFileBytes::class);
@@ -211,9 +221,94 @@ final class FilesServiceProvider extends ServiceProvider
         }
     }
 
+    private function registerSatellites(): void
+    {
+        // The hub subscribes to the literal upstream control channel, without Laravel's application key prefix.
+        $redis = config('database.redis.default', []);
+        config(['database.redis.files_collaboration' => array_replace($redis, ['prefix' => ''])]);
+        $this->app->extend(\Vaulter\Sheets\Contracts\WorkbookExchangeRuntime::class,
+            static fn ($runtime) => new Infrastructure\Vaulter\Sheets\CsvFormulaInjectionSanitizer($runtime));
+        $this->app->scoped(Gating\TenantFeatureEntitlementPort::class, fn ($app) => new Gating\TenantFeatureEntitlementPort(
+            $app->make(WireCaller::class)->client('commerce'),
+        ));
+        $this->app->extend(\Vaulter\Collaboration\Contracts\HostUserResolver::class, static fn () => new Gating\RoomPrincipalResolver);
+        $this->app->scoped(HostPolicy::class, Ai\TarifflerVaulterAiHostPolicy::class);
+        $this->app->bind(Ai\RunLeaseRenewer::class, Ai\DatabaseRunLeaseRenewer::class);
+        $this->app->bind(Ai\SignedRateCardPricingReader::class, Ai\FileRateCardPricingReader::class);
+        $this->app->bind(\Vaulter\Sheets\Contracts\WorkbookRecoveryContext::class, Ai\FilesWorkbookRecoveryContext::class);
+        $this->app->bind(Ai\RunDelegationStore::class, Ai\EncryptedRunDelegationStore::class);
+        $this->app->bind(Ai\VaulterAiTurnAttemptStore::class, Ai\DatabaseTurnAttempts::class);
+        $this->app->bind(\Vaulter\Ai\Core\Contracts\RunContextResolver::class, Ai\DatabaseTurnAttempts::class);
+        $this->app->bind(\Vaulter\Ai\Core\Contracts\CallContextResolver::class, Gating\OfficeHttpContext::class);
+        $this->app->bind(Ai\OfficeRunQueueDispatcher::class, Ai\LaravelOfficeRunQueueDispatcher::class);
+        $this->app->scoped(Ai\FilesRunDelegationCredentialProvider::class, fn ($app) => new Ai\FilesRunDelegationCredentialProvider(
+            $app->make(Ai\RunDelegationStore::class),
+            $app->make(WireCaller::class)->client('identity') ?? throw OfficeException::temporarilyUnavailable('identity.unavailable'),
+        ));
+        foreach ([Ai\ActorCredentialProvider::class, Ai\RunDelegationRevoker::class, Application\Ports\Identity\RunDelegationPort::class] as $port) {
+            $this->app->alias(Ai\FilesRunDelegationCredentialProvider::class, $port);
+        }
+        $this->app->scopedIf(LlmPort::class, static function ($app, array $parameters) {
+            return new Ai\EdufyControLlmPort(
+                Ai\EdufyControLlmPort::wireClient($app->make(ContractCatalog::class)),
+                $app->make(Ai\VaulterAiTurnAttemptStore::class), $app->make(Ai\ActorCredentialProvider::class),
+                $parameters['identity'] ?? null, $parameters['schoolId'] ?? '', $parameters['actorId'] ?? '',
+            );
+        });
+        $this->app->alias(LlmPort::class, Application\Ports\Ai\AiRunClientPort::class);
+        $this->app->when(Ai\EdufyResumableOfficeExecutor::class)->needs('$portFactory')->give(fn () =>
+            fn ($context, $identity) => $this->app->makeWith(LlmPort::class, [
+                'identity' => $identity, 'schoolId' => $context->tenantId,
+                'actorId' => Ai\OfficeRunDispatcher::extractActorUuid($context->effectiveSubject),
+            ]));
+        $this->app->resolving(OfficeRegistry::class, static function (OfficeRegistry $registry, $app): void {
+            $registry->registerLazyExecutor(Ai\EdufyResumableOfficeExecutor::KEY, fn () => $app->make(Ai\EdufyResumableOfficeExecutor::class));
+        });
+
+        foreach ([HocuspocusCollaborationDriver::class => 'vaulter.collab.realtime', WorkbookRoomDriver::class => 'vaulter.sheets.realtime'] as $driver => $feature) {
+            $this->app->bind($driver, fn ($app) => new Gating\TariffGatedCollaborationProtocolDriver(
+                $app->build($driver), $app->make(Gating\TenantFeatureEntitlementPort::class), $feature,
+            ));
+        }
+        // The owner callbacks require their concrete type. The dedicated workbook session
+        // route checks the sheets tariff before its transaction and token issuance.
+        $this->app->when(\Vaulter\Sheets\Realtime\WorkbookRoomSession::class)->needs(WorkbookRoomDriver::class)
+            ->give(fn ($app) => $app->build(WorkbookRoomDriver::class));
+        $this->app->when(\Vaulter\Collaboration\Http\Controllers\Collaboration\HubCommandController::class)->needs(HocuspocusCollaborationDriver::class)
+            ->give(fn ($app) => $app->build(HocuspocusCollaborationDriver::class));
+    }
+
     public function boot(): void
     {
+        if (config('vaulter-ai.database.connection') !== config('vaulter.database.connection')
+            || config('packman.schema.auto_load_migrations') !== false) {
+            throw new \LogicException('Files satellites require one host-managed Vaulter connection.');
+        }
+        $this->app['queue']->addConnector('files-sheets-recovery', fn () => new Ai\SheetsRecoveryConnector($this->app['db']));
+        $this->app['router']->post(trim(config('vaulter-ai.route_prefix'), '/').'/runs', Ai\OfficeRunHttpController::class)
+            ->middleware(config('vaulter-ai.middleware'))->name('files.vaulter-ai.runs.dispatch');
         Queue::createPayloadUsing(VaulterQueueHandler::payload(...));
+        Queue::createPayloadUsing(Ai\SatelliteQueueHandler::payload(...));
+        $this->app->booted(function (): void {
+            foreach ($this->app['router']->getRoutes() as $route) {
+                if ($route->named('vaulter.v1.collaboration.hub.*', 'vaulter.sheets.realtime.owner.call')) {
+                    $route->middleware(Gating\RoomTenantMiddleware::class);
+                    continue;
+                }
+                if ($route->named('vaulter-ai.workspace.runs.resume')) {
+                    $route->middleware(Ai\OfficeRunHttpController::class);
+                }
+                $feature = match (true) {
+                    $route->named('vaulter.v1.review.*', 'vaulter.v1.exchange.*') => 'vaulter.editor_pro.review',
+                    $route->named('vaulter.sheets.v1.*', 'vaulter.sheets.realtime.session', 'vaulter.sheets.realtime.profile') => 'vaulter.sheets.realtime',
+                    $route->named('vaulter.v1.documents.collaboration.session') => 'vaulter.collab.realtime,vaulter.sheets.realtime',
+                    default => null,
+                };
+                if ($feature !== null) {
+                    $route->middleware(Gating\RequireTenantVaulterFeatureMiddleware::class.':'.$feature);
+                }
+            }
+        });
         $this->app->make(RetentionReaderRegistrar::class)->register(
             id: 'files.retention.attachment-holds',
             readerClass: AttachmentRetentionHoldReader::class,

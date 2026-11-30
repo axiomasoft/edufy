@@ -28,7 +28,10 @@
     "http": {},
     "worker": {
       "queues": [
-        "files"
+        "files",
+        "sheets-exchange",
+        "vaulter-exchange",
+        "office-agent"
       ]
     },
     "scheduler": {},
@@ -62,6 +65,7 @@
   },
   "consumes": {
     "http": [
+      "ai.runs.request",
       "community.visibility.check",
       "content.visibility.check",
       "government.visibility.check",

@@ -6,10 +6,19 @@
     "require": {
         "php": "~8.6.0",
         "ext-mbstring": "*",
+        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/vaulter-ai-collaboration": "dev-main",
+        "axiomasoft/vaulter-ai-core": "dev-main",
+        "axiomasoft/vaulter-ai-documents": "dev-main",
+        "axiomasoft/vaulter-ai-sheets": "dev-main",
+        "axiomasoft/vaulter-collaboration": "dev-main",
         "axiomasoft/vaulter-core": "dev-main",
         "axiomasoft/vaulter-documents": "dev-main",
         "axiomasoft/vaulter-drive": "dev-main",
+        "axiomasoft/vaulter-editor-pro-exchange": "dev-main",
+        "axiomasoft/vaulter-editor-pro-review": "dev-main",
         "axiomasoft/vaulter-media": "dev-main",
+        "axiomasoft/vaulter-sheets": "dev-main",
         "edufy/files": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
@@ -52,6 +61,16 @@
                 "reference": "config",
                 "versions": {
                     "edufy/files": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/controllm/packages/contracts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/controllm-contracts": "0.1.0"
                 }
             }
         },
@@ -107,6 +126,56 @@
         },
         {
             "type": "path",
+            "url": "../../.private/vaulter-ai/packages/collaboration",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-ai-collaboration": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter-ai/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-ai-core": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter-ai/packages/documents",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-ai-documents": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter-ai/packages/sheets",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-ai-sheets": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter-collaboration/packages/collaboration",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-collaboration": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../../.private/vaulter/packages/core",
             "options": {
                 "reference": "config",
@@ -137,11 +206,41 @@
         },
         {
             "type": "path",
+            "url": "../../.private/vaulter-editor-pro/packages/exchange",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-editor-pro-exchange": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter-editor-pro/packages/review",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-editor-pro-review": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../../.private/vaulter/packages/media",
             "options": {
                 "reference": "config",
                 "versions": {
                     "axiomasoft/vaulter-media": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter-sheets/packages/sheets",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-sheets": "dev-main"
                 }
             }
         }

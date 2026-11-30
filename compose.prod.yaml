@@ -144,12 +144,16 @@ x-commerce: &commerce
     CACHE_STORE: database
     QUEUE_CONNECTION: database
     SESSION_DRIVER: database
+    COMMERCE_GOVERNMENT_URL: ${COMMERCE_GOVERNMENT_URL:-}
+    COMMERCE_GOVERNMENT_CREDENTIAL: ${COMMERCE_GOVERNMENT_CREDENTIAL:-}
     COMMERCE_IDENTITY_URL: ${COMMERCE_IDENTITY_URL:-}
     COMMERCE_IDENTITY_CREDENTIAL: ${COMMERCE_IDENTITY_CREDENTIAL:-}
     COMMERCE_MODERATION_URL: ${COMMERCE_MODERATION_URL:-}
     COMMERCE_MODERATION_CREDENTIAL: ${COMMERCE_MODERATION_CREDENTIAL:-}
     COMMERCE_PLATFORM_URL: ${COMMERCE_PLATFORM_URL:-}
     COMMERCE_PLATFORM_CREDENTIAL: ${COMMERCE_PLATFORM_CREDENTIAL:-}
+    COMMERCE_SCHOOL_URL: ${COMMERCE_SCHOOL_URL:-}
+    COMMERCE_SCHOOL_CREDENTIAL: ${COMMERCE_SCHOOL_CREDENTIAL:-}
 
 x-community: &community
   <<: *application
@@ -239,6 +243,9 @@ x-files: &files
       target: /var/www/html/storage
       volume:
         nocopy: true
+    - ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/SHEETS_RUNTIME_TOKEN:/run/secrets/files/SHEETS_RUNTIME_TOKEN:ro
+    - ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/SHEETS_REALTIME_OWNER_TOKEN:/run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN:ro
+    - ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/rate-card.json:/run/secrets/files/rate-card.json:ro
   environment: &files-env
     <<: *runtime-env
     APP_KEY: ${EDUFY_FILES_APP_KEY:?Set EDUFY_FILES_APP_KEY}
@@ -252,6 +259,22 @@ x-files: &files
     CACHE_STORE: database
     QUEUE_CONNECTION: database
     SESSION_DRIVER: database
+    VAULTER_COLLAB_URL: ${VAULTER_COLLAB_URL:-wss://collab.edufy.local}
+    VAULTER_COLLAB_CONTROL_REDIS: files_collaboration
+    VAULTER_COLLAB_JWT_ACTIVE_KID: ${VAULTER_COLLAB_JWT_ACTIVE_KID:-current}
+    SHEETS_REALTIME_PUBLIC_URL: ${SHEETS_REALTIME_PUBLIC_URL:-wss://sheets-realtime.edufy.local}
+    SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+    SHEETS_REALTIME_OWNER_TOKEN_FILE: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+    VAULTER_AI_RATE_CARD_ISSUER: ${VAULTER_AI_RATE_CARD_ISSUER:-}
+    VAULTER_AI_RATE_CARD_KEY_ID: ${VAULTER_AI_RATE_CARD_KEY_ID:-}
+    VAULTER_AI_RATE_CARD_PUBLIC_KEY: ${VAULTER_AI_RATE_CARD_PUBLIC_KEY:-}
+    VAULTER_AI_RATE_CARD_CURRENCY: ${VAULTER_AI_RATE_CARD_CURRENCY:-USD}
+    VAULTER_AI_RATE_CARD_CREDIT_SCALE: ${VAULTER_AI_RATE_CARD_CREDIT_SCALE:-6}
+    VAULTER_AI_RATE_CARD_FILE: /run/secrets/files/rate-card.json
+    VAULTER_COLLAB_JWT_KEYS: ${VAULTER_COLLAB_JWT_KEYS:?Set VAULTER_COLLAB_JWT_KEYS}
+    VAULTER_COLLAB_WEBHOOK_SECRET: ${VAULTER_COLLAB_WEBHOOK_SECRET:?Set VAULTER_COLLAB_WEBHOOK_SECRET}
+    FILES_WIRE_AI_URL: ${FILES_WIRE_AI_URL:-}
+    FILES_WIRE_AI_CREDENTIAL: ${FILES_WIRE_AI_CREDENTIAL:-}
     FILES_WIRE_COMMUNITY_URL: ${FILES_WIRE_COMMUNITY_URL:-}
     FILES_WIRE_COMMUNITY_CREDENTIAL: ${FILES_WIRE_COMMUNITY_CREDENTIAL:-}
     FILES_WIRE_CONTENT_URL: ${FILES_WIRE_CONTENT_URL:-}
@@ -731,12 +754,13 @@ services:
 
   files-worker:
     <<: *files
+    image: ${EDUFY_FILES_EXCHANGE_IMAGE:?Set EDUFY_FILES_EXCHANGE_IMAGE}
     environment:
       <<: *files-env
       EDUFY_PROCESS_ROLE: worker
       PHP_MEMORY_LIMIT: '256M'
     entrypoint: ['/usr/local/bin/docker-php-serversideup-entrypoint']
-    command: ["php","artisan","queue:work","--queue=files","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
+    command: ["php","artisan","queue:work","--queue=files,sheets-exchange,vaulter-exchange,office-agent","--max-jobs=1000","--max-time=3600","--memory=256","--sleep=3","--tries=3"]
     healthcheck:
       test: ['CMD', 'php', 'artisan', 'runtime:progress-check', 'worker', '--max-age=180']
       interval: 15s
@@ -1046,6 +1070,65 @@ services:
       PHP_FPM_PM_MAX_CHILDREN: '2'
       S6_READ_ONLY_ROOT: '1'
       HEALTHCHECK_PATH: '/up'
+
+  vaulter-collab-hub:
+    image: ${EDUFY_VAULTER_COLLAB_HUB_IMAGE:?Set EDUFY_VAULTER_COLLAB_HUB_IMAGE to the admitted immutable digest}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    networks: [edufy_network]
+    environment:
+      VAULTER_BACKEND_URL: ${VAULTER_BACKEND_URL:-http://files-http:8080}
+      VAULTER_COLLAB_ALLOWED_ORIGINS: ${VAULTER_COLLAB_ALLOWED_ORIGINS:-https://edufy.local}
+      VAULTER_COLLAB_MODE: durable
+      VAULTER_COLLAB_STRICT_PROFILE: "true"
+      VAULTER_COLLAB_CONTROL_REDIS_URL: ${VAULTER_COLLAB_CONTROL_REDIS_URL:-redis://redis:6379/0}
+      VAULTER_COLLAB_WEBHOOK_SECRET_FILE: /run/secrets/files/VAULTER_COLLAB_WEBHOOK_SECRET
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/VAULTER_COLLAB_WEBHOOK_SECRET
+        target: /run/secrets/files/VAULTER_COLLAB_WEBHOOK_SECRET
+        read_only: true
+        bind: {create_host_path: false}
+
+  vaulter-sheets-runtime:
+    image: ${EDUFY_VAULTER_SHEETS_RUNTIME_IMAGE:?Set EDUFY_VAULTER_SHEETS_RUNTIME_IMAGE to the admitted immutable digest}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    networks: [edufy_network]
+    environment:
+      SHEETS_EXCHANGE_FORMATS: csv,xlsx
+      SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/SHEETS_RUNTIME_TOKEN
+        target: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+        read_only: true
+        bind: {create_host_path: false}
+
+  vaulter-sheets-realtime:
+    image: ${EDUFY_VAULTER_SHEETS_REALTIME_IMAGE:?Set EDUFY_VAULTER_SHEETS_REALTIME_IMAGE to the admitted immutable digest}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    networks: [edufy_network]
+    environment:
+      VAULTER_COLLAB_CONTROL_REDIS_URL: ${VAULTER_COLLAB_CONTROL_REDIS_URL:-redis://redis:6379/0}
+      SHEETS_REALTIME_OWNER_URL: ${SHEETS_REALTIME_OWNER_URL:-http://files-http:8080/api/vaulter-sheets/v1/realtime/owner}
+      SHEETS_REALTIME_OWNER_TOKEN_FILE: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/SHEETS_REALTIME_OWNER_TOKEN
+        target: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+        read_only: true
+        bind: {create_host_path: false}
 
   pgsql:
     image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5

@@ -20,7 +20,7 @@ final class SchoolMaterialsProfileProvider extends ProfileProvider
             ->grants(true)
             ->shareLinks(false)
             ->comments(true)
-            ->documentTypes('vaulter/rich-text', 'vaulter/markdown')
+            ->documentTypes('vaulter/rich-text', 'vaulter/markdown', 'vaulter/spreadsheet')
             ->uploads(new UploadPolicy(
                 maxFileSize: 104_857_600,
                 requireScan: true,

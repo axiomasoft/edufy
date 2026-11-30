@@ -136,34 +136,22 @@
         {
           "name": "axiomasoft/vaulter-ai-core",
           "subdir": "packages/core",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         },
         {
           "name": "axiomasoft/vaulter-ai-documents",
           "subdir": "packages/documents",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         },
         {
           "name": "axiomasoft/vaulter-ai-sheets",
           "subdir": "packages/sheets",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         },
         {
           "name": "axiomasoft/vaulter-ai-collaboration",
           "subdir": "packages/collaboration",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         }
       ],
       "public": false,
@@ -182,10 +170,7 @@
         {
           "name": "axiomasoft/vaulter-collaboration",
           "subdir": "packages/collaboration",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         }
       ],
       "public": false,
@@ -204,18 +189,12 @@
         {
           "name": "axiomasoft/vaulter-editor-pro-exchange",
           "subdir": "packages/exchange",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         },
         {
           "name": "axiomasoft/vaulter-editor-pro-review",
           "subdir": "packages/review",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         }
       ],
       "public": false,
@@ -234,10 +213,7 @@
         {
           "name": "axiomasoft/vaulter-sheets",
           "subdir": "packages/sheets",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.5."
-          }
+          "branch_alias": "1.0.x-dev"
         }
       ],
       "public": false,
@@ -428,6 +404,25 @@
           "subdir": "packages/core",
           "version": "0.1.0",
           "branch_alias": "0.1.x-dev"
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "controllm",
+      "url": "https://github.com/axiomasoft/controllm.git",
+      "commit": "8c8f47c989de18ab7355773912cf5a579032d829",
+      "token_env": "CONTROLLM_TOKEN",
+      "consumers": [
+        "files"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/controllm-contracts",
+          "subdir": "packages/contracts",
+          "version": "0.1.0",
+          "branch_alias": null
         }
       ],
       "public": false,

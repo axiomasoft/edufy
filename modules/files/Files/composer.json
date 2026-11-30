@@ -4,10 +4,19 @@
     "type": "library",
     "license": "proprietary",
     "require": {
+        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/vaulter-ai-collaboration": "dev-main",
+        "axiomasoft/vaulter-ai-core": "dev-main",
+        "axiomasoft/vaulter-ai-documents": "dev-main",
+        "axiomasoft/vaulter-ai-sheets": "dev-main",
+        "axiomasoft/vaulter-collaboration": "dev-main",
         "axiomasoft/vaulter-core": "dev-main",
         "axiomasoft/vaulter-documents": "dev-main",
         "axiomasoft/vaulter-drive": "dev-main",
+        "axiomasoft/vaulter-editor-pro-exchange": "dev-main",
+        "axiomasoft/vaulter-editor-pro-review": "dev-main",
         "axiomasoft/vaulter-media": "dev-main",
+        "axiomasoft/vaulter-sheets": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
@@ -26,7 +35,11 @@
         "psr-4": {
             "Files\\": "src/",
             "Files\\Database\\Factories\\": "database/factories/"
-        }
+        },
+        "classmap": [
+            "src/Infrastructure/Vaulter/Ai/",
+            "src/Infrastructure/Vaulter/Gating/"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

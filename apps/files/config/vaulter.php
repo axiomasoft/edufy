@@ -12,5 +12,5 @@ return [
     ],
     'ids' => ['strategy' => 'uuid7', 'host_keys' => 'uuid'],
     'tenancy' => ['enabled' => true, 'resolver' => EdufyVaulterTenantResolver::class, 'rls' => true],
-    'modules' => ['core' => true, 'media' => true, 'drive' => true, 'documents' => true],
+    'modules' => ['core' => true, 'media' => true, 'drive' => true, 'documents' => true, 'collaboration' => true, 'sheets-realtime' => true],
 ];

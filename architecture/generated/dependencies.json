@@ -196,6 +196,12 @@
       "count": 1,
       "from": "files",
       "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 1,
+      "from": "files",
+      "kind": "http",
       "to": "community"
     },
     {
@@ -2137,6 +2143,9 @@
       "consumes": {
         "events": {},
         "http": {
+          "ai": [
+            "ai.runs.request"
+          ],
           "community": [
             "community.visibility.check"
           ],
