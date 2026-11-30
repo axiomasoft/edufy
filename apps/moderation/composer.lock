@@ -4,8 +4,212 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5ba42f3c66b62e0d0d7b8c39ebcfbabc",
+    "content-hash": "8ea6a5d3df6d9e2bec2290c81468738d",
     "packages": [
+        {
+            "name": "axiomasoft/packman",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/core",
+                "reference": "fe035d545fdd138cc087aa4568934b66ea49b113"
+            },
+            "require": {
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "suggest": {
+                "illuminate/console": "Optional Laravel Artisan console commands (`packman:doctor`, `packman:config:validate`).",
+                "illuminate/contracts": "Optional Laravel container, event dispatcher, config, and validation bindings.",
+                "illuminate/database": "Optional schema status checks in Laravel applications.",
+                "illuminate/support": "Optional PackmanServiceProvider auto-discovery and Laravel adapters."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "kernel",
+                    "stability": "stable",
+                    "error-prefix": "packman",
+                    "owns": [
+                        "Attributes",
+                        "Config",
+                        "Context",
+                        "Data",
+                        "Doctor",
+                        "Errors",
+                        "Events",
+                        "Features",
+                        "Foundation",
+                        "Settings"
+                    ]
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\PackmanServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Core\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Packman unified ecosystem kernel — attributes, foundation registrars, context contracts, JsonDocument, configuration options/compiler/cache, RFC 9457 error registry, doctor diagnostics, domain events, features, and settings contracts.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "keywords": [
+                "attributes",
+                "config",
+                "doctor",
+                "errors",
+                "kernel",
+                "laravel",
+                "packman",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/tenant",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/tenant/packages/core",
+                "reference": "944ecd8ccc8988b69d080a4027e14c268747e0dc"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "ext-intl": "*",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "domain",
+                    "stability": "stable",
+                    "error-prefix": "tenant",
+                    "owns": [
+                        "Attributes",
+                        "Composition",
+                        "Contracts",
+                        "Data",
+                        "Enums",
+                        "Errors",
+                        "Exceptions",
+                        "Extensions",
+                        "Internal",
+                        "Runtime"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tenant\\": "src/"
+                },
+                "files": [
+                    "src/aliases.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Portable isolation context and scoped execution contracts.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/tenant-laravel",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/tenant/packages/laravel",
+                "reference": "bee7a0c35e38df83fa40398e51465cdc9d58f702"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/tenant": "^1.0",
+                "ext-intl": "*",
+                "ext-posix": "*",
+                "illuminate/cache": "^12.0 || ^13.0",
+                "illuminate/database": "^12.0 || ^13.0",
+                "illuminate/events": "^12.0 || ^13.0",
+                "illuminate/filesystem": "^12.0 || ^13.0",
+                "illuminate/http": "^12.0 || ^13.0",
+                "illuminate/queue": "^12.0 || ^13.0",
+                "illuminate/session": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "laravel/framework": "^12.0 || ^13.0",
+                "league/flysystem-local": "^3.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Tenant\\Laravel\\TenantServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "tenant",
+                    "owns": [
+                        "Codec",
+                        "Configuration",
+                        "Contracts",
+                        "Data",
+                        "Diagnostics",
+                        "Http",
+                        "Internal",
+                        "Laravel",
+                        "Queue",
+                        "Registrars"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tenant\\Laravel\\": "src/"
+                },
+                "files": [
+                    "src/aliases.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Guarded Laravel facilities for the Tenant runtime.",
+            "transport-options": {
+                "relative": true
+            }
+        },
         {
             "name": "brick/math",
             "version": "1.0.0",
@@ -598,9 +802,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "7ad3cf576fe356f40b375a667e55025a8b7344da"
+                "reference": "2e4a1bb5ed26ec1db77d9c0aa74c70014db3d41f"
             },
             "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/tenant": "^1.0",
+                "axiomasoft/tenant-laravel": "^1.0",
                 "edufy/kernel": "dev-main",
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",

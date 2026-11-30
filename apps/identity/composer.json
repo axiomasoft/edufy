@@ -66,6 +66,36 @@
                     "axiomasoft/azguard": "dev-main"
                 }
             }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/laravel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant-laravel": "1.0.0"
+                }
+            }
         }
     ],
     "extra": {

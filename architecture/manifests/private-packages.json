@@ -162,7 +162,23 @@
             "public",
             "school",
             "student"
-          ]
+          ],
+          "providers_deferred": {
+            "admin": "Registered by the runtime chassis before tenant runtime validation.",
+            "ai": "Registered by the runtime chassis before tenant runtime validation.",
+            "commerce": "Registered by the runtime chassis before tenant runtime validation.",
+            "community": "Registered by the runtime chassis before tenant runtime validation.",
+            "content": "Registered by the runtime chassis before tenant runtime validation.",
+            "files": "Registered by the runtime chassis before tenant runtime validation.",
+            "government": "Registered by the runtime chassis before tenant runtime validation.",
+            "identity": "Registered by the runtime chassis before tenant runtime validation.",
+            "moderation": "Registered by the runtime chassis before tenant runtime validation.",
+            "notifications": "Registered by the runtime chassis before tenant runtime validation.",
+            "platform": "Registered by the runtime chassis before tenant runtime validation.",
+            "public": "Registered by the runtime chassis before tenant runtime validation.",
+            "school": "Registered by the runtime chassis before tenant runtime validation.",
+            "student": "Registered by the runtime chassis before tenant runtime validation."
+          }
         },
         {
           "name": "axiomasoft/packman-plugins",
@@ -214,6 +230,60 @@
       ],
       "track": "qualified_revision",
       "public": false
+    },
+    {
+      "id": "tenant",
+      "url": "https://github.com/axiomasoft/tenant.git",
+      "commit": "42e887e6226514e9867e9e9a7663f5bd3b8d8060",
+      "token_env": "TENANT_TOKEN",
+      "consumers": [
+        "admin",
+        "ai",
+        "commerce",
+        "community",
+        "content",
+        "files",
+        "government",
+        "identity",
+        "moderation",
+        "notifications",
+        "platform",
+        "public",
+        "school",
+        "student"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/tenant",
+          "subdir": "packages/core",
+          "version": "1.0.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/tenant-laravel",
+          "subdir": "packages/laravel",
+          "version": "1.0.0",
+          "branch_alias": null,
+          "providers_deferred": {
+            "admin": "Registered by the runtime chassis before tenant runtime validation.",
+            "ai": "Registered by the runtime chassis before tenant runtime validation.",
+            "commerce": "Registered by the runtime chassis before tenant runtime validation.",
+            "community": "Registered by the runtime chassis before tenant runtime validation.",
+            "content": "Registered by the runtime chassis before tenant runtime validation.",
+            "files": "Registered by the runtime chassis before tenant runtime validation.",
+            "government": "Registered by the runtime chassis before tenant runtime validation.",
+            "identity": "Registered by the runtime chassis before tenant runtime validation.",
+            "moderation": "Registered by the runtime chassis before tenant runtime validation.",
+            "notifications": "Registered by the runtime chassis before tenant runtime validation.",
+            "platform": "Registered by the runtime chassis before tenant runtime validation.",
+            "public": "Registered by the runtime chassis before tenant runtime validation.",
+            "school": "Registered by the runtime chassis before tenant runtime validation.",
+            "student": "Registered by the runtime chassis before tenant runtime validation."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
     }
   ],
   "not_yet_required": [

@@ -6,6 +6,9 @@
     "require": {
         "php": "^8.4",
         "ext-pdo": "*",
+        "axiomasoft/packman": "^0.1.2",
+        "axiomasoft/tenant": "^1.0",
+        "axiomasoft/tenant-laravel": "^1.0",
         "edufy/kernel": "dev-main",
         "laravel/framework": "^13.8",
         "monolog/monolog": "^3.0",
@@ -34,6 +37,36 @@
                 "reference": "config",
                 "versions": {
                     "edufy/kernel": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/laravel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant-laravel": "1.0.0"
                 }
             }
         }

@@ -36,14 +36,25 @@ use Edufy\Runtime\Logging\JsonFormatter;
 use Edufy\Runtime\Logging\RedactionProcessor;
 use Edufy\Runtime\Observability\ProgressHeartbeat;
 use Edufy\Runtime\StateMachine\NamedStateMachine;
+use Edufy\Runtime\Tenancy\EdufyHierarchyContext;
+use Edufy\Runtime\Tenancy\EdufyHierarchyExtensionDecoder;
+use Edufy\Runtime\Tenancy\EdufyScopedContextResolver;
+use Edufy\Runtime\Tenancy\EdufyTenantContextFacility;
 use Edufy\Runtime\Unavailable\UnavailableAuditPort;
 use Edufy\Runtime\Unavailable\UnavailableEventBus;
 use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Illuminate\Console\Events\ArtisanStarting;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Console\Scheduling\ScheduleInterruptCommand;
+use Illuminate\Console\Scheduling\SchedulePauseCommand;
+use Illuminate\Console\Scheduling\ScheduleResumeCommand;
+use Illuminate\Console\Scheduling\ScheduleRunCommand;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Connection;
@@ -53,6 +64,9 @@ use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Queue\Console\RestartCommand;
+use Illuminate\Queue\Console\WorkCommand;
+use Illuminate\Queue\Events\JobAttempted;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\Looping;
@@ -60,13 +74,30 @@ use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 use Monolog\Handler\StreamHandler;
+use Packman\PackmanServiceProvider;
+use Tenant\Composition\CompositionBuilder;
+use Tenant\Contracts\Context\ContextResolver;
+use Tenant\Contracts\Runtime\Facility;
+use Tenant\Contracts\Runtime\ParticipantFactory;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Composition\CapabilityId;
+use Tenant\Data\Composition\ParticipantDeclaration;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Laravel\Configuration\TenantOptions;
+use Tenant\Laravel\Internal\Facilities\FacilitiesValidator;
+use Tenant\Laravel\Queue\QueueRegistry;
+use Tenant\Laravel\TenantServiceProvider;
 use Throwable;
 
 final class RuntimeServiceProvider extends ServiceProvider
 {
     /** True between MigrationsStarted and MigrationsEnded of this application (see registerSqlGuards). */
     private bool $migrating = false;
+
+    /** An asynchronous worker keeps its outer central frame across attempts. */
+    private bool $workerAttempt = false;
 
     /** True when that MigrationsStarted was fired by the framework Migrator (review r2 R-1, see registerSqlGuards). */
     private bool $migratorRun = false;
@@ -123,7 +154,6 @@ final class RuntimeServiceProvider extends ServiceProvider
                 $app['config']->set('packman.schema.auto_load_migrations', false);
             });
 
-
             // The SQL guards below read the kernel registries (owner exemptions, write owners, carrier policies); a
             // service with a schema always has them, whatever its provider list says (registering twice is a no-op).
             $this->app->register(KernelServiceProvider::class);
@@ -136,13 +166,11 @@ final class RuntimeServiceProvider extends ServiceProvider
         $this->app->bindIf(EventBus::class, UnavailableEventBus::class);
         $this->app->bindIf(EventRegistry::class, UnavailableEventRegistry::class);
         $this->app->bindIf(AuditPort::class, UnavailableAuditPort::class);
-        // Review F2 / owner decision R2 (2026-10-09): the named state machine is chassis, bound in every service.
-        // The in-process tenant context holder its edges need (KernelServiceProvider binds the same class in owner
-        // services; a schema-less BFF has no kernel provider).
-        $this->app->scopedIf(TenantContext::class, TenantContextResolver::class);
+        $this->registerTenancy($id);
         $this->app->bindIf(ScopeDescriptor::class, fn ($app): ScopeDescriptor => new DefaultScopeDescriptor(
             tenant: $app->make(TenantContext::class),
         ));
+        // Review F2 / owner decision R2 (2026-10-09): the named state machine is chassis, bound in every service.
         $this->app->scopedIf(StateMachinePort::class, NamedStateMachine::class);
         // Review F1 / owner decision R1 (2026-10-09): the generic SQL guards run in every service with a schema.
         $this->app->singleton(TenantSchoolColumnMetadataCache::class);
@@ -150,6 +178,126 @@ final class RuntimeServiceProvider extends ServiceProvider
         $this->app->singleton(TenantSqlPolicyRegistry::class);
         $this->app->scoped(TenantSqlTransaction::class);
         $this->app->singleton(ProgressHeartbeat::class);
+    }
+
+    private function registerTenancy(string $id): void
+    {
+        $this->configureTenantStores($id);
+        // Tenant invalidates Laravel's scoped instances on every nested transition.
+        // The frame stack must outlive those generations, including its outer frame.
+        $resolver = new TenantContextResolver;
+        $hierarchy = new EdufyHierarchyContext;
+        $this->app->scoped(TenantContext::class, static fn () => $resolver);
+        $this->app->alias(TenantContext::class, TenantContextResolver::class);
+        $this->app->scoped(EdufyHierarchyContext::class, static fn () => $hierarchy);
+        $this->app->singleton(ContextResolver::class, fn () => new EdufyScopedContextResolver($id, $this->app->storagePath()));
+        $this->app->instance('tenant.services', [[
+            'id' => 'edufy:hierarchy-decoder',
+            'slot' => 'tenant:extension/edufy:hierarchy/1',
+            'spiVersion' => 1,
+            'service' => new EdufyHierarchyExtensionDecoder,
+            'capabilities' => [],
+        ]]);
+        $this->app->bind(EdufyTenantContextFacility::class, fn ($app) => new EdufyTenantContextFacility(
+            $app->make(TenantContextResolver::class), $app->make(EdufyHierarchyContext::class), $app->make(DatabaseManager::class),
+            workerBoundary: $this->workerAttempt && $resolver->depth() === 1 && $resolver->isPlatform(),
+        ));
+        $this->app->instance('tenant.compose', static function (CompositionBuilder $builder, Container $app): void {
+            $factory = new class($app) implements ParticipantFactory
+            {
+                public function __construct(private Container $app) {}
+
+                public function create(): Facility
+                {
+                    return $this->app->make(EdufyTenantContextFacility::class);
+                }
+            };
+            $builder->register(new ParticipantDeclaration('edufy:tenant-context', 1, 'product',
+                [new CapabilityId('edufy:tenant-context')], [], ['edufy:tenant-context/default'], [], [], null, $factory));
+        });
+        $this->app->singleton(QueueRegistry::class, fn () => $this->queueRegistry());
+
+        $config = $this->app['config'];
+        $assertScoped = static function () use ($config): void {
+            if ($config->get('tenant.runtime_profile') !== 'laravel-scoped' || $config->get('tenant.facilities.database') !== false) {
+                throw new LogicException('edufy_forbids_tenant_database_switching');
+            }
+        };
+        $this->app->beforeResolving(TenantOptions::class, $assertScoped);
+        $this->app['events']->listen(JobProcessing::class, function (JobProcessing $event): void {
+            if ($event->connectionName !== 'sync') {
+                $this->workerAttempt = true;
+            }
+            ConnectionHygiene::resetAll($this->app->make(DatabaseManager::class));
+        });
+        $this->app->register(PackmanServiceProvider::class);
+        $tenantProvider = $this->app->register(TenantServiceProvider::class);
+        $tenantProvider->booting(function () use ($config, $assertScoped): void {
+            $assertScoped();
+            (new FacilitiesValidator($config, $this->app->make(TenantOptions::class)))->assertValid();
+            $this->app->make(TenantRuntime::class);
+        });
+    }
+
+    private function configureTenantStores(string $id): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/tenant.php', 'tenant');
+        $config = $this->app['config'];
+        $driver = env('CACHE_STORE', 'array');
+        $cache = [
+            'driver' => in_array($driver, ['redis', 'array'], true) ? $driver : 'array',
+            'connection' => 'cache',
+            'lock_connection' => 'default',
+        ];
+        $central = $config->get('tenant.central_connection');
+        $config->set([
+            'cache.default' => 'tenant',
+            'cache.stores.tenant' => $cache + ['tenant_base_prefix' => "{$id}_t_", 'prefix' => "{$id}_t_"],
+            'cache.stores.central' => $cache + ['prefix' => "{$id}_central_"],
+            'queue.failed.database' => $central,
+            'queue.connections.database.driver' => 'database',
+            'queue.connections.database.connection' => $central,
+            'queue.connections.database.after_commit' => false,
+            'queue.connections.sync.after_commit' => false,
+        ]);
+        if ($config->get('session.driver') === 'redis') {
+            if ($config->get('database.redis.session') === null) {
+                $source = $config->get('session.connection') ?: 'default';
+                $config->set('database.redis.session', $config->get('database.redis.'.$source));
+            }
+            $config->set('session.connection', 'session');
+            $config->set('cache.stores.edufy_session', [
+                'driver' => 'redis', 'connection' => 'session',
+                'prefix' => "{$id}_session_",
+            ]);
+            $config->set('session.store', 'edufy_session');
+        }
+    }
+
+    private function queueRegistry(): QueueRegistry
+    {
+        $key = env('TENANT_QUEUE_SIGNING_KEY');
+        if ($key === null && $this->app->environment('testing')) {
+            $appKey = $this->app['config']->get('app.key');
+            if (is_string($appKey) && $appKey !== '') {
+                $key = hash_hmac('sha256', 'edufy:tenant-queue', $appKey, true);
+            }
+        }
+        if (! is_string($key) || strlen($key) < 32) {
+            throw new LogicException('edufy_tenant_queue_signing_key_required');
+        }
+
+        return new QueueRegistry(
+            namespaces: EdufyScopedContextResolver::NAMESPACES,
+            profiles: [
+                'laravel-scoped' => ['version' => 1, 'modes' => ['tenant', 'single', 'central']],
+                'single' => ['version' => 1, 'modes' => ['single']],
+            ],
+            extensions: [EdufyHierarchyExtensionDecoder::TYPE => ['version' => 1, 'refs' => EdufyHierarchyExtensionDecoder::allowedCamelKeys()]],
+            handlers: $this->app->bound('edufy.queue.handlers') ? $this->app->make('edufy.queue.handlers') : [],
+            key: $key,
+            centralProfile: new ProfileRef('laravel-scoped', 1),
+        );
     }
 
     /**
@@ -170,15 +318,18 @@ final class RuntimeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Laravel normally retains its injected default repository after the tenant generation expires.
+        $this->app->scoped('cache.store', static fn ($app) => $app['cache']->store());
         // framework tables (cache, cache_locks, jobs, job_batches, failed_jobs) in every service schema;
         // a service without a schema (admin) gets no migrations at all.
         if ($this->schema($this->app->make(ServiceIdentity::class)->id) !== null) {
             $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
             $this->registerSqlGuards();
         }
-        // every queued job starts on a clean PostgreSQL session (no settings/advisory locks of the previous job).
-        $this->app['events']->listen(JobProcessing::class, function (): void {
-            ConnectionHygiene::resetAll($this->app->make(DatabaseManager::class));
+        $this->app['events']->listen(JobAttempted::class, function (JobAttempted $event): void {
+            if ($event->connectionName !== 'sync') {
+                $this->workerAttempt = false;
+            }
         });
         $this->app['events']->listen([Looping::class, JobProcessed::class], function (): void {
             $this->recordProgress('worker', 'queue:work');
@@ -190,6 +341,15 @@ final class RuntimeServiceProvider extends ServiceProvider
         });
         if ($this->app->runningInConsole()) {
             $this->commands([MetricsCommand::class, ProgressCheckCommand::class]);
+            // Laravel constructs these commands before a job frame exists, even for artisan list.
+            $this->app['events']->listen(ArtisanStarting::class, function (): void {
+                $this->app->loadDeferredProvider(WorkCommand::class);
+                $this->app->singleton(RestartCommand::class, static fn ($app) => new RestartCommand($app['cache']->store('central')));
+                $this->app->singleton(WorkCommand::class, static fn ($app) => new WorkCommand($app['queue.worker'], $app['cache']->store('central')));
+            });
+            $this->app->when([ScheduleInterruptCommand::class, SchedulePauseCommand::class, ScheduleResumeCommand::class, ScheduleRunCommand::class])
+                ->needs(CacheRepository::class)->give(static fn ($app) => $app['cache']->store('central'));
+            $this->callAfterResolving(Schedule::class, static fn (Schedule $schedule) => $schedule->useCache('central'));
         }
         if (method_exists(Schedule::class, 'alwaysOnOneServer')) {
             Schedule::alwaysOnOneServer();
