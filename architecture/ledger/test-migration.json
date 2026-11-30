@@ -45973,6 +45973,20 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Feature/OverageRelayToBilliumAndVaulterTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/LegacyCreditCutoverAndRollbackTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Marketplace/tests/Feature/MarketplaceBilliumCutoverTest.php",
         "status": "moved",
         "runner_results": [],

@@ -69,6 +69,7 @@
       "billing.balance.low",
       "billing.burn.threshold",
       "billing.chain.break",
+      "billing.overage.billed",
       "billing.reservation.expired",
       "marketplace.author.suspended",
       "marketplace.author.verified",
@@ -102,6 +103,7 @@
       "school.structure.read"
     ],
     "events": [
+      "ai.usage.window_closed",
       "aicore.credit.bijection_repair",
       "contingent.school_enrollment.closed",
       "gov.school.jurisdiction_changed",

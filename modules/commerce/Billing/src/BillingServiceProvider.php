@@ -193,6 +193,8 @@ final class BillingServiceProvider extends ServiceProvider
         );
         $this->registerBillium();
         $this->registerTariffler();
+        $this->app->bind(\Tariffler\Quotas\Contracts\DeliveryEvidence::class, Infrastructure\Billium\Relay\DeliveryStore::class);
+        $this->app->scoped(Infrastructure\Billium\Relay\SourceWindowCloseConsumer::class);
         $this->registerUnavailableAdapters();
         $this->registerWire();
         $modulePath = dirname(__DIR__);
@@ -302,6 +304,9 @@ final class BillingServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                Presentation\Console\RelayBillableUsageCommand::class,
+                Presentation\Console\SealQuotaWindowCommand::class,
+                Presentation\Console\MigrateLegacyCreditAccountsCommand::class,
                 WriteBalanceCheckpointsCommand::class,
                 BackfillLedgerSeqCommand::class,
                 EscalateReservationsCommand::class,
@@ -314,6 +319,7 @@ final class BillingServiceProvider extends ServiceProvider
             ]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('billing:relay-billable-usage')->everyMinute()->withoutOverlapping();
             $schedule->command('edufy:outbox:sweep')->everyThirtySeconds()->withoutOverlapping();
             foreach (['billium:outbox:relay', 'billium:outbox:relay --commands'] as $command) {
                 $schedule->command($command)->everyMinute()->withoutOverlapping()

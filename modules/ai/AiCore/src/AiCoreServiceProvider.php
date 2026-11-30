@@ -217,6 +217,37 @@ final class AiCoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->extend(\Edufy\Kernel\Events\EventRegistry::class, static function ($registry) {
+            return new readonly class($registry) implements \Edufy\Kernel\Events\EventRegistry {
+                public function __construct(private \Edufy\Kernel\Events\EventRegistry $owner) {}
+
+                public function definition(string $name, int $version): array
+                {
+                    if ($name === 'ai.usage.window_closed' && $version === 1) {
+                        return ['name' => $name, 'schema_version' => 1, 'owner_module' => 'AiCore', 'scope' => 'platform',
+                            'class' => \Edufy\Kernel\Events\EventEnvelopeData::class, 'payload_fields' => [], 'emitters' => ['AiCore'],
+                            'subscribers' => ['commerce.source_window_close'], 'status' => 'active', 'cancellable' => false,
+                            'deprecated_since' => null, 'replaced_by' => null];
+                    }
+                    return $this->owner->definition($name, $version);
+                }
+
+                public function all(): array
+                {
+                    return [...$this->owner->all(), $this->definition('ai.usage.window_closed', 1)];
+                }
+
+                public function validate(\Edufy\Kernel\Events\DomainEvent $event): array
+                {
+                    return $this->owner->validate($event);
+                }
+
+                public function subscriber(string $consumerKey): callable
+                {
+                    return $this->owner->subscriber($consumerKey);
+                }
+            };
+        });
         config(['packman.schema.auto_load_migrations' => false]);
         $this->app->singleton(Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class, fn ($app) =>
             new Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter($this->commerceClient($app)));
@@ -375,6 +406,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                Presentation\Console\CloseUsageWindowCommand::class,
                 EnsureAiPartitionsCommand::class,
                 RunAiDetectorsCommand::class,
                 SweepAiTasksCommand::class,
@@ -392,6 +424,10 @@ final class AiCoreServiceProvider extends ServiceProvider
             ]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            foreach (AiCoreApplication\Usage\CloseSourceUsageWindow::windows() as $window => $registration) {
+                $schedule->command('ai:close-usage-window', [$window, $registration['source_generation'] ?? 1])
+                    ->everyFiveMinutes()->withoutOverlapping()->when(static fn () => now()->gte($registration['ends_at']));
+            }
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:runs:leases')->everyMinute()->withoutOverlapping()->runInBackground();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();

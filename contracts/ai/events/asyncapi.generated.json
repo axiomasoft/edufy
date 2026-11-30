@@ -1,6 +1,24 @@
 {
     "asyncapi": "3.0.0",
     "channels": {
+        "ai.usage.window_closed.v1": {
+            "address": "ai.usage.window_closed",
+            "messages": {
+                "ai.usage.window_closed.v1": {
+                    "contentType": "application/json",
+                    "name": "ai.usage.window_closed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "ai.usage.window_closed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "commerce"
+            ]
+        },
         "aicore.credit.bijection_repair.v1": {
             "address": "aicore.credit.bijection_repair",
             "messages": {
@@ -60,6 +78,17 @@
         "version": "v1"
     },
     "operations": {
+        "ai.usage.window_closed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/ai.usage.window_closed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/ai.usage.window_closed.v1/messages/ai.usage.window_closed.v1"
+                }
+            ]
+        },
         "aicore.credit.bijection_repair.v1": {
             "action": "send",
             "channel": {

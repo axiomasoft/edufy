@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/billing.overage.billed/v1.schema.json",
+  "title": "billing.overage.billed",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "billing.overage.billed"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seller_ref",
+        "billing_account_ref",
+        "window_id",
+        "source_generation",
+        "manifest_digest",
+        "invoice_ref",
+        "invoice_document_ref",
+        "act_document_ref"
+      ],
+      "properties": {
+        "seller_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "billing_account_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "invoice_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "invoice_document_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "act_document_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "billing.overage.billed",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "seller_ref": "seller",
+        "billing_account_ref": "account",
+        "window_id": "01920000-0000-7000-8000-00000000e001",
+        "source_generation": 1,
+        "manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "invoice_ref": "invoice-1",
+        "invoice_document_ref": "document-1",
+        "act_document_ref": "act-1"
+      }
+    }
+  ]
+}

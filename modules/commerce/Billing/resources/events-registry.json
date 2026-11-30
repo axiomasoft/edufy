@@ -1,6 +1,184 @@
 {
     "phase": "P9",
-    "handlers": {},
+    "handlers": {"commerce.source_window_close": "Billing\\Infrastructure\\Billium\\Relay\\SourceWindowCloseConsumer"},
+    "imports": [
+        {
+            "name": "ai.usage.window_closed",
+            "schema_version": 1,
+            "owner_module": "AiCore",
+            "class": "Edufy\\Kernel\\Events\\EventEnvelopeData",
+            "scope": "platform",
+            "subscribers": [
+                "commerce.source_window_close"
+            ]
+        },
+        {
+            "name": "billing.balance.low",
+            "schema_version": 2,
+            "owner_module": "Billing",
+            "class": "Edufy\\Kernel\\Events\\EventEnvelopeData",
+            "subscribers": [
+                "notify.route_event",
+                "analytics.digest_project"
+            ],
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "balance_after", "type": "string", "required": true},
+                {"name": "threshold", "type": "string", "required": true},
+                {
+                    "name": "account_ref",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "window_id",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "threshold_percent",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        80,
+                        95,
+                        100
+                    ]
+                },
+                {
+                    "name": "granted_minor",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "consumed_minor",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "overage_ux_mode",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "hard_stop",
+                        "prompt_topup",
+                        "postpaid",
+                        "request_ministry_quota"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "billing.burn.threshold",
+            "schema_version": 2,
+            "owner_module": "Billing",
+            "class": "Edufy\\Kernel\\Events\\EventEnvelopeData",
+            "subscribers": [
+                "notify.route_event",
+                "analytics.digest_project"
+            ],
+            "payload_fields": [
+                {"name": "account_id", "type": "uuid", "required": true},
+                {"name": "period_start", "type": "date", "required": true},
+                {"name": "percent_used", "type": "string", "required": true},
+                {"name": "grant_amount", "type": "string", "required": true},
+                {"name": "consumed_amount", "type": "string", "required": true},
+                {
+                    "name": "account_ref",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "window_id",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "threshold_percent",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        80,
+                        95,
+                        100
+                    ]
+                },
+                {
+                    "name": "granted_minor",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "consumed_minor",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "overage_ux_mode",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "hard_stop",
+                        "prompt_topup",
+                        "postpaid",
+                        "request_ministry_quota"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "billing.overage.billed",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Edufy\\Kernel\\Events\\EventEnvelopeData",
+            "subscribers": [
+                "notify.route_event",
+                "analytics.digest_project"
+            ],
+            "payload_fields": [
+                {
+                    "name": "seller_ref",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "billing_account_ref",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "window_id",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "source_generation",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "manifest_digest",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "invoice_ref",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "invoice_document_ref",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "act_document_ref",
+                    "type": "string",
+                    "required": true
+                }
+            ]
+        }
+    ],
     "events": [
         {
             "name": "billing.entry.appended",

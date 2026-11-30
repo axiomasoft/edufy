@@ -55,7 +55,7 @@
       "to": "school"
     },
     {
-      "count": 1,
+      "count": 2,
       "from": "commerce",
       "kind": "event",
       "to": "ai"
@@ -2059,6 +2059,7 @@
       ],
       "provides": {
         "events": [
+          "ai.usage.window_closed",
           "aicore.credit.bijection_repair",
           "aicore.crisis.detected",
           "aicore.run.completed"
@@ -2087,6 +2088,7 @@
       "consumes": {
         "events": {
           "ai": [
+            "ai.usage.window_closed",
             "aicore.credit.bijection_repair"
           ],
           "government": [
@@ -2148,6 +2150,7 @@
           "billing.balance.low",
           "billing.burn.threshold",
           "billing.chain.break",
+          "billing.overage.billed",
           "billing.reservation.expired",
           "marketplace.author.suspended",
           "marketplace.author.verified",

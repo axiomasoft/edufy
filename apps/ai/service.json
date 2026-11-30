@@ -55,6 +55,7 @@
       "ai.runs.request"
     ],
     "events": [
+      "ai.usage.window_closed",
       "aicore.credit.bijection_repair",
       "aicore.crisis.detected",
       "aicore.run.completed"

@@ -98,6 +98,7 @@ Owns `bil_*` tables.
 - `billing.balance.low`
 - `billing.burn.threshold`
 - `billing.chain.break`
+- `billing.overage.billed`
 - `billing.reservation.expired`
 
 ## Consumed contracts

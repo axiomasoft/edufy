@@ -12,6 +12,7 @@ return [
         'require_proof_for_read' => true,
         'max_staleness_seconds' => 60,
     ],
+    'source_verification_keys' => env('AI_USAGE_WINDOW_VERIFICATION_CREDENTIAL', '{}'),
     'cutover' => [
         'default_mode' => 'legacy',
     ],
