@@ -12,6 +12,8 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Data\CreateChannel;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Members\Contracts\Members;
 use Chatom\Members\Data\AddMember;
 use Chatom\Members\Data\ListMembers;
@@ -31,11 +33,13 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Contracts\Operations;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use LogicException;
 use Messenger\Application\Ports\Files\FileReferenceVisibility;
 use Messenger\Application\Ports\Holding\HeldMessagePublisher;
@@ -50,6 +54,7 @@ use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
+use Messenger\Infrastructure\Chatom\Erasure\ChatomSubjectErasureOrchestrator;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
@@ -143,8 +148,9 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
             $this->host()->actor(), $this->space()));
     }
 
+    /** @param list<string> $mentionUserIds */
     public function send(MessengerChannelRef $channelRef, string $senderId, ?string $body = null, ?array $attachments = null,
-        ?string $clientMessageId = null): MessengerMessageRef
+        ?string $clientMessageId = null, array $mentionUserIds = []): MessengerMessageRef
     {
         $this->requireEnabled('send');
         if (DB::transactionLevel() !== 0) {
@@ -160,6 +166,14 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
         app(Authorizer::class)->authorize($actor, ChannelAction::SendMessage, ChannelId::from($channelRef->ref), $this->space());
 
         $attachments = FileReferenceDocument::normalize($attachments);
+        if (! array_is_list($mentionUserIds)) {
+            throw new NodePayloadException('mention_invalid_target');
+        }
+        foreach ($mentionUserIds as $mentionUserId) {
+            if (! is_string($mentionUserId) || ! Str::isUuid($mentionUserId)) {
+                throw new NodePayloadException('mention_invalid_target');
+            }
+        }
 
         if ($attachments !== []) {
             $fileIds = array_column($attachments, 'file_id');
@@ -207,9 +221,19 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
             throw new AuthorizationException('MESSENGER_PRINCIPAL_CHANGED');
         }
 
+        $document = FileReferenceDocument::make($published, $attachments);
+        if ($mentionUserIds !== []) {
+            $mentions = array_map(static fn (string $id): array => [
+                'type' => 'mention', 'attrs' => ['actorType' => 'account', 'actorId' => strtolower($id)],
+            ], $mentionUserIds);
+            $document = new MessageDocument(schemaVersion: $document->schemaVersion, content: [
+                ...$document->content, ['type' => 'paragraph', 'content' => $mentions],
+            ]);
+        }
+
         try {
             $result = app(Messages::class)->send(new SendMessage(ChannelId::from($channelRef->ref), $actor,
-                FileReferenceDocument::make($published, $attachments), $this->space(), $clientMessageId));
+                $document, $this->space(), $clientMessageId));
         } catch (QueryException) {
             // SQL exceptions embed bindings. Never export a transcript through diagnostics;
             // a transport/commit phase cannot be inferred from the exception class alone.
@@ -315,14 +339,21 @@ final class ChatomMessengerDriver implements HeldMessagePublisher, MessengerPort
         return $this->readHistory($channelRef, $cursor, $limit, true);
     }
 
-    public function erase(string $subjectUserId): ErasurePortResult
+    public function erase(string $subjectUserId, ?string $requestId = null, string $scopeKind = 'all_spaces'): ErasurePortResult
     {
         if (config('messenger.chatom.enabled') !== true) {
             return new ErasurePortResult(false, false, failureReason: 'chatom_adapter_unavailable:community.realtime.messenger_driver');
         }
-        $this->host()->actor();
+        $tenant = app(ChatomTenantContext::class)->current();
+        if ($requestId === null || ! app(TenantContext::class)->isPlatform() || $tenant?->value !== 'platform:installation') {
+            return new ErasurePortResult(true, false, counts: [
+                'spaces_scanned' => 0, 'messages_purged' => 0, 'tombstones_written' => 0, 'held' => 0,
+            ], failureReason: $requestId === null ? 'erasure_request_required' : 'erasure_tenant_scope_required');
+        }
 
-        return new ErasurePortResult(false, false, failureReason: 'platform_retention_and_erasure_authority_pending');
+        return app(ChatomSubjectErasureOrchestrator::class)->eraseSubject(
+            $tenant->value, $requestId, $subjectUserId, $scopeKind,
+        );
     }
 
     private function readHistory(MessengerChannelRef $channelRef, ?string $cursor, int $limit, bool $review): MessengerHistoryResult

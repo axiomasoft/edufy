@@ -71,6 +71,7 @@ Owns `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox`,
 - `platform.scope_level_registry.active_levels_for`
 - `platform.settings.snapshot`
 - `platform.settings.snapshot_v2`
+- `platform.subject_erasure.authorize`
 - `platform.tenants.read`
 - `platform.transcript_cleanup.authorize`
 

@@ -157,7 +157,7 @@
       "to": "platform"
     },
     {
-      "count": 3,
+      "count": 4,
       "from": "community",
       "kind": "http",
       "to": "platform"
@@ -2235,6 +2235,7 @@
           "platform": [
             "platform.lifecycle_school_directory.read",
             "platform.settings.snapshot_v2",
+            "platform.subject_erasure.authorize",
             "platform.transcript_cleanup.authorize"
           ],
           "school": [
@@ -2685,6 +2686,7 @@
           "platform.scope_level_registry.active_levels_for",
           "platform.settings.snapshot",
           "platform.settings.snapshot_v2",
+          "platform.subject_erasure.authorize",
           "platform.tenants.read",
           "platform.transcript_cleanup.authorize"
         ]

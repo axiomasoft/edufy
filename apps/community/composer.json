@@ -7,7 +7,14 @@
         "php": "~8.6.0",
         "ext-ctype": "*",
         "ext-filter": "*",
-        "axiomasoft/chatom": "dev-main",
+        "axiomasoft/chatom": "1.0.0",
+        "axiomasoft/chatom-forum": "1.0.0",
+        "axiomasoft/chatom-poll": "1.0.0",
+        "axiomasoft/chatom-voice-message": "1.0.0",
+        "axiomasoft/packman": "0.1.2",
+        "axiomasoft/packman-panels": "0.1.2",
+        "axiomasoft/packman-plugins": "0.1.2",
+        "axiomasoft/packman-schema": "0.1.2",
         "edufy/kernel": "dev-main",
         "edufy/messenger": "dev-main",
         "edufy/outbox": "dev-main",
@@ -62,7 +69,37 @@
             "options": {
                 "reference": "config",
                 "versions": {
-                    "axiomasoft/chatom": "dev-main"
+                    "axiomasoft/chatom": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/forum",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom-forum": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/poll",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom-poll": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/voice-message",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom-voice-message": "1.0.0"
                 }
             }
         },
@@ -73,6 +110,36 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/panels",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-panels": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/plugins",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-plugins": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/schema",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-schema": "0.1.2"
                 }
             }
         },

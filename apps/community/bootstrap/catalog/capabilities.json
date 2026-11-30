@@ -183,9 +183,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.infrastructure.chatom.chatommessengerdriver.erase": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Chatom subject erasure requires a Platform-authorized request and commits a Messenger completion receipt."
     },
     "community.infrastructure.chatom.chatommessengerdriver.hide": {
       "available": false,
@@ -338,9 +338,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.infrastructure.persistence.heldmessagestorerepository.markReleased": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "The authorized Chatom release pipeline commits the held-message release reference."
     },
     "community.infrastructure.persistence.messagepolicystorerepository.storeSchoolPolicy": {
       "available": false,
@@ -358,9 +358,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "The authorized Chatom moderation pipeline writes the Messenger hide record."
     },
     "community.migrations.execute": {
       "available": true,
@@ -376,6 +376,11 @@
       "available": true,
       "owner": "community",
       "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "community.platform.subject_erasure.authorize": {
+      "available": true,
+      "owner": "community",
+      "reason": "Dedicated Platform subject-erasure authorization for the Messenger driver."
     },
     "community.queue.delivery": {
       "available": false,

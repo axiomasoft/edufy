@@ -4,21 +4,26 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0fa56e5451d3860a2865f3ba2d607909",
+    "content-hash": "6f5da912735655bc9e3127569deb9e76",
     "packages": [
         {
             "name": "axiomasoft/chatom",
-            "version": "dev-main",
+            "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "../../.private/chatom/packages/core",
-                "reference": "821abb569d3ce2953d5e4f5f772d815a5d9536d6"
+                "reference": "9a1de517282f3b1ac02573ef7ef622aec279d3cd"
             },
             "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
                 "ext-filter": "*",
                 "ext-mbstring": "*",
                 "illuminate/auth": "^13.0",
                 "illuminate/bus": "^13.0",
+                "illuminate/cache": "^13.0",
                 "illuminate/collections": "^13.0",
                 "illuminate/console": "^13.0",
                 "illuminate/container": "^13.0",
@@ -32,8 +37,8 @@
                 "illuminate/validation": "^13.0",
                 "laravel/framework": "^13.0",
                 "nesbot/carbon": "^3.0",
-                "opis/json-schema": "^2.3",
-                "php": "^8.4",
+                "opis/json-schema": "^2.4",
+                "php": ">=8.4 <8.7",
                 "ramsey/uuid": "^4.9",
                 "symfony/console": "^7.0|^8.0",
                 "symfony/http-foundation": "^7.0|^8.1",
@@ -41,10 +46,11 @@
             },
             "require-dev": {
                 "axiomasoft/chatom-testkit": "^1.0",
+                "axiomasoft/packman-testkit": "^0.1.2",
                 "mockery/mockery": "^1.6",
                 "orchestra/testbench": "^11.3",
                 "orchestra/testbench-core": "^11.3",
-                "pestphp/pest": "^5.0",
+                "pestphp/pest": "^5.2",
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "symfony/process": "^7.0|^8.0"
             },
@@ -55,6 +61,50 @@
             },
             "type": "library",
             "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "kernel",
+                    "stability": "stable",
+                    "owns": [
+                        "Actors",
+                        "Agents",
+                        "Audit",
+                        "Authorization",
+                        "Broadcasting",
+                        "Capabilities",
+                        "Channels",
+                        "Configuration",
+                        "Diagnostics",
+                        "Documents",
+                        "Errors",
+                        "Events",
+                        "Facades",
+                        "Http",
+                        "Internal",
+                        "Laravel",
+                        "Members",
+                        "Mentions",
+                        "Messages",
+                        "Notifications",
+                        "Operations",
+                        "Outbox",
+                        "Panels",
+                        "Pins",
+                        "Plugins",
+                        "Presence",
+                        "Reactions",
+                        "ReadState",
+                        "Realtime",
+                        "Repair",
+                        "Retention",
+                        "Schema",
+                        "Search",
+                        "Spaces",
+                        "Storage",
+                        "Support",
+                        "Telemetry"
+                    ]
+                },
                 "laravel": {
                     "providers": [
                         "Chatom\\ChatomServiceProvider"
@@ -81,6 +131,7 @@
                             "chatom_members",
                             "chatom_mentions",
                             "chatom_messages",
+                            "chatom_message_hides",
                             "chatom_pins",
                             "chatom_reactions",
                             "chatom_receipts",
@@ -213,6 +264,401 @@
             }
         },
         {
+            "name": "axiomasoft/chatom-forum",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/chatom/packages/forum",
+                "reference": "7527ab6d4b7e097d89d646f0c9b7a19e4fe5f8b9"
+            },
+            "require": {
+                "axiomasoft/chatom": "^1.0",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "ext-filter": "*",
+                "ext-mbstring": "*",
+                "illuminate/collections": "^13.0",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/pagination": "^13.0",
+                "illuminate/routing": "^13.0",
+                "illuminate/support": "^13.0",
+                "illuminate/validation": "^13.0",
+                "php": ">=8.4 <8.7",
+                "symfony/http-foundation": "^7.0|^8.1",
+                "symfony/http-kernel": "^7.0|^8.1"
+            },
+            "require-dev": {
+                "axiomasoft/chatom-attachments": "^1.0",
+                "axiomasoft/chatom-testkit": "^1.0",
+                "ext-pdo": "*",
+                "mockery/mockery": "^1.6",
+                "orchestra/testbench": "^11.3",
+                "orchestra/testbench-core": "^11.3",
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.0",
+                "shipmonk/composer-dependency-analyser": "^1.8"
+            },
+            "suggest": {
+                "axiomasoft/chatom-attachments": "Files in forum posts (any MessageFileSource provider works)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Chatom\\Forum\\ForumServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "forum",
+                    "owns": [
+                        "Audit",
+                        "Moderation",
+                        "Ranking",
+                        "ReadState",
+                        "Search",
+                        "Subscriptions",
+                        "Taxonomy",
+                        "Topics",
+                        "Votes"
+                    ]
+                },
+                "chatom": {
+                    "owns": {
+                        "namespaces": [
+                            "Chatom\\Forum\\"
+                        ],
+                        "paths": [
+                            "packages/forum/src",
+                            "packages/forum/resources",
+                            "packages/forum/config",
+                            "packages/forum/routes",
+                            "packages/forum/docs",
+                            "packages/forum/js"
+                        ],
+                        "tables": [
+                            "chatom_forum_*",
+                            "forum_*"
+                        ],
+                        "config": [
+                            "chatom-forum"
+                        ],
+                        "publish-tags": [
+                            "chatom-forum-config"
+                        ],
+                        "commands": [
+                            "chatom:forum:*"
+                        ],
+                        "routes": [
+                            "chatom.forum.*"
+                        ],
+                        "event-types": [
+                            "chatom.forum.*"
+                        ],
+                        "npm-exports": [
+                            "@axiomasoft/chatom-forum",
+                            "@axiomasoft/chatom-forum/vue",
+                            "@axiomasoft/chatom-forum/vue/style.css"
+                        ],
+                        "plugin-ids": [
+                            "chatom.forum"
+                        ],
+                        "schema-components": [
+                            "forum"
+                        ]
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Chatom\\Forum\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Chatom\\Forum\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/Fixtures/"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "@php -d memory_limit=1G vendor/bin/pest"
+                ],
+                "deps": [
+                    "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Forum bounded context for Chatom: topics, taxonomy, votes, moderation, ranking, search, subscriptions, read state.",
+            "homepage": "https://github.com/axiomasoft/chatom",
+            "keywords": [
+                "chat",
+                "chatom",
+                "forum",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/chatom/issues",
+                "source": "https://github.com/axiomasoft/chatom"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/chatom-poll",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/chatom/packages/poll",
+                "reference": "32295c85cfade5b35360eb1c09fcb03edf59f72d"
+            },
+            "require": {
+                "axiomasoft/chatom": "^1.0",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "illuminate/validation": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "require-dev": {
+                "axiomasoft/chatom-testkit": "^1.0",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.0",
+                "shipmonk/composer-dependency-analyser": "^1.8"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Chatom\\Poll\\PollServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "poll",
+                    "owns": []
+                },
+                "chatom": {
+                    "owns": {
+                        "namespaces": [
+                            "Chatom\\Poll\\"
+                        ],
+                        "paths": [
+                            "packages/poll/src",
+                            "packages/poll/resources",
+                            "packages/poll/database",
+                            "packages/poll/docs",
+                            "packages/poll/js"
+                        ],
+                        "tables": [
+                            "chatom_polls",
+                            "chatom_poll_*"
+                        ],
+                        "config": [],
+                        "publish-tags": [],
+                        "commands": [],
+                        "routes": [],
+                        "event-types": [],
+                        "npm-exports": [
+                            "@axiomasoft/chatom-poll"
+                        ],
+                        "plugin-ids": [
+                            "chatom.poll"
+                        ],
+                        "schema-components": [
+                            "poll"
+                        ]
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Chatom\\Poll\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Chatom\\Poll\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@php -d memory_limit=1G vendor/bin/pest"
+                ],
+                "deps": [
+                    "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Poll bounded context for Chatom.",
+            "homepage": "https://github.com/axiomasoft/chatom",
+            "keywords": [
+                "chat",
+                "chatom",
+                "laravel",
+                "poll"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/chatom/issues",
+                "source": "https://github.com/axiomasoft/chatom"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/chatom-voice-message",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/chatom/packages/voice-message",
+                "reference": "f8dd3b515d04a5b2d277128d52be73ab012ef836"
+            },
+            "require": {
+                "axiomasoft/chatom": "^1.0",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "ext-fileinfo": "*",
+                "illuminate/contracts": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7",
+                "symfony/process": "^7.0|^8.1"
+            },
+            "require-dev": {
+                "axiomasoft/chatom-attachments": "^1.0",
+                "axiomasoft/chatom-testkit": "^1.0",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.0",
+                "shipmonk/composer-dependency-analyser": "^1.8"
+            },
+            "suggest": {
+                "axiomasoft/chatom-attachments": "Provides the upload route and file storage that voice-message uploads ride on; any other message file provider works too."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "voicemessage",
+                    "owns": []
+                },
+                "chatom": {
+                    "owns": {
+                        "namespaces": [
+                            "Chatom\\VoiceMessage\\"
+                        ],
+                        "paths": [
+                            "packages/voice-message/src",
+                            "packages/voice-message/resources",
+                            "packages/voice-message/config",
+                            "packages/voice-message/docs",
+                            "packages/voice-message/js"
+                        ],
+                        "tables": [],
+                        "config": [
+                            "chatom-voice-message"
+                        ],
+                        "publish-tags": [
+                            "chatom-voice-message-config"
+                        ],
+                        "commands": [],
+                        "routes": [],
+                        "event-types": [],
+                        "npm-exports": [
+                            "@axiomasoft/chatom-voice-message"
+                        ],
+                        "plugin-ids": [
+                            "chatom.voice-message"
+                        ],
+                        "schema-components": []
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Chatom\\VoiceMessage\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Chatom\\VoiceMessage\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@php -d memory_limit=1G vendor/bin/pest"
+                ],
+                "deps": [
+                    "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Voice messages for Chatom with measured duration and waveform.",
+            "homepage": "https://github.com/axiomasoft/chatom",
+            "keywords": [
+                "audio",
+                "chat",
+                "chatom",
+                "laravel",
+                "voice-message"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/chatom/issues",
+                "source": "https://github.com/axiomasoft/chatom"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "axiomasoft/packman",
             "version": "0.1.2",
             "dist": {
@@ -300,6 +746,198 @@
             }
         },
         {
+            "name": "axiomasoft/packman-panels",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/panels",
+                "reference": "d74522f3d058a73984aff78b15220fee9c240113"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "suggest": {
+                "axiomasoft/packman-modules": "Optional module and entity registry integration for ModulePanelCatalogue and EntityViewSchemaProvider.",
+                "axiomasoft/packman-plugins": "Optional extension plugin integration for WithPanels providers."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "panels"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Panels\\Laravel\\PanelsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Panels\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Panels\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman headless panel descriptors, two-phase PanelRegistry/PanelRecipe builder, slot/form data projection, admission evaluation, and SQL saved views.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-plugins",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/plugins",
+                "reference": "82ac1ce6c83925e0e46977f5079f0d7b9e00f406"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4"
+            },
+            "conflict": {
+                "axiomasoft/packman-schema": "<0.1.1"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional schema ownership integration for plugins declaring owned schema nouns."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "plugins"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Plugins\\Laravel\\PluginsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Plugins\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Plugins\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman intra-package plugin graph compiler, capabilities, typed slots, and immutable contribution registry.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-schema",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/schema",
+                "reference": "2e7af752d057c7e797edd3825d5b2533429e39a4"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "schema"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Schema\\Laravel\\SchemaServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Schema\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Schema\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman schema governance, schema sets, table ownership, prefix fingerprinting, PostgreSQL constraint naming, and step compiler.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "axiomasoft/tenant",
             "version": "1.0.0",
             "dist": {
@@ -373,6 +1011,9 @@
                 "laravel/framework": "^12.0 || ^13.0",
                 "league/flysystem-local": "^3.0",
                 "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/tenant-postgres": "Provides SchemaSearchPath and PostgreSQL physical isolation ownership (^1.0)."
             },
             "type": "library",
             "extra": {
@@ -908,10 +1549,17 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "2cd1457155fbda44dcecb2113e8c0fd28580551f"
+                "reference": "baacf725c042bae296f0c2133655d2c36f299a69"
             },
             "require": {
-                "axiomasoft/chatom": "dev-main",
+                "axiomasoft/chatom": "1.0.0",
+                "axiomasoft/chatom-forum": "1.0.0",
+                "axiomasoft/chatom-poll": "1.0.0",
+                "axiomasoft/chatom-voice-message": "1.0.0",
+                "axiomasoft/packman": "0.1.2",
+                "axiomasoft/packman-panels": "0.1.2",
+                "axiomasoft/packman-plugins": "0.1.2",
+                "axiomasoft/packman-schema": "0.1.2",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
@@ -951,11 +1599,15 @@
                 },
                 "laravel": {
                     "providers": [
-                        "Messenger\\MessengerServiceProvider"
+                        "Messenger\\MessengerServiceProvider",
+                        "Messenger\\Infrastructure\\Chatom\\MessengerChatomPackageServiceProvider"
                     ]
                 }
             },
             "autoload": {
+                "classmap": [
+                    "src/Infrastructure/Chatom/MessengerChatomServiceProvider.php"
+                ],
                 "psr-4": {
                     "Messenger\\": "src/",
                     "Messenger\\Database\\Factories\\": "database/factories/"
@@ -6043,90 +6695,6 @@
             "published-time": "2026-08-24T11:45:15+00:00"
         },
         {
-            "name": "symfony/polyfill-uuid",
-            "version": "v1.43.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/polyfill-uuid.git",
-                "reference": "b23ff8245cc5c4479ea2be3d0132d2e6dd433993"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-uuid/zipball/b23ff8245cc5c4479ea2be3d0132d2e6dd433993",
-                "reference": "b23ff8245cc5c4479ea2be3d0132d2e6dd433993",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.2"
-            },
-            "provide": {
-                "ext-uuid": "*"
-            },
-            "suggest": {
-                "ext-uuid": "For best performance"
-            },
-            "type": "library",
-            "extra": {
-                "thanks": {
-                    "url": "https://github.com/symfony/polyfill",
-                    "name": "symfony/polyfill"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "bootstrap.php"
-                ],
-                "psr-4": {
-                    "Symfony\\Polyfill\\Uuid\\": ""
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Grégoire Pineau",
-                    "email": "lyrixx@lyrixx.info"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Symfony polyfill for uuid functions",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "compatibility",
-                "polyfill",
-                "portable",
-                "uuid"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/polyfill-uuid/tree/v1.43.0"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-09-24T05:20:52+00:00",
-            "published-time": "2026-09-30T10:23:49+00:00"
-        },
-        {
             "name": "symfony/process",
             "version": "v8.2.0",
             "source": {
@@ -6654,24 +7222,30 @@
         },
         {
             "name": "symfony/uid",
-            "version": "v7.4.21",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc"
+                "reference": "99e23541e3c9f3ef266be02ff7556671bbdd4544"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/3e706a245b5343ea93be9cafe84525bfb54e60fc",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/99e23541e3c9f3ef266be02ff7556671bbdd4544",
+                "reference": "99e23541e3c9f3ef266be02ff7556671bbdd4544",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2",
-                "symfony/polyfill-uuid": "^1.15"
+                "php": ">=8.4.1"
+            },
+            "conflict": {
+                "symfony/console": "<8.2",
+                "symfony/dependency-injection": "<8.1"
             },
             "require-dev": {
-                "symfony/console": "^6.4|^7.0|^8.0"
+                "symfony/config": "^7.4|^8.0",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.1",
+                "symfony/http-kernel": "^7.4|^8.0"
             },
             "type": "library",
             "autoload": {
@@ -6708,7 +7282,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v7.4.21"
+                "source": "https://github.com/symfony/uid/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -6728,8 +7302,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:31:36+00:00",
-            "published-time": "2026-10-14T06:45:54+00:00"
+            "time": "2026-10-22T16:53:57+00:00",
+            "published-time": "2026-11-28T12:13:01+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -10696,7 +11270,6 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "axiomasoft/chatom": 20,
         "edufy/kernel": 20,
         "edufy/messenger": 20,
         "edufy/outbox": 20,

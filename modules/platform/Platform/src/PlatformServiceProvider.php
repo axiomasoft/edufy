@@ -82,9 +82,18 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(dirname(__DIR__).'/config/transcript-cleanup.php', 'platform.transcript_cleanup');
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
         $this->app->singleton(CredentialStore::class, function (): CredentialStore {
-            $entries = config('platform.wire.credentials');
+            $configured = config('platform.wire.credentials');
+            $entries = is_array($configured) ? $configured : [];
+            $erasureHash = getenv('PLATFORM_COMMUNITY_SUBJECT_ERASURE_CREDENTIAL_SHA256');
+            if (is_string($erasureHash) && preg_match('/\A[0-9a-f]{64}\z/', $erasureHash) === 1) {
+                $entries[] = [
+                    'caller' => 'community',
+                    'sha256' => $erasureHash,
+                    'operations' => ['platform.subject_erasure.authorize'],
+                ];
+            }
 
-            return new CredentialStore('platform', is_array($entries) ? $entries : [], $this->app->environment('production'));
+            return new CredentialStore('platform', $entries, $this->app->environment('production'));
         });
         $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
             query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
@@ -97,21 +106,24 @@ final class PlatformServiceProvider extends ServiceProvider
             $handlers = new HandlerRegistry($catalog, 'platform');
             $handlers->bind('platform.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)->read($request));
             $handlers->bind('platform.transcript_cleanup.authorize', fn ($request) => $this->app->make(Presentation\Internal\TranscriptCleanupHandler::class)->current($request));
+            $handlers->bind('platform.subject_erasure.authorize', fn ($request) => $this->app->make(Presentation\Internal\SubjectErasureAuthorizeHandler::class)->authorize($request));
             $handlers->bind('platform.lifecycle_school_directory.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)
                 ->acknowledgedSchools($request, $this->app->make(LocalLifecycleSchoolDirectory::class)));
-            $intents = $this->app->make(Presentation\Internal\PolicyIntentHandlers::class);
-            $handlers->bind('platform.policy_intents.acquire', $intents->acquire(...), $intents->authorize(...),
-                $intents->prepareAcquire(...), $intents->authorize(...));
-            $handlers->bind('platform.policy_intents.read', $intents->read(...));
-            $handler = $this->app->make(PlatformHandlers::class);
+            $intents = fn (): Presentation\Internal\PolicyIntentHandlers => $this->app->make(Presentation\Internal\PolicyIntentHandlers::class);
+            $handlers->bind('platform.policy_intents.acquire', fn ($request) => $intents()->acquire($request),
+                fn ($request) => $intents()->authorize($request),
+                fn ($request, $hash, $binding) => $intents()->prepareAcquire($request, $hash, $binding),
+                fn ($request) => $intents()->authorize($request));
+            $handlers->bind('platform.policy_intents.read', fn ($request) => $intents()->read($request));
+            $handler = fn (): PlatformHandlers => $this->app->make(PlatformHandlers::class);
             $handlers->bind('platform.erasure_review_source.requests', fn ($request) => $this->app->make(Presentation\Internal\ErasureReviewHandlers::class)->requests($request));
-            $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
-            $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler->snapshotV2($request));
-            $handlers->bind('platform.scope_level_registry.active_levels_for', fn ($request) => $handler->activeLevels($request));
-            $handlers->bind('platform.audit_read_feed.for_action', fn ($request) => $handler->auditForAction($request));
-            $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler->submit($request), static fn ($r): string => 'service:'.$r->caller->service);
-            $handlers->bind('platform.lifecycle.status', fn ($request) => $handler->status($request));
-            $handlers->bind('platform.lifecycle.ack', fn ($request) => $handler->ack($request), static fn ($r): string => 'service:'.$r->caller->service);
+            $handlers->bind('platform.settings.snapshot', fn ($request) => $handler()->snapshot($request));
+            $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler()->snapshotV2($request));
+            $handlers->bind('platform.scope_level_registry.active_levels_for', fn ($request) => $handler()->activeLevels($request));
+            $handlers->bind('platform.audit_read_feed.for_action', fn ($request) => $handler()->auditForAction($request));
+            $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler()->submit($request), static fn ($r): string => 'service:'.$r->caller->service);
+            $handlers->bind('platform.lifecycle.status', fn ($request) => $handler()->status($request));
+            $handlers->bind('platform.lifecycle.ack', fn ($request) => $handler()->ack($request), static fn ($r): string => 'service:'.$r->caller->service);
 
             return new WireKernel(
                 catalog: $catalog,

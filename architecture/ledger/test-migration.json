@@ -25184,6 +25184,13 @@
         "original_sha256": "4c97f5537234720a0b85845af2da9f721f225efcac6652503b348b0fecc33907"
       },
       {
+        "file": "modules/community/Messenger/tests/Feature/ChatomUpgradeAndPrivacyHidesTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/community/Messenger/tests/Feature/ChatomDriverTest.php",
         "status": "pending:community.communication-acceptance",
         "runner_results": [
@@ -33723,6 +33730,13 @@
             "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
           }
         ]
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SubjectErasureAuthorizeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       },
       {
         "file": "modules/platform/Platform/tests/Feature/TranscriptCleanupMigrationResetTest.php",

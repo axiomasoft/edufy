@@ -1172,9 +1172,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.infrastructure.chatom.chatommessengerdriver.erase": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Chatom subject erasure requires a Platform-authorized request and commits a Messenger completion receipt."
     },
     "community.infrastructure.lifecycle.messengerretentionholdreader.skipReason": {
       "available": false,
@@ -1292,9 +1292,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "The authorized Chatom moderation pipeline writes the Messenger hide record."
     },
     "community.infrastructure.persistence.moderationrecordstorerepository.hiddenByMessageRefs": {
       "available": false,
@@ -1407,9 +1407,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.infrastructure.persistence.heldmessagestorerepository.markReleased": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "The authorized Chatom release pipeline commits the held-message release reference."
     },
     "moderation.package.modkit": {
       "available": false,
@@ -3760,6 +3760,11 @@
       "available": true,
       "owner": "commerce",
       "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "community.platform.subject_erasure.authorize": {
+      "available": true,
+      "owner": "community",
+      "reason": "Dedicated Platform subject-erasure authorization for the Messenger driver."
     }
   }
 }

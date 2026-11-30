@@ -3,9 +3,9 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 211,
+    "module_migrations": 212,
     "root_migrations": 2,
-    "package_migrations": 19,
+    "package_migrations": 8,
     "models": 162,
     "module_models": 147,
     "excluded_analysis_fixtures": 1,
@@ -13,11 +13,11 @@
       "absent_table_reference": 2,
       "constraint": 266,
       "extension": 1,
-      "function": 132,
+      "function": 134,
       "partition_family": 3,
       "sequence": 130,
-      "table": 329,
-      "trigger": 104
+      "table": 368,
+      "trigger": 106
     },
     "links": 3805,
     "foreign_keys": 425,
@@ -403,448 +403,6 @@
         "real LOGIN CRUD/foreign denial"
       ],
       "status": "installed_per_service_schema",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_attachments",
-      "name": "chatom_attachments",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000005_create_chatom_attachments_table.php",
-        "line": 17,
-        "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000005_create_chatom_attachments_table.php",
-          "line": 17,
-          "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Attachments\\Attachment",
-          "path": "vendor/axioma-studio/chatom/src/Models/Attachments/Attachment.php",
-          "line": 40,
-          "sha256": "098664a11c01507044fb594e50c0f11fb72b1c8c0d52dd721ca50199ab92d002"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_channels",
-      "name": "chatom_channels",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000001_create_chatom_channels_table.php",
-        "line": 19,
-        "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000001_create_chatom_channels_table.php",
-          "line": 19,
-          "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795"
-        }
-      ],
-      "altering_migrations": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000011_add_title_and_locked_at_to_chatom_channels_table.php",
-          "sha256": "e516ab76733f0a920e9d92674363b365befdfe6d39f5cefeb783cc07c9d84ad4"
-        }
-      ],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Channels\\Channel",
-          "path": "vendor/axioma-studio/chatom/src/Models/Channels/Channel.php",
-          "line": 52,
-          "sha256": "22ffa2b3fd193972af7afdb6d5422987ff27c13302298e435cdc8a78af454075"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_members",
-      "name": "chatom_members",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000002_create_chatom_members_table.php",
-        "line": 17,
-        "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000002_create_chatom_members_table.php",
-          "line": 17,
-          "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Members\\ChannelMember",
-          "path": "vendor/axioma-studio/chatom/src/Models/Members/ChannelMember.php",
-          "line": 43,
-          "sha256": "842d967dd279e897ecd0afbe47f9ccb0b89f8f5902ed2b2998b9ddf1795530ac"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_mentions",
-      "name": "chatom_mentions",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000007_create_chatom_mentions_table.php",
-        "line": 17,
-        "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000007_create_chatom_mentions_table.php",
-          "line": 17,
-          "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Mentions\\Mention",
-          "path": "vendor/axioma-studio/chatom/src/Models/Mentions/Mention.php",
-          "line": 37,
-          "sha256": "48eaf693bed7baf086228094dab0f678e5e66b89ab6d663a87c91e607da758d3"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_messages",
-      "name": "chatom_messages",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000003_create_chatom_messages_table.php",
-        "line": 17,
-        "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000003_create_chatom_messages_table.php",
-          "line": 17,
-          "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Messages\\Message",
-          "path": "vendor/axioma-studio/chatom/src/Models/Messages/Message.php",
-          "line": 53,
-          "sha256": "539b258d838079b8f0be1459eea7a981fc6a3381819c327c89c32a32434a2779"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_outbox",
-      "name": "chatom_outbox",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000008_create_chatom_outbox_table.php",
-        "line": 14,
-        "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000008_create_chatom_outbox_table.php",
-          "line": 14,
-          "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Webhooks\\OutboxMessage",
-          "path": "vendor/axioma-studio/chatom/src/Models/Webhooks/OutboxMessage.php",
-          "line": 37,
-          "sha256": "a5cef84b14e4dabbfa4050849f68918d3be16ee4fdcbe7b2b0f6d47f7d31de98"
-        }
-      ],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_pins",
-      "name": "chatom_pins",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000006_create_chatom_pins_table.php",
-        "line": 17,
-        "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000006_create_chatom_pins_table.php",
-          "line": 17,
-          "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Pins\\Pin",
-          "path": "vendor/axioma-studio/chatom/src/Models/Pins/Pin.php",
-          "line": 40,
-          "sha256": "1da0aa26b83ad2c068da91007595f82b9251270910e29ea8e745d9f2bd44d352"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_reactions",
-      "name": "chatom_reactions",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000004_create_chatom_reactions_table.php",
-        "line": 17,
-        "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000004_create_chatom_reactions_table.php",
-          "line": 17,
-          "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Reactions\\Reaction",
-          "path": "vendor/axioma-studio/chatom/src/Models/Reactions/Reaction.php",
-          "line": 38,
-          "sha256": "c90a7c009e96394f77bddb0449863c31c39b712fad70fa8342d9dd61bda2b031"
-        }
-      ],
-      "ownership_basis": "Chatom shipped default PanelTablesBuilder; Messenger owns community messaging",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_webhook_deliveries",
-      "name": "chatom_webhook_deliveries",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
-        "line": 14,
-        "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
-          "line": 14,
-          "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Webhooks\\WebhookDelivery",
-          "path": "vendor/axioma-studio/chatom/src/Models/Webhooks/WebhookDelivery.php",
-          "line": 37,
-          "sha256": "3b358aa5a640b1b7d082bd4950677b92d8c1ba9a21d85bb3a4b9d6d78b57f1f7"
-        }
-      ],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:chatom_webhook_endpoints",
-      "name": "chatom_webhook_endpoints",
-      "kind": "table",
-      "owner_module": "Messenger",
-      "owner_service": "community",
-      "schema": "community",
-      "current_schema": "Provider not installed; community realtime implementation unavailable",
-      "creator": {
-        "migration_owner": "Messenger",
-        "target_role": "community_migrator",
-        "package": "axioma-studio/chatom"
-      },
-      "source": {
-        "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
-        "line": 14,
-        "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
-          "line": 14,
-          "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [
-        {
-          "class": "Chatom\\Models\\Webhooks\\WebhookEndpoint",
-          "path": "vendor/axioma-studio/chatom/src/Models/Webhooks/WebhookEndpoint.php",
-          "line": 34,
-          "sha256": "46b95adb424461666b80dd2d86f126864e1ec6f58c9e1b8360dc6cd53963311b"
-        }
-      ],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "not_installed_provider_unavailable",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1677,6 +1235,1056 @@
       "status": "source_declared",
       "owning_slice": "PLAN2.P8.17",
       "availability": "source-declared object; runtime installation qualified separately by guarded clean install"
+    },
+    {
+      "id": "table:chatom_agent_reply_changes",
+      "name": "chatom_agent_reply_changes",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_agent_reply_slots",
+      "name": "chatom_agent_reply_slots",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_audit_records",
+      "name": "chatom_audit_records",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_channels",
+      "name": "chatom_channels",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_agent_reply_changes",
+      "name": "chatom_forum_agent_reply_changes",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_agent_reply_slots",
+      "name": "chatom_forum_agent_reply_slots",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_categories",
+      "name": "chatom_forum_categories",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_category_tag_rules",
+      "name": "chatom_forum_category_tag_rules",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_channels",
+      "name": "chatom_forum_channels",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_flags",
+      "name": "chatom_forum_flags",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_member_trust",
+      "name": "chatom_forum_member_trust",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_members",
+      "name": "chatom_forum_members",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_mentions",
+      "name": "chatom_forum_mentions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_message_hides",
+      "name": "chatom_forum_message_hides",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_message_vote_stats",
+      "name": "chatom_forum_message_vote_stats",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_message_votes",
+      "name": "chatom_forum_message_votes",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_messages",
+      "name": "chatom_forum_messages",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_moderation",
+      "name": "chatom_forum_moderation",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_outbox",
+      "name": "chatom_forum_outbox",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_outbox_deliveries",
+      "name": "chatom_forum_outbox_deliveries",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_pins",
+      "name": "chatom_forum_pins",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_poll_votes",
+      "name": "chatom_forum_poll_votes",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_polls",
+      "name": "chatom_forum_polls",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_reactions",
+      "name": "chatom_forum_reactions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_receipts",
+      "name": "chatom_forum_receipts",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_search_document",
+      "name": "chatom_forum_search_document",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_search_projection_state",
+      "name": "chatom_forum_search_projection_state",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_space_state",
+      "name": "chatom_forum_space_state",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_subscriptions",
+      "name": "chatom_forum_subscriptions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_tag_group_members",
+      "name": "chatom_forum_tag_group_members",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_tag_groups",
+      "name": "chatom_forum_tag_groups",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_tags",
+      "name": "chatom_forum_tags",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_topic_tags",
+      "name": "chatom_forum_topic_tags",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_topic_user_state",
+      "name": "chatom_forum_topic_user_state",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_forum_topics",
+      "name": "chatom_forum_topics",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_members",
+      "name": "chatom_members",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_mentions",
+      "name": "chatom_mentions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_message_hides",
+      "name": "chatom_message_hides",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_messages",
+      "name": "chatom_messages",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_outbox",
+      "name": "chatom_outbox",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_outbox_deliveries",
+      "name": "chatom_outbox_deliveries",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_pins",
+      "name": "chatom_pins",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_poll_votes",
+      "name": "chatom_poll_votes",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_polls",
+      "name": "chatom_polls",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_reactions",
+      "name": "chatom_reactions",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_receipts",
+      "name": "chatom_receipts",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_schema_registry",
+      "name": "chatom_schema_registry",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:chatom_space_state",
+      "name": "chatom_space_state",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "table:msg_erasure_receipts",
+      "name": "msg_erasure_receipts",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    {
+      "id": "function:chatom_forum_categories_cycle_guard",
+      "name": "chatom_forum_categories_cycle_guard",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": ""
+    },
+    {
+      "id": "function:chatom_forum_tags_cycle_guard",
+      "name": "chatom_forum_tags_cycle_guard",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": ""
+    },
+    {
+      "id": "trigger:chatom_forum_categories.chatom_forum_categories_cycle_guard_trg",
+      "name": "chatom_forum_categories.chatom_forum_categories_cycle_guard_trg",
+      "kind": "trigger",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "parent_object": "table:chatom_forum_categories",
+      "function_owner": "Messenger",
+      "function_object": "function:chatom_forum_categories_cycle_guard"
+    },
+    {
+      "id": "trigger:chatom_forum_tags.chatom_forum_tags_cycle_guard_trg",
+      "name": "chatom_forum_tags.chatom_forum_tags_cycle_guard_trg",
+      "kind": "trigger",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "parent_object": "table:chatom_forum_tags",
+      "function_owner": "Messenger",
+      "function_object": "function:chatom_forum_tags_cycle_guard"
     }
   ],
   "migrations": [
@@ -1968,283 +2576,76 @@
       "effect": "schema"
     },
     {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000001_create_chatom_channels_table.php",
-      "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795",
+      "path": "modules/community/Messenger/database/migrations/2026_12_10_000100_install_chatom_schema.php",
+      "sha256": "fd53425b5a21830a923d673fc0c29c2e7be79607854cca24659054b455586527",
       "module": "Messenger",
       "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
       "creates": [
-        "table:chatom_channels"
+        "table:chatom_agent_reply_changes",
+        "table:chatom_agent_reply_slots",
+        "table:chatom_audit_records",
+        "table:chatom_channels",
+        "table:chatom_forum_agent_reply_changes",
+        "table:chatom_forum_agent_reply_slots",
+        "table:chatom_forum_categories",
+        "table:chatom_forum_category_tag_rules",
+        "table:chatom_forum_channels",
+        "table:chatom_forum_flags",
+        "table:chatom_forum_member_trust",
+        "table:chatom_forum_members",
+        "table:chatom_forum_mentions",
+        "table:chatom_forum_message_hides",
+        "table:chatom_forum_message_vote_stats",
+        "table:chatom_forum_message_votes",
+        "table:chatom_forum_messages",
+        "table:chatom_forum_moderation",
+        "table:chatom_forum_outbox",
+        "table:chatom_forum_outbox_deliveries",
+        "table:chatom_forum_pins",
+        "table:chatom_forum_poll_votes",
+        "table:chatom_forum_polls",
+        "table:chatom_forum_reactions",
+        "table:chatom_forum_receipts",
+        "table:chatom_forum_search_document",
+        "table:chatom_forum_search_projection_state",
+        "table:chatom_forum_space_state",
+        "table:chatom_forum_subscriptions",
+        "table:chatom_forum_tag_group_members",
+        "table:chatom_forum_tag_groups",
+        "table:chatom_forum_tags",
+        "table:chatom_forum_topic_tags",
+        "table:chatom_forum_topic_user_state",
+        "table:chatom_forum_topics",
+        "table:chatom_members",
+        "table:chatom_mentions",
+        "table:chatom_message_hides",
+        "table:chatom_messages",
+        "table:chatom_outbox",
+        "table:chatom_outbox_deliveries",
+        "table:chatom_pins",
+        "table:chatom_poll_votes",
+        "table:chatom_polls",
+        "table:chatom_reactions",
+        "table:chatom_receipts",
+        "table:chatom_schema_registry",
+        "table:chatom_space_state",
+        "table:msg_erasure_receipts",
+        "function:chatom_forum_categories_cycle_guard",
+        "function:chatom_forum_tags_cycle_guard",
+        "trigger:chatom_forum_categories.chatom_forum_categories_cycle_guard_trg",
+        "trigger:chatom_forum_tags.chatom_forum_tags_cycle_guard_trg"
       ],
       "alters": [],
       "references": [],
       "candidates": [],
       "up_reachable_methods": [
-        "panel",
-        "up"
+        "up",
+        "managedSchema"
       ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000002_create_chatom_members_table.php",
-      "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_members"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "panel",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000003_create_chatom_messages_table.php",
-      "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_messages"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "panel",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000004_create_chatom_reactions_table.php",
-      "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_reactions"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "panel",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000005_create_chatom_attachments_table.php",
-      "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_attachments"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "panel",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000006_create_chatom_pins_table.php",
-      "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_pins"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "panel",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000007_create_chatom_mentions_table.php",
-      "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_mentions"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "panel",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000008_create_chatom_outbox_table.php",
-      "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_outbox"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "table",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
-      "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_webhook_endpoints"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "table",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
-      "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [
-        "table:chatom_webhook_deliveries"
-      ],
-      "alters": [],
-      "references": [
-        "table:chatom_webhook_endpoints"
-      ],
-      "candidates": [],
-      "up_reachable_methods": [
-        "table",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
-    },
-    {
-      "path": "vendor/axioma-studio/chatom/database/migrations/2024_01_01_000011_add_title_and_locked_at_to_chatom_channels_table.php",
-      "sha256": "e516ab76733f0a920e9d92674363b365befdfe6d39f5cefeb783cc07c9d84ad4",
-      "module": "Messenger",
-      "service": "community",
-      "origin": "package",
-      "load_state": "not_installed_provider_unavailable",
-      "creates": [],
-      "alters": [
-        "table:chatom_channels"
-      ],
-      "references": [
-        "table:chatom_channels"
-      ],
-      "candidates": [],
-      "up_reachable_methods": [
-        "table",
-        "up"
-      ],
-      "load_evidence": {
-        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
-        "line": 149,
-        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
-      },
-      "applied_state": "not_inspected_source_inventory_only",
-      "effect": "schema"
+      "effect": "schema",
+      "catalog_evidence": "PostgreSQL 16 pg_catalog of the compiled Chatom d8a319c3b83daad8aed37ea2df9349b3371e7f24 PostgreSQL DDL and the Messenger receipt table."
     }
   ],
   "limitations": [

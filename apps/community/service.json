@@ -60,6 +60,7 @@
       "moderation.prescreen_gate.resolve_held",
       "platform.lifecycle_school_directory.read",
       "platform.settings.snapshot_v2",
+      "platform.subject_erasure.authorize",
       "platform.transcript_cleanup.authorize",
       "school.actor_context.resolve",
       "school.audience.resolve",

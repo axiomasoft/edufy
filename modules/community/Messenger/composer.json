@@ -4,7 +4,14 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "axiomasoft/chatom": "dev-main",
+        "axiomasoft/chatom": "1.0.0",
+        "axiomasoft/chatom-forum": "1.0.0",
+        "axiomasoft/chatom-poll": "1.0.0",
+        "axiomasoft/chatom-voice-message": "1.0.0",
+        "axiomasoft/packman": "0.1.2",
+        "axiomasoft/packman-panels": "0.1.2",
+        "axiomasoft/packman-plugins": "0.1.2",
+        "axiomasoft/packman-schema": "0.1.2",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
@@ -24,6 +31,7 @@
         "edufy/messenger-transcript": "Optional transcript integration; install its Composer package and explicitly register its providers in a qualified owner composition."
     },
     "autoload": {
+        "classmap": ["src/Infrastructure/Chatom/MessengerChatomServiceProvider.php"],
         "psr-4": {
             "Messenger\\": "src/",
             "Messenger\\Database\\Factories\\": "database/factories/"
@@ -55,7 +63,8 @@
         },
         "laravel": {
             "providers": [
-                "Messenger\\MessengerServiceProvider"
+                "Messenger\\MessengerServiceProvider",
+                "Messenger\\Infrastructure\\Chatom\\MessengerChatomPackageServiceProvider"
             ]
         }
     },
