@@ -159,11 +159,11 @@ final class FakeMessengerDriver implements MessengerPort
         return new MessengerHistoryResult(messages: $messages);
     }
 
-    public function erase(string $subjectUserId): ErasurePortResult
+    public function erase(string $subjectUserId, ?string $requestId = null, string $scopeKind = 'all_spaces'): ErasurePortResult
     {
         FakeDriverGuard::assertAllowed();
         OwnerAdmission::require('community.infrastructure.drivers.fakemessengerdriver.erase');
-        unset($subjectUserId);
+        unset($subjectUserId, $requestId, $scopeKind);
 
         return new ErasurePortResult(
             implemented: false,

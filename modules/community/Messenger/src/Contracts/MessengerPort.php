@@ -46,5 +46,5 @@ interface MessengerPort
 
     public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult;
 
-    public function erase(string $subjectUserId): ErasurePortResult;
+    public function erase(string $subjectUserId, ?string $requestId = null, string $scopeKind = 'all_spaces'): ErasurePortResult;
 }

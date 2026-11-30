@@ -7,6 +7,7 @@ namespace Messenger\Tests\Feature;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Data\CreateChannel;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumSpaceProvider;
@@ -19,14 +20,17 @@ use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Contracts\Operations;
-use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Testing\TestResourceGuard;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -38,13 +42,14 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Messenger\Application\Ports\Files\FileReferenceVisibility;
 use Messenger\Application\Ports\Platform\ErasurePortResult;
+use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Messenger\Contracts\ChannelKind;
+use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\ModerationRecord;
-use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
 use Messenger\Infrastructure\Chatom\Erasure\PlatformSubjectErasureAuthorizer;
 use Messenger\Infrastructure\Chatom\Erasure\TenantSpaceErasureDriver;
 use Messenger\Infrastructure\Chatom\FileReferenceDocument;
@@ -53,6 +58,7 @@ use Messenger\Infrastructure\Chatom\HideMessageCommand;
 use Messenger\Infrastructure\Chatom\MessengerChatomPlugin;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
 use Messenger\Infrastructure\Chatom\ReleaseHeldCommand;
+use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
 use Psr\Http\Message\RequestInterface;
 
 final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
@@ -62,7 +68,7 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['messenger.chatom.enabled' => true]);
+        config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true]);
         app()->register(MessengerChatomServiceProvider::class);
     }
 
@@ -77,7 +83,7 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
             self::assertFalse($cached['packman']['schema']['auto_load_migrations']);
 
             self::assertSame('1.0.0', (new MessengerChatomPlugin)->manifest()->version);
-            $pipelines = app(CompiledPipelines::class);
+            $pipelines = app(RuntimeDefinitions::class)->pipelines;
             $phases = [Phase::Authorize, Phase::Lock, Phase::Reauthorize, Phase::Persist];
             foreach ([MessengerChatomPlugin::HIDE, MessengerChatomPlugin::RELEASE] as $operation) {
                 $stages = array_values(array_filter($pipelines->get($operation)->stages, static fn ($stage) => $stage->owner === 'edufy.messenger'));
@@ -132,9 +138,12 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
             $legacy = new MessageDocument($ref->schemaVersion, [[
                 'type' => 'paragraph', 'content' => [['type' => 'mention', 'attrs' => ['userId' => $peer->id]]],
             ]]);
-            $this->expectException(MessageRejectedException::class);
-            $this->expectExceptionMessage('mention_missing_actor_id');
-            $messages->send(new SendMessage($channel, $author, $legacy, $space));
+            try {
+                $messages->send(new SendMessage($channel, $author, $legacy, $space));
+                self::fail('Chatom accepted a legacy mention without an actor ID.');
+            } catch (MessageRejectedException $e) {
+                self::assertSame('content_invalid:mention_missing_actor_id', $e->reason()->code());
+            }
         });
     }
 
@@ -199,7 +208,7 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
                 }
             };
             app()->instance(TenantSpaceErasureDriver::class, $driver);
-            $this->assertRefused($this->erase($subject, (string) Str::uuid7(), $scope), $failure);
+            $this->assertRefused($this->eraseThroughPort($subject, (string) Str::uuid7(), $scope), $failure);
         }
     }
 
@@ -211,13 +220,13 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
         $request = (string) Str::uuid7();
 
         $this->authorize(authorized: false);
-        $this->assertRefused($this->erase($subject, $request), 'subject_erasure_denied');
+        $this->assertRefused($this->eraseThroughPort($subject, $request), 'subject_erasure_denied');
 
         $this->authorize(held: true);
-        $this->assertRefused($this->erase($subject, $request), 'legal_hold_active', held: 1);
+        $this->assertRefused($this->eraseThroughPort($subject, $request), 'legal_hold_active', held: 1);
 
         $this->authorize();
-        $this->assertRefused($this->erase($subject, $request), 'legal_hold_active', held: 1, scanned: 2);
+        $this->assertRefused($this->eraseThroughPort($subject, $request), 'legal_hold_active', held: 1, scanned: 2);
         self::assertTrue(DB::table('chatom_messages')->where('id', $defaultMessage)->exists());
         self::assertTrue(DB::table('chatom_forum_messages')->where('id', $forumMessage)->exists());
         self::assertSame(0, DB::table('chatom_receipts')->where('operation', 'edufy.subject-erasure')->count());
@@ -226,6 +235,14 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
     public function test_exact_scope_purges_records_and_persists_an_idempotent_completion(): void
     {
         $this->authorize();
+        app()->instance(LifecycleSchoolDirectory::class, new class implements LifecycleSchoolDirectory
+        {
+            public function schoolIds(): iterable
+            {
+                return [];
+            }
+        });
+
         $subject = (string) Str::uuid7();
         $default = $this->seedMessage('default', $subject);
         $forum = $this->seedMessage('forum', $subject);
@@ -233,25 +250,24 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
         $this->seedHide('chatom_forum_message_hides', $forum, $subject);
 
         $request = (string) Str::uuid7();
-        $result = $this->erase($subject, $request);
-        self::assertTrue($result->implemented);
-        self::assertTrue($result->success, $result->failureReason ?? '');
-        self::assertSame(['spaces_scanned' => 2, 'messages_purged' => 2, 'tombstones_written' => 2, 'held' => 0], $result->counts);
+        $report = $this->eraseThroughHandler($subject, $request, 'all_spaces');
+        self::assertSame('anonymize', $report->action);
+        self::assertSame(['host_rows_anonymized' => 0, 'port_not_implemented' => 0, 'port_failed' => 0, 'port_erased' => 6], $report->counts);
         self::assertSame(['default', 'forum'], json_decode(DB::table('msg_erasure_receipts')->where('request_id', $request)->value('spaces_scanned'), true));
         foreach (['chatom' => $default, 'chatom_forum' => $forum] as $prefix => $message) {
             self::assertFalse(DB::table($prefix.'_messages')->where('id', $message)->exists());
             self::assertFalse(DB::table($prefix.'_message_hides')->where('message_id', $message)->exists());
             self::assertSame('resource_purged', DB::table($prefix.'_receipts')->where('resource_id', $message)->value('retention'));
         }
-        self::assertEquals($result, $this->erase($subject, $request));
+        self::assertEquals($report, $this->eraseThroughHandler($subject, $request, 'all_spaces'));
         self::assertSame(1, DB::table('msg_erasure_receipts')->count());
 
         $narrowSubject = (string) Str::uuid7();
         $narrowRequest = (string) Str::uuid7();
         $default = $this->seedMessage('default', $narrowSubject);
         $forum = $this->seedMessage('forum', $narrowSubject);
-        $narrow = $this->erase($narrowSubject, $narrowRequest, 'default');
-        self::assertTrue($narrow->success, $narrow->failureReason ?? '');
+        $narrow = $this->eraseThroughHandler($narrowSubject, $narrowRequest, 'default');
+        self::assertSame(['host_rows_anonymized' => 0, 'port_not_implemented' => 0, 'port_failed' => 0, 'port_erased' => 3], $narrow->counts);
         self::assertFalse(DB::table('chatom_messages')->where('id', $default)->exists());
         self::assertTrue(DB::table('chatom_forum_messages')->where('id', $forum)->exists());
         self::assertSame(['default'], json_decode(DB::table('msg_erasure_receipts')->where('request_id', $narrowRequest)->value('spaces_scanned'), true));
@@ -281,9 +297,45 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
         app()->instance(PlatformSubjectErasureAuthorizer::class, new PlatformSubjectErasureAuthorizer($wire));
     }
 
-    private function erase(string $subject, string $request, string $scope = 'all_spaces'): ErasurePortResult
+    private function eraseThroughPort(string $subject, string $request, string $scope = 'all_spaces'): ErasurePortResult
     {
-        return $this->platform(fn () => app(ChatomMessengerDriver::class)->erase($subject, $request, $scope));
+        return $this->withErasureAdmission(fn () => app(MessengerPort::class)->erase($subject, $request, $scope));
+    }
+
+    private function eraseThroughHandler(string $subject, string $request, string $scope): ErasureReport
+    {
+        $handlerClass = app(LocalLifecycleRegistry::class)->snapshot()['erasures']['msg_host']['handler'];
+        $handler = app($handlerClass);
+        self::assertInstanceOf(MessengerErasureHandler::class, $handler);
+
+        return $this->withErasureAdmission(fn () => $handler->erase($subject, requestId: $request, scopeKind: $scope));
+    }
+
+    private function withErasureAdmission(callable $action): mixed
+    {
+        $catalog = ServiceCatalog::read('capabilities.json');
+        foreach ([
+            'community.infrastructure.drivers.messengerdrivermanager.erase',
+            'community.infrastructure.erasure.messengererasurehandler.erase',
+        ] as $id) {
+            $catalog['capabilities'][$id]['available'] = true;
+        }
+
+        $base = TestResourceGuard::storageRoot().'/messenger-erasure-'.Str::uuid7();
+        $directory = $base.'/bootstrap/catalog';
+        mkdir($directory, 0700, true);
+        foreach (['modules.json', 'data-ownership.json'] as $name) {
+            copy(ServiceCatalog::path($name), $directory.'/'.$name);
+        }
+        file_put_contents($directory.'/capabilities.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+
+        $original = $this->app->basePath();
+        $this->app->setBasePath($base);
+        try {
+            return $this->platform($action);
+        } finally {
+            $this->app->setBasePath($original);
+        }
     }
 
     private function platform(callable $action): mixed
