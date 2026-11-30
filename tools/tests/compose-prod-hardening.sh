@@ -296,7 +296,7 @@ function violations(array $config, array $expected): array
         }
     }
     $infra = [
-        'pgsql' => ['/var/lib/postgresql/data', 'pgvector/pgvector:pg16@sha256:a36250871de0833b8757561c72f2477ef1ddd1101afa4e617fb552e0de514c6b'],
+        'pgsql' => ['/var/lib/postgresql', 'pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5'],
         'redis' => ['/data', 'redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99'],
     ];
     foreach ($infra as $name => [$target, $image]) {
@@ -403,7 +403,7 @@ $negative = [
     'school-scheduler.volumes.storage' => static function (array &$s): void { unset($s['school-scheduler']['volumes'][0]['volume']['nocopy']); },
     'redis.volumes' => static function (array &$s): void { $s['redis']['volumes'][0]['volume']['nocopy'] = true; },
     'redis.command' => static function (array &$s): void { $s['redis']['command'][8] = 'allkeys-lru'; },
-    'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql/data']; },
+    'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql']; },
 ];
 foreach ($negative as $property => $mutate) {
     $broken = $config;

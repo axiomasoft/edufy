@@ -1,7 +1,7 @@
 # A1 historical baseline only. Never merged with development Compose.
 services:
   pgsql:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
     labels: &labels
       net.edufy.purpose: a1-legacy-baseline
       net.edufy.test-run: ${TEST_RUN_ID:?required}
@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: disposable-baseline-only
       POSTGRES_DB: postgres
     tmpfs:
-      - /var/lib/postgresql/data:rw,size=2147483648
+      - /var/lib/postgresql:rw,size=2147483648
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U edufy_baseline -d postgres']
       interval: 1s

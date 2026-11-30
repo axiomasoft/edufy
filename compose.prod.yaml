@@ -1048,10 +1048,10 @@ services:
       HEALTHCHECK_PATH: '/up'
 
   pgsql:
-    image: pgvector/pgvector:pg16@sha256:a36250871de0833b8757561c72f2477ef1ddd1101afa4e617fb552e0de514c6b
+    image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
     restart: unless-stopped
     volumes:
-      - pgsql_data:/var/lib/postgresql/data
+      - pgsql_data:/var/lib/postgresql
     environment:
       POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE}
       POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME}

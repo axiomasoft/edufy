@@ -7,7 +7,7 @@
 #   docker compose -f docker/compose.tools.yaml run --rm --entrypoint composer tools -d tools install
 #   docker compose -f docker/compose.tools.yaml run --rm tools tools/vendor/bin/phpstan --version
 #
-# Profile "baseline" adds a disposable PostgreSQL 16 (+pgvector) on tmpfs reachable as pgsql:5432,
+# Profile "baseline" adds a disposable PostgreSQL 19 (+pgvector) on tmpfs reachable as pgsql:5432,
 # used by tools/bin/legacy-baseline with a per-run project name (-p edufy-p0-<TEST_RUN_ID>).
 # Private sources are fetched on the host by tools/bin/fetch-private (needs git) into .private/.
 x-labels: &labels
@@ -104,14 +104,14 @@ services:
   # name; data on tmpfs, no published ports, removed with `down -v`.
   pgsql:
     profiles: [baseline, db]
-    image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+    image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
     labels: *labels
     environment:
       POSTGRES_USER: edufy_baseline
       POSTGRES_PASSWORD: disposable-baseline-only
       POSTGRES_DB: postgres
     tmpfs:
-      - /var/lib/postgresql/data:rw,size=2147483648
+      - /var/lib/postgresql:rw,size=2147483648
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U edufy_baseline -d postgres']
       interval: 1s

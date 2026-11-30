@@ -9,7 +9,7 @@ $root = dirname(__DIR__, 3);
 $service = $argv[1];
 $images = ['edufy/tools:local'];
 if (($argv[2] ?? '') === '1') {
-    $images[] = 'pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a';
+    $images[] = 'pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5';
 }
 foreach ($images as $image) {
     $rc = \EdufyTools\timingSpan('readiness.image', static function () use ($image): int {

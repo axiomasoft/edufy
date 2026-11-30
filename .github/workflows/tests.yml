@@ -223,7 +223,7 @@ jobs:
           name: isolation-${{ matrix.service }}
           path: isolation-report/
 
-  # Clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db) with the LOGIN
+  # Clean install of every owner schema on a fresh PostgreSQL 19 + pgvector (tools/bin/db) with the LOGIN
   # role model (<schema>_owner NOLOGIN, _migrator, _maintenance, _runtime): each app migrates only its own schema as its
   # migrator; catalog vs data-ownership (V1-V6), 0 cross-schema FKs, school-local FKs kept, re-migrating one service
   # leaves the other schemas byte-identical, privilege matrix under the real LOGINs, maintenance-only DDL, worker
@@ -233,7 +233,7 @@ jobs:
     name: DB clean install (owner schemas, roles, grants)
     services:
       pgsql:
-        image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+        image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
         env:
           POSTGRES_USER: edufy_ci_admin
           POSTGRES_PASSWORD: disposable-ci-only
@@ -375,7 +375,7 @@ jobs:
             docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_pkg_$p --entrypoint bash tools -c "cd packages/$p && vendor/bin/phpunit"
           done
 
-      - name: Disposable PostgreSQL 16
+      - name: Disposable PostgreSQL 19
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db up -d --wait pgsql
 
       - name: Chassis database suites (runtime tenant guard + metadata cache, testing guarded ModuleTestCase) on run-owned databases
@@ -551,7 +551,7 @@ jobs:
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$owner install --prefer-dist --no-interaction --no-progress
           done
 
-      - name: Disposable PostgreSQL 16
+      - name: Disposable PostgreSQL 19
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db up -d --wait pgsql
 
       - name: Service and module suites
