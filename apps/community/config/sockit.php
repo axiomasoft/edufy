@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-$host = (string) env('DB_HOST', 'pgsql');
+// The community connection inherits Laravel's pgsql endpoint, including its loopback default.
+$host = (string) env('DB_HOST', '127.0.0.1');
 $port = (int) env('DB_PORT', 5432);
 $address = env('SOCKIT_PG_ADDRESS');
 $aliases = [];
