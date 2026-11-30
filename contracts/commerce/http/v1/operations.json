@@ -1077,6 +1077,162 @@
           }
         }
       }
+    },
+    {
+      "id": "commerce.quota.delegations.assign",
+      "method": "POST",
+      "path": "/internal/v1/quota-delegations/assign",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "quota.delegations.assign.request.schema.json",
+      "responses": {
+        "200": "quota.delegations.assign.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.quota.delegations.assign",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000d000",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "quota.delegations.assign"
+          },
+          "payload": {
+            "owner_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "assignment_id": "01920000-0000-7000-8000-000000000001",
+            "effective_at": "2026-12-01T00:00:00Z",
+            "action": "ministry_year",
+            "quantity_minor": "1000"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000d000",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.quota.delegations.sublimit",
+      "method": "POST",
+      "path": "/internal/v1/quota-delegations/sublimit",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "quota.delegations.sublimit.request.schema.json",
+      "responses": {
+        "200": "quota.delegations.sublimit.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.quota.delegations.sublimit",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000d001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "quota.delegations.sublimit"
+          },
+          "payload": {
+            "owner_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "assignment_id": "01920000-0000-7000-8000-000000000001",
+            "effective_at": "2026-12-01T00:00:00Z",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "from_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "beneficiary_ref": "school:01920000-0000-7000-8000-000000000001",
+            "cadence": "monthly",
+            "limit_minor": "300"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000d001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.quota.delegations.transfer",
+      "method": "POST",
+      "path": "/internal/v1/quota-delegations/transfer",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "quota.delegations.transfer.request.schema.json",
+      "responses": {
+        "200": "quota.delegations.transfer.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.quota.delegations.transfer",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000d002",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "quota.delegations.transfer"
+          },
+          "payload": {
+            "owner_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "assignment_id": "01920000-0000-7000-8000-000000000001",
+            "effective_at": "2026-12-01T00:00:00Z",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "quantity_minor": "50"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000d002",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

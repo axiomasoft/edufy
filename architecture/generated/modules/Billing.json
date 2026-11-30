@@ -45,6 +45,8 @@
     "bil_payment_webhooks",
     "bil_payments",
     "bil_reservations",
+    "bil_tariffler_grant_receipts",
+    "bil_tariffler_pool_refs",
     "bil_wire_commands",
     "billium_adjustment",
     "billium_allocation",
@@ -252,7 +254,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 72,
+    "Feature": 74,
     "Integration": 0,
     "Unit": 9
   }

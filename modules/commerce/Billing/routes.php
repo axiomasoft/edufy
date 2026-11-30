@@ -24,3 +24,6 @@ Route::post('/internal/v1/documents/list', CommerceWireController::class);
 Route::post('/internal/v1/payments/reconcile', CommerceWireController::class);
 Route::post('/internal/v1/credit-policies/manage', CommerceWireController::class);
 Route::post('/internal/v1/tariffs/manage', CommerceWireController::class);
+foreach (['assign', 'sublimit', 'transfer'] as $verb) {
+    Route::post('/internal/v1/quota-delegations/'.$verb, CommerceWireController::class);
+}

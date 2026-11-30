@@ -3745,6 +3745,21 @@
       "available": true,
       "owner": "commerce",
       "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.quota.delegations.assign": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.sublimit": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.transfer": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
     }
   }
 }

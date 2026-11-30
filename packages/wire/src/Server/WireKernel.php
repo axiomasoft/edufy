@@ -150,7 +150,13 @@ final class WireKernel
             }
 
             return $response;
+        } catch (RetryableTransactionException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            if ($this->registry instanceof RetryableAtomicIdempotencyRegistry && $op->isCommand()
+                && ($retryable = RetryableTransactionException::fromThrowable($e)) !== null) {
+                throw $retryable;
+            }
             $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service, 'exception' => $e::class]);
 
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);

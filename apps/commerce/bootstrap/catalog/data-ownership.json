@@ -3,7 +3,7 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 208,
+    "module_migrations": 209,
     "root_migrations": 2,
     "package_migrations": 19,
     "models": 162,
@@ -16,7 +16,7 @@
       "function": 129,
       "partition_family": 3,
       "sequence": 130,
-      "table": 320,
+      "table": 322,
       "trigger": 99
     },
     "links": 3805,
@@ -10335,6 +10335,50 @@
       ],
       "identity_arguments": "",
       "status": "installed"
+    },
+    {
+      "id": "table:bil_tariffler_pool_refs",
+      "name": "bil_tariffler_pool_refs",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000200_create_bil_tariffler_pool_refs_and_grant_receipts_tables.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000200_create_bil_tariffler_pool_refs_and_grant_receipts_tables.php",
+        "line": 15,
+        "sha256": "02f61d04871e07d034272554f6fb9196304ceb31b0cc5d370577ece458775806"
+      },
+      "ownership_basis": "Billing maps quota pool references and grant occurrences to committed Tariffler identifiers.",
+      "owning_slice": "P6.2",
+      "status": "installed",
+      "models": []
+    },
+    {
+      "id": "table:bil_tariffler_grant_receipts",
+      "name": "bil_tariffler_grant_receipts",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000200_create_bil_tariffler_pool_refs_and_grant_receipts_tables.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000200_create_bil_tariffler_pool_refs_and_grant_receipts_tables.php",
+        "line": 25,
+        "sha256": "02f61d04871e07d034272554f6fb9196304ceb31b0cc5d370577ece458775806"
+      },
+      "ownership_basis": "Billing maps quota pool references and grant occurrences to committed Tariffler identifiers.",
+      "owning_slice": "P6.2",
+      "status": "installed",
+      "models": []
     }
   ],
   "migrations": [
@@ -11562,6 +11606,29 @@
       ],
       "effect": "schema",
       "catalog_evidence": "DDL inventory from host migration and Tariffler 1242ef21d1a1e68bd027cb3c4171982f086dd2ce"
+    },
+    {
+      "path": "modules/commerce/Billing/database/migrations/2026_12_04_000200_create_bil_tariffler_pool_refs_and_grant_receipts_tables.php",
+      "sha256": "02f61d04871e07d034272554f6fb9196304ceb31b0cc5d370577ece458775806",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_tariffler_pool_refs",
+        "table:bil_tariffler_grant_receipts"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_tariffler_pool_refs",
+        "table:bil_tariffler_grant_receipts",
+        "table:trf_pools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

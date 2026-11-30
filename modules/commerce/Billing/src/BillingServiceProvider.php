@@ -133,6 +133,22 @@ use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
+use Edufy\Wire\Server\RetryableAtomicIdempotencyRegistry;
+use Billing\Presentation\Internal\QuotaDelegationHandlers;
+use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
+use Billing\Infrastructure\Tariffler\PreparedReserveCommand;
+use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
+use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
+use Tariffler\Core\Contracts\AuthorityVerifier;
+use Tariffler\Core\Data\AccessQuery;
+use Tariffler\Core\Data\AuthorityProof;
+use Tariffler\Core\Data\AuthorityEvidence;
+use Tariffler\Core\Data\CommandIdentity;
+use Tariffler\Core\Data\Ref;
+use Tariffler\Core\Enums\EvidenceOutcome;
+use Tariffler\Quotas\Data\ReservationReceipt;
+use Tariffler\Quotas\Usage\ReserveUsage;
+use Illuminate\Database\PostgresConnection;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireConfigurationError;
 use Edufy\Wire\WireException;
@@ -353,10 +369,14 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->when(EdufyAuthorityVerifier::class)->needs(\Closure::class)->give(
             fn () => $this->billingProfileOwnerClient(...),
         );
+        $this->app->bind(PreparedTarifflerReservePort::class, TarifflerReserveAdapter::class);
+        $this->app->extend(AuthorityVerifier::class, static fn ($verifier, $app) =>
+            new QuotaHierarchyAuthority($verifier, $app->make(EdufyAuthorityVerifier::class),
+                $app->make(EdufyCoverageEvidence::class), $app->make(VerifiedAuthorPort::class), $app->make(TarifflerPoolRefRepository::class)));
         $this->app->bind(BillingRouteSupport::class, EdufyQualifiedBillingRoute::class);
         $this->app->scoped(AuthorityRevocationConsumer::class);
         AuthorityRevocationConsumer::register($this->app);
-        foreach ([OverageConsentHandlers::class, CreditPolicyHandlers::class, TariffManageHandlers::class] as $handler) {
+        foreach ([OverageConsentHandlers::class, CreditPolicyHandlers::class, TariffManageHandlers::class, QuotaDelegationHandlers::class] as $handler) {
             $this->app->scoped($handler);
         }
     }
@@ -376,12 +396,12 @@ final class BillingServiceProvider extends ServiceProvider
             $app->make(Application\Profiles\TransitionLegalEntityStatus::class),
             fn (string $owner): WireClient => $this->billingProfileOwnerClient($owner),
         ));
-        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new RetryableAtomicIdempotencyRegistry(new PostgresIdempotencyRegistry(
             query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
             inTransaction: static fn (): bool => DB::transactionLevel() > 0,
             transaction: static fn (callable $operation) => DB::transaction($operation),
             table: 'bil_wire_commands', owner: 'commerce',
-        ));
+        )));
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->wireContractsDir());
             $handlers = new HandlerRegistry($catalog, 'commerce');
@@ -407,6 +427,12 @@ final class BillingServiceProvider extends ServiceProvider
                 $handlers->bind($operation,
                     fn ($r) => TariffManageHandlers::inCommand(fn () => $this->app->make($handler)->handle($r)),
                     fn ($r) => $this->app->make($handler)->authorize($r));
+            }
+            foreach (['assign', 'sublimit', 'transfer'] as $verb) {
+                $handlers->bind(operationId: 'commerce.quota.delegations.'.$verb,
+                    handler: fn ($r) => $this->app->make(QuotaDelegationHandlers::class)->handle($r),
+                    authorize: fn ($r) => $this->app->make(QuotaDelegationHandlers::class)->authorize($r),
+                    prepare: fn ($r, $hash, $actor) => $this->app->make(QuotaDelegationHandlers::class)->prepare($r, $hash, $actor));
             }
             $entries = config('commerce.wire.credentials');
 
@@ -660,6 +686,90 @@ final class BillingServiceProvider extends ServiceProvider
         $candidate = dirname(base_path(), 2).'/contracts';
 
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
+    }
+}
+
+final readonly class TarifflerReserveAdapter implements PreparedTarifflerReservePort
+{
+    public function __construct(private ReserveUsage $usage, private EdufyAuthorityVerifier $authority,
+        private TarifflerPoolRefRepository $pools) {}
+
+    public function prepareReserve(CommandIdentity $identity, AccessQuery $query, string $meter, string $maximum): PreparedReserveCommand
+    {
+        return new PreparedReserveCommand($this->authority->forCommand($identity,
+            fn () => $this->usage->prepareReserve($identity, $query, $meter, $maximum)));
+    }
+
+    public function executePreparedReserve(PostgresConnection $db, PreparedReserveCommand $prepared): ReservationReceipt
+    {
+        foreach ($prepared->command->proof?->evidences ?? [] as $head) {
+            if ($head->authorityRef == AuthorityRevocationConsumer::authority('quota_topup')) {
+                $db->table('trf_spaces')->where('id', $prepared->command->identity->space->externalId)->sharedLock()->firstOrFail();
+                if (!$this->pools->hasVerifiedProfile($head->streamScopeRef, lock: true)) {
+                    throw new WireException(ErrorCode::Forbidden);
+                }
+            }
+        }
+        return $this->usage->executePreparedReserve($db, $prepared->command);
+    }
+}
+
+/** Tie shared region/network edges to the same live school profile and jurisdiction checked for spending. */
+final readonly class QuotaHierarchyAuthority implements AuthorityVerifier
+{
+    public function __construct(private AuthorityVerifier $inner,
+        private EdufyAuthorityVerifier $owner, private EdufyCoverageEvidence $heads,
+        private VerifiedAuthorPort $tutors, private TarifflerPoolRefRepository $pools) {}
+
+    public function verify(AccessQuery $query, string $action, ?string $operationKey = null): AuthorityProof
+    {
+        if (DB::transactionLevel() > 0) {
+            // The ministry explanation carries a previously authorized snapshot.
+            return $this->inner->verify($query, $action, $operationKey);
+        }
+        $subject = $query;
+        if ($query->serviceContext === 'school_lesson' && $query->beneficiary->type === 'tutor'
+            && $query->seller?->type === 'school' && $query->actor->externalId === $query->beneficiary->externalId
+            && $this->tutors->isVerifiedAuthorForUser($query->actor->externalId)) {
+            $subject = new AccessQuery($query->space, $query->actor, $query->seller, $query->featureKey, $query->serviceContext);
+        }
+        $proof = $this->inner->verify($subject, $action, $operationKey);
+        $evidence = $proof->evidences;
+        foreach ($proof->evidences as $item) {
+            if ($item->authorityRef != AuthorityRevocationConsumer::authority('ministry_delegation')
+                || $item->outcome !== EvidenceOutcome::Allow) {
+                continue;
+            }
+            $profile = $this->owner->schoolProfile($item->streamScopeRef->externalId);
+            $previous = $item->subjectScopeRef;
+            $profileHead = array_find($proof->evidences, static fn ($head) =>
+                $head->authorityRef == AuthorityRevocationConsumer::authority('billing_profile') && $head->streamScopeRef == $item->streamScopeRef);
+            if ($profile['ministry_id'] !== $previous->externalId || $profileHead?->expectedEpoch !== 2 * $profile['billing_profile_revision']) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+            if ($profile['billing_mode'] === 'delegated_plus_topup' && $this->pools->hasVerifiedProfile($item->streamScopeRef)) {
+                $school = $item->streamScopeRef;
+                $evidence[] = $this->link($query, $item, 'quota_topup', $school, $school);
+            }
+            foreach (['region', 'network'] as $level) {
+                if (!isset($profile[$level.'_id'])) {
+                    continue;
+                }
+                $node = new Ref('edufy', $level, $profile[$level.'_id']);
+                // The school-specific, revisioned profile head in the original proof fences these structural links.
+                $evidence[] = $this->link($query, $item, 'quota_hierarchy', $previous, $node);
+                $previous = $node;
+            }
+        }
+        return new AuthorityProof($action, $query->actor, $query->beneficiary,
+            $query->serviceContext, $operationKey, $evidence);
+    }
+
+    private function link(AccessQuery $query, AuthorityEvidence $observed, string $kind, Ref $stream, Ref $subject): AuthorityEvidence
+    {
+        $head = $this->heads->attest($query, $observed->scope, $kind, $stream, $subject, 0, true);
+        return new AuthorityEvidence($head->authorityRef, $stream, $subject, $head->expectedEpoch, $head->minimumSourceSeq,
+            $head->checkedAt, min($head->validUntil, $observed->validUntil), $observed->scope, $head->outcome, $observed->digest);
     }
 }
 

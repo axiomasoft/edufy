@@ -992,6 +992,21 @@
       "owner": "commerce",
       "reason": "json_dispatcher_pending"
     },
+    "commerce.quota.delegations.assign": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.sublimit": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.transfer": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
     "commerce.view.render": {
       "available": false,
       "owner": "commerce",
