@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/drive.nodes.list.response.schema.json",
+  "title": "files.drive.nodes.list response",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_id",
+            "items",
+            "next_cursor"
+          ],
+          "properties": {
+            "drive_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "node_id",
+                  "parent_node_id",
+                  "kind",
+                  "name",
+                  "content_type",
+                  "size_bytes",
+                  "revision_id",
+                  "blob_ref",
+                  "encrypted",
+                  "scan_status",
+                  "active_legal_hold_until",
+                  "updated_at"
+                ],
+                "properties": {
+                  "node_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "parent_node_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "enum": [
+                      "folder",
+                      "file",
+                      "document"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180
+                  },
+                  "content_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 128
+                  },
+                  "size_bytes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "revision_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "blob_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                  },
+                  "encrypted": {
+                    "type": "boolean"
+                  },
+                  "scan_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "clean",
+                      "pending",
+                      "infected",
+                      "failed",
+                      "legacy_unscanned",
+                      null
+                    ]
+                  },
+                  "active_legal_hold_until": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "next_cursor": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

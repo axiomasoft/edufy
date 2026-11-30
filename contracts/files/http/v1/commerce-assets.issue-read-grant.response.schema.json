@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/commerce-assets.issue-read-grant.response.schema.json",
+  "title": "files.commerce_assets.issue_read_grant response",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grant_id",
+            "delivery_mode",
+            "stream_url",
+            "expires_at",
+            "node_id",
+            "revision_id",
+            "blob_ref",
+            "sha256",
+            "content_type",
+            "size_bytes",
+            "encrypted"
+          ],
+          "properties": {
+            "grant_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "delivery_mode": {
+              "enum": [
+                "stream_grant",
+                "direct_signed"
+              ]
+            },
+            "stream_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "blob_ref": {
+              "type": "string",
+              "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "content_type": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "encrypted": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,7 +23,15 @@
     "files.attach_file.attach",
     "files.attachments.prepare",
     "files.attachments.status",
+    "files.commerce_assets.issue_read_grant",
+    "files.crm_vault.ensure_folder",
+    "files.documents.apply_legal_hold",
+    "files.documents.issue_read_grant",
+    "files.documents.store_immutable",
+    "files.documents.uploads.init",
+    "files.documents.verify_integrity",
     "files.downloads.authorize",
+    "files.drive.nodes.list",
     "files.has_attachment.has_attachment",
     "files.references.visibility",
     "files.replace_attachments.replace",
@@ -81,7 +89,7 @@
   },
   "service": "files",
   "tests": {
-    "Feature": 22,
+    "Feature": 24,
     "Integration": 0,
     "Unit": 10
   }

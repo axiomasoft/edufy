@@ -12,6 +12,46 @@
       "owner": "files",
       "reason": "Owner business protocols and integration acceptance pending."
     },
+    "files.commerce_assets.issue_read_grant": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.crm_vault.ensure_folder": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.apply_legal_hold": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.issue_read_grant": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.store_immutable": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.uploads.init": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.verify_integrity": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.drive.nodes.list": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
     "files.erasure.coordinator": {
       "available": false,
       "owner": "files",

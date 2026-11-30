@@ -31,6 +31,7 @@ use Files\Contracts\ResolveDownload;
 use Files\Contracts\UploadFile;
 use Files\Domain\Models\File;
 use Files\Domain\Models\WireCommand;
+use Files\Domain\Retention\StatutoryRetentionCalculator;
 use Files\Infrastructure\Clients\HttpCanonicalActor;
 use Files\Infrastructure\Clients\HttpObjectPermission;
 use Files\Infrastructure\Erasure\FileErasureHandler;
@@ -41,7 +42,9 @@ use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Files\Infrastructure\Vaulter\VaulterFileCustody;
+use Files\Infrastructure\Vaulter\LegalHoldLockService;
 use Files\Presentation\Console\VerifyRecoveryCommand;
+use Files\Presentation\Internal\DocumentVaultHandlers;
 use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
@@ -137,6 +140,8 @@ final class FilesServiceProvider extends ServiceProvider
             transaction: static fn (callable $operation) => DB::transaction($operation),
             table: (new WireCommand)->getTable(), owner: 'files',
         ));
+        $this->app->when([StatutoryRetentionCalculator::class, LegalHoldLockService::class])
+            ->needs('$configuredMinYears')->give(fn () => (int) config('files.vaulter.retention.accounting_min_years', 5));
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'files');
@@ -154,6 +159,8 @@ final class FilesServiceProvider extends ServiceProvider
             $handlers->bind('files.archive_attachments.archive_file_if_archived', fn ($request) => DB::transaction(fn () => $handler->archiveFileIfArchived($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.archive_attachments.release_expired', fn ($request) => DB::transaction(fn () => $handler->releaseExpired($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.has_attachment.has_attachment', fn ($request) => $handler->hasAttachment($request));
+
+            $this->app->make(DocumentVaultHandlers::class)->bind($handlers);
 
             return new WireKernel(
                 catalog: $catalog,

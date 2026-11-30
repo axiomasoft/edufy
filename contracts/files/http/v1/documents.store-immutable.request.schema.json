@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/documents.store-immutable.request.schema.json",
+  "title": "files.documents.store_immutable request",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "scope": {
+      "$ref": "../../../_shared/scope.schema.json",
+      "description": "Use the operation purpose with a .test suffix for the test vault. The unsuffixed purpose or .live addresses the live vault."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drive_profile",
+        "folder_path",
+        "filename",
+        "content_type",
+        "document_category",
+        "legal_hold",
+        "properties",
+        "expected_sha256"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "content_base64",
+            "expected_sha256"
+          ],
+          "not": {
+            "required": [
+              "staged_upload_id"
+            ]
+          }
+        },
+        {
+          "required": [
+            "staged_upload_id",
+            "expected_sha256"
+          ],
+          "not": {
+            "required": [
+              "content_base64"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "drive_profile": {
+          "enum": [
+            "billing-legal-docs",
+            "crm-school-vault",
+            "school-materials"
+          ]
+        },
+        "folder_path": {
+          "type": "string",
+          "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "content_type": {
+          "enum": [
+            "application/pdf",
+            "application/xml",
+            "text/xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "image/png",
+            "image/jpeg"
+          ]
+        },
+        "document_category": {
+          "enum": [
+            "invoice",
+            "act",
+            "upd",
+            "credit_note",
+            "correction",
+            "crm_contract"
+          ]
+        },
+        "reporting_year": {
+          "type": "integer",
+          "minimum": 2020,
+          "maximum": 2100
+        },
+        "content_base64": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20971520
+        },
+        "staged_upload_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "legal_hold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "properties": {
+            "reason": {
+              "enum": [
+                "statutory_accounting_402fz",
+                "litigation_hold",
+                "regulatory_audit"
+              ]
+            },
+            "requested_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          }
+        },
+        "properties": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "document_category": {
+            "enum": [
+              "invoice",
+              "act",
+              "upd",
+              "credit_note",
+              "correction"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reporting_year"
+        ]
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

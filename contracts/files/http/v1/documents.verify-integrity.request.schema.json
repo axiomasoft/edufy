@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/documents.verify-integrity.request.schema.json",
+  "title": "files.documents.verify_integrity request",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "scope": {
+      "$ref": "../../../_shared/scope.schema.json",
+      "description": "Use the operation purpose with a .test suffix for the test vault. The unsuffixed purpose or .live addresses the live vault."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "expected_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

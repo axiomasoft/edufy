@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/commerce-assets.issue-read-grant.request.schema.json",
+  "title": "files.commerce_assets.issue_read_grant request",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "scope": {
+      "$ref": "../../../_shared/scope.schema.json",
+      "description": "Use the operation purpose with a .test suffix for the test vault. The unsuffixed purpose or .live addresses the live vault."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "revision_id",
+        "blob_ref",
+        "actor_id",
+        "order_id",
+        "ttl_seconds",
+        "purpose"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "blob_ref": {
+          "type": "string",
+          "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "order_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ttl_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "disposition": {
+          "enum": [
+            "inline",
+            "attachment"
+          ]
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

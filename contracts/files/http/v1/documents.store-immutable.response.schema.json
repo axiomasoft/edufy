@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/documents.store-immutable.response.schema.json",
+  "title": "files.documents.store_immutable response",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_id",
+            "node_id",
+            "file_id",
+            "revision_id",
+            "blob_ref",
+            "sha256",
+            "size_bytes",
+            "encrypted",
+            "scan_status",
+            "legal_hold_id",
+            "effective_hold_until",
+            "statutory_floor_until"
+          ],
+          "properties": {
+            "drive_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "file_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "blob_ref": {
+              "type": "string",
+              "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "encrypted": {
+              "type": "boolean"
+            },
+            "scan_status": {
+              "enum": [
+                "clean"
+              ]
+            },
+            "legal_hold_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_hold_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "statutory_floor_until": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  }
+}

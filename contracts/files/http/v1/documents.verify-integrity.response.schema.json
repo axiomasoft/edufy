@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/documents.verify-integrity.response.schema.json",
+  "title": "files.documents.verify_integrity response",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_id",
+            "revision_id",
+            "blob_ref",
+            "verified",
+            "actual_sha256",
+            "expected_sha256",
+            "size_bytes",
+            "encrypted",
+            "scan_status",
+            "has_active_legal_hold",
+            "effective_hold_until"
+          ],
+          "properties": {
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "blob_ref": {
+              "type": "string",
+              "pattern": "^vaulter:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "actual_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "expected_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "encrypted": {
+              "type": "boolean"
+            },
+            "scan_status": {
+              "enum": [
+                "clean",
+                "pending",
+                "infected",
+                "failed",
+                "legacy_unscanned"
+              ]
+            },
+            "has_active_legal_hold": {
+              "type": "boolean"
+            },
+            "effective_hold_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  }
+}

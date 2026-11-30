@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/crm-vault.ensure-folder.response.schema.json",
+  "title": "files.crm_vault.ensure_folder response",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drive_id",
+            "node_id",
+            "folder_path",
+            "created"
+          ],
+          "properties": {
+            "drive_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "node_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "folder_path": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+            },
+            "created": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

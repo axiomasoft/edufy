@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/documents.apply-legal-hold.request.schema.json",
+  "title": "files.documents.apply_legal_hold request",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "scope": {
+      "$ref": "../../../_shared/scope.schema.json",
+      "description": "Use the operation purpose with a .test suffix for the test vault. The unsuffixed purpose or .live addresses the live vault."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drive_id",
+        "target_kind",
+        "target_id",
+        "reason",
+        "document_category"
+      ],
+      "properties": {
+        "drive_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "target_kind": {
+          "enum": [
+            "drive",
+            "subtree",
+            "node",
+            "file",
+            "revision"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "enum": [
+            "statutory_accounting_402fz",
+            "litigation_hold",
+            "regulatory_audit"
+          ]
+        },
+        "requested_until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "document_category": {
+          "enum": [
+            "invoice",
+            "act",
+            "upd",
+            "credit_note",
+            "correction",
+            "crm_contract"
+          ]
+        },
+        "reporting_year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2020,
+          "maximum": 2100
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}
