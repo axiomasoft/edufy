@@ -112,12 +112,6 @@ final class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        require_once __DIR__.'/Contracts/Segments/ActorSegmentResolver.php';
-
-        $config = $this->app['config'];
-        if (! $config->has('files.vaulter.edufy_platform_tenant_uuid')) {
-            $config->set('files.vaulter.edufy_platform_tenant_uuid', env('VAULTER_EDUFY_PLATFORM_TENANT_UUID'));
-        }
         $this->app->scopedIf(VerifiedAuthorPort::class, UnavailableVerifiedAuthorPort::class);
         $this->app->scoped(ActorSegmentResolver::class, EdufyActorSegmentResolver::class);
         $this->app->when(EdufyActorSegmentResolver::class)->needs(\Closure::class)->give(
@@ -127,6 +121,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->registerWire();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/billing.php', key: 'billing');
+        $this->mergeConfigFrom(path: $modulePath.'/config/vaulter.php', key: 'files.vaulter');
 
         $this->app->scoped(CreditLedger::class, CreditLedgerService::class);
         $this->app->scoped(CreditLedgerQuery::class, LedgerQueryRepository::class);

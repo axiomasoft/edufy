@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "db8e6b7ddef61a5ba36ae74f5e09852d",
+    "content-hash": "8eef3284d48496cfb5009d851a062d22",
     "packages": [
         {
             "name": "axiomasoft/packman",
@@ -660,9 +660,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Billing",
-                "reference": "55ec19480af1baa5d7e17e1ec24f45cb4837fe2f"
+                "reference": "8e736298953a407031fdfaba23aaf22c815e0515"
             },
             "require": {
+                "axiomasoft/tenant": "^1.0",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",

@@ -9,6 +9,7 @@
         "ext-ctype": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "axiomasoft/tenant": "^1.0",
         "edufy/billing": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/marketplace": "dev-main",
