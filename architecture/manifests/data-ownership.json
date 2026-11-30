@@ -10570,6 +10570,12 @@
           "line": 25,
           "sha256": "7c622e8b0236d2091664541b8eb8371a3bd3cc2e7f79f640a98b48c0995f81d7"
         }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+          "sha256": "58fc192d8394dfc022d93653ea6df9a4a991e5b1a2236f45fe4c6343a6cf591a"
+        }
       ]
     },
     {
@@ -12225,6 +12231,10 @@
         {
           "path": "modules/files/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
           "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
+        },
+        {
+          "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+          "sha256": "58fc192d8394dfc022d93653ea6df9a4a991e5b1a2236f45fe4c6343a6cf591a"
         }
       ],
       "models": [
@@ -41486,6 +41496,126 @@
       "runtime_privileges": [],
       "identity_arguments": "",
       "status": "installed"
+    },
+    {
+      "id": "table:v_outbox",
+      "name": "v_outbox",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_outbox_consumers",
+      "name": "v_outbox_consumers",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_outbox_deliveries",
+      "name": "v_outbox_deliveries",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_idempotency_keys",
+      "name": "v_idempotency_keys",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_blobs",
+      "name": "v_blobs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_blob_references",
+      "name": "v_blob_references",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
     }
   ],
   "migrations": [
@@ -49270,6 +49400,36 @@
       ],
       "effect": "schema",
       "catalog_evidence": "PostgreSQL 16 pg_catalog, commerce schema, DDL from billium@39cf0ef4ef564e80561c64ed8672a4d4ce89efd5"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+      "sha256": "58fc192d8394dfc022d93653ea6df9a4a991e5b1a2236f45fe4c6343a6cf591a",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:v_outbox",
+        "table:v_outbox_consumers",
+        "table:v_outbox_deliveries",
+        "table:v_idempotency_keys",
+        "table:v_blobs",
+        "table:v_blob_references"
+      ],
+      "alters": [
+        "table:att_files",
+        "table:att_uploads"
+      ],
+      "references": [
+        "table:v_blobs"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "requireFilesMigrator",
+        "packageMigrations"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

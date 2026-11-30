@@ -38,7 +38,13 @@
     "att_prepared_attachment_files",
     "att_prepared_attachments",
     "att_uploads",
-    "att_wire_commands"
+    "att_wire_commands",
+    "v_blob_references",
+    "v_blobs",
+    "v_idempotency_keys",
+    "v_outbox",
+    "v_outbox_consumers",
+    "v_outbox_deliveries"
   ],
   "passport": "modules/files/Files/CONTEXT.md",
   "path": "modules/files/Files/src/",
@@ -48,7 +54,7 @@
   },
   "service": "files",
   "tests": {
-    "Feature": 19,
+    "Feature": 20,
     "Integration": 0,
     "Unit": 10
   }

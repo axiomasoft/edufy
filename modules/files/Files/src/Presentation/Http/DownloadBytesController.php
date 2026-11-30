@@ -39,8 +39,8 @@ final class DownloadBytesController extends Controller
                 callerService: $caller->service,
                 principal: is_string($principal) && $principal !== '' ? $principal : null,
             );
-        } catch (DownloadDenied) {
-            return new Response('', 403, ['Cache-Control' => self::CACHE_CONTROL]);
+        } catch (DownloadDenied $error) {
+            return new Response($error->reason === 'file_scan_not_clean' ? $error->reason : '', 403, ['Cache-Control' => self::CACHE_CONTROL]);
         }
 
         $headers = [
@@ -59,7 +59,11 @@ final class DownloadBytesController extends Controller
         }
 
         $openStream = fn () => $this->receipts->openStream($download);
-        $stream = $openStream();
+        try {
+            $stream = $openStream();
+        } catch (DownloadDenied $error) {
+            return new Response($error->reason, 403, ['Cache-Control' => self::CACHE_CONTROL]);
+        }
 
         $send = static function () use ($stream): void {
             $out = null;

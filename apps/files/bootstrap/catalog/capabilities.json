@@ -17,6 +17,11 @@
       "owner": "files",
       "reason": "Lifecycle context coordinator owner contract pending."
     },
+    "files.migrations.execute": {
+      "available": true,
+      "owner": "files",
+      "reason": "Owner schema installed by tools/bin/db migrate as files_migrator"
+    },
     "files.queue.delivery": {
       "available": false,
       "owner": "files",

@@ -46,9 +46,26 @@ use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
-use Vaulter\Media\Cas\FlysystemStorageDriver;
-use Vaulter\Media\Cas\Sha256ContentStore;
-use Vaulter\Media\Configuration\MediaConfig;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Files\Application\Downloads\DownloadDenied;
+use Files\Application\Downloads\ServeReceipt;
+use Files\Application\ScopeTenant;
+use Files\Application\Uploads\AcceptBytes;
+use Files\Domain\Models\DownloadReceipt;
+use Files\Infrastructure\Tenancy\FilesVaulterCarrierRule;
+use Files\Infrastructure\Vaulter\DeterministicTestScanner;
+use Files\Infrastructure\Vaulter\EdufyKeyManagementPort;
+use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Files\Infrastructure\Vaulter\VaulterFileBytes;
+use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
+use Vaulter\Database\VaulterDatabase;
+use Vaulter\Media\Configuration\MediaOptions;
+use Vaulter\Media\Content\ClamAvContentScanner;
+use Vaulter\Media\Contracts\Cas\BlobPins;
+use Vaulter\Media\Contracts\Cas\BlobStore;
+use Vaulter\Media\Contracts\Cas\ContentScanner;
+use Vaulter\Media\Contracts\Cas\ContentStore;
+use Vaulter\Media\Encryption\KeyManagementPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -56,18 +73,34 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->app->scoped(Contracts\FileBytes::class, VaulterFileBytes::class);
         $this->app->singleton(Infrastructure\Storage\FilesDisk::class);
         $this->app->alias(Contracts\FileBytes::class, Contracts\ReadableFileBytes::class);
         $this->app->bind(Contracts\ConditionalFileWrite::class, Infrastructure\Storage\FilesDisk::class);
         $this->app->bind(FileBytePurge::class);
-        $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
-            $config = new MediaConfig($this->app['config']);
-
-            return new VaulterFileCustody(new Sha256ContentStore(new FlysystemStorageDriver($config)), $config->disk());
-        });
+        $this->app->scoped(EdufyVaulterTenantResolver::class);
+        $this->app->alias(EdufyVaulterTenantResolver::class, ResolvesOwnerTenant::class);
+        $this->app->singleton(KeyManagementPort::class, EdufyKeyManagementPort::class);
+        $this->app->scoped(DeterministicTestScanner::class);
+        // Media declares this scanner slot even when the Drive provider is absent.
+        config(['vaulter-drive.scan.scanner' => $this->app->environment('production')
+            ? ClamAvContentScanner::class : DeterministicTestScanner::class]);
+        $this->app->scoped(VaulterFileCustody::class, fn ($app) => new VaulterFileCustody(
+            $app->make(ContentStore::class), $app->make(MediaOptions::class)->disk(),
+            $app->make(BlobStore::class), $app->make(BlobPins::class), $app->make(VaulterDatabase::class),
+            $app->make(EdufyVaulterTenantResolver::class), $app->make(ContentScanner::class),
+        ));
+        $this->app->bind(AcceptBytes::class, fn ($app) => new AcceptBytes(
+            $app->make(VaulterFileCustody::class)->accept(...), $app->make(ScopeTenant::class),
+        ));
         $this->mergeConfigFrom(dirname(__DIR__).'/config/storage.php', 'files.storage');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
+        if (!config()->has('filesystems.disks.files')) {
+            $storage = config('files.storage');
+            $options = $storage['driver'] === 'local' ? ['root' => $storage['local_root']]
+                : [...$storage['s3'], 'root' => $storage['s3']['prefix']];
+            config(['filesystems.disks.files' => ['driver' => $storage['driver'], 'throw' => true, ...$options]]);
+        }
         $this->registerUnavailableAdapters();
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
         $this->app->singleton(CredentialStore::class, function (): CredentialStore {
@@ -156,6 +189,15 @@ final class FilesServiceProvider extends ServiceProvider
             factory: fn () => $this->app->make(AttachmentRetentionHoldReader::class),
         );
         $this->app->make(LifecycleRegistrar::class)->register(model: File::class, policy: FileRetentionPolicy::class);
+        $this->app->make(TenantSqlCarrierPolicies::class)->rule(new FilesVaulterCarrierRule);
+        // All receipt issuers, including files.downloads.authorize, pass this owner boundary.
+        DownloadReceipt::creating(static function (DownloadReceipt $receipt): void {
+            $file = File::query()->find($receipt->file_version_id);
+            if ($file === null) {
+                throw new DownloadDenied('missing_bytes');
+            }
+            ServeReceipt::requireClean($file, $receipt->scope_type, $receipt->scope_id);
+        });
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new FilesTenantSqlExemption);
         if ($this->app->runningInConsole()) {
             $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new class extends OwnerFrameSqlExemption

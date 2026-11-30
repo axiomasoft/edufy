@@ -3361,6 +3361,11 @@
       "owner": "identity",
       "reason": "owner_grant_scope_pending"
     },
+    "files.migrations.execute": {
+      "available": true,
+      "owner": "files",
+      "reason": "Owner schema installed by tools/bin/db migrate as files_migrator"
+    },
     "files.business": {
       "available": false,
       "owner": "files",

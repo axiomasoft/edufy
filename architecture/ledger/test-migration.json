@@ -27937,6 +27937,13 @@
         "original_sha256": null
       },
       {
+        "file": "modules/files/Files/tests/Feature/LiveVaulterCasCustodyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
         "status": "moved",
         "runner_results": [

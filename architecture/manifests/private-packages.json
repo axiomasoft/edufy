@@ -102,18 +102,12 @@
         {
           "name": "axiomasoft/vaulter-core",
           "subdir": "packages/core",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.2."
-          }
+          "branch_alias": "1.0.x-dev"
         },
         {
           "name": "axiomasoft/vaulter-media",
           "subdir": "packages/media",
-          "branch_alias": "1.0.x-dev",
-          "providers_deferred": {
-            "files": "Files provider registration is deferred until P3.2."
-          }
+          "branch_alias": "1.0.x-dev"
         },
         {
           "name": "axiomasoft/vaulter-drive",
