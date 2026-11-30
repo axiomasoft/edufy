@@ -1,5 +1,6 @@
 {
   "tests": [{"class": "MarketplaceSchemaTest", "owners": ["identity", "commerce"]},
+    {"class": "CommerzWiringAndSchoolIsolationTest", "owners": ["commerce"]},
     {"class": "RetentionSnapshotConsumerTest", "owners": ["identity", "commerce", "platform"], "runtime_apps": ["platform"]}],
   "canonical_accounts": ["01920000-0000-7000-8000-0000000000d1", "01920000-0000-7000-8000-0000000000d2", "01920000-0000-7000-8000-0000000000d3"]
 }

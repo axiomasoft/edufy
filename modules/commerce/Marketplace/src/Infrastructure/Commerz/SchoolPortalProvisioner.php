@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz;
 
+use Billing\Contracts\SchoolPortalEntitlementPort;
 use Closure;
 use Commerz\Money\Currency;
 use Commerz\Operations\Contracts\Transactions;
@@ -12,23 +13,17 @@ use Commerz\Stores\Contracts\Stores;
 use Commerz\Stores\Data\ChannelId;
 use Commerz\Stores\Data\CreateChannel;
 use Commerz\Stores\Data\CreateStore;
-use Commerz\Stores\Exceptions\ChannelArchived;
-use Commerz\Stores\Exceptions\ChannelNotFound;
-use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Str;
 use Marketplace\Domain\Models\SchoolPortal;
-use Tenant\Contracts\Runtime\TenantRuntime;
 
 final readonly class SchoolPortalProvisioner
 {
-    /** @param (Closure(string, string): bool)|null $schoolPortalEntitlement */
     public function __construct(
-        private TenantRuntime $runtime,
         private Stores $stores,
         private Channels $channels,
         private Transactions $transactions,
-        private ?Closure $schoolPortalEntitlement = null,
+        private SchoolChannelIsolationGuard $isolation,
+        private SchoolPortalEntitlementPort $entitlements,
     ) {}
 
     public function provision(string $schoolId, string $slug, string $name): SchoolPortal
@@ -69,35 +64,41 @@ final readonly class SchoolPortalProvisioner
 
     public function activePortal(?ChannelId $requestedChannel = null): SchoolPortal
     {
-        $schoolId = $this->currentSchoolId();
-        abort_if($schoolId === null, 403, 'cross_school_commerce_forbidden');
-
-        $portal = SchoolPortal::query()->where('status', 'active')->find($schoolId);
-        abort_if($portal === null || ($requestedChannel !== null && $portal->channel_id !== $requestedChannel->value),
-            403, 'cross_school_commerce_forbidden');
-        try {
-            $channel = $this->channels->assertActive(new ChannelId($portal->channel_id));
-        } catch (ChannelArchived|ChannelNotFound) {
-            abort(403, 'cross_school_commerce_forbidden');
-        }
-        abort_unless($channel->store->value === $portal->store_id, 403, 'cross_school_commerce_forbidden');
-        $this->requireEntitlement($schoolId);
+        $portal = $this->isolation->activePortal($requestedChannel);
+        $this->requireEntitlement($portal->school_id);
 
         return $portal;
     }
 
+    /**
+     * @template T of object
+     * @param Closure(ChannelId): T $create
+     * @return T
+     */
+    public function create(string $type, ChannelId $channel, Closure $create): object
+    {
+        return $this->isolation->create($type, $this->activePortal($channel), $create);
+    }
+
+    /** @param Closure(): mixed $read */
+    public function read(string $type, string $id, ChannelId $channel, Closure $read): mixed
+    {
+        return $this->isolation->read($type, $id, $this->activePortal($channel), $read);
+    }
+
+    /** @param Closure(): mixed $write */
+    public function write(string $type, string $id, ChannelId $channel, Closure $write): mixed
+    {
+        return $this->isolation->write($type, $id, $this->activePortal($channel), $write);
+    }
+
     public function currentSchoolId(): ?string
     {
-        $identity = $this->runtime->current()->context?->identity;
-
-        return $identity?->namespace === 'school' && Str::isUuid($identity->id) ? strtolower($identity->id) : null;
+        return $this->isolation->currentSchoolId();
     }
 
     private function requireEntitlement(string $schoolId): void
     {
-        if ($this->schoolPortalEntitlement === null) {
-            throw new CapabilityUnavailable('commerce.marketplace.school_portal.entitlement', 'commerce', 'billing_school_portal_entitlement_port_missing');
-        }
-        abort_unless(($this->schoolPortalEntitlement)($schoolId, 'platform.school_portal'), 403, 'school_portal_entitlement_required');
+        abort_unless($this->entitlements->allowsSchoolPortal($schoolId), 403, 'school_portal_entitlement_required');
     }
 }

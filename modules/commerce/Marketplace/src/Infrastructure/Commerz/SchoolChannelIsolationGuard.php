@@ -11,11 +11,16 @@ use Commerz\Links\Data\LinkDefinition;
 use Commerz\Links\Enums\CascadeUnlinkPolicy;
 use Commerz\Links\Enums\LinkCardinality;
 use Commerz\Operations\Contracts\Transactions;
+use Commerz\Stores\Contracts\Channels;
 use Commerz\Stores\Data\ChannelId;
+use Commerz\Stores\Exceptions\ChannelArchived;
+use Commerz\Stores\Exceptions\ChannelNotFound;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Domain\Models\SchoolPortal;
+use Tenant\Contracts\Runtime\TenantRuntime;
 
+/** @internal School portal operations enter through SchoolPortalProvisioner. */
 final readonly class SchoolChannelIsolationGuard
 {
     private const array TABLES = [
@@ -32,7 +37,8 @@ final readonly class SchoolChannelIsolationGuard
     ];
 
     public function __construct(
-        private SchoolPortalProvisioner $portals,
+        private TenantRuntime $runtime,
+        private Channels $channels,
         private LinkRegistry $links,
         private Transactions $transactions,
     ) {
@@ -45,6 +51,31 @@ final readonly class SchoolChannelIsolationGuard
         }
     }
 
+    public function currentSchoolId(): ?string
+    {
+        $identity = $this->runtime->current()->context?->identity;
+
+        return $identity?->namespace === 'school' && Str::isUuid($identity->id) ? strtolower($identity->id) : null;
+    }
+
+    public function activePortal(?ChannelId $requestedChannel): SchoolPortal
+    {
+        $schoolId = $this->currentSchoolId();
+        abort_if($schoolId === null, 403, 'cross_school_commerce_forbidden');
+
+        $portal = SchoolPortal::query()->where('status', 'active')->find($schoolId);
+        abort_if($portal === null || ($requestedChannel !== null && $portal->channel_id !== $requestedChannel->value),
+            403, 'cross_school_commerce_forbidden');
+        try {
+            $channel = $this->channels->assertActive(new ChannelId($portal->channel_id));
+        } catch (ChannelArchived|ChannelNotFound) {
+            abort(403, 'cross_school_commerce_forbidden');
+        }
+        abort_unless($channel->store->value === $portal->store_id, 403, 'cross_school_commerce_forbidden');
+
+        return $portal;
+    }
+
     /**
      * Run a host-owned create operation and bind its newly allocated entity in the same transaction.
      *
@@ -52,10 +83,10 @@ final readonly class SchoolChannelIsolationGuard
      * @param Closure(ChannelId): T $create
      * @return T
      */
-    public function create(string $type, ChannelId $channel, Closure $create): object
+    public function create(string $type, SchoolPortal $portal, Closure $create): object
     {
         abort_unless(isset(self::TABLES[$type]), 403, 'cross_school_commerce_forbidden');
-        $portal = $this->portals->activePortal($channel);
+        $channel = new ChannelId($portal->channel_id);
 
         return $this->transactions->run(function () use ($type, $channel, $portal, $create): object {
             $entity = $create($channel);
@@ -79,18 +110,17 @@ final readonly class SchoolChannelIsolationGuard
     }
 
     /** @param Closure(): mixed $read */
-    public function read(string $type, string $id, ChannelId $channel, Closure $read): mixed
+    public function read(string $type, string $id, SchoolPortal $portal, Closure $read): mixed
     {
-        $this->assertOwned($type, strtolower($id), $this->portals->activePortal($channel));
+        $this->assertOwned($type, strtolower($id), $portal);
 
         return $read();
     }
 
     /** @param Closure(): mixed $write */
-    public function write(string $type, string $id, ChannelId $channel, Closure $write): mixed
+    public function write(string $type, string $id, SchoolPortal $portal, Closure $write): mixed
     {
         $id = strtolower($id);
-        $portal = $this->portals->activePortal($channel);
 
         return $this->transactions->run(function () use ($type, $id, $portal, $write): mixed {
             $this->assertOwned($type, $id, $portal);

@@ -4,14 +4,42 @@ declare(strict_types=1);
 
 namespace Billing\Application\Cutover;
 
+use Billing\Contracts\SchoolPortalEntitlementPort;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use DomainException;
+use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
+use Tariffler\Core\Access\DecideAccess;
+use Tariffler\Core\Access\PolicyView;
+use Tariffler\Core\Data\AccessQuery;
+use Tariffler\Core\Data\AuthorityProof;
 use Tariffler\Core\Data\Ref;
+use Tariffler\Core\Enums\DecisionOutcome;
+use Tariffler\Core\Storage\CatalogStore;
 
-final readonly class EntitlementBridge
+final readonly class EntitlementBridge implements SchoolPortalEntitlementPort
 {
-    public function __construct(private TarifflerPoolRefRepository $pools) {}
+    public function __construct(
+        private TarifflerPoolRefRepository $pools,
+        private CatalogStore $catalog,
+        private DecideAccess $access,
+    ) {}
+
+    public function allowsSchoolPortal(string $schoolId): bool
+    {
+        $query = new AccessQuery(
+            new Ref('edufy', 'space', config('tariffler.space_id')),
+            new Ref('edufy', 'service', 'commerce'),
+            new Ref('edufy', 'school', $schoolId),
+            'platform.school_portal',
+            'school_lesson', // The tariff catalog assigns school plans in this context.
+        );
+        // Marketplace checks the active tenant. This internal read evaluates the school's tariff as Commerce.
+        $proof = new AuthorityProof(DecideAccess::ACTION, $query->actor, $query->beneficiary, $query->serviceContext, null, []);
+
+        return PolicyView::snapshot($this->catalog, fn (PostgresConnection $db): bool =>
+            $this->access->onSnapshot($db, $query, $proof, DecideAccess::ACTION, required: false)->outcome === DecisionOutcome::Allow);
+    }
 
     public function funding(Ref $holder): array
     {

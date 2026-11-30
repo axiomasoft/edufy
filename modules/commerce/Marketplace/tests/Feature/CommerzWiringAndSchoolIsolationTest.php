@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Marketplace\Tests\Feature;
 
+use Billing\Contracts\SchoolPortalEntitlementPort;
+use Billing\Database\Seeders\TarifflerCatalogSeeder;
 use Closure;
 use Commerz\Catalog\Products\Contracts\Products;
 use Commerz\Catalog\Products\Data\CreateProduct;
@@ -51,11 +53,12 @@ use Commerz\Sales\Orders\Data\OrderView;
 use Commerz\Sales\Orders\Enums\CancelReason;
 use Commerz\Schema\CommerzSchemaSets;
 use Commerz\Stores\Data\ChannelId;
-use Edufy\Runtime\CapabilityUnavailable;
+use DateTimeImmutable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
 use Marketplace\Database\Seeders\CommerzBaseStoresSeeder;
@@ -63,10 +66,12 @@ use Marketplace\Domain\Models\AiCreditPack;
 use Marketplace\Domain\Models\SchoolPortal;
 use Marketplace\Infrastructure\Commerz\EdufyPanelPermissions;
 use Marketplace\Infrastructure\Commerz\EdufyPiiCipherAdapter;
-use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
 use Marketplace\Infrastructure\Commerz\SchoolPortalProvisioner;
 use Packman\Schema\Enums\SchemaScope;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Tariffler\Core\Catalog\AssignPlan;
+use Tariffler\Core\Data\AdminProof;
+use Tariffler\Core\Data\Ref;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\IsolationIdentity;
 use Tenant\Data\Context\ProfileRef;
@@ -97,6 +102,8 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
             self::assertNotContains(realpath($path), array_map(realpath(...), $paths));
         }
         self::assertInstanceOf(EdufyPanelPermissions::class, app(PanelPermissions::class));
+        self::assertInstanceOf(SchoolPortalEntitlementPort::class, app(SchoolPortalEntitlementPort::class));
+        self::assertInstanceOf(SchoolPortalProvisioner::class, app(SchoolPortalProvisioner::class));
         $scheduled = array_map(static fn ($event): string => $event->command ?? '', app(Schedule::class)->events());
         foreach (['commerz:outbox:relay', 'commerz:sales:expire-orders', 'commerz:subscriptions:bill'] as $command) {
             self::assertStringContainsString($command, implode("\n", $scheduled));
@@ -128,18 +135,17 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
         });
     }
 
-    public function test_provisioning_requires_the_billing_feature_port(): void
-    {
-        $this->expectException(CapabilityUnavailable::class);
-        $this->school(self::SCHOOL_A, fn () => app(SchoolPortalProvisioner::class)->provision(self::SCHOOL_A, 'school-a', 'School A'));
-    }
-
     public function test_s15_rejects_foreign_channel_and_direct_reads_and_writes_by_uuid(): void
     {
         $this->installCommerzSchema();
-        $this->app->when(SchoolPortalProvisioner::class)->needs(Closure::class)
-            ->give(static fn (): Closure => static fn (string $school, string $feature): bool =>
-                $feature === 'platform.school_portal' && $school !== self::SCHOOL_WITHOUT_ENTITLEMENT);
+        $password = getenv('EDUFY_TEST_OWNER_PASSWORD');
+        self::assertIsString($password);
+        config(['database.connections.commerce.password' => $password]);
+        DB::setDefaultConnection('commerce');
+        self::assertSame('commerce_runtime', DB::scalar('SELECT session_user'));
+        $this->app->call([new TarifflerCatalogSeeder, 'run']);
+        $this->grantSchoolPortal(self::SCHOOL_A);
+        $this->grantSchoolPortal(self::SCHOOL_B);
         $a = $this->school(self::SCHOOL_A, function (): SchoolPortal {
             $provisioner = app(SchoolPortalProvisioner::class);
             $portal = $provisioner->provision(self::SCHOOL_A, 'school-a', 'School A');
@@ -158,26 +164,26 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
 
         $channelA = new ChannelId($a->channel_id);
         $channelB = new ChannelId($b->channel_id);
-        $guard = app(SchoolChannelIsolationGuard::class);
+        $portals = app(SchoolPortalProvisioner::class);
         $products = app(Products::class);
         $priceLists = app(PriceLists::class);
         $coupons = app(Coupons::class);
         $orders = app(Orders::class);
 
-        [$product, $priceList, $coupon, $order] = $this->school(self::SCHOOL_A, function () use ($guard, $channelA, $products, $priceLists, $coupons): array {
+        [$product, $priceList, $coupon, $order] = $this->school(self::SCHOOL_A, function () use ($portals, $channelA, $products, $priceLists, $coupons): array {
             $name = LocalizedText::of('ru', 'School A');
             $type = app(ProductTypes::class)->create(new CreateProductType('school-merch', $name));
-            $product = $guard->create('product', $channelA, fn () => $products->create(new CreateProduct($type->id, 'school-a-book', $name)));
-            $priceList = $guard->create('price_list', $channelA, fn (ChannelId $channel) => $priceLists->create(
+            $product = $portals->create('product', $channelA, fn () => $products->create(new CreateProduct($type->id, 'school-a-book', $name)));
+            $priceList = $portals->create('price_list', $channelA, fn (ChannelId $channel) => $priceLists->create(
                 new CreatePriceList('school-a-prices', 'School A', Currency::of('RUB'), [$channel]),
             ));
-            $promotion = $guard->create('promotion', $channelA, fn (ChannelId $channel) => app(PromotionDefinitions::class)->create(
+            $promotion = $portals->create('promotion', $channelA, fn (ChannelId $channel) => app(PromotionDefinitions::class)->create(
                 new CreatePromotion('school-a-discount', 'School A', PromotionStage::Cart, 'coupon', [$channel],
                     [new RuleSpec('order.percent_off', ['rateBp' => 1000])]),
             ));
-            $coupon = $guard->create('coupon', $channelA, fn () => $coupons->create(new CreateCoupon($promotion->id, 'SCHOOL-A')));
+            $coupon = $portals->create('coupon', $channelA, fn () => $coupons->create(new CreateCoupon($promotion->id, 'SCHOOL-A')));
             $context = app(ContextResolver::class)->resolve($channelA);
-            $order = $guard->create('order', $channelA, fn () => $this->placeOrder($context));
+            $order = $portals->create('order', $channelA, fn () => $this->placeOrder($context));
 
             return [$product, $priceList, $coupon, $order];
         });
@@ -192,21 +198,28 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
                 fn () => $orders->cancel(new CancelOrder($order->id, CancelReason::Operator))],
         ];
 
-        $this->school(self::SCHOOL_B, function () use ($guard, $channelA, $channelB, $operations): void {
+        $this->school(self::SCHOOL_B, function () use ($portals, $channelA, $channelB, $operations): void {
             self::assertSame($channelB->value, app(ContextResolver::class)->resolve()->channel->value);
+            $this->assertForbidden(fn () => $portals->provision(self::SCHOOL_A, 'school-a', 'School A'));
             $this->assertForbidden(fn () => app(ContextResolver::class)->resolve($channelA));
             $this->assertForbidden(fn () => app(ContextResolver::class)->resolve(ChannelId::generate()));
             foreach ($operations as [$type, $id, $read, $write]) {
-                $this->assertForbidden(fn () => $guard->read($type, $id->value, $channelB, $read));
-                $this->assertForbidden(fn () => $guard->write($type, $id->value, $channelB, $write));
-                $this->assertForbidden(fn () => $guard->read($type, $id->value, $channelA, $read));
+                $this->assertForbidden(fn () => $portals->read($type, $id->value, $channelB, $read));
+                $this->assertForbidden(fn () => $portals->write($type, $id->value, $channelB, $write));
+                $this->assertForbidden(fn () => $portals->read($type, $id->value, $channelA, $read));
+                $this->assertForbidden(fn () => $portals->write($type, $id->value, $channelA, $write));
             }
         });
 
-        $this->school(self::SCHOOL_A, function () use ($guard, $channelA, $operations, $orders, $order): void {
+        $this->school(self::SCHOOL_A, function () use ($portals, $channelA, $operations, $products, $product, $orders, $order): void {
             foreach ($operations as [$type, $id, $read]) {
-                self::assertEquals($id, $guard->read($type, $id->value, $channelA, $read)->id);
+                self::assertEquals($id, $portals->read($type, $id->value, $channelA, $read)->id);
             }
+            $name = LocalizedText::of('ru', 'School A updated');
+            $portals->write('product', $product->id->value, $channelA,
+                fn () => $products->update(new UpdateProduct($product->id, name: $name)));
+            $updated = $portals->read('product', $product->id->value, $channelA, fn () => $products->find($product->id));
+            self::assertEquals($name, $updated->name);
             self::assertSame('buyer@example.test', $order->customerEmail);
             self::assertSame(1, $orders->erasePersonalData($order->customer));
             $erased = $orders->find($order->id);
@@ -297,6 +310,27 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
         if (DB::scalar("SELECT to_regclass('commerce.mkt_school_portals')") === null) {
             $this->migration()->up();
         }
+    }
+
+    private function grantSchoolPortal(string $schoolId): void
+    {
+        $space = config('tariffler.space_id');
+        $version = DB::connection('commerce')->table('trf_plan_versions as v')
+            ->join('trf_plans as p', fn ($join) => $join->on('p.space_id', '=', 'v.space_id')->on('p.id', '=', 'v.plan_id'))
+            ->where(['v.space_id' => $space, 'p.plan_key' => 'b2b_private_school', 'v.version' => 1])
+            ->sole(['v.id'])->id;
+        $school = new Ref('edufy', 'school', $schoolId);
+        $actor = new Ref('edufy', 'service', 'commerce');
+        $evidence = new Ref('edufy', 'test', 'school_portal');
+        $from = new DateTimeImmutable('-1 minute');
+        $assignment = (string) Str::uuid7();
+        $key = (string) Str::uuid7();
+        $input = AssignPlan::input($version, $school, $from, null, $evidence, 'school_lesson');
+        $proof = new AdminProof($actor, $actor, $space, AssignPlan::ACTION, $assignment, $key,
+            AdminProof::digest($actor, $actor, $space, AssignPlan::ACTION, $assignment, $key, 0, $input), new DateTimeImmutable('+1 minute'));
+
+        self::assertNull(app(AssignPlan::class)->assign($space, $assignment, $version, $school, $from, null, 0,
+            $key, $proof, $evidence, 'school_lesson')->rejection);
     }
 
     private function migration(): object

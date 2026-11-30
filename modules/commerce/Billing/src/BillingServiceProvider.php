@@ -225,6 +225,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(EntitlementRepository::class, EntitlementRepository::class);
         $this->app->scoped(EntitlementGrants::class, fn ($app) => $app->make(EntitlementRepository::class));
         $this->app->scoped(EntitlementPort::class, ResolveEntitlement::class);
+        $this->app->scoped(Contracts\SchoolPortalEntitlementPort::class, Application\Cutover\EntitlementBridge::class);
         $this->app->scoped(ResolveEntitlement::class, ResolveEntitlement::class);
         $this->app->scoped(AssignEntitlement::class, AssignEntitlement::class);
         $this->app->scoped(ComputeGrantRemainder::class, ComputeGrantRemainder::class);
