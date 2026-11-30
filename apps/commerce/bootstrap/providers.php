@@ -4,10 +4,21 @@ declare(strict_types=1);
 
 use Billing\BillingServiceProvider;
 use Billium\Core\BilliumCoreServiceProvider;
+use Commerz\B2b\B2bServiceProvider;
+use Commerz\Catalog\CatalogServiceProvider;
+use Commerz\CommerzServiceProvider;
+use Commerz\Inventory\InventoryServiceProvider;
+use Commerz\Pricing\PricingServiceProvider;
+use Commerz\Promotions\PromotionsServiceProvider;
+use Commerz\Sales\SalesServiceProvider;
+use Commerz\Shipping\ShippingServiceProvider;
+use Commerz\StoredValue\StoredValueServiceProvider;
+use Commerz\Subscriptions\SubscriptionsServiceProvider;
 use ControLLM\Tariffler\ControLLMTarifflerServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
 use Marketplace\MarketplaceServiceProvider;
+use Packman\Panels\Laravel\PanelsServiceProvider;
 use Packman\Plugins\Laravel\PluginsServiceProvider;
 use Packman\Schema\Laravel\SchemaServiceProvider;
 use Tariffler\Core\TarifflerServiceProvider;
@@ -23,6 +34,17 @@ return [
     ControLLMTarifflerServiceProvider::class,
     PluginsServiceProvider::class,
     SchemaServiceProvider::class,
+    PanelsServiceProvider::class,
+    CommerzServiceProvider::class,
+    B2bServiceProvider::class,
+    CatalogServiceProvider::class,
+    InventoryServiceProvider::class,
+    PricingServiceProvider::class,
+    PromotionsServiceProvider::class,
+    SalesServiceProvider::class,
+    ShippingServiceProvider::class,
+    StoredValueServiceProvider::class,
+    SubscriptionsServiceProvider::class,
     TarifflerServiceProvider::class,
     QuotasServiceProvider::class,
     SponsorshipServiceProvider::class,

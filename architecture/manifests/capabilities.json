@@ -2139,7 +2139,7 @@
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Commerce owner migrations install Billing and Marketplace objects, including the host-managed Commerz schema, as commerce_migrator."
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
       "available": true,

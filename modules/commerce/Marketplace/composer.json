@@ -4,12 +4,23 @@
     "type": "library",
     "license": "proprietary",
     "require": {
+        "axiomasoft/commerz": "0.1.0",
+        "axiomasoft/commerz-b2b": "0.1.0",
+        "axiomasoft/commerz-catalog": "0.1.0",
+        "axiomasoft/commerz-inventory": "0.1.0",
+        "axiomasoft/commerz-pricing": "0.1.0",
+        "axiomasoft/commerz-promotions": "0.1.0",
+        "axiomasoft/commerz-sales": "0.1.0",
+        "axiomasoft/commerz-shipping": "0.1.0",
+        "axiomasoft/commerz-stored-value": "0.1.0",
+        "axiomasoft/commerz-subscriptions": "0.1.0",
         "edufy/billing": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
         "ext-bcmath": "*",
+        "ext-openssl": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "php": "^8.4"
@@ -23,7 +34,8 @@
     "autoload": {
         "psr-4": {
             "Marketplace\\": "src/",
-            "Marketplace\\Database\\Factories\\": "database/factories/"
+            "Marketplace\\Database\\Factories\\": "database/factories/",
+            "Marketplace\\Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
@@ -45,7 +57,9 @@
                 "Contingent",
                 "Files"
             ],
-            "packages": []
+            "packages": [
+                "Commerz"
+            ]
         },
         "laravel": {
             "providers": [

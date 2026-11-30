@@ -4,16 +4,22 @@
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": "~8.6.0",
-        "ext-bcmath": "*",
-        "ext-ctype": "*",
-        "ext-filter": "*",
-        "ext-mbstring": "*",
         "axiomasoft/billium-contracts": "0.1.0",
         "axiomasoft/billium-core": "0.1.0",
+        "axiomasoft/commerz": "0.1.0",
+        "axiomasoft/commerz-b2b": "0.1.0",
+        "axiomasoft/commerz-catalog": "0.1.0",
+        "axiomasoft/commerz-inventory": "0.1.0",
+        "axiomasoft/commerz-pricing": "0.1.0",
+        "axiomasoft/commerz-promotions": "0.1.0",
+        "axiomasoft/commerz-sales": "0.1.0",
+        "axiomasoft/commerz-shipping": "0.1.0",
+        "axiomasoft/commerz-stored-value": "0.1.0",
+        "axiomasoft/commerz-subscriptions": "0.1.0",
         "axiomasoft/controllm-contracts": "0.1.0",
         "axiomasoft/controllm-tariffler": "0.1.0",
         "axiomasoft/packman": "0.1.2",
+        "axiomasoft/packman-panels": "0.1.2",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/packman-schema": "0.1.2",
         "axiomasoft/tariffler": "0.1.0",
@@ -27,8 +33,13 @@
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "nesbot/carbon": "^3.13",
+        "php": "~8.6.0"
     },
     "require-dev": {
         "edufy/testing": "dev-main",
@@ -91,6 +102,106 @@
         },
         {
             "type": "path",
+            "url": "../../.private/commerz/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/b2b",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-b2b": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/catalog",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-catalog": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/inventory",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-inventory": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/pricing",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-pricing": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/promotions",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-promotions": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/sales",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-sales": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/shipping",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-shipping": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/stored-value",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-stored-value": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/commerz/packages/subscriptions",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/commerz-subscriptions": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../../.private/controllm/packages/core",
             "options": {
                 "reference": "config",
@@ -126,6 +237,16 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/panels",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-panels": "0.1.2"
                 }
             }
         },

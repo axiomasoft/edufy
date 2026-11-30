@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0722c6af3989c49cd68b771e7d2e506e",
+    "content-hash": "549b240eb7a3295eb6303073dcff9ff2",
     "packages": [
         {
             "name": "axiomasoft/billium-contracts",
@@ -130,6 +130,813 @@
                 "proprietary"
             ],
             "description": "Billium core: Laravel 13 platform and ledger modules.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/core",
+                "reference": "3101d950d168b73ec3bef90a5416ef0e51ee1b98"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^1.0",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\CommerzServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "domain",
+                    "stability": "stable",
+                    "error-prefix": "commerz",
+                    "owns": [
+                        "Configuration",
+                        "Context",
+                        "CustomFields",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Identity",
+                        "Internal",
+                        "Laravel",
+                        "Links",
+                        "Measures",
+                        "Metadata",
+                        "Money",
+                        "Operations",
+                        "Outbox",
+                        "Pagination",
+                        "Panels",
+                        "Plugins",
+                        "Ports",
+                        "Quotes",
+                        "Schema",
+                        "Sellable",
+                        "Stores",
+                        "Time",
+                        "Webhooks"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Embeddable commerce domain core: money, context, ports, plugins, stores, outbox.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-b2b",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/b2b",
+                "reference": "2130613c88c83c8582ca950e4b38e1aa701391ab"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^1.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\B2b\\B2bServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "b2b",
+                    "owns": [
+                        "Approvals",
+                        "BusinessUnits",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Internal",
+                        "Laravel",
+                        "Panels",
+                        "PaymentTerms",
+                        "Plugins",
+                        "Quotes",
+                        "Schema"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\B2b\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\B2b\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz B2B: business unit hierarchies, associates, approval flows, payment terms, credit limits, and 3-stage negotiated quotes.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-catalog",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/catalog",
+                "reference": "61e375950c92f0bd8ab678a71657e4663bdb5ab9"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^1.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Catalog\\CatalogServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "catalog",
+                    "owns": [
+                        "Attributes",
+                        "Brands",
+                        "Categories",
+                        "Collections",
+                        "Common",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Internal",
+                        "Laravel",
+                        "Listings",
+                        "Media",
+                        "Options",
+                        "Panels",
+                        "Plugins",
+                        "Products",
+                        "ProductTypes",
+                        "Projection",
+                        "Relations",
+                        "Routes",
+                        "Schema",
+                        "Search",
+                        "Variants"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Catalog\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Catalog\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz catalog: products, variants, attributes, categories, listings.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-inventory",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/inventory",
+                "reference": "2f08ef0891f75d7f32b83781fe0366877015d90c"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Inventory\\InventoryServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "inventory",
+                    "owns": [
+                        "Allocation",
+                        "Availability",
+                        "Common",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Internal",
+                        "Items",
+                        "Laravel",
+                        "Locations",
+                        "Movements",
+                        "Panels",
+                        "Plugins",
+                        "Reservations",
+                        "Schema",
+                        "Sources",
+                        "Stock",
+                        "Transfers"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Inventory\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Inventory\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz inventory: stock locations, levels, reservations, transfers.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-pricing",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/pricing",
+                "reference": "55cd905dce856f44b1306bb03b7565e7b6293230"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^1.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Pricing\\PricingServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "pricing",
+                    "owns": [
+                        "Calculation",
+                        "Common",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Internal",
+                        "Laravel",
+                        "Markets",
+                        "Panels",
+                        "Plugins",
+                        "PriceLists",
+                        "Prices",
+                        "Schema",
+                        "Taxes"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Pricing\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Pricing\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz pricing: price lists, resolution and tax.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-promotions",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/promotions",
+                "reference": "df51f6fa01e969f4b967c5fc3230bda3e38b1f11"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Promotions\\PromotionsServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "promotions",
+                    "owns": [
+                        "Campaigns",
+                        "Common",
+                        "Configuration",
+                        "Coupons",
+                        "Definitions",
+                        "Diagnostics",
+                        "Errors",
+                        "Evaluation",
+                        "Facades",
+                        "Internal",
+                        "Laravel",
+                        "Panels",
+                        "Plugins",
+                        "Rules",
+                        "Schema",
+                        "Usage"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Promotions\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Promotions\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz promotions: discounts, coupons, usage limits.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-sales",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/sales",
+                "reference": "d8ad67c791bd6eee4dca914a8c3ccabd75f6ecae"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Sales\\SalesServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "sales",
+                    "owns": [
+                        "Carts",
+                        "Checkout",
+                        "Common",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Exchanges",
+                        "Facades",
+                        "Fulfillments",
+                        "Gateways",
+                        "Internal",
+                        "Laravel",
+                        "Numbering",
+                        "OrderChanges",
+                        "Orders",
+                        "Panels",
+                        "Payments",
+                        "Plugins",
+                        "Refunds",
+                        "Returns",
+                        "Schema"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Sales\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Sales\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz sales: cart, checkout, orders, payments, fulfillment, returns.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-shipping",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/shipping",
+                "reference": "c262f828610e7c24e9a4e042b29d831f856a74a2"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^1.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Shipping\\ShippingServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "shipping",
+                    "owns": [
+                        "Bookings",
+                        "Carriers",
+                        "Common",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Internal",
+                        "Laravel",
+                        "Methods",
+                        "Options",
+                        "Packing",
+                        "Panels",
+                        "PickupPoints",
+                        "Plugins",
+                        "Rates",
+                        "Schema",
+                        "Zones"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Shipping\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Shipping\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz shipping: zones, methods, rates, delivery options.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-stored-value",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/stored-value",
+                "reference": "6117bbb486e9d769577e9fb52c349f39b7623614"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\StoredValue\\StoredValueServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "stored-value",
+                    "owns": [
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "GiftCards",
+                        "Internal",
+                        "Laravel",
+                        "Ledger",
+                        "Panels",
+                        "Plugins",
+                        "Schema",
+                        "Tender",
+                        "Wallets"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\StoredValue\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\StoredValue\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz stored value: gift cards, customer wallets (store credit), immutable double-entry ledger, and post-tax tender settlement.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/commerz-subscriptions",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/commerz/packages/subscriptions",
+                "reference": "f482aee5130418b4ced0a7531464ae6937be2efb"
+            },
+            "require": {
+                "axiomasoft/commerz": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-panels": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^1.0",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Commerz\\Subscriptions\\SubscriptionsServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "subscriptions",
+                    "owns": [
+                        "Billing",
+                        "Configuration",
+                        "Diagnostics",
+                        "Errors",
+                        "Facades",
+                        "Internal",
+                        "Laravel",
+                        "Lifecycle",
+                        "Panels",
+                        "Plugins",
+                        "Renewals",
+                        "Schema"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Commerz\\Subscriptions\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Commerz\\Subscriptions\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Commerz subscriptions: recurring subscription contracts, billing cycles, retry dunning policy, Outbox order listener, and automatic renewal orders.",
             "transport-options": {
                 "relative": true
             }
@@ -344,6 +1151,71 @@
                 "packman",
                 "php"
             ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-panels",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/panels",
+                "reference": "d74522f3d058a73984aff78b15220fee9c240113"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "suggest": {
+                "axiomasoft/packman-modules": "Optional module and entity registry integration for ModulePanelCatalogue and EntityViewSchemaProvider.",
+                "axiomasoft/packman-plugins": "Optional extension plugin integration for WithPanels providers."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "panels"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Panels\\Laravel\\PanelsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Panels\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Panels\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman headless panel descriptors, two-phase PanelRegistry/PanelRecipe builder, slot/form data projection, admission evaluation, and SQL saved views.",
+            "homepage": "https://github.com/axiomasoft/packman",
             "support": {
                 "issues": "https://github.com/axiomasoft/packman/issues",
                 "source": "https://github.com/axiomasoft/packman",
@@ -1522,15 +2394,26 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Marketplace",
-                "reference": "c564538ef78ea8f82fcf7956b3f8daf551df6a1c"
+                "reference": "9193281c511f64c76ed851f7e0c945f2c82f4d5b"
             },
             "require": {
+                "axiomasoft/commerz": "0.1.0",
+                "axiomasoft/commerz-b2b": "0.1.0",
+                "axiomasoft/commerz-catalog": "0.1.0",
+                "axiomasoft/commerz-inventory": "0.1.0",
+                "axiomasoft/commerz-pricing": "0.1.0",
+                "axiomasoft/commerz-promotions": "0.1.0",
+                "axiomasoft/commerz-sales": "0.1.0",
+                "axiomasoft/commerz-shipping": "0.1.0",
+                "axiomasoft/commerz-stored-value": "0.1.0",
+                "axiomasoft/commerz-subscriptions": "0.1.0",
                 "edufy/billing": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
+                "ext-openssl": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -1556,7 +2439,9 @@
                         "Contingent",
                         "Files"
                     ],
-                    "packages": []
+                    "packages": [
+                        "Commerz"
+                    ]
                 },
                 "laravel": {
                     "providers": [
@@ -1567,7 +2452,8 @@
             "autoload": {
                 "psr-4": {
                     "Marketplace\\": "src/",
-                    "Marketplace\\Database\\Factories\\": "database/factories/"
+                    "Marketplace\\Database\\Factories\\": "database/factories/",
+                    "Marketplace\\Database\\Seeders\\": "database/seeders/"
                 }
             },
             "autoload-dev": {
@@ -11173,11 +12059,11 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.6.0",
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-filter": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "php": "~8.6.0"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

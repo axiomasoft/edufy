@@ -480,6 +480,79 @@
       ],
       "public": false,
       "track": "qualified_revision"
+    },
+    {
+      "id": "commerz",
+      "url": "https://github.com/axiomasoft/commerz.git",
+      "commit": "d8bd9409f29ae8834b01b40c7345c638744b43f9",
+      "token_env": "COMMERZ_TOKEN",
+      "consumers": [
+        "commerce"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/commerz",
+          "subdir": "packages/core",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-b2b",
+          "subdir": "packages/b2b",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-catalog",
+          "subdir": "packages/catalog",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-inventory",
+          "subdir": "packages/inventory",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-pricing",
+          "subdir": "packages/pricing",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-promotions",
+          "subdir": "packages/promotions",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-sales",
+          "subdir": "packages/sales",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-shipping",
+          "subdir": "packages/shipping",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-stored-value",
+          "subdir": "packages/stored-value",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/commerz-subscriptions",
+          "subdir": "packages/subscriptions",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
     }
   ],
   "not_yet_required": [

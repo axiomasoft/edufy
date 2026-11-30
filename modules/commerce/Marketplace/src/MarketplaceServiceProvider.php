@@ -6,6 +6,9 @@ namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
 use Billing\Contracts\Segments\VerifiedAuthorPort;
+use Commerz\Context\Contracts\ContextResolver;
+use Commerz\Panels\Contracts\PanelPermissions;
+use Commerz\Ports\Privacy\Contracts\PiiCipherPort;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -15,6 +18,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 use Marketplace\Application\Ports\Identity\AccountReader;
@@ -55,6 +59,11 @@ use Marketplace\Domain\Market\Services\CourseCompleteness;
 use Marketplace\Infrastructure\Clients\Moderation\HttpListingReportStatus;
 use Marketplace\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
+use Marketplace\Infrastructure\Commerz\EdufyCommerceContextResolver;
+use Marketplace\Infrastructure\Commerz\EdufyPanelPermissions;
+use Marketplace\Infrastructure\Commerz\EdufyPiiCipherAdapter;
+use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
+use Marketplace\Infrastructure\Commerz\SchoolPortalProvisioner;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
@@ -74,6 +83,12 @@ final class MarketplaceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(ContextResolver::class, EdufyCommerceContextResolver::class);
+        $this->app->scoped(PanelPermissions::class, EdufyPanelPermissions::class);
+        $this->app->scoped(SchoolChannelIsolationGuard::class);
+        $this->app->singleton(PiiCipherPort::class, static fn (): PiiCipherPort => new EdufyPiiCipherAdapter((string) config('app.key')));
+        $this->app->scoped(SchoolPortalProvisioner::class);
+
         $this->app->scoped(VerifiedAuthorPort::class, BillingVerifiedAuthorAdapter::class);
         $this->registerUnavailableAdapters();
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
@@ -84,6 +99,12 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('commerz:outbox:relay')->everyMinute()->withoutOverlapping();
+            $schedule->command('commerz:sales:expire-orders')->everyMinute()->withoutOverlapping();
+            $schedule->command('commerz:subscriptions:bill')->everyMinute()->withoutOverlapping();
+        });
+
         $machines = $this->app->make(StateMachineRegistrar::class);
         $purchaseMachine = $this->app->make(PurchaseMachine::class);
         $machines->register(subjectType: 'mkt_author_profile', modelClass: MktAuthorProfile::class, edges: $this->app->make(AuthorVerificationMachine::class)->transitions());

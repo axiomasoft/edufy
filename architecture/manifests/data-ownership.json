@@ -44645,6 +44645,2744 @@
       "parent_object": "table:bil_reservation_routing",
       "function_owner": "Billing",
       "function_object": "function:bil_keep_reservation_owner"
+    },
+    {
+      "id": "table:cmz_asset_attachments",
+      "name": "cmz_asset_attachments",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_attribute_choices",
+      "name": "cmz_attribute_choices",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_attribute_index",
+      "name": "cmz_attribute_index",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_attributes",
+      "name": "cmz_attributes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_approval_flows",
+      "name": "cmz_b2b_approval_flows",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_approval_rules",
+      "name": "cmz_b2b_approval_rules",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_associates",
+      "name": "cmz_b2b_associates",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_business_units",
+      "name": "cmz_b2b_business_units",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_credit_accounts",
+      "name": "cmz_b2b_credit_accounts",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_credit_holds",
+      "name": "cmz_b2b_credit_holds",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_negotiated_quotes",
+      "name": "cmz_b2b_negotiated_quotes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_payment_terms",
+      "name": "cmz_b2b_payment_terms",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_quote_requests",
+      "name": "cmz_b2b_quote_requests",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_b2b_staged_quotes",
+      "name": "cmz_b2b_staged_quotes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_brands",
+      "name": "cmz_brands",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_campaigns",
+      "name": "cmz_campaigns",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_cart_lines",
+      "name": "cmz_cart_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_cart_placements",
+      "name": "cmz_cart_placements",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_carts",
+      "name": "cmz_carts",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_categories",
+      "name": "cmz_categories",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_category_products",
+      "name": "cmz_category_products",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_channels",
+      "name": "cmz_channels",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_claim_lines",
+      "name": "cmz_claim_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_claims",
+      "name": "cmz_claims",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_collection_products",
+      "name": "cmz_collection_products",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_collections",
+      "name": "cmz_collections",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_coupon_batches",
+      "name": "cmz_coupon_batches",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_coupon_holds",
+      "name": "cmz_coupon_holds",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_coupons",
+      "name": "cmz_coupons",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_custom_field_index",
+      "name": "cmz_custom_field_index",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_entity_links",
+      "name": "cmz_entity_links",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_exchange_inbound_lines",
+      "name": "cmz_exchange_inbound_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_exchange_outbound_lines",
+      "name": "cmz_exchange_outbound_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_exchanges",
+      "name": "cmz_exchanges",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_fulfillment_lines",
+      "name": "cmz_fulfillment_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_fulfillment_order_lines",
+      "name": "cmz_fulfillment_order_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_fulfillment_orders",
+      "name": "cmz_fulfillment_orders",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_fulfillments",
+      "name": "cmz_fulfillments",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_listings",
+      "name": "cmz_listings",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_market_countries",
+      "name": "cmz_market_countries",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_markets",
+      "name": "cmz_markets",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_operation_receipts",
+      "name": "cmz_operation_receipts",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_option_values",
+      "name": "cmz_option_values",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_options",
+      "name": "cmz_options",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_order_change_actions",
+      "name": "cmz_order_change_actions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_order_changes",
+      "name": "cmz_order_changes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_order_events",
+      "name": "cmz_order_events",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_order_group_allocations",
+      "name": "cmz_order_group_allocations",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_order_groups",
+      "name": "cmz_order_groups",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_order_lines",
+      "name": "cmz_order_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_orders",
+      "name": "cmz_orders",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_outbox_messages",
+      "name": "cmz_outbox_messages",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_payment_captures",
+      "name": "cmz_payment_captures",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_payment_collections",
+      "name": "cmz_payment_collections",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_payment_events",
+      "name": "cmz_payment_events",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_payment_sessions",
+      "name": "cmz_payment_sessions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_payments",
+      "name": "cmz_payments",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_price_history",
+      "name": "cmz_price_history",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_price_list_channels",
+      "name": "cmz_price_list_channels",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_price_lists",
+      "name": "cmz_price_lists",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_prices",
+      "name": "cmz_prices",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_product_options",
+      "name": "cmz_product_options",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_product_relations",
+      "name": "cmz_product_relations",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_product_type_attributes",
+      "name": "cmz_product_type_attributes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_product_type_options",
+      "name": "cmz_product_type_options",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_product_types",
+      "name": "cmz_product_types",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_products",
+      "name": "cmz_products",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_promotion_channels",
+      "name": "cmz_promotion_channels",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_promotion_customer_usages",
+      "name": "cmz_promotion_customer_usages",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_promotion_redemptions",
+      "name": "cmz_promotion_redemptions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_promotion_rules",
+      "name": "cmz_promotion_rules",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_promotion_usages",
+      "name": "cmz_promotion_usages",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_promotions",
+      "name": "cmz_promotions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_refunds",
+      "name": "cmz_refunds",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_return_lines",
+      "name": "cmz_return_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_returns",
+      "name": "cmz_returns",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_schema_state",
+      "name": "cmz_schema_state",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_booking_parcels",
+      "name": "cmz_shipping_booking_parcels",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_bookings",
+      "name": "cmz_shipping_bookings",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_method_channels",
+      "name": "cmz_shipping_method_channels",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_methods",
+      "name": "cmz_shipping_methods",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_pickup_points",
+      "name": "cmz_shipping_pickup_points",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_rates",
+      "name": "cmz_shipping_rates",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_zone_members",
+      "name": "cmz_shipping_zone_members",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_shipping_zones",
+      "name": "cmz_shipping_zones",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_staged_prices",
+      "name": "cmz_staged_prices",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_item_links",
+      "name": "cmz_stock_item_links",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_items",
+      "name": "cmz_stock_items",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_levels",
+      "name": "cmz_stock_levels",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_locations",
+      "name": "cmz_stock_locations",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_movements",
+      "name": "cmz_stock_movements",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_reservation_lines",
+      "name": "cmz_stock_reservation_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_reservations",
+      "name": "cmz_stock_reservations",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_sources",
+      "name": "cmz_stock_sources",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_transfer_lines",
+      "name": "cmz_stock_transfer_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stock_transfers",
+      "name": "cmz_stock_transfers",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stored_value_accounts",
+      "name": "cmz_stored_value_accounts",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stored_value_holds",
+      "name": "cmz_stored_value_holds",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stored_value_ledger",
+      "name": "cmz_stored_value_ledger",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_storefront_products",
+      "name": "cmz_storefront_products",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_stores",
+      "name": "cmz_stores",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_subscription_billing_cycles",
+      "name": "cmz_subscription_billing_cycles",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_subscription_contract_lines",
+      "name": "cmz_subscription_contract_lines",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_subscription_contracts",
+      "name": "cmz_subscription_contracts",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_subscription_processed_events",
+      "name": "cmz_subscription_processed_events",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_subscription_renewal_orders",
+      "name": "cmz_subscription_renewal_orders",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_tax_classes",
+      "name": "cmz_tax_classes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_tax_rates",
+      "name": "cmz_tax_rates",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_tax_zone_members",
+      "name": "cmz_tax_zone_members",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_tax_zones",
+      "name": "cmz_tax_zones",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_url_routes",
+      "name": "cmz_url_routes",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_variant_option_values",
+      "name": "cmz_variant_option_values",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_variants",
+      "name": "cmz_variants",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_webhook_deliveries",
+      "name": "cmz_webhook_deliveries",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_webhook_inbound_events",
+      "name": "cmz_webhook_inbound_events",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cmz_webhook_subscriptions",
+      "name": "cmz_webhook_subscriptions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:mkt_ai_credit_packs",
+      "name": "mkt_ai_credit_packs",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Models\\AiCreditPack",
+          "path": "modules/commerce/Marketplace/src/Domain/Models/AiCreditPack.php",
+          "line": 14,
+          "sha256": "1539bd3a6d34e2b607795a02612e3ca8d67855701ce7b5f1fcf43da078f52f20"
+        }
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:mkt_school_portals",
+      "name": "mkt_school_portals",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Models\\SchoolPortal",
+          "path": "modules/commerce/Marketplace/src/Domain/Models/SchoolPortal.php",
+          "line": 14,
+          "sha256": "ca4b34cadd723b2a73bfebbcfecc2c4ec18a4e788fba0dcad392295c8dc85370"
+        }
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:mkt_tutor_packs",
+      "name": "mkt_tutor_packs",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Models\\TutorPack",
+          "path": "modules/commerce/Marketplace/src/Domain/Models/TutorPack.php",
+          "line": 14,
+          "sha256": "eb01a1faa880593ae0d151c02fd1bd9fe63a0661d40f11f570351edad4268646"
+        }
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_attribute_index_id_seq",
+      "name": "cmz_attribute_index_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_custom_field_index_id_seq",
+      "name": "cmz_custom_field_index_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_order_events_id_seq",
+      "name": "cmz_order_events_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_order_number_seq",
+      "name": "cmz_order_number_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_outbox_messages_id_seq",
+      "name": "cmz_outbox_messages_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_payment_events_id_seq",
+      "name": "cmz_payment_events_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_price_history_id_seq",
+      "name": "cmz_price_history_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_promotion_rules_id_seq",
+      "name": "cmz_promotion_rules_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_promotion_usages_id_seq",
+      "name": "cmz_promotion_usages_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_shipping_zone_members_id_seq",
+      "name": "cmz_shipping_zone_members_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_stock_movements_id_seq",
+      "name": "cmz_stock_movements_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_stored_value_ledger_id_seq",
+      "name": "cmz_stored_value_ledger_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "sequence:cmz_tax_zone_members_id_seq",
+      "name": "cmz_tax_zone_members_id_seq",
+      "kind": "sequence",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "USAGE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "function:cmz_checkout_sync_allocation",
+      "name": "cmz_checkout_sync_allocation",
+      "kind": "function",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "function:cmz_stored_value_ledger_immutable_fn",
+      "name": "cmz_stored_value_ledger_immutable_fn",
+      "kind": "function",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
+    },
+    {
+      "id": "trigger:cmz_orders.sync_checkout_allocation",
+      "name": "cmz_orders.sync_checkout_allocation",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "parent_object": "table:cmz_orders",
+      "function_owner": "Marketplace",
+      "function_object": "function:cmz_checkout_sync_allocation",
+      "status": "installed"
+    },
+    {
+      "id": "trigger:cmz_payment_collections.sync_checkout_allocation",
+      "name": "cmz_payment_collections.sync_checkout_allocation",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "parent_object": "table:cmz_payment_collections",
+      "function_owner": "Marketplace",
+      "function_object": "function:cmz_checkout_sync_allocation",
+      "status": "installed"
+    },
+    {
+      "id": "trigger:cmz_stored_value_ledger.cmz_stored_value_ledger_immutable_tg",
+      "name": "cmz_stored_value_ledger.cmz_stored_value_ledger_immutable_tg",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+        "target_role": "commerce_migrator"
+      },
+      "parent_object": "table:cmz_stored_value_ledger",
+      "function_owner": "Marketplace",
+      "function_object": "function:cmz_stored_value_ledger_immutable_fn",
+      "status": "installed"
     }
   ],
   "migrations": [
@@ -52785,6 +55523,164 @@
         "up"
       ],
       "effect": "schema"
+    },
+    {
+      "path": "modules/commerce/Marketplace/database/migrations/2026_12_05_000100_install_commerz_schema_and_school_portals.php",
+      "sha256": "a838c7b84ba0f41d42190afe48542aa562626fc0c2efa8cbaa2327be0d906fd2",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:cmz_asset_attachments",
+        "table:cmz_attribute_choices",
+        "table:cmz_attribute_index",
+        "table:cmz_attributes",
+        "table:cmz_b2b_approval_flows",
+        "table:cmz_b2b_approval_rules",
+        "table:cmz_b2b_associates",
+        "table:cmz_b2b_business_units",
+        "table:cmz_b2b_credit_accounts",
+        "table:cmz_b2b_credit_holds",
+        "table:cmz_b2b_negotiated_quotes",
+        "table:cmz_b2b_payment_terms",
+        "table:cmz_b2b_quote_requests",
+        "table:cmz_b2b_staged_quotes",
+        "table:cmz_brands",
+        "table:cmz_campaigns",
+        "table:cmz_cart_lines",
+        "table:cmz_cart_placements",
+        "table:cmz_carts",
+        "table:cmz_categories",
+        "table:cmz_category_products",
+        "table:cmz_channels",
+        "table:cmz_claim_lines",
+        "table:cmz_claims",
+        "table:cmz_collection_products",
+        "table:cmz_collections",
+        "table:cmz_coupon_batches",
+        "table:cmz_coupon_holds",
+        "table:cmz_coupons",
+        "table:cmz_custom_field_index",
+        "table:cmz_entity_links",
+        "table:cmz_exchange_inbound_lines",
+        "table:cmz_exchange_outbound_lines",
+        "table:cmz_exchanges",
+        "table:cmz_fulfillment_lines",
+        "table:cmz_fulfillment_order_lines",
+        "table:cmz_fulfillment_orders",
+        "table:cmz_fulfillments",
+        "table:cmz_listings",
+        "table:cmz_market_countries",
+        "table:cmz_markets",
+        "table:cmz_operation_receipts",
+        "table:cmz_option_values",
+        "table:cmz_options",
+        "table:cmz_order_change_actions",
+        "table:cmz_order_changes",
+        "table:cmz_order_events",
+        "table:cmz_order_group_allocations",
+        "table:cmz_order_groups",
+        "table:cmz_order_lines",
+        "table:cmz_orders",
+        "table:cmz_outbox_messages",
+        "table:cmz_payment_captures",
+        "table:cmz_payment_collections",
+        "table:cmz_payment_events",
+        "table:cmz_payment_sessions",
+        "table:cmz_payments",
+        "table:cmz_price_history",
+        "table:cmz_price_list_channels",
+        "table:cmz_price_lists",
+        "table:cmz_prices",
+        "table:cmz_product_options",
+        "table:cmz_product_relations",
+        "table:cmz_product_type_attributes",
+        "table:cmz_product_type_options",
+        "table:cmz_product_types",
+        "table:cmz_products",
+        "table:cmz_promotion_channels",
+        "table:cmz_promotion_customer_usages",
+        "table:cmz_promotion_redemptions",
+        "table:cmz_promotion_rules",
+        "table:cmz_promotion_usages",
+        "table:cmz_promotions",
+        "table:cmz_refunds",
+        "table:cmz_return_lines",
+        "table:cmz_returns",
+        "table:cmz_schema_state",
+        "table:cmz_shipping_booking_parcels",
+        "table:cmz_shipping_bookings",
+        "table:cmz_shipping_method_channels",
+        "table:cmz_shipping_methods",
+        "table:cmz_shipping_pickup_points",
+        "table:cmz_shipping_rates",
+        "table:cmz_shipping_zone_members",
+        "table:cmz_shipping_zones",
+        "table:cmz_staged_prices",
+        "table:cmz_stock_item_links",
+        "table:cmz_stock_items",
+        "table:cmz_stock_levels",
+        "table:cmz_stock_locations",
+        "table:cmz_stock_movements",
+        "table:cmz_stock_reservation_lines",
+        "table:cmz_stock_reservations",
+        "table:cmz_stock_sources",
+        "table:cmz_stock_transfer_lines",
+        "table:cmz_stock_transfers",
+        "table:cmz_stored_value_accounts",
+        "table:cmz_stored_value_holds",
+        "table:cmz_stored_value_ledger",
+        "table:cmz_storefront_products",
+        "table:cmz_stores",
+        "table:cmz_subscription_billing_cycles",
+        "table:cmz_subscription_contract_lines",
+        "table:cmz_subscription_contracts",
+        "table:cmz_subscription_processed_events",
+        "table:cmz_subscription_renewal_orders",
+        "table:cmz_tax_classes",
+        "table:cmz_tax_rates",
+        "table:cmz_tax_zone_members",
+        "table:cmz_tax_zones",
+        "table:cmz_url_routes",
+        "table:cmz_variant_option_values",
+        "table:cmz_variants",
+        "table:cmz_webhook_deliveries",
+        "table:cmz_webhook_inbound_events",
+        "table:cmz_webhook_subscriptions",
+        "table:mkt_ai_credit_packs",
+        "table:mkt_school_portals",
+        "table:mkt_tutor_packs",
+        "sequence:cmz_attribute_index_id_seq",
+        "sequence:cmz_custom_field_index_id_seq",
+        "sequence:cmz_order_events_id_seq",
+        "sequence:cmz_order_number_seq",
+        "sequence:cmz_outbox_messages_id_seq",
+        "sequence:cmz_payment_events_id_seq",
+        "sequence:cmz_price_history_id_seq",
+        "sequence:cmz_promotion_rules_id_seq",
+        "sequence:cmz_promotion_usages_id_seq",
+        "sequence:cmz_shipping_zone_members_id_seq",
+        "sequence:cmz_stock_movements_id_seq",
+        "sequence:cmz_stored_value_ledger_id_seq",
+        "sequence:cmz_tax_zone_members_id_seq",
+        "function:cmz_checkout_sync_allocation",
+        "function:cmz_stored_value_ledger_immutable_fn",
+        "trigger:cmz_orders.sync_checkout_allocation",
+        "trigger:cmz_payment_collections.sync_checkout_allocation",
+        "trigger:cmz_stored_value_ledger.cmz_stored_value_ledger_immutable_tg"
+      ],
+      "alters": [],
+      "references": [
+        "extension:btree_gist"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "packageMigrations"
+      ],
+      "effect": "schema",
+      "catalog_evidence": "DDL inventory from the host migration and Commerz d8bd9409f29ae8834b01b40c7345c638744b43f9; PostgreSQL catalog parity covered by CommerzWiringAndSchoolIsolationTest."
     }
   ],
   "limitations": [
