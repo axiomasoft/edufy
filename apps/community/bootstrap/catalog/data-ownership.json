@@ -2285,6 +2285,25 @@
       "parent_object": "table:chatom_forum_tags",
       "function_owner": "Messenger",
       "function_object": "function:chatom_forum_tags_cycle_guard"
+    },
+    {
+      "id": "table:msg_realtime_publish_intents",
+      "name": "msg_realtime_publish_intents",
+      "kind": "table",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "creator": {
+        "migration_owner": "Messenger",
+        "path": "modules/community/Messenger/database/migrations/2026_12_10_000210_create_msg_realtime_publish_intents_table.php",
+        "target_role": "community_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE"
+      ]
     }
   ],
   "migrations": [
@@ -2646,6 +2665,24 @@
       ],
       "effect": "schema",
       "catalog_evidence": "PostgreSQL 16 pg_catalog of the compiled Chatom d8a319c3b83daad8aed37ea2df9349b3371e7f24 PostgreSQL DDL and the Messenger receipt table."
+    },
+    {
+      "path": "modules/community/Messenger/database/migrations/2026_12_10_000210_create_msg_realtime_publish_intents_table.php",
+      "sha256": "c6e1c06727a4b914799bdd71b53f88a8dbba763eb6597a0d6f9496d99d51e89d",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:msg_realtime_publish_intents"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

@@ -122,6 +122,11 @@
       "owner": "notifications",
       "reason": "json_dispatcher_pending"
     },
+    "notifications.realtime.delivery": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Schedules durable recipient delivery via ntf_realtime_delivery_intents."
+    },
     "notifications.recipients.resolve": {
       "available": true,
       "owner": "notifications",

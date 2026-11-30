@@ -19,11 +19,11 @@ return [
         'user_model' => Model::class,
     ],
     'drivers' => [
-        'broadcast' => 'null',
+        'broadcast' => 'echo',
         'storage' => 'null',
         'push' => 'null',
         'search' => 'null',
-        'presence' => 'array',
+        'presence' => 'redis',
     ],
     'tenancy' => ['context' => ChatomTenantContext::class],
     'audit' => ['enabled' => true, 'destination' => 'core.database'],

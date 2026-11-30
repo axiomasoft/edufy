@@ -267,6 +267,7 @@ function productionSecretMount(string $id, string $indent): string
 
 function renderProductionCell(string $id, array $manifest, bool $files): string
 {
+    $files = $files || $id === 'community';
     $prefix = 'EDUFY_'.strtoupper($id);
     $imageEnv = $prefix.'_IMAGE';
     $owner = $manifest['kind'] === 'owner';
@@ -285,7 +286,7 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
     if ($files) {
         $lines[] = productionSecretMount($id, '  ');
     }
-    if ($id === 'files' && !$files) {
+    if ($id === 'files' && ! $files) {
         foreach (['SHEETS_RUNTIME_TOKEN', 'SHEETS_REALTIME_OWNER_TOKEN', 'rate-card.json'] as $secret) {
             $lines[] = '    - '.productionEnv('EDUFY_SECRETS_DIR').'/files/'.$secret.':/run/secrets/files/'.$secret.':ro';
         }
@@ -323,6 +324,19 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
         );
     }
 
+    if ($id === 'community') {
+        array_push($lines,
+            '    REVERB_HOST: '.productionEnv('REVERB_HOST', 'community-realtime'),
+            '    REVERB_PORT: '.productionEnv('REVERB_PORT', '8081'),
+            '    REVERB_SCHEME: '.productionEnv('REVERB_SCHEME', 'http'),
+            '    REVERB_ALLOWED_ORIGINS: '.productionEnv('REVERB_ALLOWED_ORIGINS', ''),
+        );
+        foreach (['NOTIFICATIONS', 'STUDENT', 'ADMIN'] as $caller) {
+            $name = 'COMMUNITY_'.$caller.'_REALTIME_CREDENTIAL_SHA256';
+            $lines[] = '    '.$name.': '.productionEnv($name, '');
+        }
+    }
+
     if ($id === 'files') {
         array_push($lines,
             '    VAULTER_COLLAB_URL: '.productionEnv('VAULTER_COLLAB_URL', 'wss://collab.edufy.local'),
@@ -334,15 +348,18 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
         );
         foreach (['ISSUER', 'KEY_ID', 'PUBLIC_KEY', 'CURRENCY', 'CREDIT_SCALE'] as $option) {
             $key = 'VAULTER_AI_RATE_CARD_'.$option;
-            $default = match ($option) { 'CURRENCY' => 'USD', 'CREDIT_SCALE' => '6', default => '' };
+            $default = match ($option) {
+                'CURRENCY' => 'USD', 'CREDIT_SCALE' => '6', default => ''
+            };
             $lines[] = '    '.$key.': ${'.$key.':-'.$default.'}';
         }
         $lines[] = '    VAULTER_AI_RATE_CARD_FILE: /run/secrets/files/rate-card.json';
-        if (!$files) {
+        if (! $files) {
             $lines[] = '    VAULTER_COLLAB_JWT_KEYS: '.productionEnv('VAULTER_COLLAB_JWT_KEYS');
             $lines[] = '    VAULTER_COLLAB_WEBHOOK_SECRET: '.productionEnv('VAULTER_COLLAB_WEBHOOK_SECRET');
         }
     }
+
     return implode("\n", [...$lines, ...productionWireEnv($id, $manifest, $files)]);
 }
 
@@ -355,6 +372,11 @@ function productionWireEnv(string $id, array $manifest, bool $files): array
             $credentials[] = $name;
         } else {
             $lines[] = "    {$name}: {$expression}";
+        }
+    }
+    if ($id === 'community') {
+        foreach (['APP_ID', 'APP_KEY', 'APP_SECRET'] as $field) {
+            $credentials[] = 'COMMUNITY_REVERB_'.$field.'_CREDENTIAL';
         }
     }
     if ($files) {
@@ -424,12 +446,16 @@ function renderProductionRole(string $id, string $role, array $process, array $a
                   retries: 3
                   start_period: 90s
             YAML,
-        'realtime' => <<<'YAML'
+        'realtime' => $cliEntrypoint."\n".<<<'YAML'
                 profiles: ["realtime"]
-                restart: "no"
-                entrypoint: []
-                command: ["sh", "-c", "echo 'community-realtime is blocked: laravel/reverb is not installed in apps/community' >&2; exit 78"]
-                healthcheck: { disable: true }
+                expose: ["8081"]
+                command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8081", "--no-interaction"]
+                healthcheck:
+                  test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8081/up >/dev/null || exit 1']
+                  interval: 5s
+                  timeout: 5s
+                  retries: 12
+                  start_period: 20s
             YAML,
     };
 

@@ -1231,6 +1231,16 @@
       "owner": "community",
       "reason": "Owner integration pending; business protocols are unavailable."
     },
+    "community.realtime.authorize_channel": {
+      "available": true,
+      "owner": "community",
+      "reason": "Audience-bound authorization for Community Reverb private and presence subscriptions."
+    },
+    "community.realtime.publish_alert": {
+      "available": true,
+      "owner": "community",
+      "reason": "Durable publish intents in msg_realtime_publish_intents are committed before acknowledging Notifications."
+    },
     "community.migrations.execute": {
       "available": true,
       "owner": "community",
@@ -3480,6 +3490,11 @@
       "available": true,
       "owner": "notifications",
       "reason": "Recipient ids come from the owner payload. Journal, Clubs and School are not read."
+    },
+    "notifications.realtime.delivery": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Schedules durable recipient delivery via ntf_realtime_delivery_intents."
     },
     "notifications.events.route": {
       "available": false,

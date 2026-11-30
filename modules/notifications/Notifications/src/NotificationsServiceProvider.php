@@ -3,9 +3,14 @@
 namespace Notifications;
 
 use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Outbox\DeferredIntent;
+use Edufy\Outbox\LocalEventRegistry;
+use Edufy\Outbox\PolicySnapshotInvalidator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
@@ -18,14 +23,18 @@ use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Notifications\Application\Categories\DatabaseCategoryRegistry;
 use Notifications\Application\Categories\TrustedNotificationProducer;
+use Notifications\Application\Consumers\CommerceRealtimeAlertConsumer;
+use Notifications\Application\Consumers\SweepPendingRealtimeDeliveryIntents;
 use Notifications\Application\Delivery\ExternalDeliveryProvider;
 use Notifications\Application\Delivery\ExternalIntentMachine;
 use Notifications\Application\Notify;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
+use Notifications\Application\Ports\Community\RealtimeAlertPort;
 use Notifications\Application\Ports\Identity\AccountReader;
 use Notifications\Application\Ports\Identity\ContactDirectory;
 use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
@@ -50,6 +59,7 @@ use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Clients\Community\HttpRealtimeAlertClient;
 use Notifications\Infrastructure\Clients\Identity\HttpAccountReader;
 use Notifications\Infrastructure\Clients\Identity\HttpIdentityContacts;
 use Notifications\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirectory;
@@ -64,6 +74,7 @@ use Notifications\Infrastructure\Delivery\SandboxExternalDeliveryProvider;
 use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
+use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Notifications\Infrastructure\Settings\PolicySnapshotSettings;
 use Notifications\Infrastructure\Settings\SnapshotRetentionDays;
@@ -87,6 +98,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'notifications.wire');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'notifications.lifecycle_school_directory');
         $this->registerWire();
+        $this->registerRealtimeAlerts();
         $this->app->singleton(ExternalDeliveryProvider::class, SandboxExternalDeliveryProvider::class);
         $this->app->singleton(ContactDirectory::class, fn (): ContactDirectory => new HttpIdentityContacts($this->identityClient(), $this->identityContext()));
         $this->app->singleton(ExternalIntentMachine::class);
@@ -111,7 +123,15 @@ final class NotificationsServiceProvider extends ServiceProvider
                 throw new \LogicException('Notification event routes must be an array.');
             }
 
-            /** @var array<string, array{category: string, audience: string, entity_field?: string, visibility?: string}> $routes */
+            $routes = array_replace($routes, [
+                'billing.balance.low' => ['category' => 'billing', 'audience' => 'billing', 'entity_field' => 'account_ref', 'visibility' => 'recipient'],
+                'billing.burn.threshold' => ['category' => 'billing', 'audience' => 'billing', 'entity_field' => 'account_ref', 'visibility' => 'recipient'],
+                'billing.invoice.issued' => ['category' => 'billing', 'audience' => 'billing', 'entity_field' => 'invoice_ref', 'visibility' => 'recipient'],
+                'billing.overage.billed' => ['category' => 'billing', 'audience' => 'billing', 'entity_field' => 'window_id', 'visibility' => 'recipient'],
+                'commerce.order.paid' => ['category' => 'commerce', 'audience' => 'customer', 'entity_field' => 'order_id', 'visibility' => 'recipient'],
+                'commerce.subscription.changed' => ['category' => 'commerce', 'audience' => 'customer', 'entity_field' => 'subscription_ref', 'visibility' => 'recipient'],
+            ]);
+
             return new EventRoutingRegistry(routes: $routes);
         });
         $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferences::class);
@@ -143,9 +163,14 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new NotificationsTenantSqlExemption);
         $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
         if ($this->app->runningInConsole()) {
+            Artisan::command('notifications:realtime:sweep', function (): void {
+                app(SweepPendingRealtimeDeliveryIntents::class)->sweep();
+            });
             $this->commands(commands: [CatalogSyncCommand::class, SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class, RelayExternalIntentsCommand::class, DeliverCrisisInboxCommand::class, DeliverManualCrisisInboxCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->command('notifications:realtime:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
             $schedule->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
             $schedule->command('notifications:relay-external-intents')->everyMinute()->withoutOverlapping();
@@ -163,6 +188,44 @@ final class NotificationsServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    private function registerRealtimeAlerts(): void
+    {
+        $this->app->bind(RealtimeAlertPort::class, fn (): RealtimeAlertPort => new HttpRealtimeAlertClient($this->communityClient(...)));
+
+        $this->app->extend(EventRegistry::class, function (EventRegistry $registered): EventRegistry {
+            $document = json_decode((string) file_get_contents(dirname(__DIR__).'/resources/events-registry.json'), true, flags: JSON_THROW_ON_ERROR);
+            $document['handlers']['notify.route_event'] = CommerceRealtimeEventHandler::class;
+            $imports = array_values(array_filter($registered->all(), static fn (array $entry): bool => $entry['owner_module'] !== 'Notifications'));
+            $known = array_map(static fn (array $entry): string => $entry['name'].':'.$entry['schema_version'], $imports);
+            foreach (CommerceRealtimeAlertConsumer::VERSIONS as $name => $version) {
+                if (in_array($name.':'.$version, $known, true)) {
+                    continue;
+                }
+                $imports[] = [
+                    'name' => $name, 'schema_version' => $version, 'owner_module' => str_starts_with($name, 'billing.') ? 'Billing' : 'Marketplace',
+                    'class' => EventEnvelopeData::class, 'subscribers' => ['notify.route_event'],
+                ];
+            }
+
+            return new LocalEventRegistry($this->app, [
+                'Notifications' => $document,
+                '_carrier' => ['handlers' => [PolicySnapshotInvalidator::consumerKey('notifications') => PolicySnapshotInvalidator::class]],
+            ], $imports);
+        });
+    }
+
+    private function communityClient(): WireClient
+    {
+        $url = getenv('NOTIFICATIONS_COMMUNITY_URL');
+        $secret = getenv('NOTIFICATIONS_COMMUNITY_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            throw new CapabilityUnavailable('community.realtime.publish_alert', 'community', 'wire_configuration_missing');
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()),
+            new OwnerEndpoint('notifications', 'community', $url, $secret, $this->app->environment('local', 'testing')));
     }
 
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
@@ -338,5 +401,21 @@ final class NotificationsServiceProvider extends ServiceProvider
         }
 
         return dirname(__DIR__, 4).'/contracts';
+    }
+}
+
+final readonly class CommerceRealtimeEventHandler
+{
+    public function __construct(private CommerceRealtimeAlertConsumer $realtime, private RouteDomainEventListener $legacy) {}
+
+    public function handle(EventEnvelopeData $event): ?DeferredIntent
+    {
+        if ((CommerceRealtimeAlertConsumer::VERSIONS[$event->name] ?? null) === $event->schemaVersion) {
+            $this->realtime->record($event);
+
+            return null;
+        }
+
+        return $this->legacy->handle($event);
     }
 }

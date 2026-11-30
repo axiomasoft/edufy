@@ -76,6 +76,7 @@
       "billing.balance.low",
       "billing.burn.threshold",
       "billing.chain.break",
+      "billing.invoice.issued",
       "billing.overage.billed",
       "billing.reservation.expired",
       "commerce.order.paid",

@@ -36,12 +36,11 @@ Owns `msg_*` policy/meta/holding/bridge tables declared by the module map.
 <!-- generated:contracts -->
 ## Public commands
 
-—
-
-нет данных на 2026-10-28
+- `community.realtime.publish_alert`
 
 ## Public queries
 
+- `community.realtime.authorize_channel`
 - `community.visibility.check`
 
 ## Published events

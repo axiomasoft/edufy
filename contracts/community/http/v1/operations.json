@@ -82,6 +82,114 @@
       }
     },
     {
+      "id": "community.realtime.authorize_channel",
+      "method": "POST",
+      "path": "/internal/v1/realtime/authorize-channel",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "realtime.authorize_channel.request.schema.json",
+      "responses": {
+        "200": "realtime.authorize_channel.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:community.realtime.authorize_channel",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-community-actor-credential",
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "realtime.authorize_channel"
+          },
+          "reason": null,
+          "payload": {
+            "tenant_key": "school:01920000-0000-7000-8000-000000000001",
+            "socket_id": "100.200",
+            "channel_name": "private-edufy.alerts.school:01920000-0000-7000-8000-000000000001.01920000-0000-7000-8000-000000000002"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "auth": "reverb-app-key:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "community.realtime.publish_alert",
+      "method": "POST",
+      "path": "/internal/v1/realtime/publish-alert",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "realtime.publish_alert.request.schema.json",
+      "responses": {
+        "200": "realtime.publish_alert.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:community.realtime.publish_alert",
+      "ports": [
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Community\\RealtimeAlertPort",
+          "method": "publish"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "realtime.publish_alert"
+          },
+          "reason": null,
+          "payload": {
+            "tenant_key": "school:01920000-0000-7000-8000-000000000001",
+            "delivery_intent_id": "01920000-0000-7000-8000-00000000a001",
+            "source_event_id": "01920000-0000-7000-8000-00000000e001",
+            "recipient_id": "01920000-0000-7000-8000-000000000002",
+            "alert": {
+              "event_name": "billing.balance.low",
+              "entity_ref": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "delivery_intent_id": "01920000-0000-7000-8000-00000000a001"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "community.visibility.check",
       "method": "POST",
       "path": "/internal/v1/visibility/check",

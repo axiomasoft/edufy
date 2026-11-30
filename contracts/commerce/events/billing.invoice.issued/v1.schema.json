@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/billing.invoice.issued/v1.schema.json",
+  "title": "billing.invoice.issued",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "billing.invoice.issued"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "description": "The Billium event envelope forwarded by the Commerce outbox publisher.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "eventId",
+        "eventType",
+        "sellerRef",
+        "aggregateRef",
+        "revision",
+        "occurredAt",
+        "digest",
+        "payload"
+      ],
+      "properties": {
+        "schema": {
+          "const": "billium.event.v1"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "eventType": {
+          "const": "invoice.issued.v1"
+        },
+        "sellerRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aggregateRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "invoice_ref",
+            "billing_account_ref",
+            "total_minor",
+            "currency",
+            "legal_document_ref"
+          ],
+          "properties": {
+            "invoice_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "billing_account_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "total_minor": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "legal_document_ref": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "f93b5c82-2a6b-5e9c-97d1-42954c92c96a",
+      "name": "billing.invoice.issued",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": "invoice-1",
+      "revision": 2,
+      "payload": {
+        "schema": "billium.event.v1",
+        "eventId": "01J9RMA0000000000000000001",
+        "eventType": "invoice.issued.v1",
+        "sellerRef": "seller:school:01920000-0000-7000-8000-000000000001",
+        "aggregateRef": "invoice-1",
+        "revision": 2,
+        "occurredAt": "2026-10-09T00:00:00.000000Z",
+        "digest": "sha256:3d112ad5665d1681151d425b3f50047ce531b319006959f7c5597b952f4da9ea",
+        "payload": {
+          "invoice_ref": "invoice-1",
+          "billing_account_ref": "account-1",
+          "total_minor": 1000,
+          "currency": "RUB",
+          "legal_document_ref": null
+        }
+      }
+    }
+  ]
+}

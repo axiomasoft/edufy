@@ -145,6 +145,50 @@ services:
     healthcheck:
       test: [CMD, php, artisan, "runtime:progress-check", worker, "--max-age=180"]
 
+  community-realtime:
+    profiles: [realtime]
+    image: ${EDUFY_COMMUNITY_IMAGE:-edufy/community:local}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:mode=1777", "/var/www/html/storage/framework:mode=1777"]
+    networks: [edufy_network]
+    depends_on:
+      redis: {condition: service_healthy}
+      pgsql: {condition: service_healthy}
+    ports: ["127.0.0.1:${REVERB_LOCAL_PORT:-8081}:8081"]
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      AUTORUN_ENABLED: "false"
+      EDUFY_PROCESS_ROLE: realtime
+      EDUFY_RUNTIME_SECRET_FILES: "1"
+      EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/community
+      EDUFY_WIRE_CREDENTIAL_NAMES: COMMUNITY_REVERB_APP_ID_CREDENTIAL,COMMUNITY_REVERB_APP_KEY_CREDENTIAL,COMMUNITY_REVERB_APP_SECRET_CREDENTIAL
+      DB_CONNECTION: pgsql
+      DB_HOST: pgsql
+      DB_SCHEMA: community
+      DB_DATABASE: ${DB_DATABASE:-edufy}
+      DB_USERNAME: community_runtime
+      REDIS_HOST: redis
+      REVERB_HOST: community-realtime
+      REVERB_SCHEME: http
+      REVERB_ALLOWED_ORIGINS: ${REVERB_ALLOWED_ORIGINS:-localhost,127.0.0.1}
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:-./secrets}/community
+        target: /run/secrets/community
+        read_only: true
+        bind: {create_host_path: false}
+    entrypoint: [/usr/local/bin/docker-php-serversideup-entrypoint]
+    command: [php, artisan, "reverb:start", "--host=0.0.0.0", "--port=8081", "--no-interaction"]
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8081/up >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
 networks:
   edufy_network:
     driver: bridge

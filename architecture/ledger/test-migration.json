@@ -18797,6 +18797,20 @@
     },
     "files": [
       {
+        "file": "modules/community/Messenger/tests/Feature/ReverbRealtimeAndChannelAuthTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/NotificationsToCommunityReverbChainTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/resources/eval/tutor/code_complete.json",
         "status": "moved",
         "runner_results": [],

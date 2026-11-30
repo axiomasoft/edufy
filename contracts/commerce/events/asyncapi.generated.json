@@ -91,6 +91,24 @@
                 "notifications"
             ]
         },
+        "billing.invoice.issued.v1": {
+            "address": "billing.invoice.issued",
+            "messages": {
+                "billing.invoice.issued.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.invoice.issued",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.invoice.issued/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
         "billing.overage.billed.v1": {
             "address": "billing.overage.billed",
             "messages": {
@@ -105,7 +123,9 @@
                     }
                 }
             },
-            "x-edufy-consumers": []
+            "x-edufy-consumers": [
+                "notifications"
+            ]
         },
         "billing.reservation.expired.v1": {
             "address": "billing.reservation.expired",
@@ -139,7 +159,9 @@
                     }
                 }
             },
-            "x-edufy-consumers": []
+            "x-edufy-consumers": [
+                "notifications"
+            ]
         },
         "commerce.subscription.changed.v1": {
             "address": "commerce.subscription.changed",
@@ -155,7 +177,9 @@
                     }
                 }
             },
-            "x-edufy-consumers": []
+            "x-edufy-consumers": [
+                "notifications"
+            ]
         },
         "marketplace.author.suspended.v1": {
             "address": "marketplace.author.suspended",
@@ -287,6 +311,17 @@
             "messages": [
                 {
                     "$ref": "#/channels/billing.chain.break.v1/messages/billing.chain.break.v1"
+                }
+            ]
+        },
+        "billing.invoice.issued.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.invoice.issued.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.invoice.issued.v1/messages/billing.invoice.issued.v1"
                 }
             ]
         },

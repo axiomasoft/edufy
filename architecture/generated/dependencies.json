@@ -373,10 +373,16 @@
       "to": "ai"
     },
     {
-      "count": 8,
+      "count": 12,
       "from": "notifications",
       "kind": "event",
       "to": "commerce"
+    },
+    {
+      "count": 1,
+      "from": "notifications",
+      "kind": "http",
+      "to": "community"
     },
     {
       "count": 1,
@@ -1701,6 +1707,12 @@
       "local": [],
       "remote": [
         {
+          "method": "publish",
+          "operation": "community.realtime.publish_alert",
+          "owner": "community",
+          "port": "Notifications\\Application\\Ports\\Community\\RealtimeAlertPort"
+        },
+        {
           "method": "notificationRecipientIds",
           "operation": "identity.principal.resolve",
           "owner": "identity",
@@ -2151,6 +2163,7 @@
           "billing.balance.low",
           "billing.burn.threshold",
           "billing.chain.break",
+          "billing.invoice.issued",
           "billing.overage.billed",
           "billing.reservation.expired",
           "commerce.order.paid",
@@ -2255,6 +2268,8 @@
         "events": [],
         "http": [
           "community.public_posts.read",
+          "community.realtime.authorize_channel",
+          "community.realtime.publish_alert",
           "community.visibility.check"
         ]
       }
@@ -2562,7 +2577,11 @@
             "billing.balance.low",
             "billing.burn.threshold",
             "billing.chain.break",
+            "billing.invoice.issued",
+            "billing.overage.billed",
             "billing.reservation.expired",
+            "commerce.order.paid",
+            "commerce.subscription.changed",
             "marketplace.author.suspended",
             "marketplace.author.verified",
             "marketplace.listing.published",
@@ -2615,6 +2634,9 @@
           ]
         },
         "http": {
+          "community": [
+            "community.realtime.publish_alert"
+          ],
           "identity": [
             "identity.contacts.resolve",
             "identity.principal.resolve"

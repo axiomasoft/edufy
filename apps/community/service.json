@@ -38,6 +38,8 @@
   "provides": {
     "http": [
       "community.public_posts.read",
+      "community.realtime.authorize_channel",
+      "community.realtime.publish_alert",
       "community.visibility.check"
     ],
     "events": []

@@ -617,6 +617,25 @@
           "sha256": "a8c52eccd91fe7e1cf82d6404c8fdbf57f9c59a53b4386f8582fa3b6a64426c5"
         }
       ]
+    },
+    {
+      "id": "table:ntf_realtime_delivery_intents",
+      "name": "ntf_realtime_delivery_intents",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_12_10_000200_create_ntf_realtime_delivery_intents_table.php",
+        "target_role": "notifications_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE"
+      ]
     }
   ],
   "migrations": [
@@ -759,6 +778,24 @@
         "table:ntf_categories",
         "table:ntf_preferences"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/notifications/Notifications/database/migrations/2026_12_10_000200_create_ntf_realtime_delivery_intents_table.php",
+      "sha256": "cb891999e99453508cdda573ee87b7d3120e40d5a3ea9c9e1221ef019210eb6c",
+      "module": "Notifications",
+      "service": "notifications",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:ntf_realtime_delivery_intents"
+      ],
+      "alters": [],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

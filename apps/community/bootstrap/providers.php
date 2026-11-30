@@ -8,6 +8,7 @@ use Chatom\Poll\PollServiceProvider;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
+use Laravel\Reverb\ReverbServiceProvider;
 use Messenger\Infrastructure\Chatom\MessengerChatomPackageServiceProvider;
 use Messenger\MessengerServiceProvider;
 use Packman\Panels\Laravel\PanelsServiceProvider;
@@ -20,6 +21,7 @@ use Social\SocialServiceProvider;
 return [
     KernelServiceProvider::class,
     OutboxServiceProvider::class,
+    ReverbServiceProvider::class,
     ChatomServiceProvider::class,
     ForumServiceProvider::class,
     PollServiceProvider::class,

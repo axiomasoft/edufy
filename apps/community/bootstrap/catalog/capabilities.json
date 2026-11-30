@@ -387,6 +387,16 @@
       "owner": "community",
       "reason": "json_dispatcher_pending"
     },
+    "community.realtime.authorize_channel": {
+      "available": true,
+      "owner": "community",
+      "reason": "Audience-bound authorization for Community Reverb private and presence subscriptions."
+    },
+    "community.realtime.publish_alert": {
+      "available": true,
+      "owner": "community",
+      "reason": "Durable publish intents in msg_realtime_publish_intents are committed before acknowledging Notifications."
+    },
     "community.view.render": {
       "available": false,
       "owner": "community",

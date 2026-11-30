@@ -135,6 +135,8 @@
   ],
   "events_produced": [],
   "handlers": [
+    "community.realtime.authorize_channel",
+    "community.realtime.publish_alert",
     "community.visibility.check"
   ],
   "module": "Messenger",
@@ -193,7 +195,8 @@
     "msg_erasure_receipts",
     "msg_held_messages",
     "msg_moderation_records",
-    "msg_policies"
+    "msg_policies",
+    "msg_realtime_publish_intents"
   ],
   "passport": "modules/community/Messenger/CONTEXT.md",
   "path": "modules/community/Messenger/src/",
@@ -203,7 +206,7 @@
   },
   "service": "community",
   "tests": {
-    "Feature": 27,
+    "Feature": 28,
     "Integration": 0,
     "Unit": 14
   }

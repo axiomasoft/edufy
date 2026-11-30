@@ -56,6 +56,7 @@ Owns `ntf_*`, `notifications` and `notification_delivery_intents`.
 
 ## Consumed contracts
 
+- `community.realtime.publish_alert` (`community`): `Notifications\Application\Ports\Community\RealtimeAlertPort::publish`
 - `identity.principal.resolve` (`identity`): `Notifications\Application\Ports\Identity\AccountReader::notificationRecipientIds`
 - `platform.lifecycle_school_directory.read` (`platform`): `Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
 - `platform.partition_retention_port.account_groups` (`platform`): `Notifications\Application\Ports\Platform\PartitionRetentionPort::accountGroups`

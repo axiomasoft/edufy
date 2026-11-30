@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/community/http/v1/realtime.publish_alert.request.schema.json",
+  "title": "community.realtime.publish_alert request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "tenant_key",
+        "delivery_intent_id",
+        "source_event_id",
+        "recipient_id",
+        "alert"
+      ],
+      "properties": {
+        "tenant_key": {
+          "type": "string",
+          "pattern": "^(?:platform:installation|school:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+        },
+        "delivery_intent_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source_event_id": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9A-HJKMNP-TV-Z]{26})$"
+        },
+        "recipient_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "alert": {
+          "type": "object",
+          "required": [
+            "event_name",
+            "entity_ref"
+          ],
+          "properties": {
+            "event_name": {
+              "enum": [
+                "billing.balance.low",
+                "billing.burn.threshold",
+                "billing.invoice.issued",
+                "billing.overage.billed",
+                "commerce.order.paid",
+                "commerce.subscription.changed"
+              ]
+            },
+            "entity_ref": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9A-HJKMNP-TV-Z]{26})$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}
