@@ -206,7 +206,7 @@ final class TestResourceGuard
             ...$requiredConfig,
         ];
         foreach ($expected as $key => $value) {
-            if ($key === 'cache.default' && $config->get($key) === 'tenant' && $config->get('tenant.facilities.cache.driver') === 'scoped') {
+            if ($key === 'cache.default' && $config->get($key) === 'tenant' && $config->get('tenant.facilities.cache') === true) {
                 continue;
             }
             if ($config->get($key) !== $value) {
