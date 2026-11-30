@@ -115,6 +115,9 @@ final readonly class ReservationHandlers
 
     private function query(array $p): AccessQuery
     {
+        if (! isset($p['actor_ref'], $p['beneficiary_ref'])) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $ref = static function (string $value): Ref {
             $parts = explode(':', $value, 2);
             if (count($parts) !== 2 || ! Str::isUuid($parts[1])) {
@@ -299,7 +302,7 @@ final readonly class ReservationHandlers
         };
         $cmp = bccomp($amount, $reserve, 0);
         if ($kind === 'capture' && (! in_array($route->state, ['dispatching', 'pending_reconciliation'], true)
-            || $cmp > 0 || (($isConservative || $p['overdraft_follows']) && $cmp !== 0))) {
+            || $cmp > 0 || (($isConservative || ($p['overdraft_follows'] ?? false)) && $cmp !== 0))) {
             throw new WireException(ErrorCode::Conflict);
         }
         if ($kind === 'refund' && ($route->state !== 'settled_conservative' || $cmp >= 0

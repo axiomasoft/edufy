@@ -83,16 +83,7 @@ final class ReservationWireV1CompatAndDispatchFenceTest extends ServiceTestCase
 
     private function setPublicKey(string $key): void
     {
-        $name = 'CONTROLLM_RECEIPT_PUBLIC_CREDENTIAL';
-        $previous = $_ENV[$name] ?? null;
-        $_ENV[$name] = base64_encode($key);
-        $this->beforeApplicationDestroyed(static function () use ($previous, $name) {
-            if ($previous === null) {
-                unset($_ENV[$name]);
-            } else {
-                $_ENV[$name] = $previous;
-            }
-        });
+        config(['edufy-billing-host.controllm.receipt_public_credential' => base64_encode($key)]);
     }
 
     public function test_a_legacy_hold_created_after_backfill_can_settle_with_its_original_owner(): void

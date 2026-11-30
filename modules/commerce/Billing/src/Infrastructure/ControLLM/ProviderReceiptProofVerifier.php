@@ -12,7 +12,7 @@ final class ProviderReceiptProofVerifier
 {
     public function verify(array $proof, string $attempt, string $reservationId, int $fence, array $breakdown): void
     {
-        $key = base64_decode((string) env('CONTROLLM_RECEIPT_PUBLIC_CREDENTIAL'), true);
+        $key = base64_decode((string) config('edufy-billing-host.controllm.receipt_public_credential'), true);
         $signature = base64_decode($proof['attestation_signature'], true);
         $usage = CanonicalJson::sha256($breakdown);
         $transcript = CanonicalJson::encode(['controllm.provider_receipt.v1', $proof['provider_receipt_ref'], $proof['raw_receipt_sha256'],

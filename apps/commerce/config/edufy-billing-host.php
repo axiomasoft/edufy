@@ -10,6 +10,15 @@ return [
 
     'expected_spec_revision' => env('EDUFY_BILLING_EXPECTED_SPEC_REVISION', '2027-01'),
 
+    'controllm' => [
+        'issuers' => [
+            env('CONTROLLM_ISSUER_ID', 'edufy-ai-core') => [
+                env('CONTROLLM_ISSUER_KEY_ID', 'rc-ed25519-2026-q4') => env('CONTROLLM_ED25519_PUBLIC_CREDENTIAL', ''),
+            ],
+        ],
+        'receipt_public_credential' => env('CONTROLLM_RECEIPT_PUBLIC_CREDENTIAL'),
+    ],
+
     'financial_session_authority' => [
         'directory' => env('EDUFY_FINANCIAL_AUTHORITY_DIR', '/run/secrets'),
         'owner_session_ref' => env('EDUFY_FINANCIAL_OWNER_SESSION_REF'),

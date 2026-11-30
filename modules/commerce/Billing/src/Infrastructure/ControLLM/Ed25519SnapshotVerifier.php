@@ -14,9 +14,7 @@ final class Ed25519SnapshotVerifier
 {
     public function verify(array $signed, array $allowedModels, ?array $issuers = null, ?DateTimeImmutable $now = null): array
     {
-        $issuers ??= [env('CONTROLLM_ISSUER_ID', 'edufy-ai-core') => [
-            env('CONTROLLM_ISSUER_KEY_ID', 'rc-ed25519-2026-q4') => env('CONTROLLM_ED25519_PUBLIC_CREDENTIAL', ''),
-        ]];
+        $issuers ??= config('edufy-billing-host.controllm.issuers');
         $key = base64_decode($issuers[$signed['issuer_id']][$signed['issuer_key_id']] ?? '', true);
         $signature = base64_decode($signed['signature_base64'], true);
         $json = $signed['canonical_snapshot_json'];
