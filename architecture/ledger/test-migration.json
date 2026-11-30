@@ -29861,8 +29861,22 @@
         "file": "modules/identity/Identity/tests/Feature/Boundary/PrivateDocumentationTest.php",
         "status": "moved",
         "runner_results": [
-          {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}},
-          {"integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
         ],
         "dependency_scan_exempt": false,
         "original_sha256": null
@@ -49421,5 +49435,19 @@
       "No sensitive report persistence/approval/Files/package qualification"
     ],
     "next": "SchoolOrg retained dated class/group membership intervals snapshot"
+  },
+  "packs_int_p12": {
+    "modules/school/SchoolOrg/tests/Unit/SchoolOwnershipConsistencyTest.php": {
+      "status": "active",
+      "owner": "SchoolOrg",
+      "suite": "unit",
+      "reason": "P1.2 15-cell SchoolOrg ownership and billing mode matrix"
+    },
+    "modules/school/SchoolOrg/tests/Feature/SchoolBillingModeContractTest.php": {
+      "status": "active",
+      "owner": "SchoolOrg",
+      "suite": "integration",
+      "reason": "P1.2 school.billing_profile.read and school.billing_profile.changed contract tests"
+    }
   }
 }
