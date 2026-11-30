@@ -72,6 +72,24 @@
           "minimum": 2020,
           "maximum": 2100
         }
+      },
+      "if": {
+        "properties": {
+          "document_category": {
+            "enum": [
+              "invoice",
+              "act",
+              "upd",
+              "credit_note",
+              "correction"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reporting_year"
+        ]
       }
     }
   },

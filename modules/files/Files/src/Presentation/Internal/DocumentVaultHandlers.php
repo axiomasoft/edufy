@@ -46,9 +46,11 @@ use WeakMap;
 
 final class DocumentVaultHandlers
 {
+    private const array DOCUMENT_UPLOAD_CALLERS = ['commerce', 'admin', 'school'];
+
     private const array CALLERS = [
-        'files.documents.uploads.init' => ['commerce', 'admin'],
-        'files.documents.store_immutable' => ['commerce', 'school'],
+        'files.documents.uploads.init' => self::DOCUMENT_UPLOAD_CALLERS,
+        'files.documents.store_immutable' => self::DOCUMENT_UPLOAD_CALLERS,
         'files.documents.issue_read_grant' => ['commerce', 'school', 'admin', 'student'],
         'files.documents.apply_legal_hold' => ['commerce', 'school', 'admin'],
         'files.documents.verify_integrity' => ['commerce', 'school', 'admin'],
@@ -88,12 +90,12 @@ final class DocumentVaultHandlers
         $handlers->bind('files.crm_vault.ensure_folder', fn (OperationRequest $request) => $this->command($request,
             fn (Actor $actor, string $env) => app(EnsureCrmVaultFolder::class)->execute(
                 $request->payload, $env, $actor, $request->correlationId)), $this->authorize(...));
-        $handlers->bind('files.documents.issue_read_grant', fn (OperationRequest $request) => $this->query($request,
+        $handlers->bind('files.documents.issue_read_grant', fn (OperationRequest $request) => $this->command($request,
             fn (Actor $actor, string $env) => app(IssueDocumentReadGrant::class)->execute(
-                $request->payload, $env, $actor, $request->caller->service, $request->correlationId)));
-        $handlers->bind('files.commerce_assets.issue_read_grant', fn (OperationRequest $request) => $this->query($request,
+                $request->payload, $env, $actor, $request->caller->service, $request->correlationId)), $this->authorize(...));
+        $handlers->bind('files.commerce_assets.issue_read_grant', fn (OperationRequest $request) => $this->command($request,
             fn (Actor $actor, string $env) => app(IssueCommerceAssetReadGrant::class)->execute(
-                $request->payload, $env, $actor, $request->caller->service, $request->correlationId)));
+                $request->payload, $env, $actor, $request->caller->service, $request->correlationId)), $this->authorize(...));
         $handlers->bind('files.documents.verify_integrity', fn (OperationRequest $request) => $this->query($request,
             fn (Actor $actor, string $env) => app(VerifyDocumentIntegrity::class)->execute(
                 $request->payload, $env, $actor, $request->correlationId)));
@@ -107,7 +109,8 @@ final class DocumentVaultHandlers
         if (!in_array($request->caller->service, self::CALLERS[$request->operation->id], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        if ($request->operation->id === 'files.documents.store_immutable' && $request->caller->service === 'school'
+        if (in_array($request->operation->id, ['files.documents.uploads.init', 'files.documents.store_immutable'], true)
+            && $request->caller->service === 'school'
             && $request->payload['drive_profile'] === 'billing-legal-docs') {
             throw new WireException(ErrorCode::Forbidden);
         }

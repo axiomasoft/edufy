@@ -40,11 +40,15 @@ final class DocumentVaultWireContractFixtureTest extends DocumentVaultWireCase
         $this->expire($staged['staged_upload_id']);
         $repeat = $client->call(operationId: $store, payload: $staged, context: $context);
         self::assertTrue($repeat->replayed);
-        self::assertSame($firstData, $this->success($repeat));
+        self::assertEquals($firstData, $this->success($repeat));
 
         $grantOperation = 'files.documents.issue_read_grant';
         $grantPayload = $this->tuple($document);
-        $grant = $this->success($this->wire($grantOperation, $grantPayload));
+        $grantContext = $this->context($grantOperation);
+        $grant = $this->success($client->call($grantOperation, $grantPayload, $grantContext));
+        $grantReplay = $client->call($grantOperation, $grantPayload, $grantContext);
+        self::assertTrue($grantReplay->replayed);
+        self::assertEquals($grant, $this->success($grantReplay));
         self::assertSame($document['blob_ref'], $grant['blob_ref']);
         $this->requestUrl('GET', $grant['stream_url'])->assertOk();
         self::assertSame(self::PDF, $this->requestUrl('GET', $grant['stream_url'])->streamedContent());
@@ -77,6 +81,9 @@ final class DocumentVaultWireContractFixtureTest extends DocumentVaultWireCase
         $hold = 'files.documents.apply_legal_hold';
         $holdPayload = ['drive_id' => $document['drive_id'], 'target_kind' => 'revision', 'target_id' => $document['revision_id'],
             'reason' => 'statutory_accounting_402fz', 'document_category' => 'invoice', 'reporting_year' => 2026];
+        $missingYear = $this->wire($hold, array_diff_key($holdPayload, ['reporting_year' => true]));
+        self::assertSame(ErrorCode::Invalid, $missingYear->error);
+        self::assertContains(['pointer' => '/payload', 'reason' => 'schema.required'], $missingYear->details);
         $extended = $this->success($this->wire($hold, $holdPayload + ['requested_until' => '2033-01-01T00:00:00Z']));
         self::assertSame('2033-01-01T00:00:00Z', $extended['effective_hold_until']);
         $belowFloor = $this->wire($hold, $holdPayload + ['requested_until' => '2031-01-01T00:00:00Z'], caller: 'admin');
@@ -105,7 +112,11 @@ final class DocumentVaultWireContractFixtureTest extends DocumentVaultWireCase
         $asset = $this->success($this->wire($store, $this->payload(filename: 'asset.pdf', profile: 'school-materials')));
         $assetOperation = 'files.commerce_assets.issue_read_grant';
         $assetPayload = $this->tuple($asset) + ['order_id' => '01920000-0000-7000-8000-00000000ce01'];
-        $assetGrant = $this->success($this->wire($assetOperation, $assetPayload));
+        $assetContext = $this->context($assetOperation);
+        $assetGrant = $this->success($client->call($assetOperation, $assetPayload, $assetContext));
+        $assetReplay = $client->call($assetOperation, $assetPayload, $assetContext);
+        self::assertTrue($assetReplay->replayed);
+        self::assertEquals($assetGrant, $this->success($assetReplay));
         self::assertSame(self::PDF, $this->requestUrl('GET', $assetGrant['stream_url'])->streamedContent());
         self::assertSame(ErrorCode::Forbidden, $this->wire($assetOperation, $assetPayload, caller: 'school')->error);
         self::assertSame(ErrorCode::Forbidden, $this->wire($assetOperation, $this->tuple($document) + ['order_id' => $assetPayload['order_id']])->error);

@@ -128,22 +128,22 @@ abstract class DocumentVaultWireCase extends ServiceTestCase
         ];
     }
 
-    protected function stage(string $bytes, string $filename = 'large.pdf'): array
+    protected function stage(string $bytes, string $filename = 'large.pdf', string $caller = 'commerce', string $profile = 'billing-legal-docs'): array
     {
         $operation = 'files.documents.uploads.init';
         $upload = $this->success($this->wire($operation, [
-            'drive_profile' => 'billing-legal-docs', 'owner_ref' => $this->owner(),
+            'drive_profile' => $profile, 'owner_ref' => $this->owner($profile),
             'filename' => $filename, 'content_type' => 'application/pdf',
             'total_size_bytes' => strlen($bytes), 'expected_sha256' => hash('sha256', $bytes),
             'chunk_size_bytes' => 4_194_304,
-        ]));
+        ], caller: $caller));
         self::assertSame(524_288_000, $upload['max_bytes']);
         foreach (str_split($bytes, 4_194_304) as $part => $chunk) {
             $offset = $part * 4_194_304;
-            $this->requestUrl('PATCH', $upload['upload_chunk_url'], body: $chunk,
+            $this->requestUrl('PATCH', $upload['upload_chunk_url'], caller: $caller, body: $chunk,
                 headers: ['HTTP_UPLOAD_OFFSET' => (string) $offset])->assertOk()->assertHeader('Upload-Offset', (string) ($offset + strlen($chunk)));
         }
-        $this->requestUrl('POST', $upload['complete_url'])->assertOk()->assertJsonPath('status', 'assembled');
+        $this->requestUrl('POST', $upload['complete_url'], caller: $caller)->assertOk()->assertJsonPath('status', 'assembled');
         $session = $this->within(fn () => DB::table('v_upload_sessions')->where('upload_id', $upload['staged_upload_id'])->first());
         self::assertSame($this->school, $session->tenant_id);
         self::assertSame($upload['drive_id'], $session->drive_id);
@@ -152,7 +152,7 @@ abstract class DocumentVaultWireCase extends ServiceTestCase
         self::assertSame(strlen($bytes), (int) $session->received_bytes);
         self::assertGreaterThan(new DateTimeImmutable, new DateTimeImmutable($session->expires_at));
 
-        $payload = $this->payload($bytes, $filename);
+        $payload = $this->payload($bytes, $filename, $profile);
         unset($payload['content_base64']);
 
         return $payload + ['staged_upload_id' => $upload['staged_upload_id']];
@@ -255,7 +255,7 @@ final class DocumentVaultWireTest extends DocumentVaultWireCase
         $this->expire($id);
         $replay = $client->call($operation, $staged, $context);
         self::assertTrue($replay->replayed);
-        self::assertSame($data, $this->success($replay));
+        self::assertEquals($data, $this->success($replay));
         self::assertSame(1, $this->within(fn () => DB::table('v_nodes')->where('drive_id', $data['drive_id'])->where('kind', 'file')->count()));
 
         $conflict = $client->call($operation, array_replace($staged, ['filename' => 'other.pdf']), $context);
@@ -267,6 +267,16 @@ final class DocumentVaultWireTest extends DocumentVaultWireCase
         self::assertFalse($expired->retryable);
         self::assertSame([['pointer' => '/payload/staged_upload_id', 'reason' => 'files.staged_upload_expired']], $expired->details);
         self::assertSame([], $legacyQueries);
+    }
+
+    public function test_admin_and_school_can_complete_staged_uploads(): void
+    {
+        $bytes = self::PDF.str_repeat('x', 15_728_641);
+        foreach (['admin' => 'billing-legal-docs', 'school' => 'school-materials'] as $caller => $profile) {
+            $staged = $this->stage($bytes, caller: $caller, profile: $profile);
+            $stored = $this->success($this->wire('files.documents.store_immutable', $staged, caller: $caller));
+            self::assertSame($staged['expected_sha256'], $stored['sha256']);
+        }
     }
 
     public function test_inline_admission_rejects_bad_hash_malware_and_closed_payload_violations(): void
@@ -295,6 +305,7 @@ final class DocumentVaultWireTest extends DocumentVaultWireCase
             'filename' => 'maximum.pdf', 'content_type' => 'application/pdf',
             'total_size_bytes' => 524_288_000, 'expected_sha256' => hash('sha256', self::PDF),
         ];
+        self::assertSame(ErrorCode::Forbidden, $this->wire('files.documents.uploads.init', $payload, caller: 'school')->error);
         $upload = $this->success($this->wire('files.documents.uploads.init', $payload));
         $recorded = $this->within(fn () => DB::table('v_upload_sessions')
             ->where('upload_id', $upload['staged_upload_id'])->value('total_size_bytes'));

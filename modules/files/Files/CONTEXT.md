@@ -60,8 +60,10 @@ Owns `att_*` tables; message-specific legacy attachment storage is not part of t
 - `files.archive_attachments.release_expired`
 - `files.attach_file.attach`
 - `files.attachments.prepare`
+- `files.commerce_assets.issue_read_grant`
 - `files.crm_vault.ensure_folder`
 - `files.documents.apply_legal_hold`
+- `files.documents.issue_read_grant`
 - `files.documents.store_immutable`
 - `files.documents.uploads.init`
 - `files.replace_attachments.replace`
@@ -70,8 +72,6 @@ Owns `att_*` tables; message-specific legacy attachment storage is not part of t
 ## Public queries
 
 - `files.attachments.status`
-- `files.commerce_assets.issue_read_grant`
-- `files.documents.issue_read_grant`
 - `files.documents.verify_integrity`
 - `files.downloads.authorize`
 - `files.drive.nodes.list`
