@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Database\Seeders;
 
+use Billing\Domain\Enums\RussianAccountKind;
 use Billing\Domain\Models\LegalEntity;
 use Billing\Infrastructure\Billium\Documents\DocumentRenderBindingStore;
 use Billium\Core\Contracts\Runtime\CallerContext;
@@ -49,7 +50,13 @@ final class BilliumDocumentProfilesSeeder extends Seeder
         int $sellerRevision,
         string $year,
     ): void {
-        $sellerFields = ['legalName', 'taxId', 'legalAddress', 'bankName', 'bik', 'accountNumber', 'corrAccount'];
+        $accountKind = $seller['accountKind'] ?? $seller['account_kind'] ?? null;
+        $additionalAccountFields = match ($accountKind) {
+            RussianAccountKind::TreasuryAccount->value, RussianAccountKind::PersonalTreasury->value => ['eksAccountNumber'],
+            RussianAccountKind::TreasuryEks->value => [],
+            default => ['corrAccount'],
+        };
+        $sellerFields = ['legalName', 'taxId', 'legalAddress', 'bankName', 'bik', 'accountNumber', ...$additionalAccountFields];
         $segments = [
             'ru_b2g_ministry' => ['government', $sellerFields, [
                 'legalName', 'taxId', 'kpp', 'legalAddress', 'bik', 'eksAccountNumber', 'accountNumber', 'treasuryPersonalAccount', 'oktmo',

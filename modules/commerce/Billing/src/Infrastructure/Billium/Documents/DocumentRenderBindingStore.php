@@ -50,7 +50,7 @@ final readonly class DocumentRenderBindingStore
         }
         $terms = json_decode($row->terms_snapshot, true, flags: JSON_THROW_ON_ERROR);
 
-        return $terms['taxPoint'] ?? $terms['tax_point'] ?? $terms['reportingPeriodEnd'] ?? $row->created_at;
+        return $terms['taxPoint'] ?? $terms['tax_point'] ?? $terms['reportingPeriodEnd'] ?? $terms['reporting_period_end'] ?? $row->created_at;
     }
 
     public function issue(RenderDocumentInput $input): stdClass
@@ -219,7 +219,11 @@ final readonly class DocumentRenderBindingStore
 
     private static function billingAccount(string $account): string
     {
-        $id = str_starts_with($account, 'billing_account:') ? substr($account, strlen('billing_account:')) : $account;
+        $id = match (true) {
+            str_starts_with($account, 'billing_account:') => substr($account, strlen('billing_account:')),
+            str_starts_with($account, 'acct:school:') => substr($account, strlen('acct:school:')),
+            default => $account,
+        };
         if (!Str::isUuid($id)) {
             throw new DomainException('Frozen billing account UUID is required for document custody');
         }
@@ -229,9 +233,13 @@ final readonly class DocumentRenderBindingStore
 
     private static function vaultScope(string $seller, array $terms): array
     {
-        $parts = explode(':', $seller);
-        $type = isset($parts[2]) ? $parts[1] : ($terms['scopeType'] ?? $terms['scope_type'] ?? 'school');
-        $id = $parts[2] ?? $terms['scopeId'] ?? $terms['school_scope_id'] ?? null;
+        $parts = explode(':', $seller, 3);
+        $type = $terms['scopeType'] ?? $terms['scope_type'] ?? 'school';
+        $id = $terms['scopeId'] ?? $terms['scope_id'] ?? $terms['school_scope_id'] ?? null;
+        if (isset($parts[2]) && in_array($parts[1], ['school', 'ministry'], true)) {
+            $type = $parts[1];
+            $id = $parts[2];
+        }
         if (!in_array($type, ['school', 'ministry'], true) || !is_string($id) || !Str::isUuid($id)) {
             throw new DomainException('Frozen school or ministry scope is required for document custody');
         }
