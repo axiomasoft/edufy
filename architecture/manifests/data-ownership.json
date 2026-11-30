@@ -17695,6 +17695,10 @@
         {
           "path": "modules/community/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
           "sha256": "85ae4d90d446ef10ad04a84d41fcf54d40bbc58d8db2e3d9e20d58ef6f1d792a"
+        },
+        {
+          "path": "modules/community/Messenger/database/migrations/2026_12_10_000310_widen_msg_bridge_events_event_id.php",
+          "sha256": "585ae497ebcd8e51fff2b7c0f507ff4538f9ad32c0c258df985c96cb7f5c9fe3"
         }
       ],
       "models": [
@@ -48089,6 +48093,374 @@
         "INSERT",
         "UPDATE"
       ]
+    },
+    {
+      "id": "table:soc_group_members",
+      "name": "soc_group_members",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 80,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 80,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\GroupMember",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/GroupMember.php",
+          "line": 11,
+          "sha256": "afe40927e2cc701ed484c49bb9f129b3d29a1969e09469290011332ae42c690a"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_groups",
+      "name": "soc_groups",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 78,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 78,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\Group",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/Group.php",
+          "line": 11,
+          "sha256": "13561f0342d4823b7e6c3ba74a68900b9e8b009599954ff78b314d9b396e7d52"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_outbox",
+      "name": "soc_outbox",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 74,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 74,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\OutboxEvent",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/OutboxEvent.php",
+          "line": 10,
+          "sha256": "c984a053ec37eb070ce5d0ab28e726b622380b328da997481db95bd3ccab5991"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_post_revisions",
+      "name": "soc_post_revisions",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 84,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 84,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\PostRevision",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/PostRevision.php",
+          "line": 11,
+          "sha256": "c7d685eac9bdfa1f487c399dce88b2bcd2c81b47049d6806452747d7ce9b9217"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_posts",
+      "name": "soc_posts",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 82,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 82,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\Post",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/Post.php",
+          "line": 11,
+          "sha256": "5853ea7ef4f52c0d1309834e3c0b2ee86a38a094b6b97d25c204a2e1e9db6f3e"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_receipts",
+      "name": "soc_receipts",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 72,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 72,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\Receipt",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/Receipt.php",
+          "line": 10,
+          "sha256": "e89949f4de5008a59396f0d8457f2c4120d2c17c24ce58f3ce5979c28feeecfb"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_surface_instances",
+      "name": "soc_surface_instances",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 70,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 70,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\SurfaceInstance",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/SurfaceInstance.php",
+          "line": 10,
+          "sha256": "9f68ec166a7d14e6494287812be89a81dcb8ed53ec7a188291e06dcbb70dbad2"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
+    },
+    {
+      "id": "table:soc_tombstones",
+      "name": "soc_tombstones",
+      "kind": "table",
+      "owner_module": "Social",
+      "owner_service": "community",
+      "schema": "community",
+      "current_schema": "PostgreSQL 19 disposable panel catalog",
+      "creator": {
+        "migration_owner": "Social",
+        "target_role": "community_migrator"
+      },
+      "source": {
+        "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+        "line": 77,
+        "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "line": 77,
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+          "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738"
+        }
+      ],
+      "models": [
+        {
+          "class": "Social\\Infrastructure\\SocKit\\Models\\SocKit\\EdufySocial\\Tombstone",
+          "path": "modules/community/Social/src/Infrastructure/SocKit/Models/SocKit/EdufySocial/Tombstone.php",
+          "line": 10,
+          "sha256": "b7259c82c5076cb3273b56b961cd5b1e7620476640170906cb635c9918417119"
+        }
+      ],
+      "ownership_basis": "consumer-owned panel migration and generated model binding",
+      "owning_slice": "P8.3",
+      "verification": [
+        "PostgreSQL 19 panel DDL install, catalog and teardown"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "verified on disposable panel database"
     }
   ],
   "migrations": [
@@ -56237,6 +56609,51 @@
       ],
       "alters": [],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/community/Social/database/migrations/2026_12_10_000300_install_sockit_edufy_social_panel.php",
+      "sha256": "6b3213f32f4095cd65ad3116c60baf2de4269c481b1012161c61883b830c0738",
+      "module": "Social",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:soc_group_members",
+        "table:soc_groups",
+        "table:soc_outbox",
+        "table:soc_post_revisions",
+        "table:soc_posts",
+        "table:soc_receipts",
+        "table:soc_surface_instances",
+        "table:soc_tombstones"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/community/Messenger/database/migrations/2026_12_10_000310_widen_msg_bridge_events_event_id.php",
+      "sha256": "585ae497ebcd8e51fff2b7c0f507ff4538f9ad32c0c258df985c96cb7f5c9fe3",
+      "module": "Messenger",
+      "service": "community",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:msg_bridge_events"
+      ],
+      "references": [
+        "table:msg_bridge_events"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

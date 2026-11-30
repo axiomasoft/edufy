@@ -1872,7 +1872,9 @@
       "service": "public"
     },
     "Social": {
-      "local": [],
+      "local": [
+        "Messenger"
+      ],
       "remote": [
         {
           "method": "revocations",

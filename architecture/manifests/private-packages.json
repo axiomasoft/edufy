@@ -569,17 +569,49 @@
       ],
       "public": false,
       "track": "qualified_revision"
-    }
-  ],
-  "not_yet_required": [
+    },
     {
       "id": "sockit",
-      "package": "axioma-studio/sockit",
-      "needed_by": "community realtime role",
-      "status": "not_yet_implemented",
-      "evidence": "Per the product owner (2026-10-09) SocKit does not exist yet; no repository to pin. Implementation/scope requires a product decision, rather than an access credential."
+      "url": "https://github.com/axiomasoft/sockit.git",
+      "commit": "cb5c2c3921df53211eaeecaff5ca3e26ccb491c6",
+      "token_env": "SOCKIT_TOKEN",
+      "consumers": [
+        "community"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/sockit",
+          "subdir": "packages/core",
+          "version": "0.1.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/sockit-posts",
+          "subdir": "packages/posts",
+          "version": "0.1.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/sockit-groups",
+          "subdir": "packages/groups",
+          "version": "0.1.0",
+          "branch_alias": null
+        },
+        {
+          "name": "axiomasoft/sockit-reactions",
+          "subdir": "packages/reactions",
+          "version": "0.1.0",
+          "branch_alias": null,
+          "providers_deferred": {
+            "community": "Reactions is pinned for the subsequent phase. The EdufySocial panel enables Posts and Groups."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
     }
   ],
+  "not_yet_required": [],
   "superseded_pins": [
     {
       "id": "azguard-private",

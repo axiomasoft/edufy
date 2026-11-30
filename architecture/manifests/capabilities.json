@@ -1042,19 +1042,19 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.package.sockit": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.business": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.infrastructure.drivers.socialdrivermanager.erase": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.infrastructure.drivers.fakesocialdriver.erase": {
       "available": false,
@@ -1072,19 +1072,19 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.groups.groupmembershipgate.authorizeJoin": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.resolve": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.ageBand": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.assertServiceActorGrant": {
       "available": false,
@@ -1092,9 +1092,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.resolvers.contourresolver.classAudience": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.contourresolver.schoolAudience": {
       "available": false,
@@ -1102,9 +1102,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.resolvers.contourresolver.parentIdsForStudents": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.surfaces.archiveclasssurface.execute": {
       "available": false,
@@ -1352,9 +1352,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.application.bridge.bridgeinbox.ingest": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.policies.connectionpolicyresolver.findPolicy": {
       "available": false,

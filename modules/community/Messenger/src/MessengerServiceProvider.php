@@ -79,6 +79,7 @@ final class MessengerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(Contracts\Bridge\BridgeEventIngestor::class, Infrastructure\Bridge\BridgeInboxAdapter::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/ai.php', 'messenger.ai');
         $this->app->bind(Application\Ports\Ai\TranscriptAuthority::class, Infrastructure\Clients\Ai\HttpTranscriptAuthority::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/files.php', 'messenger.files');

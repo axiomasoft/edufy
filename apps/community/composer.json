@@ -15,6 +15,10 @@
         "axiomasoft/packman-panels": "0.1.2",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/packman-schema": "0.1.2",
+        "axiomasoft/sockit": "0.1.0",
+        "axiomasoft/sockit-groups": "0.1.0",
+        "axiomasoft/sockit-posts": "0.1.0",
+        "axiomasoft/sockit-reactions": "0.1.0",
         "edufy/kernel": "dev-main",
         "edufy/messenger": "dev-main",
         "edufy/outbox": "dev-main",
@@ -163,6 +167,46 @@
                     "axiomasoft/tenant-laravel": "1.0.0"
                 }
             }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/posts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-posts": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/groups",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-groups": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/reactions",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-reactions": "0.1.0"
+                }
+            }
         }
     ],
     "extra": {
@@ -184,5 +228,10 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
 }

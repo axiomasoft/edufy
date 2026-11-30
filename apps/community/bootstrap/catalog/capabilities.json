@@ -3,9 +3,9 @@
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service community)",
   "capabilities": {
     "community.application.bridge.bridgeinbox.ingest": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.gate.messengergate.actorLinkedToStudentClass": {
       "available": false,
@@ -33,9 +33,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.groups.groupmembershipgate.authorizeJoin": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.holding.holdingqueue.enqueueForHumanReview": {
       "available": false,
@@ -118,9 +118,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.resolvers.actorresolver.ageBand": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.assertServiceActorGrant": {
       "available": false,
@@ -128,19 +128,19 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.resolvers.actorresolver.resolve": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.contourresolver.classAudience": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.contourresolver.parentIdsForStudents": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.contourresolver.schoolAudience": {
       "available": false,
@@ -158,9 +158,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.business": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.infrastructure.chatom.chatommessengerdriver.addMember": {
       "available": false,
@@ -283,9 +283,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.infrastructure.drivers.socialdrivermanager.erase": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.infrastructure.erasure.messengererasurehandler.erase": {
       "available": false,
@@ -368,9 +368,9 @@
       "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "community.package.sockit": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.platform.lifecycle_school_directory.read": {
       "available": true,

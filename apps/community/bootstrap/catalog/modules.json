@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "7a57378185229ad0b633e42ef9de1b5a8bae6c25ae9a6a2ae612fd175a7df49d",
+    "sha256": "a9102730a936e0e008197b0e7cdd995dc1aaa007c120a49c3c8b70a2c307f27b",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -25,16 +25,25 @@
         "SchoolOrg",
         "Contingent",
         "Moderation",
-        "AiCore"
+        "AiCore",
+        "Messenger"
       ],
       "owns_prefixes": [],
       "owns_tables": [
+        "soc_class_surfaces",
         "soc_consent_review_resolutions",
+        "soc_group_members",
+        "soc_groups",
+        "soc_outbox",
+        "soc_poll_votes",
+        "soc_polls",
         "soc_post_meta",
         "soc_post_promotions",
-        "soc_polls",
-        "soc_poll_votes",
-        "soc_class_surfaces"
+        "soc_post_revisions",
+        "soc_posts",
+        "soc_receipts",
+        "soc_surface_instances",
+        "soc_tombstones"
       ],
       "not_owned": [],
       "packages": [
