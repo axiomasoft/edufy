@@ -7,6 +7,8 @@ use Edufy\Outbox\OutboxServiceProvider;
 use Files\FilesServiceProvider;
 use Packman\Plugins\Laravel\PluginsServiceProvider;
 use Packman\Schema\Laravel\SchemaServiceProvider;
+use Vaulter\Documents\VaulterDocumentsServiceProvider;
+use Vaulter\Drive\VaulterDriveServiceProvider;
 use Vaulter\Media\VaulterMediaServiceProvider;
 use Vaulter\VaulterServiceProvider;
 
@@ -18,6 +20,8 @@ return [
     PluginsServiceProvider::class,
     SchemaServiceProvider::class,
     VaulterServiceProvider::class,
+    VaulterDocumentsServiceProvider::class,
+    VaulterDriveServiceProvider::class,
     VaulterMediaServiceProvider::class,
     FilesServiceProvider::class,
 ];

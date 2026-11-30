@@ -56,16 +56,28 @@ use Files\Infrastructure\Tenancy\FilesVaulterCarrierRule;
 use Files\Infrastructure\Vaulter\DeterministicTestScanner;
 use Files\Infrastructure\Vaulter\EdufyKeyManagementPort;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Files\Infrastructure\Vaulter\S3DirectContentUrlSigner;
 use Files\Infrastructure\Vaulter\VaulterFileBytes;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar;
+use Vaulter\Attributes\EventSpec;
+use Vaulter\Attributes\Label;
 use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
 use Vaulter\Database\VaulterDatabase;
+use Vaulter\Events\Concerns\DescribesEvent;
+use Vaulter\Events\EventTypeContract;
+use Vaulter\Laravel\VaulterPluginRegistrar;
 use Vaulter\Media\Configuration\MediaOptions;
 use Vaulter\Media\Content\ClamAvContentScanner;
 use Vaulter\Media\Contracts\Cas\BlobPins;
 use Vaulter\Media\Contracts\Cas\BlobStore;
 use Vaulter\Media\Contracts\Cas\ContentScanner;
 use Vaulter\Media\Contracts\Cas\ContentStore;
+use Vaulter\Media\Contracts\Cas\DirectContentUrlSigner;
 use Vaulter\Media\Encryption\KeyManagementPort;
+use Vaulter\Modules\PluginModuleSpec;
+use Vaulter\Modules\WithModuleRuntime;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -82,9 +94,18 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->alias(EdufyVaulterTenantResolver::class, ResolvesOwnerTenant::class);
         $this->app->singleton(KeyManagementPort::class, EdufyKeyManagementPort::class);
         $this->app->scoped(DeterministicTestScanner::class);
-        // Media declares this scanner slot even when the Drive provider is absent.
-        config(['vaulter-drive.scan.scanner' => $this->app->environment('production')
-            ? ClamAvContentScanner::class : DeterministicTestScanner::class]);
+        $this->app->bind(DirectContentUrlSigner::class, S3DirectContentUrlSigner::class);
+        VaulterPluginRegistrar::register($this->app, FilesDocumentActivityPlugin::class);
+        if ($this->app->environment('production')) {
+            config(['vaulter-drive.scan.scanner' => ClamAvContentScanner::class]);
+        } else {
+            $scanner = $this->app->make(DeterministicTestScanner::class);
+            config([
+                'vaulter-drive.scan.scanner' => DeterministicTestScanner::class,
+                'vaulter-drive.scan.scanner_key' => $scanner->key(),
+                'vaulter-drive.scan.scanner_version' => $scanner->version(),
+            ]);
+        }
         $this->app->scoped(VaulterFileCustody::class, fn ($app) => new VaulterFileCustody(
             $app->make(ContentStore::class), $app->make(MediaOptions::class)->disk(),
             $app->make(BlobStore::class), $app->make(BlobPins::class), $app->make(VaulterDatabase::class),
@@ -248,4 +269,36 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->scoped(Application\ExactVersion\BindExactVersionFile::class, Application\ExactVersion\BindExactVersionFile::class);
         $this->app->scoped(Application\ExactVersion\ReconcileExactVersionReceipt::class, Application\ExactVersion\ReconcileExactVersionReceipt::class);
     }
+}
+
+/** Registers the Files-owned verb so Vaulter can read the stored activity through its normal feed. */
+final class FilesDocumentActivityPlugin implements ExtensionPlugin, WithModuleRuntime
+{
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: 'edufy.files-document-activity', requires: ['vaulter.drive']);
+    }
+
+    public function register(PluginRegistrar $registrar): void {}
+
+    public function moduleRuntime(): PluginModuleSpec
+    {
+        return new PluginModuleSpec(plugin: self::class, events: [FilesDocumentActivity::class]);
+    }
+}
+
+enum FilesDocumentActivity: string implements EventTypeContract
+{
+    use DescribesEvent;
+
+    #[Label('Document downloaded')]
+    #[EventSpec(
+        subject: 'node',
+        data: ['grant_id' => 'string', 'revision_id' => 'string', 'caller_service' => 'string', 'purpose' => 'string'],
+        activity: true,
+        external: false,
+        journal: null,
+        description: 'An actor redeemed a Files stream grant for an exact document revision.',
+    )]
+    case Downloaded = 'document.downloaded';
 }

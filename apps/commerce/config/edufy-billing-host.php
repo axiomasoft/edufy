@@ -283,7 +283,7 @@ return [
     ],
 
     'documents' => [
-        'vaulter_profile' => 'billing_legal_docs',
+        'vaulter_profile' => 'billing-legal-docs',
         'vaulter_inline_max_bytes' => 15_728_640,
         'read_grant_max_ttl_seconds' => 120,
         'min_statutory_years_floor' => 5,

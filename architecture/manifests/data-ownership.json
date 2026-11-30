@@ -41616,6 +41616,546 @@
         "DELETE"
       ],
       "status": "installed"
+    },
+    {
+      "id": "table:v_drives",
+      "name": "v_drives",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_nodes",
+      "name": "v_nodes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_files",
+      "name": "v_files",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_file_revisions",
+      "name": "v_file_revisions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_file_revision_blobs",
+      "name": "v_file_revision_blobs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_policy_states",
+      "name": "v_scan_policy_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_obligations",
+      "name": "v_scan_obligations",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_backfill_runs",
+      "name": "v_scan_backfill_runs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_requests",
+      "name": "v_scan_requests",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_evidence",
+      "name": "v_scan_evidence",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_grants",
+      "name": "v_node_grants",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_shares",
+      "name": "v_node_shares",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_user_states",
+      "name": "v_node_user_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_upload_sessions",
+      "name": "v_upload_sessions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_upload_parts",
+      "name": "v_upload_parts",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_activity",
+      "name": "v_activity",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_drive_change_heads",
+      "name": "v_drive_change_heads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_drive_changes",
+      "name": "v_drive_changes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_comments",
+      "name": "v_node_comments",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_documents",
+      "name": "v_documents",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revisions",
+      "name": "v_document_revisions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_payloads",
+      "name": "v_document_payloads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_sync_states",
+      "name": "v_document_sync_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revision_payloads",
+      "name": "v_document_revision_payloads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revision_sync_states",
+      "name": "v_document_revision_sync_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:att_legal_holds",
+      "name": "att_legal_holds",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:att_document_stream_grants",
+      "name": "att_document_stream_grants",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
     }
   ],
   "migrations": [
@@ -49428,6 +49968,56 @@
         "up",
         "requireFilesMigrator",
         "packageMigrations"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+      "sha256": "7324c6c7a86642696c42c561774f5f5cb693e1d21495ecc4b5874f73a337d420",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:v_drives",
+        "table:v_nodes",
+        "table:v_files",
+        "table:v_file_revisions",
+        "table:v_file_revision_blobs",
+        "table:v_scan_policy_states",
+        "table:v_scan_obligations",
+        "table:v_scan_backfill_runs",
+        "table:v_scan_requests",
+        "table:v_scan_evidence",
+        "table:v_node_grants",
+        "table:v_node_shares",
+        "table:v_node_user_states",
+        "table:v_upload_sessions",
+        "table:v_upload_parts",
+        "table:v_activity",
+        "table:v_drive_change_heads",
+        "table:v_drive_changes",
+        "table:v_node_comments",
+        "table:v_documents",
+        "table:v_document_revisions",
+        "table:v_document_payloads",
+        "table:v_document_sync_states",
+        "table:v_document_revision_payloads",
+        "table:v_document_revision_sync_states",
+        "table:att_legal_holds",
+        "table:att_document_stream_grants"
+      ],
+      "alters": [],
+      "references": [
+        "table:v_blobs"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "requireFilesSchema",
+        "packageMigrations",
+        "installTenantPolicies",
+        "installTenantPolicy"
       ],
       "effect": "schema"
     }

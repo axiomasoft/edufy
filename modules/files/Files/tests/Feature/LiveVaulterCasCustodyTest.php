@@ -112,12 +112,18 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         $runDb('provision');
         $runDb('migrate', 'identity');
         $runDb('migrate', 'files');
-        // Exercise down and up on the same real schema, with a file surviving the cutover.
+        // Roll back Drive and Documents first, then exercise the CAS cutover with a historical file.
         $rollback = static fn (array $env): Process => new Process(
             [PHP_BINARY, 'artisan', 'migrate:rollback', '--step=1', '--force'], $root.'/apps/files',
             $env + ['DB_USERNAME' => 'files_maintenance', 'DB_PASSWORD' => $roles['files_maintenance'],
                 'DB_DATABASE' => $name, 'DB_SCHEMA' => 'files', 'DB_CONNECTION' => 'pgsql',
                 'TEST_RUN_ID' => $run, 'EDUFY_DB_DISPOSABLE' => '1'],
+        );
+        self::assertCount(31, $this->vaulterTables());
+        $rollback([])->mustRun();
+        self::assertEqualsCanonicalizing(
+            ['v_outbox', 'v_outbox_consumers', 'v_outbox_deliveries', 'v_idempotency_keys', 'v_blobs', 'v_blob_references'],
+            $this->vaulterTables(),
         );
         $assertRefused = static function (array $env) use ($rollback): void {
             $process = $rollback($env);
@@ -138,9 +144,8 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         } finally {
             $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote($marker));
         }
-        self::assertSame(6, (int) $this->admin->query("SELECT count(*) FROM pg_tables WHERE schemaname='files' AND starts_with(tablename,'v_')")->fetchColumn());
         $rollback([])->mustRun();
-        self::assertSame(0, (int) $this->admin->query("SELECT count(*) FROM pg_tables WHERE schemaname='files' AND starts_with(tablename,'v_')")->fetchColumn());
+        self::assertSame([], $this->vaulterTables());
         $this->admin->prepare("INSERT INTO identity.users (id,name,email,password,created_at,updated_at) VALUES (?, 'CAS', 'cas@example.test', 'fixture',now(),now())")
             ->execute([FixedActor::ACCOUNT]);
         $this->admin->prepare("INSERT INTO files.att_files (id,school_id,uploaded_by,disk,storage_key,original_name,mime,size_bytes,kind,visibility,sha256,owner_service,attachable_type,attachable_id)
@@ -152,6 +157,12 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
             FROM files.att_files WHERE id=?")->execute([self::HISTORICAL_RECEIPT, self::HISTORICAL]);
         $runDb('migrate', 'files');
         self::$roles = $roles;
+    }
+
+    private function vaulterTables(): array
+    {
+        return $this->admin->query("SELECT tablename FROM pg_tables WHERE schemaname='files' AND starts_with(tablename,'v_')")
+            ->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public function test_managed_schema_options_and_module_graph(): void
@@ -169,8 +180,7 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         self::assertSame('uuid', $options->ids->hostKeys);
         self::assertSame('tenant', app(MediaOptions::class)->dedupScope->value);
         self::assertSame('files', app(MediaOptions::class)->disk());
-        self::assertEqualsCanonicalizing(['v_outbox','v_outbox_consumers','v_outbox_deliveries','v_idempotency_keys','v_blobs','v_blob_references'],
-            $this->admin->query("SELECT tablename FROM pg_tables WHERE schemaname='files' AND starts_with(tablename,'v_')")->fetchAll(PDO::FETCH_COLUMN));
+        self::assertCount(31, $this->vaulterTables());
         self::assertSame(['uuid','uuid'], $this->admin->query("SELECT data_type FROM information_schema.columns
             WHERE table_schema='files' AND table_name='v_blobs' AND column_name IN ('id','tenant_id')")->fetchAll(PDO::FETCH_COLUMN));
         $this->expectException(ScopeRequired::class);

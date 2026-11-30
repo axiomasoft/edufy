@@ -27937,6 +27937,13 @@
         "original_sha256": null
       },
       {
+        "file": "modules/files/Files/tests/Feature/LegalHoldConcurrencyPostgresTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/files/Files/tests/Feature/LiveVaulterCasCustodyTest.php",
         "status": "moved",
         "original_sha256": null,
@@ -27972,6 +27979,13 @@
         ],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/VaulterDriveProfilesAndLegalHoldTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
       },
       {
         "file": "modules/files/Files/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php",

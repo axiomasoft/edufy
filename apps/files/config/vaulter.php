@@ -12,6 +12,5 @@ return [
     ],
     'ids' => ['strategy' => 'uuid7', 'host_keys' => 'uuid'],
     'tenancy' => ['enabled' => true, 'resolver' => EdufyVaulterTenantResolver::class, 'rls' => true],
-    // Packman rejects overrides naming modules whose providers have not been registered.
-    'modules' => ['core' => true, 'media' => true],
+    'modules' => ['core' => true, 'media' => true, 'drive' => true, 'documents' => true],
 ];

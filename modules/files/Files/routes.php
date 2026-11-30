@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Files\Presentation\Http\DocumentStreamGrantController;
 use Files\Presentation\Http\DownloadBytesController;
 use Files\Presentation\Http\UploadBytesController;
 use Files\Presentation\Internal\FilesWireController;
@@ -27,3 +28,6 @@ foreach ($wire as $path) {
 
 Route::post('/internal/v1/uploads/{upload}/bytes', UploadBytesController::class);
 Route::get('/internal/v1/downloads/{receipt}', DownloadBytesController::class);
+
+Route::get('/internal/v1/documents/stream/{grantToken}', DocumentStreamGrantController::class)
+    ->name('files.documents.stream');
