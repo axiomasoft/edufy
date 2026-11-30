@@ -34,8 +34,11 @@
     "bil_credit_entries",
     "bil_document_render_bindings",
     "bil_entitlements",
+    "bil_external_money_reconciliations",
     "bil_invoices",
     "bil_legal_entities",
+    "bil_monetary_qualification_heads",
+    "bil_monetary_qualifications",
     "bil_payment_webhooks",
     "bil_payments",
     "bil_reservations",
@@ -201,7 +204,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 68,
+    "Feature": 70,
     "Integration": 0,
     "Unit": 8
   }

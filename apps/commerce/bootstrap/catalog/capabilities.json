@@ -272,6 +272,11 @@
       "owner": "commerce",
       "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
+    "commerce.billing.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
     "commerce.billing.receive_webhook": {
       "available": true,
       "owner": "commerce",
@@ -962,6 +967,11 @@
       "owner": "commerce",
       "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
+    "commerce.marketplace.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
@@ -971,6 +981,11 @@
       "available": false,
       "owner": "commerce",
       "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "commerce.package_usage.settlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Package usage settlement awaits P6.1."
     },
     "commerce.queue.delivery": {
       "available": false,

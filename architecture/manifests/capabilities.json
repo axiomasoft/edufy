@@ -1691,6 +1691,21 @@
       "owner": "commerce",
       "reason": "Package source absent; owning business slice remains unavailable."
     },
+    "commerce.billing.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
+    "commerce.marketplace.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
+    "commerce.package_usage.settlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Package usage settlement awaits P6.1."
+    },
     "commerce.business": {
       "available": false,
       "owner": "commerce",

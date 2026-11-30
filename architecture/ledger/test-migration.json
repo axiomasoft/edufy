@@ -45959,6 +45959,27 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumCutoverProductionBindingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumUsageRatingOverageInvoiceTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/MarketplaceBilliumCutoverTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Marketplace/tests/Feature/BillingVerifiedAuthorAdapterTest.php",
         "status": "moved",
         "runner_results": [],

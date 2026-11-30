@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Marketplace\Tests\Feature;
+
+use Billing\Tests\Feature\BilliumCommerceScenario;
+use Billium\Core\Database\RlsSessionContext;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Marketplace\Contracts\Cutover\MarketplaceMoneyCutoverPort;
+use Marketplace\Domain\Market\Models\{MktAuthorProfile, MktListing, MktPurchase};
+use Marketplace\Infrastructure\Billium\BilliumMarketplaceMoneyAdapter;
+use Tests\TestCase;
+
+require_once dirname(__DIR__, 3).'/Billing/tests/Feature/BilliumCutoverProductionBindingTest.php';
+
+final class MarketplaceBilliumCutoverTest extends TestCase
+{
+    use BilliumCommerceScenario;
+
+    public function test_listing_payment_witnesses_one_author_credit_and_the_applied_billium_charge(): void
+    {
+        $this->startFinancialSession('seller:edufy_platform');
+        $actor = $this->canonicalActor();
+        $buyer = $this->canonicalActor();
+        $student = $this->canonicalActor();
+        $author = MktAuthorProfile::factory()->create(['user_id' => $actor]);
+        $listing = MktListing::factory()->create(['author_profile_id' => $author->id]);
+        $payment = (string) Str::uuid();
+        $intent = 'payout-'.Str::uuid();
+        $purchase = MktPurchase::factory()->create(['listing_id' => $listing->id, 'buyer_id' => $buyer, 'student_id' => $student,
+            'amount' => '100.00', 'commission_amount' => '15.00', 'author_amount' => '85.00', 'payment_id' => $payment,
+            'status' => 'paid', 'paid_at' => now()]);
+        $account = 'acct:parent:'.$buyer;
+        $evidence = $this->recordSettledCharge($account, $intent, $payment, 10000);
+        $port = app(MarketplaceMoneyCutoverPort::class);
+        self::assertInstanceOf(BilliumMarketplaceMoneyAdapter::class, $port);
+        $qualify = fn (int $net) => $port->qualifyPurchaseAndAuthorPayoutCutover($purchase->id, $author->id,
+            $payment, $intent, 10000, 1500, $net, 'RUB', 'confirmed_settled');
+        $first = $qualify(8500);
+        self::assertFalse($first->settlementHold);
+        self::assertFalse($first->replayed);
+        self::assertSame($evidence, $first->witnessKind);
+        self::assertSame($first->grossMinor, $first->commissionMinor + $first->netMinor);
+        self::assertTrue($qualify(8500)->replayed);
+        $sale = DB::table('commerce.mkt_author_ledger')->where(['purchase_id' => $purchase->id, 'author_profile_id' => $author->id])->sole();
+        self::assertSame('sale_income', $sale->entry_type);
+        self::assertSame('85.00', $sale->delta);
+        DB::transaction(function () use ($account, $payment): void {
+            RlsSessionContext::apply(DB::connection(), $this->caller);
+            $charge = DB::table('commerce.billium_payment')->where(['operation_ref' => $payment, 'billing_account_ref' => $account])->sole();
+            self::assertSame(10000, (int) $charge->allocated_minor);
+            self::assertSame('RUB', $charge->currency);
+        });
+        $this->expectExceptionMessage('split_conservation');
+        $qualify(8499);
+    }
+}

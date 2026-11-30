@@ -308,6 +308,14 @@ return [
             '77.75.156.35', '77.75.154.128/25', '2a02:5180::/32'],
     ],
 
+    'rating' => [
+        'credit_block_rub' => env('EDUFY_PRICE_10000_CREDITS_RUB'),
+        'seat_rub' => env('EDUFY_PRICE_SEAT_RUB'),
+        'discounted_seat_rub' => env('EDUFY_PRICE_DISCOUNTED_SEAT_RUB'),
+        'base_rub' => env('EDUFY_PRICE_BASE_SUBSCRIPTION_RUB'),
+        'agreements' => [],
+    ],
+
     'bindings' => [
         'caller_context' => \Billing\Infrastructure\Billium\Runtime\EdufyCallerContext::class,
         'financial_session_admission' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialSessionAdmission::class,
@@ -321,6 +329,13 @@ return [
         'document_renderer' => \Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer::class,
         'document_storage' => \Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage::class,
         'document_delivery' => \Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery::class,
+
+        // P5.4
+        'cutover_qualification' => \Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter::class,
+        'credit_unit_capability_check' => \Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck::class,
+        'credit_account_authority' => \Billing\Infrastructure\Billium\Cutover\EdufyCreditAccountAuthority::class,
+        'usage_attribution' => \Billing\Infrastructure\Billium\Usage\EdufyUsageAttribution::class,
+        'collection_consent' => \Billing\Infrastructure\Billium\Collection\EdufyCollectionConsentGuard::class,
 
         // P5.3
         'payment_drivers' => [

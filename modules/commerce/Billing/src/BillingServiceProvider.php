@@ -93,7 +93,7 @@ use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\QueryExecuted;
-use Billing\Infrastructure\Unavailable\Domain\UnavailableCreditAccountAuthority;
+use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -317,10 +317,8 @@ final class BillingServiceProvider extends ServiceProvider
     {
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
-        $this->app->bind(CreditAccountAuthorityPort::class, UnavailableCreditAccountAuthority::class);
         $this->app->bindIf(Contracts\PackageUsageSettlementPort::class, Infrastructure\Unavailable\Domain\UnavailablePackageUsageSettlement::class);
         $this->app->scoped(Application\Reservations\SettlePackageUsage::class, Application\Reservations\SettlePackageUsage::class);
-        $this->app->bindIf(Contracts\Cutover\BilliumCutoverQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableBilliumCutoverQualification::class);
         $this->app->scoped(Application\Cutover\QualifyBilliumMoneyCutover::class, Application\Cutover\QualifyBilliumMoneyCutover::class);
     }
 
@@ -379,6 +377,11 @@ final class BillingServiceProvider extends ServiceProvider
 
         // Billium activates its module capabilities during application booting.
         foreach ([
+            'cutover_qualification' => Contracts\Cutover\BilliumCutoverQualificationPort::class,
+            'credit_unit_capability_check' => CreditUnitCapabilityCheck::class,
+            'credit_account_authority' => CreditAccountAuthorityPort::class,
+            'usage_attribution' => \Billium\Usage\Contracts\UsageAttribution::class,
+            'collection_consent' => \Billium\Collection\Contracts\CollectionConsentGuard::class,
             'rating_tax_snapshot' => TaxSnapshotPort::class,
             'document_tax_snapshot' => DocumentTaxSnapshotPort::class,
             'document_renderer' => DocumentRenderer::class,
@@ -391,6 +394,7 @@ final class BillingServiceProvider extends ServiceProvider
                 $this->app->alias($class, $contract);
             }
         }
+        $this->app->alias($bindings['usage_attribution'], \Billium\Usage\Contracts\SourceCompletenessIntake::class);
     }
 
     private function registerBilliumExecution(array $bindings): void

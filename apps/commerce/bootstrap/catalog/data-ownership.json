@@ -2229,6 +2229,72 @@
       "models": []
     },
     {
+      "id": "table:bil_monetary_qualification_heads",
+      "name": "bil_monetary_qualification_heads",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+        "line": 16,
+        "sha256": "69079f1a8cbf2b1029e82b5d27e903f6913d912558d3df66109ba8b2ab3a6929"
+      },
+      "ownership_basis": "Billing owns the account qualification cursor, immutable decisions and external reconciliation receipts.",
+      "owning_slice": "P5.4",
+      "status": "installed",
+      "models": []
+    },
+    {
+      "id": "table:bil_monetary_qualifications",
+      "name": "bil_monetary_qualifications",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+        "line": 23,
+        "sha256": "69079f1a8cbf2b1029e82b5d27e903f6913d912558d3df66109ba8b2ab3a6929"
+      },
+      "ownership_basis": "Billing owns the account qualification cursor, immutable decisions and external reconciliation receipts.",
+      "owning_slice": "P5.4",
+      "status": "installed",
+      "models": []
+    },
+    {
+      "id": "table:bil_external_money_reconciliations",
+      "name": "bil_external_money_reconciliations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+        "line": 33,
+        "sha256": "69079f1a8cbf2b1029e82b5d27e903f6913d912558d3df66109ba8b2ab3a6929"
+      },
+      "ownership_basis": "Billing owns the account qualification cursor, immutable decisions and external reconciliation receipts.",
+      "owning_slice": "P5.4",
+      "status": "installed",
+      "models": []
+    },
+    {
       "id": "table:bil_legal_entities",
       "name": "bil_legal_entities",
       "kind": "table",
@@ -9790,6 +9856,32 @@
       "alters": [],
       "references": [
         "table:bil_document_render_bindings"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/commerce/Billing/database/migrations/2026_12_01_000300_create_bil_external_money_reconciliations_table.php",
+      "sha256": "69079f1a8cbf2b1029e82b5d27e903f6913d912558d3df66109ba8b2ab3a6929",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_monetary_qualification_heads",
+        "table:bil_monetary_qualifications",
+        "table:bil_external_money_reconciliations"
+      ],
+      "alters": [
+        "table:bil_monetary_qualification_heads"
+      ],
+      "references": [
+        "table:bil_monetary_qualification_heads",
+        "table:bil_monetary_qualifications",
+        "table:bil_external_money_reconciliations"
       ],
       "candidates": [],
       "up_reachable_methods": [

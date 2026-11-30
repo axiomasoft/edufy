@@ -162,7 +162,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(TeachingSanctionLookup::class, fn (): TeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
         $this->app->scoped(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->ownerClient('identity')));
         $this->app->bind(ErasureTombstones::class, IdentityErasureTombstones::class);
-        $this->app->bindIf(Contracts\Cutover\MarketplaceMoneyCutoverPort::class, Infrastructure\Unavailable\Domain\UnavailableMarketplaceMoneyCutover::class);
+        $this->app->scoped(Contracts\Cutover\MarketplaceMoneyCutoverPort::class, Infrastructure\Billium\BilliumMarketplaceMoneyAdapter::class);
         $this->app->scoped(Application\Cutover\QualifyMarketplaceMoneyCutover::class, Application\Cutover\QualifyMarketplaceMoneyCutover::class);
     }
 
