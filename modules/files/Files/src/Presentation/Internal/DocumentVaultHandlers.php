@@ -51,6 +51,7 @@ final class DocumentVaultHandlers
         'files.documents.uploads.init' => self::DOCUMENT_UPLOAD_CALLERS,
         'files.documents.store_immutable' => self::DOCUMENT_UPLOAD_CALLERS,
         'files.documents.issue_read_grant' => ['commerce', 'school', 'admin', 'student'],
+        'files.commerce_assets.issue_read_grant' => ['commerce'],
         'files.documents.apply_legal_hold' => ['commerce', 'school', 'admin'],
         'files.documents.verify_integrity' => ['commerce', 'school', 'admin'],
         'files.drive.nodes.list' => ['admin', 'school'],
