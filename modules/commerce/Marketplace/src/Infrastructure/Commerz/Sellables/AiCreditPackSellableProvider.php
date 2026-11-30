@@ -43,7 +43,7 @@ final readonly class AiCreditPackSellableProvider implements SellableProvider
         }
 
         $packs = DB::table('mkt_ai_credit_packs')->whereIn('id', $ids)->where('is_active', true)->get()->keyBy('id');
-        [$buyer, $student] = EdufyMarketplaceSellableProvider::participants($context->customer);
+        [$buyer, $student] = EdufyMarketplaceSellableProvider::participants($context->customer, $context->customerGroups);
         $school = $packs->contains('target_segment', 'school_topup') ? ($this->schoolForChannel)($context) : null;
         $snapshots = [];
         foreach ($refs as $ref) {

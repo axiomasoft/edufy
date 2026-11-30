@@ -7,22 +7,17 @@ namespace Files\Presentation\Internal;
 use Closure;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\ErrorCode;
-use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
-use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Vault\EnsureCrmVaultFolder;
 use Files\Application\Vault\IssueCommerceAssetReadGrant;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
 use Illuminate\Foundation\Auth\User;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tenant\Contracts\Runtime\TenantRuntime;
@@ -30,13 +25,20 @@ use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
 use Vaulter\Database\VaulterDatabase;
+use Vaulter\Drive\Access\OperationGuard;
+use Vaulter\Drive\Content\DownloadGuards;
+use Vaulter\Drive\Enums\Access\Ability;
+use Vaulter\Drive\Enums\Operations\OperationKind;
 use Vaulter\Drive\Models\Node;
+use Vaulter\Drive\Operations\DriveContext;
 use Vaulter\Exceptions\Contracts\ProblemException;
 use Vaulter\ValueObjects\Access\Actor;
+use WeakMap;
 
 final readonly class CommerceAssetsGrantHandler
 {
-    public const string OPERATION = 'files.commerce_assets.issue_read_grant';
+    /** @var WeakMap<OperationRequest, Actor> */
+    private WeakMap $authorized;
 
     public function __construct(
         private CanonicalActor $actors,
@@ -46,18 +48,19 @@ final readonly class CommerceAssetsGrantHandler
         private VaulterDatabase $database,
         private EnsureCrmVaultFolder $vault,
         private IssueCommerceAssetReadGrant $grants,
-    ) {}
-
-    public function __invoke(Request $request, ContractCatalog $catalog, CredentialStore $credentials, IdempotencyRegistry $registry): JsonResponse
-    {
-        $handlers = new HandlerRegistry($catalog, 'files');
-        $handlers->bind(self::OPERATION, $this->issue(...));
-        $kernel = new WireKernel($catalog, 'files', $credentials, $handlers, $registry);
-
-        return (new FilesWireController($kernel))($request);
+        private OperationGuard $access,
+        private DownloadGuards $downloadGuards,
+        private IdempotencyRegistry $registry,
+    ) {
+        $this->authorized = new WeakMap;
     }
 
-    private function authorize(OperationRequest $request): Actor
+    public function bind(HandlerRegistry $handlers): void
+    {
+        $handlers->bind('files.commerce_assets.issue_read_grant', $this->issue(...), $this->authorize(...), revalidate: $this->revalidate(...));
+    }
+
+    private function authorize(OperationRequest $request): string
     {
         if ($request->caller->service !== 'commerce') {
             throw new WireException(ErrorCode::Forbidden, [['reason' => 'files.commerce_assets.caller_not_commerce']]);
@@ -96,22 +99,45 @@ final readonly class CommerceAssetsGrantHandler
         $user->setIncrementing(false);
         $user->forceFill(['id' => $account]);
 
-        return Actor::user($user);
+        $this->authorized[$request] = Actor::user($user);
+
+        return $this->binding($request, $account);
     }
 
-    public function issue(OperationRequest $request): HandlerResult
+    private function binding(OperationRequest $request, string $account): string
     {
-        $actor = $this->authorize($request);
+        return 'actor:'.$account.':'.$request->scope['type'].':'.$request->scope['id'].':'.$this->environment($request);
+    }
+
+    private function issue(OperationRequest $request): HandlerResult
+    {
+        $actor = $this->authorized[$request];
 
         return $this->withinScope($request, function () use ($request, $actor): HandlerResult {
-            $payload = $this->target($request, (string) $actor->ref()->id);
+            $payload = $this->target($request, $actor);
             $result = $this->grants->execute($payload, $this->environment($request), $actor, 'commerce', $request->correlationId);
 
             return new HandlerResult(['result' => $result]);
         });
     }
 
-    private function target(OperationRequest $request, string $account): array
+    private function revalidate(OperationRequest $request): string
+    {
+        $actor = $this->authorized[$request];
+        $binding = $this->binding($request, (string) $actor->ref()->id);
+        // Check the outcome under Wire's command lock, including requests that arrived before the first grant committed.
+        $stored = $this->registry->find($request->caller->service, $request->operationId);
+        if ($stored?->status === 200 && $stored->authorizationBinding === $binding
+            && $request->fingerprint !== null && $stored->matchesFingerprint($request->fingerprint)) {
+            $data = (array) $stored->body['data'];
+            $issued = (array) $data['result'];
+            $this->withinScope($request, fn () => $this->target($request, $actor, $issued));
+        }
+
+        return $binding;
+    }
+
+    private function target(OperationRequest $request, Actor $actor, ?array $issued = null): array
     {
         $payload = $request->payload;
         $nodeId = strtolower($payload['asset_node_id'] ?? $payload['node_id']);
@@ -134,25 +160,31 @@ final readonly class CommerceAssetsGrantHandler
         }
 
         $file = $node->file()->first();
-        $revision = isset($payload['revision_id'])
-            ? $file?->versions()->whereKey(strtolower($payload['revision_id']))->first()
+        $revisionId = $issued['revision_id'] ?? $payload['revision_id'] ?? null;
+        $revision = $revisionId !== null
+            ? $file?->versions()->whereKey(strtolower($revisionId))->first()
             : $file?->currentRevision()->first();
         if ($revision === null || $revision->scan_status !== 'clean' || $revision->status !== 'committed') {
             throw new WireException(ErrorCode::Forbidden, [['reason' => 'files.commerce_assets.revision_unavailable']]);
         }
         $blob = 'vaulter:'.$revision->blob_id;
-        if (isset($payload['blob_ref']) && $payload['blob_ref'] !== $blob) {
+        if (($issued['blob_ref'] ?? $payload['blob_ref'] ?? $blob) !== $blob) {
             throw new WireException(ErrorCode::Forbidden);
+        }
+        if ($issued !== null) {
+            $context = DriveContext::for($drive, $actor, $request->correlationId);
+            $this->access->authorize($context, Ability::Download, $node, OperationKind::ContentEgress);
+            $this->downloadGuards->check($context, $node, $revision);
         }
 
         return [
             'node_id' => $nodeId,
             'revision_id' => (string) $revision->id,
             'blob_ref' => $blob,
-            'actor_id' => $account,
+            'actor_id' => (string) $actor->ref()->id,
             'order_id' => $payload['order_id'] ?? $payload['store_id'].'/'.$payload['channel_id'],
             'purpose' => 'commerce_asset_download',
-            'ttl_seconds' => min(120, $payload['ttl_seconds']),
+            'ttl_seconds' => $payload['ttl_seconds'],
             'disposition' => $payload['disposition'] ?? null,
         ];
     }
@@ -165,6 +197,7 @@ final readonly class CommerceAssetsGrantHandler
             $previous = $db->scalar("SELECT current_setting('vaulter.tenant_id', true)") ?? '';
             $db->select("SELECT set_config('vaulter.tenant_id', ?, true)", [$this->vaulterTenant->current()]);
             $result = $operation();
+            $db->statement('SET CONSTRAINTS ALL IMMEDIATE');
             $db->select("SELECT set_config('vaulter.tenant_id', ?, true)", [$previous]);
 
             return $result;

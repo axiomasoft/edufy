@@ -71,10 +71,29 @@ final readonly class CanonicalRef
         return match ($this->segment) {
             ActorSegment::PlatformSeller => null,
             ActorSegment::Parent, ActorSegment::Student, ActorSegment::PrivateTutor,
-            ActorSegment::SchoolTutor => 'customer:user:'.$this->id,
+            ActorSegment::SchoolTutor => self::commerzUserRef($this->id),
             ActorSegment::SchoolNetwork => 'b2b_unit:network:'.$this->id,
             default => 'b2b_unit:'.$this->toTarifflerRefArray()['type'].':'.$this->id,
         };
+    }
+
+    public static function commerzUserRef(string $accountId): string
+    {
+        self::assertUuid($accountId);
+
+        return 'customer:user:'.$accountId;
+    }
+
+    public static function commerzUserId(string $reference): ?string
+    {
+        $prefix = 'customer:user:';
+        if (! str_starts_with($reference, $prefix)) {
+            return null;
+        }
+
+        $id = substr($reference, strlen($prefix));
+
+        return $id === strtolower($id) && EdufyScopedContextResolver::isUuid($id) ? $id : null;
     }
 
     /** A null hierarchy parent selects the platform overview. A student with a parent scope attends school. */

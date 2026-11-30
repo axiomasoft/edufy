@@ -19,7 +19,6 @@ use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Vault\ApplyDocumentLegalHold;
 use Files\Application\Vault\EnsureCrmVaultFolder;
 use Files\Application\Vault\InitDocumentUpload;
-use Files\Application\Vault\IssueCommerceAssetReadGrant;
 use Files\Application\Vault\IssueDocumentReadGrant;
 use Files\Application\Vault\ListDriveNodes;
 use Files\Application\Vault\PrepareImmutableDocumentUpload;
@@ -56,7 +55,6 @@ final class DocumentVaultHandlers
         'files.documents.verify_integrity' => ['commerce', 'school', 'admin'],
         'files.drive.nodes.list' => ['admin', 'school'],
         'files.crm_vault.ensure_folder' => ['school', 'public', 'commerce'],
-        'files.commerce_assets.issue_read_grant' => ['commerce'],
     ];
 
     /** @var WeakMap<OperationRequest, Actor> */
@@ -92,9 +90,6 @@ final class DocumentVaultHandlers
                 $request->payload, $env, $actor, $request->correlationId)), $this->authorize(...));
         $handlers->bind('files.documents.issue_read_grant', fn (OperationRequest $request) => $this->command($request,
             fn (Actor $actor, string $env) => app(IssueDocumentReadGrant::class)->execute(
-                $request->payload, $env, $actor, $request->caller->service, $request->correlationId)), $this->authorize(...));
-        $handlers->bind('files.commerce_assets.issue_read_grant', fn (OperationRequest $request) => $this->command($request,
-            fn (Actor $actor, string $env) => app(IssueCommerceAssetReadGrant::class)->execute(
                 $request->payload, $env, $actor, $request->caller->service, $request->correlationId)), $this->authorize(...));
         $handlers->bind('files.documents.verify_integrity', fn (OperationRequest $request) => $this->query($request,
             fn (Actor $actor, string $env) => app(VerifyDocumentIntegrity::class)->execute(

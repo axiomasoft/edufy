@@ -19,7 +19,15 @@ final class CommerceAssetsIssueReadGrantTest extends DocumentVaultWireCase
     {
         [$asset, $payload] = $this->asset();
         $start = new DateTimeImmutable;
-        $grant = $this->success($this->wire(self::OPERATION, $payload));
+        $context = $this->context(self::OPERATION);
+        $client = $this->client('commerce');
+        $grant = $this->success($client->call(self::OPERATION, $payload, $context));
+        $replay = $client->call(self::OPERATION, $payload, $context);
+        self::assertTrue($replay->replayed);
+        self::assertEquals($grant, $this->success($replay));
+        self::assertSame(ErrorCode::IdempotencyConflict, $client->call(self::OPERATION, array_replace($payload, [
+            'ttl_seconds' => 60,
+        ]), $context)->error);
         $expires = new DateTimeImmutable($grant['expires_at']);
 
         self::assertSame($asset['revision_id'], $grant['revision_id']);

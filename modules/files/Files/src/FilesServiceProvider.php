@@ -171,6 +171,7 @@ final class FilesServiceProvider extends ServiceProvider
             $handlers->bind('files.has_attachment.has_attachment', fn ($request) => $handler->hasAttachment($request));
 
             $this->app->make(DocumentVaultHandlers::class)->bind($handlers);
+            $this->app->make(Presentation\Internal\CommerceAssetsGrantHandler::class)->bind($handlers);
 
             return new WireKernel(
                 catalog: $catalog,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Sellables;
 
-use Closure;
+use Billing\Contracts\TariffCatalogPort;
 use Commerz\Context\CommerceContext;
 use Commerz\Identity\SellerRef;
 use Commerz\Money\Currency;
@@ -16,12 +16,7 @@ use Illuminate\Support\Str;
 
 final readonly class TariffPlanSellableProvider implements SellableProvider
 {
-    public const string CATALOG = 'marketplace.sellables.published_tariff_plans';
-
-    /**
-     * @param Closure(list<string>): array<string, array{sku: string, name: string, price_minor: int, currency: string, tax_class: ?string}> $publishedPlans
-     */
-    public function __construct(private Closure $publishedPlans) {}
+    public function __construct(private TariffCatalogPort $catalog) {}
 
     public function key(): string
     {
@@ -40,7 +35,7 @@ final readonly class TariffPlanSellableProvider implements SellableProvider
             return [];
         }
 
-        $plans = ($this->publishedPlans)(array_values(array_unique($ids)));
+        $plans = $this->catalog->publishedVersions(array_values(array_unique($ids)));
         $snapshots = [];
         foreach ($refs as $ref) {
             $plan = $plans[strtolower($ref->id)] ?? null;
@@ -48,13 +43,16 @@ final readonly class TariffPlanSellableProvider implements SellableProvider
                 continue;
             }
 
+            $price = $plan['price_minor'] === null ? null : Money::ofMinor($plan['price_minor'], Currency::of($plan['currency']));
             $snapshots[(string) $ref] = new SellableSnapshot(
                 ref: $ref,
                 sku: $plan['sku'],
                 name: $plan['name'],
                 kind: SellableKind::Service,
                 requiresShipping: false,
-                basePrice: Money::ofMinor($plan['price_minor'], Currency::of($plan['currency'])),
+                purchasable: $price !== null,
+                unavailableReason: $price === null ? 'marketplace.price_required' : null,
+                basePrice: $price,
                 taxClass: $plan['tax_class'],
                 sellerRef: SellerRef::of('seller', 'edufy_platform'),
             );

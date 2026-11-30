@@ -11,6 +11,7 @@ use Billing\Contracts\Segments\ActorSegmentResolver;
 use Billing\Contracts\Segments\InsufficientSegmentEvidenceException;
 use Billing\Contracts\Segments\ServiceContext;
 use Billing\Contracts\Segments\VerifiedAuthorPort;
+use Billing\Contracts\TariffCatalogPort;
 use Commerz\Context\CommerceContext;
 use Commerz\Context\Contracts\ContextResolver;
 use Commerz\Panels\Contracts\PanelPermissions;
@@ -144,8 +145,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
             },
         ));
         $this->app->bind(TariffPlanSellableProvider::class, static fn ($app): TariffPlanSellableProvider => new TariffPlanSellableProvider(
-            static fn (array $ids): array => $app->bound(TariffPlanSellableProvider::CATALOG)
-                ? $app->make(TariffPlanSellableProvider::CATALOG)($ids) : [],
+            $app->make(TariffCatalogPort::class),
         ));
         $this->app->scoped(PurchaseGuard::class);
         $this->app->scoped(PurchaseAdmissionPort::class, PurchaseAdmissionService::class);

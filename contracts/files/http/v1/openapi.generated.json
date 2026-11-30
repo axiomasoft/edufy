@@ -312,7 +312,7 @@
                 "x-edufy-consumers": [],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
+                "x-edufy-kind": "command",
                 "x-edufy-status": "active",
                 "x-edufy-timeout-class": "default"
             }

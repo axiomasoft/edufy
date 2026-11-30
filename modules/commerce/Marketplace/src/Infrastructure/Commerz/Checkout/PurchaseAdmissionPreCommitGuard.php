@@ -49,7 +49,9 @@ final readonly class PurchaseAdmissionPreCommitGuard implements Checkout
                 continue;
             }
 
-            $decision = $this->purchaseAdmission->admit(EdufyMarketplaceSellableProvider::request($line->sellable, $cart->customer));
+            $decision = $this->purchaseAdmission->admit(EdufyMarketplaceSellableProvider::request(
+                $line->sellable, $cart->customer, $cart->customerGroups,
+            ));
             if (! $decision->allowed) {
                 throw new SellableNotPurchasable($line->sellable, $decision->reason);
             }

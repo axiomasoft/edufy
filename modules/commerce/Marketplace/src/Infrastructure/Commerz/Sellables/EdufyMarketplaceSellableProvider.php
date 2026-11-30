@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Sellables;
 
+use Billing\Contracts\Segments\CanonicalRef;
 use Commerz\Context\CommerceContext;
 use Commerz\Identity\CustomerRef;
 use Commerz\Identity\SellableRef;
@@ -20,6 +21,8 @@ use Marketplace\Domain\Market\Models\MktListing;
 final readonly class EdufyMarketplaceSellableProvider implements SellableProvider
 {
     public const string KEY = 'edufy.listing';
+
+    private const string STUDENT_GROUP_PREFIX = 'edufy.student.';
 
     public function __construct(private PurchaseAdmissionPort $purchaseAdmission) {}
 
@@ -48,7 +51,7 @@ final readonly class EdufyMarketplaceSellableProvider implements SellableProvide
                 continue;
             }
 
-            $decision = $this->purchaseAdmission->admit(self::request($ref, $context->customer));
+            $decision = $this->purchaseAdmission->admit(self::request($ref, $context->customer, $context->customerGroups));
             $price = $listing->price === null ? null : Money::of($listing->price, $listing->currency);
             $snapshots[(string) $ref] = new SellableSnapshot(
                 ref: $ref,
@@ -66,17 +69,37 @@ final readonly class EdufyMarketplaceSellableProvider implements SellableProvide
         return $snapshots;
     }
 
-    public static function request(SellableRef $ref, ?CustomerRef $customer): PurchaseAdmissionRequest
+    /** @param list<string> $customerGroups */
+    public static function request(SellableRef $ref, ?CustomerRef $customer, array $customerGroups = []): PurchaseAdmissionRequest
     {
-        [$buyer, $student] = self::participants($customer);
+        [$buyer, $student] = self::participants($customer, $customerGroups);
 
         return new PurchaseAdmissionRequest('listing', $ref->id, $buyer, $student);
     }
 
-    /** @return array{?string, ?string} */
-    public static function participants(?CustomerRef $customer): array
+    public static function studentGroup(string $studentId): string
     {
-        // The host stores both participants in the cart's durable customer reference.
+        CanonicalRef::assertUuid($studentId);
+
+        return self::STUDENT_GROUP_PREFIX.$studentId;
+    }
+
+    /**
+     * @param list<string> $customerGroups
+     * @return array{?string, ?string}
+     */
+    public static function participants(?CustomerRef $customer, array $customerGroups = []): array
+    {
+        $buyer = CanonicalRef::commerzUserId((string) $customer);
+        if ($buyer !== null) {
+            // Commerz carries customer groups through cart persistence and quote reconstruction.
+            $selected = array_values(array_filter($customerGroups, static fn (string $group): bool => str_starts_with($group, self::STUDENT_GROUP_PREFIX)));
+            $student = count($selected) === 1 ? substr($selected[0], strlen(self::STUDENT_GROUP_PREFIX)) : '';
+
+            return [$buyer, Str::isUuid($student) ? strtolower($student) : null];
+        }
+
+        // Existing carts can still contain the legacy combined reference.
         if ($customer?->type === 'edufy.family') {
             $ids = explode('/', $customer->id);
             if (count($ids) === 2 && Str::isUuid($ids[0]) && Str::isUuid($ids[1])) {
