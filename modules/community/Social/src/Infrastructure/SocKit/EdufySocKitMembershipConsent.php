@@ -13,7 +13,7 @@ use SocKit\Operations\Data\OperationHandle;
 
 final readonly class EdufySocKitMembershipConsent implements MembershipConsent
 {
-    public function __construct(private GroupMembershipGate $gate) {}
+    public function __construct(private GroupMembershipGate $gate, private EdufySocKitSurfaceFence $surfaceFence) {}
 
     public function assess(OperationHandle $handle, MembershipActivation $activation): ConsentDecision
     {
@@ -22,13 +22,16 @@ final readonly class EdufySocKitMembershipConsent implements MembershipConsent
             || $handle->actor->installation->id !== $handle->surface->host->value) {
             return new ConsentDecision(AuthorizationDecision::deny('consent.unknown_subject'), 'denied');
         }
+        $generation = $this->surfaceFence->capture($handle, $activation);
         $this->gate->authorizeJoin($activation->subject->id, $handle->surface->host->value);
 
-        return new ConsentDecision(AuthorizationDecision::allow('consent.subject_checked'), 'remote_consent');
+        return new ConsentDecision(AuthorizationDecision::allow('consent.subject_checked'), $generation);
     }
 
     public function recheck(OperationHandle $handle, MembershipActivation $activation, ConsentDecision $captured): AuthorizationDecision
     {
-        return AuthorizationDecision::unknown('consent.local_fence_unavailable');
+        return $captured->decision->isAllowed()
+            ? $this->surfaceFence->recheck($handle, $activation, $captured->generation)
+            : $captured->decision;
     }
 }

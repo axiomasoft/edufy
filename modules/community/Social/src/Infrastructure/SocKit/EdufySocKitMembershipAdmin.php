@@ -13,17 +13,18 @@ use SocKit\Operations\Data\OperationHandle;
 
 final readonly class EdufySocKitMembershipAdmin implements MembershipAdministration
 {
-    public function __construct(private ActionAuthorizer $authorizer) {}
+    public function __construct(private ActionAuthorizer $authorizer, private EdufySocKitSurfaceFence $surfaceFence) {}
 
     public function capture(OperationHandle $handle, MembershipCommand $command): string
     {
+        $generation = $this->surfaceFence->capture($handle, $command);
         $this->authorizer->decide(new ActionRequest($handle->actor, 'groups.'.$command->action, $handle->surface, $command->group))->requireAllowed();
 
-        return 'remote_school_role';
+        return $generation;
     }
 
     public function recheck(OperationHandle $handle, MembershipCommand $command, string $generation): AuthorizationDecision
     {
-        return AuthorizationDecision::unknown('roles.local_fence_unavailable');
+        return $this->surfaceFence->recheck($handle, $command, $generation);
     }
 }

@@ -31,6 +31,8 @@ use Social\Application\Ports\Identity\AccountFacts;
 use Social\Application\Ports\Identity\StudentAgeReader;
 use Social\Application\Ports\School\SchoolMembershipData;
 use Social\Application\Ports\School\SchoolMembershipReader;
+use Social\Contracts\SocialGroupRef;
+use Social\Contracts\SocialPostRef;
 use Social\Domain\Models\PostMeta;
 use Social\Domain\Models\PostPromotion;
 use Social\Infrastructure\SocKit\EdufySocialActorPolicyReader;
@@ -48,11 +50,23 @@ use SocKit\Actors\Enums\ActorKind;
 use SocKit\Actors\Enums\AgeBand;
 use SocKit\Actors\Enums\ContextProvenance;
 use SocKit\Audience\Contracts\ActionAuthorizer;
+use SocKit\Audience\Contracts\SurfaceAudiencePolicy;
 use SocKit\Audience\Data\ActionRequest;
 use SocKit\Audience\Data\AudienceSpec;
+use SocKit\Audience\Data\AudienceSubject;
+use SocKit\Audience\Data\AuthorizationDecision;
 use SocKit\Errors\Enums\ProblemCode;
+use SocKit\Groups\Contracts\MembershipAdministration;
+use SocKit\Groups\Contracts\MembershipConsent;
+use SocKit\Groups\Data\GroupCommand;
+use SocKit\Groups\Data\MembershipActivation;
+use SocKit\Groups\Data\MembershipCommand;
+use SocKit\Groups\Enums\JoinPolicy;
+use SocKit\Groups\Groups;
+use SocKit\Operations\Contracts\MutationAuthorityFence;
 use SocKit\Operations\Data\CommandEnvelope;
 use SocKit\Operations\Data\EventEnvelope;
+use SocKit\Operations\Data\MutationRequest;
 use SocKit\Operations\Data\OperationHandle;
 use SocKit\Operations\Enums\ReplayMode;
 use SocKit\Operations\OperationHandles;
@@ -62,6 +76,7 @@ use SocKit\Posts\Contracts\ContentSafety;
 use SocKit\Posts\Contracts\MediaResolver;
 use SocKit\Posts\Data\MediaReference;
 use SocKit\Posts\Data\PostCommand;
+use SocKit\Posts\Data\SafetyVerdict;
 use SocKit\Posts\Enums\SafetyDecision;
 use SocKit\Posts\Posts;
 use SocKit\Support\CanonicalJson;
@@ -70,6 +85,7 @@ use SocKit\Support\Data\CommandKey;
 use SocKit\Support\Data\CommandNamespace;
 use SocKit\Support\Data\HostEntityRef;
 use SocKit\Support\Data\InstallationRef;
+use SocKit\Support\Data\PayloadDigest;
 use SocKit\Support\Data\ResourceRef;
 use SocKit\Support\Data\Revision;
 use SocKit\Support\Data\WireVersion;
@@ -88,20 +104,32 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
 
     public function test_native_panel_floors_match_all_six_fields_for_every_surface(): void
     {
-        $actual = [];
+        $this->adultSchoolActor();
+        $policy = app(SurfaceAudiencePolicy::class);
+        $actor = $this->actor();
         foreach (EdufySurfaceKindMap::TO_PRIVACY_FLOOR as $kind => $key) {
             $surface = $this->surface($kind);
-            $floor = app(SurfaceDefinitions::class)->get($surface->panel, $surface->kind)->effectiveFloor;
-            $actual[$key] = [
+            $definition = app(SurfaceDefinitions::class)->get($surface->panel, $surface->kind);
+            $expected = config('social.floors.'.$key);
+            self::assertSame($expected, json_decode($definition->settings['edufy.privacy_floor'], true, flags: JSON_THROW_ON_ERROR), $kind);
+
+            // SocKit F3 requires the minor default in the native list even on adult-only surfaces.
+            if (in_array($kind, ['edufy.school-public', 'edufy.platform-announcements'], true)) {
+                self::assertSame('direct', $expected['minor_default_scope']);
+                self::assertTrue($policy->contains($actor, $surface, AudienceSpec::public())->isAllowed(), $kind);
+                self::assertSame('privacy.scope_denied', $policy->contains($actor, $surface, AudienceSpec::direct($actor->actor))->reason, $kind);
+                $expected['allowed_scopes'][] = 'direct';
+            }
+            $floor = $definition->effectiveFloor;
+            self::assertSame($expected, [
                 'allowed_scopes' => array_column($floor->allowedScopes, 'value'),
                 'default_scope' => $floor->defaultScope->value,
                 'max_scope' => $floor->maxScope->value,
                 'minor_max_scope' => $floor->minorMaxScope->value,
                 'minor_default_scope' => $floor->minorDefaultScope->value,
                 'contour_levels' => $floor->contourLevels,
-            ];
+            ], $kind);
         }
-        self::assertEquals(config('social.floors'), $actual);
     }
 
     public function test_all_seven_registered_surfaces_enforce_their_school_policy(): void
@@ -131,8 +159,6 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
         foreach (EdufySurfaceKindMap::TO_PRIVACY_FLOOR as $kind => $key) {
             $surface = $this->surface($kind);
             $floor = config('social.floors.'.$key);
-            $definition = app(SurfaceDefinitions::class)->get($surface->panel, $surface->kind);
-            self::assertSame($floor, json_decode($definition->settings['edufy.privacy_floor'], true, flags: JSON_THROW_ON_ERROR));
             self::assertSame($key, EdufySurfaceKindMap::privacyFloorKey($surface->kind));
             $facts->level = $floor['contour_levels'][0] ?? null;
             foreach (['direct', 'group', 'contour', 'platform', 'public'] as $scope) {
@@ -259,12 +285,18 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
         self::assertSame(hash('sha256', $post->body), $requests[0]['payload']['content_hash']);
     }
 
-    public function test_unfenced_publication_checks_media_and_moderation_and_commits_no_content(): void
+    public function test_publication_fails_closed_when_the_surface_privacy_generation_changes_after_capture(): void
     {
         $this->artisan('migrate:fresh')->assertSuccessful();
-        $this->adultSchoolActor();
         $surface = $this->surface('edufy.tenant-default');
         $this->installSurface($surface);
+        $this->adultSchoolActor(function (ActionRequest $request) use ($surface): void {
+            if ($request->action === 'posts.create') {
+                self::assertSame(1, DB::connection('community')->table('soc_surface_instances')->where([
+                    'installation' => self::SCHOOL, 'kind' => $surface->kind->value, 'privacy_generation' => 1,
+                ])->increment('privacy_generation'));
+            }
+        });
         $seen = [];
         $screen = $this->wire('moderation', function (array $input) use (&$seen): array {
             $seen[] = 'moderation';
@@ -286,9 +318,7 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
             $handle = app(OperationHandles::class)->forSurface($surface);
             $post = new PostCommand($surface, 'School news', AudienceSpec::direct($handle->actor->actor), true,
                 [new MediaReference('files', (string) Str::uuid7())]);
-            $command = new CommandEnvelope(new CommandKey((string) Str::uuid7()),
-                new CommandNamespace($handle->actor->installation, $surface->panel, 'edufy.social', 'posts.create'),
-                $posts->digest($handle, $post));
+            $command = $this->command($handle, 'posts.create', $posts->digest($handle, $post));
             $result = $posts->create($handle, $post, $command);
             self::assertFalse($result->isPublished());
             self::assertFalse($result->operation->isSuccess());
@@ -298,6 +328,46 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
         foreach (['soc_posts', 'soc_post_revisions', 'soc_outbox'] as $table) {
             self::assertFalse(DB::connection('community')->table($table)->exists(), $table);
         }
+    }
+
+    public function test_all_four_local_rechecks_reject_snapshots_after_privacy_revocation(): void
+    {
+        $this->artisan('migrate:fresh')->assertSuccessful();
+        $this->adultSchoolActor();
+        $surface = $this->surface('edufy.tenant-default');
+        $this->installSurface($surface);
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($surface): void {
+            $handles = app(OperationHandles::class);
+            $handle = $handles->forSurface($surface);
+            $target = new TargetRef($surface->host, $surface->incarnation);
+            $resolved = $handles->resolveTarget($handle, $target);
+            $subject = new AudienceSubject('groups.membership', AudienceSpec::direct($handle->actor->actor), null, $surface, $handle->actor->installation);
+            $request = new MutationRequest('groups.add_member', $subject, 'write', AuthorizationDecision::allow('groups.owner'), 'groups.membership.v1', $target);
+            $authority = app(MutationAuthorityFence::class);
+            $generation = $authority->capture($handle, $request);
+
+            $group = new ResourceRef($surface->panel, ResourceKind::Group, (string) Str::uuid7());
+            $member = new ActorRef('account', (string) Str::uuid7());
+            $add = new MembershipCommand($group, 'add_member', $member);
+            $admin = app(MembershipAdministration::class);
+            $adminGeneration = $admin->capture($handle, $add);
+            $activation = new MembershipActivation($group, $member, 'add_member');
+            $consent = app(MembershipConsent::class);
+            $assessed = $consent->assess($handle, $activation);
+            self::assertTrue($assessed->decision->isAllowed());
+
+            $db = DB::connection('community');
+            $recheck = fn () => [
+                $handles->recheckTarget($handle, $resolved)->isAllowed(),
+                $authority->recheck($handle, $request, $generation)->isAllowed(),
+                $admin->recheck($handle, $add, $adminGeneration)->isAllowed(),
+                $consent->recheck($handle, $activation, $assessed)->isAllowed(),
+            ];
+            self::assertSame([false, false, false, false], $recheck());
+            self::assertSame([true, true, true, true], $db->transaction($recheck));
+            self::assertSame(1, $db->table('soc_surface_instances')->where('installation', self::SCHOOL)->increment('privacy_generation'));
+            self::assertSame([false, false, false, false], $db->transaction($recheck));
+        });
     }
 
     public function test_neither_owner_is_contacted_under_a_sql_transaction(): void
@@ -340,8 +410,7 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
             $handle = app(OperationHandles::class)->forSurface($surface);
             $posts = app(Posts::class);
             $post = new PostCommand($surface, 'School news', AudienceSpec::direct($handle->actor->actor), true);
-            $command = new CommandEnvelope(new CommandKey((string) Str::uuid7()),
-                new CommandNamespace($handle->actor->installation, $surface->panel, 'edufy.social', 'posts.create'), $posts->digest($handle, $post));
+            $command = $this->command($handle, 'posts.create', $posts->digest($handle, $post));
             $result = $posts->create($handle, $post, $command);
             self::assertGreaterThan(0, $checks);
             self::assertTrue($result->isPublished(), $result->operation->problem?->value ?? 'Missing published post');
@@ -353,8 +422,69 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
             $row = $delivered->sole();
             self::assertSame('delivered', $row->status);
             self::assertTrue(Str::isUuid($row->event_id, 7));
+            $source = DB::connection('community')->table('soc_outbox')->where('event_id', $row->event_id)->sole();
+            self::assertSame('posts.published', EventEnvelope::fromWire(json_decode($source->envelope, true, flags: JSON_THROW_ON_ERROR))->eventType);
             $this->artisan('sockit:relay', ['--panel' => 'edufy.social', '--once' => true])->assertSuccessful();
             self::assertSame([$row->event_id], $delivered->pluck('event_id')->all());
+        });
+    }
+
+    public function test_post_edit_hide_and_restore_advance_the_persisted_revision(): void
+    {
+        $this->artisan('migrate:fresh')->assertSuccessful();
+        $this->adultSchoolActor(roles: ['moderator']);
+        $safety = $this->createStub(ContentSafety::class);
+        $safety->method('assess')->willReturn(new SafetyVerdict(SafetyDecision::Allow, 'moderation.allowed'));
+        app()->instance(ContentSafety::class, $safety);
+        $surface = $this->surface('edufy.tenant-default');
+        $this->installSurface($surface);
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($surface): void {
+            $id = $this->seedPost($surface);
+            $handle = app(OperationHandles::class)->forSurface($surface);
+            $posts = app(Posts::class);
+            $post = new PostCommand($surface, 'Updated news', AudienceSpec::direct($handle->actor->actor), true,
+                resource: new ResourceRef($surface->panel, ResourceKind::Post, $id));
+            $revision = new Revision(1);
+            $command = $this->command($handle, 'posts.edit', $posts->digest($handle, $post, $revision), $revision);
+            self::assertTrue($posts->edit($handle, $post, $command)->isPublished());
+
+            $driver = app(SocKitSocialDriver::class);
+            $ref = new SocialPostRef($id);
+            $driver->hide($ref);
+            $driver->restore($ref);
+            $revisions = DB::connection('community')->table('soc_post_revisions')->where('post_id', $id)->orderBy('revision');
+            self::assertSame(['create', 'edit', 'hide', 'restore'], $revisions->pluck('action')->all());
+            self::assertSame(['visible', 'visible', 'hidden', 'visible'], $revisions->pluck('visibility')->all());
+        });
+    }
+
+    public function test_group_join_leave_and_admin_activation_use_the_local_membership_fences(): void
+    {
+        $this->artisan('migrate:fresh')->assertSuccessful();
+        $this->adultSchoolActor();
+        $surface = $this->surface('edufy.tenant-default');
+        $this->installSurface($surface);
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($surface): void {
+            $handle = app(OperationHandles::class)->forSurface($surface);
+            $groups = app(Groups::class);
+            $create = new GroupCommand(JoinPolicy::Auto, 'School news');
+            $created = $groups->create($handle, $create, $this->command($handle, 'groups.create', $groups->digest($handle, $create)));
+            self::assertTrue($created->isSuccess(), $created->problem?->value ?? '');
+            $ref = new SocialGroupRef($created->resource->id);
+            $driver = app(SocKitSocialDriver::class);
+            $members = DB::connection('community')->table('soc_group_members')->where('group_id', $ref->ref);
+            $driver->joinGroup($ref, self::ACCOUNT);
+            self::assertSame('active', $members->sole()->state);
+            $driver->leaveGroup($ref, self::ACCOUNT);
+            self::assertSame('left', $members->sole()->state);
+
+            $subject = new ActorRef('account', (string) Str::uuid7());
+            $add = new MembershipCommand($created->resource, 'add_member', $subject);
+            $revision = $groups->read($handle, $created->resource)->revision;
+            $command = $this->command($handle, 'groups.add_member', $groups->digest($handle, $add, $revision), $revision);
+            $added = $groups->addMember($handle, $add, $command);
+            self::assertTrue($added->isSuccess(), $added->problem?->value ?? '');
+            self::assertSame('active', $members->where('actor_ref', $subject->toWire())->sole()->state);
         });
     }
 
@@ -478,7 +608,7 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
         });
     }
 
-    private function adultSchoolActor(): void
+    private function adultSchoolActor(?callable $onPolicyRead = null, array $roles = ['teacher']): void
     {
         $this->authenticate();
         $account = $this->createStub(AccountFacts::class);
@@ -491,8 +621,20 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
         $members->method('inSchool')->willReturn(new SchoolMembershipData(false, false, ['teacher'], []));
         app()->instance(SchoolMembershipReader::class, $members);
         $facts = $this->createStub(EdufySocialActorPolicyReader::class);
-        $facts->method('resolve')->willReturn(new EdufySocialActorPolicySnapshot(true, true, 'school', null, ['teacher']));
+        $facts->method('resolve')->willReturnCallback(static function (ActionRequest $request) use ($onPolicyRead, $roles): EdufySocialActorPolicySnapshot {
+            if ($onPolicyRead !== null) {
+                $onPolicyRead($request);
+            }
+
+            return new EdufySocialActorPolicySnapshot(true, true, 'school', null, $roles);
+        });
         app()->instance(EdufySocialActorPolicyReader::class, $facts);
+    }
+
+    private function command(OperationHandle $handle, string $action, PayloadDigest $digest, ?Revision $revision = null): CommandEnvelope
+    {
+        return new CommandEnvelope(new CommandKey((string) Str::uuid7()),
+            new CommandNamespace($handle->actor->installation, $handle->surface->panel, 'edufy.social', $action), $digest, $revision);
     }
 
     private function installSurface(SurfaceRef $surface): void
