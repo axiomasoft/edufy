@@ -86,6 +86,8 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
         if (DB::selectOne("SELECT to_regclass('files.att_legal_holds') AS installed")->installed === null) {
             $this->artisan('migrate', ['--force' => true])->assertSuccessful();
         }
+        config(['queue.default' => 'database']);
+        DB::table('jobs')->where('queue', 'files')->delete();
         Storage::fake('files');
         Bus::fake([PurgeDriveJob::class]);
     }
