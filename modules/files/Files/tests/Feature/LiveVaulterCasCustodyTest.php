@@ -113,9 +113,33 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         $runDb('migrate', 'identity');
         $runDb('migrate', 'files');
         // Exercise down and up on the same real schema, with a file surviving the cutover.
-        $artisanEnv = ['DB_USERNAME' => 'files_migrator', 'DB_PASSWORD' => $roles['files_migrator'],
-            'DB_DATABASE' => $name, 'DB_SCHEMA' => 'files', 'DB_CONNECTION' => 'pgsql'];
-        (new Process([PHP_BINARY, 'artisan', 'migrate:rollback', '--step=1', '--force'], $root.'/apps/files', $artisanEnv))->mustRun();
+        $rollback = static fn (array $env): Process => new Process(
+            [PHP_BINARY, 'artisan', 'migrate:rollback', '--step=1', '--force'], $root.'/apps/files',
+            $env + ['DB_USERNAME' => 'files_maintenance', 'DB_PASSWORD' => $roles['files_maintenance'],
+                'DB_DATABASE' => $name, 'DB_SCHEMA' => 'files', 'DB_CONNECTION' => 'pgsql',
+                'TEST_RUN_ID' => $run, 'EDUFY_DB_DISPOSABLE' => '1'],
+        );
+        $assertRefused = static function (array $env) use ($rollback): void {
+            $process = $rollback($env);
+            self::assertNotSame(0, $process->run());
+            self::assertStringContainsString('Vaulter schema teardown is forbidden', $process->getOutput().$process->getErrorOutput());
+        };
+        $assertRefused(['EDUFY_DB_DISPOSABLE' => false]);
+        $assertRefused(['TEST_RUN_ID' => 'invalid!']);
+        $assertRefused(['DB_USERNAME' => 'files_migrator', 'DB_PASSWORD' => $roles['files_migrator']]);
+        $database = '"'.str_replace('"', '""', $name).'"';
+        $this->admin->exec("COMMENT ON DATABASE {$database} IS NULL");
+        try {
+            $assertRefused([]);
+            $otherRun = $run === 'other' ? 'another' : 'other';
+            $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote('edufy-test-run:'.$otherRun));
+            $assertRefused([]); // Correct database name, foreign marker.
+            $assertRefused(['TEST_RUN_ID' => $otherRun]); // Matching marker, foreign database name.
+        } finally {
+            $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote($marker));
+        }
+        self::assertSame(6, (int) $this->admin->query("SELECT count(*) FROM pg_tables WHERE schemaname='files' AND starts_with(tablename,'v_')")->fetchColumn());
+        $rollback([])->mustRun();
         self::assertSame(0, (int) $this->admin->query("SELECT count(*) FROM pg_tables WHERE schemaname='files' AND starts_with(tablename,'v_')")->fetchColumn());
         $this->admin->prepare("INSERT INTO identity.users (id,name,email,password,created_at,updated_at) VALUES (?, 'CAS', 'cas@example.test', 'fixture',now(),now())")
             ->execute([FixedActor::ACCOUNT]);

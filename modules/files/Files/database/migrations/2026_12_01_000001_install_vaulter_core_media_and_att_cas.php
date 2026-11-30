@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Files\Infrastructure\Composition\FilesRunDatabase;
 use Files\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $this->requireFilesMigrator();
+        OwnerAdmission::require('files.migrations.execute');
+        $this->requireFilesSchema();
+        if (!in_array(DB::connection()->scalar('SELECT session_user', useReadPdo: false), ['files_migrator', 'files_maintenance'], true)
+            && !FilesRunDatabase::admits(DB::connection())) {
+            throw new LogicException('Vaulter installation requires a Files migration login or the disposable database owner.');
+        }
         foreach ($this->packageMigrations() as $path) {
             (require $path)->up();
         }
@@ -60,7 +66,16 @@ return new class extends Migration
 
     public function down(): void
     {
-        $this->requireFilesMigrator();
+        $error = 'Vaulter schema teardown is forbidden outside the current run-owned disposable database or without an authorized login.';
+        try {
+            OwnerAdmission::require('files.migrations.execute');
+        } catch (Throwable $cause) {
+            throw new LogicException($error, previous: $cause);
+        }
+        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || !FilesRunDatabase::admits(DB::connection(), allowMaintenance: true)) {
+            throw new LogicException($error);
+        }
+        $this->requireFilesSchema();
         DB::unprepared(<<<'SQL'
             ALTER TABLE files.att_files DROP COLUMN vaulter_blob_id, DROP COLUMN scan_status, DROP COLUMN scanned_at,
                 DROP COLUMN scanner_key, DROP COLUMN scanner_version;
@@ -71,13 +86,12 @@ return new class extends Migration
         }
     }
 
-    private function requireFilesMigrator(): void
+    private function requireFilesSchema(): void
     {
-        OwnerAdmission::require('files.migrations.execute');
         if (config('packman.schema.auto_load_migrations') !== false
             || app(VaulterDatabase::class)->connection() !== DB::connection()
-            || DB::scalar('SELECT current_schema()') !== 'files' || DB::scalar('SELECT session_user') !== 'files_migrator') {
-            throw new LogicException('Vaulter migrations require files_migrator in the files schema.');
+            || DB::connection()->scalar('SELECT current_schema()', useReadPdo: false) !== 'files') {
+            throw new LogicException('Vaulter migrations require the host-managed files schema on the Files connection.');
         }
     }
 

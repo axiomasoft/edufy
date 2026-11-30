@@ -6,6 +6,7 @@ namespace Files\Infrastructure\Tenancy;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
+use Files\Infrastructure\Composition\FilesRunDatabase;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
 use Files\Infrastructure\Vaulter\VaulterFileBytes;
 use Illuminate\Database\Connection;
@@ -24,14 +25,15 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
     public function decide(string $sql, array $bindings, string $table, array $frames, Connection $connection, TenantContext $tenant): bool
     {
         // The SQL policies enforce direct and parent-FK predicates, including reads by blob id.
-        // Require the non-owner login and the same transaction-local GUC installed by Vaulter.
         if ($connection->getConfig('username') === 'files_maintenance' && app()->runningInConsole()
             && app(TenancyBypass::class)->active()) {
             // A dedicated maintenance login starts as files_owner and can collect orphan blobs across tenants.
             return true;
         }
         $resolver = app(EdufyVaulterTenantResolver::class);
-        if ($connection->getConfig('username') !== 'files_runtime' || $connection->transactionLevel() === 0
+        $runtimeLogin = $connection->getConfig('username') === 'files_runtime'
+            || (app()->environment('testing') && FilesRunDatabase::admits($connection));
+        if (!$runtimeLogin || $connection->transactionLevel() === 0
             || $connection->scalar("SELECT current_setting('vaulter.tenant_id', true)") !== $resolver->current()) {
             throw new LogicException('Files Vaulter SQL requires the active Files tenant transaction.');
         }

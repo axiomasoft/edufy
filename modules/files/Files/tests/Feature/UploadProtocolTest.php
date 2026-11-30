@@ -25,19 +25,19 @@ use Files\Domain\Models\PreparedAttachmentFile;
 use Files\Domain\Models\UploadIntent;
 use Files\Infrastructure\Clients\HttpObjectPermission;
 use Files\Infrastructure\Lifecycle\FileBytePurge;
-use Files\Infrastructure\Storage\FilesDisk;
 use Files\Tests\Support\AllowPermission;
 use Files\Tests\Support\FixedActor;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 const FILES_SCHOOL = '01920000-0000-7000-8000-0000000000a1';
 const FILES_BEARER = 'files-school-bearer-secret-32b!!';
 
-// Byte storage and actor/owner IO must run outside a business transaction, just as at the HTTP boundary.
+// Exercise byte intake without an ambient business transaction, as at the HTTP boundary.
 uses(ServiceTestCase::class);
 
 function filesBoot(): AllowPermission
@@ -87,7 +87,20 @@ function filesCanonicalResponse(array $value): array
     return array_map(fn (mixed $item): mixed => is_array($item) ? filesCanonicalResponse($item) : $item, $value);
 }
 
+function filesReadCasBytes(string $fileId): string
+{
+    return app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($fileId): string {
+        $file = File::query()->findOrFail($fileId);
+        expect(Str::isUuid($file->vaulter_blob_id))->toBeTrue()
+            ->and($file->storage_key)->toBe('cas/'.$fileId)
+            ->and($file->scan_status)->toBe('clean');
+
+        return app(FileBytes::class)->get($file->storage_key);
+    });
+}
+
 beforeEach(function (): void {
+    Storage::fake('files');
     $this->artisan('migrate:fresh')->assertSuccessful();
     // Same explicit canonical double formerly installed by the RefreshDatabase setup hook in this local suite.
     // ContingentExportRuntimeTest separately proves real Identity and Files runtime LOGINs.
@@ -95,8 +108,8 @@ beforeEach(function (): void {
     $this->permission = filesBoot();
 });
 
-it('installs without the retired scanner schema or endpoint', function (): void {
-    expect(Schema::hasColumn('att_files', 'scan_status'))->toBeFalse()
+it('installs CAS scan status and keeps the retired scanner revision and endpoint absent', function (): void {
+    expect(Schema::hasColumn('att_files', 'scan_status'))->toBeTrue()
         ->and(Schema::hasColumn('att_files', 'scan_revision'))->toBeFalse()
         ->and(Schema::hasTable('att_scan_verdicts'))->toBeFalse()
         ->and(Schema::hasColumn('att_prepared_attachment_files', 'expected_scan_revision'))->toBeFalse()
@@ -157,7 +170,7 @@ it('retains a stable export upload receipt across new kernels and protects pendi
         }
     }
     expect(fn () => UploadIntent::query()->whereKey($a->id)->delete())->toThrow(QueryException::class);
-    expect(app(FilesDisk::class)->get('versions/'.$a->id))->toBe('abcd');
+    expect(filesReadCasBytes($a->id))->toBe('abcd');
 });
 
 it('preserves pre-namespace receipts without adopting another callers raw operation UUID', function (): void {
@@ -186,40 +199,16 @@ it('preserves pre-namespace receipts without adopting another callers raw operat
     expect($another->id)->not->toBe($school->id)->and(UploadIntent::query()->count())->toBe(3);
 });
 
-it('does storage IO outside SQL transactions and refuses an ambient transaction before storage', function (): void {
-    $disk = new class implements FileBytes
-    {
-        public array $levels = [];
-
-        public function put(string $key, string $bytes): void
-        {
-            $this->levels[] = DB::transactionLevel();
-            (new FilesDisk)->put($key, $bytes);
-        }
-
-        public function get(string $key): string
-        {
-            return (new FilesDisk)->get($key);
-        }
-
-        public function exists(string $key): bool
-        {
-            return (new FilesDisk)->exists($key);
-        }
-
-        public function delete(string $key): void
-        {
-            (new FilesDisk)->delete($key);
-        }
-    };
-    app()->instance(FileBytes::class, $disk);
+it('refuses an ambient transaction before storing bytes and preserves the accepted CAS version on conflict', function (): void {
     $upload = app(CreateUpload::class)->execute('school', 'proof', 'text/plain', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL);
-    expect(fn () => DB::transaction(fn () => app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school')))->toThrow(LogicException::class);
-    expect($disk->levels)->toBe([]);
+    expect(fn () => DB::transaction(fn () => app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school')))
+        ->toThrow(LogicException::class, 'Byte intake refuses an ambient transaction.');
+    expect(Storage::disk('files')->allFiles())->toBe([]);
+
     app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school');
-    expect($disk->levels)->toBe([0]);
+    expect(Storage::disk('files')->allFiles())->toHaveCount(1);
     expect(fn () => app(AcceptBytes::class)->execute($upload->id, 'abce', 'school'))->toThrow(UploadRejected::class);
-    expect($disk->get('versions/'.$upload->id))->toBe('abcd');
+    expect(filesReadCasBytes($upload->id))->toBe('abcd');
 });
 
 it('keeps no version when declared bytes do not match and rejects a second different write', function (): void {
@@ -243,7 +232,7 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
     ], 'abce');
     expect($mismatch->getStatusCode())->toBe(422)
         ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->find($uploadId)))->toBeNull()
-        ->and(app(FilesDisk::class)->exists('versions/'.$uploadId))->toBeFalse();
+        ->and(Storage::disk('files')->allFiles())->toBe([]);
 
     $ok = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
         'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
@@ -255,14 +244,14 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
         ->and($file->id)->toBe($uploadId)
         ->and($file->sha256)->toBe($hash)
         ->and((int) $file->version_number)->toBe(1)
-        ->and(app(FilesDisk::class)->get('versions/'.$uploadId))->toBe($bytes);
+        ->and(filesReadCasBytes($uploadId))->toBe($bytes);
 
     $again = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
         'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
         'CONTENT_TYPE' => 'application/octet-stream',
     ], 'zzzz');
     expect($again->getStatusCode())->toBe(409)
-        ->and(app(FilesDisk::class)->get('versions/'.$uploadId))->toBe($bytes)
+        ->and(filesReadCasBytes($uploadId))->toBe($bytes)
         ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->find($uploadId)?->sha256))->toBe($hash);
 
     $same = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
@@ -286,7 +275,6 @@ it('blocks unbound and expired bytes and does not let public visibility skip per
     });
     expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
     $this->permission->allow = true;
-    config()->set('filesystems.disks.files', ['driver' => 'local', 'root' => storage_path('app/files'), 'throw' => true]);
     app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId): void {
         File::query()->whereKey($uploadId)->update(['created_at' => now()->subYears(3)]);
         app(FileBytePurge::class)->purge(CarbonImmutable::now()->subSecond());
