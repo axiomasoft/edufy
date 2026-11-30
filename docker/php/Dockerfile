@@ -1,20 +1,24 @@
 # Shared source-free basis. Owner source is admitted only by the artifact builder.
-FROM serversideup/php:8.5-fpm-nginx@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295 AS runtime
+FROM serversideup/php:8.6-fpm-nginx@sha256:672d413df0ca56e163a35fa7a9a30b5d70e62ea70f5e03bdbd04318d955f3d40 AS runtime
 USER root
 RUN echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
     && sed -i 's#http://nginx.org/#https://nginx.org/#' /etc/apt/sources.list.d/nginx.list \
-    && install-php-extensions intl bcmath gd exif sockets pcntl pdo_pgsql pgsql zip
+    && apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions intl bcmath gd exif sockets pcntl pdo_pgsql pgsql zip sodium
 WORKDIR /var/www/html
 COPY --chmod=644 docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --chmod=644 docker/php/php.ini /usr/local/etc/php/conf.d/zzz-upload.ini
 COPY --chmod=755 docker/php/entrypoint.d/20-init-storage-permissions.sh /etc/entrypoint.d/20-init-storage-permissions.sh
 RUN ln -sf /dev/stderr /var/log/nginx/error.log \
     && mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data \
-    storage/app/public storage/app/private storage/logs bootstrap/cache public/media \
-    && chown -R www-data:www-data /var/www/html
+    storage/app/public storage/app/private storage/logs bootstrap/cache public/media /var/cache/php-opcache \
+    && chown -R www-data:www-data /var/www/html /var/cache/php-opcache \
+    && chmod 755 /var/cache/php-opcache
 USER www-data
 
-FROM node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS node
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS node
 FROM runtime AS application
 ARG APP_REVISION
 ARG APP_RUNTIME

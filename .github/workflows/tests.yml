@@ -43,7 +43,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Base of the change
@@ -95,7 +95,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: dom, curl, libxml, mbstring, zip, intl, bcmath
           coverage: none
           tools: composer:v2
@@ -175,7 +175,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: dom, curl, libxml, mbstring, zip, intl, bcmath, gd, exif, sockets, pcntl, pdo, pgsql, pdo_pgsql
           coverage: none
           tools: composer:v2
@@ -250,7 +250,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: dom, curl, libxml, mbstring, zip, intl, bcmath, gd, exif, sockets, pcntl, pdo, pgsql, pdo_pgsql
           coverage: none
           tools: composer:v2
@@ -332,7 +332,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Host PHP version and extensions
@@ -354,7 +354,7 @@ jobs:
       - name: Set up Buildx (layer cache for the tools image)
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - name: Build the tools image (PHP 8.5, pinned base)
+      - name: Build the tools image (PHP 8.6, pinned base)
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
@@ -419,7 +419,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Host PHP version and extensions
@@ -444,7 +444,7 @@ jobs:
       - name: Set up Buildx (layer cache for the tools image)
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - name: Build the tools image (PHP 8.5, pinned base)
+      - name: Build the tools image (PHP 8.6, pinned base)
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
@@ -506,7 +506,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Host PHP version and extensions
@@ -533,7 +533,7 @@ jobs:
       - name: Set up Buildx (layer cache for the tools image)
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - name: Build the tools image (PHP 8.5, pinned base)
+      - name: Build the tools image (PHP 8.6, pinned base)
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
@@ -584,7 +584,7 @@ jobs:
       - name: Set up Buildx (layer cache for the tools image)
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - name: Build the tools image (PHP 8.5, pinned base)
+      - name: Build the tools image (PHP 8.6, pinned base)
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
@@ -616,7 +616,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Host PHP version and extensions
@@ -635,7 +635,7 @@ jobs:
       - name: Set up Buildx (layer cache for the tools image)
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - name: Build the tools image (PHP 8.5, pinned base)
+      - name: Build the tools image (PHP 8.6, pinned base)
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
@@ -682,7 +682,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
           tools: composer:v2
 
@@ -735,7 +735,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Target architecture oracle
@@ -756,7 +756,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           coverage: none
 
       - name: Every blocking job succeeded

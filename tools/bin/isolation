@@ -32,9 +32,9 @@ $app = $root.'/apps/'.$id;
 $out = rtrim((string) ($opts['out'] ?? 'storage/hybrid/isolation'), '/');
 $out = str_starts_with($out, '/') ? $out : $root.'/'.$out;
 $level = (int) ($opts['level'] ?? 0);
-// App vendors require PHP 8.5; the host's unqualified php may still be 8.4.
+// App vendors require PHP 8.6, which may differ from the host default.
 // In the tools image, retain the current compatible interpreter and its path.
-$phpBinary = escapeshellarg(PHP_VERSION_ID >= 80500 ? PHP_BINARY : 'php8.5');
+$phpBinary = escapeshellarg(PHP_VERSION_ID >= 80600 ? PHP_BINARY : 'php8.6');
 $work = $out.'/'.$id;
 @mkdir($work, 0777, true);
 // Concurrent probes for the same service share the PHPStan config, staging path and result cache.

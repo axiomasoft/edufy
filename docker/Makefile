@@ -22,7 +22,7 @@ endif
 CONTOUR ?= enrollment
 
 RELEASE_BUNDLE ?= storage/hybrid/release
-PROD_PHP ?= $(or $(EDUFY_PHP_BINARY),php8.5)
+PROD_PHP ?= $(or $(EDUFY_PHP_BINARY),php8.6)
 PROD_DOCKER ?= $(or $(EDUFY_DOCKER_BIN),docker)
 PROD_ENV = $(or $(ADMITTED_ENV),$(RELEASE_BUNDLE)/admitted.env)
 PROD_ADMISSION = $(if $(or $(ADMITTED_ENV),$(ADMITTED_RECEIPT)),\

@@ -4,7 +4,7 @@
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": "~8.5.0",
+        "php": "~8.6.0",
         "ext-ctype": "*",
         "ext-filter": "*",
         "brick/math": "^0.18",

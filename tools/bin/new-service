@@ -241,7 +241,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $appProviders = $service['app_providers'] ?? [];
 
     // composer.json
-    $require = ['php' => '~8.5.0'];
+    $require = ['php' => '~8.6.0'];
     // Module tests run in the app (tools/bin/test) and use factories (fake()) and Laravel's mock helpers.
     $requireDev = ['edufy/testing' => INTERNAL_VERSION, 'fakerphp/faker' => '^1.24', 'mockery/mockery' => '^1.6', 'phpunit/phpunit' => '^13.2.6'];
     $privateUsed = [];

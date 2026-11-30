@@ -126,7 +126,7 @@ try {
     foreach (['Catalog' => [], 'Search' => ['Catalog']] as $module => $dependencies) {
         $put('modules/catalog/'.$module.'/composer.json', encodeJson([
             'name' => 'edufy/'.strtolower($module),
-            'require' => ['php' => '~8.5.0', 'edufy/wire' => 'dev-main', 'vendor/search' => '^1.0'],
+            'require' => ['php' => '~8.6.0', 'edufy/wire' => 'dev-main', 'vendor/search' => '^1.0'],
             'extra' => ['laravel' => ['providers' => ['Fixture\\'.$module.'ServiceProvider']], 'edufy' => ['depends_on' => $dependencies]],
         ]));
     }

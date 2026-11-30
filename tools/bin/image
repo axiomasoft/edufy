@@ -256,9 +256,13 @@ function build(string $service, string $tag, array $opts): int
 
     $baseDigest = null;
     if ($base === null) {
+        $dockerfile = "{$root}/docker/php/Dockerfile";
+        if (preg_match('~^FROM[ \t]+(serversideup/php:8\.6-fpm-nginx@sha256:[0-9a-f]{64})[ \t]+AS[ \t]+runtime[ \t]*$~m', (string) file_get_contents($dockerfile), $upstream) !== 1) {
+            fail('image: Dockerfile runtime stage must pin the PHP 8.6 base by digest');
+        }
         fwrite(STDERR, "image: building source-free base (docker/php/Dockerfile target runtime)\n");
         $iidFile = $stage.'/base.iid';
-        if (sh(array_merge(['docker', 'build', '--target', 'runtime', '--iidfile', $iidFile, '-f', "{$root}/docker/php/Dockerfile", '-t', 'edufy/base:runtime'], labelArgs($opts), [$root]), $o, true) !== 0) {
+        if (sh(array_merge(['docker', 'build', '--target', 'runtime', '--iidfile', $iidFile, '-f', $dockerfile, '-t', 'edufy/base:runtime'], labelArgs($opts), [$root]), $o, true) !== 0) {
             fail('image: base build failed');
         }
         $id = trim((string) file_get_contents($iidFile));
@@ -270,8 +274,7 @@ function build(string $service, string $tag, array $opts): int
         if (sh(['docker', 'tag', $id, $base]) !== 0) {
             fail('image: cannot tag the selected local base');
         }
-        preg_match('/@(sha256:[0-9a-f]{64})/', (string) file_get_contents("{$root}/docker/php/Dockerfile"), $m);
-        $baseDigest = 'local:'.$id.' from serversideup/php:8.5-fpm-nginx@'.($m[1] ?? 'unknown');
+        $baseDigest = 'local:'.$id.' from '.$upstream[1];
     } else {
         $baseDigest = $base;
     }

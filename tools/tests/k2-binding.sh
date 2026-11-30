@@ -10,12 +10,12 @@ export EDUFY_DB_ADMIN_PASSWORD="${EDUFY_DB_ADMIN_PASSWORD:-disposable-baseline-o
 export EDUFY_DB_DATABASE="edufy_${TEST_RUN_ID}_test"
 export EDUFY_DB_DISPOSABLE=1
 unset DB_URL REDIS_URL
-if command -v php8.5 >/dev/null 2>&1; then
-  PHP=php8.5
-elif php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 ? 0 : 1);'; then
+if command -v php8.6 >/dev/null 2>&1; then
+  PHP=php8.6
+elif php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 6 ? 0 : 1);'; then
   PHP=php
 else
-  echo "k2: PHP 8.5 is required" >&2
+  echo "k2: PHP 8.6 is required" >&2
   exit 2
 fi
 
