@@ -73,13 +73,19 @@ use Billing\Infrastructure\Segments\UnavailableVerifiedAuthorPort;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Tenancy\BillingBilliumCarrierRule;
+use Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery;
 use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
+use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
 use Billium\Core\Configuration\BilliumOptions;
 use Billium\Core\Contracts\Runtime\CallerContext;
 use Billium\Core\Contracts\Runtime\EventPublisher;
 use Billium\Core\Contracts\Runtime\FinancialAuthorityEvidence;
 use Billium\Core\Contracts\Runtime\FinancialSessionAdmission;
 use Billium\Core\Database\RlsSessionContext;
+use Billium\Documents\Contracts\DocumentRenderer;
+use Billium\Documents\Contracts\DocumentStorage;
+use Billium\Documents\Contracts\DocumentTaxSnapshotPort;
+use Billium\Rating\Contracts\TaxSnapshotPort;
 use Billium\Platform\Data\Migration\RoutingScope;
 use Billium\Platform\Internal\CommandOutbox\CommandOutboxRelay;
 use Billium\Platform\Internal\Outbox\OutboxRelay;
@@ -193,6 +199,8 @@ final class BillingServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->registerBilliumDocumentPorts();
+
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         if (config('edufy-billing-host.rls.scope_groups')) {
             $this->app->make(TenantSqlCarrierPolicies::class)->rule(new BillingBilliumCarrierRule);
@@ -328,6 +336,29 @@ final class BillingServiceProvider extends ServiceProvider
         });
     }
 
+    private function registerBilliumDocumentPorts(): void
+    {
+        $bindings = config('edufy-billing-host.bindings');
+        if ($bindings === null) {
+            return;
+        }
+
+        // Billium activates its module capabilities during application booting.
+        foreach ([
+            'rating_tax_snapshot' => TaxSnapshotPort::class,
+            'document_tax_snapshot' => DocumentTaxSnapshotPort::class,
+            'document_renderer' => DocumentRenderer::class,
+            'document_storage' => DocumentStorage::class,
+            'document_delivery' => EdufyEdoDocumentDelivery::class,
+        ] as $key => $contract) {
+            $class = $bindings[$key];
+            $this->app->scoped($class);
+            if ($contract !== $class) {
+                $this->app->alias($class, $contract);
+            }
+        }
+    }
+
     private function registerBillium(): void
     {
         $bindings = config('edufy-billing-host.bindings');
@@ -349,6 +380,12 @@ final class BillingServiceProvider extends ServiceProvider
         }
         $this->app->when($bindings['financial_authority_evidence'])->needs(\Closure::class)
             ->give(fn () => $this->billingProfileOwnerClient(...));
+
+        $this->app->scoped(HttpDocumentVaultClient::class, fn () => new HttpDocumentVaultClient(
+            fn () => $this->ownerEndpoint('files'), new ContractCatalog($this->wireContractsDir()),
+        ));
+        $this->app->when(EdufyEdoDocumentDelivery::class)->needs(\Closure::class)
+            ->give(fn () => fn () => $this->billingProfileOwnerClient('notifications'));
 
         $this->app->singleton(\Billium\Platform\Data\EventContracts\PublicEventDestinations::class,
             static fn () => \Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher::destinations());
@@ -435,6 +472,11 @@ final class BillingServiceProvider extends ServiceProvider
 
     private function billingProfileOwnerClient(string $owner): WireClient
     {
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), $this->ownerEndpoint($owner));
+    }
+
+    private function ownerEndpoint(string $owner): OwnerEndpoint
+    {
         $prefix = 'COMMERCE_'.strtoupper($owner);
         $url = getenv($prefix.'_URL');
         $credential = getenv($prefix.'_CREDENTIAL');
@@ -442,8 +484,7 @@ final class BillingServiceProvider extends ServiceProvider
             throw new WireException(ErrorCode::Forbidden);
         }
 
-        return new WireClient(new ContractCatalog($this->wireContractsDir()),
-            new OwnerEndpoint('commerce', $owner, $url, $credential, ! $this->app->environment('production')));
+        return new OwnerEndpoint('commerce', $owner, $url, $credential, ! $this->app->environment('production'));
     }
 
     private function wireContractsDir(): string

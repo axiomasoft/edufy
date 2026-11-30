@@ -61,6 +61,12 @@
       "to": "ai"
     },
     {
+      "count": 5,
+      "from": "commerce",
+      "kind": "http",
+      "to": "files"
+    },
+    {
       "count": 1,
       "from": "commerce",
       "kind": "http",
@@ -77,6 +83,12 @@
       "from": "commerce",
       "kind": "http",
       "to": "moderation"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
+      "kind": "http",
+      "to": "notifications"
     },
     {
       "count": 1,
@@ -1964,6 +1976,13 @@
           ]
         },
         "http": {
+          "files": [
+            "files.documents.apply_legal_hold",
+            "files.documents.issue_read_grant",
+            "files.documents.store_immutable",
+            "files.documents.uploads.init",
+            "files.documents.verify_integrity"
+          ],
           "government": [
             "government.jurisdictions.read"
           ],
@@ -1980,6 +1999,9 @@
             "moderation.case_status.read",
             "moderation.prescreen.request",
             "moderation.sanctions.check"
+          ],
+          "notifications": [
+            "notifications.intents.submit"
           ],
           "platform": [
             "platform.settings.snapshot_v2"

@@ -49,10 +49,10 @@ final class BilliumWiringAndOutboxTest extends TestCase
             self::assertSame('commerce', DB::connection($name)->getConfig('search_path'));
         }
         $bindings = config('edufy-billing-host.bindings');
-        self::assertCount(5, $bindings);
         foreach (['caller_context'=>CallerContext::class, 'financial_session_admission'=>FinancialSessionAdmission::class,
             'financial_session_authority_client'=>FinancialSessionAuthorityClient::class,
             'financial_authority_evidence'=>FinancialAuthorityEvidence::class, 'event_publisher'=>EventPublisher::class] as $key=>$contract) {
+            self::assertArrayHasKey($key, $bindings);
             self::assertInstanceOf($bindings[$key], app($contract));
         }
         self::assertInstanceOf(DatabaseOperationRunner::class, app(OperationRunner::class));

@@ -252,6 +252,8 @@ return [
         'jurisdiction' => 'RU',
         'resolver_name' => 'edufy.ru_tax_policy',
         'resolver_version' => '2026.2',
+        // Seller evidence is dated and copied into an immutable document profile on registration.
+        'verified_seller_evidence' => [],
         'standard_vat_schedule' => [
             ['effective_from' => '2026-01-01', 'rate_bps' => 2200, 'rate_decimal' => '0.2200', 'tax_code' => 'RU_VAT_22'],
             ['effective_from' => '2019-01-01', 'rate_bps' => 2000, 'rate_decimal' => '0.2000', 'tax_code' => 'RU_VAT_20'],
@@ -303,5 +305,12 @@ return [
         'financial_session_authority_client' => \Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient::class,
         'financial_authority_evidence' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence::class,
         'event_publisher' => \Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher::class,
+
+        // P5.2
+        'rating_tax_snapshot' => \Billing\Infrastructure\Billium\Tax\EdufyRatingTaxSnapshotAdapter::class,
+        'document_tax_snapshot' => \Billing\Infrastructure\Billium\Tax\EdufyDocumentTaxSnapshotAdapter::class,
+        'document_renderer' => \Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer::class,
+        'document_storage' => \Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage::class,
+        'document_delivery' => \Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery::class,
     ],
 ];

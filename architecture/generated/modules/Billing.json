@@ -32,6 +32,7 @@
     "bil_billing_profiles",
     "bil_credit_accounts",
     "bil_credit_entries",
+    "bil_document_render_bindings",
     "bil_entitlements",
     "bil_invoices",
     "bil_legal_entities",
@@ -200,8 +201,8 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 66,
+    "Feature": 67,
     "Integration": 0,
-    "Unit": 7
+    "Unit": 8
   }
 }

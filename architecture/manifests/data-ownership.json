@@ -25724,6 +25724,28 @@
       ]
     },
     {
+      "id": "table:bil_document_render_bindings",
+      "name": "bil_document_render_bindings",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000200_create_bil_document_render_bindings_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_01_000200_create_bil_document_render_bindings_table.php",
+        "line": 16,
+        "sha256": "ef66e1f2db6e2507193b4681604fd38ed26228770f4a447d5cd0ea87ec1339b8"
+      },
+      "ownership_basis": "Frozen Billium render and immutable Vaulter custody bindings.",
+      "owning_slice": "P5.2",
+      "status": "installed",
+      "models": []
+    },
+    {
       "id": "table:bil_legal_entities",
       "name": "bil_legal_entities",
       "kind": "table",
@@ -50421,6 +50443,26 @@
         "table:bil_legal_entities",
         "table:bil_billing_profiles",
         "function:assert_canonical_reference_v1"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/commerce/Billing/database/migrations/2026_12_01_000200_create_bil_document_render_bindings_table.php",
+      "sha256": "ef66e1f2db6e2507193b4681604fd38ed26228770f4a447d5cd0ea87ec1339b8",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_document_render_bindings"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_document_render_bindings"
       ],
       "candidates": [],
       "up_reachable_methods": [

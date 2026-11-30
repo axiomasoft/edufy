@@ -45938,6 +45938,20 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Unit/RussianTaxAndRetentionCalculatorTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumDocumentsAndVaulterStorageTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Marketplace/tests/Feature/BillingVerifiedAuthorAdapterTest.php",
         "status": "moved",
         "runner_results": [],

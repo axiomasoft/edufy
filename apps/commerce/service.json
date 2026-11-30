@@ -60,6 +60,11 @@
   },
   "consumes": {
     "http": [
+      "files.documents.apply_legal_hold",
+      "files.documents.issue_read_grant",
+      "files.documents.store_immutable",
+      "files.documents.uploads.init",
+      "files.documents.verify_integrity",
       "government.jurisdictions.read",
       "identity.consent.read",
       "identity.erasure_tombstones.ensure_erasure_tombstone",
@@ -71,6 +76,7 @@
       "moderation.case_status.read",
       "moderation.prescreen.request",
       "moderation.sanctions.check",
+      "notifications.intents.submit",
       "platform.settings.snapshot_v2",
       "school.actor_context.resolve",
       "school.billing_profile.read",
