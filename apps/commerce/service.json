@@ -79,6 +79,7 @@
   },
   "consumes": {
     "http": [
+      "files.commerce_assets.issue_read_grant",
       "files.documents.apply_legal_hold",
       "files.documents.issue_read_grant",
       "files.documents.store_immutable",

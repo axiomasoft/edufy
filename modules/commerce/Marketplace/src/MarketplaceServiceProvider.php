@@ -5,10 +5,22 @@ declare(strict_types=1);
 namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
+use Billing\Contracts\Segments\ActorSegment;
+use Billing\Contracts\Segments\ActorSegmentRequest;
+use Billing\Contracts\Segments\ActorSegmentResolver;
+use Billing\Contracts\Segments\InsufficientSegmentEvidenceException;
+use Billing\Contracts\Segments\ServiceContext;
 use Billing\Contracts\Segments\VerifiedAuthorPort;
+use Commerz\Context\CommerceContext;
 use Commerz\Context\Contracts\ContextResolver;
 use Commerz\Panels\Contracts\PanelPermissions;
+use Commerz\Plugins\CorePlugin;
+use Commerz\Ports\Assets\Contracts\AssetResolverPort;
 use Commerz\Ports\Privacy\Contracts\PiiCipherPort;
+use Commerz\Ports\Sellables\Contracts\SellableProvider;
+use Commerz\Sales\Carts\Contracts\Carts;
+use Commerz\Sales\Checkout\Contracts\Checkout;
+use Commerz\Stores\Contracts\Channels;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -38,6 +50,8 @@ use Marketplace\Application\Ports\Platform\SettingsPort;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Contracts\MarketplaceSettlement;
+use Marketplace\Contracts\Purchase\PurchaseAdmissionPort;
+use Marketplace\Contracts\Purchase\PurchaseAdmissionRequest;
 use Marketplace\Contracts\RecordAuthorPayout;
 use Marketplace\Domain\Lifecycle\AuthorProfileLifecycleHandler;
 use Marketplace\Domain\Lifecycle\LedgerRetentionVerdict;
@@ -56,14 +70,28 @@ use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\CourseCompleteness;
+use Marketplace\Domain\Market\Services\LivePurchaseConsentGate;
+use Marketplace\Domain\Market\Services\PurchaseAdmissionService;
+use Marketplace\Domain\Market\Services\PurchaseGuard;
+use Marketplace\Domain\Models\SchoolPortal;
+use Marketplace\Infrastructure\Clients\Identity\HttpConsentService;
+use Marketplace\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
+use Marketplace\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Marketplace\Infrastructure\Clients\Moderation\HttpListingReportStatus;
 use Marketplace\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
+use Marketplace\Infrastructure\Commerz\Assets\VaulterAssetResolver;
+use Marketplace\Infrastructure\Commerz\B2b\B2bHierarchySyncService;
+use Marketplace\Infrastructure\Commerz\Checkout\PurchaseAdmissionPreCommitGuard;
 use Marketplace\Infrastructure\Commerz\EdufyCommerceContextResolver;
 use Marketplace\Infrastructure\Commerz\EdufyPanelPermissions;
 use Marketplace\Infrastructure\Commerz\EdufyPiiCipherAdapter;
 use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
 use Marketplace\Infrastructure\Commerz\SchoolPortalProvisioner;
+use Marketplace\Infrastructure\Commerz\Sellables\AiCreditPackSellableProvider;
+use Marketplace\Infrastructure\Commerz\Sellables\EdufyMarketplaceSellableProvider;
+use Marketplace\Infrastructure\Commerz\Sellables\TariffPlanSellableProvider;
+use Marketplace\Infrastructure\Commerz\Sellables\TutorPackageSellableProvider;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
@@ -77,6 +105,11 @@ use Marketplace\Infrastructure\Settings\SnapshotRetentionDays;
 use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
+use Packman\Plugins\Laravel\PluginRegistrar;
+
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class MarketplaceServiceProvider extends ServiceProvider
@@ -89,12 +122,114 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->singleton(PiiCipherPort::class, static fn (): PiiCipherPort => new EdufyPiiCipherAdapter((string) config('app.key')));
         $this->app->scoped(SchoolPortalProvisioner::class);
 
+        $this->registerCommerceAdapters();
         $this->app->scoped(VerifiedAuthorPort::class, BillingVerifiedAuthorAdapter::class);
         $this->registerUnavailableAdapters();
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
         $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);
         $this->app->scoped(abstract: RecordAuthorPayout::class, concrete: RecordAuthorPayoutAction::class);
         $this->app->scoped(abstract: LiveConferenceProvider::class, concrete: NullLiveConferenceProvider::class);
+    }
+
+    private function registerCommerceAdapters(): void
+    {
+        ExtensionRegistrar::builtInFor($this->app, EdufySellablesPlugin::class);
+        $this->app->bind(AiCreditPackSellableProvider::class, static fn ($app): AiCreditPackSellableProvider => new AiCreditPackSellableProvider(
+            $app->make(PurchaseAdmissionPort::class),
+            static function (CommerceContext $context) use ($app): ?string {
+                $school = $app->make(SchoolPortalProvisioner::class)->currentSchoolId();
+
+                return $school !== null && SchoolPortal::query()->whereKey($school)
+                    ->where(['channel_id' => $context->channel->value, 'status' => 'active'])->exists() ? $school : null;
+            },
+        ));
+        $this->app->bind(TariffPlanSellableProvider::class, static fn ($app): TariffPlanSellableProvider => new TariffPlanSellableProvider(
+            static fn (array $ids): array => $app->bound(TariffPlanSellableProvider::CATALOG)
+                ? $app->make(TariffPlanSellableProvider::CATALOG)($ids) : [],
+        ));
+        $this->app->scoped(PurchaseGuard::class);
+        $this->app->scoped(PurchaseAdmissionPort::class, PurchaseAdmissionService::class);
+        $this->app->bind(PurchaseAdmissionService::class, fn ($app): PurchaseAdmissionService => new PurchaseAdmissionService(
+            isBuyerAdult: fn (string $buyer): bool => $app->make(PurchaseGuard::class)->isBuyerAdult($buyer),
+            ageYears: fn (string $student): ?int => $app->make(StudentAgeReader::class)->ageYears($student),
+            linksParentToStudent: function (string $buyer, string $student) use ($app): bool {
+                $reader = $app->make(ParentRelationshipReader::class);
+                if ($reader instanceof HttpParentRelationshipReader) {
+                    $reader = new HttpParentRelationshipReader(new IdentityPrincipals($this->ownerClient('identity')));
+                }
+
+                return $app->make(PurchaseGuard::class)->buyerLinkedToStudent($buyer, $student, $reader);
+            },
+            consent: function () use ($app): LivePurchaseConsentGate {
+                $reader = $app->make(ConsentService::class);
+                if ($reader instanceof HttpConsentService) {
+                    // A grant observed while quoting a cart must never authorize a later checkout.
+                    return new LivePurchaseConsentGate(new HttpConsentService(new IdentityPrincipals($this->ownerClient('identity'))));
+                }
+
+                return new LivePurchaseConsentGate($reader);
+            },
+            eligibleForPack: $this->eligibleForPack(...),
+        ));
+        $this->app->extend(Checkout::class, static fn (Checkout $checkout, $app): PurchaseAdmissionPreCommitGuard => new PurchaseAdmissionPreCommitGuard(
+            $checkout, $app->make(Carts::class), $app->make(PurchaseAdmissionPort::class),
+        ));
+        $this->app->scoped(B2bHierarchySyncService::class);
+        $this->app->scoped(VaulterAssetResolver::class, fn (): VaulterAssetResolver => new VaulterAssetResolver(
+            $this->ownerClient('files'), $this->assetStorefront(...),
+        ));
+        $this->app->scoped(AssetResolverPort::class, VaulterAssetResolver::class);
+    }
+
+    private function eligibleForPack(PurchaseAdmissionRequest $request): bool
+    {
+        $context = match ($request->targetSegment) {
+            'parent_family', 'school_topup' => ServiceContext::PortalCommerce,
+            'tutor' => ServiceContext::TutorWorkspace,
+            default => null,
+        };
+        if ($request->buyerId === null || $context === null
+            || ($request->targetSegment === 'school_topup' && $request->schoolId === null)) {
+            return false;
+        }
+
+        try {
+            $segment = $this->app->make(ActorSegmentResolver::class)->resolve(new ActorSegmentRequest(
+                $request->buyerId, $context,
+                schoolId: $request->targetSegment === 'school_topup' ? $request->schoolId : null,
+                studentId: $request->studentId,
+            ))->segment;
+        } catch (InsufficientSegmentEvidenceException) {
+            return false;
+        }
+
+        return match ($request->targetSegment) {
+            'parent_family' => $segment === ActorSegment::Parent,
+            'school_topup' => in_array($segment, [ActorSegment::PublicSchool, ActorSegment::PrivateSchool], true),
+            'tutor' => in_array($segment, [ActorSegment::SchoolTutor, ActorSegment::PrivateTutor], true),
+            default => false,
+        };
+    }
+
+    /** @return ?array{store_id: string, channel_id: string, scope_type: string, scope_id: ?string, credential: string} */
+    private function assetStorefront(): ?array
+    {
+        $credential = $this->app->make('request')->headers->get('X-Actor-Credential');
+        if ($credential === null || $credential === '') {
+            return null;
+        }
+
+        $school = $this->app->make(SchoolPortalProvisioner::class)->currentSchoolId();
+        $channelId = $this->app->make(ContextResolver::class)->resolve()->channel;
+        $channel = $this->app->make(Channels::class)->assertActive($channelId);
+
+        return [
+            'store_id' => $channel->store->value,
+            'channel_id' => $channelId->value,
+            'scope_type' => $school === null ? 'platform' : 'school',
+            'scope_id' => $school,
+            'credential' => $credential,
+        ];
     }
 
     public function boot(): void
@@ -235,5 +370,27 @@ final class MarketplaceServiceProvider extends ServiceProvider
         }
 
         return dirname(__DIR__, 4).'/contracts';
+    }
+}
+
+
+// Packman discovers this host contribution through the Marketplace service provider.
+final class EdufySellablesPlugin implements ExtensionPlugin
+{
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: 'edufy.marketplace', version: '0.1.0', requires: [CorePlugin::ID]);
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        foreach ([
+            AiCreditPackSellableProvider::class,
+            EdufyMarketplaceSellableProvider::class,
+            TariffPlanSellableProvider::class,
+            TutorPackageSellableProvider::class,
+        ] as $provider) {
+            $registrar->contribute(SellableProvider::KIND, $provider);
+        }
     }
 }

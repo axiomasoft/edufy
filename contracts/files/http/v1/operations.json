@@ -658,13 +658,13 @@
       "id": "files.commerce_assets.issue_read_grant",
       "method": "POST",
       "path": "/internal/v1/commerce-assets/issue-read-grant",
-      "kind": "command",
+      "kind": "query",
       "idempotent": true,
       "idempotency_retention_days": 30,
       "timeout_class": "default",
-      "request": "commerce-assets.issue-read-grant.request.schema.json",
+      "request": "commerce_assets.issue_read_grant.request.schema.json",
       "responses": {
-        "200": "commerce-assets.issue-read-grant.response.schema.json",
+        "200": "commerce_assets.issue_read_grant.response.schema.json",
         "error": "../../../_shared/error.schema.json"
       },
       "source": "owner_protocol",
@@ -683,16 +683,14 @@
             "id": "01950000-0000-7000-8000-000000000001",
             "purpose": "commerce_assets.issue_read_grant"
           },
-          "reason": "purchased_digital_asset_download",
+          "reason": "storefront_asset_download",
           "expected_revision": null,
           "payload": {
-            "node_id": "01950000-0000-7000-8000-000000001099",
+            "asset_node_id": "01950000-0000-7000-8000-000000001099",
             "revision_id": "01950000-0000-7000-8000-000000002099",
-            "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b099",
-            "actor_id": "01950000-0000-7000-8000-000000004099",
-            "order_id": "01950000-0000-7000-8000-000000008099",
-            "ttl_seconds": 120,
-            "purpose": "marketplace_order_asset_download"
+            "store_id": "01950000-0000-7000-8000-000000004099",
+            "channel_id": "01950000-0000-7000-8000-000000008099",
+            "ttl_seconds": 120
           }
         },
         "response": {
@@ -703,7 +701,7 @@
             "result": {
               "grant_id": "01950000-0000-7000-8000-000000005099",
               "delivery_mode": "stream_grant",
-              "stream_url": "https://files.edufy.internal/internal/v1/documents/grants/01950000-0000-7000-8000-000000005099/stream",
+              "stream_url": "https://files.edufy.internal/internal/v1/commerce-assets/stream/opaque-token",
               "expires_at": "2026-11-29T12:02:00Z",
               "node_id": "01950000-0000-7000-8000-000000001099",
               "revision_id": "01950000-0000-7000-8000-000000002099",

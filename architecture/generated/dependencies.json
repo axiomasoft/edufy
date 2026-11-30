@@ -61,7 +61,7 @@
       "to": "ai"
     },
     {
-      "count": 5,
+      "count": 6,
       "from": "commerce",
       "kind": "http",
       "to": "files"
@@ -2104,6 +2104,7 @@
         },
         "http": {
           "files": [
+            "files.commerce_assets.issue_read_grant",
             "files.documents.apply_legal_hold",
             "files.documents.issue_read_grant",
             "files.documents.store_immutable",

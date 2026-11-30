@@ -190,6 +190,7 @@ final class FilesServiceProvider extends ServiceProvider
                 },
             );
         });
+        $this->app->scoped(Presentation\Internal\CommerceAssetsGrantHandler::class);
         $this->app->bind(ObjectPermission::class, HttpObjectPermission::class);
         $this->app->bind(CanonicalActor::class, HttpCanonicalActor::class);
         $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachments::class);

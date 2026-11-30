@@ -157,7 +157,7 @@
   },
   "service": "files",
   "tests": {
-    "Feature": 25,
+    "Feature": 26,
     "Integration": 0,
     "Unit": 10
   }

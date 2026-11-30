@@ -281,7 +281,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "commerce-assets.issue-read-grant.request.schema.json"
+                                "$ref": "commerce_assets.issue_read_grant.request.schema.json"
                             }
                         }
                     },
@@ -292,7 +292,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "commerce-assets.issue-read-grant.response.schema.json"
+                                    "$ref": "commerce_assets.issue_read_grant.response.schema.json"
                                 }
                             }
                         },
@@ -312,7 +312,7 @@
                 "x-edufy-consumers": [],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
+                "x-edufy-kind": "query",
                 "x-edufy-status": "active",
                 "x-edufy-timeout-class": "default"
             }
