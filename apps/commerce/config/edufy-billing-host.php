@@ -299,6 +299,15 @@ return [
         'edo_driver' => env('EDUFY_EDO_DRIVER', 'manual_pdf'),
     ],
 
+    'execution' => [
+        'directory' => env('EDUFY_BILLIUM_EXECUTION_SECRETS_DIR', '/run/secrets'),
+        'absence_issuer' => env('EDUFY_BILLIUM_ABSENCE_ISSUER', 'edufy.yookassa.inventory'),
+        'callback_namespace' => env('EDUFY_BILLIUM_CALLBACK_NAMESPACE'),
+        'callback_seller' => env('EDUFY_BILLIUM_CALLBACK_SELLER'),
+        'yookassa_ips' => ['185.71.76.0/27', '185.71.77.0/27', '77.75.153.0/25', '77.75.156.11',
+            '77.75.156.35', '77.75.154.128/25', '2a02:5180::/32'],
+    ],
+
     'bindings' => [
         'caller_context' => \Billing\Infrastructure\Billium\Runtime\EdufyCallerContext::class,
         'financial_session_admission' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialSessionAdmission::class,
@@ -312,5 +321,13 @@ return [
         'document_renderer' => \Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer::class,
         'document_storage' => \Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage::class,
         'document_delivery' => \Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery::class,
+
+        // P5.3
+        'payment_drivers' => [
+            'yookassa' => \Billing\Infrastructure\Billium\Payments\YooKassaPaymentDriver::class,
+            'bank_transfer' => \Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver::class,
+        ],
+        'absence_verifiers' => ['yookassa' => \Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier::class],
+        'fiscal_drivers' => ['atol' => \Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver::class],
     ],
 ];

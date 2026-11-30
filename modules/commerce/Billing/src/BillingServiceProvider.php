@@ -125,6 +125,22 @@ use Edufy\Wire\WireException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver;
+use Billing\Infrastructure\Billium\Payments\{EdufyDispatchEgress, EdufyExecutionReadiness, EdufyMerchantCredentials, YooKassaPaymentDriver};
+use Billium\Execution\Contracts\{AdapterQualification, DispatchEgress, ExecutionOriginResolver, ExecutionReadiness, MerchantCredentials, MerchantRegistry, PaymentDriver, PaymentDrivers, ProviderAbsenceVerifier, WriterAdmission};
+use Billium\Execution\Contracts\Fiscal\{FiscalDriver, FiscalDrivers};
+use Billium\Execution\Data\{CapabilitySnapshot, DriverRequest, InventoryPage, LookupRequest, MaterialSnapshot, MerchantRevision, ProviderEvidence, ProviderLookupResult, ResolvedCredentials};
+use Billium\Execution\Enums\{EffectKind, ProviderLookupState};
+use Billium\Contracts\Contracts\Codec;
+use Billium\Core\Contracts\Runtime\AuthenticatedObservationContext;
+use Billium\Core\Contracts\Runtime\QualifiedFactualCommandPublisher;
+use Billium\Core\Data\Runtime\Caller;
+use Billium\Core\Data\Runtime\FactualCommandBinding;
+use Billium\Core\Data\Runtime\FinancialScope;
+use Billium\Ledger\Contracts\QualifiedObservationApplier;
+use Billium\Ledger\Internal\Observation\ObservationIntake;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\Purpose;
 use LogicException;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -191,7 +207,10 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(RunAutoTopup::class, RunAutoTopup::class);
         $this->app->scoped(NullPaymentProvider::class, NullPaymentProvider::class);
         $this->app->scoped(ManualPaymentProvider::class, ManualPaymentProvider::class);
-        $this->app->scoped(FakePaymentProvider::class, FakePaymentProvider::class);
+        $this->app->scoped(FakePaymentProvider::class, static function () {
+            FakeProviderGuard::assertAllowed();
+            return new FakePaymentProvider;
+        });
         $this->app->scoped(PaymentProviderManager::class, PaymentProviderManager::class);
         $this->app->scoped(PaymentProviderPort::class, PaymentProviderManager::class);
         $this->app->scoped(InvoiceNumberGenerator::class, InvoiceNumberGenerator::class);
@@ -199,7 +218,22 @@ final class BillingServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (config('billing.payment.driver') === 'fake') {
+            FakeProviderGuard::assertAllowed();
+        }
         $this->registerBilliumDocumentPorts();
+        if ($this->app->runningInConsole() && config('edufy-billing-host.bindings.payment_drivers.bank_transfer')) {
+            \Illuminate\Support\Facades\Artisan::command('commerce.payments.reconcile {seller} {namespace} {operation}',
+                function (string $seller, string $namespace, string $operation): int {
+                    $selection = EdufyExecutionReadiness::sellerSelection($seller);
+                    return app(TenantRuntime::class)->run($selection, new Purpose('billing:reconcile'),
+                        function () use ($seller, $namespace, $operation): int {
+                            $scope = new \Billium\Execution\Data\ExecutionScope(config('billium.installation_ref'), $seller,
+                                config('edufy-billing-host.environment'), $namespace);
+                            return app(\Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver::class)->reconcile($scope, $operation) ? 0 : 1;
+                        });
+                })->purpose('Reconcile an issued bank-transfer invoice against its authenticated bank statement');
+        }
 
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         if (config('edufy-billing-host.rls.scope_groups')) {
@@ -359,12 +393,82 @@ final class BillingServiceProvider extends ServiceProvider
         }
     }
 
+    private function registerBilliumExecution(array $bindings): void
+    {
+        $this->app->scoped(BillingObservationTransport::class);
+        $this->app->when(ObservationIntake::class)->needs(AuthenticatedObservationContext::class)
+            ->give(fn () => $this->app->make(BillingObservationTransport::class));
+        $this->app->scoped(EdufyExecutionReadiness::class);
+        foreach ([WriterAdmission::class, ExecutionReadiness::class, AdapterQualification::class, ExecutionOriginResolver::class] as $spi) {
+            $this->app->alias(EdufyExecutionReadiness::class, $spi);
+        }
+        $this->app->scoped(EdufyDispatchEgress::class);
+        $this->app->alias(EdufyDispatchEgress::class, DispatchEgress::class);
+        $this->app->scoped(EdufyMerchantCredentials::class, static fn () => new EdufyMerchantCredentials(self::mountedExecutionKey('evidence')));
+        $this->app->alias(EdufyMerchantCredentials::class, MerchantCredentials::class);
+        $this->app->when(AtolFiscalDriver::class)->needs('$callbackKey')->give(static fn () => self::mountedExecutionKey('atol-callback'));
+        $this->app->scoped(ProviderAbsenceVerifier::class, $bindings['absence_verifiers']['yookassa']);
+        $this->app->scoped(PaymentDrivers::class, static fn () => new readonly class($bindings['payment_drivers']) implements PaymentDrivers
+        {
+            public function __construct(private array $drivers) {}
+
+            public function resolve(string $driverId, string $contractVersion): PaymentDriver
+            {
+                if ($driverId === 'fake') {
+                    FakeProviderGuard::assertAllowed();
+                    $class = FakePaymentDriver::class;
+                } else {
+                    $class = $this->drivers[$driverId] ?? throw new LogicException('Unknown payment driver');
+                }
+                $driver = app($class);
+                if ($driver->contractVersion() !== $contractVersion) {
+                    throw new LogicException('Unknown payment driver version');
+                }
+                return $driver;
+            }
+
+            public function capabilities(MerchantRevision $merchant): CapabilitySnapshot
+            {
+                $cap = app(MerchantRegistry::class)->capabilities($merchant->capabilitySnapshotRef);
+                if ($cap->merchantAccountRef !== $merchant->merchantAccountRef || $cap->digest !== $merchant->capabilityDigest
+                    || $cap->driverId !== $merchant->driverId || $cap->driverContractVersion !== $merchant->driverContractVersion) {
+                    throw new LogicException('Foreign merchant capabilities');
+                }
+                return $cap;
+            }
+        });
+        $this->app->scoped(FiscalDrivers::class, static fn () => new readonly class($bindings['fiscal_drivers'] + ['yookassa' => $bindings['payment_drivers']['yookassa']]) implements FiscalDrivers
+        {
+            public function __construct(private array $drivers) {}
+
+            public function supports(string $driverId, string $contractVersion): bool
+            {
+                return isset($this->drivers[$driverId]) && app($this->drivers[$driverId])->contractVersion() === $contractVersion;
+            }
+
+            public function resolve(string $driverId, string $contractVersion): FiscalDriver
+            {
+                if (!$this->supports($driverId, $contractVersion)) {
+                    throw new LogicException('Unknown fiscal driver version');
+                }
+                return app($this->drivers[$driverId]);
+            }
+        });
+    }
+
+    private static function mountedExecutionKey(string $purpose): string
+    {
+        $file = config('edufy-billing-host.execution.directory').'/billing.'.$purpose.'.key';
+        return is_file($file) ? rtrim((string) file_get_contents($file), "\r\n") : '';
+    }
+
     private function registerBillium(): void
     {
         $bindings = config('edufy-billing-host.bindings');
         if ($bindings === null) {
             return;
         }
+        $this->registerBilliumExecution($bindings);
         foreach ([
             'caller_context' => CallerContext::class,
             'financial_session_admission' => FinancialSessionAdmission::class,
@@ -379,7 +483,10 @@ final class BillingServiceProvider extends ServiceProvider
             }
         }
         $this->app->when($bindings['financial_authority_evidence'])->needs(\Closure::class)
-            ->give(fn () => $this->billingProfileOwnerClient(...));
+            ->give(fn () => function (string $owner): WireClient {
+                EdufyDispatchEgress::assertTx0();
+                return $this->billingProfileOwnerClient($owner);
+            });
 
         $this->app->scoped(HttpDocumentVaultClient::class, fn () => new HttpDocumentVaultClient(
             fn () => $this->ownerEndpoint('files'), new ContractCatalog($this->wireContractsDir()),
@@ -414,7 +521,8 @@ final class BillingServiceProvider extends ServiceProvider
             $this->app->extend($relay, function ($original, $app) use ($relay) {
                 $options = $app->make(BilliumOptions::class);
                 $connection = $this->relayConnection($app['db']->connection($options->connection));
-                return new $relay($connection, $app->make(EventPublisher::class), $options->outbox->claimSeconds,
+                $publisher = $relay === CommandOutboxRelay::class ? $app->make(BillingObservationTransport::class) : $app->make(EventPublisher::class);
+                return new $relay($connection, $publisher, $options->outbox->claimSeconds,
                     $options->outbox->deliveryBackoffSeconds, $options->outbox->deliveryBudget);
             });
         }
@@ -496,5 +604,128 @@ final class BillingServiceProvider extends ServiceProvider
         $candidate = dirname(base_path(), 2).'/contracts';
 
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
+    }
+}
+
+final class FakeProviderGuard
+{
+    public static function assertAllowed(): void
+    {
+        if (app()->environment('production') || config('app.env') === 'production' || config('edufy-billing-host.environment') === 'live') {
+            throw new LogicException('production_fake_forbidden');
+        }
+    }
+}
+
+/** Controllable uncertain transport for local recovery drills. It cannot certify provider absence. */
+final class FakePaymentDriver implements PaymentDriver
+{
+    public function __construct()
+    {
+        FakeProviderGuard::assertAllowed();
+    }
+
+    public function contractVersion(): string
+    {
+        return 'fake.v1';
+    }
+
+    private function uncertain(): ProviderLookupResult
+    {
+        FakeProviderGuard::assertAllowed();
+        EdufyDispatchEgress::assertTx0();
+        return YooKassaPaymentDriver::unknown('simulated_transport_timeout');
+    }
+
+    public function execute(DriverRequest $driverRequest): ProviderLookupResult
+    {
+        return $this->uncertain();
+    }
+
+    public function authorize(DriverRequest $driverRequest): ProviderLookupResult
+    {
+        return $this->uncertain();
+    }
+
+    public function capture(DriverRequest $driverRequest): ProviderLookupResult
+    {
+        return $this->uncertain();
+    }
+
+    public function voidAuthorization(DriverRequest $driverRequest): ProviderLookupResult
+    {
+        return $this->uncertain();
+    }
+
+    public function refund(DriverRequest $driverRequest): ProviderLookupResult
+    {
+        return $this->uncertain();
+    }
+
+    public function lookup(LookupRequest $lookupRequest): ProviderLookupResult
+    {
+        return $this->uncertain();
+    }
+
+    public function inventory(MerchantRevision $merchantRevision, ResolvedCredentials $resolvedCredentials, \DateTimeImmutable $from, ?string $cursor): InventoryPage
+    {
+        FakeProviderGuard::assertAllowed();
+        EdufyDispatchEgress::assertTx0();
+        return new InventoryPage([], null, null, false, $merchantRevision->merchantAccountRef, 'fake');
+    }
+
+    public function normalize(ProviderEvidence $providerEvidence, CapabilitySnapshot $capabilitySnapshot): MaterialSnapshot
+    {
+        throw new LogicException('Simulated timeout provides no material evidence');
+    }
+}
+
+/** Local handoff between the committed execution outbox and the ledger's qualified observation receiver. */
+final class BillingObservationTransport implements QualifiedFactualCommandPublisher, AuthenticatedObservationContext
+{
+    private ?array $delivery = null;
+
+    public function __construct(private readonly EdufyMerchantCredentials $authority, private readonly EventPublisher $events,
+        private readonly TenantRuntime $tenants, private readonly \Billium\Core\Internal\Runtime\TransportObservationContext $otherOrigins) {}
+
+    public function publish(string $destinationRef, array $message): void
+    {
+        $this->events->publish($destinationRef, $message);
+    }
+
+    public function publishQualified(string $destinationRef, array $message, FinancialScope $scope): void
+    {
+        EdufyDispatchEgress::assertTx0();
+        $digest = FactualCommandBinding::digest($destinationRef, $message, $scope);
+        // The independent source pins the original owner, root, producer lineage and exact payload.
+        $grant = $this->authority->claims('observation', [$destinationRef, $scope, $message['commandRef'], $digest]);
+        $tenant = EdufyExecutionReadiness::sellerSelection($scope->sellerRef);
+        $this->tenants->run($tenant, new Purpose('billing:observation'), function () use ($message, $scope, $digest, $grant): void {
+            $caller = app(CallerContext::class)->current();
+            if ($this->delivery !== null || !$scope->permits($caller, $scope->intentOwnerNamespace, $scope->sourceAuthority)
+                || $caller->sourceAuthorities !== [$scope->sourceAuthority] || $caller->intentOwnerNamespaces !== [$scope->intentOwnerNamespace]) {
+                throw new LogicException('Observation requires its isolated financial caller');
+            }
+            $this->delivery = ['caller' => $caller, 'scope' => $scope, 'proof' => $digest, 'expiresAt' => $grant['expiresAt'],
+                'command' => $message['commandRef'], 'payloadDigest' => $message['payloadDigest']];
+            try {
+                app(QualifiedObservationApplier::class)->applyQualified((new Codec)->canonicalize($message['payload']), $scope, $digest);
+            } finally {
+                $this->delivery = null;
+            }
+        });
+    }
+
+    public function assertOrigin(Caller $caller, FinancialScope $scope, \stdClass $payload, string $proofDigest): array
+    {
+        if ($this->delivery === null) {
+            return $this->otherOrigins->assertOrigin($caller, $scope, $payload, $proofDigest);
+        }
+        $d = $this->delivery;
+        if ($d['caller'] != $caller || $d['scope'] != $scope || $d['expiresAt'] <= time() || !hash_equals($d['proof'], $proofDigest)
+            || !hash_equals($d['payloadDigest'], 'sha256:'.hash('sha256', (new Codec)->canonicalize($payload)))) {
+            throw new LogicException('Observation differs from the authenticated delivery');
+        }
+        return ['commandRef' => $d['command'], 'bindingDigest' => $d['proof']];
     }
 }

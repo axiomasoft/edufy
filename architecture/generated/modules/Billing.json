@@ -201,7 +201,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 67,
+    "Feature": 68,
     "Integration": 0,
     "Unit": 8
   }
