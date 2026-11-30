@@ -7,16 +7,19 @@ namespace Messenger\Infrastructure\Realtime;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Redis\Connectors\PhpRedisConnector;
 use Illuminate\Support\ConfigurationUrlParser;
+use Laravel\Reverb\Application;
 use Laravel\Reverb\Contracts\ApplicationProvider;
 use Messenger\Application\Realtime\RealtimeAlertPublisher;
 use RuntimeException;
 
 final readonly class RedisReverbAlertPublisher implements RealtimeAlertPublisher
 {
-    // Reverb's cluster fans out the PUBLISH to every node. The receipt and PUBLISH share one
-    // Redis operation, so even a lost Redis reply can only cause the worker to repeat the check.
+    private const int RECEIPT_TTL_SECONDS = 604800;
+
+    // Create the receipt and fan out atomically. A retry within the receipt window renews it.
     private const string PUBLISH_ONCE = <<<'LUA'
-        if not redis.call('SET', KEYS[1], 'accepted', 'NX') then
+        if not redis.call('SET', KEYS[1], 'accepted', 'EX', ARGV[3], 'NX') then
+            redis.call('EXPIRE', KEYS[1], ARGV[3])
             return 0
         end
         local subscribers = redis.pcall('PUBLISH', ARGV[1], ARGV[2])
@@ -37,9 +40,14 @@ final readonly class RedisReverbAlertPublisher implements RealtimeAlertPublisher
         }
 
         $app = $this->applications->findById((string) $this->config->get('broadcasting.connections.reverb.app_id'));
+        // Reverb's incoming message handler requires an Application and routes by its ID.
+        $routingApp = new Application(
+            id: $app->id(), key: '', secret: '', pingInterval: $app->pingInterval(),
+            activityTimeout: $app->activityTimeout(), allowedOrigins: [], maxMessageSize: $app->maxMessageSize(),
+        );
         $message = json_encode([
             'type' => 'message',
-            'application' => serialize($app),
+            'application' => serialize($routingApp),
             'payload' => [
                 'event' => 'edufy.alert',
                 'channels' => [$channel],
@@ -49,8 +57,10 @@ final readonly class RedisReverbAlertPublisher implements RealtimeAlertPublisher
 
         $server = (new ConfigurationUrlParser)->parseConfiguration($scaling['server']);
         $redis = (new PhpRedisConnector)->connect($server + ['timeout' => 5, 'read_timeout' => 5], []);
-        // Pending intents can retry indefinitely, so receipts must survive a prolonged outage.
-        $result = $redis->eval(self::PUBLISH_ONCE, 1, 'edufy:community:reverb:delivery:'.$deliveryId, $scaling['channel'], $message);
+        $result = $redis->eval(
+            self::PUBLISH_ONCE, 1, 'edufy:community:reverb:delivery:'.$deliveryId,
+            $scaling['channel'], $message, self::RECEIPT_TTL_SECONDS,
+        );
         if ($result !== 0 && $result !== 1) {
             throw new RuntimeException('Reverb did not accept the realtime alert publication.');
         }

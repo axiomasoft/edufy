@@ -192,7 +192,17 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
         };
         self::assertSame(0, (new SweepRealtimePublishIntents($unknownOutcome))->sweep());
         self::assertSame($lostReply['delivery_intent_id'], $peer->expect('edufy.alert', $channel)['delivery_intent_id']);
+        $clusterMessage = $this->reverb->receivedAlertMessages();
+        self::assertStringContainsString($lostReply['delivery_intent_id'], $clusterMessage);
+        self::assertStringNotContainsString(config('broadcasting.connections.reverb.secret'), $clusterMessage);
         self::assertSame('pending', DB::table($table)->where('delivery_intent_id', $lostReply['delivery_intent_id'])->value('status'));
+        $redis = (new PhpRedisConnector)->connect(config('reverb.servers.reverb.scaling.server'), []);
+        $receipt = 'edufy:community:reverb:delivery:'.$lostReply['delivery_intent_id'];
+        $ttl = $redis->ttl($receipt);
+        self::assertGreaterThan(3600, $ttl);
+        self::assertLessThanOrEqual(604800, $ttl);
+        // Replay a receipt created by the previous publisher, which had no expiry.
+        self::assertSame(1, (int) $redis->persist($receipt));
         $this->travel(3)->seconds();
 
         $crashed = $this->alert();
@@ -207,6 +217,9 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
         self::assertSame($crashed['delivery_intent_id'], $peer->expect('edufy.alert', $channel)['delivery_intent_id']);
         self::assertSame(2, app(SweepRealtimePublishIntents::class)->sweep());
         self::assertSame(2, DB::table($table)->where('status', 'published')->count());
+        $ttl = $redis->ttl($receipt);
+        self::assertGreaterThan(3600, $ttl);
+        self::assertLessThanOrEqual(604800, $ttl);
 
         // A later publication on the same stream must arrive immediately after the two accepted frames.
         $next = $this->alert();
@@ -304,6 +317,13 @@ final class ReverbRealtimeFixture
             $app = \Edufy\Testing\ServiceWorker::boot();
             config(json_decode($argv[3], true, flags: JSON_THROW_ON_ERROR));
             $app->make(\Laravel\Reverb\ServerProviderManager::class)->forgetDrivers()->register();
+            $app->afterResolving(\Laravel\Reverb\Servers\Reverb\Contracts\PubSubIncomingMessageHandler::class, static function ($handler) {
+                $handler->listen('message', static function (array $event) {
+                    if (($event['payload']['event'] ?? null) === 'edufy.alert') {
+                        fwrite(STDOUT, json_encode($event, JSON_THROW_ON_ERROR).PHP_EOL);
+                    }
+                });
+            });
             $app->make(\Illuminate\Contracts\Console\Kernel::class)->call('reverb:start', [
                 '--host' => '127.0.0.1', '--port' => $argv[2], '--no-interaction' => true,
             ]);
@@ -363,6 +383,11 @@ final class ReverbRealtimeFixture
     public function signature(string $data): string
     {
         return self::APP_KEY.':'.hash_hmac('sha256', $data, self::SECRET);
+    }
+
+    public function receivedAlertMessages(): string
+    {
+        return $this->process->getOutput();
     }
 
     public function connect(): ReverbRealtimeSocket
