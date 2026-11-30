@@ -44,6 +44,8 @@ use Billing\Contracts\CreditLedger;
 use Billing\Contracts\CreditLedgerQuery;
 use Billing\Contracts\EntitlementPort;
 use Billing\Contracts\PaymentProviderPort;
+use Billing\Contracts\Segments\ActorSegmentResolver;
+use Billing\Contracts\Segments\VerifiedAuthorPort;
 use Billing\Domain\Fsm\InvoiceMachine;
 use Billing\Domain\Fsm\PaymentMachine;
 use Billing\Domain\Models\Invoice;
@@ -66,6 +68,8 @@ use Billing\Infrastructure\Payments\InvoiceNumberGenerator;
 use Billing\Infrastructure\Payments\ManualPaymentProvider;
 use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
+use Billing\Infrastructure\Segments\EdufyActorSegmentResolver;
+use Billing\Infrastructure\Segments\UnavailableVerifiedAuthorPort;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Unavailable\Domain\UnavailableCreditAccountAuthority;
@@ -85,6 +89,7 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -94,6 +99,7 @@ use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
+use Edufy\Wire\WireConfigurationError;
 use Edufy\Wire\WireException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
@@ -106,6 +112,17 @@ final class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        require_once __DIR__.'/Contracts/Segments/ActorSegmentResolver.php';
+
+        $config = $this->app['config'];
+        if (! $config->has('files.vaulter.edufy_platform_tenant_uuid')) {
+            $config->set('files.vaulter.edufy_platform_tenant_uuid', env('VAULTER_EDUFY_PLATFORM_TENANT_UUID'));
+        }
+        $this->app->scopedIf(VerifiedAuthorPort::class, UnavailableVerifiedAuthorPort::class);
+        $this->app->scoped(ActorSegmentResolver::class, EdufyActorSegmentResolver::class);
+        $this->app->when(EdufyActorSegmentResolver::class)->needs(\Closure::class)->give(
+            fn () => $this->segmentOwnerClient(...),
+        );
         $this->registerUnavailableAdapters();
         $this->registerWire();
         $modulePath = dirname(__DIR__);
@@ -290,6 +307,15 @@ final class BillingServiceProvider extends ServiceProvider
                 registry: $this->app->make(IdempotencyRegistry::class),
             );
         });
+    }
+
+    private function segmentOwnerClient(string $owner): WireClient
+    {
+        try {
+            return $this->billingProfileOwnerClient($owner);
+        } catch (WireException|WireConfigurationError) {
+            throw new CapabilityUnavailable('commerce.actor_segment.resolve', $owner, 'wire.unavailable');
+        }
     }
 
     private function billingProfileOwnerClient(string $owner): WireClient

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
+use Billing\Contracts\Segments\VerifiedAuthorPort;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -60,6 +61,7 @@ use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
 use Marketplace\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
+use Marketplace\Infrastructure\Market\BillingVerifiedAuthorAdapter;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
 use Marketplace\Infrastructure\Settings\PolicySnapshotSettings;
 use Marketplace\Infrastructure\Settings\SnapshotRetentionDays;
@@ -72,6 +74,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(VerifiedAuthorPort::class, BillingVerifiedAuthorAdapter::class);
         $this->registerUnavailableAdapters();
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
         $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);

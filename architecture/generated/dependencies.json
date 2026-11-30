@@ -61,6 +61,12 @@
       "to": "ai"
     },
     {
+      "count": 1,
+      "from": "commerce",
+      "kind": "http",
+      "to": "government"
+    },
+    {
       "count": 7,
       "from": "commerce",
       "kind": "http",
@@ -85,7 +91,7 @@
       "to": "platform"
     },
     {
-      "count": 1,
+      "count": 4,
       "from": "commerce",
       "kind": "http",
       "to": "school"
@@ -1952,6 +1958,9 @@
           ]
         },
         "http": {
+          "government": [
+            "government.jurisdictions.read"
+          ],
           "identity": [
             "identity.consent.read",
             "identity.erasure_tombstones.ensure_erasure_tombstone",
@@ -1970,7 +1979,10 @@
             "platform.settings.snapshot_v2"
           ],
           "school": [
-            "school.billing_profile.read"
+            "school.actor_context.resolve",
+            "school.billing_profile.read",
+            "school.enrollment.verify",
+            "school.structure.read"
           ]
         }
       },

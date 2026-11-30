@@ -48,8 +48,8 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 63,
+    "Feature": 64,
     "Integration": 0,
-    "Unit": 6
+    "Unit": 7
   }
 }

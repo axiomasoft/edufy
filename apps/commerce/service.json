@@ -60,6 +60,7 @@
   },
   "consumes": {
     "http": [
+      "government.jurisdictions.read",
       "identity.consent.read",
       "identity.erasure_tombstones.ensure_erasure_tombstone",
       "identity.global_grants.evaluate",
@@ -71,7 +72,10 @@
       "moderation.prescreen.request",
       "moderation.sanctions.check",
       "platform.settings.snapshot_v2",
-      "school.billing_profile.read"
+      "school.actor_context.resolve",
+      "school.billing_profile.read",
+      "school.enrollment.verify",
+      "school.structure.read"
     ],
     "events": [
       "aicore.credit.bijection_repair",
