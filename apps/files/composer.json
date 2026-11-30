@@ -6,8 +6,10 @@
     "require": {
         "php": "~8.6.0",
         "ext-mbstring": "*",
-        "axioma-studio/vaulter-core": "dev-main",
-        "axioma-studio/vaulter-media": "dev-main",
+        "axiomasoft/vaulter-core": "dev-main",
+        "axiomasoft/vaulter-documents": "dev-main",
+        "axiomasoft/vaulter-drive": "dev-main",
+        "axiomasoft/vaulter-media": "dev-main",
         "edufy/files": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
@@ -55,31 +57,31 @@
         },
         {
             "type": "path",
-            "url": "../../.private/vaulter/packages/core",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axioma-studio/vaulter-core": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/vaulter/packages/media",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axioma-studio/vaulter-media": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
             "url": "../../.private/packman/packages/core",
             "options": {
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/plugins",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-plugins": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/schema",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-schema": "0.1.2"
                 }
             }
         },
@@ -100,6 +102,46 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/tenant-laravel": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-core": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter/packages/documents",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-documents": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter/packages/drive",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-drive": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/vaulter/packages/media",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/vaulter-media": "dev-main"
                 }
             }
         }

@@ -4,178 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7a718f20ee5ccd700962d2c055b70b8d",
+    "content-hash": "df19afc53b0d88472363d64f698d7a67",
     "packages": [
-        {
-            "name": "axioma-studio/vaulter-core",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "../../.private/vaulter/packages/core",
-                "reference": "ba82ee6dc265b1c6239903d7d024c59ba44d06a6"
-            },
-            "require": {
-                "illuminate/contracts": "^12.0|^13.0",
-                "illuminate/database": "^12.0|^13.0",
-                "illuminate/support": "^12.0|^13.0",
-                "php": "^8.4",
-                "psr/http-message": "^1.1|^2.0",
-                "spatie/laravel-package-tools": "^1.92",
-                "staudenmeir/laravel-cte": "^1.12"
-            },
-            "require-dev": {
-                "opis/json-schema": "^2.4",
-                "orchestra/testbench": "^10.0|^11.0",
-                "pestphp/pest": "^4.0",
-                "pestphp/pest-plugin-laravel": "^4.0"
-            },
-            "suggest": {
-                "axioma-studio/vaulter-documents": "Document-node behaviour: document types and codecs, revisions, comments and export. Required for Vaulter::registerHandler()/registerExporter() and the document REST surface.",
-                "axioma-studio/vaulter-drive": "File/folder tree behaviour + resumable uploads: StorageManager, the DriveHandle factory, PurgeTrash/SweepUploads. Required for Vaulter::for()/forStorage() and the Drive REST surface.",
-                "axioma-studio/vaulter-filament": "Filament admin UI for documents, folders and permissions.",
-                "axioma-studio/vaulter-media": "Content-addressed file/blob layer (CAS): the concrete ContentStore/StorageDriver/BlobStore engine behind the Contracts\\Cas seam. Required for Drive file upload/download/versioning.",
-                "opis/json-schema": "Testing kit: the OpenAPI contract check (VAULTER_OPENAPI_VALIDATE=1).",
-                "orchestra/testbench": "Testing kit (Vaulter\\Testing\\*): the base of every suite and of FreshApplication; the kit is loaded by tests only.",
-                "symfony/yaml": "Testing kit: reads openapi/vaulter-v1.yaml for the contract check."
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Vaulter\\VaulterServiceProvider"
-                    ]
-                },
-                "branch-alias": {
-                    "dev-main": "1.0.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Vaulter\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Vaulter\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Dmitry Vostrikov",
-                    "email": "dv.vostrikov@gmail.com"
-                }
-            ],
-            "description": "Vaulter kernel: module registry, operation pipeline, idempotency, events and outbox, problem details, tenancy and diagnostics. Install axioma-studio/vaulter for the full product.",
-            "homepage": "https://github.com/axiomasoft/vaulter",
-            "keywords": [
-                "idempotency",
-                "kernel",
-                "laravel",
-                "modules",
-                "outbox",
-                "tenancy"
-            ],
-            "support": {
-                "issues": "https://github.com/axiomasoft/vaulter/issues",
-                "source": "https://github.com/axiomasoft/vaulter"
-            },
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
-            "name": "axioma-studio/vaulter-media",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "../../.private/vaulter/packages/media",
-                "reference": "873eda812b56ce845af4ee0ed5ed805c4f602484"
-            },
-            "require": {
-                "axioma-studio/vaulter-core": "self.version",
-                "php": "^8.4",
-                "spatie/laravel-package-tools": "^1.92"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.13",
-                "orchestra/testbench": "^10.0|^11.0",
-                "pestphp/pest": "^4.0",
-                "pestphp/pest-plugin-laravel": "^4.0",
-                "pestphp/pest-plugin-type-coverage": "^4.0",
-                "phpstan/phpstan": "^2.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Vaulter\\Media\\VaulterMediaServiceProvider"
-                    ]
-                },
-                "branch-alias": {
-                    "dev-main": "1.0.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Vaulter\\Media\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Vaulter\\Media\\Tests\\": "tests/",
-                    "Vaulter\\Drive\\": "../drive/src/",
-                    "Vaulter\\Drive\\Database\\Factories\\": "../drive/database/factories/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "../../scripts/t sqlite -p media"
-                ],
-                "test:types": [
-                    "vendor/bin/pest --type-coverage --min=100"
-                ],
-                "lint": [
-                    "vendor/bin/pint"
-                ],
-                "lint:check": [
-                    "vendor/bin/pint --test"
-                ],
-                "analyse": [
-                    "vendor/bin/phpstan analyse --memory-limit=512M"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Dmitry Vostrikov",
-                    "email": "dv.vostrikov@gmail.com"
-                }
-            ],
-            "description": "Content-addressed file/blob layer (CAS) for Vaulter — sha256 dedup, race-free commit, two-phase GC over Flysystem.",
-            "homepage": "https://github.com/axiomasoft/vaulter",
-            "keywords": [
-                "blob",
-                "cas",
-                "content-addressed",
-                "dedup",
-                "laravel",
-                "storage",
-                "vaulter"
-            ],
-            "support": {
-                "issues": "https://github.com/axiomasoft/vaulter/issues",
-                "source": "https://github.com/axiomasoft/vaulter"
-            },
-            "transport-options": {
-                "relative": true
-            }
-        },
         {
             "name": "axiomasoft/packman",
             "version": "0.1.2",
@@ -264,6 +94,133 @@
             }
         },
         {
+            "name": "axiomasoft/packman-plugins",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/plugins",
+                "reference": "82ac1ce6c83925e0e46977f5079f0d7b9e00f406"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4"
+            },
+            "conflict": {
+                "axiomasoft/packman-schema": "<0.1.1"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional schema ownership integration for plugins declaring owned schema nouns."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "plugins"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Plugins\\Laravel\\PluginsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Plugins\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Plugins\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman intra-package plugin graph compiler, capabilities, typed slots, and immutable contribution registry.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-schema",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/schema",
+                "reference": "2e7af752d057c7e797edd3825d5b2533429e39a4"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "schema"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Schema\\Laravel\\SchemaServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Schema\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Schema\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman schema governance, schema sets, table ownership, prefix fingerprinting, PostgreSQL constraint naming, and step compiler.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "axiomasoft/tenant",
             "version": "1.0.0",
             "dist": {
@@ -338,6 +295,9 @@
                 "league/flysystem-local": "^3.0",
                 "php": ">=8.4 <8.7"
             },
+            "suggest": {
+                "axiomasoft/tenant-postgres": "Provides SchemaSearchPath and PostgreSQL physical isolation ownership (^1.0)."
+            },
             "type": "library",
             "extra": {
                 "laravel": {
@@ -376,6 +336,530 @@
                 "MIT"
             ],
             "description": "Guarded Laravel facilities for the Tenant runtime.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-core",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter/packages/core",
+                "reference": "e9700266a7d398823df03a0a25427e1a97fd2923"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/routing": "^13.0",
+                "illuminate/support": "^13.0",
+                "illuminate/validation": "^13.0",
+                "php": ">=8.4 <8.7",
+                "psr/http-message": "^1.1|^2.0",
+                "psr/log": "^3.0",
+                "staudenmeir/laravel-cte": "^1.12"
+            },
+            "require-dev": {
+                "axiomasoft/packman-testkit": "^0.1",
+                "opis/json-schema": "^2.4",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2"
+            },
+            "suggest": {
+                "axiomasoft/packman-testkit": "Testing kit (`Packman\\Testkit\\*`) powering core test suites.",
+                "axiomasoft/vaulter-documents": "Document-node behaviour: document types and codecs, revisions, comments and export. Required for Vaulter::registerHandler()/registerExporter() and the document REST surface.",
+                "axiomasoft/vaulter-drive": "File/folder tree behaviour + resumable uploads: StorageManager, the DriveHandle factory, PurgeTrash/SweepUploads. Required for Vaulter::for()/forStorage() and the Drive REST surface.",
+                "axiomasoft/vaulter-filament": "Filament admin UI for documents, folders and permissions.",
+                "axiomasoft/vaulter-media": "Content-addressed file/blob layer (CAS): the concrete ContentStore/StorageDriver/BlobStore engine behind the Contracts\\Cas seam. Required for Drive file upload/download/versioning.",
+                "opis/json-schema": "Testing kit: the OpenAPI contract check (VAULTER_OPENAPI_VALIDATE=1).",
+                "orchestra/testbench": "Testing kit: the base of every suite and of FreshApplication; the kit is loaded by tests only.",
+                "symfony/yaml": "Testing kit: reads openapi/vaulter-v1.yaml for the contract check."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "foundation",
+                    "stability": "stable",
+                    "error-prefix": "vaulter",
+                    "owns": [
+                        "Attributes",
+                        "Configuration",
+                        "Console",
+                        "Contracts",
+                        "Data",
+                        "Database",
+                        "Doctor",
+                        "Errors",
+                        "Events",
+                        "Exceptions",
+                        "Http",
+                        "Idempotency",
+                        "Internal",
+                        "Laravel",
+                        "Models",
+                        "Modules",
+                        "Observability",
+                        "Operations",
+                        "Providers",
+                        "Schema",
+                        "Security",
+                        "Support",
+                        "Tenancy",
+                        "Testing",
+                        "ValueObjects"
+                    ]
+                },
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\VaulterServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Vaulter kernel: module registry, operation pipeline, idempotency, events and outbox, problem details, tenancy and diagnostics. Install axiomasoft/vaulter for the full product.",
+            "homepage": "https://github.com/axiomasoft/vaulter",
+            "keywords": [
+                "idempotency",
+                "kernel",
+                "laravel",
+                "modules",
+                "outbox",
+                "tenancy"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter/issues",
+                "source": "https://github.com/axiomasoft/vaulter"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-documents",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter/packages/documents",
+                "reference": "45d7384f261ebe7dde92d5ea59fc4f4a3d824baf"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-drive": "self.version",
+                "php": ">=8.4 <8.7",
+                "symfony/html-sanitizer": "^6.4 || ^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "axiomasoft/packman-testkit": "^0.1",
+                "axiomasoft/vaulter-media": "self.version",
+                "larastan/larastan": "^3.15.0",
+                "laravel/pint": "^1.32",
+                "laravel/sanctum": "^4.0",
+                "opis/json-schema": "^2.4",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "pestphp/pest-plugin-type-coverage": "^5.1",
+                "phpstan/phpstan": "^2.3",
+                "spatie/laravel-permission": "^8.0",
+                "symfony/yaml": "^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "addon",
+                    "stability": "stable",
+                    "error-prefix": "documents",
+                    "owns": [
+                        "Access",
+                        "Actions",
+                        "Casts",
+                        "Configuration",
+                        "Console",
+                        "Content",
+                        "Contracts",
+                        "Data",
+                        "Doctor",
+                        "Enums",
+                        "Errors",
+                        "Events",
+                        "Exceptions",
+                        "Export",
+                        "Facades",
+                        "Http",
+                        "Idempotency",
+                        "Models",
+                        "Operations",
+                        "Presentation",
+                        "Profiles",
+                        "Providers",
+                        "Queries",
+                        "Repositories",
+                        "Rules",
+                        "Schema",
+                        "State",
+                        "Support",
+                        "Testing",
+                        "Types",
+                        "ValueObjects"
+                    ]
+                },
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Documents\\VaulterDocumentsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Documents\\": "src/",
+                    "Vaulter\\Documents\\Database\\Factories\\": "database/factories/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Documents\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "../../scripts/t sqlite -p documents"
+                ],
+                "test:types": [
+                    "vendor/bin/pest --type-coverage --min=100"
+                ],
+                "lint": [
+                    "vendor/bin/pint"
+                ],
+                "lint:check": [
+                    "vendor/bin/pint --test"
+                ],
+                "analyse": [
+                    "vendor/bin/phpstan analyse --memory-limit=512M"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Structured documents for Vaulter: document types and codecs, revisions, comments, export and a protocol-neutral collaboration SPI.",
+            "homepage": "https://github.com/axiomasoft/vaulter",
+            "keywords": [
+                "documents",
+                "editor",
+                "laravel",
+                "tiptap",
+                "vaulter",
+                "versioning"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter/issues",
+                "source": "https://github.com/axiomasoft/vaulter"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-drive",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter/packages/drive",
+                "reference": "d30b53687c799672474e13e8174b93b73d51cd8e"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "axiomasoft/vaulter-media": "self.version",
+                "php": ">=8.4 <8.7",
+                "staudenmeir/laravel-adjacency-list": "^1.0"
+            },
+            "require-dev": {
+                "aws/aws-sdk-php": "^3.0",
+                "axiomasoft/packman-testkit": "^0.1",
+                "larastan/larastan": "^3.15.0",
+                "laravel/pint": "^1.32",
+                "opis/json-schema": "^2.4",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "pestphp/pest-plugin-type-coverage": "^5.1",
+                "phpstan/phpstan": "^2.3",
+                "spatie/laravel-permission": "^8.0",
+                "symfony/yaml": "^8.0"
+            },
+            "suggest": {
+                "spatie/laravel-permission": "Required only when using the 'spatie' host-role driver (^8.0)."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "domain",
+                    "stability": "stable",
+                    "error-prefix": "drive",
+                    "owns": [
+                        "Access",
+                        "Actions",
+                        "Activity",
+                        "Changes",
+                        "Concerns",
+                        "Configuration",
+                        "Console",
+                        "Content",
+                        "Contracts",
+                        "Data",
+                        "Doctor",
+                        "Enums",
+                        "Errors",
+                        "Events",
+                        "Exceptions",
+                        "Facades",
+                        "Handlers",
+                        "Http",
+                        "Idempotency",
+                        "Jobs",
+                        "Models",
+                        "Naming",
+                        "Operations",
+                        "Policies",
+                        "Profiles",
+                        "Providers",
+                        "Queries",
+                        "Quota",
+                        "Repositories",
+                        "Rules",
+                        "Schema",
+                        "Security",
+                        "Sharing",
+                        "Support",
+                        "Tenancy",
+                        "Testing",
+                        "Uploads",
+                        "ValueObjects"
+                    ]
+                },
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Drive\\VaulterDriveServiceProvider"
+                    ],
+                    "aliases": {
+                        "Vaulter": "Vaulter\\Drive\\Facades\\Vaulter"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Drive\\": "src/",
+                    "Vaulter\\Drive\\Database\\Factories\\": "database/factories/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Drive\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "../../scripts/t sqlite -p drive"
+                ],
+                "test:types": [
+                    "vendor/bin/pest --type-coverage --min=100"
+                ],
+                "lint": [
+                    "vendor/bin/pint"
+                ],
+                "lint:check": [
+                    "vendor/bin/pint --test"
+                ],
+                "analyse": [
+                    "vendor/bin/phpstan analyse --memory-limit=512M"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Drive behaviour for Vaulter — file/folder tree operations, storage manager and resumable uploads over the vaulter-core kernel and the vaulter-media CAS engine.",
+            "homepage": "https://github.com/axiomasoft/vaulter",
+            "keywords": [
+                "drive",
+                "file-manager",
+                "laravel",
+                "s3-multipart",
+                "tus",
+                "uploads",
+                "vaulter"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter/issues",
+                "source": "https://github.com/axiomasoft/vaulter"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/vaulter-media",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/vaulter/packages/media",
+                "reference": "c74bcf2f6fc3d90759b5402f3df55a59c4145d62"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "axiomasoft/packman-plugins": "^0.1",
+                "axiomasoft/packman-schema": "^0.1",
+                "axiomasoft/vaulter-core": "self.version",
+                "php": ">=8.4 <8.7"
+            },
+            "require-dev": {
+                "aws/aws-sdk-php": "^3.0",
+                "axiomasoft/packman-testkit": "^0.1",
+                "larastan/larastan": "^3.15.0",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.2",
+                "pestphp/pest-plugin-type-coverage": "^5.1",
+                "phpstan/phpstan": "^2.3"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "capability",
+                    "stability": "stable",
+                    "error-prefix": "media",
+                    "owns": [
+                        "Cas",
+                        "Configuration",
+                        "Console",
+                        "Content",
+                        "Contracts",
+                        "Data",
+                        "Doctor",
+                        "Encryption",
+                        "Enums",
+                        "Errors",
+                        "Exceptions",
+                        "Http",
+                        "Models",
+                        "Providers",
+                        "Repositories",
+                        "Schema",
+                        "Support",
+                        "Testing",
+                        "ValueObjects"
+                    ]
+                },
+                "laravel": {
+                    "providers": [
+                        "Vaulter\\Media\\VaulterMediaServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaulter\\Media\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Vaulter\\Media\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "../../scripts/t sqlite -p media"
+                ],
+                "test:types": [
+                    "vendor/bin/pest --type-coverage --min=100"
+                ],
+                "lint": [
+                    "vendor/bin/pint"
+                ],
+                "lint:check": [
+                    "vendor/bin/pint --test"
+                ],
+                "analyse": [
+                    "vendor/bin/phpstan analyse --memory-limit=512M"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Content-addressed file/blob layer (CAS) for Vaulter — sha256 dedup, race-free commit, two-phase GC over Flysystem.",
+            "homepage": "https://github.com/axiomasoft/vaulter",
+            "keywords": [
+                "blob",
+                "cas",
+                "content-addressed",
+                "dedup",
+                "laravel",
+                "storage",
+                "vaulter"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/vaulter/issues",
+                "source": "https://github.com/axiomasoft/vaulter"
+            },
             "transport-options": {
                 "relative": true
             }
@@ -830,11 +1314,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/files/Files",
-                "reference": "85ce6a8feaee49e690b61978a13204cbd2884f33"
+                "reference": "2a355fb9a02edd60037475d0a44bb35cab18dccf"
             },
             "require": {
-                "axioma-studio/vaulter-core": "dev-main",
-                "axioma-studio/vaulter-media": "dev-main",
+                "axiomasoft/vaulter-core": "dev-main",
+                "axiomasoft/vaulter-documents": "dev-main",
+                "axiomasoft/vaulter-drive": "dev-main",
+                "axiomasoft/vaulter-media": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
@@ -3893,35 +4379,27 @@
             "published-time": "2026-11-14T23:35:39+00:00"
         },
         {
-            "name": "spatie/laravel-package-tools",
-            "version": "1.93.3",
+            "name": "staudenmeir/eloquent-has-many-deep-contracts",
+            "version": "v1.4",
             "source": {
                 "type": "git",
-                "url": "https://github.com/spatie/laravel-package-tools.git",
-                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1"
+                "url": "https://github.com/staudenmeir/eloquent-has-many-deep-contracts.git",
+                "reference": "6eadbd6904c057e9439f86f8de185f56693fa537"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-package-tools/zipball/7aeef26bd8d4909bec744dbf47aee7d1395588c1",
-                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1",
+                "url": "https://api.github.com/repos/staudenmeir/eloquent-has-many-deep-contracts/zipball/6eadbd6904c057e9439f86f8de185f56693fa537",
+                "reference": "6eadbd6904c057e9439f86f8de185f56693fa537",
                 "shasum": ""
             },
             "require": {
-                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-                "php": "^8.1"
-            },
-            "require-dev": {
-                "mockery/mockery": "^1.5",
-                "orchestra/testbench": "^8.0|^9.2|^10.0|^11.0",
-                "pestphp/pest": "^2.1|^3.1|^4.0",
-                "phpunit/php-code-coverage": "^10.0|^11.0|^12.0",
-                "phpunit/phpunit": "^10.5|^11.5|^12.5",
-                "spatie/pest-plugin-test-time": "^2.2|^3.0"
+                "illuminate/database": "^13.0",
+                "php": "^8.3"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Spatie\\LaravelPackageTools\\": "src"
+                    "Staudenmeir\\EloquentHasManyDeepContracts\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -3930,29 +4408,86 @@
             ],
             "authors": [
                 {
-                    "name": "Freek Van der Herten",
-                    "email": "freek@spatie.be",
-                    "role": "Developer"
+                    "name": "Jonas Staudenmeir",
+                    "email": "mail@jonas-staudenmeir.de"
                 }
             ],
-            "description": "Tools for creating Laravel packages",
-            "homepage": "https://github.com/spatie/laravel-package-tools",
-            "keywords": [
-                "laravel-package-tools",
-                "spatie"
-            ],
+            "description": "Contracts for staudenmeir/eloquent-has-many-deep",
             "support": {
-                "issues": "https://github.com/spatie/laravel-package-tools/issues",
-                "source": "https://github.com/spatie/laravel-package-tools/tree/1.93.3"
+                "issues": "https://github.com/staudenmeir/eloquent-has-many-deep-contracts/issues",
+                "source": "https://github.com/staudenmeir/eloquent-has-many-deep-contracts/tree/v1.4"
+            },
+            "time": "2026-02-28T21:33:50+00:00",
+            "published-time": "2026-02-28T21:35:14+00:00"
+        },
+        {
+            "name": "staudenmeir/laravel-adjacency-list",
+            "version": "v1.26.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/staudenmeir/laravel-adjacency-list.git",
+                "reference": "af17ecdaec76148490c4617c5900ff01ccddbc2d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/staudenmeir/laravel-adjacency-list/zipball/af17ecdaec76148490c4617c5900ff01ccddbc2d",
+                "reference": "af17ecdaec76148490c4617c5900ff01ccddbc2d",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/database": "^13.0",
+                "php": "^8.3",
+                "staudenmeir/eloquent-has-many-deep-contracts": "^1.4",
+                "staudenmeir/laravel-cte": "^1.13"
+            },
+            "require-dev": {
+                "barryvdh/laravel-ide-helper": "^3.0",
+                "larastan/larastan": "^3.0",
+                "laravel/framework": "^13.0",
+                "mockery/mockery": "^1.5.1",
+                "orchestra/testbench-core": "^11.0",
+                "phpunit/phpunit": "^12.5",
+                "staudenmeir/eloquent-has-many-deep": "^1.22"
+            },
+            "suggest": {
+                "barryvdh/laravel-ide-helper": "Provide type hints for attributes and relations."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Staudenmeir\\LaravelAdjacencyList\\IdeHelperServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Staudenmeir\\LaravelAdjacencyList\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jonas Staudenmeir",
+                    "email": "mail@jonas-staudenmeir.de"
+                }
+            ],
+            "description": "Recursive Laravel Eloquent relationships with CTEs",
+            "support": {
+                "issues": "https://github.com/staudenmeir/laravel-adjacency-list/issues",
+                "source": "https://github.com/staudenmeir/laravel-adjacency-list/tree/v1.26.2"
             },
             "funding": [
                 {
-                    "url": "https://github.com/spatie",
-                    "type": "github"
+                    "url": "https://paypal.me/JonasStaudenmeir",
+                    "type": "custom"
                 }
             ],
-            "time": "2026-09-28T07:16:50+00:00",
-            "published-time": "2026-09-28T07:17:01+00:00"
+            "time": "2026-10-05T19:15:55+00:00",
+            "published-time": "2026-10-05T19:31:29+00:00"
         },
         {
             "name": "staudenmeir/laravel-cte",
@@ -4656,6 +5191,87 @@
             ],
             "time": "2026-11-27T14:09:33+00:00",
             "published-time": "2026-11-28T12:12:27+00:00"
+        },
+        {
+            "name": "symfony/html-sanitizer",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/html-sanitizer.git",
+                "reference": "4940c3127e1c353df0e87decce41ec604623dbf8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/html-sanitizer/zipball/4940c3127e1c353df0e87decce41ec604623dbf8",
+                "reference": "4940c3127e1c353df0e87decce41ec604623dbf8",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "league/uri": "^6.5|^7.0",
+                "php": ">=8.4.1"
+            },
+            "conflict": {
+                "symfony/config": "<8.2",
+                "symfony/dependency-injection": "<8.2"
+            },
+            "require-dev": {
+                "symfony/config": "^8.2",
+                "symfony/dependency-injection": "^8.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\HtmlSanitizer\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Titouan Galopin",
+                    "email": "galopintitouan@gmail.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides an object-oriented API to sanitize untrusted HTML input for safe insertion into a document's DOM.",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "Purifier",
+                "html",
+                "sanitizer"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/html-sanitizer/tree/v8.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-27T13:28:56+00:00",
+            "published-time": "2026-11-28T12:11:26+00:00"
         },
         {
             "name": "symfony/http-foundation",
@@ -6055,90 +6671,6 @@
             "published-time": "2026-08-24T11:45:15+00:00"
         },
         {
-            "name": "symfony/polyfill-uuid",
-            "version": "v1.43.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/polyfill-uuid.git",
-                "reference": "b23ff8245cc5c4479ea2be3d0132d2e6dd433993"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-uuid/zipball/b23ff8245cc5c4479ea2be3d0132d2e6dd433993",
-                "reference": "b23ff8245cc5c4479ea2be3d0132d2e6dd433993",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.2"
-            },
-            "provide": {
-                "ext-uuid": "*"
-            },
-            "suggest": {
-                "ext-uuid": "For best performance"
-            },
-            "type": "library",
-            "extra": {
-                "thanks": {
-                    "url": "https://github.com/symfony/polyfill",
-                    "name": "symfony/polyfill"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "bootstrap.php"
-                ],
-                "psr-4": {
-                    "Symfony\\Polyfill\\Uuid\\": ""
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Grégoire Pineau",
-                    "email": "lyrixx@lyrixx.info"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Symfony polyfill for uuid functions",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "compatibility",
-                "polyfill",
-                "portable",
-                "uuid"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/polyfill-uuid/tree/v1.43.0"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-09-24T05:20:52+00:00",
-            "published-time": "2026-09-30T10:23:49+00:00"
-        },
-        {
             "name": "symfony/process",
             "version": "v8.2.0",
             "source": {
@@ -6666,24 +7198,30 @@
         },
         {
             "name": "symfony/uid",
-            "version": "v7.4.21",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc"
+                "reference": "99e23541e3c9f3ef266be02ff7556671bbdd4544"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/3e706a245b5343ea93be9cafe84525bfb54e60fc",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/99e23541e3c9f3ef266be02ff7556671bbdd4544",
+                "reference": "99e23541e3c9f3ef266be02ff7556671bbdd4544",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2",
-                "symfony/polyfill-uuid": "^1.15"
+                "php": ">=8.4.1"
+            },
+            "conflict": {
+                "symfony/console": "<8.2",
+                "symfony/dependency-injection": "<8.1"
             },
             "require-dev": {
-                "symfony/console": "^6.4|^7.0|^8.0"
+                "symfony/config": "^7.4|^8.0",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.1",
+                "symfony/http-kernel": "^7.4|^8.0"
             },
             "type": "library",
             "autoload": {
@@ -6720,7 +7258,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v7.4.21"
+                "source": "https://github.com/symfony/uid/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -6740,8 +7278,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:31:36+00:00",
-            "published-time": "2026-10-14T06:45:54+00:00"
+            "time": "2026-10-22T16:53:57+00:00",
+            "published-time": "2026-11-28T12:13:01+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -10708,8 +11246,10 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "axioma-studio/vaulter-core": 20,
-        "axioma-studio/vaulter-media": 20,
+        "axiomasoft/vaulter-core": 20,
+        "axiomasoft/vaulter-documents": 20,
+        "axiomasoft/vaulter-drive": 20,
+        "axiomasoft/vaulter-media": 20,
         "edufy/files": 20,
         "edufy/kernel": 20,
         "edufy/outbox": 20,

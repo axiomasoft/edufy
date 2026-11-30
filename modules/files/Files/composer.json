@@ -4,8 +4,10 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "axioma-studio/vaulter-core": "dev-main",
-        "axioma-studio/vaulter-media": "dev-main",
+        "axiomasoft/vaulter-core": "dev-main",
+        "axiomasoft/vaulter-documents": "dev-main",
+        "axiomasoft/vaulter-drive": "dev-main",
+        "axiomasoft/vaulter-media": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",

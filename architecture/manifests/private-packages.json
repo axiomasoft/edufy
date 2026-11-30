@@ -91,29 +91,164 @@
     },
     {
       "id": "vaulter",
-      "url": "https://github.com/axioma-studio/vaulter.git",
-      "commit": "03dce04bbb5fd1c21e72454facc39f05723f3b63",
-      "commit_date": "2026-10-28T14:23:49+04:00",
-      "commit_note": "PLAN4.P8.2 candidate SHA for Files CAS/storage/immutable content identity integration.",
+      "url": "https://github.com/axiomasoft/vaulter.git",
+      "commit": "39185f73a9109a8d72789ebf0601e4cb62fc7c04",
+      "commit_date": "2026-11-30T11:22:41+04:00",
       "token_env": "VAULTER_TOKEN",
       "consumers": [
         "files"
       ],
       "packages": [
         {
-          "name": "axioma-studio/vaulter-core",
+          "name": "axiomasoft/vaulter-core",
           "subdir": "packages/core",
-          "branch_alias": null,
+          "branch_alias": "1.0.x-dev",
           "providers_deferred": {
-            "files": "Vaulter core primitives are wired explicitly by FilesServiceProvider; VaulterServiceProvider is deferred so Files retains its att_* schema and K2 contract."
+            "files": "Files provider registration is deferred until P3.2."
           }
         },
         {
-          "name": "axioma-studio/vaulter-media",
+          "name": "axiomasoft/vaulter-media",
           "subdir": "packages/media",
-          "branch_alias": null,
+          "branch_alias": "1.0.x-dev",
           "providers_deferred": {
-            "files": "Vaulter media CAS (Sha256ContentStore, FlysystemStorageDriver, ImmutableContentIdentity, BlobScope) is wired explicitly by FilesServiceProvider."
+            "files": "Files provider registration is deferred until P3.2."
+          }
+        },
+        {
+          "name": "axiomasoft/vaulter-drive",
+          "subdir": "packages/drive",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.3."
+          }
+        },
+        {
+          "name": "axiomasoft/vaulter-documents",
+          "subdir": "packages/documents",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.3."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "vaulter-ai",
+      "url": "https://github.com/axiomasoft/vaulter-ai.git",
+      "commit": "326bad0fd3e6e13dbec39d9d1330cd8350b6da14",
+      "commit_date": "2026-11-30T11:22:42+04:00",
+      "token_env": "VAULTER_TOKEN",
+      "consumers": [
+        "files"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/vaulter-ai-core",
+          "subdir": "packages/core",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        },
+        {
+          "name": "axiomasoft/vaulter-ai-documents",
+          "subdir": "packages/documents",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        },
+        {
+          "name": "axiomasoft/vaulter-ai-sheets",
+          "subdir": "packages/sheets",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        },
+        {
+          "name": "axiomasoft/vaulter-ai-collaboration",
+          "subdir": "packages/collaboration",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "vaulter-collaboration",
+      "url": "https://github.com/axiomasoft/vaulter-collaboration.git",
+      "commit": "7d8415f970a01ef53bf13509b8cc1e06dd3beb2c",
+      "commit_date": "2026-11-30T11:22:42+04:00",
+      "token_env": "VAULTER_TOKEN",
+      "consumers": [
+        "files"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/vaulter-collaboration",
+          "subdir": "packages/collaboration",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "vaulter-editor-pro",
+      "url": "https://github.com/axiomasoft/vaulter-editor-pro.git",
+      "commit": "badd13a1ccab52f79b4741723b3dcb06f17e50bc",
+      "commit_date": "2026-11-30T11:22:42+04:00",
+      "token_env": "VAULTER_TOKEN",
+      "consumers": [
+        "files"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/vaulter-editor-pro-exchange",
+          "subdir": "packages/exchange",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        },
+        {
+          "name": "axiomasoft/vaulter-editor-pro-review",
+          "subdir": "packages/review",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
+      "id": "vaulter-sheets",
+      "url": "https://github.com/axiomasoft/vaulter-sheets.git",
+      "commit": "952962d274e471bab3989c567c573bc1deddd6e2",
+      "commit_date": "2026-11-30T11:22:42+04:00",
+      "token_env": "VAULTER_TOKEN",
+      "consumers": [
+        "files"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/vaulter-sheets",
+          "subdir": "packages/sheets",
+          "branch_alias": "1.0.x-dev",
+          "providers_deferred": {
+            "files": "Files provider registration is deferred until P3.5."
           }
         }
       ],
