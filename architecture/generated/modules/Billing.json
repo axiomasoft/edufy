@@ -22,11 +22,14 @@
     "commerce.entitlements.check_many",
     "commerce.ledger.read",
     "commerce.payments.reconcile",
+    "commerce.reservations.budget_preview",
     "commerce.reservations.capture",
     "commerce.reservations.release",
     "commerce.reservations.renew",
     "commerce.reservations.reserve",
-    "commerce.reservations.status"
+    "commerce.reservations.reserve_v2",
+    "commerce.reservations.status",
+    "commerce.reservations.status_v2"
   ],
   "module": "Billing",
   "namespace": "Billing\\",
@@ -44,6 +47,7 @@
     "bil_monetary_qualifications",
     "bil_payment_webhooks",
     "bil_payments",
+    "bil_reservation_routing",
     "bil_reservations",
     "bil_tariffler_grant_receipts",
     "bil_tariffler_pool_refs",
@@ -254,7 +258,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 74,
+    "Feature": 75,
     "Integration": 0,
     "Unit": 9
   }

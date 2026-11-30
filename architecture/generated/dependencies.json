@@ -1,7 +1,7 @@
 {
   "edges": [
     {
-      "count": 8,
+      "count": 17,
       "from": "ai",
       "kind": "http",
       "to": "commerce"
@@ -25,7 +25,7 @@
       "to": "identity"
     },
     {
-      "count": 4,
+      "count": 5,
       "from": "ai",
       "kind": "http",
       "to": "identity"
@@ -217,7 +217,7 @@
       "to": "school"
     },
     {
-      "count": 1,
+      "count": 2,
       "from": "files",
       "kind": "http",
       "to": "ai"
@@ -247,7 +247,7 @@
       "to": "government"
     },
     {
-      "count": 2,
+      "count": 4,
       "from": "files",
       "kind": "http",
       "to": "identity"
@@ -558,10 +558,40 @@
           "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
         },
         {
+          "method": "authorizeDispatch",
+          "operation": "commerce.reservations.authorize_dispatch",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+        },
+        {
+          "method": "budgetPreview",
+          "operation": "commerce.reservations.budget_preview",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+        },
+        {
           "method": "capture",
           "operation": "commerce.reservations.capture",
           "owner": "commerce",
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "captureV2",
+          "operation": "commerce.reservations.capture_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+        },
+        {
+          "method": "recordOverdraftV2",
+          "operation": "commerce.reservations.record_overdraft_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+        },
+        {
+          "method": "refundV2",
+          "operation": "commerce.reservations.refund_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
         },
         {
           "method": "release",
@@ -570,10 +600,22 @@
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
         },
         {
+          "method": "releaseV2",
+          "operation": "commerce.reservations.release_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+        },
+        {
           "method": "renew",
           "operation": "commerce.reservations.renew",
           "owner": "commerce",
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "renewV2",
+          "operation": "commerce.reservations.renew_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
         },
         {
           "method": "reserve",
@@ -582,10 +624,22 @@
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
         },
         {
+          "method": "reserveV2",
+          "operation": "commerce.reservations.reserve_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+        },
+        {
           "method": "status",
           "operation": "commerce.reservations.status",
           "owner": "commerce",
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+        },
+        {
+          "method": "statusV2",
+          "operation": "commerce.reservations.status_v2",
+          "owner": "commerce",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
         },
         {
           "method": "read",
@@ -622,6 +676,12 @@
           "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
+        },
+        {
+          "method": "accountIdForRun",
+          "operation": "identity.principals.validate_run_delegation",
+          "owner": "identity",
+          "port": "AiCore\\Application\\Ports\\Identity\\ActorPrincipal"
         },
         {
           "method": "requests",
@@ -1035,6 +1095,30 @@
     "Files": {
       "local": [],
       "remote": [
+        {
+          "method": "readRunEvents",
+          "operation": "ai.runs.events.read",
+          "owner": "ai",
+          "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort"
+        },
+        {
+          "method": "requestRun",
+          "operation": "ai.runs.request",
+          "owner": "ai",
+          "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort"
+        },
+        {
+          "method": "delegateAsyncRun",
+          "operation": "identity.principals.delegate_async_run",
+          "owner": "identity",
+          "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort"
+        },
+        {
+          "method": "revokeDelegation",
+          "operation": "identity.principals.revoke_delegation",
+          "owner": "identity",
+          "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort"
+        },
         {
           "method": "acquire",
           "operation": "platform.policy_intents.acquire",
@@ -1928,11 +2012,20 @@
             "commerce.credit_accounts.resolve",
             "commerce.entitlements.check",
             "commerce.ledger.read",
+            "commerce.reservations.authorize_dispatch",
+            "commerce.reservations.budget_preview",
             "commerce.reservations.capture",
+            "commerce.reservations.capture_v2",
+            "commerce.reservations.record_overdraft_v2",
+            "commerce.reservations.refund_v2",
             "commerce.reservations.release",
+            "commerce.reservations.release_v2",
             "commerce.reservations.renew",
+            "commerce.reservations.renew_v2",
             "commerce.reservations.reserve",
-            "commerce.reservations.status"
+            "commerce.reservations.reserve_v2",
+            "commerce.reservations.status",
+            "commerce.reservations.status_v2"
           ],
           "community": [
             "community.visibility.check"
@@ -1944,7 +2037,8 @@
             "identity.consent.read",
             "identity.global_grants.evaluate",
             "identity.principal.resolve",
-            "identity.principals.validate"
+            "identity.principals.validate",
+            "identity.principals.validate_run_delegation"
           ],
           "platform": [
             "platform.erasure_review_source.requests",
@@ -1974,10 +2068,16 @@
           "ai.artifacts.visibility",
           "ai.at_risk_students_reader.count_below_threshold",
           "ai.chat_transcript.authority",
+          "ai.controllm.rate_cards.list",
+          "ai.controllm.rate_cards.upsert",
+          "ai.controllm.reconciliations.list",
+          "ai.controllm.reconciliations.resolve",
+          "ai.controllm.spend.read",
           "ai.crisis_detection_parser.parse",
           "ai.crisis_reporter.report",
           "ai.parent_digest_artifact_reader.for_task",
           "ai.runs.decide",
+          "ai.runs.events.read",
           "ai.runs.read",
           "ai.runs.request"
         ]
@@ -2069,11 +2169,20 @@
           "commerce.quota.delegations.assign",
           "commerce.quota.delegations.sublimit",
           "commerce.quota.delegations.transfer",
+          "commerce.reservations.authorize_dispatch",
+          "commerce.reservations.budget_preview",
           "commerce.reservations.capture",
+          "commerce.reservations.capture_v2",
+          "commerce.reservations.record_overdraft_v2",
+          "commerce.reservations.refund_v2",
           "commerce.reservations.release",
+          "commerce.reservations.release_v2",
           "commerce.reservations.renew",
+          "commerce.reservations.renew_v2",
           "commerce.reservations.reserve",
+          "commerce.reservations.reserve_v2",
           "commerce.reservations.status",
+          "commerce.reservations.status_v2",
           "commerce.tariffs.manage"
         ]
       }
@@ -2200,6 +2309,7 @@
         "events": {},
         "http": {
           "ai": [
+            "ai.runs.events.read",
             "ai.runs.request"
           ],
           "commerce": [
@@ -2216,6 +2326,8 @@
           ],
           "identity": [
             "identity.global_grants.evaluate",
+            "identity.principals.delegate_async_run",
+            "identity.principals.revoke_delegation",
             "identity.principals.validate"
           ],
           "platform": [
@@ -2353,8 +2465,11 @@
           "identity.global_grants.holders",
           "identity.guardianship.read",
           "identity.principal.resolve",
+          "identity.principals.delegate_async_run",
           "identity.principals.exchange",
-          "identity.principals.validate"
+          "identity.principals.revoke_delegation",
+          "identity.principals.validate",
+          "identity.principals.validate_run_delegation"
         ]
       }
     },

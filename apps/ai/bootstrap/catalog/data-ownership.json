@@ -3,7 +3,7 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 209,
+    "module_migrations": 211,
     "root_migrations": 2,
     "package_migrations": 19,
     "models": 162,
@@ -13,11 +13,11 @@
       "absent_table_reference": 2,
       "constraint": 266,
       "extension": 1,
-      "function": 129,
+      "function": 132,
       "partition_family": 3,
       "sequence": 130,
-      "table": 322,
-      "trigger": 99
+      "table": 329,
+      "trigger": 104
     },
     "links": 3805,
     "foreign_keys": 425,
@@ -2428,6 +2428,230 @@
       "status": "source_declared",
       "owning_slice": "F03",
       "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:cllm_rate_cards",
+      "name": "cllm_rate_cards",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cllm_credit_policies",
+      "name": "cllm_credit_policies",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cllm_policy_accounts",
+      "name": "cllm_policy_accounts",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cllm_metering_records",
+      "name": "cllm_metering_records",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cllm_external_effect_intents",
+      "name": "cllm_external_effect_intents",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:cllm_reconciliation_events",
+      "name": "cllm_reconciliation_events",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "trigger:cllm_rate_cards.cllm_rate_cards_immutable",
+      "name": "cllm_rate_cards.cllm_rate_cards_immutable",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "status": "installed",
+      "parent_object": "table:cllm_rate_cards",
+      "function_owner": "AiCore",
+      "function_object": "function:cllm_reject_immutable_mutation"
+    },
+    {
+      "id": "trigger:cllm_credit_policies.cllm_credit_policies_immutable",
+      "name": "cllm_credit_policies.cllm_credit_policies_immutable",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "status": "installed",
+      "parent_object": "table:cllm_credit_policies",
+      "function_owner": "AiCore",
+      "function_object": "function:cllm_reject_immutable_mutation"
+    },
+    {
+      "id": "trigger:cllm_metering_records.trg_cllm_metering_records_enforce_transitions",
+      "name": "cllm_metering_records.trg_cllm_metering_records_enforce_transitions",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "status": "installed",
+      "parent_object": "table:cllm_metering_records",
+      "function_owner": "AiCore",
+      "function_object": "function:cllm_metering_records_enforce_transitions"
+    },
+    {
+      "id": "trigger:cllm_reconciliation_events.cllm_reconciliation_events_immutable",
+      "name": "cllm_reconciliation_events.cllm_reconciliation_events_immutable",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "status": "installed",
+      "parent_object": "table:cllm_reconciliation_events",
+      "function_owner": "AiCore",
+      "function_object": "function:cllm_reject_immutable_mutation"
+    },
+    {
+      "id": "function:cllm_reject_immutable_mutation",
+      "name": "cllm_reject_immutable_mutation",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "status": "installed",
+      "identity_arguments": ""
+    },
+    {
+      "id": "function:cllm_metering_records_enforce_transitions",
+      "name": "cllm_metering_records_enforce_transitions",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+        "target_role": "ai_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "status": "installed",
+      "identity_arguments": ""
     }
   ],
   "migrations": [
@@ -3115,6 +3339,39 @@
       "candidates": [],
       "up_reachable_methods": [
         "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_12_04_000300_install_controllm_schema.php",
+      "sha256": "f8da57663bdaf36c77a25860dcfaafde5993505e9b7567eb040f33ce48179c8f",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:cllm_rate_cards",
+        "table:cllm_credit_policies",
+        "table:cllm_policy_accounts",
+        "table:cllm_metering_records",
+        "table:cllm_external_effect_intents",
+        "table:cllm_reconciliation_events",
+        "trigger:cllm_rate_cards.cllm_rate_cards_immutable",
+        "trigger:cllm_credit_policies.cllm_credit_policies_immutable",
+        "trigger:cllm_metering_records.trg_cllm_metering_records_enforce_transitions",
+        "trigger:cllm_reconciliation_events.cllm_reconciliation_events_immutable",
+        "function:cllm_reject_immutable_mutation",
+        "function:cllm_metering_records_enforce_transitions"
+      ],
+      "alters": [
+        "table:ai_run_intents",
+        "table:ai_run_executions"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "packageMigration"
       ],
       "effect": "schema"
     }

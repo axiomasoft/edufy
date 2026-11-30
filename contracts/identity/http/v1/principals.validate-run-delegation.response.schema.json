@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/principals.validate-run-delegation.response.schema.json",
+  "title": "identity.principals.validate_run_delegation response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "account_id",
+            "session_revision",
+            "principal_revision",
+            "expires_at",
+            "credential_type",
+            "school_id",
+            "run_id",
+            "operation"
+          ],
+          "properties": {
+            "account_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "session_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "principal_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "credential_type": {
+              "const": "async_run_delegation",
+              "description": "Identity-authenticated async run delegation record bound to a single (school_id, run_id, operation) tuple."
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "run_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "operation": {
+              "type": "string",
+              "enum": [
+                "ai.runs.request",
+                "ai.runs.read",
+                "ai.runs.decide",
+                "ai.runs.events.read"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

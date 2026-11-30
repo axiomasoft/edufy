@@ -66,7 +66,13 @@ final readonly class RunRequestsHandlers
         );
         $observations = new RunRequestObservations($deadline);
         $observations->requireBudget(Deadline::MIN_CALL_BUDGET_MS, 'identity.principal');
-        $actor = $this->principals->accountId($request->actorCredential, $key->id, $request->operation->id);
+        $runId = $data['input']['run_id'] ?? null;
+        if ($runId !== null && (! is_string($runId) || ! Str::isUuid($runId))) {
+            throw new WireException(ErrorCode::Invalid);
+        }
+        $actor = $runId !== null
+            ? $this->principals->accountIdForRun($request->actorCredential, $key->id, $runId, $request->operation->id)
+            : $this->principals->accountId($request->actorCredential, $key->id, $request->operation->id);
         if (($data['initiated_by'] ?? $actor) !== $actor || ($data['credit_account_id'] ?? null) !== null) {
             throw new WireException(ErrorCode::Forbidden);
         }
@@ -81,16 +87,24 @@ final readonly class RunRequestsHandlers
             || strlen(json_encode($data['input'], JSON_THROW_ON_ERROR)) > 65536) {
             throw new WireException(ErrorCode::Invalid);
         }
-        $this->tenant->runFor($key, function () use ($actor, $key, $observations): void {
-            if (! $observations->rememberMembership($key->id, $actor, fn () => $this->memberships->inSchool($actor, $key->id))->hasMembership()) {
+        $context = $data['service_context'] ?? 'school_lesson';
+        $this->tenant->runFor($key, function () use ($actor, $key, $observations, $context): void {
+            $membership = $observations->rememberMembership($key->id, $actor, fn () => $this->memberships->inSchool($actor, $key->id));
+            if (! $membership->hasMembership() || ($context === 'home_homework' && ! ($membership->student || $membership->parent))
+                || ($context === 'tutor_workspace' && ! ($membership->staffVerified && in_array('tutor', $membership->positions, true)))) {
                 throw new WireException(ErrorCode::Forbidden);
             }
         });
         // Wire callers cannot set the charge. Leaving the estimate unset makes StartAgentRun use
         // the AI catalog; owner-computed estimates (such as media minutes) stay on native workflows.
         // The original wire body, including its estimate, still binds the idempotent admission.
+        $input = $data['input'];
+        unset($input['service_context']);
+        if (isset($data['service_context'])) {
+            $input['service_context'] = $context;
+        }
         $run = new AgentRunRequest(
-            agentCode: $code, schoolId: $key->id, input: $data['input'],
+            agentCode: $code, schoolId: $key->id, input: $input,
             subjectType: $data['subject_type'] ?? null, subjectId: $data['subject_id'] ?? null,
             studentId: $data['student_id'] ?? null, initiatedBy: $actor,
             externalSessionId: $data['external_session_id'] ?? null,

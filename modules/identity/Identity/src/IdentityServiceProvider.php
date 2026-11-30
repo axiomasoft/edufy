@@ -108,6 +108,7 @@ final class IdentityServiceProvider extends ServiceProvider
                 return app(PrincipalHandlers::class)->exchange($request, $session['id'] ?? null, $session['account_id'] ?? null);
             });
             $handlers->bind('identity.principals.validate', fn ($request) => app(PrincipalHandlers::class)->validate($request));
+            app(PrincipalHandlers::class)->bindRunDelegations($handlers);
             $handlers->bind('identity.contacts.resolve', fn ($request) => app(ContactHandlers::class)->resolve($request));
 
             $handlers->bind('identity.principal.resolve', fn ($request) => app(PrincipalHandlers::class)->resolve($request));

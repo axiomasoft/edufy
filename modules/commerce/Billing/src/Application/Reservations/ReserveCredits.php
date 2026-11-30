@@ -60,18 +60,29 @@ final readonly class ReserveCredits
                 }
                 $accountRef = $account->id;
                 $now = CarbonImmutable::now();
-                $live = (int) Reservation::query()->where('account_ref', $accountRef)->whereIn('state', ['reserved', 'expired'])
+                $live = (string) Reservation::query()->where('account_ref', $accountRef)->whereIn('state', ['reserved', 'expired'])
                     ->sum('amount_minor');
-                $balanceMinor = (int) bcmul((string) $account->balance, '10000', 0);
-                if ($balanceMinor - $live < $amountMinor) {
+                $balanceMinor = bcmul((string) $account->balance, '10000', 0);
+                if (bccomp(bcsub($balanceMinor, $live, 0), (string) $amountMinor, 0) < 0) {
                     throw new ReservationRejected('commerce.insufficient_credits');
                 }
 
-                return ['reservation' => Reservation::query()->create([
+                $writer = DB::table('trf_cutover_journal')->where(['space_id' => config('tariffler.space_id'), 'account_id' => $accountRef])->value('writer_owner');
+                if ($writer === 'tariffler') {
+                    throw new ReservationRejected('commerce.account_requires_tariffler');
+                }
+                $reservation = Reservation::query()->create([
                     'caller' => $caller, 'operation_id' => $operationId, 'request_hash' => $requestHash, 'account_ref' => $accountRef,
                     'amount_minor' => $amountMinor, 'currency' => self::CURRENCY, 'purpose' => $purpose, 'state' => 'reserved',
                     'lease_until' => $now->addSeconds($leaseSeconds),
-                ])->fresh(), 'replayed' => false];
+                ])->fresh();
+                DB::table('bil_reservation_routing')->insert([
+                    'reservation_id' => $reservation->id, 'canonical_version' => 'v1', 'financial_owner' => 'legacy',
+                    'caller_service' => $caller, 'account_id' => $accountRef, 'external_reserve_key' => $operationId,
+                    'canonical_request_hash' => $requestHash, 'state' => 'reserved', 'lease_expires_at' => $reservation->lease_until,
+                    'reserved_credits_minor' => (string) $amountMinor,
+                ]);
+                return ['reservation' => $reservation, 'replayed' => false];
             });
         } catch (UniqueConstraintViolationException) {
             // A concurrent retry of the same caller operation won the insert.

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.refund-v2.response.schema.json",
+  "title": "commerce.reservations.refund_v2 response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "reservation_id",
+            "state",
+            "refunded_credits_minor",
+            "settled_credits_minor",
+            "usage_revision",
+            "usage_revision_digest",
+            "effect_key",
+            "replayed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "state": {
+              "enum": [
+                "settled"
+              ]
+            },
+            "refunded_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "settled_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "usage_revision": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "usage_revision_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "effect_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "replayed": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

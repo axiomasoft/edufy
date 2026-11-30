@@ -271,6 +271,13 @@
           "port": "Journal\\Application\\Ports\\Ai\\AgentRunner",
           "method": "run",
           "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentRunner"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort",
+          "method": "requestRun",
+          "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\EdufyControLlmPort"
         }
       ],
       "examples": {
@@ -743,6 +750,483 @@
               "consent_ref": "identity:consent:01920000-0000-7000-8000-000000000004",
               "disclosure_required": true,
               "disclosure_policy_ref": "ai.disclosure.assistant-label.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.runs.events.read",
+      "method": "POST",
+      "path": "/internal/v1/run-events/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "runs.events.read.request.schema.json",
+      "responses": {
+        "200": "runs.events.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.runs.events.read",
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort",
+          "method": "readRunEvents",
+          "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\EdufyControLlmPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a010",
+          "correlation_id": "01960000-0000-7000-8000-00000000c010",
+          "causation_id": null,
+          "actor_credential": "opaque-delegated-ai-run-credential-example",
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01960000-0000-7000-8000-000000000001",
+            "purpose": "runs.events.read"
+          },
+          "reason": null,
+          "expected_revision": null,
+          "payload": {
+            "task_id": "01960000-0000-7000-8000-000000009001",
+            "run_id": "01960000-0000-7000-8000-000000001001",
+            "after_seq": 0,
+            "cursor": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a010",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "task_id": "01960000-0000-7000-8000-000000009001",
+              "status": "running",
+              "next_cursor": "cursor:v1:seq:3",
+              "error_code": null,
+              "events": [
+                {
+                  "seq": 1,
+                  "type": "status",
+                  "state": "running",
+                  "created_at": "2026-11-29T12:00:01Z"
+                },
+                {
+                  "seq": 2,
+                  "type": "text_delta",
+                  "text": "Clause 4.2 specifies payment within 10 business days.",
+                  "created_at": "2026-11-29T12:00:02Z"
+                },
+                {
+                  "seq": 3,
+                  "type": "tool_call",
+                  "tool": "office_prepare",
+                  "input": {
+                    "resource_id": "01960000-0000-7000-8000-000000004001",
+                    "read_token": "rt_01960000000070008000000000004001",
+                    "command": "text.replace_exact@1",
+                    "arguments": {
+                      "block_id": "blk_4_2",
+                      "expected_text": "15 business days",
+                      "replacement_text": "10 business days"
+                    }
+                  },
+                  "provider_tool_call_id": "call_01960000_1",
+                  "created_at": "2026-11-29T12:00:03Z"
+                }
+              ]
+            }
+          }
+        },
+        "request_page_2": {
+          "operation_id": "01960000-0000-7000-8000-00000000a011",
+          "correlation_id": "01960000-0000-7000-8000-00000000c011",
+          "causation_id": null,
+          "actor_credential": "opaque-delegated-ai-run-credential-example",
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01960000-0000-7000-8000-000000000001",
+            "purpose": "runs.events.read"
+          },
+          "reason": null,
+          "expected_revision": null,
+          "payload": {
+            "task_id": "01960000-0000-7000-8000-000000009001",
+            "run_id": "01960000-0000-7000-8000-000000001001",
+            "after_seq": 3,
+            "cursor": "cursor:v1:seq:3",
+            "limit": 100
+          }
+        },
+        "response_page_2_completed": {
+          "operation_id": "01960000-0000-7000-8000-00000000a011",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "task_id": "01960000-0000-7000-8000-000000009001",
+              "status": "completed",
+              "next_cursor": null,
+              "error_code": null,
+              "events": [
+                {
+                  "seq": 4,
+                  "type": "usage",
+                  "input_tokens": 420,
+                  "output_tokens": 115,
+                  "reasoning_tokens": 0,
+                  "cached_input_tokens": 64,
+                  "verified": true,
+                  "provider_receipt_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "created_at": "2026-11-29T12:00:04Z"
+                },
+                {
+                  "seq": 5,
+                  "type": "completed",
+                  "finish_reason": "stop",
+                  "created_at": "2026-11-29T12:00:04Z"
+                }
+              ]
+            }
+          }
+        },
+        "response_failed": {
+          "operation_id": "01960000-0000-7000-8000-00000000a012",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "task_id": "01960000-0000-7000-8000-000000009001",
+              "status": "failed",
+              "next_cursor": null,
+              "error_code": "budget_exceeded",
+              "events": [
+                {
+                  "seq": 4,
+                  "type": "failed",
+                  "error_code": "budget_exceeded",
+                  "retryable": false,
+                  "created_at": "2026-11-29T12:00:04Z"
+                }
+              ]
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01960000-0000-7000-8000-00000000a010",
+          "correlation_id": "01960000-0000-7000-8000-00000000c010",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/actor_credential",
+              "reason": "ai.delegation.invalid_or_expired"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai.controllm.reconciliations.list",
+      "method": "POST",
+      "path": "/internal/v1/controllm-reconciliations/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "controllm.reconciliations.list.request.schema.json",
+      "responses": {
+        "200": "controllm.reconciliations.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.controllm.reconciliations.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "correlation_id": "01960000-0000-7000-8000-00000000c020",
+          "causation_id": null,
+          "actor_credential": "opaque-admin-ai-credential-example",
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01960000-0000-7000-8000-000000000001",
+            "purpose": "controllm.reconciliations.list"
+          },
+          "reason": "admin_reconciliations_panel",
+          "expected_revision": null,
+          "payload": {
+            "school_id": "01960000-0000-7000-8000-000000000001",
+            "states": [
+              "unknown",
+              "settled_conservative",
+              "reconciled_overdraft"
+            ],
+            "limit": 50,
+            "cursor": null
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "items": [
+                {
+                  "record_id": "01960000-0000-7000-8000-000000006001",
+                  "logical_request_id": "01960000-0000-7000-8000-000000006101",
+                  "school_id": "01960000-0000-7000-8000-000000000001",
+                  "state": "settled_conservative",
+                  "reserved_credits_minor": "100",
+                  "settled_credits_minor": "100",
+                  "overdraft_credits_minor": "0",
+                  "refunded_credits_minor": "0",
+                  "absorbed_credits_minor": "0",
+                  "updated_at": "2026-11-29T12:05:00Z"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "correlation_id": "01960000-0000-7000-8000-00000000c020",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/scope",
+              "reason": "ai.reconciliations.unauthorized"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai.controllm.reconciliations.resolve",
+      "method": "POST",
+      "path": "/internal/v1/controllm-reconciliations/resolve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "controllm.reconciliations.resolve.request.schema.json",
+      "responses": {
+        "200": "controllm.reconciliations.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.controllm.reconciliations.resolve",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a021",
+          "correlation_id": "01960000-0000-7000-8000-00000000c021",
+          "causation_id": null,
+          "actor_credential": "opaque-platform-admin-ai-credential-example",
+          "scope": {
+            "type": "platform",
+            "owner": "ai",
+            "id": null,
+            "purpose": "controllm.reconciliations.resolve"
+          },
+          "reason": "verified_late_provider_receipt_refund",
+          "expected_revision": null,
+          "payload": {
+            "record_id": "01960000-0000-7000-8000-000000006001",
+            "action": "apply_verified_receipt",
+            "provider_receipt_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "resolution_note": "Provider receipt verified; returning 40 minor credits (100 -> 60)."
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a021",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "record_id": "01960000-0000-7000-8000-000000006001",
+              "state": "settled",
+              "resolved_at": "2026-11-29T12:10:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "conflict",
+          "operation_id": "01960000-0000-7000-8000-00000000a021",
+          "correlation_id": "01960000-0000-7000-8000-00000000c021",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/record_id",
+              "reason": "ai.reconciliation.invalid_state_transition"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai.controllm.rate_cards.list",
+      "method": "POST",
+      "path": "/internal/v1/controllm-rate-cards/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "controllm.rate_cards.list.request.schema.json",
+      "responses": {
+        "200": "controllm.rate_cards.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.controllm.rate_cards.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "correlation_id": "01960000-0000-7000-8000-00000000c020",
+          "causation_id": null,
+          "actor_credential": "opaque-admin-ai-credential-example",
+          "scope": {
+            "type": "platform",
+            "owner": "ai",
+            "id": null,
+            "purpose": "controllm.rate_cards.list"
+          },
+          "reason": "controllm.rate_cards.list",
+          "expected_revision": null,
+          "payload": {
+            "limit": 50
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "items": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.controllm.rate_cards.upsert",
+      "method": "POST",
+      "path": "/internal/v1/controllm-rate-cards/upsert",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "controllm.rate_cards.upsert.request.schema.json",
+      "responses": {
+        "200": "controllm.rate_cards.upsert.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.controllm.rate_cards.upsert",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a021",
+          "correlation_id": "01960000-0000-7000-8000-00000000c021",
+          "causation_id": null,
+          "actor_credential": "opaque-platform-admin-ai-credential-example",
+          "scope": {
+            "type": "platform",
+            "owner": "ai",
+            "id": null,
+            "purpose": "controllm.rate_cards.upsert"
+          },
+          "reason": "controllm.rate_cards.upsert",
+          "expected_revision": null,
+          "payload": {
+            "rate_card_snapshot_signed": {
+              "issuer_id": "edufy-ai-core",
+              "issuer_key_id": "edufy-rate-issuer-test-v1",
+              "issued_at": "2026-01-01T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z",
+              "snapshot_sha256": "fc4d1cfd38606caf2490c4441a396866995cf2303801d1e92bd018729904cef3",
+              "canonical_snapshot_json": "{\"bound_evidence\":\"edufy:rate_card:ru-school-standard-2026:v1\",\"credit_policy\":{\"conversion_mode\":\"cost_multiplier\",\"credit_price_micros\":1000,\"credit_scale\":4,\"markup_bps\":2500,\"version\":1},\"currency\":\"RUB\",\"entry\":{\"audio_input_per_minute_micros\":0,\"audio_output_per_minute_micros\":0,\"billing_mode\":\"metered_api\",\"cache_create_micros\":0,\"cache_write_per_million_micros\":50000000,\"cached_input_per_million_micros\":10000000,\"embedding_per_million_micros\":0,\"fixed_call_micros\":0,\"input_per_million_micros\":40000000,\"model\":\"gpt-4.1-mini\",\"output_per_million_micros\":160000000,\"per_image_micros\":0,\"per_ocr_page_micros\":0,\"provider\":\"openai\",\"reasoning_per_million_micros\":160000000,\"storage_per_token_hour_micros\":0,\"supports_max_output_tokens\":true,\"supports_max_reasoning_tokens\":true,\"thinking_included_in_output\":false},\"issuer_key_id\":\"edufy-rate-issuer-test-v1\",\"schema_version\":1,\"signature\":\"ed25519:edufy-rate-issuer-test-v1:zS9k5S4ibN43wmu04IrqnP4+5I7BYzzzX+VLLW6bwEPBo5nuvKb/MwOhGZHycoJTiYYkuIIuxJ5VIz4cYPJZBA==\",\"slug\":\"ru-school-standard-2026\",\"valid_from\":\"2026-01-01T00:00:00Z\",\"valid_until\":\"2027-01-01T00:00:00Z\",\"version\":1}",
+              "signature_base64": "2wSa9GfxlD0Ke+vB+lEqr2cV+0gwtrXQumqDGPxpyXeehSK537eX53WwAuc7wMrJXkcps4luoOJX3RS2yFmgDQ=="
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a021",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "snapshot_sha256": "fc4d1cfd38606caf2490c4441a396866995cf2303801d1e92bd018729904cef3"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.controllm.spend.read",
+      "method": "POST",
+      "path": "/internal/v1/controllm-spend/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "controllm.spend.read.request.schema.json",
+      "responses": {
+        "200": "controllm.spend.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.controllm.spend.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "correlation_id": "01960000-0000-7000-8000-00000000c020",
+          "causation_id": null,
+          "actor_credential": "opaque-admin-ai-credential-example",
+          "scope": {
+            "type": "platform",
+            "owner": "ai",
+            "id": null,
+            "purpose": "controllm.spend.read"
+          },
+          "reason": "controllm.spend.read",
+          "expected_revision": null,
+          "payload": {
+            "school_id": "01960000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a020",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "school_id": "01960000-0000-7000-8000-000000000001",
+              "settled_credits_minor": "0"
             }
           }
         }

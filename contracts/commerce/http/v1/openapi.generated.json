@@ -621,6 +621,96 @@
                 "x-edufy-timeout-class": "sensitive"
             }
         },
+        "/internal/v1/reservations/authorize-dispatch": {
+            "post": {
+                "operationId": "commerce.reservations.authorize_dispatch",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.authorize-dispatch.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.authorize-dispatch.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/budget-preview": {
+            "post": {
+                "operationId": "commerce.reservations.budget_preview",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.budget-preview.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.budget-preview.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
         "/internal/v1/reservations/capture": {
             "post": {
                 "operationId": "commerce.reservations.capture",
@@ -663,6 +753,141 @@
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
                 "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/capture-v2": {
+            "post": {
+                "operationId": "commerce.reservations.capture_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.capture-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.capture-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/record-overdraft-v2": {
+            "post": {
+                "operationId": "commerce.reservations.record_overdraft_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.record-overdraft-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.record-overdraft-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/refund-v2": {
+            "post": {
+                "operationId": "commerce.reservations.refund_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.refund-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.refund-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
                 "x-edufy-timeout-class": "sensitive"
             }
         },
@@ -712,6 +937,51 @@
                 "x-edufy-timeout-class": "sensitive"
             }
         },
+        "/internal/v1/reservations/release-v2": {
+            "post": {
+                "operationId": "commerce.reservations.release_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.release-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.release-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
         "/internal/v1/reservations/renew": {
             "post": {
                 "operationId": "commerce.reservations.renew",
@@ -754,6 +1024,51 @@
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
                 "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/renew-v2": {
+            "post": {
+                "operationId": "commerce.reservations.renew_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.renew-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.renew-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
                 "x-edufy-timeout-class": "sensitive"
             }
         },
@@ -803,6 +1118,51 @@
                 "x-edufy-timeout-class": "sensitive"
             }
         },
+        "/internal/v1/reservations/reserve-v2": {
+            "post": {
+                "operationId": "commerce.reservations.reserve_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.reserve-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.reserve-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
         "/internal/v1/reservations/status": {
             "post": {
                 "operationId": "commerce.reservations.status",
@@ -845,6 +1205,51 @@
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
                 "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/reservations/status-v2": {
+            "post": {
+                "operationId": "commerce.reservations.status_v2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.status-v2.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.status-v2.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
                 "x-edufy-timeout-class": "default"
             }
         },

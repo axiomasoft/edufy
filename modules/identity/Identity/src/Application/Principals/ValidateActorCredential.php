@@ -8,6 +8,7 @@ use Identity\Application\Sessions\IdentityAudience;
 use Identity\Domain\Models\ActorCredential;
 use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 
@@ -45,7 +46,7 @@ final class ValidateActorCredential
                 || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true))) {
                 return null;
             }
-        } elseif (! $this->authorized($row, $schoolId, $operation)) {
+        } elseif (($authorization['type'] ?? null) === 'async_run_delegation' || ! $this->authorized($row, $schoolId, $operation)) {
             return null;
         }
 
@@ -61,6 +62,89 @@ final class ValidateActorCredential
         }
 
         return $authorization === null ? $facts : [...$facts, 'school_id' => $schoolId, 'operation' => $operation];
+    }
+
+    public function delegateAsyncRun(#[SensitiveParameter] string $credential, string $caller, array $request): ?array
+    {
+        $schoolId = $request['school_id'];
+        $permissions = $request['permissions'];
+        $source = ActorCredential::query()->where('credential_hash', hash('sha256', $credential))->first();
+        if ($caller !== 'files' || $source === null || ! $this->current($source, 'school')
+            || ! $this->authorized($source, $schoolId, null)
+            || $permissions !== ['app.vaulter.ai.use']
+            || array_diff($permissions, $source->authorization['permissions']) !== []
+            || $request['audience'] !== 'ai' || ! Str::isUuid($request['run_id'])
+            || $request['operations'] === [] || array_diff($request['operations'], ['ai.runs.request', 'ai.runs.read', 'ai.runs.events.read']) !== []
+            || $request['ttl_seconds'] < 30 || $request['ttl_seconds'] > 900) {
+            return null;
+        }
+        return DB::transaction(function () use ($source, $caller, $schoolId, $permissions, $request): ?array {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['async_run:'.$schoolId.':'.$request['run_id']]);
+            $locked = ActorCredential::query()->whereKey($source->id)->lockForUpdate()->first();
+            if ($locked === null || ! $this->stillCurrent($source)) {
+                return null;
+            }
+            $now = now();
+            $session = LoginSession::query()->whereKey($source->session_id)->lockForUpdate()->firstOrFail();
+            if ($session->revoked_at !== null || $session->revision !== $source->session_revision || $session->expires_at->lte($now)) {
+                return null;
+            }
+            $expires = $now->copy()->addSeconds($request['ttl_seconds'])->min($source->expires_at)->min($session->expires_at);
+            $previous = ActorCredential::query()->where('authorization->type', 'async_run_delegation')
+                ->where('authorization->school_id', $schoolId)->where('authorization->run_id', $request['run_id']);
+            $prior = (clone $previous)->first();
+            if ($prior !== null && ($prior->account_id !== $source->account_id || $prior->source_credential_id !== $source->id)) {
+                return null;
+            }
+            // Reissuance after a lost query response rotates the unrecoverable secret.
+            $previous->whereNull('revoked_at')->update(['revoked_at' => $now]);
+            $secret = bin2hex(random_bytes(32));
+            $scope = ['type' => 'async_run_delegation', 'issuer_service' => $caller, 'run_id' => $request['run_id'],
+                'school_id' => $schoolId, 'permissions' => $permissions, 'operations' => $request['operations']];
+            $row = ActorCredential::query()->create([
+                'credential_hash' => hash('sha256', $secret), 'audience' => 'ai', 'account_id' => $source->account_id,
+                'session_id' => $source->session_id, 'session_revision' => $source->session_revision,
+                'principal_revision' => $source->principal_revision, 'source_credential_id' => $source->id,
+                'authorization' => $scope, 'expires_at' => $expires, 'created_at' => $now,
+            ]);
+            return ['delegation_id' => $row->id, 'actor_credential' => $secret, 'credential_type' => $scope['type'],
+                'audience' => 'ai', 'school_id' => $schoolId, 'run_id' => $request['run_id'], 'account_id' => $row->account_id,
+                'operations' => $scope['operations'], 'expires_at' => $expires->toIso8601ZuluString()];
+        });
+    }
+
+    public function validateRunDelegation(#[SensitiveParameter] string $credential, string $audience, string $schoolId,
+        string $runId, string $operation): ?array
+    {
+        $row = ActorCredential::query()->where('credential_hash', hash('sha256', $credential))->first();
+        if ($row === null || $audience !== 'ai' || ! $this->current($row, $audience)
+            || ($row->authorization['type'] ?? null) !== 'async_run_delegation'
+            || ($row->authorization['run_id'] ?? null) !== $runId || $row->created_at->addSeconds(900)->lt($row->expires_at)
+            || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide', 'ai.runs.events.read'], true)
+            || ! $this->authorized($row, $schoolId, $operation)) {
+            return null;
+        }
+        $session = LoginSession::query()->find($row->session_id);
+        if ($session === null || $row->expires_at->gt($session->expires_at)) {
+            return null;
+        }
+        return ['account_id' => $row->account_id, 'session_revision' => $row->session_revision,
+            'principal_revision' => $row->principal_revision, 'expires_at' => $row->expires_at->toIso8601ZuluString(),
+            'credential_type' => 'async_run_delegation', 'school_id' => $schoolId, 'run_id' => $runId, 'operation' => $operation];
+    }
+
+    public function revokeDelegation(string $id, string $schoolId, string $runId, string $caller): ?array
+    {
+        $row = ActorCredential::query()->whereKey($id)->where('authorization->type', 'async_run_delegation')
+            ->where('authorization->issuer_service', $caller)->where('authorization->school_id', $schoolId)
+            ->where('authorization->run_id', $runId)->lockForUpdate()->first();
+        if ($row === null) {
+            return null;
+        }
+        if ($row->revoked_at === null) {
+            $row->forceFill(['revoked_at' => now()])->save();
+        }
+        return ['delegation_id' => $id, 'run_id' => $runId, 'revoked' => true, 'revoked_at' => $row->revoked_at->toIso8601ZuluString()];
     }
 
     private function current(ActorCredential $row, string $audience): bool
@@ -97,12 +181,15 @@ final class ValidateActorCredential
                 return false;
             }
         } elseif ($row->audience === 'ai') {
-            // No issuer exposes this path. These are storage/consumption invariants for a future policy-backed issuer.
             if ($row->source_credential_id === null || $operation === null || ! in_array($operation, $scope['operations'], true)) {
                 return false;
             }
+            $allowedOperations = ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'];
+            if (($scope['type'] ?? null) === 'async_run_delegation') {
+                $allowedOperations[] = 'ai.runs.events.read';
+            }
             foreach ($scope['operations'] as $allowed) {
-                if (! in_array($allowed, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true)) {
+                if (! in_array($allowed, $allowedOperations, true)) {
                     return false;
                 }
             }

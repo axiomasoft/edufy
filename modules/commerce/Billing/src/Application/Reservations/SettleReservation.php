@@ -41,6 +41,10 @@ final readonly class SettleReservation
             $row->forceFill(['state' => 'captured', 'captured_minor' => $amountMinor, 'settled_at' => CarbonImmutable::now(), 'revision' => $row->revision + 1])->save();
             $this->ledger->consume($row->account_ref, bcdiv((string) $amountMinor, '10000', 4), self::REFERENCE_TYPE, $row->id);
 
+            DB::table('bil_reservation_routing')->where('reservation_id', $row->id)->update([
+                'state' => $row->state, 'state_version' => $row->revision, 'lease_expires_at' => $row->lease_until,
+            ]);
+
             return $row;
         });
     }
@@ -56,6 +60,10 @@ final readonly class SettleReservation
                 throw new ReservationRejected('commerce.reservation_already_'.$row->state);
             }
             $row->forceFill(['state' => 'released', 'settled_at' => CarbonImmutable::now(), 'revision' => $row->revision + 1])->save();
+
+            DB::table('bil_reservation_routing')->where('reservation_id', $row->id)->update([
+                'state' => $row->state, 'state_version' => $row->revision, 'lease_expires_at' => $row->lease_until,
+            ]);
 
             return $row;
         });
@@ -81,6 +89,10 @@ final readonly class SettleReservation
                 $row->forceFill(['lease_until' => $until, 'revision' => $row->revision + 1])->save();
             }
 
+            DB::table('bil_reservation_routing')->where('reservation_id', $row->id)->update([
+                'state' => $row->state, 'state_version' => $row->revision, 'lease_expires_at' => $row->lease_until,
+            ]);
+
             return $row;
         });
     }
@@ -92,11 +104,30 @@ final readonly class SettleReservation
         if ($row === null) {
             throw new ReservationRejected('commerce.reservation_not_found', notFound: true);
         }
+        $this->assertLegacyRoute($row);
         if ($row->state === 'reserved' && $row->lease_until <= CarbonImmutable::now()) {
             $row->state = 'expired';
         }
 
         return $row;
+    }
+
+    private function assertLegacyRoute(Reservation $row): void
+    {
+        $routes = DB::table('bil_reservation_routing');
+        $route = (clone $routes)->where('reservation_id', $row->id)->first();
+        // A concurrently deployed v1 binary can create a new hold after the migration's backfill.
+        if ($route === null) {
+            $routes->insertOrIgnore(['reservation_id' => $row->id, 'canonical_version' => 'v1', 'financial_owner' => 'legacy',
+                'caller_service' => $row->caller, 'account_id' => $row->account_ref, 'external_reserve_key' => $row->operation_id,
+                'canonical_request_hash' => $row->request_hash, 'state_version' => $row->revision, 'state' => $row->state,
+                'lease_expires_at' => $row->lease_until, 'reserved_credits_minor' => $row->amount_minor]);
+            $route = $routes->where('reservation_id', $row->id)->first();
+        }
+        if ($route === null || $route->canonical_version !== 'v1' || $route->financial_owner !== 'legacy'
+            || $route->caller_service !== $row->caller || $route->account_id !== $row->account_ref) {
+            throw new ReservationRejected('commerce.reservation_route_mismatch');
+        }
     }
 
     private function locked(string $caller, string $reservationId): Reservation
@@ -106,6 +137,7 @@ final readonly class SettleReservation
             throw new ReservationRejected('commerce.reservation_not_found', notFound: true);
         }
 
+        $this->assertLegacyRoute($row);
         return $row;
     }
 }

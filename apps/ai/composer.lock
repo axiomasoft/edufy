@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "52ffd2ca2769fe75b0711b474332712d",
+    "content-hash": "a6252bc8e782d1392727bd1057a13463",
     "packages": [
         {
             "name": "agentools/platform-core",
@@ -134,6 +134,101 @@
             }
         },
         {
+            "name": "axiomasoft/controllm",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/controllm/packages/core",
+                "reference": "204a5529de11b2a85ba8af3cd27ff5820dd48cef"
+            },
+            "require": {
+                "axiomasoft/controllm-contracts": "^0.1.0",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "brick/math": "^1.0",
+                "ext-bcmath": "*",
+                "ext-pdo": "*",
+                "ext-pdo_pgsql": "*",
+                "ext-sodium": "*",
+                "illuminate/console": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.6",
+                "ramsey/uuid": "^4.7"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "ControLLM\\ControLLMServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "ControLLM\\": "src/"
+                },
+                "classmap": [
+                    "src/Ledger/ReservationCoordinator.php",
+                    "src/Ledger/NullQuotaDebitPort.php",
+                    "src/Ledger/UnknownPolicyGuard.php"
+                ]
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "ControLLM\\Core\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "ControLLM core domain — Ed25519 signed rate cards, 15-state PG FSM, Tx0 receipt store, reservation coordinator, and spend analytics.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/controllm-contracts",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/controllm/packages/contracts",
+                "reference": "f2426d520488d113a7c09b2b3e93d1d6f153ca03"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "brick/math": "^1.0",
+                "ext-bcmath": "*",
+                "ext-sodium": "*",
+                "php": ">=8.5 <8.7"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ControLLM\\Contracts\\": "src/"
+                },
+                "classmap": [
+                    "src/Contracts/QuotaDebitPort.php",
+                    "src/Contracts/RateCardRepository.php",
+                    "src/Contracts/UsageNormalizer.php"
+                ]
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "ControLLM\\Contracts\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Zero-float AI usage normalization, canonical JSON, dual valuation, output clamping, and SPI contracts for ControLLM.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "axiomasoft/packman",
             "version": "0.1.2",
             "dist": {
@@ -221,6 +316,133 @@
             }
         },
         {
+            "name": "axiomasoft/packman-plugins",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/plugins",
+                "reference": "82ac1ce6c83925e0e46977f5079f0d7b9e00f406"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4"
+            },
+            "conflict": {
+                "axiomasoft/packman-schema": "<0.1.1"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional schema ownership integration for plugins declaring owned schema nouns."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "plugins"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Plugins\\Laravel\\PluginsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Plugins\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Plugins\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman intra-package plugin graph compiler, capabilities, typed slots, and immutable contribution registry.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-schema",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/schema",
+                "reference": "2e7af752d057c7e797edd3825d5b2533429e39a4"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "schema"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Schema\\Laravel\\SchemaServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Schema\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Schema\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman schema governance, schema sets, table ownership, prefix fingerprinting, PostgreSQL constraint naming, and step compiler.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "axiomasoft/tenant",
             "version": "1.0.0",
             "dist": {
@@ -294,6 +516,9 @@
                 "laravel/framework": "^12.0 || ^13.0",
                 "league/flysystem-local": "^3.0",
                 "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/tenant-postgres": "Provides SchemaSearchPath and PostgreSQL physical isolation ownership (^1.0)."
             },
             "type": "library",
             "extra": {
@@ -787,11 +1012,16 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/ai/AiCore",
-                "reference": "dd8065c428a6184b11def6feae96da2d09a7e2c4"
+                "reference": "e18274a13a3e0d340536b2ad7aa949f58f098a5b"
             },
             "require": {
                 "agentools/platform-core": "dev-main",
                 "agentools/sdk": "dev-main",
+                "axiomasoft/controllm": "0.1.0",
+                "axiomasoft/controllm-contracts": "0.1.0",
+                "axiomasoft/packman": "0.1.2",
+                "axiomasoft/packman-plugins": "0.1.2",
+                "axiomasoft/packman-schema": "0.1.2",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
@@ -838,7 +1068,10 @@
                     "AiCore\\": "src/",
                     "AiCore\\Database\\Seeders\\": "database/seeders/",
                     "AiCore\\Database\\Factories\\": "database/factories/"
-                }
+                },
+                "classmap": [
+                    "src/Infrastructure/ControLLM/EdufyTarifflerQuotaDebitAdapter.php"
+                ]
             },
             "autoload-dev": {
                 "psr-4": {

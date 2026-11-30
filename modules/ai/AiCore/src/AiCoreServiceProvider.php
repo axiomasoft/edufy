@@ -157,7 +157,7 @@ use AiCore\Infrastructure\Unavailable\ContentLibrarySegmentUnavailable;
 use AiCore\Infrastructure\Unavailable\ContentSessionKnowledgeUnavailable;
 use AiCore\Infrastructure\Unavailable\ContentTopicResolutionUnavailable;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableAgentRuntimeUsageFeed;
-use AiCore\Infrastructure\Unavailable\Domain\UnavailableProviderMonetaryCost;
+use AiCore\Infrastructure\ControLLM\ControLlmMonetaryCostReader;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableSchoolAiUsageReadAuthority;
 use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
@@ -217,6 +217,12 @@ final class AiCoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        config(['packman.schema.auto_load_migrations' => false]);
+        $this->app->singleton(Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class, fn ($app) =>
+            new Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter($this->commerceClient($app)));
+        $this->app->scoped(Infrastructure\Voice\Drivers\LoqumVoiceSessionDriver::class);
+        $this->app->singleton(\ControLLM\Receipts\ReceiptStore::class, fn () =>
+            new \ControLLM\Receipts\ReceiptStore(config('controllm.receipts_path'), DB::connection()));
         $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
         $this->app->scoped(PersonalArtifactWriter::class, AuthorizedPersonalArtifactWriter::class);
         $this->registerUnavailableAdapters();
@@ -453,6 +459,8 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function () {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'ai');
+            (new Presentation\Internal\ControLlmHandlers($this->identityClient($this->app)))->bind($handlers);
+            $handlers->bind('ai.runs.events.read', fn ($r) => $this->app->make(Presentation\Internal\RunEventsHandlers::class)->read($r));
             $runs = $this->app->make(Presentation\Internal\RunsHandlers::class);
             $requests = $this->app->make(Presentation\Internal\RunRequestsHandlers::class);
             $handlers->bind('ai.runs.request',
@@ -543,6 +551,8 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return $client === null ? new SchoolCrisisStakeholderReader : new HttpCrisisStakeholderReader($client, $app->make(TenantContext::class));
         });
+        $this->app->when(\AiCore\Application\Run\MaintainRunLeases::class)->needs(CommerceReservations::class)->give(fn ($app) =>
+            new Infrastructure\ControLLM\RunLeaseReservations($app->make(CommerceReservations::class), $app->make(Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class)));
         $this->app->bind(CommerceReservations::class, fn (Application $app): CommerceReservations => $this->billingClient($app) ?? new CommerceReservationsUnavailable);
         // Paid runs always use intents; an unconfigured Commerce client refuses admission.
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
@@ -569,7 +579,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
         $this->app->bindIf(SchoolAiUsageReadAuthorityPort::class, UnavailableSchoolAiUsageReadAuthority::class);
         $this->app->bindIf(AgentRuntimeUsageFeedPort::class, UnavailableAgentRuntimeUsageFeed::class);
-        $this->app->bindIf(ProviderMonetaryCostPort::class, UnavailableProviderMonetaryCost::class);
+        $this->app->bindIf(ProviderMonetaryCostPort::class, ControLlmMonetaryCostReader::class);
         $this->app->bindIf(Contracts\Lessons\LessonPackProducerPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonPackProducer::class);
         $this->app->bindIf(Contracts\Lessons\LessonSubjectAudiencePort::class, Infrastructure\Unavailable\Domain\UnavailableLessonSubjectAudience::class);
         $this->app->bindIf(Contracts\Lessons\LessonTimetableSlotPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonTimetableSlot::class);
@@ -592,7 +602,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Journey\TextLearningJourneyPort::class, Infrastructure\Unavailable\Domain\UnavailableTextLearningJourney::class);
         $this->app->bindIf(Contracts\Journey\TextJourneyRecoveryPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyRecovery::class);
         $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission::class);
-        $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\Unavailable\Domain\UnavailableMultiDeploymentRouting::class);
+        $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\ControLLM\ControLlmMultiDeploymentRouter::class);
         $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Unavailable\Domain\UnavailableLiveVoiceContinuity::class);
         $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);

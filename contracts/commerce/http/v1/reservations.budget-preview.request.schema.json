@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.budget-preview.request.schema.json",
+  "title": "commerce.reservations.budget_preview request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "account_ref",
+        "service_context",
+        "feature_key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "account_ref": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "service_context": {
+          "enum": [
+            "school_lesson",
+            "home_homework",
+            "tutor_workspace"
+          ]
+        },
+        "feature_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "beneficiary_ref": {
+          "type": "string",
+          "pattern": "^(school|student|parent|tutor|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "actor_ref": {
+          "type": "string",
+          "pattern": "^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

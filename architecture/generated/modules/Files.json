@@ -1,6 +1,30 @@
 {
   "consumes_http": [
     {
+      "method": "readRunEvents",
+      "operation": "ai.runs.events.read",
+      "owner": "ai",
+      "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort"
+    },
+    {
+      "method": "requestRun",
+      "operation": "ai.runs.request",
+      "owner": "ai",
+      "port": "Files\\Application\\Ports\\Ai\\AiRunClientPort"
+    },
+    {
+      "method": "delegateAsyncRun",
+      "operation": "identity.principals.delegate_async_run",
+      "owner": "identity",
+      "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort"
+    },
+    {
+      "method": "revokeDelegation",
+      "operation": "identity.principals.revoke_delegation",
+      "owner": "identity",
+      "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort"
+    },
+    {
       "method": "acquire",
       "operation": "platform.policy_intents.acquire",
       "owner": "platform",

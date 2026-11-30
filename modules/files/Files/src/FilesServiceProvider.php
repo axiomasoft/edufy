@@ -253,6 +253,7 @@ final class FilesServiceProvider extends ServiceProvider
                 Ai\EdufyControLlmPort::wireClient($app->make(ContractCatalog::class)),
                 $app->make(Ai\VaulterAiTurnAttemptStore::class), $app->make(Ai\ActorCredentialProvider::class),
                 $parameters['identity'] ?? null, $parameters['schoolId'] ?? '', $parameters['actorId'] ?? '',
+                emitServiceContext: true,
             );
         });
         $this->app->alias(LlmPort::class, Application\Ports\Ai\AiRunClientPort::class);

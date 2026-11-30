@@ -992,6 +992,248 @@
           }
         }
       }
+    },
+    {
+      "id": "identity.principals.validate_run_delegation",
+      "method": "POST",
+      "path": "/internal/v1/principals/validate-run-delegation",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "principals.validate-run-delegation.request.schema.json",
+      "responses": {
+        "200": "principals.validate-run-delegation.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:identity.principals.validate_run_delegation",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ActorPrincipal",
+          "method": "accountIdForRun",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpActorPrincipal"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a030",
+          "correlation_id": "01960000-0000-7000-8000-00000000c030",
+          "causation_id": null,
+          "actor_credential": "opaque-delegated-ai-run-credential-example",
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "principals.validate_run_delegation"
+          },
+          "reason": null,
+          "expected_revision": null,
+          "payload": {
+            "audience": "ai",
+            "school_id": "01960000-0000-7000-8000-000000000001",
+            "run_id": "01960000-0000-7000-8000-000000001001",
+            "operation": "ai.runs.events.read"
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a030",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "account_id": "01960000-0000-7000-8000-000000000055",
+              "session_revision": 3,
+              "principal_revision": 2,
+              "expires_at": "2026-11-29T12:15:00Z",
+              "credential_type": "async_run_delegation",
+              "school_id": "01960000-0000-7000-8000-000000000001",
+              "run_id": "01960000-0000-7000-8000-000000001001",
+              "operation": "ai.runs.events.read"
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01960000-0000-7000-8000-00000000a030",
+          "correlation_id": "01960000-0000-7000-8000-00000000c030",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/run_id",
+              "reason": "identity.delegation.run_mismatch"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "identity.principals.delegate_async_run",
+      "method": "POST",
+      "path": "/internal/v1/principals/delegate-async-run",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "principals.delegate-async-run.request.schema.json",
+      "responses": {
+        "200": "principals.delegate-async-run.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:identity.principals.delegate_async_run",
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort",
+          "method": "delegateAsyncRun",
+          "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\FilesRunDelegationCredentialProvider"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a031",
+          "correlation_id": "01960000-0000-7000-8000-00000000c031",
+          "causation_id": null,
+          "actor_credential": "opaque-live-school-source-credential-example",
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01960000-0000-7000-8000-000000000001",
+            "purpose": "principals.delegate_async_run"
+          },
+          "reason": "vaulter_ai_office_run_dispatch",
+          "expected_revision": null,
+          "payload": {
+            "audience": "ai",
+            "school_id": "01960000-0000-7000-8000-000000000001",
+            "run_id": "01960000-0000-7000-8000-000000001001",
+            "permissions": [
+              "app.vaulter.ai.use"
+            ],
+            "operations": [
+              "ai.runs.request",
+              "ai.runs.read",
+              "ai.runs.events.read"
+            ],
+            "ttl_seconds": 900
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a031",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "delegation_id": "01960000-0000-7000-8000-000000008001",
+              "actor_credential": "opaque-delegated-ai-run-credential-example",
+              "credential_type": "async_run_delegation",
+              "audience": "ai",
+              "school_id": "01960000-0000-7000-8000-000000000001",
+              "run_id": "01960000-0000-7000-8000-000000001001",
+              "account_id": "01960000-0000-7000-8000-000000000055",
+              "operations": [
+                "ai.runs.request",
+                "ai.runs.read",
+                "ai.runs.events.read"
+              ],
+              "expires_at": "2026-11-29T12:15:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01960000-0000-7000-8000-00000000a031",
+          "correlation_id": "01960000-0000-7000-8000-00000000c031",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/actor_credential",
+              "reason": "identity.delegation.source_credential_invalid"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "identity.principals.revoke_delegation",
+      "method": "POST",
+      "path": "/internal/v1/principals/revoke-delegation",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "principals.revoke-delegation.request.schema.json",
+      "responses": {
+        "200": "principals.revoke-delegation.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:identity.principals.revoke_delegation",
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Identity\\RunDelegationPort",
+          "method": "revokeDelegation",
+          "adapter": "Files\\Infrastructure\\Vaulter\\Ai\\FilesRunDelegationCredentialProvider"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01960000-0000-7000-8000-00000000a032",
+          "correlation_id": "01960000-0000-7000-8000-00000000c032",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "identity",
+            "id": "01960000-0000-7000-8000-000000000001",
+            "purpose": "principals.revoke_delegation"
+          },
+          "reason": "run_terminal_completed",
+          "expected_revision": null,
+          "payload": {
+            "delegation_id": "01960000-0000-7000-8000-000000008001",
+            "run_id": "01960000-0000-7000-8000-000000001001",
+            "reason": "run_terminal_completed"
+          }
+        },
+        "response": {
+          "operation_id": "01960000-0000-7000-8000-00000000a032",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "delegation_id": "01960000-0000-7000-8000-000000008001",
+              "run_id": "01960000-0000-7000-8000-000000001001",
+              "revoked": true,
+              "revoked_at": "2026-11-29T12:04:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "not_found",
+          "operation_id": "01960000-0000-7000-8000-00000000a032",
+          "correlation_id": "01960000-0000-7000-8000-00000000c032",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/delegation_id",
+              "reason": "identity.delegation.not_found"
+            }
+          ]
+        }
+      }
     }
   ],
   "breaking_changes": [

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.budget-preview.response.schema.json",
+  "title": "commerce.reservations.budget_preview response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "max_allowed_credits_minor",
+            "hard_stop",
+            "overage_ux_mode",
+            "remaining_included_minor",
+            "remaining_topup_minor",
+            "remaining_overage_minor",
+            "allowed_models",
+            "rate_card_slug"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "max_allowed_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "hard_stop": {
+              "type": "boolean"
+            },
+            "overage_ux_mode": {
+              "enum": [
+                "hard_stop",
+                "prompt_topup",
+                "postpaid",
+                "request_ministry_quota"
+              ]
+            },
+            "remaining_included_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "remaining_topup_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "remaining_overage_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "allowed_models": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "rate_card_slug": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        }
+      }
+    }
+  }
+}

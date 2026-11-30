@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.status-v2.response.schema.json",
+  "title": "commerce.reservations.status_v2 response",
+  "$defs": {
+    "effect_status": {
+      "type": "object",
+      "required": [
+        "status",
+        "effect_key",
+        "credits_minor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "not_started",
+            "applied",
+            "not_applicable"
+          ]
+        },
+        "effect_key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 191
+        },
+        "credits_minor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "reservation_id",
+            "state",
+            "lease_expires_at",
+            "state_version",
+            "fence",
+            "attempt",
+            "financial_owner",
+            "effects"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "external_reserve_key": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "external_capture_key": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "external_overdraft_key": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "external_refund_key": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "state": {
+              "enum": [
+                "held",
+                "dispatching",
+                "pending_reconciliation",
+                "captured_for_overdraft",
+                "settled",
+                "settled_conservative",
+                "reconciled_overdraft",
+                "released",
+                "expired"
+              ]
+            },
+            "lease_expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "state_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "financial_owner": {
+              "enum": [
+                "legacy",
+                "tariffler"
+              ]
+            },
+            "fact_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "usage_revision": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "usage_revision_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "effects": {
+              "type": "object",
+              "required": [
+                "reserve_effect",
+                "capture_effect",
+                "overdraft_effect",
+                "refund_effect"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reserve_effect": {
+                  "$ref": "#/$defs/effect_status"
+                },
+                "capture_effect": {
+                  "$ref": "#/$defs/effect_status"
+                },
+                "overdraft_effect": {
+                  "$ref": "#/$defs/effect_status"
+                },
+                "refund_effect": {
+                  "$ref": "#/$defs/effect_status"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

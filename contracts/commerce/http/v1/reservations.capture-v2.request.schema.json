@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.capture-v2.request.schema.json",
+  "title": "commerce.reservations.capture_v2 request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "oneOf": [
+        {
+          "title": "confirmed_capture",
+          "required": [
+            "reservation_id",
+            "state_version",
+            "fence",
+            "attempt",
+            "actual_credits_minor",
+            "overdraft_allowed",
+            "provider_receipt_proof",
+            "confirmed_breakdown"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "settlement_mode": {
+              "const": "confirmed"
+            },
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "external_capture_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "state_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "actual_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "overdraft_allowed": {
+              "type": "boolean"
+            },
+            "overdraft_follows": {
+              "type": "boolean",
+              "description": "When true (with actual_credits_minor === reserved_credits_minor), Commerce settles the reserved portion and returns state='captured_for_overdraft' so the coordinator executes commerce.reservations.record_overdraft_v2 as a separate keyed effect."
+            },
+            "provider_receipt_proof": {
+              "type": "object",
+              "required": [
+                "provider_receipt_ref",
+                "raw_receipt_sha256",
+                "usage_digest",
+                "provider_attempt_id",
+                "attestation_signature"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "provider_receipt_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "raw_receipt_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "usage_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "provider_attempt_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "attestation_signature": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            },
+            "confirmed_breakdown": {
+              "type": "object",
+              "required": [
+                "uncached_input_tokens",
+                "cached_input_tokens",
+                "cache_write_tokens",
+                "output_tokens",
+                "reasoning_tokens",
+                "audio_input_ms",
+                "audio_output_ms",
+                "image_units",
+                "embedding_tokens",
+                "ocr_pages",
+                "cache_storage_token_hours"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "uncached_input_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cached_input_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cache_write_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "output_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reasoning_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "audio_input_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "audio_output_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "image_units": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "embedding_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ocr_pages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cache_storage_token_hours": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "conservative_capture",
+          "required": [
+            "settlement_mode",
+            "reservation_id",
+            "state_version",
+            "fence",
+            "attempt",
+            "actual_credits_minor",
+            "overdraft_allowed",
+            "conservative_reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "settlement_mode": {
+              "const": "conservative"
+            },
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "external_capture_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 191
+            },
+            "state_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "actual_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "overdraft_allowed": {
+              "const": false
+            },
+            "conservative_reason": {
+              "enum": [
+                "unknown_outcome",
+                "timeout_conservative_capture"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

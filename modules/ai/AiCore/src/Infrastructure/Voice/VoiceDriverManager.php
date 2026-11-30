@@ -43,6 +43,7 @@ final readonly class VoiceDriverManager implements VoiceSessionPort
         }
 
         return match ($driverName) {
+            'loqum' => app(Drivers\LoqumVoiceSessionDriver::class),
             'fake' => OwnerAdmission::resolve($this->fake, FakeVoiceSessionDriver::class),
             '' => throw new VoiceDriverNotConfigured($this->emptyDriverMessage()),
             default => throw new VoiceDriverNotConfigured("Голосовой драйвер [{$driverName}] не зарегистрирован."),

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/controllm.rate_cards.upsert.request.schema.json",
+  "title": "ai.controllm.rate_cards.upsert request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "rate_card_snapshot_signed"
+      ],
+      "properties": {
+        "rate_card_snapshot_signed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issuer_id",
+            "issuer_key_id",
+            "issued_at",
+            "valid_until",
+            "snapshot_sha256",
+            "canonical_snapshot_json",
+            "signature_base64"
+          ],
+          "properties": {
+            "issuer_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "issuer_key_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "issued_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "snapshot_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "canonical_snapshot_json": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 65536
+            },
+            "signature_base64": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]{86}==$"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

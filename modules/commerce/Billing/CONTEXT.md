@@ -79,6 +79,7 @@ Owns `bil_*` tables.
 - `commerce.reservations.release`
 - `commerce.reservations.renew`
 - `commerce.reservations.reserve`
+- `commerce.reservations.reserve_v2`
 
 ## Public queries
 
@@ -88,7 +89,9 @@ Owns `bil_*` tables.
 - `commerce.entitlements.check`
 - `commerce.entitlements.check_many`
 - `commerce.ledger.read`
+- `commerce.reservations.budget_preview`
 - `commerce.reservations.status`
+- `commerce.reservations.status_v2`
 
 ## Published events
 

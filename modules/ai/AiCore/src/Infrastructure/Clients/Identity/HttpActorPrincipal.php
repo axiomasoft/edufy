@@ -15,6 +15,32 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
 {
     public function __construct(private ?WireClient $client) {}
 
+    public function accountIdForRun(?string $credential, ?string $schoolId, string $runId, string $operation): string
+    {
+        if (! $credential || ! Str::isUuid($schoolId) || ! Str::isUuid($runId)
+            || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide', 'ai.runs.events.read'], true)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        if ($this->client === null || \Illuminate\Support\Facades\DB::transactionLevel() !== 0) {
+            throw new WireException(ErrorCode::Unavailable);
+        }
+        $result = $this->client->call('identity.principals.validate_run_delegation', [
+            'audience' => 'ai', 'school_id' => $schoolId, 'run_id' => $runId, 'operation' => $operation,
+        ], new CallContext(CallContext::uuid(), CallContext::uuid(),
+            ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principals.validate_run_delegation'],
+            actorCredential: $credential));
+        if (! $result->ok() || $result->pending()) {
+            throw new WireException($result->error ?? ErrorCode::Unavailable);
+        }
+        $facts = $result->data['result'] ?? [];
+        if (($facts['credential_type'] ?? null) !== 'async_run_delegation' || ($facts['school_id'] ?? null) !== $schoolId
+            || ($facts['run_id'] ?? null) !== $runId || ($facts['operation'] ?? null) !== $operation
+            || ! Str::isUuid($facts['account_id'] ?? null)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        return $facts['account_id'];
+    }
+
     public function accountId(?string $credential, ?string $schoolId, string $operation): string
     {
         if ($credential === null || $credential === '') {

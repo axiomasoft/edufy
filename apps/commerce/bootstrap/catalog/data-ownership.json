@@ -3,7 +3,7 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 209,
+    "module_migrations": 211,
     "root_migrations": 2,
     "package_migrations": 19,
     "models": 162,
@@ -13,11 +13,11 @@
       "absent_table_reference": 2,
       "constraint": 266,
       "extension": 1,
-      "function": 129,
+      "function": 132,
       "partition_family": 3,
       "sequence": 130,
-      "table": 322,
-      "trigger": 99
+      "table": 329,
+      "trigger": 104
     },
     "links": 3805,
     "foreign_keys": 425,
@@ -10379,6 +10379,61 @@
       "owning_slice": "P6.2",
       "status": "installed",
       "models": []
+    },
+    {
+      "id": "table:bil_reservation_routing",
+      "name": "bil_reservation_routing",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000310_create_bil_reservation_routing_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "function:bil_keep_reservation_owner",
+      "name": "bil_keep_reservation_owner",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000310_create_bil_reservation_routing_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": ""
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000310_create_bil_reservation_routing_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "status": "installed",
+      "name": "bil_reservation_routing.bil_reservation_owner_immutable",
+      "id": "trigger:bil_reservation_routing.bil_reservation_owner_immutable",
+      "parent_object": "table:bil_reservation_routing",
+      "function_owner": "Billing",
+      "function_object": "function:bil_keep_reservation_owner"
     }
   ],
   "migrations": [
@@ -11623,6 +11678,29 @@
         "table:bil_tariffler_pool_refs",
         "table:bil_tariffler_grant_receipts",
         "table:trf_pools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/commerce/Billing/database/migrations/2026_12_04_000310_create_bil_reservation_routing_table.php",
+      "sha256": "df352d0d9f0a47411dbfb195e8c9ca49576224e3d68360776b6407a679f05c12",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_reservation_routing",
+        "function:bil_keep_reservation_owner",
+        "trigger:bil_reservation_routing.bil_reservation_owner_immutable"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_reservations",
+        "table:bil_credit_accounts"
       ],
       "candidates": [],
       "up_reachable_methods": [

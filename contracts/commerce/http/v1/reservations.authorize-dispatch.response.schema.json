@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.authorize-dispatch.response.schema.json",
+  "title": "commerce.reservations.authorize_dispatch response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "reservation_id",
+            "dispatch_authorized",
+            "state",
+            "state_version",
+            "fence",
+            "attempt",
+            "lease_expires_at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "dispatch_authorized": {
+              "type": "boolean"
+            },
+            "state": {
+              "enum": [
+                "held",
+                "dispatching",
+                "pending_reconciliation",
+                "settled",
+                "released",
+                "expired"
+              ]
+            },
+            "state_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lease_expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  }
+}

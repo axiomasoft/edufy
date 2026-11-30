@@ -63,6 +63,15 @@ trait AiWireFixture
 
                 return $this->actor;
             }
+
+            public function accountIdForRun(?string $credential, ?string $schoolId, string $runId, string $operation): string
+            {
+                if (($this->authorization['run_id'] ?? null) !== $runId) {
+                    throw new WireException(ErrorCode::Forbidden);
+                }
+
+                return $this->accountId($credential, $schoolId, $operation);
+            }
         };
         app()->instance(ActorPrincipal::class, $this->principal);
         config(['aicore.wire.credentials' => [['caller' => 'school', 'sha256' => hash('sha256', $this->bearer), 'testing' => true,

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/principals.validate-run-delegation.request.schema.json",
+  "title": "identity.principals.validate_run_delegation request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "actor_credential": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "writeOnly": true
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "audience",
+        "school_id",
+        "run_id",
+        "operation"
+      ],
+      "properties": {
+        "audience": {
+          "const": "ai"
+        },
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "ai.runs.request",
+            "ai.runs.read",
+            "ai.runs.decide",
+            "ai.runs.events.read"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

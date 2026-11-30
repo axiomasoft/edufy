@@ -11,5 +11,8 @@ use Edufy\Outbox\OutboxServiceProvider;
 return [
     KernelServiceProvider::class,
     OutboxServiceProvider::class,
+    Packman\Plugins\Laravel\PluginsServiceProvider::class,
+    Packman\Schema\Laravel\SchemaServiceProvider::class,
+    ControLLM\ControLLMServiceProvider::class,
     AiCoreServiceProvider::class,
 ];

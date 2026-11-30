@@ -16,6 +16,16 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
+use ControLLM\Contracts\Data\AttemptBinding;
+use ControLLM\Contracts\Data\ModelSpec;
+use ControLLM\Contracts\Data\VerifiedReceipt;
+use ControLLM\Ledger\ReleaseCallCommand;
+use ControLLM\Ledger\ReservationCoordinator;
+use ControLLM\Ledger\SettleCallCommand;
+use ControLLM\Receipts\ReceiptStore;
+use AiCore\Infrastructure\ControLLM\RateCardAdminService;
+use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
 use LogicException;
 use Throwable;
 
@@ -35,6 +45,49 @@ final readonly class SettleRunExecution
             $this->recordLocalFailure($schoolId, $executionId);
             throw $exception;
         }
+    }
+
+    public function metered(AiRunIntent $intent, string $action): ReservationAnswer
+    {
+        $coordinator = app(ReservationCoordinator::class);
+        if ($action === 'release') {
+            $record = $coordinator->release(new ReleaseCallCommand($intent->id));
+        } else {
+            $execution = AiRunExecution::query()->where('school_id', $intent->school_id)->where('task_id', $intent->task_id)->firstOrFail();
+            $receipt = $this->receipt($intent, $execution) ?? throw new LogicException('Missing confirmed provider receipt.');
+            $record = $coordinator->settle(new SettleCallCommand($intent->id, receipt: $receipt));
+        }
+        if (($action === 'release' && $record->state !== 'released') || ($action === 'capture' && ! in_array($record->state, ['settled','reconciled_overdraft'], true))) {
+            return ReservationAnswer::unknown('settlement_pending');
+        }
+        return ReservationAnswer::settled($action === 'release' ? 'released' : 'captured', $intent->reservation_id);
+    }
+
+    public function receipt(AiRunIntent $intent, AiRunExecution $execution, ?string $pinned = null): ?VerifiedReceipt
+    {
+        $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
+        $card = RateCardAdminService::snapshot($plan['signed']);
+        $stored = json_decode($execution->provider_receipt ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $binding = new AttemptBinding(physicalCallId: $plan['physical_call_id'], logicalRequestId: $intent->operation_id,
+            reservationId: $intent->reservation_id, dispatchFence: $execution->dispatch_fence);
+        $receipt = app(ReceiptStore::class)->inspect($binding, $pinned ?? $stored['digest'] ?? null, 'dispatch:'.$execution->id,
+            AgeltoOperationPurpose::Generate, new ModelSpec($card->entry->provider, $card->entry->model, billingMode: $card->entry->billingMode));
+        if ($receipt !== null && (! $receipt->receipt->usageVerified || $receipt->receipt->usage?->hasUnknownCounters() !== false)) {
+            return null;
+        }
+        if ($receipt !== null && $stored === []) {
+            // A worker can die after the durable receipt write but before its local SQL update.
+            $usage = $receipt->receipt->usage ?? throw new LogicException('Missing provider usage.');
+            $breakdown = array_diff_key($usage->toArray(), array_flip(['schema_version', 'unknown', 'usage_confirmed', 'usage_digest', 'attribution']));
+            $store = app(ReceiptStore::class);
+            $envelope = $store->inspect(config('controllm.receipts_path').'/'.$binding->physicalCallId.'.json', $receipt->pinnedReceiptSha256);
+            $raw = json_decode($envelope, true, flags: JSON_THROW_ON_ERROR)['body'];
+            $proof = app(ProviderReceiptAttestor::class)->attest('provider:'.$card->entry->provider.':'.$binding->physicalCallId,
+                $raw, $execution->provider_attempt, $intent->reservation_id, $execution->dispatch_fence, $breakdown);
+            AiRunExecution::query()->where('school_id', $intent->school_id)->whereKey($execution->id)->whereNull('provider_receipt')
+                ->update(['provider_receipt' => json_encode(['proof' => $proof, 'breakdown' => $breakdown, 'digest' => $receipt->pinnedReceiptSha256], JSON_THROW_ON_ERROR)]);
+        }
+        return $receipt;
     }
 
     private function attempt(string $schoolId, string $executionId, string $action): void
@@ -92,9 +145,9 @@ final readonly class SettleRunExecution
         }
 
         try {
-            $answer = $action === 'capture'
+            $answer = $intent->controllm_plan !== null ? $this->metered($intent, $action) : ($action === 'capture'
                 ? $this->commerce->capture($intent->settlement_operation_id, $intent->reservation_id, $intent->amount_minor)
-                : $this->commerce->release($intent->settlement_operation_id, $intent->reservation_id);
+                : $this->commerce->release($intent->settlement_operation_id, $intent->reservation_id));
         } catch (Throwable) {
             $answer = ReservationAnswer::unknown('transport_outcome_unknown');
         }
