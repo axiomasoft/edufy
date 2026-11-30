@@ -4,8 +4,136 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8eef3284d48496cfb5009d851a062d22",
+    "content-hash": "1d79e50921ad3bff61975d8ce6fd74ba",
     "packages": [
+        {
+            "name": "axiomasoft/billium-contracts",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/billium/packages/contracts",
+                "reference": "73d977d3140d6627f6c6d139b1f0056dc68f6da5"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.2",
+                "brick/math": "~0.15.0 || ~0.16.0 || ~0.17.0 || ~0.18.0 || ~0.19.0 || ~0.20.0 || ^1.0",
+                "brick/money": "^0.15",
+                "ext-mbstring": "*",
+                "php": ">=8.4 <8.7"
+            },
+            "type": "library",
+            "extra": {
+                "billium": {
+                    "spec_rev": "2027-01"
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "domain",
+                    "stability": "dev",
+                    "error-prefix": "billium",
+                    "owns": [
+                        "Attributes",
+                        "Contracts",
+                        "Data",
+                        "Enums",
+                        "Errors",
+                        "Exceptions",
+                        "Internal"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Billium\\Contracts\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Billium contracts v1: money, canonical digest, envelopes and error codes (no persistence, no provider SDK).",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/billium-core",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/billium/packages/core",
+                "reference": "f671202921437fafe56930d851952d140e8cff3a"
+            },
+            "require": {
+                "axiomasoft/billium-contracts": "^0.1",
+                "axiomasoft/packman": "^0.1.2",
+                "axiomasoft/packman-plugins": "^0.1.2",
+                "axiomasoft/packman-schema": "^0.1.2",
+                "ext-pdo_pgsql": "*",
+                "laravel/framework": "^13.0",
+                "php": ">=8.4 <8.7"
+            },
+            "replace": {
+                "axiomasoft/billium-collection": "self.version",
+                "axiomasoft/billium-documents": "self.version",
+                "axiomasoft/billium-execution": "self.version",
+                "axiomasoft/billium-ledger": "self.version",
+                "axiomasoft/billium-platform": "self.version",
+                "axiomasoft/billium-rating": "self.version",
+                "axiomasoft/billium-schedule": "self.version",
+                "axiomasoft/billium-usage": "self.version"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Billium\\Core\\BilliumCoreServiceProvider"
+                    ]
+                },
+                "packman": {
+                    "schema-version": 1,
+                    "package-type": "domain",
+                    "stability": "dev",
+                    "error-prefix": "billium",
+                    "owns": [
+                        "Configuration",
+                        "Contracts",
+                        "Data",
+                        "Database",
+                        "Diagnostics",
+                        "Enums",
+                        "Errors",
+                        "Events",
+                        "Exceptions",
+                        "Internal",
+                        "Laravel",
+                        "Plugins"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Billium\\Core\\": "src/",
+                    "Billium\\Platform\\": "modules/platform/src/",
+                    "Billium\\Ledger\\": "modules/ledger/src/",
+                    "Billium\\Usage\\": "modules/usage/src/",
+                    "Billium\\Rating\\": "modules/rating/src/",
+                    "Billium\\Schedule\\": "modules/schedule/src/",
+                    "Billium\\Documents\\": "modules/documents/src/",
+                    "Billium\\Execution\\": "modules/execution/src/",
+                    "Billium\\Collection\\": "modules/collection/src/"
+                },
+                "files": [
+                    "src/aliases.php"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Billium core: Laravel 13 platform and ledger modules.",
+            "transport-options": {
+                "relative": true
+            }
+        },
         {
             "name": "axiomasoft/packman",
             "version": "0.1.2",
@@ -84,6 +212,133 @@
                 "packman",
                 "php"
             ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-plugins",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/plugins",
+                "reference": "82ac1ce6c83925e0e46977f5079f0d7b9e00f406"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4"
+            },
+            "conflict": {
+                "axiomasoft/packman-schema": "<0.1.1"
+            },
+            "suggest": {
+                "axiomasoft/packman-schema": "Optional schema ownership integration for plugins declaring owned schema nouns."
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "plugins"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Plugins\\Laravel\\PluginsServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Plugins\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Plugins\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman intra-package plugin graph compiler, capabilities, typed slots, and immutable contribution registry.",
+            "homepage": "https://github.com/axiomasoft/packman",
+            "support": {
+                "issues": "https://github.com/axiomasoft/packman/issues",
+                "source": "https://github.com/axiomasoft/packman",
+                "security": "https://github.com/axiomasoft/packman/blob/main/SECURITY.md"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "axiomasoft/packman-schema",
+            "version": "0.1.2",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/packman/packages/schema",
+                "reference": "2e7af752d057c7e797edd3825d5b2533429e39a4"
+            },
+            "require": {
+                "axiomasoft/packman": "^0.1",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4",
+                "psr/clock": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "packman": {
+                    "error-prefix": "schema"
+                },
+                "laravel": {
+                    "providers": [
+                        "Packman\\Schema\\Laravel\\SchemaServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Packman\\Schema\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Packman\\Schema\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Universal Packman schema governance, schema sets, table ownership, prefix fingerprinting, PostgreSQL constraint naming, and step compiler.",
+            "homepage": "https://github.com/axiomasoft/packman",
             "support": {
                 "issues": "https://github.com/axiomasoft/packman/issues",
                 "source": "https://github.com/axiomasoft/packman",
@@ -270,6 +525,63 @@
             ],
             "time": "2026-09-12T10:28:18+00:00",
             "published-time": "2026-09-12T12:23:30+00:00"
+        },
+        {
+            "name": "brick/money",
+            "version": "0.15.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/brick/money.git",
+                "reference": "d025eb4a105071028764859d93537d394a147c31"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/brick/money/zipball/d025eb4a105071028764859d93537d394a147c31",
+                "reference": "d025eb4a105071028764859d93537d394a147c31",
+                "shasum": ""
+            },
+            "require": {
+                "brick/math": "~0.15.0 || ~0.16.0 || ~0.17.0 || ~0.18.0 || ~0.19.0 || ~0.20.0 || ^1.0",
+                "php": "^8.2",
+                "psr/simple-cache": "^2.0 || ^3.0"
+            },
+            "require-dev": {
+                "brick/varexporter": "0.7.0",
+                "ext-dom": "*",
+                "ext-pdo": "*",
+                "phpstan/phpstan": "2.1.40",
+                "phpunit/phpunit": "^11.0"
+            },
+            "suggest": {
+                "ext-intl": "Required to format Money objects to a locale (needs ICU 62.1 or later)"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Brick\\Money\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Money and currency library",
+            "keywords": [
+                "brick",
+                "currency",
+                "money"
+            ],
+            "support": {
+                "issues": "https://github.com/brick/money/issues",
+                "source": "https://github.com/brick/money/tree/0.15.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/BenMorel",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-09-29T22:27:31+00:00"
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -660,9 +972,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Billing",
-                "reference": "8e736298953a407031fdfaba23aaf22c815e0515"
+                "reference": "4f23b62a4642e77525b13917e2760ff9c1cba613"
             },
             "require": {
+                "axiomasoft/billium-contracts": "0.1.0",
+                "axiomasoft/billium-core": "0.1.0",
+                "axiomasoft/packman": "0.1.2",
+                "axiomasoft/packman-plugins": "0.1.2",
+                "axiomasoft/packman-schema": "0.1.2",
                 "axiomasoft/tenant": "^1.0",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
@@ -693,7 +1010,8 @@
                         "Identity"
                     ],
                     "packages": [
-                        "Tariffler"
+                        "Tariffler",
+                        "Billium"
                     ]
                 },
                 "laravel": {

@@ -9,6 +9,11 @@
         "ext-ctype": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "axiomasoft/billium-contracts": "0.1.0",
+        "axiomasoft/billium-core": "0.1.0",
+        "axiomasoft/packman": "0.1.2",
+        "axiomasoft/packman-plugins": "0.1.2",
+        "axiomasoft/packman-schema": "0.1.2",
         "axiomasoft/tenant": "^1.0",
         "edufy/billing": "dev-main",
         "edufy/kernel": "dev-main",
@@ -60,11 +65,51 @@
         },
         {
             "type": "path",
+            "url": "../../.private/billium/packages/contracts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/billium-contracts": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/billium/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/billium-core": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../../.private/packman/packages/core",
             "options": {
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/plugins",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-plugins": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/schema",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-schema": "0.1.2"
                 }
             }
         },

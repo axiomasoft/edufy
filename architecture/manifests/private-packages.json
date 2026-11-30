@@ -284,6 +284,31 @@
       ],
       "public": false,
       "track": "qualified_revision"
+    },
+    {
+      "id": "billium",
+      "url": "https://github.com/axiomasoft/billium.git",
+      "commit": "39cf0ef4ef564e80561c64ed8672a4d4ce89efd5",
+      "token_env": "BILLIUM_TOKEN",
+      "consumers": [
+        "commerce"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/billium-contracts",
+          "subdir": "packages/contracts",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        },
+        {
+          "name": "axiomasoft/billium-core",
+          "subdir": "packages/core",
+          "version": "0.1.0",
+          "branch_alias": "0.1.x-dev"
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
     }
   ],
   "not_yet_required": [

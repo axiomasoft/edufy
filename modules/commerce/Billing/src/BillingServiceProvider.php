@@ -72,6 +72,21 @@ use Billing\Infrastructure\Segments\EdufyActorSegmentResolver;
 use Billing\Infrastructure\Segments\UnavailableVerifiedAuthorPort;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
+use Billing\Infrastructure\Tenancy\BillingBilliumCarrierRule;
+use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
+use Billium\Core\Configuration\BilliumOptions;
+use Billium\Core\Contracts\Runtime\CallerContext;
+use Billium\Core\Contracts\Runtime\EventPublisher;
+use Billium\Core\Contracts\Runtime\FinancialAuthorityEvidence;
+use Billium\Core\Contracts\Runtime\FinancialSessionAdmission;
+use Billium\Core\Database\RlsSessionContext;
+use Billium\Platform\Data\Migration\RoutingScope;
+use Billium\Platform\Internal\CommandOutbox\CommandOutboxRelay;
+use Billium\Platform\Internal\Outbox\OutboxRelay;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Runtime\Database\ConnectionHygiene;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\QueryExecuted;
 use Billing\Infrastructure\Unavailable\Domain\UnavailableCreditAccountAuthority;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
@@ -117,6 +132,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->when(EdufyActorSegmentResolver::class)->needs(\Closure::class)->give(
             fn () => $this->segmentOwnerClient(...),
         );
+        $this->registerBillium();
         $this->registerUnavailableAdapters();
         $this->registerWire();
         $modulePath = dirname(__DIR__);
@@ -178,6 +194,9 @@ final class BillingServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        if (config('edufy-billing-host.rls.scope_groups')) {
+            $this->app->make(TenantSqlCarrierPolicies::class)->rule(new BillingBilliumCarrierRule);
+        }
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new BillingTenantSqlExemption);
         if (! $this->app->bound(CreditGate::class)) {
             throw new LogicException('Billing CreditGate binding is required for AI runs.');
@@ -215,6 +234,11 @@ final class BillingServiceProvider extends ServiceProvider
             ]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            foreach (['billium:outbox:relay', 'billium:outbox:relay --commands'] as $command) {
+                $schedule->command($command)->everyMinute()->withoutOverlapping()
+                    ->before(static fn () => ConnectionHygiene::resetAll(app('db')))
+                    ->after(static fn () => ConnectionHygiene::resetAll(app('db')));
+            }
             $schedule->command('billing:checkpoints')->daily()->withoutOverlapping();
             $schedule->command('billing:reconcile:chain')->dailyAt('02:30')->withoutOverlapping();
             $schedule->command('billing:reservations:escalate')->everyFiveMinutes()->withoutOverlapping();
@@ -302,6 +326,102 @@ final class BillingServiceProvider extends ServiceProvider
                 registry: $this->app->make(IdempotencyRegistry::class),
             );
         });
+    }
+
+    private function registerBillium(): void
+    {
+        $bindings = config('edufy-billing-host.bindings');
+        if ($bindings === null) {
+            return;
+        }
+        foreach ([
+            'caller_context' => CallerContext::class,
+            'financial_session_admission' => FinancialSessionAdmission::class,
+            'financial_session_authority_client' => FinancialSessionAuthorityClient::class,
+            'financial_authority_evidence' => FinancialAuthorityEvidence::class,
+            'event_publisher' => EventPublisher::class,
+        ] as $key => $contract) {
+            $class = $bindings[$key];
+            $this->app->scoped($class);
+            if ($contract !== $class) {
+                $this->app->alias($class, $contract);
+            }
+        }
+        $this->app->when($bindings['financial_authority_evidence'])->needs(\Closure::class)
+            ->give(fn () => $this->billingProfileOwnerClient(...));
+
+        $this->app->singleton(\Billium\Platform\Data\EventContracts\PublicEventDestinations::class,
+            static fn () => \Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher::destinations());
+
+        // The pinned runner passes the authenticated namespace in its transaction-local
+        // set_config batch. Derive the host routing key on that same connection before its first write.
+        $this->app['events']->listen(QueryExecuted::class, static function (QueryExecuted $event): void {
+            if ($event->connectionName !== config('billium.connection') || $event->connection->transactionLevel() === 0
+                || !preg_match('/\ASELECT set_config\(\?, \?, true\)(?:, set_config\(\?, \?, true\))*\z/', $event->sql)) {
+                return;
+            }
+            $settings = [];
+            foreach (array_chunk($event->bindings, 2) as [$key, $value]) {
+                $settings[$key] = $value;
+            }
+            if (!isset($settings['billium.installation_ref'], $settings['billium.environment'],
+                $settings['billium.seller_ref'], $settings['billium.intent_owner_namespace'])) {
+                return;
+            }
+            $scope = new RoutingScope($settings['billium.installation_ref'], $settings['billium.environment'],
+                $settings['billium.seller_ref'], $settings['billium.intent_owner_namespace']);
+            $event->connection->selectOne("SELECT set_config('billium.routing_scope_key', ?, true)", [$scope->key()], false);
+        });
+
+        foreach ([OutboxRelay::class, CommandOutboxRelay::class] as $relay) {
+            $this->app->extend($relay, function ($original, $app) use ($relay) {
+                $options = $app->make(BilliumOptions::class);
+                $connection = $this->relayConnection($app['db']->connection($options->connection));
+                return new $relay($connection, $app->make(EventPublisher::class), $options->outbox->claimSeconds,
+                    $options->outbox->deliveryBackoffSeconds, $options->outbox->deliveryBudget);
+            });
+        }
+    }
+
+    /** The upstream relay claims inside a transaction and acknowledges in autocommit. Give
+     * each database step its own seller scope while leaving the intervening publish at Tx0. */
+    private function relayConnection(Connection $runtime): Connection
+    {
+        return new class($runtime, fn () => $this->app->make(CallerContext::class)->relayCaller()) extends Connection {
+            public function __construct(private Connection $runtime, private \Closure $caller) {}
+
+            public function getPdo()
+            {
+                return $this->runtime->getPdo();
+            }
+
+            public function transactionLevel()
+            {
+                return $this->runtime->transactionLevel();
+            }
+
+            public function transaction(\Closure $callback, $attempts = 1)
+            {
+                $caller = ($this->caller)();
+                return $this->runtime->transaction(function () use ($caller, $callback) {
+                    RlsSessionContext::apply($this->runtime, $caller);
+                    return $callback($this);
+                }, $attempts);
+            }
+
+            public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
+            {
+                return $this->runtime->select($query, $bindings, false, $fetchUsing);
+            }
+
+            public function update($query, $bindings = [])
+            {
+                if ($this->transactionLevel() === 0) {
+                    return $this->transaction(fn () => $this->runtime->update($query, $bindings));
+                }
+                return $this->runtime->update($query, $bindings);
+            }
+        };
     }
 
     private function segmentOwnerClient(string $owner): WireClient

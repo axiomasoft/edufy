@@ -2116,6 +2116,11 @@
       "owner": "commerce",
       "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
+    "commerce.billium.financial_session": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billium financial admission additionally requires independent host authority."
+    },
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
