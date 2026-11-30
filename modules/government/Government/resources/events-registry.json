@@ -42,7 +42,8 @@
             ],
             "subscribers": [
                 "gov.recalculate_ministry_stats",
-                "school.jurisdiction_projection"
+                "school.jurisdiction_projection",
+                "commerce.tariffler_authority"
             ],
             "cancellable": false,
             "status": "active",

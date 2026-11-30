@@ -87,6 +87,15 @@ php tools/bin/db reconcile-recipients school analytics analytics.school_facts.pu
 php tools/bin/db reconcile-recipients government gov gov.school.jurisdiction_changed 1 school.jurisdiction_projection
 ```
 
+For the Commerce enrollment, billing profile and jurisdiction revocations, preview
+the following additions to existing v1 catalogs after provisioning:
+
+```sh
+php tools/bin/db reconcile-recipients school contingent contingent.school_enrollment.closed 1 commerce.tariffler_authority
+php tools/bin/db reconcile-recipients school school school.billing_profile.changed 1 commerce.tariffler_authority
+php tools/bin/db reconcile-recipients government gov gov.school.jurisdiction_changed 1 commerce.tariffler_authority
+```
+
 The default is dry-run; `--dry-run` is also accepted. Inspect the JSON `missing`,
 `recipients_before` and `tombstoned` lists, then repeat the intended command with
 `--apply`. Only supplied, allowlisted keys can be added. The jurisdiction allowlist

@@ -162,12 +162,29 @@ final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
             }
             if ($kind === 'enrollment') {
                 $case->enrolled = true;
+                $restoredAt = $event->occurredAt->modify('+1 second')->setMicrosecond(100_000);
+                $this->travelTo($restoredAt);
                 $proof = app(EdufyAuthorityVerifier::class)->verify($query, 'authorize_dispatch');
                 self::assertNull(app(AuthorityHeads::class)->check(DB::connection(), $query->space->externalId,
                     $proof->evidences, 'authorize_dispatch', new DateTimeImmutable));
                 self::assertSame('stale', $receiver($case->event($name, $payload, $event->occurredAt)));
                 self::assertNull(app(AuthorityHeads::class)->check(DB::connection(), $query->space->externalId,
                     $proof->evidences, 'authorize_dispatch', new DateTimeImmutable));
+
+                // A second closure at .900 arrives with the carrier's whole-second occurred_at.
+                $this->travelTo($restoredAt->setMicrosecond(900_000));
+                $payload['enrollment_id'] = (string) Str::uuid7();
+                $close = $case->event($name, $payload, $restoredAt->setMicrosecond(0));
+                self::assertSame('applied', $receiver($close));
+                self::assertSame('duplicate', $receiver($close));
+                self::assertSame(DecisionReason::AuthorityRevoked, app(AuthorityHeads::class)->check(
+                    DB::connection(), $query->space->externalId, $proof->evidences, 'authorize_dispatch', new DateTimeImmutable,
+                ));
+                $proof = app(EdufyAuthorityVerifier::class)->verify($query, 'authorize_dispatch');
+                self::assertSame(DecisionReason::AuthorityRevoked, app(AuthorityHeads::class)->check(
+                    DB::connection(), $query->space->externalId, $proof->evidences, 'authorize_dispatch', new DateTimeImmutable,
+                ));
+                $this->travelBack();
             }
         }
 

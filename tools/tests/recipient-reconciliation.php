@@ -148,6 +148,23 @@ foreach ($roles as $role) {
     $as = null;
 }
 
+// The first publication pins the owner registry and creates a pending Commerce delivery.
+foreach ([
+    ['school', 'Contingent', 'contingent.school_enrollment.closed'],
+    ['school', 'SchoolOrg', 'school.billing_profile.changed'],
+    ['government', 'Government', $jurisdiction],
+] as [$service, $module, $name]) {
+    $registry = json_decode(file_get_contents(__DIR__."/../../modules/{$service}/{$module}/resources/events-registry.json"), true, flags: JSON_THROW_ON_ERROR);
+    $entry = array_find($registry['events'], static fn (array $event): bool => $event['name'] === $name && $event['schema_version'] === 1);
+    $admin->beginTransaction();
+    $admin->exec("SET LOCAL SESSION AUTHORIZATION {$service}_runtime");
+    $append($admin, explode('.', $name)[0], $name, '{'.implode(',', $entry['subscribers']).'}', 1);
+    $admin->exec('RESET SESSION AUTHORIZATION');
+    $check((int) $admin->query("SELECT count(*) FROM integration.deliveries WHERE consumer_key = 'commerce.tariffler_authority' AND state = 'pending'")->fetchColumn() === 1,
+        $name.' creates a pending Commerce authority delivery');
+    $admin->rollBack();
+}
+
 // Both empty catalogs stay empty, including an explicitly requested apply.
 $empty = $cli('school', 'analytics', $facts, [$factKey]);
 $emptyApply = $cli('government', 'gov', $jurisdiction, [$projection], ['--apply']);
@@ -165,10 +182,12 @@ $history = $historicalState();
 [$exit, , $err] = $command(['provision']);
 $check($exit === 0 && $catalog() === $before && $historicalState() === $history, 'provisioning installs idempotently without reconciling data: '.$err);
 
-// Exercise all six existing rollout rows directly, including both Government keys and every Moderation version.
+// Exercise each authorized producer/name/version and its allowed recipients.
 $cases = [
     ['school', 'analytics', $facts, 1, [$factKey]],
-    ['government', 'gov', $jurisdiction, 1, [$recalculate, $projection]],
+    ['government', 'gov', $jurisdiction, 1, ['commerce.tariffler_authority', $recalculate, $projection]],
+    ['school', 'contingent', 'contingent.school_enrollment.closed', 1, ['commerce.tariffler_authority']],
+    ['school', 'school', 'school.billing_profile.changed', 1, ['commerce.tariffler_authority']],
     ['moderation', 'moderation', 'moderation.sanction.issued', 2, ['contingent.staff_sanctions']],
     ['moderation', 'moderation', 'moderation.sanction.revoked', 1, ['contingent.staff_sanctions']],
     ['moderation', 'moderation', 'moderation.sanction.expired', 1, ['contingent.staff_sanctions']],
@@ -176,7 +195,7 @@ $cases = [
 ];
 $seed = $admin->prepare("INSERT INTO integration.catalog (producer, name, version, recipients, status) VALUES (?, ?, ?, '{}'::text[], 'active')");
 foreach ($cases as [$service, $producer, $name, $version, $requested]) {
-    if ($service === 'moderation') {
+    if (! in_array($name, [$facts, $jurisdiction], true)) {
         $seed->execute([$producer, $name, $version]);
     }
 }

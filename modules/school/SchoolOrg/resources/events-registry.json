@@ -17,7 +17,7 @@
                 {"name": "occurred_at", "type": "datetime", "required": true}
             ],
             "emitters": ["SchoolOrg"],
-            "subscribers": [],
+            "subscribers": ["commerce.tariffler_authority"],
             "scope": "school",
             "cancellable": false,
             "status": "active"

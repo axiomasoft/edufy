@@ -45987,6 +45987,13 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Unit/EnrollmentRevisionTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php",
         "status": "moved",
         "runner_results": [],

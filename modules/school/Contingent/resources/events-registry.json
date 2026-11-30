@@ -96,7 +96,8 @@
             ],
             "subscribers": [
                 "notify.route_event",
-                "clubs.close_school_memberships"
+                "clubs.close_school_memberships",
+                "commerce.tariffler_authority"
             ],
             "cancellable": false,
             "status": "active",

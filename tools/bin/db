@@ -869,7 +869,9 @@ BEGIN
     -- Deliberate rollout allowlist, not a generic registry-to-catalog sync. Expanding it is a code change.
     SELECT a.recipients INTO authorized FROM (VALUES
         ('analytics', 'analytics.school_facts.published', 1, ARRAY['government.school_fact_inputs']::text[]),
-        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection']::text[]),
+        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection', 'commerce.tariffler_authority']::text[]),
+        ('contingent', 'contingent.school_enrollment.closed', 1, ARRAY['commerce.tariffler_authority']::text[]),
+        ('school', 'school.billing_profile.changed', 1, ARRAY['commerce.tariffler_authority']::text[]),
         ('moderation', 'moderation.sanction.issued', 2, ARRAY['contingent.staff_sanctions']::text[]),
         ('moderation', 'moderation.sanction.revoked', 1, ARRAY['contingent.staff_sanctions']::text[]),
         ('moderation', 'moderation.sanction.expired', 1, ARRAY['contingent.staff_sanctions']::text[]),

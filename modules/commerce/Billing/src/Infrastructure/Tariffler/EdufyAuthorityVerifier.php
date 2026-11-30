@@ -166,8 +166,8 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         $proofs = [$this->coverage->attest($query, $action, 'school_role', $school, $query->actor, 0, true)];
         if ($query->beneficiary->type === 'student') {
             $student = $query->beneficiary;
-            // The v1 response has no revision. Use the same time scale as enrollment closures.
-            $revision = (int) (new DateTimeImmutable)->format('Uu');
+            // Capture the observation before calling the owner so an in-flight close wins.
+            $revision = EnrollmentRevision::at(now(), closed: false);
             $enrollment = $this->ownerResult('school', 'enrollment.verify', [
                 'school_id' => $schoolId,
                 'student_ids' => [$student->externalId],

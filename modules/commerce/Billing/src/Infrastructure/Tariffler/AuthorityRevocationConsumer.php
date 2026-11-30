@@ -215,8 +215,7 @@ final readonly class AuthorityRevocationConsumer implements ObservesEmptyPoll
             throw new InvalidArgumentException('Enrollment revocation requires its effective date.');
         }
 
-        // Contingent v1 carries a date and no revision. The producer occurrence orders closures.
-        return (int) $event->occurredAt->format('Uu');
+        return EnrollmentRevision::at($event->occurredAt, closed: true);
     }
 
     private static function uuid(mixed $value): string
