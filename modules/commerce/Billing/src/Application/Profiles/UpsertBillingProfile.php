@@ -81,9 +81,9 @@ final readonly class UpsertBillingProfile
                     $status = LegalEntityStatus::Draft;
                 }
 
-                $previousVersion = $entity->version ?? LegalEntity::query()
-                    ->where('owner_type', $type->value)->where('owner_id', $id)->max('version');
-                $version = ($previousVersion ?? 0) + 1;
+                $maxVersion = (int) (LegalEntity::query()
+                    ->where('owner_type', $type->value)->where('owner_id', $id)->max('version') ?? 0);
+                $version = max((int) ($entity->version ?? 0), $maxVersion) + 1;
                 $entity->forceFill([
                     'owner_type' => $type, 'owner_id' => $id, 'status' => $status, 'version' => $version, 'updated_by' => $actor,
                 ]);
