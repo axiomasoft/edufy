@@ -9,6 +9,7 @@ use Billing\Contracts\Payments\{BillingPaymentPort, CheckoutPaymentRequest, Chec
 use Billing\Contracts\Segments\CanonicalRef;
 use Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer;
 use Billing\Infrastructure\Billium\Payments\{EdufyDispatchEgress, EdufyMerchantCredentials};
+use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billium\Contracts\Contracts\Codec;
 use Billium\Contracts\Data\{Currency, Money};
 use Billium\Core\Contracts\Runtime\CallerContext;
@@ -34,12 +35,8 @@ use Billium\Ledger\Data\Invoices\{CreateInvoice, CreditNoteLine, CreditNoteMode,
 use Billium\Ledger\Data\Obligations\RecordObligation;
 use Billium\Ledger\Data\Runtime\BillingAccountScope;
 use Billium\Ledger\Data\Settlements\DeclareSettlementIntent;
-use Billium\Core\Data\Runtime\Caller;
-use Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness;
 use Closure;
 use DateTimeImmutable;
-use Tenant\Contracts\Runtime\TenantRuntime;
-use Tenant\Data\Context\{ContextState, Purpose};
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -56,15 +53,9 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
         private MerchantRegistry $merchants,
     ) {}
 
-    public static function checkoutCaller(CallerContext $inner, TenantRuntime $tenant): CallerContext
-    {
-        return new CheckoutFinancialCaller($inner, $tenant);
-    }
-
     public static function forCheckout(Closure $operation): mixed
     {
-        $caller = app(CallerContext::class);
-        return $caller instanceof CheckoutFinancialCaller ? $caller->run($operation) : $operation();
+        return app(CheckoutFinancialCaller::class)->run($operation);
     }
 
     private function scope(): ExecutionScope
@@ -394,44 +385,5 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             'invoice:'.$key, CreditNoteMode::ReverseAllocations, [new CreditNoteLine($debt,
                 new Money($refund->refundAmountMinor, Currency::of($refund->currency)))], 'checkout_return'))->orThrow();
         $this->registerReceipts($scope, $key);
-    }
-}
-
-/** The execution worker and callbacks share the configured merchant. Fetch authority before SQL and release it with the tenant frame. */
-final class CheckoutFinancialCaller implements CallerContext
-{
-    /** @var \WeakMap<ContextState, Caller> */
-    private readonly \WeakMap $callers;
-
-    public function __construct(private readonly CallerContext $inner, private readonly TenantRuntime $tenant)
-    {
-        $this->callers = new \WeakMap;
-    }
-
-    public function run(Closure $operation): mixed
-    {
-        $seller = config('edufy-billing-host.execution.callback_seller') ?? config('edufy-billing-host.default_seller_ref');
-        $selection = EdufyExecutionReadiness::sellerSelection($seller);
-        return $this->tenant->run($selection, new Purpose('billing:checkout'), function (ContextState $frame) use ($operation) {
-            $this->callers[$frame] = $this->inner->current();
-            try {
-                return $operation();
-            } finally {
-                unset($this->callers[$frame]);
-            }
-        });
-    }
-
-    public function current(): Caller
-    {
-        return $this->callers[$this->tenant->current()] ?? $this->inner->current();
-    }
-
-    public function relayCaller(): Caller
-    {
-        if (!is_callable([$this->inner, 'relayCaller'])) {
-            throw new LogicException('A financial relay caller is required.');
-        }
-        return $this->inner->relayCaller();
     }
 }

@@ -82,6 +82,7 @@ use Billing\Infrastructure\Tariffler\TutorSecondsMeterDefinition;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Tenancy\BillingBilliumCarrierRule;
 use Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery;
+use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
 use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
 use Billium\Core\Configuration\BilliumOptions;
@@ -568,10 +569,11 @@ final class BillingServiceProvider extends ServiceProvider
             return;
         }
         $this->registerBilliumExecution($bindings);
-        $this->app->scoped($bindings['caller_context']);
-        $this->app->scoped(CallerContext::class, static fn ($app) =>
-            Infrastructure\Contracts\BilliumPaymentAdapter::checkoutCaller($app->make($bindings['caller_context']), $app->make(TenantRuntime::class)));
+        // Entering a tenant frame clears Laravel's scoped instances. Consumers resolved on
+        // either side of that boundary must share the same frame-keyed checkout callers.
+        $this->app->singleton(CheckoutFinancialCaller::class);
         foreach ([
+            'caller_context' => CallerContext::class,
             'financial_session_admission' => FinancialSessionAdmission::class,
             'financial_session_authority_client' => FinancialSessionAuthorityClient::class,
             'financial_authority_evidence' => FinancialAuthorityEvidence::class,

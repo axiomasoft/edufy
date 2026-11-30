@@ -12,11 +12,19 @@ use Tenant\Contracts\Runtime\TenantRuntime;
 
 final readonly class EdufyCallerContext implements CallerContext
 {
-    public function __construct(private TenantRuntime $tenant, private EdufyFinancialAuthorityEvidence $evidence) {}
+    public function __construct(
+        private TenantRuntime $tenant,
+        private EdufyFinancialAuthorityEvidence $evidence,
+        private CheckoutFinancialCaller $checkout,
+    ) {}
 
     public function current(): Caller
     {
         $state = $this->tenant->current();
+        $prepared = $this->checkout->prepared($state);
+        if ($prepared !== null) {
+            return $prepared;
+        }
         $seller = match ($state->kind) {
             'active' => $this->tenantSeller(new TenantKey($state->context->identity->namespace, $state->context->identity->id)),
             'central' => config('edufy-billing-host.default_seller_ref'),
