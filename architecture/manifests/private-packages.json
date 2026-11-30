@@ -119,6 +119,101 @@
       ],
       "public": false,
       "track": "qualified_revision"
+    },
+    {
+      "id": "packman",
+      "url": "https://github.com/axiomasoft/packman.git",
+      "commit": "1732671cdb252f50a0338f83bdc413c1fb407354",
+      "token_env": "PACKMAN_TOKEN",
+      "consumers": [
+        "admin",
+        "ai",
+        "commerce",
+        "community",
+        "content",
+        "files",
+        "government",
+        "identity",
+        "moderation",
+        "notifications",
+        "platform",
+        "public",
+        "school",
+        "student"
+      ],
+      "packages": [
+        {
+          "name": "axiomasoft/packman",
+          "subdir": "packages/core",
+          "version": "0.1.2",
+          "branch_alias": "0.1.x-dev",
+          "consumers": [
+            "admin",
+            "ai",
+            "commerce",
+            "community",
+            "content",
+            "files",
+            "government",
+            "identity",
+            "moderation",
+            "notifications",
+            "platform",
+            "public",
+            "school",
+            "student"
+          ]
+        },
+        {
+          "name": "axiomasoft/packman-plugins",
+          "subdir": "packages/plugins",
+          "version": "0.1.2",
+          "branch_alias": "0.1.x-dev",
+          "consumers": [
+            "admin",
+            "ai",
+            "commerce",
+            "community",
+            "files",
+            "government",
+            "identity",
+            "platform",
+            "school"
+          ]
+        },
+        {
+          "name": "axiomasoft/packman-schema",
+          "subdir": "packages/schema",
+          "version": "0.1.2",
+          "branch_alias": "0.1.x-dev",
+          "consumers": [
+            "admin",
+            "ai",
+            "commerce",
+            "community",
+            "files",
+            "government",
+            "identity",
+            "platform",
+            "school"
+          ]
+        },
+        {
+          "name": "axiomasoft/packman-panels",
+          "subdir": "packages/panels",
+          "version": "0.1.2",
+          "branch_alias": "0.1.x-dev",
+          "consumers": [
+            "admin",
+            "commerce",
+            "community",
+            "files",
+            "school"
+          ]
+        }
+      ],
+      "track": "qualified_revision",
+      "public": false
     }
   ],
   "not_yet_required": [

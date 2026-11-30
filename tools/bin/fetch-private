@@ -11,6 +11,9 @@ declare(strict_types=1);
  *   php tools/bin/fetch-private --check [--only=...]      # offline verification
  *   php tools/bin/fetch-private --bump [--only=...]       # re-pin to default-branch HEAD, then fetch
  *
+ * EDUFY_PRIVATE_LOCAL_ROOT/<local_dir or id> supplies the pinned object without credentials.
+ * EDUFY_PRIVATE_OFFLINE=1 forbids remote fallback. EDUFY_PRIVATE_ALLOW_REMOTE_FALLBACK=1
+ * permits it for missing objects. EDUFY_PRIVATE_REQUIRE_CLEAN_SOURCE=1 rejects a dirty source.
  * Tokens come only from the environment variable named by token_env
  * (AZGUARD_TOKEN, CHATOM_TOKEN). They are passed to git through
  * GIT_CONFIG_* environment entries, never through argv, URLs or .git/config.
@@ -21,9 +24,9 @@ declare(strict_types=1);
  */
 
 $root = dirname(__DIR__, 2);
-$options = getopt('', ['check', 'bump', 'only:', 'manifest:', 'help']);
+$options = getopt('', ['check', 'bump', 'only:', 'manifest:', 'strict-clean-source', 'allow-remote-fallback', 'help']);
 if (isset($options['help'])) {
-    fwrite(STDOUT, "Usage: php tools/bin/fetch-private [--check|--bump] [--only=<id>,...] [--manifest=<path>]\n");
+    fwrite(STDOUT, "Usage: php tools/bin/fetch-private [--check|--bump] [--only=<id>,...] [--manifest=<path>] [--strict-clean-source] [--allow-remote-fallback]\n");
     exit(0);
 }
 $check = isset($options['check']);
@@ -77,7 +80,7 @@ foreach ($repositories as $repository) {
 /** @return array{0:int,1:string,2:string} */
 function git(array $args, ?string $cwd = null, array $env = []): array
 {
-    $base = ['GIT_TERMINAL_PROMPT' => '0', 'GIT_ASKPASS' => 'true', 'LC_ALL' => 'C'];
+    $base = ['GIT_TERMINAL_PROMPT' => '0', 'GIT_ASKPASS' => 'true', 'LC_ALL' => 'C', 'GIT_CONFIG_GLOBAL' => '/dev/null', 'GIT_CONFIG_NOSYSTEM' => '1'];
     $process = proc_open(array_merge(['git'], $args), [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, array_merge(getenv(), $base, $env));
     if (! is_resource($process)) {
         fail('cannot start git');
@@ -101,13 +104,16 @@ function verify(array $repository, string $dir): array
     if ($code !== 0 || $head !== $repository['commit']) {
         $problems[] = "{$repository['id']}: HEAD {$head} != pinned {$repository['commit']}";
     }
-    [$code, $status] = git(['status', '--porcelain', '--untracked-files=no'], $dir);
+    [$code, $status] = git(['status', '--porcelain', '--untracked-files=all'], $dir);
     if ($code !== 0 || $status !== '') {
         $problems[] = "{$repository['id']}: working tree modified";
     }
     foreach ($repository['packages'] as $package) {
-        $file = $dir.'/'.$package['subdir'].'/composer.json';
-        $json = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $file = realpath($dir.'/'.$package['subdir'].'/composer.json');
+        $json = $file !== false && str_starts_with($file, realpath($dir).'/') && is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        if (isset($package['version'], $json['version']) && $package['version'] !== $json['version']) {
+            $problems[] = "{$repository['id']}: {$package['name']} declares version {$json['version']}, expected {$package['version']}";
+        }
         if (($json['name'] ?? null) !== $package['name']) {
             $problems[] = "{$repository['id']}: {$package['subdir']}/composer.json name is '".($json['name'] ?? 'missing')."', expected {$package['name']}";
         }
@@ -155,8 +161,62 @@ function auth(array $repository): array
     return $env;
 }
 
+$localRoot = getenv('EDUFY_PRIVATE_LOCAL_ROOT');
+$offline = getenv('EDUFY_PRIVATE_OFFLINE') === '1';
+$fallback = isset($options['allow-remote-fallback']) || getenv('EDUFY_PRIVATE_ALLOW_REMOTE_FALLBACK') === '1';
+$strict = isset($options['strict-clean-source']) || getenv('EDUFY_PRIVATE_REQUIRE_CLEAN_SOURCE') === '1';
+$mirrors = [];
+if ($localRoot !== false) {
+    $realRoot = realpath($localRoot);
+    if ($localRoot === '' || $realRoot === false || ! is_dir($realRoot)) {
+        fail('invalid local mirror root');
+    }
+    foreach ($repositories as $repository) {
+        $name = $repository['local_dir'] ?? $repository['id'];
+        if (! is_string($name) || preg_match('/^[a-z0-9][a-z0-9._-]*$/D', $name) !== 1) {
+            fail('local mirror escapes root');
+        }
+        $candidate = realpath($realRoot.'/'.$name);
+        if ($candidate === false || ! is_dir($candidate) || ! str_starts_with($candidate, rtrim($realRoot, '/').'/')) {
+            fail('local mirror escapes root or is missing: '.$name);
+        }
+        $mirrors[$repository['id']] = $candidate;
+    }
+} elseif ($offline) {
+    fail('offline fetch requires EDUFY_PRIVATE_LOCAL_ROOT');
+}
+if ($bump && $mirrors !== []) {
+    fail('--bump resolves the remote HEAD and cannot use a pinned local mirror');
+}
+
 $missing = [];
 foreach ($repositories as $repository) {
+    $id = $repository['id'];
+    if (isset($mirrors[$id])) {
+        $source = $mirrors[$id];
+        // For partial clones too, local inspection and transport may only read local objects.
+        $localEnv = ['GIT_ALLOW_PROTOCOL' => 'file', 'GIT_NO_LAZY_FETCH' => '1', 'GIT_CEILING_DIRECTORIES' => dirname($source), 'GIT_OPTIONAL_LOCKS' => '0'];
+        [$status, $bare] = git(['rev-parse', '--is-bare-repository'], $source, $localEnv);
+        if ($status === 0 && $bare === 'false') {
+            [$status, $dirty] = git(['status', '--porcelain', '--untracked-files=all'], $source, $localEnv);
+            if ($status !== 0 || ($strict && $dirty !== '')) {
+                fail("{$id}: local mirror worktree unavailable or dirty");
+            }
+            if ($dirty !== '') {
+                fwrite(STDERR, "fetch-private: {$id}: dirty local mirror, fetching committed files only\n");
+            }
+        } elseif ($strict && $status !== 0) {
+            fail("{$id}: cannot verify local mirror worktree");
+        }
+        [$status] = git(['cat-file', '-e', $repository['commit'].'^{commit}'], $source, $localEnv);
+        if ($status === 0) {
+            continue;
+        }
+        if ($offline || ! $fallback) {
+            fail("{$id}: commit {$repository['commit']} missing from local mirror");
+        }
+        unset($mirrors[$id]);
+    }
     if (token($repository) === null && ($repository['public'] ?? false) !== true) {
         $missing[] = "{$repository['token_env']} (read access to {$repository['url']}; needed by ".implode(', ', $repository['consumers'] ?? []).')';
     }
@@ -165,11 +225,16 @@ if ($missing !== []) {
     fail('missing token env: '.implode('; ', $missing).'. Nothing was fetched.', 2);
 }
 
-if (! is_dir($checkoutRoot) && ! mkdir($checkoutRoot, 0o755, true)) {
+if (! is_dir($checkoutRoot) && ! @mkdir($checkoutRoot, 0o755, true) && ! is_dir($checkoutRoot)) {
     fail("cannot create {$checkoutRoot}");
 }
 if (is_link($checkoutRoot)) {
     fail("refusing symlinked {$checkoutRoot}");
+}
+
+$checkoutLock = fopen($checkoutRoot, 'r');
+if (! $checkoutLock || ! flock($checkoutLock, LOCK_EX)) {
+    fail("cannot lock {$checkoutRoot}");
 }
 
 $failed = false;
@@ -191,6 +256,15 @@ foreach ($repositories as $index => $repository) {
             $repository['commit'] = $head[1];
         }
     }
+    if (is_link($dir)) {
+        fail("refusing symlinked checkout {$dir}");
+    }
+    if (is_dir($dir)) {
+        [$status, $dirty] = git(['status', '--porcelain', '--untracked-files=all'], $dir);
+        if ($status !== 0 || $dirty !== '') {
+            fail("{$repository['id']}: working tree modified or unreadable");
+        }
+    }
     if (is_dir($dir) && verify($repository, $dir) === []) {
         fwrite(STDOUT, "OK {$repository['id']} {$repository['commit']} (already present)\n");
         if (isset($bumped[$index])) {
@@ -201,10 +275,17 @@ foreach ($repositories as $index => $repository) {
         continue;
     }
     // Only the named token authenticates (anonymous for public repos): ignore global/system credential helpers.
-    $auth = auth($repository);
-    $tmp = $checkoutRoot.'/.tmp-'.$repository['id'].'-'.getmypid();
-    git(['init', '-q', $tmp]);
-    git(['remote', 'add', 'origin', $repository['url']], $tmp);
+    $mirror = $mirrors[$repository['id']] ?? null;
+    $auth = $mirror === null ? auth($repository) : ['GIT_ALLOW_PROTOCOL' => 'file', 'GIT_NO_LAZY_FETCH' => '1'];
+    $tmp = $checkoutRoot.'/.tmp-'.$repository['id'].'-'.bin2hex(random_bytes(8));
+    [$code, , $err] = git(['init', '-q', $tmp]);
+    if ($code !== 0) {
+        fail("cannot initialize {$tmp}: {$err}");
+    }
+    [$code, , $err] = git(['remote', 'add', 'origin', $mirror ?? $repository['url']], $tmp);
+    if ($code !== 0) {
+        fail("cannot configure source for {$tmp}: {$err}");
+    }
     [$code, , $err] = git(['fetch', '-q', '--depth=1', '--no-tags', 'origin', $repository['commit']], $tmp, $auth);
     if ($code !== 0) {
         fwrite(STDERR, "fetch-private: {$repository['id']}: fetch of {$repository['commit']} from {$repository['url']} failed (exit {$code}): {$err}\n");
@@ -222,14 +303,31 @@ foreach ($repositories as $index => $repository) {
 
         continue;
     }
-    if (is_dir($dir)) {
-        exec('rm -rf '.escapeshellarg($dir));
-    }
     if (isset($bumped[$index])) {
         [, $date] = git(['log', '-1', '--format=%cI', 'HEAD'], $tmp);
         $bumped[$index] += ['commit' => $repository['commit'], 'date' => $date];
     }
-    rename($tmp, $dir);
+    if (is_dir($dir)) {
+        // rename() cannot replace a populated checkout. Exchange both directory names atomically.
+        $exchange = <<<'PYTHON'
+            import ctypes, os, sys
+            libc = ctypes.CDLL(None, use_errno=True)
+            staged, installed = map(os.fsencode, sys.argv[1:])
+            if sys.platform == "darwin":
+                result = libc.renamex_np(staged, installed, 2)  # RENAME_SWAP
+            else:
+                result = libc.renameat2(-100, staged, -100, installed, 2)  # AT_FDCWD, RENAME_EXCHANGE
+            if result:
+                raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+            PYTHON;
+        $process = proc_open(['python3', '-c', $exchange, $tmp, $dir], [], $pipes);
+        if (! is_resource($process) || proc_close($process) !== 0) {
+            fail("cannot exchange {$dir} with verified checkout {$tmp}");
+        }
+        exec('rm -rf '.escapeshellarg($tmp));
+    } elseif (! rename($tmp, $dir)) {
+        fail("cannot publish checkout {$dir}");
+    }
     fwrite(STDOUT, "FETCHED {$repository['id']} {$repository['commit']}\n");
 }
 

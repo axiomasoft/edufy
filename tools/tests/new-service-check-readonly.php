@@ -218,6 +218,99 @@ try {
     }
     $expect((fileperms($workspace.'/apps/portal/artisan') & 0777) === 0755, 'normal generation makes artisan executable');
     $check('healthy regenerated baseline', 0, 'new-service check: OK');
+    // Resolve temporary copies of the real service, module, chassis and private manifests.
+    foreach (glob(root().'/packages/*/composer.json') as $file) {
+        $put(substr($file, strlen(root()) + 1), file_get_contents($file));
+    }
+    foreach (glob(root().'/modules/community/*/composer.json') as $file) {
+        $put(substr($file, strlen(root()) + 1), file_get_contents($file));
+    }
+    $target = readJson(root().'/plan/packs-int/examples/manifests/private-packages.target.json');
+    $overlay = array_column($target['repositories_add_or_update'], null, 'id');
+    $pins = readJson(root().'/architecture/manifests/private-packages.json');
+    $repos = array_column($pins['repositories'], null, 'id');
+    $chatom = $repos['chatom'];
+    $chatom['packages'] = $overlay['chatom']['packages'];
+    $fixturePins = ['checkout_root' => '.private', 'repositories' => [$repos['packman'], $chatom]];
+    $put('architecture/manifests/private-packages.json', encodeJson($fixturePins));
+    foreach ($fixturePins['repositories'] as $repo) {
+        foreach ($repo['packages'] as $pkg) {
+            $path = '.private/'.$repo['id'].'/'.$pkg['subdir'].'/composer.json';
+            $put($path, encodeJson(readJson(root().'/'.$path)));
+        }
+    }
+    $runtime = readJson($workspace.'/packages/runtime/composer.json');
+    $messenger = readJson($workspace.'/modules/community/Messenger/composer.json');
+    unset($messenger['require']['axiomasoft/chatom']);
+    foreach (['forum', 'poll', 'voice-message'] as $feature) {
+        $messenger['require']['axiomasoft/chatom-'.$feature] = '^1.0';
+    }
+    $put('modules/community/Messenger/composer.json', encodeJson($messenger));
+
+    foreach (['admin', 'community'] as $id) {
+        $app = 'apps/'.$id;
+        $put($app.'/service.json', file_get_contents(root().'/'.$app.'/service.json'));
+        $chassisDependency = $id === 'admin' ? 'axiomasoft/packman-panels' : 'axiomasoft/packman';
+        $runtimeFixture = $runtime;
+        $runtimeFixture['require'][$chassisDependency] = '^0.1.2';
+        $put('packages/runtime/composer.json', encodeJson($runtimeFixture));
+        [$exit, , $stderr] = $run('generate private graph for '.$id, [$id, '--force']);
+        $expect($exit === 0, 'generate '.$id.' private graph: '.$stderr);
+        $composer = readJson($workspace.'/'.$app.'/composer.json');
+        $versions = [];
+        foreach ($composer['repositories'] as $repo) {
+            if (str_starts_with($repo['url'], '../../.private/')) {
+                $versions += $repo['options']['versions'];
+            }
+        }
+        $expected = ['axiomasoft/packman' => '0.1.2'];
+        if ($id === 'admin') {
+            $expected += ['axiomasoft/packman-panels' => '0.1.2', 'axiomasoft/packman-schema' => '0.1.2'];
+        } else {
+            foreach (['chatom', 'chatom-forum', 'chatom-poll', 'chatom-voice-message'] as $name) {
+                $expected['axiomasoft/'.$name] = '1.0.0';
+            }
+        }
+        ksort($expected);
+        $expect($versions === $expected, $id.' exact transitive path repositories and versions');
+
+        // Offline third-party repository from the committed lock. Every path package must resolve from the generator.
+        $lock = readJson(root().'/'.$app.'/composer.lock');
+        $packages = array_filter([...$lock['packages'], ...$lock['packages-dev']],
+            static fn (array $package): bool => ($package['dist']['type'] ?? null) !== 'path');
+        $composer['repositories'][] = ['type' => 'package', 'package' => array_values($packages)];
+        $composer['repositories'][] = ['packagist.org' => false];
+        $composer['config']['platform']['php'] = '8.6.0';
+        $put($app.'/composer.json', encodeJson($composer));
+        $output = [];
+        exec('COMPOSER_DISABLE_NETWORK=1 COMPOSER_HOME='.escapeshellarg($workspace.'/composer-home')
+            .' composer --working-dir='.escapeshellarg($workspace.'/'.$app)
+            .' update --dry-run --no-interaction --no-plugins --no-scripts 2>&1', $output, $exit);
+        $expect($exit === 0, $id.' Composer update --dry-run'.($exit === 0 ? '' : "\n".implode("\n", $output)));
+        foreach ($versions as $name => $version) {
+            $expect(str_contains(implode("\n", $output), 'Locking '.$name.' ('.$version.')'), $id.' Composer resolved '.$name.' '.$version);
+        }
+    }
+
+    $profiles['profiles'] = [['id' => 'admin']];
+    $put('architecture/manifests/profiles.json', encodeJson($profiles));
+    $runtime['require']['axiomasoft/packman-panels'] = '^0.1.2';
+    $put('packages/runtime/composer.json', encodeJson($runtime));
+    foreach ($fixturePins['repositories'][0]['packages'] as &$package) {
+        if ($package['name'] === 'axiomasoft/packman-schema') {
+            $package['consumers'] = ['community'];
+        }
+    }
+    unset($package);
+    $put('architecture/manifests/private-packages.json', encodeJson($fixturePins));
+    $check('transitive package outside service allowlist', 1, "axiomasoft/packman-schema is not pinned for consumer 'admin'");
+    $invalidPins = $fixturePins;
+    $invalidPins['repositories'][0]['packages'][0]['version'] = 'dev-main';
+    $put('architecture/manifests/private-packages.json', encodeJson($invalidPins));
+    $check('explicit version must be a release', 1, 'invalid version for axiomasoft/packman');
+    $fixturePins['repositories'][0]['packages'][0]['consumers'][] = 'unlisted';
+    $put('architecture/manifests/private-packages.json', encodeJson($fixturePins));
+    $check('subpackage consumers must belong to repository consumers', 1, 'invalid consumers for axiomasoft/packman');
     echo "new-service-check-readonly: {$passed} assertions passed; {$commands} real generator invocations\n";
 } finally {
     if (is_dir($workspace)) {

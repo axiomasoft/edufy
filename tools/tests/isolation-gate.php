@@ -18,6 +18,7 @@ const CDA_COUNTERS = ['exit', 'shadow dependencies', 'unused dependencies', 'unk
 
 // Standalone acceptance run. With a report argument the gate only reads CI artifacts.
 if ($argc === 1) {
+    require_once dirname(__DIR__).'/bin/isolation';
     $root = dirname(__DIR__, 2);
     $out = $root.'/storage/hybrid/modernization/T30/isolation-gate';
     foreach (['ai', 'student', 'admin'] as $id) {
@@ -60,11 +61,55 @@ if ($argc === 1) {
             }
             echo "isolation-gate rejects {$label}\n";
         }
+        // Even an explicit grant cannot admit tenant-postgres. Unknown Axioma packages fail closed.
+        $pins = EdufyTools\pinnedSubpackages();
+        $pins['axiomasoft/tenant-postgres'] = ['consumers' => ['ai']];
+        mkdir($tmp.'/vendor/composer', 0700, true);
+        file_put_contents($tmp.'/composer.lock', json_encode([
+            'packages' => [['name' => 'agentools/sdk'], ['name' => 'axiomasoft/packman-panels']],
+            'packages-dev' => [['name' => 'axiomasoft/unpinned']],
+        ], JSON_THROW_ON_ERROR));
+        file_put_contents($tmp.'/vendor/composer/installed.json', json_encode([
+            'packages' => [['name' => 'axiomasoft/tenant-postgres']],
+        ], JSON_THROW_ON_ERROR));
+        $violations = EdufyTools\packageAllowlistViolations($tmp, 'ai', $pins);
+        if ($violations !== [
+            ['source' => 'composer.lock', 'package' => 'axiomasoft/packman-panels'],
+            ['source' => 'composer.lock', 'package' => 'axiomasoft/unpinned'],
+            ['source' => 'vendor/composer/installed.json', 'package' => 'axiomasoft/tenant-postgres'],
+        ]) {
+            throw new RuntimeException('Unexpected package allowlist result: '.json_encode($violations));
+        }
+        foreach (['package_allowlist_violations' => $violations,
+            'external_namespace_violations' => [['file' => 'src/Domain/Fixture.php', 'class' => 'Chatom\\Fixture']]] as $key => $entries) {
+            foreach ([null, $entries] as $invalidValue) {
+                $invalid = $report;
+                unset($invalid[$key]);
+                if ($invalidValue !== null) {
+                    $invalid[$key] = $invalidValue;
+                }
+                file_put_contents($file, json_encode($invalid, JSON_THROW_ON_ERROR));
+                $lines = [];
+                exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' '.escapeshellarg($file).' 2>&1', $lines, $code);
+                if ($code !== 1 || ! str_contains(implode("\n", $lines), $key.'=')) {
+                    throw new RuntimeException("Gate accepted missing or nonempty {$key}");
+                }
+            }
+        }
     } finally {
         if (is_file($file)) {
             unlink($file);
         }
-        rmdir($tmp);
+        foreach (['composer.lock', 'vendor/composer/installed.json'] as $fixture) {
+            if (is_file($tmp.'/'.$fixture)) {
+                unlink($tmp.'/'.$fixture);
+            }
+        }
+        foreach ([$tmp.'/vendor/composer', $tmp.'/vendor', $tmp] as $directory) {
+            if (is_dir($directory)) {
+                rmdir($directory);
+            }
+        }
     }
     exit(0);
 }
@@ -84,6 +129,11 @@ if (! is_array($manifest) || ! is_array($manifest['modules'] ?? null)) {
     exit(2);
 }
 $failures = [];
+foreach (['package_allowlist_violations', 'external_namespace_violations'] as $key) {
+    if (($report[$key] ?? null) !== []) {
+        $failures[] = "{$key}=".json_encode($report[$key] ?? null, JSON_UNESCAPED_SLASHES);
+    }
+}
 if ($service !== $name) {
     $failures[] = "report.service '{$service}' does not match the report file name '{$name}'";
 }

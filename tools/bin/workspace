@@ -120,7 +120,12 @@ function check(string $root): array
     $errors = [];
     $modules = modules();
     $chassis = chassis();
-    $private = privatePackages();
+    require_once __DIR__.'/new-service';
+    try {
+        $private = pinnedSubpackages();
+    } catch (\RuntimeException|\JsonException $exception) {
+        return ['W4 '.$exception->getMessage()];
+    }
     $services = services();
     $moduleByPackage = [];
     foreach ($modules as $m) {
@@ -260,11 +265,14 @@ function check(string $root): array
             $errors[] = "W4 apps/{$id}/composer.json: extra.laravel.dont-discover must be [\"*\"]";
         }
         $allowedPrivate = [];
-        foreach ($private as $name => $package) {
-            if (in_array($id, $package['consumers'], true)) {
+        try {
+            foreach (servicePrivateClosure($id, $service, $modules, $chassis, $private) as $name => $package) {
                 $allowedPrivate['../../'.$package['path']] = $name;
             }
+        } catch (\RuntimeException|\JsonException $exception) {
+            $errors[] = "W4 apps/{$id}: ".$exception->getMessage();
         }
+        $missingPrivate = $allowedPrivate;
         foreach ($composer['repositories'] ?? [] as $i => $repo) {
             $url = (string) ($repo['url'] ?? '');
             if (($repo['type'] ?? null) !== 'path') {
@@ -274,9 +282,23 @@ function check(string $root): array
             }
             if ($url !== '../../packages/*' && $url !== '../../modules/'.$id.'/*' && ! isset($allowedPrivate[$url])) {
                 $errors[] = "W4 apps/{$id}: path repository '{$url}' is outside the service (allowed: ../../packages/*, ../../modules/{$id}/*, pinned private checkouts for '{$id}')";
+
+                continue;
             }
             if (array_key_exists('symlink', $repo['options'] ?? [])) {
                 $errors[] = "W4 apps/{$id}: repositories[{$i}] sets options.symlink (overrides COMPOSER_MIRROR_PATH_REPOS; standard §4)";
+            }
+            if (isset($allowedPrivate[$url])) {
+                $name = $allowedPrivate[$url];
+                if (($repo['options']['versions'] ?? null) !== [$name => $private[$name]['version']]) {
+                    $errors[] = "W4 apps/{$id}: repository '{$url}' must serve {$name} at {$private[$name]['version']}";
+                }
+                if (! isset($missingPrivate[$url])) {
+                    $errors[] = "W4 apps/{$id}: duplicate private repository '{$url}'";
+                }
+                unset($missingPrivate[$url]);
+
+                continue;
             }
             $served = [];
             foreach (glob($root.'/apps/'.$id.'/'.$url, GLOB_ONLYDIR) ?: [] as $pkgDir) {
@@ -287,8 +309,13 @@ function check(string $root): array
             foreach ($served as $name) {
                 if (! isset($repo['options']['versions'][$name])) {
                     $errors[] = "W4 apps/{$id}: repository '{$url}' serves {$name} without options.versions (version would follow the Git branch)";
+                } elseif ($repo['options']['versions'][$name] !== INTERNAL_VERSION) {
+                    $errors[] = "W4 apps/{$id}: repository '{$url}' must serve {$name} at ".INTERNAL_VERSION;
                 }
             }
+        }
+        foreach ($missingPrivate as $url => $name) {
+            $errors[] = "W4 apps/{$id}: missing private repository '{$url}' for {$name}";
         }
         foreach (['require', 'require-dev'] as $section) {
             foreach (array_keys($composer[$section] ?? []) as $package) {

@@ -118,6 +118,12 @@ final class RuntimeServiceProvider extends ServiceProvider
             $config->set('logging.default', 'json');
         }
         if ($schema !== null) {
+            $config->set('packman.schema.auto_load_migrations', false);
+            $this->app->booting(static function ($app): void {
+                $app['config']->set('packman.schema.auto_load_migrations', false);
+            });
+
+
             // The SQL guards below read the kernel registries (owner exemptions, write owners, carrier policies); a
             // service with a schema always has them, whatever its provider list says (registering twice is a no-op).
             $this->app->register(KernelServiceProvider::class);

@@ -18,8 +18,21 @@ declare(strict_types=1);
 
 namespace EdufyTools;
 
-require __DIR__.'/lib/workspace.php';
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\GroupUse;
+use PhpParser\Node\Stmt\Use_;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
+
+require_once __DIR__.'/lib/workspace.php';
 require_once __DIR__.'/lib/ast-facts.php';
+require_once __DIR__.'/new-service';
+
+if (realpath($_SERVER['SCRIPT_FILENAME']) !== __FILE__) {
+    return;
+}
 
 [$args, $opts] = parseArgs($argv);
 if (count($args) !== 1 || preg_match(SERVICE_ID, $args[0]) !== 1) {
@@ -71,7 +84,13 @@ if (array_key_exists('edufy/contingent', $requires['edufy/school-org'] ?? [])) {
     fail('isolation: SchoolOrg requires Contingent in production');
 }
 assertAcyclicModuleRequires($requires);
-$owners = []; // namespace prefix => service
+$owners = [
+    'Packman\\' => 'private:packman', 'Tenant\\' => 'private:tenant', 'Vaulter\\' => 'private:vaulter',
+    'ControLLM\\' => 'private:controllm', 'Tariffler\\' => 'private:tariffler', 'Billium\\' => 'private:billium',
+    'Commerz\\' => 'private:commerz', 'SocKit\\' => 'private:sockit', 'Chatom\\' => 'private:chatom',
+    'AzGuard\\' => 'private:azguard', 'AzGuard\\Context\\' => 'private:azguard-context(removed)',
+    'App\\' => 'root:app', 'Tests\\' => 'root:tests', 'Database\\' => 'root:database',
+];
 foreach ($modules as $m) {
     foreach (array_keys($m['composer']['autoload']['psr-4'] ?? []) as $ns) {
         $owners[$ns] = $m['service'];
@@ -88,16 +107,16 @@ $ownerOf = static function (string $class) use ($owners, $service, $id): string 
             return $svc;
         }
     }
-    foreach (['App\\' => 'root:app', 'Tests\\' => 'root:tests', 'Database\\' => 'root:database', 'AzGuard\\Context\\' => 'private:azguard-context(removed)', 'AzGuard\\' => 'private:azguard(api)', 'Chatom\\' => 'private:chatom(api)', 'Vaulter\\' => 'private:vaulter(api)'] as $ns => $label) {
-        if (str_starts_with($class, $ns)) {
-            return $label;
-        }
-    }
-
     return 'unattributed';
 };
 
 $result = ['service' => $id, 'modules' => $service['modules'], 'level' => $level, 'phpstan' => null, 'dependency_analyser' => []];
+
+try {
+    $result['package_allowlist_violations'] = packageAllowlistViolations($app, $id, pinnedSubpackages());
+} catch (\RuntimeException|\JsonException $exception) {
+    fail('isolation: '.$exception->getMessage());
+}
 
 // PHPStan (+ Larastan) in the app's context.
 $mirrorMap = buildVendorMirrorMap($root, $service);
@@ -112,6 +131,7 @@ foreach (astFactsSourceRoots($root, $mirrorMap) as $path => $relative) {
         $paths[$path] = $path;
     }
 }
+$result['external_namespace_violations'] = externalNamespaceViolations($scannedFiles);
 $scanned = count($scannedFiles);
 $emptyBff = $paths === [] && $service['kind'] === 'bff' && $service['modules'] === [] && ($service['app_providers'] ?? []) === [];
 $fingerprints = astFactsFingerprints($root, $id);
@@ -366,12 +386,86 @@ if ($facts['coverage']['status'] !== 'complete' && ! isset($opts['allow-partial'
     fwrite(STDERR, "isolation {$id}: partial AST coverage, publication refused\n");
     exit(1);
 }
+foreach (['package_allowlist_violations', 'external_namespace_violations'] as $key) {
+    if ($result[$key] !== []) {
+        fwrite(STDERR, "isolation {$id}: {$key}: ".json_encode($result[$key], JSON_UNESCAPED_SLASHES)."\n");
+        exit(1);
+    }
+}
 foreach ($result['dependency_analyser'] as $counts) {
     if (array_key_exists('error', $counts) || array_filter($counts, static fn ($count): bool => is_int($count) && $count !== 0) !== []) {
         exit(1);
     }
 }
 exit($result['phpstan'] === null || ($result['phpstan']['general_errors'] === [] || $result['phpstan']['files'] > 0) ? 0 : 1);
+
+/** Check both Composer inventories, even for a module-free BFF. */
+function packageAllowlistViolations(string $app, string $id, array $pins): array
+{
+    $violations = [];
+    foreach (['composer.lock', 'vendor/composer/installed.json'] as $source) {
+        $document = readJson($app.'/'.$source);
+        $groups = $source === 'composer.lock'
+            ? [$document['packages'] ?? null, $document['packages-dev'] ?? null]
+            : [$document['packages'] ?? (array_is_list($document) ? $document : null)];
+        foreach ($groups as $packages) {
+            if (! is_array($packages) || ! array_is_list($packages)) {
+                fail("isolation: invalid package list in apps/{$id}/{$source}");
+            }
+            foreach ($packages as $package) {
+                $name = $package['name'] ?? null;
+                if (! is_string($name) || $name === '') {
+                    fail("isolation: missing package name in apps/{$id}/{$source}");
+                }
+                if ($name === 'axiomasoft/tenant-postgres' || (
+                    (isset($pins[$name]) || str_starts_with($name, 'axiomasoft/') || str_starts_with($name, 'agentools/'))
+                    && ! in_array($id, $pins[$name]['consumers'] ?? [], true)
+                )) {
+                    $violations[] = ['source' => $source, 'package' => $name];
+                }
+            }
+        }
+    }
+
+    return $violations;
+}
+
+/** @param array<string,string> $files installed PHP files keyed by workspace path */
+function externalNamespaceViolations(array $files): array
+{
+    require_once root().'/tools/vendor/autoload.php';
+    $parser = (new ParserFactory)->createForNewestSupportedVersion();
+    $resolver = new NodeTraverser(new NameResolver);
+    $finder = new NodeFinder;
+    $violations = [];
+    foreach ($files as $relative => $file) {
+        if (! preg_match('~^modules/[^/]+/[^/]+/src/(Domain|Application)/~', $relative)) {
+            continue;
+        }
+        $code = file_get_contents($file);
+        if (! preg_match('/\b(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|Tenant)\b/i', $code)) {
+            continue;
+        }
+        $nodes = $resolver->traverse($parser->parse($code));
+        $names = [];
+        foreach ($finder->findInstanceOf($nodes, Name\FullyQualified::class) as $name) {
+            $names[] = $name->toString();
+        }
+        // Also enforce imports that are unused or only referenced in PHPDoc.
+        foreach ($finder->find($nodes, static fn ($node) => $node instanceof Use_ || $node instanceof GroupUse) as $import) {
+            foreach ($import->uses as $use) {
+                $names[] = ($import instanceof GroupUse ? $import->prefix.'\\' : '').$use->name;
+            }
+        }
+        foreach (array_unique($names) as $name) {
+            if (preg_match('~^(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|Tenant\\\\Laravel)(?:\\\\|$)~i', $name)) {
+                $violations[] = ['file' => $relative, 'class' => $name];
+            }
+        }
+    }
+
+    return $violations;
+}
 
 /** @param array<string, array<string, string>> $requires Production dependencies by service-local package. */
 function assertAcyclicModuleRequires(array $requires): void
