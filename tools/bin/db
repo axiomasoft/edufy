@@ -279,7 +279,7 @@ function reconciliationAllowlist(): array
 {
     $schemas = schemas();
     $roles = [];
-    foreach (['school', 'government', 'moderation'] as $service) {
+    foreach (['school', 'government', 'moderation', 'commerce'] as $service) {
         $schema = $schemas[$service] ?? fail("db: reconciliation allowlist service {$service} has no schema");
         $roles[] = role($schema, 'maintenance');
     }
@@ -875,7 +875,10 @@ BEGIN
         ('moderation', 'moderation.sanction.issued', 2, ARRAY['contingent.staff_sanctions']::text[]),
         ('moderation', 'moderation.sanction.revoked', 1, ARRAY['contingent.staff_sanctions']::text[]),
         ('moderation', 'moderation.sanction.expired', 1, ARRAY['contingent.staff_sanctions']::text[]),
-        ('moderation', 'moderation.appeal.resolved', 2, ARRAY['contingent.staff_sanctions']::text[])
+        ('moderation', 'moderation.appeal.resolved', 2, ARRAY['contingent.staff_sanctions']::text[]),
+        ('commerce', 'commerce.order.paid', 1, ARRAY['notify.route_event']::text[]),
+        ('commerce', 'commerce.subscription.changed', 1, ARRAY['notify.route_event']::text[]),
+        ('billing', 'billing.invoice.issued', 1, ARRAY['notify.route_event']::text[])
     ) AS a(producer, name, version, recipients)
     WHERE a.producer = p_producer AND a.name = p_name AND a.version = p_version;
     IF authorized IS NULL OR p_apply IS NULL OR p_recipients IS NULL OR cardinality(p_recipients) = 0

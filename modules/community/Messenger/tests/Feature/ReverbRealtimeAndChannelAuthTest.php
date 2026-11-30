@@ -26,7 +26,9 @@ use Edufy\Wire\Server\WireResponse;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Redis\Connectors\PhpRedisConnector;
 use Illuminate\Support\Facades\DB;
+use Messenger\Application\Realtime\RealtimeAlertPublisher;
 use Messenger\Application\Realtime\SweepRealtimePublishIntents;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Domain\Models\ChannelMeta;
@@ -166,6 +168,53 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
         self::assertSame(403, $this->authorize('1.2', $base.'channel.'.$channel, 'wrong-audience')->status);
     }
 
+    public function test_accepted_publication_is_not_repeated_after_a_lost_reply_or_worker_crash(): void
+    {
+        $this->reverb = new ReverbRealtimeFixture(base_path());
+        $this->reverb->configure($this->reverb->start());
+        $peer = $this->reverb->connect();
+        $channel = 'private-edufy.alerts.'.self::TENANT.'.'.$this->actor;
+        $peer->subscribe($channel, ['auth' => $this->reverb->signature($peer->id.':'.$channel)]);
+        $publisher = app(RealtimeAlertPublisher::class);
+        $table = 'msg_realtime_publish_intents';
+
+        $lostReply = $this->alert();
+        self::assertSame(200, $this->wire('publish-alert', $lostReply)->status);
+        $unknownOutcome = new class($publisher) implements RealtimeAlertPublisher
+        {
+            public function __construct(private readonly RealtimeAlertPublisher $publisher) {}
+
+            public function publish(string $deliveryId, string $channel, array $alert): void
+            {
+                $this->publisher->publish($deliveryId, $channel, $alert);
+                throw new RuntimeException('Publication was accepted but the worker lost the reply.');
+            }
+        };
+        self::assertSame(0, (new SweepRealtimePublishIntents($unknownOutcome))->sweep());
+        self::assertSame($lostReply['delivery_intent_id'], $peer->expect('edufy.alert', $channel)['delivery_intent_id']);
+        self::assertSame('pending', DB::table($table)->where('delivery_intent_id', $lostReply['delivery_intent_id'])->value('status'));
+        $this->travel(3)->seconds();
+
+        $crashed = $this->alert();
+        self::assertSame(200, $this->wire('publish-alert', $crashed)->status);
+        DB::table($table)->where('delivery_intent_id', $crashed['delivery_intent_id'])->update([
+            'status' => 'leased', 'lease_token' => CallContext::uuid(), 'lease_until' => now()->subSecond(),
+        ]);
+        // The send is complete and the worker dies before its SQL update.
+        $publisher->publish($crashed['delivery_intent_id'], $channel, [
+            'delivery_intent_id' => $crashed['delivery_intent_id'], 'source_event_id' => $crashed['source_event_id'],
+        ] + $crashed['alert']);
+        self::assertSame($crashed['delivery_intent_id'], $peer->expect('edufy.alert', $channel)['delivery_intent_id']);
+        self::assertSame(2, app(SweepRealtimePublishIntents::class)->sweep());
+        self::assertSame(2, DB::table($table)->where('status', 'published')->count());
+
+        // A later publication on the same stream must arrive immediately after the two accepted frames.
+        $next = $this->alert();
+        self::assertSame(200, $this->wire('publish-alert', $next)->status);
+        self::assertSame(1, app(SweepRealtimePublishIntents::class)->sweep());
+        self::assertSame($next['delivery_intent_id'], $peer->expect('edufy.alert', $channel)['delivery_intent_id']);
+    }
+
     public function test_publish_rejects_personal_data_and_oversized_ref_payloads(): void
     {
         $intent = $this->alert();
@@ -229,7 +278,7 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
     }
 }
 
-/** Real Reverb process and minimal RFC 6455 client for the two delivery tests. */
+/** Real Reverb process and minimal RFC 6455 client for the realtime tests. */
 final class ReverbRealtimeFixture
 {
     private Process $process;
@@ -249,29 +298,32 @@ final class ReverbRealtimeFixture
     public function start(): string
     {
         $this->address = self::address();
+        $config = $this->broadcastConfig();
         $bootstrap = <<<'PHP_WORKER'
             require $argv[1].'/vendor/autoload.php';
             $app = \Edufy\Testing\ServiceWorker::boot();
-            config([
-                'reverb.servers.reverb.scaling.enabled' => false,
-                'reverb.apps.apps' => [[
-                    'app_id' => $argv[3], 'key' => $argv[4], 'secret' => $argv[5],
-                    'options' => [], 'allowed_origins' => [$argv[6]], 'ping_interval' => 60,
-                    'activity_timeout' => 30, 'max_message_size' => 10000,
-                ]],
-            ]);
+            config(json_decode($argv[3], true, flags: JSON_THROW_ON_ERROR));
+            $app->make(\Laravel\Reverb\ServerProviderManager::class)->forgetDrivers()->register();
             $app->make(\Illuminate\Contracts\Console\Kernel::class)->call('reverb:start', [
                 '--host' => '127.0.0.1', '--port' => $argv[2], '--no-interaction' => true,
             ]);
             PHP_WORKER;
         $port = substr(strrchr($this->address, ':'), 1);
-        $this->process = new Process([PHP_BINARY, '-r', $bootstrap, $this->community, $port, self::APP_ID, self::APP_KEY, self::SECRET, self::ORIGIN],
+        $this->process = new Process([PHP_BINARY, '-r', $bootstrap, $this->community, $port, json_encode($config, JSON_THROW_ON_ERROR)],
             $this->community, ['EDUFY_TEST_APP' => $this->community, 'EDUFY_TEST_DATABASE' => 'none', 'EDUFY_TEST_PROVIDERS' => false]);
         $this->process->setTimeout(null);
         $this->process->start();
         self::waitFor($this->process, $this->address);
+        $redis = (new PhpRedisConnector)->connect($config['reverb.servers.reverb.scaling']['server'], []);
+        $channel = $config['reverb.servers.reverb.scaling']['channel'];
+        for ($i = 0; $i < 100 && $this->process->isRunning(); $i++) {
+            if (($redis->pubsub('numsub', $channel)[$channel] ?? 0) > 0) {
+                return $this->address;
+            }
+            usleep(50_000);
+        }
 
-        return $this->address;
+        throw new RuntimeException('Realtime fixture did not subscribe to the run-owned Redis channel.');
     }
 
     public function configure(string $address): void
@@ -282,6 +334,11 @@ final class ReverbRealtimeFixture
 
     public function broadcastConfig(): array
     {
+        $redis = getenv('TEST_REVERB_REDIS_HOST');
+        if (! in_array($redis, ['redis', '127.0.0.1'], true)) {
+            throw new RuntimeException('The realtime fixture requires a disposable Redis server.');
+        }
+
         return [
             'broadcasting.connections.reverb.app_id' => self::APP_ID,
             'broadcasting.connections.reverb.key' => self::APP_KEY,
@@ -289,6 +346,16 @@ final class ReverbRealtimeFixture
             'broadcasting.connections.reverb.options' => [
                 'host' => '127.0.0.1', 'port' => (int) substr(strrchr($this->address, ':'), 1),
                 'scheme' => 'http', 'useTLS' => false, 'timeout' => 2,
+            ],
+            'reverb.apps.apps' => [[
+                'app_id' => self::APP_ID, 'key' => self::APP_KEY, 'secret' => self::SECRET,
+                'options' => [], 'allowed_origins' => [self::ORIGIN], 'ping_interval' => 60,
+                'activity_timeout' => 30, 'max_message_size' => 8192,
+            ]],
+            'reverb.servers.reverb.scaling' => [
+                'enabled' => true,
+                'channel' => 'edufy.test.'.TestResourceGuard::runId().'.'.$this->address,
+                'server' => ['host' => $redis, 'port' => (int) (getenv('TEST_REVERB_REDIS_PORT') ?: 6379), 'timeout' => 2],
             ],
         ];
     }
@@ -335,18 +402,6 @@ final class ReverbRealtimeFixture
         }
 
         throw new RuntimeException('Realtime fixture did not listen: '.$process->getErrorOutput().$process->getOutput());
-    }
-
-    public static function storage(string $community): ?string
-    {
-        $storage = $community.'/storage/framework/testing/runs/'.TestResourceGuard::runId();
-        if (is_dir($storage)) {
-            return null;
-        }
-        mkdir($storage, 0700, true);
-        file_put_contents($storage.'/.edufy-test-run', TestResourceGuard::runId()."\n");
-
-        return $storage;
     }
 }
 

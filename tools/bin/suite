@@ -160,7 +160,7 @@ for prepare_app in "${prepare_apps[@]}"; do install_app "$prepare_app"; done
 for prepare_app in "${prepare_apps[@]}"; do check_app "$prepare_app"; done
 flock -u 9
 mkdir -p storage/hybrid/suite
-[ "$with_database" = 0 ] || timed readiness.pg "${DC[@]}" --profile db up -d --wait pgsql
+[ "$with_database" = 0 ] || timed readiness.database "${DC[@]}" --profile db up -d --wait pgsql redis
 if [ "$batch" = 1 ]; then
   n=0; batch_exit=0
   for tuple in "${tuples[@]}"; do

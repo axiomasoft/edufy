@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use Notifications\Application\Routing\EventRoutingRegistry;
-use Notifications\Application\Routing\ResolveRecipients;
+use Notifications\Application\Routing\ResolveBillingAlertRecipients;
 use Ramsey\Uuid\Uuid;
 
 final readonly class CommerceRealtimeAlertConsumer
@@ -23,7 +23,7 @@ final readonly class CommerceRealtimeAlertConsumer
         'commerce.subscription.changed' => 1,
     ];
 
-    public function __construct(private EventRoutingRegistry $routes, private ResolveRecipients $recipients) {}
+    public function __construct(private EventRoutingRegistry $routes, private ResolveBillingAlertRecipients $billingRecipients) {}
 
     public function record(EventEnvelopeData $event): void
     {
@@ -32,11 +32,12 @@ final readonly class CommerceRealtimeAlertConsumer
         }
 
         $route = $this->routes->routeFor($event->name);
-        $recipientIds = $this->recipientIds($event, $route);
-        $entity = $event->payload[$route['entity_field']] ?? null;
+        $tenantKey = $event->schoolId === null ? 'platform:installation' : 'school:'.strtolower($event->schoolId);
+        $recipientIds = $this->recipientIds($event, $route['audience'], $tenantKey);
+        $payload = $event->name === 'billing.invoice.issued' ? $event->payload['payload'] ?? [] : $event->payload;
+        $entity = $payload[$route['entity_field']] ?? null;
         $reference = is_string($entity) && Str::isUuid($entity) ? $entity : $event->eventId;
         $alert = json_encode(['event_name' => $event->name, 'entity_ref' => $reference], JSON_THROW_ON_ERROR);
-        $tenantKey = $event->schoolId === null ? 'platform:installation' : 'school:'.strtolower($event->schoolId);
         $namespace = Uuid::isValid($event->eventId)
             ? Uuid::fromString($event->eventId)
             : Uuid::uuid5(Uuid::NAMESPACE_URL, 'urn:edufy:event:'.$event->eventId);
@@ -57,18 +58,17 @@ final readonly class CommerceRealtimeAlertConsumer
     }
 
     /** @return list<string> */
-    private function recipientIds(EventEnvelopeData $event, array $route): array
+    private function recipientIds(EventEnvelopeData $event, string $audience, string $tenantKey): array
     {
-        if ($route['audience'] === 'customer') {
+        if ($audience === 'customer') {
             $ref = $event->payload['customer_ref'] ?? null;
             $customer = is_string($ref) && preg_match('/\Acustomer:user:(.+)\z/', $ref, $match) === 1 ? $match[1] : '';
-            $ids = Str::isUuid($customer) ? [$customer] : [];
-        } else {
-            $ids = $this->recipients->resolve($event, $route);
+
+            return Str::isUuid($customer) ? [strtolower($customer)] : [];
         }
-        $recipients = array_values(array_unique(array_map(strtolower(...), array_filter($ids, Str::isUuid(...)))));
-        if ($route['audience'] === 'billing' && $recipients === []) {
-            throw new LogicException('Billing event requires an explicit recipient account.');
+        $recipients = $this->billingRecipients->resolve($event, $tenantKey);
+        if ($recipients === []) {
+            throw new LogicException('No realtime recipients are configured for this billing account and tenant.');
         }
 
         return $recipients;

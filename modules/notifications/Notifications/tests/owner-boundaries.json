@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "NotificationsToCommunityReverbChainTest",
+      "owners": ["commerce", "community", "notifications"],
+      "runtime_apps": ["commerce", "community"]
+    },
+    {
       "class": "ExternalIntentTest",
       "owners": [
         "identity",

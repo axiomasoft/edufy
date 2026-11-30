@@ -337,6 +337,11 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
         }
     }
 
+    if ($id === 'notifications') {
+        $name = 'NOTIFICATIONS_BILLING_ALERT_RECIPIENTS';
+        $lines[] = '    '.$name.': '.productionEnv($name, '');
+    }
+
     if ($id === 'files') {
         array_push($lines,
             '    VAULTER_COLLAB_URL: '.productionEnv('VAULTER_COLLAB_URL', 'wss://collab.edufy.local'),

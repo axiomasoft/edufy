@@ -41,6 +41,7 @@ use Messenger\Application\Ports\School\ClubMembershipReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassReader;
 use Messenger\Application\Ports\School\SchoolMembershipReader;
+use Messenger\Application\Realtime\RealtimeAlertPublisher;
 use Messenger\Application\Realtime\SweepRealtimePublishIntents;
 use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
@@ -63,6 +64,7 @@ use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
 use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
+use Messenger\Infrastructure\Realtime\RedisReverbAlertPublisher;
 use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
@@ -141,6 +143,7 @@ final class MessengerServiceProvider extends ServiceProvider
 
     private function registerRealtime(): void
     {
+        $this->app->bind(RealtimeAlertPublisher::class, RedisReverbAlertPublisher::class);
         $this->app->bindIf(PrincipalDirectory::class, function (): PrincipalDirectory {
             $wire = $this->identityClient();
 

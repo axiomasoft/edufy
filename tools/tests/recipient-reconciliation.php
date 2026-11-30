@@ -101,7 +101,7 @@ $append = static function (PDO $db, string $producer, string $name, string $keys
 [$exit, $roleJson, $err] = $command(['roles']);
 $check($exit === 0, 'planned LOGIN inventory is available: '.$err);
 $roles = json_decode($roleJson, true, flags: JSON_THROW_ON_ERROR)['roles'];
-$allowed = ['school_maintenance', 'government_maintenance', 'moderation_maintenance'];
+$allowed = ['school_maintenance', 'government_maintenance', 'moderation_maintenance', 'commerce_maintenance'];
 $truth = static fn (mixed $value): bool => in_array($value, [true, 't', '1', 1], true);
 // Resolve as admin so LOGINs without schema USAGE can inspect the exact function's ACL by OID.
 $functionOid = (int) $admin->query("SELECT 'integration.reconcilerecipients(text,text,integer,text[],boolean)'::regprocedure::oid")->fetchColumn();
@@ -324,4 +324,23 @@ $check($config['owner'] === 'integration_owner' && $truth($config['prosecdef']) 
     && $config['result'] === 'jsonb' && (int) $config['defaults'] === 1 && $config['default_expr'] === 'false',
     'reconciliation retains a dedicated definer owner and trusted search path');
 $refuse(fn () => $school->query('SELECT * FROM integration.catalog'), '42501', 'runtime still cannot access catalog tables');
+
+$commerce = $login('commerce_runtime');
+$commerceOperator = $operator('commerce');
+foreach ([
+    ['commerce', 'commerce.order.paid'],
+    ['commerce', 'commerce.subscription.changed'],
+    ['billing', 'billing.invoice.issued'],
+] as $offset => [$producer, $name]) {
+    $legacy = 100 + 2 * $offset;
+    $append($commerce, $producer, $name, '{}', $legacy);
+    $check($keys($legacy) === [], "{$name} initially has a pinned empty catalog");
+    $check($cli('commerce', $producer, $name, ['notify.route_event'], ['--apply'])['added'] === ['notify.route_event'],
+        "{$name} can add Notifications through the Commerce maintenance login");
+    $append($commerce, $producer, $name, '{}', $legacy + 1);
+    $check($keys($legacy) === [] && $keys($legacy + 1) === ['notify.route_event'],
+        "{$name} reconciliation only changes future delivery");
+}
+$refuse(fn () => $reconcile($commerceOperator, 'billing', 'billing.invoice.issued', '{notify.other}', true),
+    '22023', 'Commerce maintenance cannot attach an unapproved subscriber');
 echo 'recipient reconciliation: '.$passed.' pass'.PHP_EOL;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Realtime;
 
-use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -15,7 +14,7 @@ final readonly class SweepRealtimePublishIntents
 {
     private const TABLE = 'msg_realtime_publish_intents';
 
-    public function __construct(private BroadcastManager $broadcasts) {}
+    public function __construct(private RealtimeAlertPublisher $publisher) {}
 
     public function sweep(int $limit = 20): int
     {
@@ -31,9 +30,9 @@ final readonly class SweepRealtimePublishIntents
 
             try {
                 $payload = json_decode($intent->payload, true, flags: JSON_THROW_ON_ERROR);
-                $this->broadcasts->connection('reverb')->broadcast(
-                    [$intent->channel_name],
-                    'edufy.alert',
+                $this->publisher->publish(
+                    $intent->delivery_intent_id,
+                    $intent->channel_name,
                     ['delivery_intent_id' => $intent->delivery_intent_id, 'source_event_id' => $intent->source_event_id] + $payload,
                 );
             } catch (Throwable $failure) {

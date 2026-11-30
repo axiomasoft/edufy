@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Notifications\Tests\Feature;
 
-use DateTimeImmutable;
-use Edufy\Kernel\Events\EventEnvelopeData;
-use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Outbox\Relay;
 use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Testing\TestResourceGuard;
+use Edufy\Tools\Testing\OwnerApplications;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Contracts\SchemaValidator;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Messenger\Tests\Feature\ReverbRealtimeFixture;
@@ -25,7 +25,6 @@ use Notifications\Application\Consumers\SweepPendingRealtimeDeliveryIntents;
 use Notifications\Application\Ports\Community\RealtimeAlertPort;
 use Notifications\Infrastructure\Clients\Community\HttpRealtimeAlertClient;
 use Psr\Http\Message\RequestInterface;
-use Symfony\Component\Process\Process;
 
 final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
 {
@@ -37,21 +36,13 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
 
     private ReverbRealtimeFixture $reverb;
 
-    private Process $owner;
+    private OwnerApplications $owners;
 
     private string $ownerAddress;
 
-    private string $community;
-
     private string $storage;
 
-    private ?string $fixtureStorage = null;
-
     private string $wireSecret;
-
-    private string $router;
-
-    private bool $createdSchema = false;
 
     private int $wireCalls = 0;
 
@@ -59,39 +50,34 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
     {
         parent::setUp();
 
-        // The standard module runner already owns and guards a disposable PG database. Keep the two owners in
-        // separate schemas and processes, each booting its own providers and real wire handlers.
+        // The owner-boundary runner supplies separate runtime logins and the real integration carrier.
         $root = dirname(base_path(), 2);
+        require_once $root.'/tools/testing/OwnerApplications.php';
         require_once $root.'/modules/community/Messenger/tests/Feature/ReverbRealtimeAndChannelAuthTest.php';
-        $this->community = $root.'/apps/community';
-        $this->fixtureStorage = ReverbRealtimeFixture::storage($this->community);
+        OwnerRuntimeFixture::connect();
+        $this->owners = new OwnerApplications;
         $this->storage = TestResourceGuard::storageRoot();
-        DB::statement('CREATE SCHEMA community');
-        $this->createdSchema = true;
-        $this->reverb = new ReverbRealtimeFixture($this->community);
+        $this->reverb = new ReverbRealtimeFixture($root.'/apps/community');
         $this->reverb->start();
         $this->ownerAddress = ReverbRealtimeFixture::address();
         $this->wireSecret = bin2hex(random_bytes(24));
-        $this->router = $this->storage.'/p82-community-router.php';
-        file_put_contents($this->router, $this->fixtureRouter());
         $this->startCommunity();
+        self::assertSame(['ready' => true], $this->ownerProbe('reset'));
     }
 
     protected function tearDown(): void
     {
-        if (isset($this->owner)) {
-            $this->owner->stop(1);
+        if (isset($this->owners)) {
+            $this->owners->stop();
         }
         if (isset($this->reverb)) {
             $this->reverb->stop();
         }
-        if ($this->createdSchema) {
-            DB::statement('DROP SCHEMA community CASCADE');
-        }
-        if ($this->fixtureStorage !== null) {
-            (new Filesystem)->deleteDirectory($this->fixtureStorage);
+        if (isset($this->storage) && is_file($this->storage.'/p82-community-503')) {
+            unlink($this->storage.'/p82-community-503');
         }
 
+        OwnerRuntimeFixture::restore();
         parent::tearDown();
     }
 
@@ -100,44 +86,63 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
         $first = CallContext::uuid();
         $second = CallContext::uuid();
         $customer = CallContext::uuid();
-        $balance = $this->event('billing.balance.low', 2, ['account_ref' => CallContext::uuid(), 'recipient_ids' => [$first, $second, $first]]);
+        $account = CallContext::uuid();
+        $billingAccount = 'acct:school:'.CallContext::uuid();
+        $seller = 'seller:platform:central';
+        config([
+            'notifications.billing_alert_recipients' => [
+                self::TENANT => [
+                    'credit' => [$account => [$first, $second, strtoupper($first)]],
+                    'billium' => [$seller => [$billingAccount => [$customer]]],
+                ],
+                'school:'.CallContext::uuid() => ['credit' => [$account => [CallContext::uuid()]]],
+            ],
+        ]);
+        $balance = $this->event('billing.balance.low', 2, ['account_ref' => $account, 'account_id' => $account]);
+        $burn = $this->event('billing.burn.threshold', 2, ['account_ref' => $account, 'account_id' => $account]);
+        $invoice = $this->event('billing.invoice.issued', 1, ['sellerRef' => $seller, 'payload' => ['billing_account_ref' => $billingAccount]]);
+        $overage = $this->event('billing.overage.billed', 1, ['seller_ref' => $seller, 'billing_account_ref' => $billingAccount]);
         $order = $this->event('commerce.order.paid', 1, ['order_id' => CallContext::uuid(), 'customer_ref' => 'customer:user:'.$customer]);
         $subscription = $this->event('commerce.subscription.changed', 1, ['subscription_ref' => CallContext::uuid(), 'customer_ref' => 'customer:user:'.$customer]);
-        foreach ([$balance, $order, $subscription, $balance] as $event) {
-            $this->consume($event);
-        }
+        $this->relay($balance, $burn, $invoice, $overage, $order, $subscription);
+        self::assertSame(1, OwnerRuntimeFixture::replayDeliveries($balance['event_id'], ['notify.route_event']));
+        self::assertSame(1, app(Relay::class)->consumeLocal('notify.route_event'));
 
         self::assertSame(0, $this->wireCalls);
-        self::assertSame(4, DB::table(self::TABLE)->where('status', 'pending')->count());
+        self::assertSame(8, DB::table(self::TABLE)->where('status', 'pending')->count());
+        self::assertSame(2, DB::table(self::TABLE)->where('source_event_id', $balance['event_id'])->count());
         self::assertSame(0, $this->ownerProbe('intents')['pending']);
-        $this->owner->stop(1);
+        $this->owners->stop();
         $this->startCommunity();
 
         // Only the scheduled sweep is invoked after intake. No job dispatch or afterCommit callback is needed.
         $port = $this->port();
-        self::assertSame(4, (new SweepPendingRealtimeDeliveryIntents($port))->sweep());
-        self::assertSame(4, $this->wireCalls);
-        self::assertSame(4, DB::table(self::TABLE)->where('status', 'delivered')->count());
-        self::assertSame(4, $this->ownerProbe('intents')['pending']);
+        self::assertSame(8, (new SweepPendingRealtimeDeliveryIntents($port))->sweep());
+        self::assertSame(8, $this->wireCalls);
+        self::assertSame(8, DB::table(self::TABLE)->where('status', 'delivered')->count());
+        self::assertSame(8, $this->ownerProbe('intents')['pending']);
 
         // Community acknowledges while every Reverb intent is still pending. Restart its HTTP process before publishing.
-        $this->owner->stop(1);
+        $this->owners->stop();
         $this->startCommunity();
         [$peerA, $channelA] = $this->subscribe($first);
         [$peerB, $channelB] = $this->subscribe($second);
         [$peerCustomer, $customerChannel] = $this->subscribe($customer);
-        self::assertSame(['published' => 4], $this->ownerProbe('sweep'));
-        $deliveryA = $peerA->expect('edufy.alert', $channelA);
-        $deliveryB = $peerB->expect('edufy.alert', $channelB);
-        self::assertSame($balance->eventId, $deliveryA['source_event_id']);
-        self::assertSame($balance->eventId, $deliveryB['source_event_id']);
-        self::assertNotSame($deliveryA['delivery_intent_id'], $deliveryB['delivery_intent_id']);
-        self::assertEqualsCanonicalizing([$order->eventId, $subscription->eventId], [
-            $peerCustomer->expect('edufy.alert', $customerChannel)['source_event_id'],
-            $peerCustomer->expect('edufy.alert', $customerChannel)['source_event_id'],
-        ]);
+        self::assertSame(['published' => 8], $this->ownerProbe('sweep'));
+        $balanceDeliveries = [];
+        foreach ([[$peerA, $channelA], [$peerB, $channelB]] as [$peer, $channel]) {
+            $frames = array_column([$peer->expect('edufy.alert', $channel), $peer->expect('edufy.alert', $channel)], null, 'source_event_id');
+            self::assertEqualsCanonicalizing([$balance['event_id'], $burn['event_id']], array_keys($frames));
+            $balanceDeliveries[] = $frames[$balance['event_id']]['delivery_intent_id'];
+        }
+        self::assertNotSame(...$balanceDeliveries);
+        $customerEvents = [];
+        for ($i = 0; $i < 4; $i++) {
+            $customerEvents[] = $peerCustomer->expect('edufy.alert', $customerChannel)['source_event_id'];
+        }
+        self::assertEqualsCanonicalizing(array_column([$order, $subscription, $invoice, $overage], 'event_id'), $customerEvents);
 
-        foreach (DB::table(self::TABLE)->where('source_event_id', $balance->eventId)->get() as $intent) {
+        foreach (DB::table(self::TABLE)->where('source_event_id', $balance['event_id'])->get() as $intent) {
             $port->publish($intent->id, $intent->source_event_id, $intent->recipient_id, $intent->tenant_key,
                 json_decode($intent->payload, true, flags: JSON_THROW_ON_ERROR));
         }
@@ -148,14 +153,16 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
     public function test_503_retries_after_backoff_and_s13_refuses_wire_under_sql_locks(): void
     {
         $recipient = CallContext::uuid();
-        $event = $this->event('billing.balance.low', 2, ['account_ref' => CallContext::uuid(), 'recipient_ids' => [$recipient]]);
-        $this->consume($event);
+        $account = CallContext::uuid();
+        config(['notifications.billing_alert_recipients' => [self::TENANT => ['credit' => [$account => [$recipient]]]]]);
+        $event = $this->event('billing.balance.low', 2, ['account_ref' => $account, 'account_id' => $account]);
+        $this->relay($event);
         $port = $this->port();
         $intent = DB::table(self::TABLE)->sole();
 
         try {
-            DB::transaction(fn () => $port->publish($intent->id, $event->eventId, $recipient, self::TENANT,
-                ['event_name' => $event->name, 'entity_ref' => $event->payload['account_ref']]));
+            DB::transaction(fn () => $port->publish($intent->id, $event['event_id'], $recipient, self::TENANT,
+                ['event_name' => $event['name'], 'entity_ref' => $event['payload']['account_ref']]));
             self::fail('S13 must refuse wire delivery under an open SQL transaction.');
         } catch (LogicException $exception) {
             self::assertSame('Realtime delivery requires a committed intent.', $exception->getMessage());
@@ -191,18 +198,30 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
         self::assertSame(['published' => 0], $this->ownerProbe('sweep'));
     }
 
-    private function consume(EventEnvelopeData $event): void
+    private function relay(array ...$events): void
     {
-        $registry = app(EventRegistry::class);
-        self::assertContains('notify.route_event', $registry->definition($event->name, $event->schemaVersion)['subscribers']);
-        $subscriber = $registry->subscriber('notify.route_event');
-        DB::transaction(fn () => $subscriber($event));
+        self::assertSame(['published' => count($events)], $this->owners->run('commerce',
+            'modules/commerce/Marketplace/tests/Fixtures/realtime-alert-carrier.php', $events));
+        self::assertSame(count($events), app(Relay::class)->consumeLocal('notify.route_event'));
+        foreach ($events as $event) {
+            $delivery = array_column(OwnerRuntimeFixture::deliveries($event['event_id']), null, 'consumer_key')['notify.route_event'];
+            self::assertSame('completed', $delivery->state);
+        }
     }
 
-    private function event(string $name, int $version, array $payload): EventEnvelopeData
+    private function event(string $name, int $version, array $payload): array
     {
-        return new EventEnvelopeData(CallContext::uuid(), $name, $version, new DateTimeImmutable, null,
-            ['type' => 'system', 'id' => null], $payload);
+        $contracts = dirname(base_path(), 2).'/contracts';
+        $path = "commerce/events/{$name}/v{$version}.schema.json";
+        $schema = json_decode(file_get_contents($contracts.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
+        $event = $schema['examples'][0];
+        $event['event_id'] = CallContext::uuid();
+        $event['scope'] = array_replace($event['scope'], ['type' => 'platform', 'id' => null]);
+        $event['aggregate_id'] = $event['revision'] = null;
+        $event['payload'] = array_replace_recursive($event['payload'], $payload);
+        self::assertSame([], (new SchemaValidator($contracts))->validate($event, SchemaValidator::BASE.$path));
+
+        return $event;
     }
 
     private function port(): RealtimeAlertPort
@@ -233,20 +252,13 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
 
     private function startCommunity(): void
     {
-        $this->owner = new Process([PHP_BINARY, '-S', $this->ownerAddress, $this->router], $this->community, [
-            'EDUFY_TEST_APP' => $this->community,
-            'EDUFY_TEST_DATABASE' => 'guarded',
-            'EDUFY_TEST_PROVIDERS' => false,
-            'DB_SCHEMA' => 'community',
+        $this->owners->serve('community', [[
+            'caller' => 'notifications', 'sha256' => hash('sha256', $this->wireSecret),
+            'operations' => ['community.realtime.publish_alert'], 'testing' => true,
+        ]], [
             'P82_STORAGE' => $this->storage,
-            'P82_CREDENTIAL_HASH' => hash('sha256', $this->wireSecret),
             'P82_BROADCAST_CONFIG' => json_encode($this->reverb->broadcastConfig(), JSON_THROW_ON_ERROR),
-            'PHP_CLI_SERVER_WORKERS' => false,
-        ]);
-        $this->owner->setTimeout(null);
-        $this->owner->start();
-        ReverbRealtimeFixture::waitFor($this->owner, $this->ownerAddress);
-        self::assertSame(['ready' => true], $this->ownerProbe('prepare'));
+        ], $this->ownerAddress, 'modules/community/Messenger/tests/Fixtures/realtime-alert-router.php');
     }
 
     private function ownerProbe(string $path): array
@@ -254,46 +266,5 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
         $reply = (new Client(['timeout' => 5]))->get('http://'.$this->ownerAddress.'/__p82/'.$path);
 
         return json_decode((string) $reply->getBody(), true, flags: JSON_THROW_ON_ERROR);
-    }
-
-    private function fixtureRouter(): string
-    {
-        return <<<'PHP_ROUTER'
-            <?php
-
-            require getenv('EDUFY_TEST_APP').'/vendor/autoload.php';
-            $app = \Edufy\Testing\ServiceWorker::boot();
-            config(json_decode(getenv('P82_BROADCAST_CONFIG'), true, flags: JSON_THROW_ON_ERROR));
-            config(['community.wire.credentials' => [[
-                'caller' => 'notifications', 'sha256' => getenv('P82_CREDENTIAL_HASH'),
-                'operations' => ['community.realtime.publish_alert'], 'testing' => true,
-            ]]]);
-
-            $request = \Illuminate\Http\Request::capture();
-            $table = 'msg_realtime_publish_intents';
-            $db = \Illuminate\Support\Facades\DB::connection();
-            if ($request->getPathInfo() === '/__p82/prepare') {
-                if (! $db->getSchemaBuilder()->hasTable($table)) {
-                    $migration = require dirname(base_path(), 2).'/modules/community/Messenger/database/migrations/2026_12_10_000210_create_msg_realtime_publish_intents_table.php';
-                    $migration->up();
-                }
-                response()->json(['ready' => true])->send();
-            } elseif ($request->getPathInfo() === '/__p82/intents') {
-                response()->json([
-                    'pending' => $db->table($table)->where('status', 'pending')->count(),
-                    'balance' => $db->table($table)->where('payload->event_name', 'billing.balance.low')->count(),
-                ])->send();
-            } elseif ($request->getPathInfo() === '/__p82/sweep') {
-                response()->json(['published' => $app->make(\Messenger\Application\Realtime\SweepRealtimePublishIntents::class)->sweep()])->send();
-            } elseif (is_file(getenv('P82_STORAGE').'/p82-community-503')) {
-                $body = $request->json()->all();
-                response()->json([
-                    'code' => 'unavailable', 'operation_id' => $body['operation_id'], 'correlation_id' => $body['correlation_id'],
-                    'retryable' => true, 'outcome' => 'not_applied', 'details' => [],
-                ], 503)->send();
-            } else {
-                $app->handleRequest($request);
-            }
-            PHP_ROUTER;
     }
 }

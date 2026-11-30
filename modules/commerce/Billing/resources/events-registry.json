@@ -3,6 +3,13 @@
     "handlers": {"commerce.source_window_close": "Billing\\Infrastructure\\Billium\\Relay\\SourceWindowCloseConsumer"},
     "imports": [
         {
+            "name": "billing.invoice.issued",
+            "schema_version": 1,
+            "owner_module": "Billing",
+            "class": "Edufy\\Kernel\\Events\\EventEnvelopeData",
+            "subscribers": ["notify.route_event"]
+        },
+        {
             "name": "ai.usage.window_closed",
             "schema_version": 1,
             "owner_module": "AiCore",

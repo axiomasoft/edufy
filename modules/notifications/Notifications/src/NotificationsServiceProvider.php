@@ -97,6 +97,7 @@ final class NotificationsServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'notifications.wire');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'notifications.lifecycle_school_directory');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/billing-alert-recipients.php', 'notifications.billing_alert_recipients');
         $this->registerWire();
         $this->registerRealtimeAlerts();
         $this->app->singleton(ExternalDeliveryProvider::class, SandboxExternalDeliveryProvider::class);
