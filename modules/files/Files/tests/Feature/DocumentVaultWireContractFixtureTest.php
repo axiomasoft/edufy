@@ -84,6 +84,9 @@ final class DocumentVaultWireContractFixtureTest extends DocumentVaultWireCase
         $missingYear = $this->wire($hold, array_diff_key($holdPayload, ['reporting_year' => true]));
         self::assertSame(ErrorCode::Invalid, $missingYear->error);
         self::assertContains(['pointer' => '/payload', 'reason' => 'schema.required'], $missingYear->details);
+        $nullYear = $this->wire($hold, array_replace($holdPayload, ['reporting_year' => null]));
+        self::assertSame(ErrorCode::Invalid, $nullYear->error);
+        self::assertContains(['pointer' => '/payload/reporting_year', 'reason' => 'schema.type'], $nullYear->details);
         $extended = $this->success($this->wire($hold, $holdPayload + ['requested_until' => '2033-01-01T00:00:00Z']));
         self::assertSame('2033-01-01T00:00:00Z', $extended['effective_hold_until']);
         $belowFloor = $this->wire($hold, $holdPayload + ['requested_until' => '2031-01-01T00:00:00Z'], caller: 'admin');

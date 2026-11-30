@@ -89,7 +89,12 @@
       "then": {
         "required": [
           "reporting_year"
-        ]
+        ],
+        "properties": {
+          "reporting_year": {
+            "type": "integer"
+          }
+        }
       }
     }
   },
