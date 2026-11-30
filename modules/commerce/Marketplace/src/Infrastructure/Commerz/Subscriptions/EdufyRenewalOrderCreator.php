@@ -15,16 +15,16 @@ use Commerz\Subscriptions\Renewals\Contracts\RenewalOrderCreator;
 use Commerz\Subscriptions\Renewals\Data\{PlaceRenewalOrder, RenewalOrderResult};
 use Commerz\Subscriptions\Renewals\Internal\DatabaseRenewalOrders;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\DB;
 
 final class EdufyRenewalOrderCreator implements RenewalOrderCreator, BillingSchedule
 {
-    private ?array $consent = null;
-
     public function __construct(
         private readonly DatabaseBillingSchedule $schedule,
         private readonly DatabaseRenewalOrders $orders,
         private readonly SubscriptionContracts $contracts,
         private readonly CommerceFulfillmentPort $billing,
+        private readonly RenewalConsent $consent,
     ) {}
 
     public function processCycle(BillingCycleId|string $cycleId): BillingCycle
@@ -34,21 +34,21 @@ final class EdufyRenewalOrderCreator implements RenewalOrderCreator, BillingSche
         $customer = (string) $contract->customer;
         $method = $contract->paymentMethodRef;
         // Collection checks live authority outside Sales' locked billing-cycle transaction.
-        $this->consent = [$cycle->id->value, $customer, $method, $method !== null && $this->billing->checkRenewalConsent($customer, $method)];
-        try {
-            return $this->schedule->processCycle($cycleId);
-        } finally {
-            $this->consent = null;
-        }
+        $allowed = $method !== null && $this->billing->checkRenewalConsent($customer, $method);
+
+        return $this->consent->forCycle($cycle->id->value, $customer, $method, $allowed,
+            fn () => $this->schedule->processCycle($cycleId));
     }
 
     public function placeRenewalOrder(PlaceRenewalOrder $command): RenewalOrderResult
     {
         $customer = (string) $command->customer;
         $method = $command->paymentMethodRef;
-        $allowed = $this->consent === null
-            ? $method !== null && $this->billing->checkRenewalConsent($customer, $method)
-            : $this->consent === [$command->cycleId->value, $customer, $method, true];
+        $allowed = $this->consent->decision($command->cycleId->value, $customer, $method);
+        if ($allowed === null && $method !== null && array_all(DB::getConnections(), static fn ($db) => $db->transactionLevel() === 0)) {
+            $allowed = $this->billing->checkRenewalConsent($customer, $method);
+        }
+
         return $allowed ? $this->orders->placeRenewalOrder($command) : RenewalOrderResult::failed('renewal_consent_required');
     }
 

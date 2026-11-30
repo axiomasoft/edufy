@@ -46090,6 +46090,13 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CommerzTransactionBoundaryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [

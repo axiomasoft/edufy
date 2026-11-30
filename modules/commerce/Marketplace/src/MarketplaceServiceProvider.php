@@ -147,11 +147,12 @@ final class MarketplaceServiceProvider extends ServiceProvider
             Infrastructure\Commerz\Refunds\DatabasePaymentOrderTargetResolver::class);
         $this->app->singleton(\Commerz\Sales\Checkout\Contracts\OrderSplitterPort::class, Infrastructure\Commerz\Checkout\EdufySellerOrderSplitter::class);
         $this->app->bind(\Commerz\B2b\Quotes\Contracts\OrderPlacementPort::class, Infrastructure\Commerz\B2b\EdufyB2bOrderPlacement::class);
+        $this->app->singleton(Infrastructure\Commerz\Subscriptions\RenewalConsent::class);
         $this->app->scoped(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class);
         $this->app->alias(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class, \Commerz\Subscriptions\Renewals\Contracts\RenewalOrderCreator::class);
         $this->app->extend(\Commerz\Subscriptions\Billing\Contracts\BillingSchedule::class,
             static fn ($schedule, $app) => $app->make(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class));
-        $this->app->scoped(Presentation\Internal\StorefrontHandlers::class, fn () => new Presentation\Internal\StorefrontHandlers(
+        $this->app->singleton(Presentation\Internal\StorefrontHandlers::class, fn () => new Presentation\Internal\StorefrontHandlers(
             new \Edufy\Wire\Client\PrincipalClient($this->ownerClient('identity'))));
         $this->app->scoped(Presentation\Internal\B2bQuotesHandlers::class);
         $this->app->tag([Presentation\Internal\StorefrontHandlers::class, Presentation\Internal\B2bQuotesHandlers::class], 'commerce.wire.handlers');
