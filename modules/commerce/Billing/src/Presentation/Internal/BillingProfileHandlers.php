@@ -69,7 +69,10 @@ final class BillingProfileHandlers
 
         try {
             $profile = $this->tenant->runFor(TenantKey::platform(), fn (): BillingProfile => match ($action) {
-                'upsert' => $this->upsert->execute($type, $id, $actor, $expected, $request->payload['requisites'], $role === 'individual'),
+                'upsert' => $this->upsert->execute(
+                    $type, $id, $actor, $expected, $request->payload['requisites'],
+                    selfService: $role === 'individual', draftOnly: $role === 'school_finance_admin',
+                ),
                 'verify' => $this->transition->execute($type, $id, $actor, $expected, LegalEntityStatus::Verified),
                 'suspend' => $this->transition->execute($type, $id, $actor, $expected, LegalEntityStatus::Suspended),
                 'archive' => $this->transition->execute($type, $id, $actor, $expected, LegalEntityStatus::Archived),
@@ -152,6 +155,15 @@ final class BillingProfileHandlers
             };
 
             if ($allowed) {
+                if ($role === 'school_finance_admin' && $action === 'upsert') {
+                    $status = $this->tenant->runFor(
+                        TenantKey::platform(),
+                        fn (): ?LegalEntityStatus => $this->read->execute($type, $id)?->legalEntity->status,
+                    );
+                    if (! UpsertBillingProfile::allowsDraftUpsert($status)) {
+                        throw new WireException(ErrorCode::Forbidden);
+                    }
+                }
                 if ($role === 'individual' && $action === 'upsert' && $request->payload['requisites']['entity_kind'] !== LegalEntityKind::Individual->value) {
                     throw new WireException(ErrorCode::Forbidden);
                 }

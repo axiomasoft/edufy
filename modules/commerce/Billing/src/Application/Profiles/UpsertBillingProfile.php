@@ -21,12 +21,29 @@ final readonly class UpsertBillingProfile
 {
     public function __construct(private RussianRequisitesValidator $validator) {}
 
-    /** @param array<string, mixed> $fields */
-    public function execute(LegalEntityOwnerType $type, string $id, string $actor, ?int $expectedVersion, array $fields, bool $selfService): BillingProfile
+    public static function allowsDraftUpsert(?LegalEntityStatus $status): bool
     {
+        return $status === null || $status === LegalEntityStatus::Draft;
+    }
+
+    /** @param array<string, mixed> $fields */
+    public function execute(
+        LegalEntityOwnerType $type,
+        string $id,
+        string $actor,
+        ?int $expectedVersion,
+        array $fields,
+        bool $selfService,
+        bool $draftOnly = false,
+    ): BillingProfile {
         try {
-            return DB::transaction(function () use ($type, $id, $actor, $expectedVersion, $fields, $selfService): BillingProfile {
+            return DB::transaction(function () use ($type, $id, $actor, $expectedVersion, $fields, $selfService, $draftOnly): BillingProfile {
+                // Serialize upserts for this owner even when no active row exists to lock.
+                DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["billing-profile:{$type->value}:".strtolower($id)]);
                 $entity = LegalEntity::activeOwner($type, $id)->lockForUpdate()->first();
+                if ($draftOnly && ! self::allowsDraftUpsert($entity?->status)) {
+                    throw new AuthorizationException;
+                }
                 if ($expectedVersion !== $entity?->version) {
                     throw new BillingProfileConflictException('billing.profile_version_conflict');
                 }
@@ -64,7 +81,9 @@ final readonly class UpsertBillingProfile
                     $status = LegalEntityStatus::Draft;
                 }
 
-                $version = ($expectedVersion ?? 0) + 1;
+                $previousVersion = $entity->version ?? LegalEntity::query()
+                    ->where('owner_type', $type->value)->where('owner_id', $id)->max('version');
+                $version = ($previousVersion ?? 0) + 1;
                 $entity->forceFill([
                     'owner_type' => $type, 'owner_id' => $id, 'status' => $status, 'version' => $version, 'updated_by' => $actor,
                 ]);

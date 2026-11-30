@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Billing\Application\Profiles\UpsertBillingProfile;
 use Billing\Domain\Enums\LegalEntityKind;
 use Billing\Domain\Enums\LegalEntityOwnerType;
+use Billing\Domain\Enums\LegalEntityStatus;
 use Billing\Domain\Enums\RussianAccountKind;
 use Billing\Domain\Enums\TaxRegime;
 use Billing\Domain\Exceptions\InvalidRequisitesException;
@@ -128,3 +130,14 @@ it('maps stable Billium snapshot keys and detects missing requiredFields', funct
         ->and($profile->toBilliumSellerSnapshot())->toMatchArray(['taxRegime' => 'osno', 'email' => 'finance@example.com'])
         ->and(fn () => $profile->assertSatisfiesRequiredFields(['buyer.bik']))->toThrow(InvalidRequisitesException::class);
 });
+
+it('allows a draft-only upsert to create a profile or edit an existing draft', function (?LegalEntityStatus $status, bool $allowed): void {
+    expect(UpsertBillingProfile::allowsDraftUpsert($status))->toBe($allowed);
+})->with([
+    'no active profile' => [null, true],
+    'draft' => [LegalEntityStatus::Draft, true],
+    'verified' => [LegalEntityStatus::Verified, false],
+    'suspended' => [LegalEntityStatus::Suspended, false],
+    'active individual' => [LegalEntityStatus::ActiveIndividual, false],
+    'archived' => [LegalEntityStatus::Archived, false],
+]);

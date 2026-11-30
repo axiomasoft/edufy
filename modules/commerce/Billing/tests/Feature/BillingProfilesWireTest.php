@@ -136,7 +136,7 @@ it('authorizes before replay and retains a single successful upsert for a comman
         ->and(DB::table('bil_wire_commands')->where('operation_id', $operationId)->count())->toBe(1);
 });
 
-it('checks versions, requires independent verification and atomically frees the archived account reference', function (): void {
+it('requires independent verification and keeps versions increasing when an archived profile is replaced', function (): void {
     $payload = ['requisites' => billingProfileSample()];
     $created = billingProfileWire('upsert', $this->writer, 'school', $this->school, $payload)->assertOk()
         ->assertJsonPath('data.result.status', 'draft')->json('data.result');
@@ -155,13 +155,23 @@ it('checks versions, requires independent verification and atomically frees the 
     billingProfileWire('upsert', $this->verifier, 'school', $this->school, ['action' => 'verify', 'expected_version' => 4])
         ->assertOk()->assertJsonPath('data.result.status', 'verified');
     billingProfileWire('upsert', $this->writer, 'school', $this->school, ['action' => 'archive', 'expected_version' => 5])
-        ->assertOk()->assertJsonPath('data.result.status', 'archived');
+        ->assertOk()->assertJsonPath('data.result.status', 'archived')->assertJsonPath('data.result.version', 6);
     billingProfileWire('read', $this->writer, 'school', $this->school)->assertNotFound();
 
     $replacement = billingProfileWire('upsert', $this->writer, 'school', $this->school, $payload)->assertOk()
         ->assertJsonPath('data.result.billium_account_ref', $created['billium_account_ref'])->json('data.result');
+    $staleRequisites = array_replace($payload['requisites'], ['legal_name' => 'Stale legal name']);
+    billingProfileWire('upsert', $this->writer, 'school', $this->school, ['requisites' => $staleRequisites, 'expected_version' => 1])
+        ->assertConflict()->assertJsonPath('details.0.reason', 'billing.profile_version_conflict');
+    billingProfileWire('read', $this->writer, 'school', $this->school)->assertOk()
+        ->assertJsonPath('data.result.billing_profile_id', $replacement['billing_profile_id'])
+        ->assertJsonPath('data.result.version', 7)
+        ->assertJsonPath('data.result.requisites.legal_name', $payload['requisites']['legal_name']);
     $archived = BillingProfile::query()->findOrFail($created['billing_profile_id']);
     expect($replacement['legal_entity_id'])->not->toBe($created['legal_entity_id'])
+        ->and($replacement['version'])->toBe(7)
+        ->and(BillingProfile::query()->findOrFail($replacement['billing_profile_id'])->version)->toBe(7)
+        ->and($archived->version)->toBe(6)
         ->and($archived->archived_at)->not->toBeNull()
         ->and($archived->is_default)->toBeFalse()
         ->and($archived->legal_entity_id)->toBe($created['legal_entity_id']);
@@ -176,7 +186,14 @@ it('gives a school drafter access only to its school and checks current governme
     billingProfileWire('upsert', $schoolAdmin, 'school', $this->school, $payload, 'school', $this->school)
         ->assertOk()->assertJsonPath('data.result.status', 'draft');
     billingProfileWire('upsert', $schoolAdmin, 'school', (string) Str::uuid7(), $payload, 'school', $this->school)->assertForbidden();
-    $verify = ['action' => 'verify', 'expected_version' => 1];
+    $draftEditId = (string) Str::uuid7();
+    $draftEdit = [
+        'requisites' => array_replace($payload['requisites'], ['contact_email' => 'school@example.com']),
+        'expected_version' => 1,
+    ];
+    billingProfileWire('upsert', $schoolAdmin, 'school', $this->school, $draftEdit, 'school', $this->school, $draftEditId)
+        ->assertOk()->assertJsonPath('data.result.version', 2);
+    $verify = ['action' => 'verify', 'expected_version' => 2];
     billingProfileWire('upsert', $schoolAdmin, 'school', $this->school, $verify, 'school', $this->school)->assertForbidden();
     billingProfileWire('read', $this->officer, 'school', $this->school, [], 'ministry', $this->ministry)->assertOk();
     $this->ownership = 'private';
@@ -187,6 +204,15 @@ it('gives a school drafter access only to its school and checks current governme
     $this->schoolMinistry = $this->ministry;
     billingProfileWire('upsert', $this->officer, 'school', $this->school, $verify, 'ministry', $this->ministry)
         ->assertOk()->assertJsonPath('data.result.status', 'verified');
+
+    billingProfileWire('upsert', $schoolAdmin, 'school', $this->school, $payload + ['expected_version' => 3], 'school', $this->school)
+        ->assertForbidden();
+    billingProfileWire('upsert', $schoolAdmin, 'school', $this->school, $draftEdit, 'school', $this->school, $draftEditId)
+        ->assertForbidden();
+    billingProfileWire('read', $schoolAdmin, 'school', $this->school, [], 'school', $this->school)->assertOk()
+        ->assertJsonPath('data.result.status', 'verified')
+        ->assertJsonPath('data.result.version', 3)
+        ->assertJsonPath('data.result.requisites.contact_email', $draftEdit['requisites']['contact_email']);
 });
 
 it('invalidates verification when a verified entity changes its bank requisites', function (): void {
