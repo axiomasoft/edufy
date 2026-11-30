@@ -19,9 +19,10 @@ use Files\Contracts\ReadableFileBytes;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
 use Files\Infrastructure\Lifecycle\FileBytePurge;
-use Files\Infrastructure\Storage\FilesDisk;
+use Files\Infrastructure\Vaulter\VaulterFileBytes;
 use Files\Tests\Support\AllowPermission;
 use Files\Tests\Support\FixedActor;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Mockery;
@@ -43,6 +44,8 @@ final class DownloadStreamingTest extends ServiceTestCase
         parent::setUp();
 
         $this->artisan('migrate:fresh')->assertSuccessful();
+        Storage::fake('files');
+        config()->set('files.storage.local_root', storage_path('app/files'));
         CanonicalReferenceDouble::accept();
         config()->set('files.wire.credentials', [
             ['caller' => 'school', 'sha256' => hash('sha256', self::SCHOOL_TOKEN), 'operations' => ['files.downloads.authorize']],
@@ -62,13 +65,13 @@ final class DownloadStreamingTest extends ServiceTestCase
         $receipt = $this->uploadAndAuthorize($bytes);
         unset($bytes);
 
-        $key = 'versions/'.$receipt->file_version_id;
-        $disk = app(FilesDisk::class);
-        self::assertSame($disk, app(FileBytes::class));
+        $key = 'cas/'.$receipt->file_version_id;
+        $disk = app(FileBytes::class);
+        self::assertInstanceOf(VaulterFileBytes::class, $disk);
         self::assertSame($disk, app(ReadableFileBytes::class));
         $spy = Mockery::mock(ReadableFileBytes::class);
         $spy->shouldReceive('exists')->once()->with($key)->andReturnUsing($disk->exists(...));
-        $spy->shouldReceive('localAccelPath')->once()->with($key)->andReturnUsing($disk->localAccelPath(...));
+        $spy->shouldNotReceive('localAccelPath');
         $input = null;
         $spy->shouldReceive('readStream')->once()->with($key)->andReturnUsing(function (string $key) use ($disk, &$input) {
             return $input = $disk->readStream($key);
@@ -85,8 +88,12 @@ final class DownloadStreamingTest extends ServiceTestCase
         $this->assertDownloadHeaders($response, $size);
         $response->assertHeaderMissing('X-Accel-Redirect');
         self::assertInstanceOf(StreamedResponse::class, $response->baseResponse);
+        // Preparing the verified stream decrypts bounded segments of the 32 MiB upload.
+        self::assertLessThan($size, memory_get_peak_usage() - $baseline);
 
         // Hash chunks as PHP emits them. Capturing the whole response would distort the memory measurement.
+        memory_reset_peak_usage();
+        $baseline = memory_get_usage();
         ob_start(static function (string $chunk) use ($hash, &$received): string {
             hash_update($hash, $chunk);
             $received += strlen($chunk);
@@ -117,13 +124,13 @@ final class DownloadStreamingTest extends ServiceTestCase
         $response->assertContent($bytes)->assertStreamedContent($bytes);
     }
 
-    public function test_local_delivery_redirects_to_the_internal_location_without_reading_bytes(): void
+    public function test_legacy_local_delivery_redirects_to_the_internal_location_without_reading_bytes(): void
     {
         config()->set('files.storage.accel_redirect', true);
         config()->set('files.storage.accel_root', storage_path('app/files'));
-        $receipt = $this->uploadAndAuthorize('accel');
-        $key = 'versions/'.$receipt->file_version_id;
-        $disk = app(FilesDisk::class);
+        $key = 'versions/'.Str::uuid7();
+        $receipt = $this->authorizeLegacyFile($key, 'accel');
+        $disk = app(ReadableFileBytes::class);
         $bytes = Mockery::mock(ReadableFileBytes::class);
         $bytes->shouldReceive('exists')->once()->with($key)->andReturnUsing($disk->exists(...));
         $bytes->shouldReceive('localAccelPath')->once()->with($key)->andReturnUsing($disk->localAccelPath(...));
@@ -141,17 +148,7 @@ final class DownloadStreamingTest extends ServiceTestCase
         config()->set('files.storage.accel_root', storage_path('app/files'));
         config()->set('files.storage.accel_prefix', '/_internal_files/');
         $key = 'versions/sub folder/пример #%?.png';
-        app(FilesDisk::class)->put($key, 'accel');
-        $file = app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), fn () => File::factory()->create([
-            'school_id' => self::SCHOOL,
-            'uploaded_by' => null,
-            'disk' => 'files',
-            'storage_key' => $key,
-            'size_bytes' => 5,
-            'sha256' => hash('sha256', 'accel'),
-            'version_number' => 1,
-        ]));
-        $receipt = $this->authorize($file);
+        $receipt = $this->authorizeLegacyFile($key, 'accel');
 
         $response = $this->download($receipt, pathQuery: '?storage_key=client.png&path=client.png');
         $this->assertDownloadHeaders($response, 5);
@@ -161,7 +158,8 @@ final class DownloadStreamingTest extends ServiceTestCase
     public function test_local_bytes_stream_when_the_disk_is_outside_the_nginx_alias(): void
     {
         config()->set('files.storage.accel_redirect', true);
-        $receipt = $this->uploadAndAuthorize('local bytes');
+        config()->set('files.storage.accel_root', storage_path('app'));
+        $receipt = $this->authorizeLegacyFile('versions/'.Str::uuid7(), 'local bytes');
 
         $response = $this->download($receipt);
         $this->assertDownloadHeaders($response, 11);
@@ -172,8 +170,8 @@ final class DownloadStreamingTest extends ServiceTestCase
     {
         config()->set('files.storage.accel_redirect', true);
         $receipt = $this->uploadAndAuthorize('accel');
-        $key = 'versions/'.$receipt->file_version_id;
-        $disk = app(FilesDisk::class);
+        $key = 'cas/'.$receipt->file_version_id;
+        $disk = app(ReadableFileBytes::class);
         $bytes = Mockery::mock(ReadableFileBytes::class);
         $bytes->shouldReceive('exists')->once()->with($key)->andReturnUsing($disk->exists(...));
         $bytes->shouldNotReceive('localAccelPath', 'readStream', 'get');
@@ -188,7 +186,7 @@ final class DownloadStreamingTest extends ServiceTestCase
         $this->assertDenied($this->download($receipt), 403);
         $receipt->forceFill(['expires_at' => now()->addMinute()])->save();
 
-        $disk->delete($key);
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), fn () => $disk->delete($key));
         $this->assertDenied($this->download($receipt), 403);
         app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($receipt, $disk): void {
             File::query()->whereKey($receipt->file_version_id)->update(['created_at' => now()->subYears(3)]);
@@ -198,12 +196,25 @@ final class DownloadStreamingTest extends ServiceTestCase
         $this->assertDenied($this->download($receipt), 403);
     }
 
-    public function test_remote_bytes_stream_even_with_accel_enabled(): void
+    public function test_cas_bytes_stream_even_when_the_local_accel_root_matches(): void
     {
         config()->set('files.storage.accel_redirect', true);
-        $receipt = $this->uploadAndAuthorize('remote bytes');
-        $key = 'versions/'.$receipt->file_version_id;
-        $disk = app(FilesDisk::class);
+        $root = Storage::disk('files')->path('');
+        config()->set('files.storage.local_root', $root);
+        config()->set('files.storage.accel_root', $root);
+        $receipt = $this->uploadAndAuthorize('cas bytes');
+
+        $response = $this->download($receipt);
+        $this->assertDownloadHeaders($response, 9);
+        $response->assertHeaderMissing('X-Accel-Redirect')->assertStreamedContent('cas bytes');
+    }
+
+    public function test_remote_legacy_bytes_stream_even_with_accel_enabled(): void
+    {
+        config()->set('files.storage.accel_redirect', true);
+        $key = 'versions/'.Str::uuid7();
+        $receipt = $this->authorizeLegacyFile($key, 'remote bytes');
+        $disk = app(ReadableFileBytes::class);
         $remote = Mockery::mock(ReadableFileBytes::class);
         $remote->shouldReceive('exists')->once()->with($key)->andReturnTrue();
         $remote->shouldReceive('localAccelPath')->once()->with($key)->andReturnNull();
@@ -214,6 +225,22 @@ final class DownloadStreamingTest extends ServiceTestCase
         $response = $this->download($receipt);
         $this->assertDownloadHeaders($response, 12);
         $response->assertHeaderMissing('X-Accel-Redirect')->assertStreamedContent('remote bytes');
+    }
+
+    private function authorizeLegacyFile(string $key, string $contents): DownloadReceipt
+    {
+        app(FileBytes::class)->put($key, $contents);
+        $file = app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), fn () => File::factory()->create([
+            'school_id' => self::SCHOOL,
+            'uploaded_by' => null,
+            'disk' => 'files',
+            'storage_key' => $key,
+            'size_bytes' => strlen($contents),
+            'sha256' => hash('sha256', $contents),
+            'version_number' => 1,
+        ]));
+
+        return $this->authorize($file);
     }
 
     private function uploadAndAuthorize(string $bytes): DownloadReceipt
