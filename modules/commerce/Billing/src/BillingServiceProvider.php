@@ -78,17 +78,23 @@ use Billing\Presentation\Console\ResetGrantsCommand;
 use Billing\Presentation\Console\RunBillingDetectorsCommand;
 use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
+use Billing\Presentation\Internal\BillingProfileHandlers;
 use Billing\Presentation\Internal\EntitlementHandlers;
 use Billing\Presentation\Internal\ReservationHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
+use Edufy\Wire\WireException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -244,6 +250,17 @@ final class BillingServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'commerce.wire');
+        $this->app['config']->set('commerce.wire.billing_profile_grants', $this->app['config']->get(
+            'commerce.wire.billing_profile_grants',
+            json_decode(getenv('COMMERCE_BILLING_PROFILE_GRANTS') ?: '{}', true) ?? [],
+        ));
+        $this->app->scoped(BillingProfileHandlers::class, fn ($app): BillingProfileHandlers => new BillingProfileHandlers(
+            $app->make(TenantContext::class),
+            $app->make(Application\Profiles\UpsertBillingProfile::class),
+            $app->make(Application\Profiles\ReadBillingProfile::class),
+            $app->make(Application\Profiles\TransitionLegalEntityStatus::class),
+            fn (string $owner): WireClient => $this->billingProfileOwnerClient($owner),
+        ));
         $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
             query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
             inTransaction: static fn (): bool => DB::transactionLevel() > 0,
@@ -253,6 +270,8 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->wireContractsDir());
             $handlers = new HandlerRegistry($catalog, 'commerce');
+            $handlers->bind('commerce.billing_profiles.upsert', fn ($r) => $this->app->make(BillingProfileHandlers::class)->upsert($r), fn ($r): string => $this->app->make(BillingProfileHandlers::class)->authorizeCommand($r));
+            $handlers->bind('commerce.billing_profiles.read', fn ($r) => $this->app->make(BillingProfileHandlers::class)->read($r));
             $handlers->bind('commerce.reservations.reserve', fn ($r) => $this->app->make(ReservationHandlers::class)->reserve($r), fn ($r): string => $this->app->make(ReservationHandlers::class)->authorizeCommand($r));
             $handlers->bind('commerce.reservations.capture', fn ($r) => $this->app->make(ReservationHandlers::class)->capture($r), fn ($r): string => $this->app->make(ReservationHandlers::class)->authorizeCommand($r));
             $handlers->bind('commerce.reservations.release', fn ($r) => $this->app->make(ReservationHandlers::class)->release($r), fn ($r): string => $this->app->make(ReservationHandlers::class)->authorizeCommand($r));
@@ -271,6 +290,19 @@ final class BillingServiceProvider extends ServiceProvider
                 registry: $this->app->make(IdempotencyRegistry::class),
             );
         });
+    }
+
+    private function billingProfileOwnerClient(string $owner): WireClient
+    {
+        $prefix = 'COMMERCE_'.strtoupper($owner);
+        $url = getenv($prefix.'_URL');
+        $credential = getenv($prefix.'_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($credential) || strlen($credential) < 32) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()),
+            new OwnerEndpoint('commerce', $owner, $url, $credential, ! $this->app->environment('production')));
     }
 
     private function wireContractsDir(): string

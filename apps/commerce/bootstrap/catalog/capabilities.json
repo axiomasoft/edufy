@@ -277,6 +277,16 @@
       "owner": "commerce",
       "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
+    "commerce.billing_profiles.read": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.billing_profiles.upsert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
     "commerce.business": {
       "available": false,
       "owner": "commerce",

@@ -14,6 +14,8 @@
     "billing.reservation.expired"
   ],
   "handlers": [
+    "commerce.billing_profiles.read",
+    "commerce.billing_profiles.upsert",
     "commerce.credit_accounts.resolve",
     "commerce.entitlements.check",
     "commerce.ledger.read",
@@ -27,10 +29,12 @@
   "namespace": "Billing\\",
   "owns_tables": [
     "bil_balance_checkpoints",
+    "bil_billing_profiles",
     "bil_credit_accounts",
     "bil_credit_entries",
     "bil_entitlements",
     "bil_invoices",
+    "bil_legal_entities",
     "bil_payment_webhooks",
     "bil_payments",
     "bil_reservations",
@@ -44,8 +48,8 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 62,
+    "Feature": 63,
     "Integration": 0,
-    "Unit": 5
+    "Unit": 6
   }
 }

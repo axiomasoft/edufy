@@ -3670,6 +3670,16 @@
       "available": true,
       "owner": "community",
       "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "commerce.billing_profiles.read": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.billing_profiles.upsert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
     }
   }
 }

@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/billing-profiles.upsert.request.schema.json",
+  "title": "commerce.billing_profiles.upsert request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "owner_type",
+        "owner_id"
+      ],
+      "properties": {
+        "owner_type": {
+          "enum": [
+            "platform_seller",
+            "ministry",
+            "region",
+            "school",
+            "school_network",
+            "tutor",
+            "parent",
+            "student"
+          ]
+        },
+        "owner_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "enum": [
+            "upsert",
+            "verify",
+            "suspend",
+            "archive"
+          ],
+          "default": "upsert"
+        },
+        "expected_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "requisites": {
+          "type": "object",
+          "required": [
+            "entity_kind",
+            "legal_name",
+            "tax_regime",
+            "contact_email"
+          ],
+          "properties": {
+            "entity_kind": {
+              "enum": [
+                "individual",
+                "self_employed_npd",
+                "ip",
+                "llc_private",
+                "nonprofit_edu",
+                "state_budget_institution",
+                "ministry_gbs"
+              ]
+            },
+            "legal_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "short_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "inn": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 12
+            },
+            "kpp": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 9
+            },
+            "ogrn": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 15
+            },
+            "legal_address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4096
+            },
+            "postal_address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4096
+            },
+            "signatory_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "signatory_title": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "signatory_basis": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "edu_license_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 120
+            },
+            "bank_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "bik": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 9
+            },
+            "account_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "corr_account_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "eks_account_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "treasury_personal_account": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "kbk": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "oktmo": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 11
+            },
+            "ikz": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 36
+            },
+            "contract_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 120
+            },
+            "edo_box_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 128
+            },
+            "contact_phone": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 32
+            },
+            "tax_regime": {
+              "enum": [
+                "osno",
+                "usn_6",
+                "usn_15",
+                "usn_vat_5",
+                "usn_vat_7",
+                "vat_exempt_edu_149",
+                "npd",
+                "individual_none"
+              ]
+            },
+            "edu_license_issued_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "payment_terms_days": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "account_kind": {
+              "enum": [
+                "bank_settlement",
+                "treasury_eks",
+                "treasury_account",
+                "personal_treasury",
+                null
+              ]
+            },
+            "contract_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "edo_operator": {
+              "enum": [
+                "diadoc",
+                "sbis",
+                "kontur",
+                "kaluga_astral",
+                "manual_pdf",
+                null
+              ]
+            },
+            "contact_email": {
+              "type": "string",
+              "format": "email",
+              "maxLength": 255
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "verify",
+              "suspend",
+              "archive"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "expected_version"
+        ],
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "not": {
+          "required": [
+            "requisites"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "requisites"
+        ]
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

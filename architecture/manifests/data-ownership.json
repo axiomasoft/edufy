@@ -25714,6 +25714,109 @@
       ]
     },
     {
+      "id": "table:bil_legal_entities",
+      "name": "bil_legal_entities",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "line": 17,
+        "sha256": "d1869f0ee56ec6262f124c3f97a9ed5595b7e2aa0718d875c129bb8ef4167626"
+      },
+      "ownership_basis": "Legal identity and verification for a Commerce billing subject.",
+      "owning_slice": "P1.3",
+      "status": "installed",
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\LegalEntity",
+          "path": "modules/commerce/Billing/src/Domain/Models/LegalEntity.php",
+          "line": 18,
+          "sha256": "3a5478e7ec652c69b95978fbb16fff2a4d8790bae88d5efc37a70f50410571a7"
+        }
+      ]
+    },
+    {
+      "id": "table:bil_billing_profiles",
+      "name": "bil_billing_profiles",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "line": 129,
+        "sha256": "d1869f0ee56ec6262f124c3f97a9ed5595b7e2aa0718d875c129bb8ef4167626"
+      },
+      "ownership_basis": "Typed Russian payment and treasury requisites with retained profile history.",
+      "owning_slice": "P1.3",
+      "status": "installed",
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\BillingProfile",
+          "path": "modules/commerce/Billing/src/Domain/Models/BillingProfile.php",
+          "line": 15,
+          "sha256": "a12ff0ce84abd0d729253bf74768b8f77b84076e1009673bbe53077eca62b923"
+        }
+      ]
+    },
+    {
+      "id": "function:bil_legal_entities_k1_guard",
+      "name": "bil_legal_entities_k1_guard",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "line": 104,
+        "sha256": "d1869f0ee56ec6262f124c3f97a9ed5595b7e2aa0718d875c129bb8ef4167626"
+      },
+      "ownership_basis": "Owner-local K1 validation for person and audit actor references.",
+      "owning_slice": "P1.3",
+      "status": "installed"
+    },
+    {
+      "id": "trigger:bil_legal_entities.bil_legal_entities_k1_trg",
+      "name": "bil_legal_entities.bil_legal_entities_k1_trg",
+      "kind": "trigger",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+        "line": 124,
+        "sha256": "d1869f0ee56ec6262f124c3f97a9ed5595b7e2aa0718d875c129bb8ef4167626"
+      },
+      "ownership_basis": "Canonical identity reference guard before legal entity writes.",
+      "owning_slice": "P1.3",
+      "status": "installed",
+      "parent_object": "table:bil_legal_entities",
+      "function_owner": "Billing",
+      "function_object": "function:bil_legal_entities_k1_guard"
+    },
+    {
       "id": "table:bil_wire_commands",
       "name": "bil_wire_commands",
       "kind": "table",
@@ -42029,6 +42132,31 @@
       ],
       "alters": [],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/commerce/Billing/database/migrations/2026_11_30_000020_create_bil_legal_entities_and_profiles.php",
+      "sha256": "d1869f0ee56ec6262f124c3f97a9ed5595b7e2aa0718d875c129bb8ef4167626",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_legal_entities",
+        "table:bil_billing_profiles",
+        "function:bil_legal_entities_k1_guard",
+        "trigger:bil_legal_entities.bil_legal_entities_k1_trg"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_legal_entities",
+        "table:bil_billing_profiles",
+        "function:assert_canonical_reference_v1"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

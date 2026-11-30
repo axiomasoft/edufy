@@ -4,6 +4,186 @@
   "version": "v1",
   "operations": [
     {
+      "id": "commerce.billing_profiles.read",
+      "method": "POST",
+      "path": "/internal/v1/billing-profiles/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "billing-profiles.read.request.schema.json",
+      "responses": {
+        "200": "billing-profiles.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.billing_profiles.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-actor-credential",
+          "scope": {
+            "type": "person",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "billing_profiles.read"
+          },
+          "reason": null,
+          "payload": {
+            "owner_type": "parent",
+            "owner_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "legal_entity_id": "01920000-0000-7000-8000-000000000002",
+              "billing_profile_id": "01920000-0000-7000-8000-000000000003",
+              "owner_type": "parent",
+              "owner_id": "01920000-0000-7000-8000-000000000001",
+              "status": "active_individual",
+              "version": 1,
+              "billium_account_ref": "acct:parent:01920000-0000-7000-8000-000000000001",
+              "requisites": {
+                "entity_kind": "individual",
+                "legal_name": "Example buyer",
+                "short_name": null,
+                "inn": null,
+                "kpp": null,
+                "ogrn": null,
+                "legal_address": null,
+                "postal_address": null,
+                "signatory_name": null,
+                "signatory_title": null,
+                "signatory_basis": null,
+                "edu_license_number": null,
+                "bank_name": null,
+                "bik": null,
+                "account_number": null,
+                "corr_account_number": null,
+                "eks_account_number": null,
+                "treasury_personal_account": null,
+                "kbk": null,
+                "oktmo": null,
+                "ikz": null,
+                "contract_number": null,
+                "edo_box_id": null,
+                "contact_phone": null,
+                "tax_regime": "individual_none",
+                "edu_license_issued_at": null,
+                "payment_terms_days": 0,
+                "account_kind": null,
+                "contract_date": null,
+                "edo_operator": null,
+                "contact_email": "buyer@example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.billing_profiles.upsert",
+      "method": "POST",
+      "path": "/internal/v1/billing-profiles/upsert",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "billing-profiles.upsert.request.schema.json",
+      "responses": {
+        "200": "billing-profiles.upsert.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.billing_profiles.upsert",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-actor-credential",
+          "scope": {
+            "type": "person",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "billing_profiles.upsert"
+          },
+          "reason": null,
+          "payload": {
+            "owner_type": "parent",
+            "owner_id": "01920000-0000-7000-8000-000000000001",
+            "action": "upsert",
+            "expected_version": null,
+            "requisites": {
+              "entity_kind": "individual",
+              "legal_name": "Example buyer",
+              "tax_regime": "individual_none",
+              "contact_email": "buyer@example.com"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "legal_entity_id": "01920000-0000-7000-8000-000000000002",
+              "billing_profile_id": "01920000-0000-7000-8000-000000000003",
+              "owner_type": "parent",
+              "owner_id": "01920000-0000-7000-8000-000000000001",
+              "status": "active_individual",
+              "version": 1,
+              "billium_account_ref": "acct:parent:01920000-0000-7000-8000-000000000001",
+              "requisites": {
+                "entity_kind": "individual",
+                "legal_name": "Example buyer",
+                "short_name": null,
+                "inn": null,
+                "kpp": null,
+                "ogrn": null,
+                "legal_address": null,
+                "postal_address": null,
+                "signatory_name": null,
+                "signatory_title": null,
+                "signatory_basis": null,
+                "edu_license_number": null,
+                "bank_name": null,
+                "bik": null,
+                "account_number": null,
+                "corr_account_number": null,
+                "eks_account_number": null,
+                "treasury_personal_account": null,
+                "kbk": null,
+                "oktmo": null,
+                "ikz": null,
+                "contract_number": null,
+                "edo_box_id": null,
+                "contact_phone": null,
+                "tax_regime": "individual_none",
+                "edu_license_issued_at": null,
+                "payment_terms_days": 0,
+                "account_kind": null,
+                "contract_date": null,
+                "edo_operator": null,
+                "contact_email": "buyer@example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "commerce.entitlement_port.credit_grant",
       "method": "POST",
       "path": "/internal/v1/entitlement-port/credit-grant",

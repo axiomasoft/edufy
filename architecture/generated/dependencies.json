@@ -61,7 +61,7 @@
       "to": "ai"
     },
     {
-      "count": 6,
+      "count": 7,
       "from": "commerce",
       "kind": "http",
       "to": "identity"
@@ -83,6 +83,12 @@
       "from": "commerce",
       "kind": "http",
       "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
+      "kind": "http",
+      "to": "school"
     },
     {
       "count": 2,
@@ -1952,7 +1958,8 @@
             "identity.global_grants.evaluate",
             "identity.global_grants.holders",
             "identity.guardianship.read",
-            "identity.principal.resolve"
+            "identity.principal.resolve",
+            "identity.principals.validate"
           ],
           "moderation": [
             "moderation.case_status.read",
@@ -1961,6 +1968,9 @@
           ],
           "platform": [
             "platform.settings.snapshot_v2"
+          ],
+          "school": [
+            "school.billing_profile.read"
           ]
         }
       },
@@ -1980,6 +1990,8 @@
           "marketplace.moderation.requested"
         ],
         "http": [
+          "commerce.billing_profiles.read",
+          "commerce.billing_profiles.upsert",
           "commerce.credit_accounts.resolve",
           "commerce.entitlement_port.credit_grant",
           "commerce.entitlements.check",

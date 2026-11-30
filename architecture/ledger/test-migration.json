@@ -45858,6 +45858,28 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "I20 academic source-field capture, registered before discovery: actual school_runtime/PG16, raw DML, shared cursor/ordinals, rollback, lock order, excluded room/staff FK paths, immutable nonpersonal metadata and legacy unknown. No production policy or completeness qualification."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BillingProfilesWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/RussianRequisitesValidatorTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "suite": "unit",
+            "passed": 17,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [

@@ -16,3 +16,5 @@ foreach (['reserve', 'capture', 'release', 'renew', 'status'] as $op) {
 Route::post('/internal/v1/entitlements/check', CommerceWireController::class);
 Route::post('/internal/v1/credit-accounts/resolve', CommerceWireController::class);
 Route::post('/internal/v1/ledger/read', CommerceWireController::class);
+Route::post('/internal/v1/billing-profiles/upsert', CommerceWireController::class);
+Route::post('/internal/v1/billing-profiles/read', CommerceWireController::class);
