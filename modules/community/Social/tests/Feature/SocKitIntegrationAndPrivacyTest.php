@@ -27,6 +27,8 @@ use Illuminate\Support\Str;
 use Messenger\Contracts\Bridge\BridgeEventEnvelope;
 use Messenger\Contracts\Bridge\BridgeEventIngestor;
 use Messenger\Contracts\Bridge\BridgeIngestResult;
+use Messenger\Contracts\CommunityEntitlementDecision;
+use Messenger\Contracts\CommunityEntitlementsPort;
 use Social\Application\Ports\Identity\AccountFacts;
 use Social\Application\Ports\Identity\StudentAgeReader;
 use Social\Application\Ports\School\SchoolMembershipData;
@@ -40,10 +42,10 @@ use Social\Infrastructure\SocKit\EdufySocialActorPolicySnapshot;
 use Social\Infrastructure\SocKit\EdufySocKitActorResolver;
 use Social\Infrastructure\SocKit\EdufySocKitContentSafety;
 use Social\Infrastructure\SocKit\EdufySocKitMediaResolver;
-use Social\Infrastructure\SocKit\EdufySocKitRoleAuthorizer;
 use Social\Infrastructure\SocKit\EdufySurfaceKindMap;
 use Social\Infrastructure\SocKit\SocKitSocialDriver;
 use Social\Infrastructure\SocKit\SocKitToMessengerOutboxConsumer;
+use Social\Infrastructure\SocKit\TariffGatedActionAuthorizer;
 use Social\Presentation\Internal\PublicPostsHandlers;
 use SocKit\Actors\Data\ActorContext;
 use SocKit\Actors\Enums\ActorKind;
@@ -153,7 +155,7 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
         };
         app()->instance(EdufySocialActorPolicyReader::class, $facts);
         $roles = app(ActionAuthorizer::class);
-        self::assertSame(app(EdufySocKitRoleAuthorizer::class), $roles);
+        self::assertInstanceOf(TariffGatedActionAuthorizer::class, $roles);
         self::assertCount(7, EdufySurfaceKindMap::TO_PRIVACY_FLOOR);
         self::assertEqualsCanonicalizing(array_keys(config('social.floors')), array_values(EdufySurfaceKindMap::TO_PRIVACY_FLOOR));
         foreach (EdufySurfaceKindMap::TO_PRIVACY_FLOOR as $kind => $key) {
@@ -461,6 +463,12 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
 
     public function test_group_join_leave_and_admin_activation_use_the_local_membership_fences(): void
     {
+        $entitlements = $this->createStub(CommunityEntitlementsPort::class);
+        $entitlements->method('checkMany')->willReturn([
+            CommunityEntitlementDecision::SOCIAL => new CommunityEntitlementDecision('allow', 'covered', ['clubs_enabled' => true]),
+        ]);
+        app()->instance(CommunityEntitlementsPort::class, $entitlements);
+
         $this->artisan('migrate:fresh')->assertSuccessful();
         $this->adultSchoolActor();
         $surface = $this->surface('edufy.tenant-default');

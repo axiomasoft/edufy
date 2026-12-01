@@ -35,7 +35,7 @@ final readonly class HttpCommunityEntitlementsClient implements CommunityEntitle
         $key = 'entitlements:'.implode(':', array_map(rawurlencode(...), [$tenantId, $actorId, $beneficiary, $surfaceKind, $serviceContext]));
         try {
             $cached = $this->cache->store('redis')->get($key);
-        } catch (RuntimeException) {
+        } catch (\Throwable) {
             $cached = null;
         }
         if (is_array($cached)) {
@@ -66,7 +66,7 @@ final readonly class HttpCommunityEntitlementsClient implements CommunityEntitle
         $features = $reply->data['result']['features'];
         try {
             $this->cache->store('redis')->put($key, $features, 30);
-        } catch (RuntimeException) {
+        } catch (\Throwable) {
             // Redis is an optimization. The owner response still governs this request.
         }
 
