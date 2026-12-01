@@ -9,6 +9,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Contracts\RejectionReason;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Poll\PollServiceProvider;
@@ -24,7 +25,7 @@ final readonly class ValidateTariffEntitlementStage implements Stage
     public function handle(OperationContext $context): void
     {
         $command = $context->command();
-        if (! $command instanceof MessagePipeData) {
+        if (! $command instanceof MessagePipeData && ! $command instanceof EditMessageInput) {
             return;
         }
 
@@ -59,9 +60,10 @@ final readonly class ValidateTariffEntitlementStage implements Stage
             }
         }
 
-        // The roster ceiling applies to the paid send, preserving text in existing channels of any size.
+        // The roster ceiling applies to paid content, preserving text in existing channels of any size.
         $max = $decision->evaluated_attributes['max_roster'] ?? null;
-        $channel = $this->channels->find($context->space(), ChannelId::from($command->channelId()));
+        $channelId = $command instanceof EditMessageInput ? $command->channelId : $command->channelId();
+        $channel = $this->channels->find($context->space(), ChannelId::from($channelId));
         if (! is_int($max) || $max < 1 || $channel === null || $channel->memberCount > $max) {
             $this->reject(CommunityEntitlementDecision::REQUIRED);
         }

@@ -8,6 +8,7 @@ use Messenger\Contracts\Bridge\BridgeEventEnvelope;
 use Messenger\Contracts\Bridge\BridgeEventIngestor;
 use Messenger\Contracts\Bridge\BridgeIngestResult;
 use Social\Domain\Models\PostMeta;
+use Social\Infrastructure\Realtime\SocKitReverbFeedPublisher;
 use SocKit\Errors\Enums\ProblemCode;
 use SocKit\Operations\Contracts\OutboxConsumer;
 use SocKit\Operations\Data\DeliveryResult;
@@ -18,7 +19,7 @@ use SocKit\Support\Enums\ResourceKind;
 
 final readonly class SocKitToMessengerOutboxConsumer implements OutboxConsumer
 {
-    public function __construct(private BridgeEventIngestor $bridge) {}
+    public function __construct(private BridgeEventIngestor $bridge, private SocKitReverbFeedPublisher $feed) {}
 
     public function consume(EventEnvelope $event, ReplayMode $mode): DeliveryResult
     {
@@ -46,7 +47,10 @@ final readonly class SocKitToMessengerOutboxConsumer implements OutboxConsumer
         }
         $result = $this->bridge->ingest(new BridgeEventEnvelope($event->eventId, $event->eventType, $meta->id, $event->occurredAt, $scope));
 
-        return $result === BridgeIngestResult::Failed
-            ? DeliveryResult::quarantine(ProblemCode::EventIdentityConflict, 'bridge.conflict') : DeliveryResult::confirmed();
+        return match ($result) {
+            BridgeIngestResult::Delivered => $this->feed->publish($event),
+            BridgeIngestResult::Skipped => DeliveryResult::confirmed(),
+            BridgeIngestResult::Failed => DeliveryResult::quarantine(ProblemCode::EventIdentityConflict, 'bridge.conflict'),
+        };
     }
 }

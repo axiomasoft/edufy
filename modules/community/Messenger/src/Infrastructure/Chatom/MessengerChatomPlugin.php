@@ -44,6 +44,8 @@ final class MessengerChatomPlugin implements ExtensionPlugin, ChatomExtension
             ->after(CoreStages::VALIDATE_EDIT)->handledBy(ValidateFileReferences::class));
         $registrar->stage(StageDefinition::make('edufy.validate-tariff-entitlement')->for('message.send')->in(Phase::Authorize)
             ->after('core.authorize-sender')->effects(Effects::Admission)->handledBy(ValidateTariffEntitlementStage::class));
+        $registrar->stage(StageDefinition::make('edufy.validate-tariff-entitlement-edit')->for('message.edit')->in(Phase::Authorize)
+            ->after('core.authorize-edit')->effects(Effects::Admission)->handledBy(ValidateTariffEntitlementStage::class));
         $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(NativeMessengerEvents::KEY, NativeMessengerEvents::class));
         $registrar->purgeMemberDefinition(new PurgeMemberDefinition('edufy.messenger.file-ref-purge', MessengerFileRefPurgeMember::class));
         $registrar->operation(OperationDefinition::make(self::HIDE)->command(HideMessageCommand::class));

@@ -13,24 +13,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Social\Infrastructure\SocKit\SocKitWireBoundary;
 use SocKit\Errors\Enums\ProblemCode;
-use SocKit\Operations\Contracts\OutboxConsumer;
 use SocKit\Operations\Data\DeliveryResult;
 use SocKit\Operations\Data\EventEnvelope;
-use SocKit\Operations\Enums\ReplayMode;
 use SocKit\Support\Data\ResourceRef;
 use SocKit\Support\Enums\ResourceKind;
 
-final readonly class SocKitReverbFeedPublisher implements OutboxConsumer
+final readonly class SocKitReverbFeedPublisher
 {
     public function __construct(private TenantContext $tenant, private ChannelNamer $channels, private BroadcastManager $broadcasts) {}
 
-    public function consume(EventEnvelope $event, ReplayMode $mode): DeliveryResult
+    public function publish(EventEnvelope $event): DeliveryResult
     {
-        if ($event->eventType !== 'posts.published' || $mode === ReplayMode::ProjectionOnly) {
-            return DeliveryResult::confirmed();
-        }
-
-        // SocKit delivers the durable envelope only after commit and after its own current boundary checks.
+        // The outbox consumer calls this after commit and successful Messenger ingestion.
         SocKitWireBoundary::outsideTransaction();
         $ref = $event->payload['post'] ?? null;
         $school = $event->surface->host->value;

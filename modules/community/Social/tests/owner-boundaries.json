@@ -5,7 +5,16 @@
       "owners": [
         "community"
       ]
+    },
+    {
+      "class": "TariffGatedCommunityAndForumTest",
+      "owners": ["identity", "school", "ai", "notifications"],
+      "runtime_apps": ["identity", "school", "ai", "notifications"]
     }
   ],
-  "canonical_accounts": []
+  "canonical_accounts": [
+    "01917b9c-4800-7000-8000-000000000002",
+    "01917b9c-4800-7000-8000-000000000004",
+    "01917b9c-4800-7000-8000-000000000005"
+  ]
 }

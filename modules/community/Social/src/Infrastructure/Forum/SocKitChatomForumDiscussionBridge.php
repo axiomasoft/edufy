@@ -35,6 +35,7 @@ use SocKit\Errors\Exceptions\SocKitException;
 use SocKit\Operations\Data\OperationHandle;
 use SocKit\Posts\Contracts\ContentSafety;
 use SocKit\Posts\Data\PostCommand;
+use SocKit\Posts\Data\PostView;
 use SocKit\Posts\Enums\PublicationState;
 use SocKit\Posts\Enums\SafetyDecision;
 use SocKit\Posts\Posts;
@@ -124,21 +125,22 @@ final readonly class SocKitChatomForumDiscussionBridge
         ]);
         $generation = $surfaceRow->where('lifecycle', 'live')->value('privacy_generation');
 
-        try {
-            $visible = $this->posts->read($viewer, $post);
-        } catch (SocKitException) {
+        if ($generation === null) {
             throw new AuthorizationException('forum.parent_not_visible');
         }
-        if ($generation === null || $visible->publication !== PublicationState::Published) {
-            throw new AuthorizationException('forum.parent_not_visible');
-        }
-        if ($comment !== null && $this->moderation->assess($viewer,
-            new PostCommand($surface, $comment, resource: $post, reason: 'forum.comment'))->decision !== SafetyDecision::Allow) {
-            throw new AuthorizationException('forum.comment_prescreen_denied');
+        $visible = $this->visibleParent($viewer, $post);
+        if ($comment !== null) {
+            if ($this->moderation->assess($viewer,
+                new PostCommand($surface, $comment, resource: $post, reason: 'forum.comment'))->decision !== SafetyDecision::Allow) {
+                throw new AuthorizationException('forum.comment_prescreen_denied');
+            }
+
+            // Membership can change without altering either local revision. The viewer read may call School.
+            $this->visibleParent($viewer, $post);
         }
 
         return $this->transactions->run($space, function () use ($db, $surfaceRow, $generation, $identity, $visible, $surface, $post, $school, $space, $actor, $useTopic): mixed {
-            // Keep the same lock order as SocKit mutations and fence the viewer check through the forum write.
+            // Keep the same lock order as SocKit mutations and fence local changes through the forum write.
             $current = $surfaceRow->sharedLock()->first(['privacy_generation']);
             $parent = $db->table('soc_posts')->where($identity)->where([
                 'id' => $post->id, 'surface_kind' => $surface->kind->value, 'surface_incarnation' => $surface->incarnation->value,
@@ -157,6 +159,20 @@ final readonly class SocKitChatomForumDiscussionBridge
 
             return $useTopic($topic, $slug, $space, ActorRef::of('account', $actor->id));
         });
+    }
+
+    private function visibleParent(OperationHandle $viewer, ResourceRef $post): PostView
+    {
+        try {
+            $visible = $this->posts->read($viewer, $post);
+        } catch (SocKitException) {
+            throw new AuthorizationException('forum.parent_not_visible');
+        }
+        if ($visible->publication !== PublicationState::Published) {
+            throw new AuthorizationException('forum.parent_not_visible');
+        }
+
+        return $visible;
     }
 
     private function seat(SpaceId $space, ForumTopic $topic, ActorRef $actor): ChannelId

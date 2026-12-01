@@ -28,7 +28,8 @@ final readonly class TariffGatedActionAuthorizer implements ActionAuthorizer
 
         $attribute = match ($request->action) {
             'groups.create', 'groups.policy' => 'clubs_enabled',
-            'posts.create', 'posts.publish' => $surface === 'school_public' ? 'showcase_promote_enabled' : null,
+            // SocKit also uses posts.edit to publish drafts and omits the publication intent from ActionRequest.
+            'posts.create', 'posts.edit', 'posts.publish' => $surface === 'school_public' ? 'showcase_promote_enabled' : null,
             default => null,
         };
         if ($attribute === null) {

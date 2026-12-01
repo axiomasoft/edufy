@@ -9,9 +9,9 @@ use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Data\CreateChannel;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\SendMessage;
-use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Data\SpaceId;
@@ -21,22 +21,28 @@ use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Auth\PrincipalUser;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Tools\Testing\OwnerApplications;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Server\WireResponse;
+use Edufy\Wire\Testing\DoubleServer;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Messenger\Application\Ports\School\SchoolMembershipData as RealtimeSchoolMembership;
 use Messenger\Application\Ports\School\SchoolMembershipReader as RealtimeSchoolMembershipReader;
+use Messenger\Contracts\Bridge\BridgeEventEnvelope;
+use Messenger\Contracts\Bridge\BridgeEventIngestor;
+use Messenger\Contracts\Bridge\BridgeIngestResult;
 use Messenger\Contracts\CommunityEntitlementDecision;
 use Messenger\Contracts\CommunityEntitlementsPort;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
@@ -62,6 +68,7 @@ use SocKit\Actors\Enums\ContextProvenance;
 use SocKit\Audience\Contracts\ActionAuthorizer;
 use SocKit\Audience\Data\ActionRequest;
 use SocKit\Audience\Data\AudienceSpec;
+use SocKit\Errors\Enums\ProblemCode;
 use SocKit\Groups\Data\GroupCommand;
 use SocKit\Groups\Enums\JoinPolicy;
 use SocKit\Groups\Groups;
@@ -71,6 +78,7 @@ use SocKit\Operations\OperationHandles;
 use SocKit\Panels\Data\PanelId;
 use SocKit\Posts\Contracts\ContentSafety;
 use SocKit\Posts\Data\PostCommand;
+use SocKit\Posts\Enums\PublicationState;
 use SocKit\Posts\Posts;
 use SocKit\Support\Data\ActorRef;
 use SocKit\Support\Data\CommandKey;
@@ -92,6 +100,10 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
 
     private const FOREIGN_SCHOOL = '01917b9c-4800-7000-8000-000000000003';
 
+    private const CRISIS_PARENT = '01917b9c-4800-7000-8000-000000000004';
+
+    private const CRISIS_DIRECTOR = '01917b9c-4800-7000-8000-000000000005';
+
     private int $commerceCalls = 0;
 
     private int $moderationCalls = 0;
@@ -105,6 +117,8 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
     private int $maxRoster = 2;
 
     private bool $moderationAllows = true;
+
+    private bool $revokeContourDuringPrescreen = false;
 
     private string $requestedScope = '';
 
@@ -172,13 +186,13 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
         $public = $this->surface('edufy.school-public');
         self::assertFalse($authorizer->decide(new ActionRequest($this->actor(AgeBand::Unknown), 'posts.create', $public))->isAllowed());
         self::assertSame(0, $this->commerceCalls);
-        foreach (['groups.create', 'groups.policy', 'posts.create', 'posts.publish'] as $action) {
+        foreach (['groups.create', 'groups.policy', 'posts.create', 'posts.edit', 'posts.publish'] as $action) {
             self::assertTrue($authorizer->decide(new ActionRequest($this->actor(), $action, $public))->isAllowed(), $action);
         }
         self::assertSame(1, $this->commerceCalls);
         $this->paid = false;
         Cache::store('redis')->clear();
-        foreach (['groups.create', 'groups.policy', 'posts.create', 'posts.publish'] as $action) {
+        foreach (['groups.create', 'groups.policy', 'posts.create', 'posts.edit', 'posts.publish'] as $action) {
             self::assertSame('tariff.entitlement_required', $authorizer->decide(new ActionRequest($this->actor(), $action, $public))->reason, $action);
         }
         foreach (['posts.promote', 'reactions.toggle'] as $action) {
@@ -187,7 +201,7 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
         self::assertSame(2, $this->commerceCalls);
     }
 
-    public function test_commerce_outage_blocks_native_groups_and_voice_while_read_moderation_and_system_messages_work(): void
+    public function test_commerce_outage_blocks_native_groups_and_paid_chat_while_read_moderation_and_plain_text_work(): void
     {
         $this->database();
         $surface = $this->installSurface();
@@ -219,14 +233,28 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
             self::assertSame('privacy.unknown_surface', $unavailable->decide(new ActionRequest($this->actor(), 'posts.create', $this->surface('edufy.unknown')))->reason);
             self::assertSame($calls, $this->commerceCalls);
 
+            $messages = app(Messages::class);
             try {
-                app(Messages::class)->send(new SendMessage($channel, $actor, $this->voiceDocument(), $space));
+                $messages->send(new SendMessage($channel, $actor, $this->voiceDocument(), $space));
                 self::fail('Voice was accepted during a Commerce outage.');
             } catch (MessageRejectedException $error) {
                 self::assertSame('edufy.messenger.tariff.commerce_unavailable', $error->reason()->code());
             }
             self::assertSame($calls + 1, $this->commerceCalls);
+            $plain = $messages->send(SendMessage::text($channel, $actor, 'Plain text survives', $space))->message;
+            self::assertSame($calls + 1, $this->commerceCalls);
+            foreach ([$this->pollDocument(), $this->voiceDocument()] as $document) {
+                try {
+                    $messages->edit(new EditMessage($plain->id, $actor, $document, $plain->revision, $space));
+                    self::fail('Chatom accepted a paid edit during a Commerce outage.');
+                } catch (MessageRejectedException $error) {
+                    self::assertSame('edufy.messenger.tariff.commerce_unavailable', $error->reason()->code());
+                }
+            }
+            self::assertSame($calls + 3, $this->commerceCalls);
             $calls = $this->commerceCalls;
+            $edited = $messages->edit(new EditMessage($plain->id, $actor, MessageDocument::fromPlainText('Plain text edits survive'), $plain->revision, $space));
+            self::assertSame($plain->revision + 1, $edited->revision);
 
             $worker = new ActorContext(new ActorRef('service', 'community.relay'), ActorKind::Service,
                 new InstallationRef(self::SCHOOL), AgeBand::Adult, ContextProvenance::Worker);
@@ -235,16 +263,13 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
             self::assertSame('School news', app(Posts::class)->read($handle, $post)->body);
             app(SocKitSocialDriver::class)->hide(new SocialPostRef($post->id));
 
-            $messages = app(Messages::class);
-            $messages->send(SendMessage::text($channel, $actor, 'Plain text survives', $space));
-            $messages->send(new SendMessage($channel, $actor, MessageDocument::fromPlainText('Crisis referral'), $space, type: MessageType::System));
-            self::assertSame(['Crisis referral', 'Plain text survives'],
+            self::assertSame(['Plain text edits survive'],
                 array_map(static fn ($message) => $message->body, $messages->history(new MessageHistory($channel, $space))->items));
             self::assertSame($calls, $this->commerceCalls);
         });
     }
 
-    public function test_paid_chat_sends_use_poll_entitlement_and_live_roster_size(): void
+    public function test_paid_chat_sends_and_edits_use_poll_entitlement_and_live_roster_size(): void
     {
         $this->database();
         app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function (): void {
@@ -253,12 +278,21 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
             $channel = app(Channels::class)->create(new CreateChannel(
                 'edufy_group', $actor, $space, members: [ChatomActor::of('account', CallContext::uuid())],
             ))->id;
-            $poll = new MessageDocument(1, [['type' => 'extension', 'attrs' => ['ext' => 'chatom.poll']]]);
+            $poll = $this->pollDocument();
+            $messages = app(Messages::class);
+            $plain = $messages->send(SendMessage::text($channel, $actor, 'A free send', $space))->message;
+            $edit = new EditMessage($plain->id, $actor, $poll, $plain->revision, $space);
 
             $this->pollsEnabled = false;
             try {
-                app(Messages::class)->send(new SendMessage($channel, $actor, $poll, $space));
+                $messages->send(new SendMessage($channel, $actor, $poll, $space));
                 self::fail('Chatom accepted a poll without poll rights.');
+            } catch (MessageRejectedException $error) {
+                self::assertSame('edufy.messenger.tariff.entitlement_required', $error->reason()->code());
+            }
+            try {
+                $messages->edit($edit);
+                self::fail('Chatom added a poll without poll rights.');
             } catch (MessageRejectedException $error) {
                 self::assertSame('edufy.messenger.tariff.entitlement_required', $error->reason()->code());
             }
@@ -266,14 +300,147 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
             $this->maxRoster = 1;
             Cache::store('redis')->clear();
             try {
-                app(Messages::class)->send(new SendMessage($channel, $actor, $this->voiceDocument(), $space));
+                $messages->send(new SendMessage($channel, $actor, $this->voiceDocument(), $space));
                 self::fail('Chatom accepted a paid send above the roster ceiling.');
             } catch (MessageRejectedException $error) {
                 self::assertSame('edufy.messenger.tariff.entitlement_required', $error->reason()->code());
             }
-            $plain = app(Messages::class)->send(SendMessage::text($channel, $actor, 'A free send above the ceiling', $space));
-            self::assertSame('A free send above the ceiling', $plain->message->body);
+            try {
+                $messages->edit($edit);
+                self::fail('Chatom accepted a paid edit above the roster ceiling.');
+            } catch (MessageRejectedException $error) {
+                self::assertSame('edufy.messenger.tariff.entitlement_required', $error->reason()->code());
+            }
+            $free = $messages->send(SendMessage::text($channel, $actor, 'A free send above the ceiling', $space));
+            self::assertSame('A free send above the ceiling', $free->message->body);
             self::assertSame(2, $this->commerceCalls);
+
+            $this->maxRoster = 2;
+            Cache::store('redis')->clear();
+            $withPoll = $messages->edit($edit);
+            self::assertSame('chatom.poll', $withPoll->content->extensionNodes()[0]['ext']);
+            $this->commerceUp = false;
+            Cache::store('redis')->clear();
+            $text = MessageDocument::fromPlainText('Vote for a study time');
+            $withText = $messages->edit(new EditMessage($withPoll->id, $actor, $text, $withPoll->revision, $space));
+            self::assertSame('Vote for a study time', $withText->body);
+            self::assertSame([], $withText->content->extensionNodes());
+            self::assertSame(3, $this->commerceCalls);
+        });
+    }
+
+    public function test_crisis_reaches_parent_inbox_and_ai_records_receipt_during_commerce_outage(): void
+    {
+        $this->commerceUp = false;
+        $root = dirname(base_path(), 2);
+        require_once $root.'/tools/testing/OwnerApplications.php';
+        $owners = new OwnerApplications;
+        $catalog = new ContractCatalog($root.'/contracts');
+        $commerceDir = storage_path('app/testing/crisis-commerce');
+        $commerce = new DoubleServer($catalog->contractsDir, 'commerce', 'ai', $commerceDir, base_path('vendor/autoload.php'));
+        $aiFixture = 'modules/ai/AiCore/tests/Fixtures/crisis-inbox.php';
+        $notificationsFixture = 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php';
+
+        try {
+            $owners->run('identity', 'modules/identity/Identity/tests/Fixtures/crisis-inbox.php', [
+                'action' => 'parents', 'student' => self::ACCOUNT, 'parents' => [self::CRISIS_PARENT],
+            ]);
+            $owners->run('school', 'modules/school/Contingent/tests/Fixtures/crisis-inbox.php', [
+                'school' => self::SCHOOL, 'student' => self::ACCOUNT, 'director' => self::CRISIS_DIRECTOR,
+            ]);
+            $contactsSecret = bin2hex(random_bytes(24));
+            $guardianshipSecret = bin2hex(random_bytes(24));
+            $audienceSecret = bin2hex(random_bytes(24));
+            $grant = static fn (string $caller, string $secret, string $operation): array => [
+                'caller' => $caller, 'sha256' => hash('sha256', $secret), 'operations' => [$operation], 'testing' => true,
+            ];
+            $identity = $owners->serve('identity', [
+                $grant('notifications', $contactsSecret, 'identity.contacts.resolve'),
+                $grant('school', $guardianshipSecret, 'identity.guardianship.read'),
+            ]);
+            $school = $owners->serve('school', [
+                $grant('notifications', $audienceSecret, 'school.audience.resolve'),
+            ], ['SCHOOL_IDENTITY_URL' => $identity, 'SCHOOL_IDENTITY_CREDENTIAL' => $guardianshipSecret]);
+            $notificationsEnv = [
+                'NOTIFICATIONS_IDENTITY_URL' => $identity, 'NOTIFICATIONS_IDENTITY_CREDENTIAL' => $contactsSecret,
+                'NOTIFICATIONS_SCHOOL_URL' => $school, 'NOTIFICATIONS_SCHOOL_CREDENTIAL' => $audienceSecret,
+            ];
+            $owners->run('notifications', $notificationsFixture, [
+                'action' => 'configure', 'school' => self::SCHOOL, 'parents' => [self::CRISIS_PARENT],
+            ], $notificationsEnv);
+
+            $commerce->start()->plan(array_fill_keys(array_keys($catalog->operations('commerce')), ['scenario' => 'unavailable']));
+            $endpoint = $commerce->endpoint();
+            $operation = $catalog->operation('commerce.entitlements.check');
+            $probe = (new Client)->request($operation->method, $endpoint->baseUrl.$operation->path, [
+                'headers' => ['Authorization' => $endpoint->authorization()],
+                'json' => $operation->examples['request'], 'http_errors' => false, 'timeout' => 2,
+            ]);
+            self::assertSame(503, $probe->getStatusCode());
+            $countConnections = static fn (): int => substr_count((string) file_get_contents($commerceDir.'/server.log'), ' Accepted');
+            $before = $countConnections();
+            $commerceEnv = static fn (string $owner): array => [
+                $owner.'_COMMERCE_URL' => $endpoint->baseUrl,
+                $owner.'_COMMERCE_CREDENTIAL' => substr($endpoint->authorization(), strlen('Bearer ')),
+            ];
+
+            $report = $owners->run('ai', $aiFixture, ['action' => 'report', 'school' => self::SCHOOL, 'student' => self::ACCOUNT], $commerceEnv('AI'));
+            self::assertGreaterThanOrEqual(1, $report['published']);
+            self::assertNotNull($report['source_event_id']);
+            self::assertNull($report['receipt_event_id']);
+            self::assertFalse($report['parent_notified']);
+            $delivery = $owners->run('notifications', $notificationsFixture, ['action' => 'deliver', 'school' => self::SCHOOL],
+                $notificationsEnv + $commerceEnv('NOTIFICATIONS'));
+            self::assertGreaterThanOrEqual(1, $delivery['received']);
+            self::assertGreaterThanOrEqual(1, $delivery['published']);
+            self::assertSame(['delivered' => 1, 'unresolved' => 0], $delivery['delivery']);
+            self::assertSame([self::CRISIS_PARENT], $delivery['parents']);
+
+            $receipt = $owners->run('ai', $aiFixture, [
+                'action' => 'receive', 'school' => self::SCHOOL, 'crisis' => $report['crisis'],
+            ], $commerceEnv('AI'));
+            self::assertSame(1, $receipt['processed']);
+            self::assertSame($report['source_event_id'], $receipt['source_event_id']);
+            self::assertNotNull($receipt['receipt_event_id']);
+            self::assertTrue($receipt['parent_notified']);
+            self::assertSame($before, $countConnections());
+            self::assertSame(0, $this->commerceCalls);
+        } finally {
+            $commerce->stop();
+            $owners->stop();
+        }
+    }
+
+    public function test_native_edit_cannot_publish_school_public_draft_after_entitlement_lapses(): void
+    {
+        $this->database();
+        $surface = $this->installSurface('edufy.school-public');
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($surface): void {
+            $handle = app(OperationHandles::class)->forSurface($surface);
+            $posts = app(Posts::class);
+            $draftCommand = new PostCommand($surface, 'School showcase', AudienceSpec::public());
+            $draft = $posts->create($handle, $draftCommand, $this->command($handle, 'posts.create', $posts->digest($handle, $draftCommand)));
+            self::assertTrue($draft->operation->isSuccess(), $draft->operation->problem?->value ?? '');
+            self::assertSame(PublicationState::Pending, $draft->publication);
+            $ref = $draft->operation->resource;
+            $revision = $draft->operation->revision;
+            $publish = new PostCommand($surface, 'School showcase', AudienceSpec::public(), publish: true, resource: $ref);
+            $digest = $posts->digest($handle, $publish, $revision);
+
+            $this->paid = false;
+            Cache::store('redis')->clear();
+            $denied = $posts->edit($handle, $publish, $this->command($handle, 'posts.edit', $digest, $revision));
+            self::assertSame(ProblemCode::AuthorizationDenied, $denied->operation->problem);
+            $stored = DB::connection('community')->table('soc_posts')->where('id', $ref->id)->sole();
+            self::assertSame('pending', $stored->publication_state);
+            self::assertSame($revision->value, $stored->revision);
+            self::assertSame(2, $this->commerceCalls);
+
+            $this->paid = true;
+            Cache::store('redis')->clear();
+            $published = $posts->edit($handle, $publish, $this->command($handle, 'posts.edit', $digest, $revision));
+            self::assertTrue($published->isPublished(), $published->operation->problem?->value ?? '');
+            self::assertSame(3, $this->commerceCalls);
         });
     }
 
@@ -379,12 +546,75 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
                 PostMeta::factory()->create(['school_id' => self::SCHOOL, 'sockit_post_ref' => $post->id]);
                 $this->artisan('sockit:relay', ['--panel' => 'edufy.social', '--once' => true])->assertSuccessful();
                 $event = DB::table('msg_bridge_events')->where('event', 'posts.published')->sole();
+                self::assertSame('delivered', $event->status);
                 self::assertSame($event->event_id, $peer->expect('posts.published', $feed)['event_id']);
                 self::assertSame(0, $this->commerceCalls);
             });
         } finally {
             $fixture->stop();
         }
+    }
+
+    public function test_forum_comment_is_denied_when_viewer_membership_is_revoked_during_prescreening(): void
+    {
+        $this->database();
+        $surface = $this->installSurface();
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($surface): void {
+            $handle = app(OperationHandles::class)->forSurface($surface);
+            $post = $this->publish($handle);
+            $forum = app(SocKitChatomForumDiscussionBridge::class);
+            $checks = $this->moderationCalls;
+            $this->revokeContourDuringPrescreen = true;
+
+            try {
+                $forum->comment($handle, $post, 'Comment while access changes');
+                self::fail('Forum accepted a comment after viewer membership was revoked.');
+            } catch (AuthorizationException $error) {
+                self::assertSame('forum.parent_not_visible', $error->getMessage());
+            }
+
+            self::assertFalse($this->inContour);
+            self::assertSame($checks + 1, $this->moderationCalls);
+            self::assertSame(0, DB::table('chatom_forum_topics')->count());
+            self::assertSame(0, $this->commerceCalls);
+        });
+    }
+
+    public function test_reverb_waits_for_bridge_metadata_and_suppresses_failed_ingestion(): void
+    {
+        $this->database();
+        $surface = $this->installSurface();
+        $broadcasts = $this->createMock(BroadcastManager::class);
+        $broadcasts->expects(self::never())->method('connection');
+        $this->app->instance(BroadcastManager::class, $broadcasts);
+        $bridge = $this->createMock(BridgeEventIngestor::class);
+        $this->app->instance(BridgeEventIngestor::class, $bridge);
+
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function () use ($surface, $bridge): void {
+            $handle = app(OperationHandles::class)->forSurface($surface);
+            $outbox = DB::connection('community')->table('soc_outbox');
+            $this->publish($handle);
+            $pending = $outbox->sole()->event_id;
+
+            $this->artisan('sockit:relay', ['--panel' => 'edufy.social', '--once' => true])->assertExitCode(1);
+            $delivery = (clone $outbox)->where('event_id', $pending)->sole()->deliveries;
+            $state = json_decode($delivery, true, flags: JSON_THROW_ON_ERROR)['edufy.messenger'];
+            self::assertSame('retry', $state['status']);
+            self::assertSame('bridge.metadata_pending', $state['reason']);
+
+            $post = $this->publish($handle);
+            $meta = PostMeta::factory()->create(['school_id' => self::SCHOOL, 'sockit_post_ref' => $post->id]);
+            $failed = (clone $outbox)->where('event_id', '<>', $pending)->sole()->event_id;
+            $bridge->expects(self::once())->method('ingest')->with(self::callback(
+                static fn (BridgeEventEnvelope $event) => $event->eventId === $failed && $event->subjectPublicId === $meta->id,
+            ))->willReturn(BridgeIngestResult::Failed);
+
+            $this->artisan('sockit:relay', ['--panel' => 'edufy.social', '--once' => true])->assertExitCode(1);
+            $delivery = (clone $outbox)->where('event_id', $failed)->sole()->deliveries;
+            $state = json_decode($delivery, true, flags: JSON_THROW_ON_ERROR)['edufy.messenger'];
+            self::assertSame('quarantine', $state['status']);
+            self::assertSame('bridge.conflict', $state['reason']);
+        });
     }
 
     public function test_cache_isolated_by_tenant_actor_beneficiary_surface_and_context(): void
@@ -427,6 +657,9 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
         $moderation = $this->wire('moderation', function (array $input): array {
             $this->moderationCalls++;
             self::assertSame(self::SCHOOL, $input['payload']['school_id']);
+            if ($this->revokeContourDuringPrescreen) {
+                $this->inContour = false;
+            }
 
             return ['prescreen_id' => (string) Str::uuid7(), 'held_id' => null,
                 'verdict' => $this->moderationAllows ? 'allowed' : 'rejected', 'status' => 'active',
@@ -468,9 +701,9 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
         return new SurfaceRef(new PanelId('edufy.social'), new SurfaceKindId($kind), new HostEntityRef('school', $school), new Incarnation(1));
     }
 
-    private function installSurface(): SurfaceRef
+    private function installSurface(string $kind = 'edufy.tenant-default'): SurfaceRef
     {
-        $surface = $this->surface('edufy.tenant-default');
+        $surface = $this->surface($kind);
         DB::connection('community')->table('soc_surface_instances')->insert([
             'id' => (string) Str::uuid7(), 'panel' => $surface->panel->value, 'kind' => $surface->kind->value, 'host_type' => 'school',
             'installation' => self::SCHOOL, 'host_key' => self::SCHOOL, 'incarnation' => 1, 'lifecycle' => 'live',
@@ -503,7 +736,22 @@ final class TariffGatedCommunityAndForumTest extends ServiceTestCase
     {
         return new MessageDocument(1, [[
             'type' => 'extension',
-            'attrs' => ['ext' => 'chatom.voice-message', 'version' => 1, 'payload' => ['attachmentIndex' => 0]],
+            'attrs' => ['ext' => 'chatom.voice-message', 'instanceId' => 'voice-note', 'version' => 1,
+                'fallbackText' => 'Voice message', 'data' => ['attachmentIndex' => 0]],
+        ]]);
+    }
+
+    private function pollDocument(): MessageDocument
+    {
+        return new MessageDocument(1, [[
+            'type' => 'extension',
+            'attrs' => [
+                'ext' => 'chatom.poll', 'instanceId' => 'study-time', 'version' => 1, 'fallbackText' => 'Study time poll',
+                'data' => ['question' => 'When should we study?', 'options' => [
+                    ['id' => 'morning', 'label' => 'Morning'],
+                    ['id' => 'afternoon', 'label' => 'Afternoon'],
+                ]],
+            ],
         ]]);
     }
 

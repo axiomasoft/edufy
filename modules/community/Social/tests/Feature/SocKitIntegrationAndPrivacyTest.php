@@ -394,6 +394,7 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
     public function test_e2e16_live_publication_delivers_one_uuid7_event_to_messenger(): void
     {
         $this->artisan('migrate:fresh')->assertSuccessful();
+        config(['broadcasting.connections.reverb.driver' => 'null']);
         $this->adultSchoolActor();
         $surface = $this->surface('edufy.tenant-default');
         $this->installSurface($surface);
@@ -491,6 +492,7 @@ final class SocKitIntegrationAndPrivacyTest extends ServiceTestCase
     public function test_published_event_reaches_the_messenger_inbox_and_replays_with_both_id_widths(): void
     {
         $this->artisan('migrate:fresh')->assertSuccessful();
+        config(['broadcasting.connections.reverb.driver' => 'null']);
         app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function (): void {
             $subject = (string) Str::uuid7();
             $at = new DateTimeImmutable('now', new DateTimeZone('UTC'));

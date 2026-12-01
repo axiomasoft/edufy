@@ -53,16 +53,12 @@ use Social\Infrastructure\Lifecycle\PollVoteRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostMetaRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\PostMetaNewsFeed;
-use Social\Infrastructure\Realtime\SocKitReverbFeedPublisher;
 use Social\Infrastructure\Settings\PolicySnapshotSettings;
 use Social\Infrastructure\SocialServiceBindings;
 use Social\Infrastructure\SocKit;
 use SocKit\Audience\Contracts\ActionAuthorizer;
 use SocKit\Groups\Contracts\MembershipAdministration;
 use SocKit\Groups\Contracts\MembershipConsent;
-use SocKit\Modules\Contracts\Module;
-use SocKit\Modules\ModuleManifest;
-use SocKit\Modules\ModuleRegistrar;
 use SocKit\Operations\Contracts\MissingReceiptPolicy;
 use SocKit\Operations\Contracts\MutationAuthorityFence;
 use SocKit\Posts\Contracts\ContentSafety;
@@ -156,19 +152,7 @@ final class SocialServiceProvider extends ServiceProvider
         $this->app->scoped(SocKit\EdufySocialActorPolicyReader::class, SocKit\SchoolActorPolicyReader::class);
         $this->app->scoped(SocKit\EdufySocKitRoleAuthorizer::class);
         $this->app->scoped(ActionAuthorizer::class, SocKit\TariffGatedActionAuthorizer::class);
-        $this->app->bind(\SocKit\Posts\Internal\PostsModule::class, static fn () => new class implements Module
-        {
-            public function manifest(): ModuleManifest
-            {
-                return (new SocKit\EdufyPostsModule)->manifest();
-            }
-
-            public function register(ModuleRegistrar $registrar): void
-            {
-                (new SocKit\EdufyPostsModule)->register($registrar);
-                $registrar->outboxConsumer('edufy.reverb', SocKitReverbFeedPublisher::class);
-            }
-        });
+        $this->app->bind(\SocKit\Posts\Internal\PostsModule::class, SocKit\EdufyPostsModule::class);
         $this->app->scoped(MutationAuthorityFence::class, SocKit\EdufySocKitMutationFence::class);
         $this->app->scoped(MissingReceiptPolicy::class, SocKit\EdufySocKitMissingReceiptPolicy::class);
         $this->app->scoped(MembershipAdministration::class, SocKit\EdufySocKitMembershipAdmin::class);
