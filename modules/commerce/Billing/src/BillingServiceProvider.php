@@ -196,8 +196,6 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(Contracts\Payments\BillingPaymentPort::class, Infrastructure\Contracts\BilliumPaymentAdapter::class);
         $this->app->scoped(Contracts\CommerceFulfillmentPort::class, Infrastructure\Contracts\BillingCommerceFulfillmentAdapter::class);
         $this->app->scoped(Contracts\RefundAuthorizationPort::class, Infrastructure\Contracts\BillingRefundAuthorizationAdapter::class);
-        $this->app['config']->set('edufy-billing-host.execution.checkout_merchant_revision',
-            env('EDUFY_CHECKOUT_MERCHANT_REVISION', config('edufy-billing-host.execution.checkout_merchant_revision')));
         $this->registerBillium();
         $this->registerTariffler();
         $this->app->bind(\Tariffler\Quotas\Contracts\DeliveryEvidence::class, Infrastructure\Billium\Relay\DeliveryStore::class);

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "660864550ec0e9b791dbd888b9224413",
+    "content-hash": "d30325e0e503a70946b830abf1f3a3c6",
     "packages": [
         {
             "name": "axiomasoft/packman",
@@ -168,6 +168,9 @@
                 "league/flysystem-local": "^3.0",
                 "php": ">=8.4 <8.7"
             },
+            "suggest": {
+                "axiomasoft/tenant-postgres": "Provides SchemaSearchPath and PostgreSQL physical isolation ownership (^1.0)."
+            },
             "type": "library",
             "extra": {
                 "laravel": {
@@ -212,23 +215,24 @@
         },
         {
             "name": "brick/math",
-            "version": "0.18.0",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/brick/math.git",
-                "reference": "82944324d1c1bdb2c2618e89978d4e2ad78d69ad"
+                "reference": "2effe05d2177c451b86c6a073196a4034c02f211"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/brick/math/zipball/82944324d1c1bdb2c2618e89978d4e2ad78d69ad",
-                "reference": "82944324d1c1bdb2c2618e89978d4e2ad78d69ad",
+                "url": "https://api.github.com/repos/brick/math/zipball/2effe05d2177c451b86c6a073196a4034c02f211",
+                "reference": "2effe05d2177c451b86c6a073196a4034c02f211",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.2"
             },
             "require-dev": {
-                "phpstan/phpstan": "2.1.22",
+                "phpstan/phpstan": "2.2.13",
+                "phpstan/phpstan-phpunit": "2.0.18",
                 "phpunit/phpunit": "^11.5"
             },
             "type": "library",
@@ -259,7 +263,7 @@
             ],
             "support": {
                 "issues": "https://github.com/brick/math/issues",
-                "source": "https://github.com/brick/math/tree/0.18.0"
+                "source": "https://github.com/brick/math/tree/1.0.0"
             },
             "funding": [
                 {
@@ -267,8 +271,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-06-14T18:21:03+00:00",
-            "published-time": "2026-06-14T18:50:35+00:00"
+            "time": "2026-09-12T10:28:18+00:00",
+            "published-time": "2026-09-12T12:23:30+00:00"
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -734,10 +738,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/platform/Platform",
-                "reference": "95a81464d7eade999917af476de55078fc3f1872"
+                "reference": "c99cf5e4d4e73b14648c3b2db11e8158c28fb2cf"
             },
             "require": {
-                "brick/math": "^0.18",
+                "brick/math": "^1.0",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",

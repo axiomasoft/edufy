@@ -345,6 +345,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         }
     }
     $require += $thirdParty;
+    foreach ($service['runtime_packages'] ?? [] as $package) {
+        $require[$package] = $private[$package]['version'] ?? fail("new-service: missing pin for {$package}");
+    }
     if ($id === 'commerce') {
         $require['axiomasoft/packman-panels'] = $private['axiomasoft/packman-panels']['version'] ?? fail('new-service: missing pin for axiomasoft/packman-panels');
     }

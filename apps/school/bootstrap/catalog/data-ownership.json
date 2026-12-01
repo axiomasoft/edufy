@@ -13205,6 +13205,39 @@
           "sha256": "f5f3f33379b6234f1a35ed1c8ac52c23f748f7863088ee3d5ccb5188afc2e97b"
         }
       ]
+    },
+    {
+      "id": "table:jrn_homework_effects",
+      "name": "jrn_homework_effects",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 14,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+          "line": 14,
+          "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
     }
   ],
   "migrations": [
@@ -15826,6 +15859,24 @@
         "table:org_public_school_cards",
         "table:org_public_school_card_journal",
         "table:org_public_school_card_commands"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+      "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:jrn_homework_effects"
       ],
       "alters": [],
       "references": [],

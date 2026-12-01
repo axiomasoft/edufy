@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'usage_windows' => env('AI_USAGE_WINDOWS', '{}'),
+    'usage_window_key_id' => env('AI_USAGE_WINDOW_KEY_ID'),
+    'usage_window_signing_credential' => env('AI_USAGE_WINDOW_SIGNING_CREDENTIAL', '{}'),
     'ministry_grants' => json_decode(env('ADMIN_MINISTRY_GRANTS') ?: '{}', true, flags: JSON_THROW_ON_ERROR),
     'rate_cards' => [
         'issuer' => env('CONTROLLM_ISSUER_ID', 'edufy-ai-core'),

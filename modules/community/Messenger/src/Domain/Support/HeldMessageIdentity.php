@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Domain\Support;
 
-use Chatom\Documents\Exceptions\NodePayloadException;
+use InvalidArgumentException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Messenger\Domain\Models\HeldMessage;
 
@@ -56,20 +56,20 @@ final class HeldMessageIdentity
     private static function normalizeAttachments(array $attachments): array
     {
         if (! array_is_list($attachments) || count($attachments) > 10) {
-            throw new NodePayloadException('invalid_file_references');
+            throw new InvalidArgumentException('invalid_file_references');
         }
 
         $refs = [];
         foreach ($attachments as $attachment) {
             if (! is_array($attachment)) {
-                throw new NodePayloadException('invalid_file_references');
+                throw new InvalidArgumentException('invalid_file_references');
             }
             if (array_keys($attachment) !== ['file_id'] || ! is_string($attachment['file_id'])
                 || preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $attachment['file_id']) !== 1) {
-                throw new NodePayloadException('invalid_file_reference');
+                throw new InvalidArgumentException('invalid_file_reference');
             }
             if (isset($refs[$attachment['file_id']])) {
-                throw new NodePayloadException('duplicate_file_reference');
+                throw new InvalidArgumentException('duplicate_file_reference');
             }
             $refs[$attachment['file_id']] = ['file_id' => $attachment['file_id']];
         }

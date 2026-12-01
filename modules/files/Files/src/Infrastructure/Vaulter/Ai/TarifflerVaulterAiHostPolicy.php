@@ -9,6 +9,7 @@ use Vaulter\Ai\Core\Data\CallContext as AiCallContext;
 use Vaulter\Ai\Core\Data\HostProfile;
 use Vaulter\Ai\Core\Data\ResourceEntry;
 use Vaulter\Ai\Core\Enums\ApprovalMode;
+use Vaulter\Ai\Core\Exceptions\OfficeException;
 use Vaulter\Ai\Core\Enums\ResourceType;
 use Files\Infrastructure\Vaulter\Gating\TenantFeatureEntitlementPort;
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6bf75c34330876c1323c3643793810be",
+    "content-hash": "5cb80dc3deb73a65a2f6253009c13ee7",
     "packages": [
         {
             "name": "axiomasoft/billium-contracts",
@@ -2268,16 +2268,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Billing",
-                "reference": "a09bae8f3b9ca246c10ecbb33ee1b1349604d339"
+                "reference": "0c691e360006124b5290b39c60c59781403f2eca"
             },
             "require": {
                 "axiomasoft/billium-contracts": "0.1.0",
                 "axiomasoft/billium-core": "0.1.0",
                 "axiomasoft/controllm-contracts": "0.1.0",
                 "axiomasoft/controllm-tariffler": "0.1.0",
-                "axiomasoft/packman": "0.1.2",
                 "axiomasoft/packman-plugins": "0.1.2",
-                "axiomasoft/packman-schema": "0.1.2",
                 "axiomasoft/tariffler": "0.1.0",
                 "axiomasoft/tariffler-quotas": "0.1.0",
                 "axiomasoft/tariffler-sponsorship": "0.1.0",
@@ -2291,9 +2289,15 @@
                 "ext-ctype": "*",
                 "ext-filter": "*",
                 "ext-mbstring": "*",
+                "ext-pdo": "*",
+                "ext-sodium": "*",
+                "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4"
+                "opis/json-schema": "^2.4.1",
+                "php": "^8.4",
+                "ramsey/uuid": "^4.10",
+                "symfony/http-foundation": "^8.1"
             },
             "require-dev": {
                 "fakerphp/faker": "^1.23",
@@ -2394,19 +2398,16 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Marketplace",
-                "reference": "8eca4582793d0d2d4dd4f1c4ed80d9fa83ab4814"
+                "reference": "0467b704068778c577158d09b37d1ad44e2b1d56"
             },
             "require": {
                 "axiomasoft/commerz": "0.1.0",
                 "axiomasoft/commerz-b2b": "0.1.0",
                 "axiomasoft/commerz-catalog": "0.1.0",
-                "axiomasoft/commerz-inventory": "0.1.0",
                 "axiomasoft/commerz-pricing": "0.1.0",
-                "axiomasoft/commerz-promotions": "0.1.0",
                 "axiomasoft/commerz-sales": "0.1.0",
-                "axiomasoft/commerz-shipping": "0.1.0",
-                "axiomasoft/commerz-stored-value": "0.1.0",
                 "axiomasoft/commerz-subscriptions": "0.1.0",
+                "axiomasoft/packman-panels": "0.1.2",
                 "axiomasoft/packman-plugins": "0.1.2",
                 "axiomasoft/tenant": "^1.0",
                 "edufy/billing": "dev-main",
@@ -2419,7 +2420,8 @@
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4",
-                "ramsey/uuid": "^4.10"
+                "ramsey/uuid": "^4.10",
+                "symfony/http-kernel": "^8.1"
             },
             "require-dev": {
                 "fakerphp/faker": "^1.23",
@@ -12067,7 +12069,9 @@
         "ext-ctype": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
-        "ext-openssl": "*"
+        "ext-openssl": "*",
+        "ext-pdo": "*",
+        "ext-sodium": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

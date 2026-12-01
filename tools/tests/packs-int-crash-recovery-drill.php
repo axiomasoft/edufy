@@ -6,7 +6,9 @@ use App\Dto\Llm\Requests\PricingSnapshot;
 use App\Dto\Llm\Requests\ProviderUsage;
 use App\Enums\Llm\OperationPurpose;
 use App\Services\Llm\Providers\AgentHubReceiptPolicy;
+use Billing\Database\Seeders\TarifflerCatalogSeeder;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billing\Tests\Feature\TarifflerP61Fixture;
 use ControLLM\Contracts\Compat\Agelto\AgeltoPricingSnapshotV1Codec;
 use ControLLM\Contracts\Compat\Agelto\AgeltoProviderUsageV1Codec;
@@ -14,8 +16,10 @@ use ControLLM\Contracts\Data\AttemptBinding;
 use ControLLM\Contracts\Data\ModelSpec;
 use ControLLM\Contracts\Math\CanonicalJson;
 use ControLLM\Contracts\Normalizers\AgentHubReceiptNormalizer;
+use ControLLM\Tariffler\AiCreditsMeterDefinition;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\Relay;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -39,6 +43,7 @@ use Tariffler\Core\Enums\RuleState;
 use Tariffler\Core\Storage\CatalogStore;
 use Tariffler\Quotas\Contracts\BillingRouteSupport;
 use Tariffler\Quotas\Data\BillingRouteProof;
+use Tariffler\Quotas\Delivery\RecordSourceInput;
 use Tariffler\Quotas\Enums\ReservationState;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\FundingCalendar;
@@ -89,6 +94,12 @@ function bootCommerce(string $root, string $run): void
     }
 
     $autoload = require $root.'/apps/commerce/vendor/autoload.php';
+    // The standalone drill runs Laravel test fixture lifecycles, including PHPUnit's error handler at teardown.
+    $emitter = \PHPUnit\Event\Facade::emitter();
+    \PHPUnit\TextUI\Configuration\Registry::init(
+        (new \PHPUnit\TextUI\CliArguments\Builder($emitter))->fromParameters(['phpunit']),
+        \PHPUnit\TextUI\XmlConfiguration\DefaultConfiguration::create(), $emitter,
+    );
     foreach (['Billing', 'Marketplace'] as $module) {
         $dir = $root.'/modules/commerce/'.$module;
         $manifest = json_decode(file_get_contents($dir.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -178,9 +189,16 @@ function ageltoFixture(?string $archive): array
 
 function provisionQuota(TarifflerP61Fixture $fixture): array
 {
+    $fixture->delegated = false;
     $fixture->install();
-    $space = config('tariffler.space_id');
     $school = new Ref('edufy', 'school', $fixture->school);
+    // School-lesson queries for a student select the school's seller space.
+    $space = (string) Str::uuid7();
+    DB::table('trf_spaces')->insert([
+        'id' => $space, 'seller_namespace' => $school->namespace, 'seller_type' => $school->type,
+        'seller_external_id' => $school->externalId, 'environment' => 'test', 'namespace' => 'edufy', 'space_key' => 'p94',
+    ]);
+    config(['tariffler.space_id' => $space]);
     $subject = new Ref('edufy', 'student', $fixture->student);
     $evidence = new Ref('edufy', 'proof', 'p94-paid-approval');
     $agreement = new Ref('edufy', 'agreement', 'p94');
@@ -188,8 +206,17 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
     $price = new Ref('edufy', 'price', 'p94');
     $calendar = new FundingCalendar(new Ref('edufy', 'calendar', 'p94'), '1', 'UTC');
     $from = new DateTimeImmutable('-1 minute');
-    $meter = DB::table('trf_meters')->where(['space_id' => $space, 'meter_key' => 'ai.credits'])->soleValue('id');
-    $feature = DB::table('trf_features')->where(['space_id' => $space, 'feature_key' => 'ai.credits'])->soleValue('id');
+    $funding = app(ConfigureFunding::class);
+    $definition = new AiCreditsMeterDefinition;
+    $proof = $fixture->proof(ConfigureFunding::REGISTER_METER, 'ai.credits', 0,
+        ConfigureFunding::meterInput($definition->version(), $definition));
+    $registered = $funding->registerMeter($proof, $definition->version(), $definition);
+    demand($registered->resultCode === CommandResultCode::Succeeded && $registered->resultRef !== null, 'Cannot register fixture meter');
+    $meter = $registered->resultRef;
+    $feature = (string) Str::uuid7();
+    $template = DB::table('trf_features')->where(['space_id' => TarifflerCatalogSeeder::SPACE,
+        'feature_key' => 'ai.credits', 'definition_version' => 1])->sole();
+    DB::table('trf_features')->insert(['space_id' => $space, 'id' => $feature] + (array) $template);
     $plan = (string) Str::uuid7();
     DB::table('trf_plans')->insert(['space_id' => $space, 'id' => $plan, 'plan_key' => 'p94-postpaid',
         'family_key' => 'p94-postpaid', 'title' => 'P9.4 crash recovery fixture']);
@@ -204,20 +231,17 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
     $proof = $fixture->proof(PublishPlanVersion::ACTION, $version, $revision, $publish->input($space, $version));
     demand($publish->publish($space, $version, $revision, $proof->operationKey, $proof)->rejection === null, 'Cannot publish fixture tariff');
     $input = AssignPlan::input($version, $subject, $from, null, $evidence, 'school_lesson',
-        fundingMode: FundingMode::Direct, agreement: $agreement, agreementRevision: '1',
+        fundingMode: FundingMode::SelfPay, agreement: $agreement, agreementRevision: '1',
         component: $component, includedBasis: $school, overageBasis: $school, payer: $school);
     $proof = $fixture->proof(AssignPlan::ACTION, (string) Str::uuid7(), 0, $input);
     $assignment = app(AssignPlan::class)->assign($space, $proof->resource, $version, $subject, $from, null, 0,
-        $proof->operationKey, $proof, $evidence, 'school_lesson', fundingMode: FundingMode::Direct,
+        $proof->operationKey, $proof, $evidence, 'school_lesson', fundingMode: FundingMode::SelfPay,
         agreement: $agreement, agreementRevision: '1', component: $component, includedBasis: $school,
         overageBasis: $school, payer: $school);
     demand($assignment->rejection === null, 'Cannot assign the fixture tariff');
     $pool = $fixture->grant($school, 'ai.credits', '50');
-    $funding = app(ConfigureFunding::class);
-    $decision = app(\Tariffler\Core\Access\DecideAccess::class)->decide($fixture->query('school_lesson', 'student', $fixture->student));
-    demand($decision->coverageSelector !== null && $decision->scopeRef !== null && $decision->assignmentId !== null,
-        'Fixture has no eligible paid coverage');
-    $args = [$decision->assignmentId, $school, $decision->coverageSelector, $decision->scopeRef, $meter, $pool, $from];
+    demand($assignment->resultRef !== null, 'Fixture tariff assignment returned no id');
+    $args = [$assignment->resultRef, $school, 'direct', $subject, $meter, $pool, $from];
     $bound = $funding->bindPool($fixture->proof(ConfigureFunding::BIND_POOL, 'p94-binding', 0, ConfigureFunding::bindingInput(...$args)), 0, ...$args);
     demand($bound->resultCode === CommandResultCode::Succeeded, 'Cannot bind included fixture funding');
     $args = ['p94-bucket', $school, $school, $school, $agreement, '1', $component, $meter, 'credit', '1000',
@@ -226,9 +250,8 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
         ConfigureFunding::consentInput(...$args)), 0, ...$args);
     demand($consent->resultCode === CommandResultCode::Succeeded, 'Cannot establish postpaid consent');
     $window = (string) Str::uuid7();
-    DB::table('trf_stream_windows')->insert(['space_id' => $space, 'id' => $window, 'export_partition' => $window,
-        'period_ref' => $window, 'starts_at' => $from->format(DATE_ATOM), 'ends_at' => gmdate('c', time() + 3600),
-        'basis_refs' => CanonicalJson::encode([$school])]);
+    app(RecordSourceInput::class)->registerWindow($space, $window, $window, $window, $from,
+        new DateTimeImmutable('+1 hour'), [$school], ['ai-'.$window => new Ref('edufy', 'service', 'ai')]);
     app()->instance(BillingRouteSupport::class, new readonly class($school, $meter, $price) implements BillingRouteSupport
     {
         public function __construct(private Ref $basis, private string $meter, private Ref $price) {}
@@ -246,6 +269,11 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
         'holder_type' => 'org_schools', 'holder_id' => $fixture->school,
     ]));
 
+    demand(app(Relay::class)->consumeLocal(AuthorityRevocationConsumer::KEY) === 0,
+        'Expected a caught-up authority feed before paid usage');
+    $decision = app(\Tariffler\Core\Access\DecideAccess::class)->decide($fixture->query('school_lesson', 'student', $fixture->student));
+    demand($decision->outcome === \Tariffler\Core\Enums\DecisionOutcome::Allow && $decision->assignmentId === $assignment->resultRef,
+        'Fixture tariff is unavailable: '.$decision->reason->value);
     return [$pool, $space];
 }
 
@@ -355,6 +383,9 @@ function wireEvidence(string $root, string $scratch, ?string $ageltoArchive): ar
     demand($pending['state'] === 'pending_reconciliation', 'Commerce released an unconfirmed provider effect');
     $sweep = app(DispatchReservation::class)->escalateExpiredDispatch($space, $id, $version, $fence, ReservationState::Dispatching);
     demand($sweep->state === ReservationState::PendingReconciliation, 'Tariffler did not retain the uncertain hold');
+    // The dispatch lease lasts 60 seconds, as long as the authority heartbeat is valid.
+    demand(app(Relay::class)->consumeLocal(AuthorityRevocationConsumer::KEY) === 0,
+        'Expected a caught-up authority feed before receipt settlement');
 
     $raw = file_get_contents($remote);
     $assessed = (new AgentHubReceiptPolicy)->assess(OperationPurpose::Generate, 200, $raw);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Billing\Application\Cutover;
+namespace Billing\Infrastructure\Tariffler\Cutover;
 
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;

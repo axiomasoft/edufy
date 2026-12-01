@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Internal;
 
-use Billing\Application\Quotas\MinistryQuotaDelegationService;
-use Billing\Application\Quotas\ParentFamilyPoolService;
-use Billing\Application\Quotas\PrivateSchoolSelfPayService;
-use Billing\Application\Quotas\SchoolInternalSublimitService;
-use Billing\Application\Quotas\SchoolTopupSpilloverService;
+use Billing\Infrastructure\Tariffler\Quotas\MinistryQuotaDelegationService;
+use Billing\Infrastructure\Tariffler\Quotas\ParentFamilyPoolService;
+use Billing\Infrastructure\Tariffler\Quotas\PrivateSchoolSelfPayService;
+use Billing\Infrastructure\Tariffler\Quotas\SchoolInternalSublimitService;
+use Billing\Infrastructure\Tariffler\Quotas\SchoolTopupSpilloverService;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\TarifflerGrantReceiptRepository;

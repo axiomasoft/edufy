@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Billing\Application\Quotas;
+namespace Billing\Infrastructure\Tariffler\Quotas;
 
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;

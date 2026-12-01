@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d032878c1ce492ab1dc1603551ab565b",
+    "content-hash": "190f7fdbf7a0a39067f5dacbaa7f004f",
     "packages": [
         {
             "name": "axiomasoft/controllm-contracts",
@@ -1988,29 +1988,34 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/files/Files",
-                "reference": "87bdfb5f3b2ffd8d554574872fde426e8b7d6248"
+                "reference": "66b24eb300839cda8b4498987137a361da7b1ff2"
             },
             "require": {
                 "axiomasoft/controllm-contracts": "0.1.0",
-                "axiomasoft/vaulter-ai-collaboration": "dev-main",
+                "axiomasoft/packman-plugins": "0.1.2",
+                "axiomasoft/tenant": "^1.0",
                 "axiomasoft/vaulter-ai-core": "dev-main",
-                "axiomasoft/vaulter-ai-documents": "dev-main",
-                "axiomasoft/vaulter-ai-sheets": "dev-main",
                 "axiomasoft/vaulter-collaboration": "dev-main",
                 "axiomasoft/vaulter-core": "dev-main",
                 "axiomasoft/vaulter-documents": "dev-main",
                 "axiomasoft/vaulter-drive": "dev-main",
                 "axiomasoft/vaulter-editor-pro-exchange": "dev-main",
-                "axiomasoft/vaulter-editor-pro-review": "dev-main",
                 "axiomasoft/vaulter-media": "dev-main",
                 "axiomasoft/vaulter-sheets": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
+                "ext-sodium": "*",
+                "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "laravel/framework": "^13.8",
+                "league/flysystem": "^3.0",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4"
+                "php": "^8.4",
+                "psr/http-message": "^2.0",
+                "ramsey/uuid": "^4.10",
+                "symfony/http-foundation": "^8.1",
+                "symfony/http-kernel": "^8.1"
             },
             "require-dev": {
                 "fakerphp/faker": "^1.23",
@@ -12449,7 +12454,8 @@
     "prefer-lowest": false,
     "platform": {
         "php": "~8.6.0",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ext-sodium": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

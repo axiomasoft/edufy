@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
-use Billing\Application\Cutover\{CutoverJournal, LegacyCreditBalanceMigrator, OperationOwnerRouter};
+use Billing\Infrastructure\Tariffler\Cutover\{CutoverJournal, LegacyCreditBalanceMigrator, OperationOwnerRouter};
 use Billing\Application\Reservations\SettleReservation;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use DateTimeImmutable;

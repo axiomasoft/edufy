@@ -75,12 +75,8 @@ use Illuminate\Queue\Queue;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar;
-use Vaulter\Attributes\EventSpec;
-use Vaulter\Attributes\Label;
 use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
 use Vaulter\Database\VaulterDatabase;
-use Vaulter\Events\Concerns\DescribesEvent;
-use Vaulter\Events\EventTypeContract;
 use Vaulter\Laravel\VaulterPluginRegistrar;
 use Vaulter\Media\Configuration\MediaOptions;
 use Vaulter\Media\Content\ClamAvContentScanner;
@@ -393,20 +389,4 @@ final class FilesDocumentActivityPlugin implements ExtensionPlugin, WithModuleRu
     {
         return new PluginModuleSpec(plugin: self::class, events: [FilesDocumentActivity::class]);
     }
-}
-
-enum FilesDocumentActivity: string implements EventTypeContract
-{
-    use DescribesEvent;
-
-    #[Label('Document downloaded')]
-    #[EventSpec(
-        subject: 'node',
-        data: ['grant_id' => 'string', 'revision_id' => 'string', 'caller_service' => 'string', 'purpose' => 'string'],
-        activity: true,
-        external: false,
-        journal: null,
-        description: 'An actor redeemed a Files stream grant for an exact document revision.',
-    )]
-    case Downloaded = 'document.downloaded';
 }

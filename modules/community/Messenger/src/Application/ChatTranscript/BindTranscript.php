@@ -21,15 +21,15 @@ final readonly class BindTranscript
     /** @return array<string, mixed> */
     public function execute(MessengerChannelRef $channel): array
     {
-        $actor = $this->access->actor();
+        $account = $this->access->accountId();
         $this->access->channel($channel);
         $credential = request()->header('X-Actor-Credential');
-        $facts = $this->authority->current(channel: $channel->ref, account: $actor->id, purpose: 'bind',
+        $facts = $this->authority->current(channel: $channel->ref, account: $account, purpose: 'bind',
             credential: is_string($credential) ? $credential : null);
 
-        return DB::transaction(function () use ($channel, $actor, $facts): array {
+        return DB::transaction(function () use ($channel, $account, $facts): array {
             $meta = ChannelMeta::query()->where('chatom_channel_ref', $channel->ref)->lockForUpdate()->firstOrFail();
-            $this->channels->local($channel->ref, $actor->id, $facts['assistant_ref'], 'bind');
+            $this->channels->local($channel->ref, $account, $facts['assistant_ref'], 'bind');
             $binding = $meta->agentools_binding;
 
             if (is_array($binding)) {

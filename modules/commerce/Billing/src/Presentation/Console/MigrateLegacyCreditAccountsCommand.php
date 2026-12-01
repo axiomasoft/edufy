@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Console;
 
-use Billing\Application\Cutover\LegacyCreditBalanceMigrator;
-use Billing\Application\Cutover\ShadowComparison;
+use Billing\Infrastructure\Tariffler\Cutover\LegacyCreditBalanceMigrator;
+use Billing\Infrastructure\Tariffler\Cutover\ShadowComparison;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;

@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "12687f3b8aa59b5c67427f5e3983d3fa9ab828bc4669d27fe1136c19e22f82ce",
+    "sha256": "fabc93669d5ac3ffa018e3c63f5f08d1db1032e868e616ebc3e2a21d859fca56",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -277,7 +277,9 @@
         "cllm_policy_accounts",
         "cllm_metering_records",
         "cllm_external_effect_intents",
-        "cllm_reconciliation_events"
+        "cllm_reconciliation_events",
+        "ai_consent_worker_leases",
+        "ai_partition_maintenance_steps"
       ],
       "not_owned": [],
       "packages": [
@@ -512,7 +514,8 @@
       ],
       "owns_tables": [
         "lsn_assignments",
-        "jrn_reporting_source_observations"
+        "jrn_reporting_source_observations",
+        "jrn_homework_effects"
       ],
       "not_owned": [
         "jrn_parent_digest",

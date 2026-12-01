@@ -122,5 +122,13 @@
       "school.billing_profile.changed",
       "showcase.enrollment.activated"
     ]
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/commerz-inventory",
+    "axiomasoft/commerz-promotions",
+    "axiomasoft/commerz-shipping",
+    "axiomasoft/commerz-stored-value",
+    "axiomasoft/packman",
+    "axiomasoft/packman-schema"
+  ]
 }

@@ -80,5 +80,11 @@
       "school.visibility.check"
     ],
     "events": []
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/vaulter-ai-collaboration",
+    "axiomasoft/vaulter-ai-documents",
+    "axiomasoft/vaulter-ai-sheets",
+    "axiomasoft/vaulter-editor-pro-review"
+  ]
 }

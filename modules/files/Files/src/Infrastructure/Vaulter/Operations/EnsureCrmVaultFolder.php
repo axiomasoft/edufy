@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Files\Application\Vault;
+namespace Files\Infrastructure\Vaulter\Operations;
 
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;

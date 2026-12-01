@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Billing\Application\Alerts;
+namespace Billing\Infrastructure\Tariffler\Alerts;
 
 use Billing\Infrastructure\Billium\Relay\DeliveryStore;
 use DomainException;

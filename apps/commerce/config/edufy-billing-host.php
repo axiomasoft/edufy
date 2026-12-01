@@ -309,6 +309,7 @@ return [
     ],
 
     'execution' => [
+        'checkout_merchant_revision' => env('EDUFY_CHECKOUT_MERCHANT_REVISION'),
         'directory' => env('EDUFY_BILLIUM_EXECUTION_SECRETS_DIR', '/run/secrets'),
         'absence_issuer' => env('EDUFY_BILLIUM_ABSENCE_ISSUER', 'edufy.yookassa.inventory'),
         'callback_namespace' => env('EDUFY_BILLIUM_CALLBACK_NAMESPACE'),

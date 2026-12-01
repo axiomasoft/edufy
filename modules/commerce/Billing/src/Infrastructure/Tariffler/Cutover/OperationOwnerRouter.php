@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Billing\Application\Cutover;
+namespace Billing\Infrastructure\Tariffler\Cutover;
 
 use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\CreditAccount;

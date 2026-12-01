@@ -17,7 +17,7 @@ final class CloseSourceUsageWindow
 {
     public static function windows(): array
     {
-        $registrations = config('aicore.usage_windows', env('AI_USAGE_WINDOWS', '{}'));
+        $registrations = config('aicore.usage_windows', '{}');
         return is_array($registrations) ? $registrations : json_decode($registrations, true, flags: JSON_THROW_ON_ERROR);
     }
 
@@ -31,8 +31,8 @@ final class CloseSourceUsageWindow
             throw new DomainException('invalid_source_window');
         }
         $id = Uuid::uuid5(Uuid::NAMESPACE_URL, "ai.usage.window_closed/$window/$generation")->toString();
-        $keyId = (string) env('AI_USAGE_WINDOW_KEY_ID');
-        $keys = json_decode((string) env('AI_USAGE_WINDOW_SIGNING_CREDENTIAL', '{}'), true, flags: JSON_THROW_ON_ERROR);
+        $keyId = (string) config('aicore.usage_window_key_id');
+        $keys = json_decode((string) config('aicore.usage_window_signing_credential', '{}'), true, flags: JSON_THROW_ON_ERROR);
         $key = base64_decode($keys[$keyId] ?? '', true);
         if (!preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $keyId) || strlen((string) $key) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
             throw new DomainException('unknown_source_signing_key');
@@ -64,7 +64,7 @@ final class CloseSourceUsageWindow
                 throw new DomainException('source_completeness_pending');
             }
             $digests = $effects->where('status', 'succeeded')->orderBy('created_at')->orderBy('id')
-                ->selectRaw("lookup_result->>'usageRevisionDigest' as digest")->get()->pluck('digest')->all();
+                ->selectRaw("lookup_result->>'usageRevisionDigest' as digest")->pluck('digest')->all();
             $payload = self::sign($window, $generation, $digests, $closed, $keyId, $key);
             DB::table('carrier_outbox')->insert(CarrierScope::columns(TenantKey::platform()) + [
                 'id' => $id, 'name' => 'ai.usage.window_closed', 'schema_version' => 1, 'actor_type' => 'system',

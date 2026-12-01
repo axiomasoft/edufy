@@ -225,7 +225,9 @@ block_2() {
   jq -e --argjson rc "${deptrac_rc}" '.Report | .Errors == 0 and
     (.Violations | type == "number" and . == floor and . >= 0 and . <= 227 and
       (if . == 0 then $rc == 0 else $rc == 1 end))' "${deptrac_report}" || block_rc=1
-  for s in admin ai commerce community content files government identity moderation notifications platform public school student; do
+  local services=(admin ai commerce community content files government identity moderation notifications platform public school student)
+  prepare_runtime_vendors "${services[@]}"
+  for s in "${services[@]}"; do
     if run_php tools/bin/isolation "$s" --out="${OUT_DIR}/isolation"; then
       run_php tools/tests/isolation-gate.php "${OUT_DIR}/isolation/${s}.json" || block_rc=1
     else

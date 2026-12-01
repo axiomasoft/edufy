@@ -14,7 +14,7 @@ final class RelayBillableUsageCommand extends Command
     protected $signature = 'billing:relay-billable-usage';
     protected $description = 'Retry closed source windows until their Billium period receipt is durable';
 
-    public function handle(BillableFeed $feed, \Billing\Application\Alerts\QuotaThresholdAlertService $alerts): int
+    public function handle(BillableFeed $feed, \Billing\Infrastructure\Tariffler\Alerts\QuotaThresholdAlertService $alerts): int
     {
         $after = null;
         $status = self::SUCCESS;

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3f0c6c9d3e791b29a97a56fc51783ad1",
+    "content-hash": "cf9908904f0139dcec5d78a424d31742",
     "packages": [
         {
             "name": "axiomasoft/chatom",
@@ -1973,17 +1973,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "8410deeaaae88ee2e19157cf0435648489e3b287"
+                "reference": "baccee3dcb488f14df156859820cdb49ca33de49"
             },
             "require": {
                 "axiomasoft/chatom": "^1.0",
-                "axiomasoft/chatom-forum": "^1.0",
                 "axiomasoft/chatom-poll": "^1.0",
                 "axiomasoft/chatom-voice-message": "^1.0",
-                "axiomasoft/packman": "0.1.2",
-                "axiomasoft/packman-panels": "0.1.2",
                 "axiomasoft/packman-plugins": "0.1.2",
-                "axiomasoft/packman-schema": "0.1.2",
+                "axiomasoft/tenant": "^1.0",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
@@ -1991,6 +1988,7 @@
                 "ext-ctype": "*",
                 "ext-filter": "*",
                 "laravel/framework": "^13.8",
+                "laravel/reverb": "^1.14",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4",
                 "symfony/http-foundation": "^8.1"
@@ -2133,13 +2131,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Social",
-                "reference": "91f818190f2d7dc5efc314ecaf3af417e45c610f"
+                "reference": "59f2c05015815627cca5e4f35d4a6785b6f3539d"
             },
             "require": {
+                "axiomasoft/chatom": "^1.0",
+                "axiomasoft/chatom-forum": "^1.0",
                 "axiomasoft/sockit": "0.1.0",
                 "axiomasoft/sockit-groups": "0.1.0",
                 "axiomasoft/sockit-posts": "0.1.0",
-                "axiomasoft/sockit-reactions": "0.1.0",
                 "edufy/kernel": "dev-main",
                 "edufy/messenger": "dev-main",
                 "edufy/outbox": "dev-main",

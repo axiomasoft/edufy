@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "16efc40184c1a31c3c5b59ca17bd2036",
+    "content-hash": "04bf01b01c8626f0d5eece1055ff31e7",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -235,6 +235,9 @@
                 "laravel/framework": "^12.0 || ^13.0",
                 "league/flysystem-local": "^3.0",
                 "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/tenant-postgres": "Provides SchemaSearchPath and PostgreSQL physical isolation ownership (^1.0)."
             },
             "type": "library",
             "extra": {
@@ -933,7 +936,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Journal",
-                "reference": "208bc8dae7cd74561df36c4b9e88752172a051e2"
+                "reference": "b2791ab9a0c5d5fa2174fef026e089ed73ef5d07"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -946,7 +949,8 @@
                 "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4"
+                "php": "^8.4",
+                "ramsey/uuid": "^4.10"
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
@@ -1119,7 +1123,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "0f3aa090c46693f95aa341a906b4579c6c7c281d"
+                "reference": "5b0c4788671a16080719fc42bd7aaf8adabd0499"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -1131,7 +1135,8 @@
                 "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4"
+                "php": "^8.4",
+                "ramsey/uuid": "^4.10"
             },
             "require-dev": {
                 "edufy/contingent": "dev-main",

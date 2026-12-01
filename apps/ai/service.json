@@ -117,5 +117,10 @@
       "notifications.crisis.inbox_delivered",
       "platform.settings.snapshot_changed"
     ]
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/packman",
+    "axiomasoft/packman-plugins",
+    "axiomasoft/packman-schema"
+  ]
 }

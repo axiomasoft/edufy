@@ -214,10 +214,12 @@
   "namespace": "AiCore\\",
   "owns_tables": [
     "ai_agents",
+    "ai_consent_worker_leases",
     "ai_crisis_events",
     "ai_cross_border_notifications",
     "ai_cross_border_recipients",
     "ai_lesson_summaries",
+    "ai_partition_maintenance_steps",
     "ai_primary_collections",
     "ai_privacy_review_resolutions",
     "ai_recommendations",

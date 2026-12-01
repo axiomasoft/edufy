@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
-use Billing\Application\Alerts\QuotaThresholdAlertService;
+use Billing\Infrastructure\Tariffler\Alerts\QuotaThresholdAlertService;
 use Billing\Database\Seeders\{BilliumDocumentProfilesSeeder, BilliumUsageAndRatingSeeder, TarifflerCatalogSeeder};
 use Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage;
 use Billing\Infrastructure\Billium\Relay\{BillableRelay, PeriodBilling, SourceWindowCloseConsumer, WindowPublisher};

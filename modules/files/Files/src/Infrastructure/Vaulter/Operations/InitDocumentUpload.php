@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Files\Application\Vault;
+namespace Files\Infrastructure\Vaulter\Operations;
 
 use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;

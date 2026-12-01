@@ -75,5 +75,11 @@
     "events": [
       "platform.settings.snapshot_changed"
     ]
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/packman",
+    "axiomasoft/packman-panels",
+    "axiomasoft/packman-schema",
+    "axiomasoft/sockit-reactions"
+  ]
 }

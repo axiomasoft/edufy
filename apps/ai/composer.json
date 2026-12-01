@@ -8,6 +8,7 @@
         "ext-bcmath": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "ext-sodium": "*",
         "agentools/platform-core": "dev-main",
         "agentools/sdk": "dev-main",
         "axiomasoft/controllm": "0.1.0",
@@ -21,7 +22,9 @@
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "nesbot/carbon": "^3.13",
+        "opis/json-schema": "^2.4.1",
+        "ramsey/uuid": "^4.10"
     },
     "require-dev": {
         "edufy/testing": "dev-main",
