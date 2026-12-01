@@ -219,7 +219,6 @@ function check(string $root): array
             $ownedTables[$name] = true;
         }
     }
-    $tablePattern = $ownedTables === [] ? null : '/\b('.implode('|', array_map(static fn (string $t): string => preg_quote($t, '/'), array_keys($ownedTables))).')\b/';
     foreach ($chassis as $p) {
         foreach (['require', 'require-dev'] as $section) {
             foreach (array_keys($p['composer'][$section] ?? []) as $package) {
@@ -241,8 +240,13 @@ function check(string $root): array
                 } elseif (preg_match($literalPattern, $code, $hit) === 1) {
                     $errors[] = 'W3 '.$rel.': names module class in a literal ('.trim($hit[0]).')';
                 }
-                if ($tablePattern !== null && preg_match($tablePattern, $code, $hit) === 1) {
-                    $errors[] = 'W3 '.$rel.": names owned table '{$hit[1]}' (domain rules belong to the owning module)";
+                preg_match_all('/\b[a-z][a-z0-9]*_[a-z0-9_]+\b/', $code, $identifiers);
+                foreach ($identifiers[0] as $name) {
+                    if (isset($ownedTables[$name])) {
+                        $errors[] = 'W3 '.$rel.": names owned table '{$name}' (domain rules belong to the owning module)";
+
+                        break;
+                    }
                 }
             }
         }
@@ -266,7 +270,8 @@ function check(string $root): array
         }
         $allowedPrivate = [];
         try {
-            foreach (servicePrivateClosure($id, $service, $modules, $chassis, $private) as $name => $package) {
+            $appRequirements = ($composer['require'] ?? []) + ($composer['require-dev'] ?? []);
+            foreach (servicePrivateClosure($id, $service, $modules, $chassis, $private, $appRequirements) as $name => $package) {
                 $allowedPrivate['../../'.$package['path']] = $name;
             }
         } catch (\RuntimeException|\JsonException $exception) {

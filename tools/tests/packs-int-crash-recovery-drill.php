@@ -75,6 +75,19 @@ function bootCommerce(string $root, string $run): void
         putenv("{$key}={$value}");
         $_ENV[$key] = $_SERVER[$key] = $value;
     }
+    $db = EdufyTools\dbSettings();
+    $postgres = EdufyTools\pdo($db, 'postgres');
+    demand((int) $postgres->query('SHOW server_version_num')->fetchColumn() >= 190000, 'The drill requires PostgreSQL 19 or newer');
+    $name = EdufyTools\databaseName();
+    $marker = EdufyTools\databaseMarker($postgres, $name);
+    if ($marker === null) {
+        $quotedName = EdufyTools\quoteIdent($name);
+        $postgres->exec('CREATE DATABASE '.$quotedName);
+        $postgres->exec('COMMENT ON DATABASE '.$quotedName.' IS '.$postgres->quote(EdufyTools\marker()));
+    } else {
+        demand($marker === EdufyTools\marker(), "Database {$name} lacks this run's ownership marker");
+    }
+
     $autoload = require $root.'/apps/commerce/vendor/autoload.php';
     foreach (['Billing', 'Marketplace'] as $module) {
         $dir = $root.'/modules/commerce/'.$module;
@@ -580,13 +593,19 @@ try {
             rmdir($scratch);
         }
     });
-    bootCommerce($root, (string) getenv('TEST_RUN_ID'));
-    require_once $root.'/modules/commerce/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php';
-    require_once $root.'/modules/commerce/Billing/tests/Feature/BilliumPaymentAndFiscalExecutionTest.php';
-    require_once $root.'/modules/commerce/Marketplace/tests/Feature/CommerzBilliumTarifflerEndToEndTest.php';
-    $wire = wireEvidence($root, $scratch);
-    $billium = billiumEvidence($scratch);
-    $commerz = commerzEvidence($scratch);
+    require_once $root.'/tools/bin/test';
+    $storage = EdufyTools\createStorageUntimed($root.'/apps/commerce');
+    try {
+        bootCommerce($root, (string) getenv('TEST_RUN_ID'));
+        require_once $root.'/modules/commerce/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php';
+        require_once $root.'/modules/commerce/Billing/tests/Feature/BilliumPaymentAndFiscalExecutionTest.php';
+        require_once $root.'/modules/commerce/Marketplace/tests/Feature/CommerzBilliumTarifflerEndToEndTest.php';
+        $wire = wireEvidence($root, $scratch);
+        $billium = billiumEvidence($scratch);
+        $commerz = commerzEvidence($scratch);
+    } finally {
+        EdufyTools\removeStorageUntimed($storage);
+    }
     persist($options['out'], json_encode([
         'ok' => true, 'agelto_parity' => true, 'tariffler_replay_zero_double_debit' => true, 'billium_unknown_recovered' => true,
         'test_run_id' => getenv('TEST_RUN_ID'), 'wire_and_tariffler' => $wire, 'billium' => $billium, 'commerz' => $commerz,

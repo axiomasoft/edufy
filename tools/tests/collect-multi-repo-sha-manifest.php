@@ -87,7 +87,17 @@ try {
             $row['base_sha'] = $base;
         }
         $row['final_sha'] = $head;
-        $row['dirty'] = git($path, 'status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none') !== '';
+        $statusArgs = ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none'];
+        $worktreeDirty = git($path, ...$statusArgs) !== '';
+        $row['dirty'] = $worktreeDirty;
+        if ($name === 'agelto') {
+            // These trees supply the real classes loaded by the crash-recovery drill.
+            $parityDirty = git($path, ...[...$statusArgs, '--', 'app/Dto/Llm', 'app/Enums/Llm', 'app/Services/Llm']) !== '';
+            $row['read_only'] = true;
+            $row['dirty_at_preflight'] = ($entry['dirty_at_preflight'] ?? null) === true;
+            $row['worktree_dirty'] = $worktreeDirty;
+            $row['dirty'] = $parityDirty || ($worktreeDirty && ! $row['dirty_at_preflight']);
+        }
         if ($row['dirty']) {
             $dirty[] = $name;
         }

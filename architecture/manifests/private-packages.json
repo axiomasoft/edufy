@@ -431,6 +431,7 @@
       "commit": "bce644ce2494cb0b8224c4bb2a0dfd7e779afcbd",
       "token_env": "CONTROLLM_TOKEN",
       "consumers": [
+        "ai",
         "commerce",
         "files"
       ],
@@ -441,6 +442,7 @@
           "version": "0.1.0",
           "branch_alias": null,
           "consumers": [
+            "ai",
             "commerce"
           ],
           "providers_deferred": {

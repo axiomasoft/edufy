@@ -8,9 +8,13 @@ SCRIPT_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SO
 [[ "${EDUFY_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "FAIL: EDUFY_BASE_SHA must be 40 lowercase hex chars" >&2; exit 2; }
 [[ "${AGELTO_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "FAIL: AGELTO_BASE_SHA must be 40 lowercase hex chars" >&2; exit 2; }
 cd "$(dirname "${SCRIPT_SELF}")/../.."
+export EDUFY_BASE_SHA AGELTO_BASE_SHA
 export CANDIDATE_SHA="${CANDIDATE_SHA:-$(git rev-parse HEAD)}"
 [[ "${CANDIDATE_SHA}" == "$(git rev-parse HEAD)" ]] || { echo "FAIL: HEAD changed" >&2; exit 2; }
 export OUT_DIR="${OUT_DIR:-storage/hybrid/packs-int/P9.4}"
+if [[ "${OUT_DIR}" == ../* || "${OUT_DIR}" == *"/../"* || "${OUT_DIR}" == *"/.." ]]; then
+  OUT_DIR="$(realpath -m -- "${OUT_DIR}")"
+fi
 export TEST_RUN_ID="${TEST_RUN_ID:-p94_$(date -u +%m%d%H%M%S)_$$}"
 [[ "${TEST_RUN_ID}" =~ ^[a-z][a-z0-9_]{0,31}$ ]] || { echo "FAIL: invalid TEST_RUN_ID '${TEST_RUN_ID}'" >&2; exit 2; }
 export EDUFY_DB_HOST="${EDUFY_DB_HOST:-pgsql}"
@@ -20,6 +24,128 @@ export EDUFY_DB_DISPOSABLE=1
 export DB_TEST_OUT="${OUT_DIR}/db"
 
 mkdir -p "${OUT_DIR}"/{isolation,db,matrix,junit,contracts-base}
+
+host_php86=0
+if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);' 2>/dev/null; then
+  host_php86=1
+fi
+tools_mounts=()
+agelto_path=/home/vostrikov/projects/agelto/agelto
+packages_path=/home/vostrikov/projects/packages
+
+run_tools() {
+  local entrypoint="$1" var
+  shift
+  # The disposable PG service has no published port. Join its Compose network even with host PHP 8.6.
+  if [[ "${host_php86}" == 1 && -z "${tools_network:-}" ]]; then
+    "${entrypoint}" "$@"
+    return
+  fi
+
+  local -a args=(run --rm -i --pull=never --user 0:0 --entrypoint "${entrypoint}" -v "$PWD:/app" -w /app)
+  if [[ -n "${tools_network:-}" ]]; then
+    args+=(--network "${tools_network}")
+  elif [[ "${tools_need_db:-}" == 1 ]]; then
+    args+=(--network host)
+  fi
+  if [[ "${OUT_DIR}" == /* ]]; then
+    args+=(-v "${OUT_DIR}:${OUT_DIR}")
+  fi
+  args+=("${tools_mounts[@]}" -e APP_ENV=testing -e COMPOSER_ALLOW_SUPERUSER=1)
+  while IFS= read -r var; do
+    case "${var}" in
+      EDUFY_DB_*|DB_*|TEST_RUN_ID|AGELTO_BASE_SHA|K1_RECEIPT_OUT|K2_RECEIPT_OUT|COMPOSER_DISABLE_NETWORK)
+        args+=(-e "${var}") ;;
+      EDUFY_PRIVATE_*|\
+      AGENTOOLS_TOKEN|AZGUARD_TOKEN|BILLIUM_TOKEN|CHATOM_TOKEN|COMMERZ_TOKEN|CONTROLLM_TOKEN|\
+      PACKMAN_TOKEN|SOCKIT_TOKEN|TARIFFLER_TOKEN|TENANT_TOKEN|VAULTER_TOKEN)
+        if [[ "${entrypoint}" == php && "${1:-}" == tools/bin/fetch-private ]]; then
+          args+=(-e "${var}")
+        fi
+        ;;
+    esac
+  done < <(compgen -e)
+  docker "${args[@]}" edufy/tools:local "$@"
+}
+
+run_php() {
+  run_tools php "$@"
+}
+
+configure_tools_user() {
+  local uid gid security
+  uid="$(id -u)" gid="$(id -g)"
+  if [[ -z "${EDUFY_TOOLS_UID:-}" || -z "${EDUFY_TOOLS_GID:-}" ]]; then
+    security="$(docker info --format '{{json .SecurityOptions}}')" || return
+    if [[ "${security}" == *name=rootless* ]]; then
+      uid=0 gid=0
+    fi
+  fi
+  export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-${uid}}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-${gid}}"
+}
+
+acceptance_db_compose() {
+  configure_tools_user || return
+  COMPOSE_DISABLE_ENV_FILE=1 docker compose -f docker/compose.tools.yaml -p "${PACKS_INT_PG_PROJECT}" --profile db "$@"
+}
+
+own_disposable_db() {
+  if [[ -z "${EDUFY_DB_ADMIN_USER:-}" && -z "${PACKS_INT_PG_PROJECT:-}" ]]; then
+    export PACKS_INT_PG_PROJECT="edufy-p94-${TEST_RUN_ID}-$$"
+    trap cleanup_disposable_db EXIT
+  fi
+}
+
+cleanup_disposable_db() {
+  local rc=$?
+  acceptance_db_compose down -v --remove-orphans >&2 || { [[ "${rc}" != 0 ]] || rc=1; }
+  exit "${rc}"
+}
+
+prepare_disposable_db() {
+  tools_need_db=1
+  if [[ -z "${EDUFY_DB_ADMIN_USER:-}" ]]; then
+    acceptance_db_compose up -d --wait pgsql >&2
+    tools_network="${PACKS_INT_PG_PROJECT}_tools"
+    export EDUFY_DB_ADMIN_USER=edufy_baseline EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only
+    export EDUFY_DB_HOST=pgsql EDUFY_DB_PORT=5432
+  fi
+  : "${EDUFY_DB_ADMIN_PASSWORD:?EDUFY_DB_ADMIN_PASSWORD must be set for PG19 checks}"
+}
+
+install_clean_private() (
+  local checkout="$1" workspace="$PWD" primary fallback
+  cd "${checkout}"
+  if [[ -z "${EDUFY_PRIVATE_LOCAL_ROOT+x}" ]]; then
+    run_php tools/bin/fetch-private
+  else
+    local mirror_root manifest=architecture/manifests/private-packages.json
+    mirror_root="$(cd "${workspace}" && realpath -e -- "${EDUFY_PRIVATE_LOCAL_ROOT}")"
+    [[ -d "${mirror_root}" ]]
+    local id mirror_name
+    local -a primary_ids=() fallback_ids=()
+    while IFS=$'\t' read -r id mirror_name; do
+      if [[ -e "${mirror_root}/${mirror_name}" || -L "${mirror_root}/${mirror_name}" ]]; then
+        primary_ids+=("${id}")
+      else
+        fallback_ids+=("${id}")
+      fi
+    done < <(jq -r '.repositories[] | [.id, (.local_dir // .id)] | @tsv' "${manifest}")
+    if (( ${#primary_ids[@]} )); then
+      primary="$(IFS=,; printf '%s' "${primary_ids[*]}")"
+      local -a tools_mounts=(-v "${mirror_root}:${mirror_root}:ro")
+      EDUFY_PRIVATE_LOCAL_ROOT="${mirror_root}" run_php tools/bin/fetch-private --only="${primary}"
+    fi
+    if (( ${#fallback_ids[@]} )); then
+      fallback="$(IFS=,; printf '%s' "${fallback_ids[*]}")"
+      jq 'del(.repositories[].local_dir)' "${manifest}" > .fallback-private-manifest.json
+      local -a tools_mounts=(-v "${workspace}/.private:${workspace}/.private:ro")
+      EDUFY_PRIVATE_LOCAL_ROOT="${workspace}/.private" EDUFY_PRIVATE_OFFLINE=1 \
+        run_php tools/bin/fetch-private --manifest=.fallback-private-manifest.json --only="${fallback}"
+    fi
+  fi
+  run_php tools/bin/fetch-private --check
+)
 
 # --- БЛОК 1: Чистая установка пинов в изолированном temp-каталоге (Proof 1a), workspace check и 14 locks ---
 block_1() {
@@ -31,22 +157,21 @@ block_1() {
   jq -e '.not_yet_required == [] and all(.. | strings; test("<SHA_[^>]*>") | not)
     and all(.repositories[]; .commit | test("\\A[0-9a-f]{40}\\z"))' architecture/manifests/private-packages.json
   git archive "${CANDIDATE_SHA}" | tar -x -C "${clean_dir}"
-  (cd "${clean_dir}" && php tools/bin/fetch-private && php tools/bin/fetch-private --check)
+  install_clean_private "${clean_dir}"
 
-  php tools/bin/fetch-private --check
+  run_php tools/bin/fetch-private --check
   bash tools/tests/fetch-private-negatives.sh
-  php tools/bin/workspace check
-  php tools/bin/workspace manifest --check
+  run_php tools/bin/workspace check
+  run_php tools/bin/workspace manifest --check
   local apps=(apps/*/composer.json) app
   [[ "${#apps[@]}" -eq 14 ]]
   for app in "${apps[@]}"; do
     (
-      cd "$(dirname "${app}")"
       export COMPOSER_DISABLE_NETWORK=1
-      composer validate --strict --no-check-publish
-      composer install --dry-run --no-interaction --no-plugins --no-scripts
-      jq -e '.require.php == "~8.6.0"' composer.json
-      jq -e '.platform.php == "~8.6.0" and any(.packages[]; .name == "brick/math" and (.version | test("^v?1[.]")))' composer.lock
+      run_tools composer --working-dir="$(dirname "${app}")" validate --strict --no-check-publish
+      run_tools composer --working-dir="$(dirname "${app}")" install --dry-run --no-interaction --no-plugins --no-scripts
+      jq -e '.require.php == "~8.6.0"' "${app}"
+      jq -e '.platform.php == "~8.6.0" and any(.packages[]; .name == "brick/math" and (.version | test("^v?1[.]")))' "${app%.json}.lock"
     )
   done
   for app in admin student; do
@@ -56,22 +181,22 @@ block_1() {
 
 # --- БЛОК 2: Контракты, реальный N-1 contracts compat (FROZEN jq), Deptrac и 14/14 isolation (admin > 0) ---
 block_2() {
-  php tools/bin/contracts check
-  php tools/bin/contracts export --check
-  php tools/bin/contracts doubles
+  run_php tools/bin/contracts check
+  run_php tools/bin/contracts export --check
+  run_php tools/bin/contracts doubles
 
   rm -rf "${OUT_DIR}/contracts-base" && mkdir -p "${OUT_DIR}/contracts-base"
   git archive "${EDUFY_BASE_SHA}" contracts | tar -x --strip-components=1 -C "${OUT_DIR}/contracts-base"
   test -d "${OUT_DIR}/contracts-base/_shared"
-  php tools/bin/contracts compat --base-dir="${OUT_DIR}/contracts-base" --out="${OUT_DIR}/contracts-compat.json"
+  run_php tools/bin/contracts compat --base-dir="${OUT_DIR}/contracts-base" --out="${OUT_DIR}/contracts-compat.json"
   jq -e '(has("base") | not) and (.note == null) and (.base_operations > 0) and (.compared_operations > 0) and (.base_events > 0) and (.compared_events > 0) and (.breaking == 0) and (.errors == 0)' "${OUT_DIR}/contracts-compat.json"
   jq -n --arg base_sha "${EDUFY_BASE_SHA}" --arg head_sha "${CANDIDATE_SHA}" \
     '{edufy_base_sha: $base_sha, edufy_head_sha: $head_sha}' > "${OUT_DIR}/compat-meta.json"
 
-  (cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress)
+  run_php tools/vendor/bin/deptrac analyse --config-file=tools/deptrac/layers.yaml --no-progress
   for s in admin ai commerce community content files government identity moderation notifications platform public school student; do
-    php tools/bin/isolation "$s" --out="${OUT_DIR}/isolation"
-    php tools/tests/isolation-gate.php "${OUT_DIR}/isolation/${s}.json"
+    run_php tools/bin/isolation "$s" --out="${OUT_DIR}/isolation"
+    run_php tools/tests/isolation-gate.php "${OUT_DIR}/isolation/${s}.json"
   done
   # Точный JSON-путь isolation (Audit B2 #43): .phpstan.scanned_php_files > 0!
   jq -e '.phpstan != null and .phpstan.scanned_php_files > 0 and .phpstan.errors == 0' "${OUT_DIR}/isolation/admin.json"
@@ -79,23 +204,28 @@ block_2() {
 
 # --- БЛОК 3: Pre-install freshness + PG19 Clean Install/grants/matrix на edufy_clean_${TEST_RUN_ID} И in-process K1/K2 receipts на edufy_${TEST_RUN_ID}_test (Proof 1b + 3, Audit B4 #16; Audit B5 #14, #15) ---
 block_3() {
-  : "${EDUFY_DB_ADMIN_USER:?EDUFY_DB_ADMIN_USER must be set for Block 3 PG19 checks}"
-  : "${EDUFY_DB_ADMIN_PASSWORD:?EDUFY_DB_ADMIN_PASSWORD must be set for Block 3 PG19 checks}"
+  prepare_disposable_db
   local clean_db="edufy_clean_${TEST_RUN_ID}"
   local proofs_db="edufy_${TEST_RUN_ID}_test"
 
   # Экспортируем единые пароли LOGIN-ролей на весь Блок 3
-  local role_plan roles role var
-  role_plan="$(php tools/bin/db roles)"
+  local role_plan passwords var password
+  role_plan="$(run_php tools/bin/db roles)"
   jq -e '.roles | length == 51' <<<"${role_plan}" >/dev/null
-  roles="$(php -r '$p=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR); foreach ($p["roles"] as $r) if ($r["login"]) echo $r["role"],"\n";' <<<"${role_plan}")"
-  for role in ${roles}; do
-    var="EDUFY_DB_PASSWORD_${role^^}"
-    [[ -n "${!var:-}" ]] || export "${var}=$(php -r 'echo bin2hex(random_bytes(18));')"
-  done
+  passwords="$(run_php -r '
+    $plan = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($plan["roles"] as $role) {
+      if ($role["login"]) {
+        echo "EDUFY_DB_PASSWORD_", strtoupper($role["role"]), "=", bin2hex(random_bytes(18)), "\n";
+      }
+    }
+  ' <<<"${role_plan}")"
+  while IFS='=' read -r var password; do
+    [[ -n "${!var:-}" ]] || export "${var}=${password}"
+  done <<<"${passwords}"
 
   # Pre-install freshness precondition (Audit B5 #15): edufy_clean_${TEST_RUN_ID} НЕ ДОЛЖНА существовать в pg_database ДО db-clean-install.sh!
-  php -r '
+  run_php -r '
     if (str_contains(getenv("EDUFY_DB_HOST"), ";") || ! ctype_digit(getenv("EDUFY_DB_PORT"))) {
       throw new RuntimeException("Invalid PostgreSQL endpoint");
     }
@@ -119,7 +249,7 @@ block_3() {
 
   record_clean_install_db() {
     local proof_file="$1" expected_db="$2"
-    php -r '
+    run_php -r '
       $proofFile = $argv[1];
       $expectedDb = $argv[2];
       $runId = getenv("TEST_RUN_ID");
@@ -154,17 +284,17 @@ block_3() {
 
   # 1. Clean install (на гарантированно новой БД!), grants, matrix и PG19 RLS/catalog probes на edufy_clean_${TEST_RUN_ID}
   export EDUFY_DB_DATABASE="${clean_db}"
-  bash tools/tests/db-clean-install.sh
+  run_tools bash tools/tests/db-clean-install.sh
   record_clean_install_db "${OUT_DIR}/db/clean-install-proof.json" "${clean_db}"
 
-  php tools/bin/db catalog --out="${OUT_DIR}/db/catalog.json"
-  php tools/bin/db verify --catalog="${OUT_DIR}/db/catalog.json" --out="${OUT_DIR}/db/verify.json"
-  php tools/bin/db grants all
-  php tools/bin/db grants commerce
-  php tools/bin/db grants commerce
-  php tools/bin/db matrix --out="${OUT_DIR}/db/matrix-after-2x-grants.json"
+  run_php tools/bin/db catalog --out="${OUT_DIR}/db/catalog.json"
+  run_php tools/bin/db verify --catalog="${OUT_DIR}/db/catalog.json" --out="${OUT_DIR}/db/verify.json"
+  run_php tools/bin/db grants all
+  run_php tools/bin/db grants commerce
+  run_php tools/bin/db grants commerce
+  run_php tools/bin/db matrix --out="${OUT_DIR}/db/matrix-after-2x-grants.json"
   jq -e '.ok == true and .counts.miss == 0' "${OUT_DIR}/db/matrix-after-2x-grants.json"
-  php -r '
+  run_php -r '
     $dsn = "pgsql:host=".getenv("EDUFY_DB_HOST").";port=".getenv("EDUFY_DB_PORT").";dbname=".getenv("EDUFY_DB_DATABASE");
     $admin = new PDO($dsn, getenv("EDUFY_DB_ADMIN_USER"), getenv("EDUFY_DB_ADMIN_PASSWORD"));
     $runtime = new PDO($dsn, "commerce_runtime", getenv("EDUFY_DB_PASSWORD_COMMERCE_RUNTIME"));
@@ -218,7 +348,7 @@ block_3() {
   local k2_stage="" k2_target="${k2_receipt}"
   rm -f "${k1_receipt}" "${k2_receipt}"
 
-  (unset EDUFY_DB_DATABASE && K1_RECEIPT_OUT="${k1_receipt}" bash tools/tests/k1-canonical-reference.sh)
+  (unset EDUFY_DB_DATABASE && K1_RECEIPT_OUT="${k1_receipt}" run_tools bash tools/tests/k1-canonical-reference.sh)
   jq -e --arg db "${proofs_db}" --arg comment "edufy-test-run:${TEST_RUN_ID}" --arg run "${TEST_RUN_ID}" '
     .ok == true
     and .step == "k1-canonical-reference"
@@ -235,7 +365,7 @@ block_3() {
     rm -f "${k2_stage}"
     k2_target="${k2_stage}"
   fi
-  (unset EDUFY_DB_DATABASE && K2_RECEIPT_OUT="${k2_target}" bash tools/tests/k2-binding.sh)
+  (unset EDUFY_DB_DATABASE && K2_RECEIPT_OUT="${k2_target}" run_tools bash tools/tests/k2-binding.sh)
   if [[ -n "${k2_stage}" ]]; then
     mv "${k2_stage}" "${k2_receipt}"
   fi
@@ -252,21 +382,24 @@ block_3() {
   # 3. Proof 3: зашифрованный lifecycle файла в Vaulter под реальной ролью files_runtime + 402-ФЗ legal hold на edufy_clean_${TEST_RUN_ID}
   export EDUFY_DB_DATABASE="${clean_db}"
   local probe_rc=0
-  php tools/tests/packs-int-vaulter-runtime-probe.php --out="${OUT_DIR}/db/vaulter-probe.json" || probe_rc=$?
+  run_php tools/tests/packs-int-vaulter-runtime-probe.php --out="${OUT_DIR}/db/vaulter-probe.json" || probe_rc=$?
   printf '%s\n' "${probe_rc}" > "${OUT_DIR}/db/vaulter-probe.exit"
   [[ "${probe_rc}" -eq 0 ]]
   jq -e --arg db "${clean_db}" '.ok == true and .encrypted == true and .hold_blocked_delete == true and .database == $db' \
     "${OUT_DIR}/db/vaulter-probe.json"
 
   bash tools/tests/compose-prod-hardening.sh
+  configure_tools_user
   tools/bin/suite community Messenger integration --filter=ReverbRealtimeAndChannelAuthTest \
     > "${OUT_DIR}/matrix/reverb-live.log" 2>&1
 }
 
 # --- БЛОК 4: Финансовый Crash-Recovery Replay Drill (Proof 2: реальные Agelto + Tariffler + Billium) ---
 block_4() {
+  prepare_disposable_db
+  local -a tools_mounts=(-v "${agelto_path}:${agelto_path}:ro")
   local drill_rc=0
-  php tools/tests/packs-int-crash-recovery-drill.php --out="${OUT_DIR}/matrix/crash-recovery-drill.json" || drill_rc=$?
+  run_php tools/tests/packs-int-crash-recovery-drill.php --out="${OUT_DIR}/matrix/crash-recovery-drill.json" || drill_rc=$?
   printf '%s\n' "${drill_rc}" > "${OUT_DIR}/matrix/crash-recovery-drill.exit"
   [[ "${drill_rc}" -eq 0 ]]
   jq -e '.ok == true and .agelto_parity == true and .tariffler_replay_zero_double_debit == true and .billium_unknown_recovered == true' \
@@ -275,6 +408,7 @@ block_4() {
 
 # --- БЛОК 5: Полная матрица E2E-01..24 + S1..26 через точные директории batch-прогонов и криптографические квитанции receipt.json (Audit B4 #17) ---
 block_5() {
+  configure_tools_user
   rm -rf "${OUT_DIR}/junit" && mkdir -p "${OUT_DIR}/junit"
 
   run_and_collect_batch() {
@@ -320,18 +454,19 @@ block_5() {
     "${OUT_DIR}/matrix/batch-2.log"
 
   local service
+  prepare_disposable_db
   for service in admin student; do
     (
       unset DB_DATABASE DB_URL DATABASE_URL
       export DB_HOST="${EDUFY_DB_HOST}" DB_PORT="${EDUFY_DB_PORT}"
       export DB_USERNAME="${EDUFY_DB_ADMIN_USER:?}" DB_PASSWORD="${EDUFY_DB_ADMIN_PASSWORD:?}"
-      TEST_RUN_ID="${TEST_RUN_ID:0:23}_${service}" php tools/bin/test service "${service}" --suite component \
+      TEST_RUN_ID="${TEST_RUN_ID:0:23}_${service}" run_php tools/bin/test service "${service}" --suite component \
         --out="${OUT_DIR}/junit/${service}-component.json"
     )
   done
 
   # Верификация receipt.json КАЖДОГО tuple (run_id, status==='retained', child_exit===0, sha256===hash_file('sha256', junit.xml)) + всех 50 уникальных сценариев
-  php tools/tests/verify-packs-int-matrix.php \
+  run_php tools/tests/verify-packs-int-matrix.php \
     --manifest=tools/tests/packs-int-scenario-manifest.json \
     --junit-dir="${OUT_DIR}/junit" \
     --out="${OUT_DIR}/matrix-report.json"
@@ -361,8 +496,15 @@ block_6() {
         and (.included_processes | sort) == ["billium:outbox:relay","commerz:outbox:relay","sockit:relay","vaulter:relay"]
         and .instances >= (.included_processes | length))
   ' architecture/manifests/resource-budgets.json
-  tools/bin/gate --full
-  php tools/tests/collect-multi-repo-sha-manifest.php \
+  configure_tools_user
+  tools/bin/gate "${EDUFY_BASE_SHA}" --full
+  # The collector compares Git worktree paths to the absolute paths recorded at preflight.
+  local -a tools_mounts=(
+    -v "${PWD}:${PWD}:ro"
+    -v "${agelto_path}:${agelto_path}:ro"
+    -v "${packages_path}:${packages_path}:ro"
+  )
+  run_php "${PWD}/tools/tests/collect-multi-repo-sha-manifest.php" \
     --candidate-sha="${CANDIDATE_SHA}" \
     --base-sha="${EDUFY_BASE_SHA}" \
     --agelto-base-sha="${AGELTO_BASE_SHA}" \
@@ -419,12 +561,14 @@ if [[ "${1:-}" == "--run-block" ]]; then
   [[ "$#" == 2 ]] || { echo "Usage: --run-block <1..6>" >&2; exit 64; }
   block_num="$2"
   case "${block_num}" in
-    1|2|3|4|5|6) "block_${block_num}" ;;
+    3|4|5) own_disposable_db; "block_${block_num}" ;;
+    1|2|6) "block_${block_num}" ;;
     *) echo "FAIL: invalid block number '${block_num}'" >&2; exit 64 ;;
   esac
   exit 0
 fi
 [[ "$#" == 0 ]] || { echo "Usage: packs-int-acceptance.sh [--run-block <1..6>]" >&2; exit 64; }
+own_disposable_db
 
 run_block() {
   local idx="$1"
@@ -450,7 +594,7 @@ for n in 1 2 3 4 5 6; do
 done
 
 # Динамическая сборка summary.json из реальных block-<1..6>.exit, compat-meta.json, matrix-report.json, in-process K1/K2 receipts и строго привязанных 15 репо (ZERO хардкода 0!, Audit B3 #27; Audit B4 #16–#19; Audit B5 #14–#16, #18)
-php -r '
+run_php -r '
   $outDir = $argv[1];
   $candidateSha = $argv[2];
   $testRunId = $argv[3];
