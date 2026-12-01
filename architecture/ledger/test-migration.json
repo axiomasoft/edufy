@@ -18797,6 +18797,27 @@
     },
     "files": [
       {
+        "file": "modules/public/Showcase/tests/Feature/SchoolCrmSeamIntegrationTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/SchoolCrmDocumentBridgeAndVaulterSuiteTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CrmEnrollmentOrderIdempotencyTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "apps/student/tests/Boot/StudentNoDevBootTest.php",
         "status": "moved",
         "runner_results": [],

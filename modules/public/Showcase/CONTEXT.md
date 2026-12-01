@@ -46,6 +46,7 @@ Owns `pub_*` tables.
 
 ## Published events
 
+- `showcase.enrollment.activated`
 - `showcase.enrollment_request.created`
 - `showcase.enrollment_request.decided`
 

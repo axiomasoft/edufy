@@ -101,11 +101,14 @@
       "ai.runs.read",
       "ai.runs.request",
       "commerce.credit_accounts.resolve",
+      "commerce.entitlements.check_many",
       "commerce.ledger.read",
       "files.archive_attachments.archive",
       "files.archive_attachments.archive_file_if_archived",
       "files.archive_attachments.release_expired",
       "files.attach_file.attach",
+      "files.crm_vault.ensure_folder",
+      "files.downloads.authorize",
       "files.has_attachment.has_attachment",
       "files.replace_attachments.replace",
       "government.territories.read",
@@ -131,7 +134,8 @@
       "moderation.sanction.expired",
       "moderation.sanction.issued",
       "moderation.sanction.revoked",
-      "platform.settings.snapshot_changed"
+      "platform.settings.snapshot_changed",
+      "showcase.enrollment.activated"
     ]
   }
 }

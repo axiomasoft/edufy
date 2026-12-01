@@ -28,7 +28,8 @@
         "public"
       ]
     },
-    "console": {}
+    "console": {},
+    "scheduler": {}
   },
   "provides": {
     "http": [
@@ -36,6 +37,7 @@
       "public.projections.read"
     ],
     "events": [
+      "showcase.enrollment.activated",
       "showcase.enrollment_request.created",
       "showcase.enrollment_request.decided"
     ]
@@ -45,6 +47,7 @@
       "commerce.entitlements.check_many",
       "commerce.storefront.catalog",
       "community.public_posts.read",
+      "files.crm_vault.ensure_folder",
       "identity.guardianship.read",
       "school.actor_context.resolve",
       "school.enrollment.activate"

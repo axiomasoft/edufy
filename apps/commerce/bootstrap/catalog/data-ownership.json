@@ -28,6 +28,39 @@
   },
   "objects": [
     {
+      "id": "table:mkt_crm_enrollment_orders",
+      "name": "mkt_crm_enrollment_orders",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+        "line": 16,
+        "sha256": "acdf275ad897afd282397a22662e603923e7a4b145d0717f00183a2f65951e3c"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+          "line": 16,
+          "sha256": "acdf275ad897afd282397a22662e603923e7a4b145d0717f00183a2f65951e3c"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
+    {
       "id": "constraint:bil_balance_checkpoints_last_entry_id_foreign",
       "name": "bil_balance_checkpoints_last_entry_id_foreign",
       "kind": "constraint",
@@ -13235,6 +13268,24 @@
     }
   ],
   "migrations": [
+    {
+      "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+      "sha256": "acdf275ad897afd282397a22662e603923e7a4b145d0717f00183a2f65951e3c",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:mkt_crm_enrollment_orders"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
     {
       "path": "modules/commerce/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
       "sha256": "ea5b87320dce621f79789120c81fbdbc5b872c22dab52216f6823196fed3eea9",

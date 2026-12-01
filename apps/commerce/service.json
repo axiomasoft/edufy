@@ -119,7 +119,8 @@
       "contingent.school_enrollment.closed",
       "gov.school.jurisdiction_changed",
       "platform.settings.snapshot_changed",
-      "school.billing_profile.changed"
+      "school.billing_profile.changed",
+      "showcase.enrollment.activated"
     ]
   }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
+use Billing\Contracts\Payments\BillingPaymentPort;
+use Billing\Contracts\Payments\CheckoutPaymentRequest;
 use Billing\Contracts\Segments\ActorSegment;
 use Billing\Contracts\Segments\ActorSegmentRequest;
 use Billing\Contracts\Segments\ActorSegmentResolver;
@@ -14,6 +16,14 @@ use Billing\Contracts\Segments\VerifiedAuthorPort;
 use Billing\Contracts\TariffCatalogPort;
 use Commerz\Context\CommerceContext;
 use Commerz\Context\Contracts\ContextResolver;
+use Commerz\Identity\CustomerRef;
+use Commerz\Identity\SellableRef;
+use Commerz\Quotes\Data\QuotedLine;
+use Commerz\Quotes\Data\TaxLine;
+use Commerz\Sales\Carts\Data\CartId;
+use Commerz\Sales\Orders\Contracts\Orders;
+use Commerz\Sales\Orders\Data\DraftLine;
+use Commerz\Sales\Orders\Data\DraftOrder;
 use Commerz\Panels\Contracts\PanelPermissions;
 use Commerz\Plugins\CorePlugin;
 use Commerz\Ports\Assets\Contracts\AssetResolverPort;
@@ -22,6 +32,9 @@ use Commerz\Ports\Sellables\Contracts\SellableProvider;
 use Commerz\Sales\Carts\Contracts\Carts;
 use Commerz\Sales\Checkout\Contracts\Checkout;
 use Commerz\Stores\Contracts\Channels;
+use Commerz\Stores\Data\ChannelId;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -34,6 +47,9 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use Marketplace\Application\Crm\CreateDraftOrderFromEnrollment;
+use Marketplace\Application\Crm\EnrollmentActivatedConsumer;
+use Marketplace\Application\Ports\Billing\CrmInvoicePort;
 use Marketplace\Application\Ports\Identity\AccountReader;
 use Marketplace\Application\Ports\Identity\CanonicalAccountResolver;
 use Marketplace\Application\Ports\Identity\ConsentService;
@@ -117,6 +133,8 @@ final class MarketplaceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerCrmEvent();
+        $this->registerCrmInvoice();
         $this->app->scoped(ContextResolver::class, EdufyCommerceContextResolver::class);
         $this->app->scoped(PanelPermissions::class, EdufyPanelPermissions::class);
         $this->app->scoped(SchoolChannelIsolationGuard::class);
@@ -130,6 +148,106 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);
         $this->app->scoped(abstract: RecordAuthorPayout::class, concrete: RecordAuthorPayoutAction::class);
         $this->app->scoped(abstract: LiveConferenceProvider::class, concrete: NullLiveConferenceProvider::class);
+    }
+
+    private function registerCrmEvent(): void
+    {
+        // The v1 event schema owns the payload. This supplies carrier routing metadata.
+        $definition = [
+            'name' => EnrollmentActivatedConsumer::EVENT, 'schema_version' => 1, 'owner_module' => 'Showcase',
+            'class' => DomainEvent::class, 'payload_fields' => [], 'emitters' => [],
+            'subscribers' => [EnrollmentActivatedConsumer::CONSUMER_KEY],
+            'cancellable' => false, 'status' => 'active', 'deprecated_since' => null, 'replaced_by' => null,
+            'scope' => 'school',
+        ];
+        $this->app->extend(EventRegistry::class, fn (EventRegistry $base): EventRegistry => new readonly class($base, $definition, $this->app) implements EventRegistry
+        {
+            public function __construct(private EventRegistry $base, private array $definition, private \Illuminate\Contracts\Container\Container $container) {}
+
+            public function all(): array
+            {
+                return [...$this->base->all(), $this->definition];
+            }
+
+            public function definition(string $name, int $version): array
+            {
+                return $name === EnrollmentActivatedConsumer::EVENT && $version === 1
+                    ? $this->definition
+                    : $this->base->definition($name, $version);
+            }
+
+            public function validate(DomainEvent $event): array
+            {
+                return $this->base->validate($event);
+            }
+
+            public function subscriber(string $consumerKey): callable
+            {
+                return $consumerKey === EnrollmentActivatedConsumer::CONSUMER_KEY
+                    ? [$this->container->make(EnrollmentActivatedConsumer::class), 'handle']
+                    : $this->base->subscriber($consumerKey);
+            }
+        });
+    }
+
+    private function registerCrmInvoice(): void
+    {
+        $this->app->scoped(CrmInvoicePort::class, static fn ($app): CrmInvoicePort => new readonly class(
+            $app->make(Orders::class),
+            $app->make(Carts::class),
+            $app->make(Channels::class),
+            $app->make(BillingPaymentPort::class),
+        ) implements CrmInvoicePort
+        {
+            public function __construct(
+                private Orders $orders,
+                private Carts $carts,
+                private Channels $channels,
+                private BillingPaymentPort $payments,
+            ) {}
+
+            public function createDraft(string $schoolId, string $paidServiceRef): string
+            {
+                $portal = SchoolPortal::query()->whereKey($schoolId)->where('status', 'active')->sole();
+                $channel = $this->channels->assertActive(new ChannelId($portal->channel_id));
+                if ($channel->store->value !== $portal->store_id) {
+                    throw new \DomainException('The enrollment draft must use the active store of its school.');
+                }
+                $context = CommerceContext::for($channel->id, $channel->defaultCurrency, $channel->defaultLocale)
+                    ->withCustomer(CustomerRef::of('school', $schoolId));
+
+                return $this->orders->draft(new DraftOrder($context, [
+                    new DraftLine(SellableRef::fromString($paidServiceRef), 1),
+                ]))->id->value;
+            }
+
+            public function quoteDraft(string $draftId): array
+            {
+                $quote = $this->carts->quote(new CartId($draftId));
+                if ($quote->rejections !== [] || $quote->delivery !== null || $quote->total->amountMinor < 1) {
+                    throw new \DomainException('The enrollment draft must be a payable service quote.');
+                }
+
+                return [
+                    'amountMinor' => $quote->total->amountMinor,
+                    'currency' => $quote->total->currency->code,
+                    'taxMinor' => $quote->totals->taxTotal->amountMinor,
+                    'lines' => array_map(static fn (QuotedLine $line): array => [
+                        'id' => $line->lineId,
+                        'component' => (string) $line->sellable->ref,
+                        'name' => $line->sellable->name,
+                        'quantity' => $line->quantity,
+                        'total' => $line->total->amountMinor,
+                        'tax' => array_sum(array_map(static fn (TaxLine $tax): int => $tax->amount->amountMinor, $line->taxLines)),
+                    ], $quote->lines),
+                ];
+            }
+
+            public function issue(CheckoutPaymentRequest $request): string
+            {
+                return $this->payments->issueB2bInvoice($request)->billiumOperationRef;
+            }
+        });
     }
 
     private function registerCommerceAdapters(): void
@@ -272,6 +390,11 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->call(static fn () => app(CreateDraftOrderFromEnrollment::class)->resumePending())
+                ->name('commerce:resume-crm-enrollment-orders')->everyMinute()->withoutOverlapping();
+        });
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->call(static fn () => app(Infrastructure\Commerz\Outbox\BilliumPaymentOutcomeToCommerzBridge::class)
                 ->reconcilePending(app(\Commerz\Sales\Payments\Contracts\Payments::class)))

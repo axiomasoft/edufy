@@ -221,6 +221,7 @@
     "mkt_author_ledger",
     "mkt_author_profiles",
     "mkt_commission_schedule",
+    "mkt_crm_enrollment_orders",
     "mkt_listings",
     "mkt_live_sessions",
     "mkt_order_line_fulfillments",
@@ -241,7 +242,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 33,
+    "Feature": 34,
     "Integration": 0,
     "Unit": 4
   }

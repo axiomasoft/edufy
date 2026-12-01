@@ -6,12 +6,12 @@
   "boundary_input": {
     "path": "apps/*/service.json",
     "revision": 2,
-    "sha256": "8256e89270ccb53a480cefef6ea2302ddbdf2b38b596acadb425b30c2654460a",
+    "sha256": "e819f33b3a7847e6798f685b9d8aa1876d4465c61943004e9fdd0ea9a075800d",
     "purpose": "permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file"
   },
   "module_count": 21,
   "profile_count": 14,
-  "runtime_process_pair_count": 52,
+  "runtime_process_pair_count": 53,
   "profiles": [
     {
       "id": "school",
@@ -267,7 +267,8 @@
       "process_roles": [
         "http",
         "worker",
-        "console"
+        "console",
+        "scheduler"
       ],
       "structure_status": "planned",
       "behavior_status": "planned",

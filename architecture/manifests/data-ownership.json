@@ -28,6 +28,72 @@
   },
   "objects": [
     {
+      "id": "table:shw_enrollment_order_sagas",
+      "name": "shw_enrollment_order_sagas",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+        "target_role": "public_portal_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+        "line": 17,
+        "sha256": "22da17e49f33d0c8090f2ae2ff15ccba1c3633f8e2ec19599e5c99fab64c290e"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+          "line": 17,
+          "sha256": "22da17e49f33d0c8090f2ae2ff15ccba1c3633f8e2ec19599e5c99fab64c290e"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
+    {
+      "id": "table:mkt_crm_enrollment_orders",
+      "name": "mkt_crm_enrollment_orders",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+        "line": 16,
+        "sha256": "acdf275ad897afd282397a22662e603923e7a4b145d0717f00183a2f65951e3c"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+          "line": 16,
+          "sha256": "acdf275ad897afd282397a22662e603923e7a4b145d0717f00183a2f65951e3c"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
+    {
       "id": "table:carrier_outbox",
       "name": "carrier_outbox",
       "kind": "table",
@@ -48464,6 +48530,42 @@
     }
   ],
   "migrations": [
+    {
+      "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+      "sha256": "22da17e49f33d0c8090f2ae2ff15ccba1c3633f8e2ec19599e5c99fab64c290e",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:shw_enrollment_order_sagas"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/commerce/Marketplace/database/migrations/2026_12_12_000110_create_mkt_crm_enrollment_orders_table.php",
+      "sha256": "acdf275ad897afd282397a22662e603923e7a4b145d0717f00183a2f65951e3c",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:mkt_crm_enrollment_orders"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
     {
       "path": "modules/ai/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
       "sha256": "38722da8f56e53899e782159b0577f999d8fa4c9e31107c9acc5f2fb0d6bca6b",
